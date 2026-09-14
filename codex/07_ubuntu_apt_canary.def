@@ -1,0 +1,11 @@
+Bootstrap: localimage
+From: /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/images/ubuntu_22.04.sif
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates
+    test -x /usr/bin/openssl
+
+%test
+    test -x /usr/bin/openssl
