@@ -513,6 +513,8 @@ v0 不直接把 raw successful command trace 当 teacher prompt，避免 teacher
 
 下面只列实现阶段允许触碰的最小边界；本节不是本轮的 patch。
 
+文件数量口径：若先固定并验证一个与 Endless 旧入口兼容的 SkyRL 版本，核心 Terminal-RLSD 接入预计最少修改 4 个文件：Endless 数据接口 1 个、SkyRL teacher-context/trajectory metadata 传递 1 个、trainer advantage staging 1 个、actor worker teacher forward 1 个。RLSD advantage helper 可放在现有 SkyRL utility 文件中，不另起文件；若还要在当前 SkyRL main 上恢复/适配 Endless 旧 launcher，则另加 1 个兼容入口文件，因此保守上界为 5 个。本轮没有修改其中任何一个。
+
 ### 13.1 Endless 数据/teacher context
 
 - `train/prepare_endless.py::make_map_fn/process_fn`：在已有 `extra_info` 中增加经过审核的 `oracle_guideline` 引用或 sidecar id；保留 `task_dir`、`max_time` 和原 reward interface，不把 guideline 拼进 student prompt。
