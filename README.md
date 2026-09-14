@@ -12,26 +12,53 @@ Build a minimal, faithful **Terminal-RLSD v0** that keeps the original RLSD cred
 
 The first-stage hypothesis is:
 
-> With the same episode-level verifier reward, privileged-teacher token reweighting can improve long-horizon credit assignment and terminal-task success rate over a plain PPO/GRPO baseline.
+> With the same episode-level verifier reward, privileged-teacher token reweighting can improve long-horizon credit assignment and terminal-task success rate over a plain multi-turn GRPO baseline.
 
 ## Repository structure
 
 - `docs/01_RLSD_TERMINAL_MIGRATION_V0.md` — formal migration design and equations.
 - `docs/02_ENVIRONMENT_SELECTION.md` — environment/data selection and first experiment recommendation.
-- `codex/01_ENDLESS_SKYRL_CODE_AUDIT.md` — Codex task for repository-level call-chain audit before implementation.
+- `docs/03_ENDLESS_SKYRL_CODE_AUDIT.md` — completed Endless × SkyRL × RLSD code audit.
+- `docs/04_SUPERVISOR_REVIEW_AND_POC_DECISIONS.md` — audit review and locked PoC decisions.
+- `codex/01_ENDLESS_SKYRL_CODE_AUDIT.md` — completed Codex audit task.
+- `codex/02_TERMINAL_RLSD_MINIMAL_IMPLEMENTATION.md` — current Codex implementation/smoke-validation task.
 
-## Current decision
+## Locked PoC decisions
 
-- **Training PoC:** Endless Terminals + SkyRL
-- **Baseline:** original multi-turn PPO/GRPO pipeline
-- **Treatment:** same pipeline + RLSD token-level credit redistribution
-- **Privileged context v0:** oracle/reference solution summarized as a solution guideline
-- **Held-out evaluation:** Terminal-Bench after the PoC is stable
+- **Training environment:** Endless Terminals + a compatibility-tested pinned SkyRL commit.
+- **RL estimator:** explicitly use **GRPO**; do not inherit Endless's audited default GAE setting.
+- **Baseline:** multi-turn GRPO with binary final verifier reward.
+- **Treatment:** identical GRPO pipeline + RLSD action-token credit redistribution.
+- **RLSD mask:** SkyRL `loss_mask` (Agent action only), not `response_mask`.
+- **Teacher v0:** same policy module, second `torch.no_grad()` privileged-context forward.
+- **Teacher target:** exactly the same sampled student response/action tokens.
+- **Privileged context:** verified successful solution summarized as an abstract `oracle_guideline`.
+- **Actor loss:** keep existing SkyRL PPO/GRPO ratio/clipping/reduction unchanged.
+- **Held-out evaluation:** Terminal-Bench after the PoC is stable.
+
+## Current stage
+
+The first code audit is complete. It established that:
+
+- multi-turn environment observations stay in causal context but receive `loss_mask=0`;
+- GRPO outcome advantages are generated before actor policy loss and provide a clean RLSD insertion boundary;
+- RLSD official implementation performs advantage reweighting before the existing policy loss;
+- Endless does not pin SkyRL and its old launcher is incompatible with current SkyRL `main`;
+- Endless's audited default estimator is GAE, so the RLSD PoC must explicitly switch to GRPO.
 
 ## Immediate next step
 
-Do not implement RLSD yet. First complete the code audit from:
+Execute:
 
-`Endless task → dataset → rollout → environment observation → trajectory/mask → verifier reward → advantage → actor loss`
+`codex/02_TERMINAL_RLSD_MINIMAL_IMPLEMENTATION.md`
 
-and identify the minimum RLSD insertion point.
+This stage performs:
+
+1. SkyRL compatibility pin/smoke validation;
+2. explicit GRPO configuration;
+3. teacher-only oracle metadata path;
+4. same-target privileged teacher scoring;
+5. action-only RLSD advantage transformation behind a default-off feature flag;
+6. unit tests and a minimal smoke path.
+
+Do **not** start a long comparative GPU RL experiment until the smoke-validation acceptance criteria are satisfied.
