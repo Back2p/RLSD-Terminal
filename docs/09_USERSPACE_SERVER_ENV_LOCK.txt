@@ -1,0 +1,126 @@
+# Gate A environment lock
+
+Captured on 2026-09-14 from host `lh4090-node031`.
+
+- recovery root: `/mnt/data/ywj/rlsd_terminal_server_unblock`
+- environment: `envs/skyrl-ray244-py312`
+- Python: 3.12.14
+- uv: 0.12.13
+- this records the independent user-space environment; the venv/cache are not committed.
+
+# Editable install with no version control (endless-terminals==0.1.0)
+# Editable install with no version control (skyrl-gym==0.1.1)
+# Editable install with no version control (skyrl-train==0.1.0)
+-e /mnt/data/ywj/rlsd_terminal_server_unblock/upstreams/endless-terminals
+-e /mnt/data/ywj/rlsd_terminal_server_unblock/upstreams/skyrl/skyrl-gym
+-e /mnt/data/ywj/rlsd_terminal_server_unblock/upstreams/skyrl/skyrl-train
+Jinja2==3.1.6
+Markdown==3.10.3
+MarkupSafe==3.0.3
+PyYAML==6.0.3
+Pygments==2.21.0
+Werkzeug==3.1.8
+absl-py==2.5.0
+accelerate==1.15.0
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.3
+aiosignal==1.4.0
+annotated-doc==0.0.5
+annotated-types==0.8.0
+antlr4-python3-runtime==4.9.3
+anyio==4.15.1
+attrs==26.1.0
+certifi==2026.7.22
+charset-normalizer==3.5.1
+click==8.5.0
+cloudpickle==3.1.2
+datasets==5.0.1
+debugpy==1.8.0
+dill==0.4.1
+filelock==3.32.6
+frozenlist==1.8.0
+fsspec==2026.6.0
+func_timeout==4.3.5
+googleapis-common-protos==1.75.3
+grpcio==1.84.0
+h11==0.16.0
+hf-xet==1.6.0
+hf_transfer==0.1.9
+httpcore2==2.12.0
+httpcore==1.0.9
+httpx2==2.12.0
+httpx==0.28.1
+huggingface_hub==1.31.0
+hydra-core==1.3.2
+idna==3.19
+importlib_metadata==9.0.1
+iniconfig==2.3.0
+jaxtyping==0.3.11
+jiter==0.17.0
+jsonschema-specifications==2025.9.1
+jsonschema==4.26.0
+loguru==0.7.3
+markdown-it-py==4.2.0
+mdurl==0.1.2
+mpmath==1.3.0
+msgpack==1.2.2
+multidict==6.8.0
+multiprocess==0.70.19
+networkx==3.6.1
+numpy==2.5.3
+omegaconf==2.3.1
+openai==3.13.0
+opentelemetry-api==1.44.0
+opentelemetry-exporter-otlp-proto-common==1.44.0
+opentelemetry-exporter-otlp-proto-http==1.44.0
+opentelemetry-proto==1.44.0
+opentelemetry-sdk==1.44.0
+opentelemetry-semantic-conventions==0.65b0
+orjson==3.12.0
+packaging==26.3
+pandas==3.0.5
+peft==0.20.0
+pillow==12.3.0
+platformdirs==4.11.8
+pluggy==1.6.0
+propcache==0.5.2
+protobuf==7.36.1
+psutil==7.2.2
+pyarrow==25.0.1
+pydantic==2.13.5
+pydantic_core==2.46.5
+pytest==9.1.1
+python-dateutil==2.9.0.post0
+pyvers==0.2.3
+ray @ file:///mnt/data/ywj/rlsd_terminal_server_unblock/cache/wheels/ray-2.44.0-cp312-cp312-manylinux2014_x86_64.whl
+referencing==0.37.0
+regex==2026.9.10
+requests==2.34.2
+rich==15.0.0
+rpds-py==2026.6.3
+safetensors==0.8.0
+sentencepiece==0.2.2
+setuptools==78.1.0
+shellingham==1.5.4
+six==1.17.0
+sniffio==1.3.1
+sympy==1.14.0
+tenacity==9.1.4
+tensorboard-data-server==0.7.2
+tensorboard==2.21.0
+tensordict==0.14.2
+tokenizers==0.23.2
+torch==2.7.0+cpu
+torchdata==0.11.0
+tqdm==4.70.1
+transformers==5.17.0
+truststore==0.10.4
+typer==0.27.2
+typing-inspection==0.4.4
+typing_extensions==4.16.0
+urllib3==2.7.0
+wadler_lindig==0.1.7
+wandb==0.30.0
+xxhash==4.0.1
+yarl==1.24.5
+zipp==4.1.0
