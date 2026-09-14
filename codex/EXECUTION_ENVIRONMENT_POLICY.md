@@ -1,6 +1,6 @@
 # RLSD-Terminal Execution Environment Policy
 
-This document defines where Codex should execute each stage of the RLSD-Terminal workflow.
+This document defines where Codex should execute each stage of the RLSD-Terminal workflow and the mandatory safety boundary for using the shared laboratory server.
 
 ## Principle
 
@@ -8,9 +8,97 @@ Use the local machine only for lightweight engineering validation. Use the GPU s
 
 Do **not** force GPU/model workloads onto the local machine merely to complete a task.
 
+## Mandatory shared-lab server safety policy
+
+The GPU machine is a **shared laboratory server**, even though the project currently has access to all 8 RTX 4090 GPUs. Codex must behave as a careful guest on a shared research system.
+
+### Hard filesystem boundary
+
+All project work must stay under the user's own **`YWJ` directory tree** on the server.
+
+Codex must first identify the exact absolute path of the user's `YWJ` workspace and record it in the server validation report. After that, all writable project paths must be descendants of that path.
+
+This includes, but is not limited to:
+
+- Git repositories and worktrees;
+- Python/uv/conda environments;
+- Hugging Face/model caches;
+- datasets and staged Endless tasks;
+- Ray temporary/session directories;
+- vLLM caches;
+- Torch extension caches;
+- Apptainer/Singularity cache/tmp directories where configurable;
+- container images built for this project;
+- checkpoints;
+- experiment outputs;
+- logs;
+- temporary files;
+- downloaded archives;
+- generated scripts and patches.
+
+Do **not** create, modify, move, chmod/chown, or delete files outside the user's `YWJ` directory tree unless the action is strictly read-only and necessary for inventory (for example `nvidia-smi`, `which apptainer`, or reading system version information).
+
+Do not use another lab member's home/project/cache/tmp directory for storage or execution.
+
+### No system-wide changes
+
+Do not perform system-level administration for this project. In particular:
+
+- no `sudo` installation or package changes;
+- no modification of `/etc`, `/usr`, `/opt`, system CUDA, NVIDIA driver, Docker daemon, system Python, global conda, systemd, PAM, SSH configuration, firewall, mounts, or scheduler configuration;
+- no global `pip install` into shared/system environments;
+- no changes to shared environment modules;
+- no daemon restart/reload;
+- no reboot/shutdown;
+- no attempt to repair the server by changing global configuration.
+
+If a required dependency needs privileged/system-wide changes, **STOP** and report the blocker. Prefer user-space environments under `YWJ`.
+
+### Do not interfere with other users or processes
+
+Before GPU-heavy work, inspect the machine with read-only commands such as `nvidia-smi`, `ps`, and available scheduler/status tools.
+
+Even if all 8 GPUs are currently assigned to this project, Codex must not assume unrelated processes are disposable.
+
+Strictly forbidden:
+
+- killing, pausing, renicing, attaching debuggers to, or restarting processes not launched by this project;
+- deleting another user's lock/session/temp/cache files;
+- clearing shared `/tmp`, `/dev/shm`, Ray state, Docker/Apptainer state, or GPU processes globally;
+- running broad commands such as `pkill`, `killall`, `ray stop --force`, `docker system prune`, `apptainer cache clean` against shared/global state unless the target is provably project-owned and isolated under `YWJ`;
+- taking ports already in use by other users;
+- changing global environment variables or services in a way that affects other sessions;
+- monopolizing CPU/RAM/disk I/O unnecessarily when a smaller smoke test answers the question.
+
+Codex may stop only processes that it started for this project and can positively identify as project-owned.
+
+### Resource etiquette
+
+Use the smallest resource allocation needed for the current validation step. The fact that 8 GPUs are currently available does not justify occupying all 8 for tokenizer checks, unit tests, or one-forward smoke tests.
+
+Before launching a multi-GPU job:
+
+1. record `nvidia-smi`;
+2. confirm the selected GPUs are free/assigned for this project;
+3. set explicit `CUDA_VISIBLE_DEVICES`;
+4. keep logs and PID/job metadata under `YWJ`;
+5. avoid unbounded background jobs;
+6. ensure failed jobs clean up only their own child processes and project-local temp state.
+
+If unexpected workloads from other lab users appear, prefer reducing/stopping this project's work rather than interfering with theirs.
+
+### Destructive-command guardrail
+
+Before any deletion, cleanup, overwrite, recursive permission change, cache cleanup, or process termination, Codex must verify that the target is both:
+
+1. project-owned, and
+2. inside the user's `YWJ` directory tree or a process definitely launched by this project.
+
+If ownership/scope is uncertain, do not execute the destructive command.
+
 ## Available server budget
 
-The project currently has **exclusive access to 8 × RTX 4090 GPUs**.
+The project currently has **exclusive access to 8 × RTX 4090 GPUs for the planned work**, subject to the shared-lab safety rules above.
 
 Treat the 8-GPU server as the default execution environment for all real-model and RL workloads. Do not constrain the PoC around a 4-GPU limit unless a smaller allocation is deliberately chosen for a smoke test.
 
@@ -44,9 +132,9 @@ If dependency installation becomes heavy, CUDA-specific, or destabilizes the loc
 
 ## GPU server: required / preferred
 
-Run the following on the server:
+Run the following on the server, while obeying the `YWJ`-only safety boundary:
 
-- installation of the actual CUDA / vLLM / Ray training stack;
+- installation of the actual CUDA / vLLM / Ray training stack in a user-space environment;
 - real Endless Terminals container execution at nontrivial scale;
 - downloading/loading the real base model;
 - real model multi-turn rollout;
@@ -110,5 +198,12 @@ Every implementation/smoke report should state explicitly which checks were:
 - `LOCAL_VERIFIED`
 - `SERVER_VERIFIED`
 - `NOT_YET_VERIFIED`
+
+The server report must additionally state:
+
+- the resolved absolute `YWJ` project root;
+- where model/data/cache/temp/log paths were placed;
+- which GPUs were used;
+- confirmation that no system-wide configuration or non-project process was modified.
 
 Never report a real GPU/model-path claim as verified if only a synthetic or CPU mock was run.
