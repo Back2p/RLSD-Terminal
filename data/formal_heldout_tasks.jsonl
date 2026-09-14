@@ -1,0 +1,8 @@
+{"task_id":"task_000000_283f8836","candidate_selection_rank":4,"frozen_difficulty_evidence":"confirmation_1_of_8","frozen_bucket":"BOUNDARY_1_OF_8","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_511e8746","candidate_selection_rank":15,"frozen_difficulty_evidence":"confirmation_7_of_8","frozen_bucket":"BOUNDARY_7_OF_8","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_0acea65f","candidate_selection_rank":3,"frozen_difficulty_evidence":"discovery_0_of_4","frozen_bucket":"TOO_HARD","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_285a29d3","candidate_selection_rank":5,"frozen_difficulty_evidence":"discovery_0_of_4","frozen_bucket":"TOO_HARD","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_090b53a5","candidate_selection_rank":6,"frozen_difficulty_evidence":"discovery_0_of_4","frozen_bucket":"TOO_HARD","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_188c3217","candidate_selection_rank":7,"frozen_difficulty_evidence":"discovery_0_of_4","frozen_bucket":"TOO_HARD","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_325e2f23","candidate_selection_rank":2,"frozen_difficulty_evidence":"discovery_4_of_4","frozen_bucket":"TOO_EASY","build":"PASS","verifier":"PASS","oracle_available":false}
+{"task_id":"task_000000_3bda8695","candidate_selection_rank":21,"frozen_difficulty_evidence":"discovery_4_of_4","frozen_bucket":"TOO_EASY","build":"PASS","verifier":"PASS","oracle_available":false}

@@ -1,0 +1,107 @@
+protocol_id: formal-poc-v1
+status: preregistered-before-formal-training
+task10_commit: 167db7dd7b90a8dda5ff101e50c6116c07661768
+source:
+  endless_commit: 99f4c74b75faacf21e53d3dc01df170902e924cb
+  skyrl_commit: fc591709e31e215c0147db748cb03208bb1c9e8b
+  rlsd_reference_commit: aca313b978de4fb3a509ddf1831bf61fe597a2eb
+  dataset: obiwan96/endless-terminals
+  dataset_revision: 26ecf78458e7f756e4d06780d5fbf3dd78e91815
+  model: Qwen3-8B
+  model_path: /mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B
+runtime:
+  python: 3.12.14
+  ray: 2.44.0
+  pytorch: 2.7.0+cu128
+  vllm: 0.9.2
+  apptainer: userspace-1.5.3-fakeroot-helper
+  topology: 8 GPUs; 4 policy/ref GPUs and 4 rollout GPUs; separate placement
+selection:
+  candidate_manifest: data/task10_candidate_manifest.jsonl
+  screen_results: data/task10_screen_results.jsonl
+  discovery_rollouts_per_task: 4
+  confirmation_rollouts_per_mixed_candidate: 4
+  discovery_max_turns: 8
+  selection_rule: verifier-valid first, then confirmed 2/8-6/8, then deterministic source rank/order
+  formal_train_tasks: data/formal_train_tasks.jsonl
+  formal_heldout_tasks: data/formal_heldout_tasks.jsonl
+  heldout_selection_rule: new-pool tasks disjoint from formal training; boundary mixed first, then lowest-rank hard/easy strata
+training:
+  methods: [baseline_grpo, terminal_rlsd]
+  seeds: [11, 23, 37, 53, 71]
+  updates: 20
+  tasks_per_update: 4
+  train_tasks: 6
+  rollouts_per_task: 4
+  trajectories_per_update: 16
+  trajectories_per_condition_seed: 320
+  schedule: data/formal_training_schedule.json
+  duplicate_task_rows: false
+  max_input_length: 2048
+  max_turns: 4
+  max_generate_length: 256
+  reward: unchanged binary Endless verifier reward
+  grpo:
+    advantage_estimator: grpo
+    n_samples_per_prompt: 4
+    use_kl_loss: false
+    update_epochs_per_batch: 1
+  rlsd:
+    lambda: 0.5
+    reweight_clip_range: 0.2
+    evidence_source: data/formal_oracle_guidelines.jsonl
+    teacher_only: true
+  optimizer:
+    lr: 1.0e-6
+    adam_betas: [0.9, 0.999]
+    weight_decay: 1.0e-2
+    max_grad_norm: 1.0
+    num_warmup_steps: 0
+  batching:
+    train_batch_size: 4
+    policy_mini_batch_size: 4
+    micro_train_batch_size_per_gpu: 1
+    micro_forward_batch_size_per_gpu: 1
+  sampling:
+    temperature: 0.7
+    top_p: 0.95
+    min_p: 0.0
+    top_k: -1
+    stop: ["</command>"]
+    include_stop_str_in_output: true
+  checkpoint_interval: 10
+  export_interval: -1
+  no_early_stopping: true
+evaluation:
+  heldout_rollouts_per_task: 8
+  evaluation_seeds: [101, 103, 107, 109, 113, 127, 131, 137]
+  student_only: true
+  teacher_forward: false
+  optimizer_updates: 0
+  primary_endpoint: final update 20 held-out task-averaged success rate
+  task_weighting: equal per held-out task
+metrics:
+  primary: heldout task-averaged binary success at update 20
+  secondary:
+    - paired per-seed heldout difference
+    - training binary-reward AUC over updates 1-20
+    - final-five-update mean training reward
+    - pass_at_4
+    - homogeneous_group_fraction
+    - nonzero_gradient_update_fraction
+    - wall_clock_and_teacher_overhead
+    - rlsd_delta_clip_and_transformed_advantage_diagnostics
+statistics:
+  unit_of_primary_score: condition-by-training-seed
+  paired_difference: rlsd_minus_baseline
+  uncertainty: paired hierarchical bootstrap
+  resampling: resample training seeds, then heldout tasks within each seed while preserving method pairing
+  bootstrap_iterations: 10000
+  bootstrap_seed: 20260915
+  headline_test: no pooled trajectory-level significance test
+integrity:
+  same_schedule_within_seed_pair: true
+  same_model_checkpoint: true
+  same_rollout_budget: true
+  config_equivalence_checker: scripts/check_formal_config_equivalence.py
+  formal_training_started_in_task10: false
