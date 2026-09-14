@@ -1,0 +1,46 @@
+--- a/skyrl-train/skyrl_train/workers/worker.py
++++ b/skyrl-train/skyrl_train/workers/worker.py
+@@ -1,4 +1,5 @@
+ import asyncio
++import json
+ import logging
+ import os
+ import socket
+@@ -811,6 +812,37 @@
+                     lam=float(terminal_rlsd_cfg.get("lambda", 0.5)),
+                     clip_range=float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2)),
+                 )
++                evidence_dir = terminal_rlsd_cfg.get("evidence_dir")
++                if evidence_dir and torch.distributed.is_initialized():
++                    rank = torch.distributed.get_rank()
++                    action_indices = loss_mask.to(dtype=torch.bool).nonzero(as_tuple=False)
++                    nonzero_indices = action_indices[
++                        advantages.detach()[action_indices[:, 0], action_indices[:, 1]].abs() > 1e-9
++                    ]
++                    if len(nonzero_indices):
++                        action_indices = torch.cat((nonzero_indices[:64], action_indices), dim=0)
++                    action_indices = action_indices[:64]
++                    delta = teacher_log_probs.detach() - action_log_probs.detach()
++                    lam = float(terminal_rlsd_cfg.get("lambda", 0.5))
++                    clip_range = float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2))
++                    weights = torch.exp(torch.sign(advantages.detach()) * delta)
++                    clipped_weights = torch.clamp(weights, 1.0 - clip_range, 1.0 + clip_range)
++                    evidence = {
++                        "rows": action_indices[:, 0].detach().cpu().tolist(),
++                        "cols": action_indices[:, 1].detach().cpu().tolist(),
++                        "raw_A": advantages.detach()[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "student_logp": action_log_probs.detach()[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "teacher_logp": teacher_log_probs.detach()[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "delta": delta[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "weight": weights[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "clipped_weight": clipped_weights[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "A_hat": advantages_for_pg.detach()[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                        "loss_mask": loss_mask.detach()[action_indices[:, 0], action_indices[:, 1]].cpu().tolist(),
++                    }
++                    evidence_path = Path(evidence_dir) / f"terminal_rlsd_evidence_step_{global_step}_rank_{rank}_local_{local_step}.json"
++                    evidence_path.parent.mkdir(parents=True, exist_ok=True)
++                    with evidence_path.open("w", encoding="utf-8") as handle:
++                        json.dump(evidence, handle, indent=2)
+             # loss function
+             # TODO: recompute advantages
+             actor_loss, clip_ratio = self.actor_loss_fn(

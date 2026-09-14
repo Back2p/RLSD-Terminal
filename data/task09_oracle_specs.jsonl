@@ -1,0 +1,3 @@
+{"task_id":"task_000000_0063591c","oracle_guideline":"Use the existing ISO-8859-1 configuration as the source, create a UTF-8 sibling with identical decoded text and Unix newlines, then append exactly one UTC audit line with the required six fields to the migration log."}
+{"task_id":"task_000000_009a1afa","oracle_guideline":"Read the solver CSV without modifying it, identify the minimum objective value, and write only the required single-line best_objective summary."}
+{"task_id":"task_000000_00b7d96d","oracle_guideline":"Create the isolated api-test virtual environment, install the exact httpx and requests versions inside it, then write the two alphabetically ordered requirement and installation records with their exact contents."}
