@@ -17,7 +17,7 @@
     "placement": {"policy_num_gpus_per_node": 4, "ref_num_gpus_per_node": 4, "critic_num_gpus_per_node": 4, "reward_num_gpus_per_node": 4, "colocate_all": false, "colocate_policy_ref": true},
     "sequence": {"max_prompt_length": 1024, "max_input_length": 2048, "max_turns": 4, "max_generate_length": 256},
     "policy": {"gradient_checkpointing": false, "fsdp_cpu_offload": true, "use_torch_compile": false, "record_memory": true},
-    "terminal_rlsd": {"enabled": true, "evidence_dir": "/mnt/data/ywj/formal_poc_v1/rlsd/evidence"},
+    "terminal_rlsd": {"enabled": true, "lambda": 0.5, "reweight_clip_range": 0.2, "oracle_required": true, "evidence_dir": "/mnt/data/ywj/formal_poc_v1/rlsd/evidence"},
     "ckpt_path": "/mnt/data/ywj/formal_poc_v1/rlsd/checkpoints",
     "export_path": "/mnt/data/ywj/formal_poc_v1/rlsd/exports",
     "checkpoint_interval": 10,
