@@ -19,7 +19,7 @@ no hidden renormalization.
 
 ## Verified locally and on the server
 
-- Formula/sign unit tests: 13 passed in the server Python 3.12.14 venv.
+- Formula/sign/provenance unit tests: 14 passed in the server Python 3.12.14 venv.
 - Analyzer preflight: PASS; no evaluation artifacts existed.
 - Real Qwen3-8B multi-turn rollout: 4 rows, 4 turns per row.
 - Mixed reward group: `[1, 1, 0, 0]`; bounded nonzero episode advantages.
