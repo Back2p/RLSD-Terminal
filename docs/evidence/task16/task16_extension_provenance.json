@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "extension_salt": "task16-training-extension-v1",
+  "extension_size": 24,
+  "generation_manifest_sha256": "901297ccaa0b727427e70dbc1cbbc692ad4f5cd61b80d1aa4ca5e96074d7b891",
+  "verifier_evidence_sha256": "8bf16fa08c9dd92c0e10e415b36d1b71d675e2da86d3093f511ee2f36826d5f7",
+  "screen_evidence_sha256": "1b2867f808824c52234df3803a3357422db7820bf8a05d73688c5efc871d6483",
+  "confirmation_evidence_sha256": "f5fb6041b5806931a6c5f355c941c6313af098094c263a79b35fc3e55bd94ea7",
+  "records": [
+    {
+      "task_id": "task_000000_38b63098",
+      "task_json_sha256": "c23b2a880886acf5cffa654bce0acb61848b930ee6a097c76b3fd6a530e57600",
+      "container_def_sha256": "ba12f97a6e24a1bb9afdbfd5906cbd0ed6e3e9683a5b68ed859de97334f218d3",
+      "initial_state_sha256": "4eceb4d24ec5d28f22dbb9b3de75d945708a3791cf8fe3ae998d26a54e88a170",
+      "final_state_sha256": "96bcd8b0086aea4e9d88a17a51cdce0a09b5d158d8f122a2f1fd05f92d98d299",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_b07a5ac0",
+      "task_json_sha256": "46dd1f6e76f49e23101413a5b95f62af2524072915dbdab98aab7494cde400e7",
+      "container_def_sha256": "d37e368be2a64a7fdcdfcdaf19bf4dc89ba498d2f2538d014bb05eeb0bc0afa9",
+      "initial_state_sha256": "2231f70d9363198e891c27dbc25624f60dcc96535690962753061c35f6e86614",
+      "final_state_sha256": "e87ca7c101bec0edca448bd5d1735c2d5cc9fa33edd2f6e4dcf2e177d7db83f4",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_29715681",
+      "task_json_sha256": "1041bb4de7629e44c8043f70d675cdb9f4aef05a4c91201843088bccc7800efb",
+      "container_def_sha256": "402801ea3fa831eae2e6fc8b9bf6c8bf73a991c2dcafd3ba8bd351573f57e4ba",
+      "initial_state_sha256": "d4fbdee881323d1b840a4ef1ab2b15349e2886d66c15f87482283b676140f47d",
+      "final_state_sha256": "90dbdc9a827c88a473463c5ff52622ae96b20a9f6112a3b4f4db6135ef763267",
+      "build_status": "PASS",
+      "verifier_status": "PASS",
+      "screen_4_successes": 0
+    },
+    {
+      "task_id": "task_000000_d1714eda",
+      "task_json_sha256": "6048f545a454c50560b39bfb225196d512b13b583e46d9dd7793f48224636604",
+      "container_def_sha256": "5ab6b47209e30e1131e128f40df6140a617db75cb14d1ddd0ac828da4c84864b",
+      "initial_state_sha256": "2f516d36380f8b1641443812e31e5cf12b6b2b01de8751f7deaeaa1448277796",
+      "final_state_sha256": "96d2b8791527375bd12f60210715999aee0d57789053b422bb685261b1c5287f",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_868720a8",
+      "task_json_sha256": "39870f92174e7bbe8e6ec8f4d75443528846e9538d64f0ddbe26028640fbcb1b",
+      "container_def_sha256": "c8efad1cce1bc1b385701638e7074f36144d953f348103be4c4803478a182477",
+      "initial_state_sha256": "c687e4b1ee837af6ac9de69c05b4a1bc570af10a52a5e4d86b2b739186720d78",
+      "final_state_sha256": "dca5bf645855ac71461489cb12025bb3f668bdf1fe4566739f7ce5d5f8fdce92",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_f79db048",
+      "task_json_sha256": "1b08d1ccc5e75ef125428b17a9bf52223d5f039c16bc0a983ea6afe9e6842919",
+      "container_def_sha256": "5448eb581485aa7c8216565f0fdc779e0ce487dccf9fc3fabe8f06f57232d21a",
+      "initial_state_sha256": "c98dbc01d8e5eebbd3cf598f34911594f3233e9b650e339063dfb856e8271cde",
+      "final_state_sha256": "593e54a8d56a4d197f693ad854293052a4189a337d18897d3cf1600fa24eabf4",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_a3a27398",
+      "task_json_sha256": "62de364567df52eda0170a45b74afb91ff871796d7c9fd7cf1b3d49816757da0",
+      "container_def_sha256": "9fdc93e04cef4d1a05bfcdd9ad15dc762a353d6cfc274bd40178e936862faa7e",
+      "initial_state_sha256": "e2fc67a34f052780b6ae7a8f3ba4c047ea5614c9b911d087467b19a0716050fa",
+      "final_state_sha256": "fe702f257b88486dd9dfd79894083013fe850060483c41d7a22b453c2ce76c4d",
+      "build_status": "PASS",
+      "verifier_status": "PASS",
+      "screen_4_successes": 1,
+      "confirmation_4_successes": 0
+    },
+    {
+      "task_id": "task_000000_24830b59",
+      "task_json_sha256": "46d3349160ec57c6f1446bca174d7a2d1ae8067503fa19c04c2429be0df32db1",
+      "container_def_sha256": "f35d7090108d820e2389e6720d8c6ceb01f8cc43634d816af5fe9f5f3be562f0",
+      "initial_state_sha256": "4c3e3eff97df5a45b50db6748777536d80db35503049621a492653c3e8f8aeb4",
+      "final_state_sha256": "0659460301f5163b3d9c3c64b015e0ad1cafda8f747154013d35f0874f9dccc4",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_3965e1a2",
+      "task_json_sha256": "d853effbc54781af2ffe3a1fc0cda3d85c9a07e1e71570feb101e6d78ed1c372",
+      "container_def_sha256": "bd3e4e2bb6a58eb6c0dc561fe92b01d8447dfe6311ca6dc60fa3d24f36145270",
+      "initial_state_sha256": "f1ed073d2152af9b44c53f8315e8f9e88f0d98ebd24aed151f90967227b8330c",
+      "final_state_sha256": "134d4dd17c66dab3866091b8008f512c2f5401d375e8173025f83e30e454c9a1",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_3bb3b916",
+      "task_json_sha256": "99fde0e50cfdcdeee2bb4ac7314fcd7fba7ed7dcad0956505220e56fb8f507f2",
+      "container_def_sha256": "9bdefbfdb26dd27cd80bcf9b469b9d8d52f208801c24980a382a015a78942a04",
+      "initial_state_sha256": "6ea0f663846ab194af3b89630be0197c9214c1190a809e77f153f9d5562d8183",
+      "final_state_sha256": "1e1a33148854fd45e12644df638e3c82a24cd195270f3587421a2dcebda4a826",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_60a4edc2",
+      "task_json_sha256": "9c87825f627b11b7405eabb16b15c8aea115e31686597a9762b8aa666a2d9768",
+      "container_def_sha256": "fd2ccdef5df6044cfca417116f2ad17902215dc3905b70da1c6336042a7972e9",
+      "initial_state_sha256": "a81e4ffafe46f56974ae2db70f5feb0529b279fbf5b772270207773a6f2c512c",
+      "final_state_sha256": "5a5b8ed4bbf6fc84214d8f162d8266ba7195fa7fbe656057cb60bf6d9d1fc7b8",
+      "build_status": "PASS",
+      "verifier_status": "PASS",
+      "screen_4_successes": 4
+    },
+    {
+      "task_id": "task_000000_18a6477f",
+      "task_json_sha256": "a45735e7469c9b18b12d3eb617bbc1a371734d0e0bb0fc8327424dc45ec7e254",
+      "container_def_sha256": "057e8e3dfa967992d1aa81075e51a6d76bb8ae530324f322bf9ab396290becfa",
+      "initial_state_sha256": "e596c2fa89cffe2fe339b344858427683e941bf538ff3b51019996e4b85055d1",
+      "final_state_sha256": "bed7fb813d63a6997309f667266cbb03b9e7124b8684b87e77deffa03099a6b0",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_1658b88a",
+      "task_json_sha256": "fd760c6441ba376542b65d1315a857a55d2ea41d2020f3278040080bc315516f",
+      "container_def_sha256": "4a359706362f03a3e59b14f46c95d796857ec7ee47e28fde25a6f8c02867a50a",
+      "initial_state_sha256": "92dd193f921961c2a1bdcee93b5a41a05bcabc7051b24024b7eae879bf1dd184",
+      "final_state_sha256": "a4fcb21c0ba8f1f4d3570d17adbf23b0ada8db66869be6a8fe2305beaeda7087",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_52ce3578",
+      "task_json_sha256": "a3f8c7af04b87ea10a08f30927def3795d9df71889af7f6b1102fdc014b3f4dc",
+      "container_def_sha256": "09fbc766281a627f3bf0f0823fb1e309c74b13bed58158ae17c53a7108b46d8f",
+      "initial_state_sha256": "b2288bcb7d5ad11b3a55ec167c598b0eb5a2c44a1666a3bd4e66b6af374a1f04",
+      "final_state_sha256": "f5ebe0b787186fa9a3231553503364a8888b0b399f156232190c301563151fbb",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_38dc0b5a",
+      "task_json_sha256": "580babb76a7ff01ce1d58e61d317fcf1e0cde76acdcf86cc5c51af2becfb66b9",
+      "container_def_sha256": "6132858bddc0edca3fe2397e2e579f6eb0689cc503430bb0e2b1e41d01790f2c",
+      "initial_state_sha256": "f85b66d1e6fb4c456f88ec95b99329d6fb898e6a7af394be204afb7856776658",
+      "final_state_sha256": "b23beeaf30b55ef7035021c843ca2add3095e499b701793b3e0902f645e67aae",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_31d042f8",
+      "task_json_sha256": "d6e5bb10e0b9714ac4212cf86803a87dda51da179acb3fb26cb048f8ec025a31",
+      "container_def_sha256": "1ac8cb7d84db7ed6de3c27616ef33a25ea4afc0dfd527a34cbe039bf6c9ac7e3",
+      "initial_state_sha256": "ff02e87157456d9757a895ea24dcda269cd0c3685d56cef3c08b8d174daed15e",
+      "final_state_sha256": "e3ec9b04a701fcd5244db84b4bad2fd3113d351cb0453ebb7f1aba38f9d4164e",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_686e28d2",
+      "task_json_sha256": "b3b9c80c697ed4f66ffb6fffcd49f86ea96051e7aaa1b4e780533c0e39c4a96e",
+      "container_def_sha256": "9a68fe8c2683e1cf7198c238884e6176caabd79b7665de4242b147ba3b1fbfeb",
+      "initial_state_sha256": "f85d9fa8f9787cfe072fd930382bb18afb257c9bc40bb1a7fdd7a930dcae4a58",
+      "final_state_sha256": "0d38baf1108b11bc7506f399cecaf93debb6748e4f08e6ed181ccbb63a1e53cd",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_530a8b56",
+      "task_json_sha256": "67099f1dced156f8eebe0e3be435c7988c0499a0e1c1bcb9e7f1716cfb1db482",
+      "container_def_sha256": "e07b686b66b097167ff44492ab3948e6900a522bc18988386d0a2ad5b1b0c0c4",
+      "initial_state_sha256": "5b87edf48be97ae9cb42a360f366d47c9cf7063b5c2af1ca08ee2ec9dc141464",
+      "final_state_sha256": "22d9bc9e0c5b8650384af5179ad0a02fa6b3b0c11fa8d06a601b0e112753518b",
+      "build_status": "FAIL",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_89e3f2d2",
+      "task_json_sha256": "e7773e03acce0e6d335d3f5f78b87bfff9b31e99d8f0a285620fa9848bb0856f",
+      "container_def_sha256": "bdcb33785349bd91ade5cb8f950a6382f3fea4ddbd421ffa7a4864ce7097d4e2",
+      "initial_state_sha256": "998ebe86d7f5e4b4b673202e3849c8b83eaddf8238c38ffa0a74bda45874455c",
+      "final_state_sha256": "a68c93367f2f2631fc1c23e0f69429ada49e64702d6217f74ad3ba06e89d5b0e",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_23614fef",
+      "task_json_sha256": "0404ad921a41202ecdd11750dadb36782ceb25db0389180f478cddfd6e5b642f",
+      "container_def_sha256": "059b4e682ba9fcc4d86c2ca8a45e54074de4cd8da5b801615fd93bf6abee233b",
+      "initial_state_sha256": "bbfacc9e337f9a023e01661dd99a47eb9298760b1c3be463ff5fba29d4910da7",
+      "final_state_sha256": "8a5ed6bd262743bd7eb4aaa4723c27a5ec3b7c52dcf664690d204a3de5b2f53c",
+      "build_status": "PASS",
+      "verifier_status": "PASS",
+      "screen_4_successes": 2,
+      "confirmation_4_successes": 3
+    },
+    {
+      "task_id": "task_000000_48af075c",
+      "task_json_sha256": "9dc3bf89c9b9b33d7f957a4d896ad12e6178e853564436832110e31fde816973",
+      "container_def_sha256": "ae9a33570512f9d2c1d558b571279c999a9cb50de5dd4eac5251909c53b12ff1",
+      "initial_state_sha256": "12cb7768891ded4f2202d01b18994c54a1126cd736da694790b493abf2e1c351",
+      "final_state_sha256": "44e23630a47663b8c73aa92d154ef46d03a924f2b1ff560135c62d85ac56dccc",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_13902a76",
+      "task_json_sha256": "8f5b96fa82459608cef801325a6b246786623e4ca6668657fce40c35893b15d8",
+      "container_def_sha256": "ffd7f6d5d7b10762f3e2ea46ee7b216403bff2b70ef7bfd0fa158e5fc5519be5",
+      "initial_state_sha256": "54043c01e04526b83b8a14683a91ffea316dcc8395d3f349ee9602526aa1a7f1",
+      "final_state_sha256": "4c0319870d0fc54d2b8cee12343e434dc3578fb5bf36e3c079e8bf4d03d764ae",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_be8d077d",
+      "task_json_sha256": "0a4f859a8e161d36dfe138ccca1410561b46beeaccd12de130f80e4c73329190",
+      "container_def_sha256": "605e5129a0db00ad165dc0f29ce91422e81e8d4f7344a564ca981cb73cba0872",
+      "initial_state_sha256": "8a08567eae9f9be4847ff74d96b7ff98d2deb23c8bc08f874c80e652d69888b5",
+      "final_state_sha256": "e353e1c14e262978ef3d268ce3284b709ad0b97f43466666b1ff94ff5ad7849b",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    },
+    {
+      "task_id": "task_000000_19ea1bec",
+      "task_json_sha256": "b6863bbb7bf464d893ccea153dc9857d8c6db4cf7a79174c0bce61a272150df5",
+      "container_def_sha256": "c13a28b8eec37167706541deb44331a4b86b442ce9947a6c0ad0d6619df1773f",
+      "initial_state_sha256": "5cca9511d92027e895b52f8bf184305e34319d069ff07d705bb795a6559489f9",
+      "final_state_sha256": "8192bbbd23701d0b23c3f2db6d7db5d3d37c4733b6ce4335005713c23b0731fa",
+      "build_status": "PASS",
+      "verifier_status": "FAIL"
+    }
+  ]
+}
+

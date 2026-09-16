@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_BEFORE_OPTIMIZER_UPDATE",
+  "teacher_only": true,
+  "derivation_rule": "Abstracted only from retained task.json description/truth and verifier/reference identity; no student rollout, reward, or successful student command trace was used.",
+  "student_path_rule": "Baseline and hindsight student rollouts receive no guideline. Evaluation receives no guideline.",
+  "records": [
+    {
+      "task_id": "task_000000_8f0f80f8",
+      "task_json_sha256": "67ef6560c0f525747a186b6c242293089c42a0c57e5e427aae8d0664b2b2a6db",
+      "reference_solution_sha256": "744f5867f89cf516f9ba16e0120a6898c976309dbf4bddf24fab8d4504dbf73d",
+      "guideline": "Create /home/user/tools/my_script.sh with the exact bash content that prints the required message, create /home/user/tools/config.conf with the exact three key-value lines, and create validation_report.txt documenting expected and actual contents. Keep files regular and use specified user-readable permissions; use no external services or privileged operations."
+    },
+    {
+      "task_id": "task_000000_c29fe900",
+      "task_json_sha256": "68c5a76939cd100c866200840bf666122fbbc01e402ea7044cfe1d01556be842",
+      "reference_solution_sha256": "46cb09db9bf99c26e4b37aeba1ebf67f79ef8fbf1502d5dd1cedb00855c96c4d",
+      "guideline": "Under /home/user/tools, create run_script.sh with the exact required success-message shell content, config.conf with the exact [config] key/value, and validation_report.txt with the prescribed expected-versus-actual report. Keep stated permissions and use only local unprivileged filesystem operations."
+    },
+    {
+      "task_id": "task_000000_23614fef",
+      "task_json_sha256": "0404ad921a41202ecdd11750dadb36782ceb25db0389180f478cddfd6e5b642f",
+      "reference_solution_sha256": "e332b5fefde75dafccf74533a7efd1d78cd032a6f8dd6cb13c59becbf24f70ec",
+      "guideline": "Build the deterministic /home/user/docs tree with notes/animals, notes/scientific, notes/culture, the six named Markdown files and exact titles/content. Write /home/user/docs/index.md with one path-and-title line per note in required order; use ordinary user-readable files and no network or root access."
+    },
+    {
+      "task_id": "task_000000_4f4cab71",
+      "task_json_sha256": "a17a11cfd1d59116c2c0063723d743a8dcc3f88b42745bf5346cf39c1326bcdf",
+      "reference_solution_sha256": "a9a2abb968b352e6154d816654c4f7f5d7f36ca90983babf08debae4ae99144e",
+      "guideline": "Under /home/user/tools, create setup_env.sh with exact environment-setting shell text, config.ini with exact Settings values, and validation_report.txt confirming contents and regular-file permissions. Complete locally without network, root, ownership checks, or external state."
+    }
+  ]
+}
+

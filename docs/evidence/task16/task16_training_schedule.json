@@ -1,0 +1,811 @@
+{
+  "schema_version": 1,
+  "protocol": "task16-hierarchical-gating-pilot-v1",
+  "status": "FROZEN_BEFORE_OPTIMIZER_UPDATE",
+  "training_seeds": [
+    17,
+    41
+  ],
+  "updates_per_run": 5,
+  "tasks_per_update": 4,
+  "rollouts_per_task": 4,
+  "trajectories_per_run": 80,
+  "total_training_trajectories": 480,
+  "selected_task_order": [
+    "task_000000_8f0f80f8",
+    "task_000000_c29fe900",
+    "task_000000_23614fef",
+    "task_000000_4f4cab71"
+  ],
+  "paired_schedule_rule": "The same ordered four-task, four-rollout schedule is used for all three arms within each seed.",
+  "updates": {
+    "17": [
+      {
+        "update": 1,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 2,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 3,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 4,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 5,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      }
+    ],
+    "41": [
+      {
+        "update": 1,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 2,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 3,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 4,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      },
+      {
+        "update": 5,
+        "task_ids": [
+          "task_000000_8f0f80f8",
+          "task_000000_c29fe900",
+          "task_000000_23614fef",
+          "task_000000_4f4cab71"
+        ],
+        "rollouts_per_task": 4,
+        "trajectory_slots": [
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_8f0f80f8",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_c29fe900",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_23614fef",
+            "rollout_index": 3
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 0
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 1
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 2
+          },
+          {
+            "task_id": "task_000000_4f4cab71",
+            "rollout_index": 3
+          }
+        ]
+      }
+    ]
+  },
+  "evaluation_tasks": [
+    "task_000000_9fdb2890",
+    "task_000000_d7c3f57d",
+    "task_000000_3486180d",
+    "task_000000_8e562345",
+    "task_000000_3edeb64e",
+    "task_000000_5e17151b"
+  ],
+  "evaluation_seeds": [
+    211,
+    223,
+    227,
+    229
+  ],
+  "evaluation_checkpoints": [
+    "update_0_final",
+    "update_1_final",
+    "update_2_final",
+    "update_3_final",
+    "update_4_final",
+    "update_5_final"
+  ],
+  "evaluation_trajectories": 144
+}
+

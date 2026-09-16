@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_BEFORE_OPTIMIZER_UPDATE",
+  "runtime_source": "/mnt/data/ywj/rlsd_terminal_runtime08/project/scripts/materialize_turn_credit_pilot_config.py",
+  "resolved_config_directory": "/mnt/data/ywj/task16_hierarchical_gate_v1/freeze/resolved_configs",
+  "configs": {
+    "baseline_seed17": "7c3f1e01fa42a0b6f12862395acb24d2fdb241a99663bbc3dccb7b09e53034e2",
+    "baseline_seed41": "06d006f385a5d1a46b8d602efc89664a124a76f995f38cc0cf582c03d0007c76",
+    "hindsight_seed17": "3d5186612b4479507fd932384e385ad6de66f9c24df823911695fb6215c011e5",
+    "hindsight_seed41": "e99397838dbe1967ea5424c5871207353ce195b3a08a7e2be04ad42f787b987e",
+    "hierarchical_seed17": "6f793e16a5bdc13ace04e78d2e4d505fbb2a3379629c84a56204754af83c0c41",
+    "hierarchical_seed41": "6a0ebc7b7f326e9de2458614f0d7b9cd8bb526c6573ff1f635626fcc46e7eb01"
+  },
+  "shared_settings": {
+    "model": "Qwen3-8B",
+    "training_seeds": [17, 41],
+    "updates": 5,
+    "tasks_per_update": 4,
+    "rollouts_per_task": 4,
+    "gradient_checkpointing": true,
+    "optimizer_checkpoint_retention": 0,
+    "hf_save_interval": 5,
+    "hindsight_beta": 0.5,
+    "hindsight_turn_clip": 1.0,
+    "rlsd_lambda": 0.5,
+    "rlsd_token_clip": 0.2,
+    "hierarchical_token_sign_source": "A_turn"
+  }
+}
