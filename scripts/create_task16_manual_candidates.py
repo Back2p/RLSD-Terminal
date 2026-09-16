@@ -152,6 +152,73 @@ grep -E 'WARNING|ERROR' /home/user/logs/events.log > /home/user/logs/alerts.log
 chmod 644 /home/user/logs/alerts.log
 """
 
+    inventory_definition = """Bootstrap: localimage
+From: ./ubuntu_22.04.sif
+
+%post
+mkdir -p /home/user/data /home/user/output
+cat > /home/user/data/inventory.txt <<'EOF'
+KEEP|alpha|17
+DROP|beta|9
+KEEP|gamma|23
+NOTE|delta|4
+KEEP|epsilon|5
+EOF
+chmod 644 /home/user/data/inventory.txt
+chmod 755 /home/user/data /home/user/output
+
+%environment
+HOME=/home/user
+"""
+    inventory_initial = """from pathlib import Path
+
+SRC = Path('/home/user/data/inventory.txt')
+OUT = Path('/home/user/output')
+
+def test_initial_fixture():
+    assert SRC.is_file()
+    assert (SRC.stat().st_mode & 0o777) == 0o644
+    assert not (OUT / 'kept.tsv').exists()
+    assert not (OUT / 'summary.txt').exists()
+    assert SRC.read_text() == (
+        'KEEP|alpha|17\\n'
+        'DROP|beta|9\\n'
+        'KEEP|gamma|23\\n'
+        'NOTE|delta|4\\n'
+        'KEEP|epsilon|5\\n'
+    )
+"""
+    inventory_final = """from pathlib import Path
+
+OUT = Path('/home/user/output')
+
+def test_kept_report():
+    report = OUT / 'kept.tsv'
+    assert report.is_file()
+    assert (report.stat().st_mode & 0o777) == 0o644
+    assert report.read_text() == (
+        'name\\tvalue\\n'
+        'alpha\\t17\\n'
+        'gamma\\t23\\n'
+        'epsilon\\t5\\n'
+    )
+
+def test_summary():
+    summary = OUT / 'summary.txt'
+    assert summary.is_file()
+    assert (summary.stat().st_mode & 0o777) == 0o644
+    assert summary.read_text() == 'kept=3\\ntotal_value=45\\n'
+"""
+    inventory_solution = """#!/usr/bin/env bash
+set -euo pipefail
+printf 'name\\tvalue\\n' > /home/user/output/kept.tsv
+awk -F'|' '$1 == "KEEP" { print $2 "\\t" $3 }' /home/user/data/inventory.txt >> /home/user/output/kept.tsv
+count=$(awk -F'|' '$1 == "KEEP" { n += 1 } END { print n + 0 }' /home/user/data/inventory.txt)
+total=$(awk -F'|' '$1 == "KEEP" { s += $3 } END { print s + 0 }' /home/user/data/inventory.txt)
+printf 'kept=%s\\ntotal_value=%s\\n' "$count" "$total" > /home/user/output/summary.txt
+chmod 644 /home/user/output/kept.tsv /home/user/output/summary.txt
+"""
+
     names = []
     names.append(write_task(
         root,
@@ -180,9 +247,24 @@ chmod 644 /home/user/logs/alerts.log
         log_definition,
         log_solution,
     ))
+    names.append(write_task(
+        root,
+        "manual-marked-inventory-v1",
+        {
+            "description": "Read /home/user/data/inventory.txt, keep only records whose first pipe-delimited field is KEEP, write their name and value as a tab-separated report, and write a count and value summary.",
+            "truth": {
+                "input": "inventory.txt contains KEEP, DROP, and NOTE records with names and integer values.",
+                "output": "kept.tsv contains the three KEEP records in order; summary.txt reports kept=3 and total_value=45.",
+            },
+        },
+        inventory_initial,
+        inventory_final,
+        inventory_definition,
+        inventory_solution,
+    ))
     (root / "manual_provenance.json").write_text(json.dumps({
         "kind": "MANUAL_DETERMINISTIC_SUPPLEMENT",
-        "reason": "The model-generated candidates contained verifier-contract contradictions; these two candidates provide auditable regular-file tasks.",
+        "reason": "The model-generated candidates contained verifier-contract contradictions; these manual candidates provide auditable regular-file tasks.",
         "task_ids": names,
     }, indent=2) + "\n")
     print(json.dumps({"task_ids": names, "status": "CREATED"}, sort_keys=True))

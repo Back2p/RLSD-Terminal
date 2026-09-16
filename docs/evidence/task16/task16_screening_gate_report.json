@@ -1,0 +1,48 @@
+{
+  "task": "Task 16 hierarchical gating pilot",
+  "status": "PRETRAINING_GATE_FAILED_NO_TRAINING",
+  "identity_reservation": {
+    "blind_task_ids_reserved_before_reward_screening": true,
+    "blind_task_count": 6,
+    "blind_tasks_screened": false
+  },
+  "eligible_screening": {
+    "rollout_policy": "Qwen3-8B base model, 4 rollouts per candidate; task_000000_09214935 received one declared retry for 8 total rollouts",
+    "results": [
+      {"task_id": "task_000000_4f4cab71", "rollouts": 4, "successes": 2, "success_rate": 0.5, "classification": "MIXED"},
+      {"task_id": "task_000000_8f0f80f8", "rollouts": 4, "successes": 2, "success_rate": 0.5, "classification": "MIXED"},
+      {"task_id": "task_000000_c29fe900", "rollouts": 4, "successes": 2, "success_rate": 0.5, "classification": "MIXED"},
+      {"task_id": "task_000000_09214935", "rollouts": 8, "successes": 0, "success_rate": 0.0, "classification": "FLOOR"},
+      {"task_id": "task_000000_5bc210dd", "rollouts": 4, "successes": 0, "success_rate": 0.0, "classification": "FLOOR"},
+      {"task_id": "task_000000_08e0db8d", "rollouts": 4, "successes": 0, "success_rate": 0.0, "classification": "FLOOR"},
+      {"task_id": "task_000000_4ab479be", "rollouts": 4, "successes": 0, "success_rate": 0.0, "classification": "FLOOR"},
+      {"task_id": "task_000000_594653ec", "rollouts": 4, "successes": 0, "success_rate": 0.0, "classification": "FLOOR"}
+    ],
+    "mixed_task_count": 3,
+    "required_mixed_task_count": 4
+  },
+  "excluded_exploratory_candidate": {
+    "task_id": "task_000000_beb73e6a",
+    "rollouts": 4,
+    "successes": 0,
+    "reason": "manual supplement created after eligible screening; excluded from the candidate pool and decision"
+  },
+  "training": {
+    "optimizer_updates": 0,
+    "runs_started": 0,
+    "training_trajectories": 0
+  },
+  "evaluation": {
+    "blind_tasks_touched": false,
+    "evaluation_trajectories": 0,
+    "rewards_read": false
+  },
+  "server_evidence_sha256": {
+    "training_screen.json": "7a823f18837823c3754e6372fcc083de9cf70bccb3afe4f8f3059235ec5f280f",
+    "training_screen_retry_09214935.json": "870aa20d8fec0c33f9bf17e2fabfe7a6beb63fb07ecc7357ce05ee0c75e6c31d",
+    "training_screen_08e0db8d_retry.json": "f61de87f4bf1d14d6f8e58eda66dbfc49771f2456be5c6fe4e986e7d17668c34",
+    "training_screen_4ab479be.json": "4d11d85a90e2b65a63dcd2477349a02dcb8d65a85581b1e6613515f92afca9b4",
+    "training_screen_594653ec.json": "4729ebccc1333d9424be23f40c485be721eec1612971e82580db244ad6ebd1e5"
+  },
+  "runtime_note": "Generation-only runs used 2x RTX 4090 on the project-owned Ray/vLLM paths. The known generation-only teardown warning did not affect saved screening results."
+}

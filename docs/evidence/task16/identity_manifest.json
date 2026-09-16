@@ -40,9 +40,41 @@
     {"task_id": "task_000000_5bc210dd", "source": "model_generated", "container_sha256": "f2fdd2d89121edf9a1e8a6b451abb4fa99b81c7693fe0f8b1569b7746425e102"}
   ],
   "screening": {
-    "status": "NOT_RUN",
-    "screened_task_ids": []
+    "status": "MIXED_TRAINING_TASK_GATE_FAIL_NO_TRAINING",
+    "screened_task_ids": [
+      "task_000000_4f4cab71",
+      "task_000000_8f0f80f8",
+      "task_000000_c29fe900",
+      "task_000000_09214935",
+      "task_000000_5bc210dd",
+      "task_000000_08e0db8d",
+      "task_000000_4ab479be",
+      "task_000000_594653ec"
+    ],
+    "eligible_screening_results": {
+      "task_000000_4f4cab71": {"rollouts": 4, "successes": 2, "classification": "MIXED"},
+      "task_000000_8f0f80f8": {"rollouts": 4, "successes": 2, "classification": "MIXED"},
+      "task_000000_c29fe900": {"rollouts": 4, "successes": 2, "classification": "MIXED"},
+      "task_000000_09214935": {"rollouts": 8, "successes": 0, "classification": "FLOOR"},
+      "task_000000_5bc210dd": {"rollouts": 4, "successes": 0, "classification": "FLOOR"},
+      "task_000000_08e0db8d": {"rollouts": 4, "successes": 0, "classification": "FLOOR"},
+      "task_000000_4ab479be": {"rollouts": 4, "successes": 0, "classification": "FLOOR"},
+      "task_000000_594653ec": {"rollouts": 4, "successes": 0, "classification": "FLOOR"}
+    },
+    "mixed_task_count": 3,
+    "required_mixed_task_count": 4,
+    "optimizer_updates_started": 0,
+    "primary_evaluation_trajectories": 0
   },
+  "post_screen_exploratory_excluded": [
+    {
+      "task_id": "task_000000_beb73e6a",
+      "source": "manual_deterministic",
+      "rollouts": 4,
+      "successes": 0,
+      "reason_excluded": "created after observing the eligible screening results; not part of the frozen candidate pool"
+    }
+  ],
   "server_full_manifest_sha256": "135594bd177bbdd249e0e2f6624a9e14805190c2d6b86e5a9a9810284672f065",
   "manual_candidate_note": "Manual deterministic candidates are explicitly labeled in source."
 }

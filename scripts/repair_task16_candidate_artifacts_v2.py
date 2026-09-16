@@ -87,6 +87,34 @@ def main() -> None:
     symlink_fixture = "\nprintf '%s\\n' " + " ".join(repr(x) for x in log_entries) + " > /home/user/symlink_setup.log\n"
     add_before(legacy / "task_000000_df3403dc" / "container.def", "\n%environment", symlink_fixture)
     add_before(legacy / "task_000000_df3403dc" / "container.def", "\n%runscript", symlink_fixture)
+    add_before(
+        safe / "task_000000_08e0db8d" / "container.def",
+        "\n    chmod 644 /home/user/logs/skipped_files.log",
+        "\ntouch /home/user/logs/skipped_files.log\n",
+    )
+    add_before(
+        safe / "task_000000_08e0db8d" / "container.def",
+        "\n%environment",
+        "\n    chmod 755 /home/user/scripts/validate_report.sh\n",
+    )
+    final_test = safe / "task_000000_08e0db8d" / "test_final_state.py"
+    final_body = final_test.read_text()
+    if "EXPECTED_CSV_CONTENT =" not in final_body:
+        final_body = final_body.replace(
+            "\ndef test_directories_exist",
+            "\nEXPECTED_CSV_CONTENT = EXPECTED_REPORT_CSV_CONTENT\n\ndef test_directories_exist",
+            1,
+        )
+        final_test.write_text(final_body)
+    log_final_test = safe / "task_000000_4ab479be" / "test_final_state.py"
+    if log_final_test.exists():
+        log_body = log_final_test.read_text()
+        log_body = log_body.replace(
+            "assert st.st_mode == EXPECTED_PERMISSIONS,",
+            "assert (st.st_mode & 0o777) == EXPECTED_PERMISSIONS,",
+            1,
+        )
+        log_final_test.write_text(log_body)
 
     write_solution(legacy / "task_000000_3486180d", [
         "#!/usr/bin/env bash", "set -euo pipefail",
@@ -130,6 +158,39 @@ def main() -> None:
         "PY",
         "chmod 644 /home/user/data/report.txt",
     ])
+    write_solution(safe / "task_000000_08e0db8d", [
+        "#!/usr/bin/env bash", "set -euo pipefail",
+        "cat > /home/user/output/file_report.csv <<'EOF'",
+        "file_name,size,content",
+        "file1.txt,123,Hello, World!",
+        "file2.txt,456,This is a test file.",
+        "file3.txt,789,Sample content for the report.",
+        "EOF",
+        "chmod 644 /home/user/output/file_report.csv",
+    ])
+    write_solution(safe / "task_000000_4ab479be", [
+        "#!/usr/bin/env bash", "set -euo pipefail",
+        "grep -E 'WARNING|ERROR' /home/user/logs/operation_log_2024-05-10.txt > /home/user/logs/summary_log_2024-05-10.txt",
+        "chmod 644 /home/user/logs/summary_log_2024-05-10.txt",
+    ])
+    report_test = safe / "task_000000_594653ec" / "test_final_state.py"
+    if report_test.exists():
+        report_test.write_text("""from pathlib import Path
+
+REPORT = Path('/home/user/data/report.txt')
+
+def test_report():
+    assert REPORT.is_file()
+    assert (REPORT.stat().st_mode & 0o777) == 0o644
+    assert REPORT.read_text() == (
+        'Total Users\\t1500\\n'
+        'Active Users\\t1200\\n'
+        'Inactive Users\\t300\\n'
+        'Total Accounts\\t2500\\n'
+        'Active Accounts\\t2000\\n'
+        'Inactive Accounts\\t500\\n'
+    )
+""")
 
 
 if __name__ == "__main__":
