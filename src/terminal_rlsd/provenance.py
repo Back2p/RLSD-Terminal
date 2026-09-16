@@ -59,6 +59,10 @@ class TurnProvenance:
     clipped_token_weights: tuple[float, ...] | None = None
     effective_multipliers: tuple[float, ...] | None = None
     token_advantages: tuple[float, ...] | None = None
+    critic_score: float | None = None
+    critic_z: float | None = None
+    turn_advantage: float | None = None
+    critic_fallback: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -87,6 +91,10 @@ class TurnProvenance:
                 None if self.effective_multipliers is None else list(self.effective_multipliers)
             ),
             "token_advantages": None if self.token_advantages is None else list(self.token_advantages),
+            "critic_score": self.critic_score,
+            "critic_z": self.critic_z,
+            "turn_advantage": self.turn_advantage,
+            "critic_fallback": self.critic_fallback,
         }
 
     @classmethod
@@ -113,6 +121,12 @@ class TurnProvenance:
             clipped_token_weights=_tuple_floats(payload.get("clipped_token_weights")),
             effective_multipliers=_tuple_floats(payload.get("effective_multipliers")),
             token_advantages=_tuple_floats(payload.get("token_advantages")),
+            critic_score=None if payload.get("critic_score") is None else float(payload["critic_score"]),
+            critic_z=None if payload.get("critic_z") is None else float(payload["critic_z"]),
+            turn_advantage=(
+                None if payload.get("turn_advantage") is None else float(payload["turn_advantage"])
+            ),
+            critic_fallback=bool(payload.get("critic_fallback", False)),
         )
 
 
@@ -364,6 +378,13 @@ def validate_provenance(record: TrajectoryProvenance) -> None:
         ):
             if values is not None and len(values) != action_length:
                 raise AssertionError(f"{name} span length mismatch")
+        for value, name in (
+            (turn.critic_score, "critic score"),
+            (turn.critic_z, "critic z"),
+            (turn.turn_advantage, "turn advantage"),
+        ):
+            if value is not None and not _finite(value):
+                raise AssertionError(f"{name} must be finite")
     if reconstructed != list(response):
         raise AssertionError("action/observation spans do not reconstruct flattened response")
     if record.teacher_target_response_ids is not None:
@@ -372,7 +393,7 @@ def validate_provenance(record: TrajectoryProvenance) -> None:
 
 def attach_token_credit_evidence(
     record: TrajectoryProvenance,
-    evidence_by_turn: Mapping[int, Mapping[str, Sequence[float]]],
+    evidence_by_turn: Mapping[int, Mapping[str, Any]],
 ) -> TrajectoryProvenance:
     """Return a record with derived token-credit arrays attached compactly."""
 
@@ -381,6 +402,16 @@ def attach_token_credit_evidence(
         evidence = evidence_by_turn.get(turn.turn_index)
         if evidence is None:
             raise ValueError(f"missing token-credit evidence for turn {turn.turn_index}")
+        required = (
+            "teacher_student_delta",
+            "raw_token_weight",
+            "clipped_token_weight",
+            "effective_multiplier",
+            "token_advantage",
+        )
+        missing = [key for key in required if key not in evidence or evidence[key] is None]
+        if missing:
+            raise ValueError(f"missing token-credit evidence fields for turn {turn.turn_index}: {missing}")
         updated_turns.append(
             replace(
                 turn,
@@ -389,6 +420,14 @@ def attach_token_credit_evidence(
                 clipped_token_weights=_tuple_floats(evidence.get("clipped_token_weight")),
                 effective_multipliers=_tuple_floats(evidence.get("effective_multiplier")),
                 token_advantages=_tuple_floats(evidence.get("token_advantage")),
+                critic_score=(
+                    None if evidence.get("critic_score") is None else float(evidence["critic_score"])
+                ),
+                critic_z=None if evidence.get("critic_z") is None else float(evidence["critic_z"]),
+                turn_advantage=(
+                    None if evidence.get("turn_advantage") is None else float(evidence["turn_advantage"])
+                ),
+                critic_fallback=bool(evidence.get("critic_fallback", False)),
             )
         )
     result = replace(record, turns=tuple(updated_turns))

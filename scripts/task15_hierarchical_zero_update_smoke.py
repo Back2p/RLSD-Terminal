@@ -25,6 +25,12 @@ def _group_advantages(rewards: list[float]) -> list[float]:
 
 
 def _hindsight_turn_advantages(rows: list[dict], episode_advantages: list[float]) -> dict[tuple[str, int], float]:
+    return _hindsight_turn_credit(rows, episode_advantages)[0]
+
+
+def _hindsight_turn_credit(
+    rows: list[dict], episode_advantages: list[float]
+) -> tuple[dict[tuple[str, int], float], dict[tuple[str, int], dict[str, float | bool]]]:
     values = [
         float(item["credit_score"])
         for row in rows
@@ -36,6 +42,7 @@ def _hindsight_turn_advantages(rows: list[dict], episode_advantages: list[float]
     variance = sum((value - mean) ** 2 for value in values) / len(values)
     std = math.sqrt(variance)
     result: dict[tuple[str, int], float] = {}
+    details: dict[tuple[str, int], dict[str, float | bool]] = {}
     for row, episode_advantage in zip(rows, episode_advantages):
         for item in row["critic_records"]:
             score = float(item["credit_score"])
@@ -44,7 +51,13 @@ def _hindsight_turn_advantages(rows: list[dict], episode_advantages: list[float]
             if not math.isfinite(value):
                 raise ValueError("non-finite hindsight turn advantage")
             result[(row["rollout_id"], int(item["turn_index"]))] = value
-    return result
+            details[(row["rollout_id"], int(item["turn_index"]))] = {
+                "critic_score": score,
+                "critic_z": z,
+                "turn_advantage": value,
+                "critic_fallback": False,
+            }
+    return result, details
 
 
 def _score_log_probs(model, input_ids: list[int], response_ids: list[int], device) -> list[float]:
@@ -259,7 +272,7 @@ async def _run_real_smoke(cfg, task_ids: list[str], task_root: Path, output_path
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    scores = _hindsight_turn_advantages(rows, episode_advantages)
+    scores, credit_details = _hindsight_turn_credit(rows, episode_advantages)
     evidence_records = []
     aggregate_diagnostics = []
     for record_index, record in enumerate(records):
@@ -283,6 +296,8 @@ async def _run_real_smoke(cfg, task_ids: list[str], task_root: Path, output_path
         )
         evidence = diagnostics["token_evidence"][0]["turns"]
         evidence_by_turn = {int(item["turn_index"]): item for item in evidence}
+        for turn_index, item in evidence_by_turn.items():
+            item.update(credit_details[(record.rollout_id, turn_index)])
         evidence_record = attach_token_credit_evidence(record, evidence_by_turn)
         evidence_records.append(_compact_record(evidence_record.to_dict()))
         aggregate_diagnostics.append({key: value for key, value in diagnostics.items() if key != "token_evidence"})

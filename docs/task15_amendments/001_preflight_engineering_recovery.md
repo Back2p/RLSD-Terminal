@@ -19,6 +19,10 @@ or primary evaluation trajectory. The initial preregistration remains unchanged.
    HF teacher forward could run after student and critic vLLM engines were
    released. The student/critic placement group, model, task IDs, seed and
    estimator parameters were unchanged.
+4. Turn provenance was extended before the final smoke to persist the critic
+   score, normalized critic z, transformed `A_turn`, fallback flag, and all
+   token-level evidence fields. This is an observability completion, not an
+   estimator or training change.
 
 ## Evidence boundary
 
@@ -27,7 +31,8 @@ the real student/critic engines but failed before teacher forward because the
 orchestration worker had no CUDA device. No optimizer update occurred in any
 attempt. The subsequent smoke passed with `optimizer_updates=0`.
 
-Implementation commits: `c4fd69d`, `84994d1`, `1aeaabb`.
+Implementation commits: `c4fd69d`, `84994d1`, `1aeaabb`, plus the final
+provenance completion commit recorded with this amendment.
 
 This record does not authorize training, evaluation, task selection by reward,
 or any change to the Task-15 scientific endpoint.

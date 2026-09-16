@@ -13,12 +13,12 @@
   "attempted": [
     {
       "task_id": "task_000000_0033979a",
-      "rewards": [1.0, 1.0, 0.0, 0.0],
+      "rewards": [1.0, 1.0, 0.0, 1.0],
       "mixed_reward": true
     }
   ],
   "selected_task_id": "task_000000_0033979a",
-  "episode_advantages": [0.99999998, 0.99999998, -0.99999998, -0.99999998],
+  "episode_advantages": [0.57735026, 0.57735026, -1.73205077, 0.57735026],
   "turn_counts": [4, 4, 4, 4],
   "critic_valid_count": 4,
   "provenance_count": 4,
@@ -33,7 +33,14 @@
     "nontrivial_turn_variation": true,
     "nontrivial_token_variation": true,
     "student_rollout_policy_exposed_to_hindsight": false,
-    "optimizer_updates": 0
+    "optimizer_updates": 0,
+    "turn_provenance_fields": [
+      "critic_score",
+      "critic_z",
+      "turn_advantage",
+      "critic_fallback"
+    ],
+    "all_turns_have_complete_credit_provenance": true
   },
   "fixed_parameters": {
     "beta": 0.5,
@@ -43,13 +50,13 @@
     "token_clip": 0.2
   },
   "changed_action_token_fraction_by_rollout": [
-    0.5578231293,
-    0.4955223881,
-    0.5569334837,
-    0.5984162896
+    0.4879120879,
+    0.5384615385,
+    0.5937859609,
+    0.5735294118
   ],
   "teacher_forward": "real Qwen3-8B HF inference_mode, privileged guideline teacher-only",
-  "smoke_output_sha256": "a33792ce8b41b380379482a20e6c977feb75453358e75658fc2d910852d90f0f",
+  "smoke_output_sha256": "b8d5aeceade674a98901e11c69f4c1c44febf3ce8095a47ab9397742d7405f71",
   "semantic_export": {
     "path": "/mnt/data/ywj/turn_credit_pilot_v1/runs/task15_zero_update/export_smoke/update_0_final",
     "metadata_sha256": "aeb8fc86e464f5c14ef07ce1378a72af8b4ba960aa23e8fd29b7464458b733b1",

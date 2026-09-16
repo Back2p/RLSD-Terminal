@@ -6,6 +6,7 @@ from terminal_rlsd import (
     HierarchicalCreditConfig,
     TurnCreditConfig,
     assert_teacher_targets_equal,
+    attach_token_credit_evidence,
     build_trajectory_provenance,
     estimate_turn_credit,
     build_hierarchical_terminal_rlsd_advantages,
@@ -257,3 +258,38 @@ def test_hierarchical_fails_closed_on_teacher_target_mismatch():
             [record],
             {("r0", 0): 1.0, ("r0", 1): 1.0},
         )
+
+
+def test_token_credit_evidence_preserves_turn_credit_provenance():
+    record = _hierarchical_record()
+    updated = attach_token_credit_evidence(
+        record,
+        {
+            0: {
+                "teacher_student_delta": [0.1, -0.1],
+                "raw_token_weight": [1.1, 0.9],
+                "clipped_token_weight": [1.1, 0.9],
+                "effective_multiplier": [1.05, 0.95],
+                "token_advantage": [1.05, 0.95],
+                "critic_score": 0.8,
+                "critic_z": 1.0,
+                "turn_advantage": 1.0,
+                "critic_fallback": False,
+            },
+            1: {
+                "teacher_student_delta": [0.2, -0.2],
+                "raw_token_weight": [0.8, 1.2],
+                "clipped_token_weight": [0.8, 1.2],
+                "effective_multiplier": [0.9, 1.1],
+                "token_advantage": [-0.9, -1.1],
+                "critic_score": -0.4,
+                "critic_z": -1.0,
+                "turn_advantage": -1.0,
+                "critic_fallback": False,
+            },
+        },
+    )
+    assert updated.turns[0].critic_score == 0.8
+    assert updated.turns[1].turn_advantage == -1.0
+    assert updated.turns[0].critic_fallback is False
+    assert updated.to_dict()["turns"][0]["critic_z"] == 1.0

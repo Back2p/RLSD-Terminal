@@ -29,7 +29,10 @@ no hidden renormalization.
 - Teacher target IDs equal student response IDs: PASS for all rows.
 - Action ownership, observation zero-credit, finite tensors, zero-turn
   preservation and nontrivial turn/token variation: PASS.
-- `changed_action_token_fraction`: approximately `0.496–0.598` across rows.
+- `changed_action_token_fraction`: approximately `0.488–0.594` across rows.
+- Complete turn provenance: every turn records critic score, normalized z,
+  transformed `A_turn`, fallback flag, token delta, raw/clipped weights,
+  effective multiplier and token advantage.
 - Semantic `update_0_final` helper: metadata generated with update count 0;
   loadability status intentionally remains `NOT_RUN` for this helper-only view.
 - GPU state after completion: all cards at `0 MiB`; no Task15 process remained.
