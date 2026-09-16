@@ -59,7 +59,6 @@ def build_metadata(
     init_identity: str,
     resolved_config: Path | None,
     tokenizer_root: Path | None,
-    loadability_status: str,
 ) -> dict:
     if completed_updates != policy_update_steps:
         raise ValueError("completed optimizer updates and policy update steps must match")
@@ -91,7 +90,7 @@ def build_metadata(
         "safetensors_index_sha256": None if not index.is_file() else sha256_file(index),
         "per_shard_sha256": {path.name: sha256_file(path) for path in shard_paths},
         "created_after_update_timestamp": datetime.now(timezone.utc).isoformat(),
-        "loadability_smoke_status": loadability_status,
+        "loadability_smoke_status": "NOT_RUN",
         "export_path": str(destination.resolve()),
     }
 
@@ -107,7 +106,6 @@ def main() -> None:
     parser.add_argument("--init-identity", required=True)
     parser.add_argument("--resolved-config", type=Path)
     parser.add_argument("--tokenizer-root", type=Path)
-    parser.add_argument("--loadability-status", choices=("PASS", "NOT_RUN"), default="NOT_RUN")
     parser.add_argument("--mode", choices=("symlink", "copy"), default="symlink")
     args = parser.parse_args()
 
@@ -126,7 +124,6 @@ def main() -> None:
         init_identity=args.init_identity,
         resolved_config=None if args.resolved_config is None else args.resolved_config.resolve(),
         tokenizer_root=None if args.tokenizer_root is None else args.tokenizer_root.resolve(),
-        loadability_status=args.loadability_status,
     )
     (destination / "update_final_metadata.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8"

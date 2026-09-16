@@ -15,7 +15,11 @@ def main() -> None:
     parser.add_argument("--train-data", type=Path, required=True)
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--provenance-path", type=Path, required=True)
-    parser.add_argument("--condition", choices=["baseline", "nll_turn", "hindsight"], required=True)
+    parser.add_argument(
+        "--condition",
+        choices=["baseline", "nll_turn", "hindsight", "hierarchical"],
+        required=True,
+    )
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -45,8 +49,11 @@ def main() -> None:
         "trainer.gradient_checkpointing=true",
         "trainer.resume_mode=none",
         f"trainer.ckpt_path={run_dir / 'checkpoints'}",
-        "trainer.max_ckpts_to_keep=1",
-        "trainer.ckpt_interval=5",
+        # Task 16 retains only the semantic HF final export.  The optimizer
+        # checkpoint is not needed for this non-resumable five-update gate;
+        # avoiding it keeps six final 8B exports within the YWJ disk budget.
+        "trainer.max_ckpts_to_keep=0",
+        "trainer.ckpt_interval=0",
         "trainer.hf_save_interval=5",
         f"trainer.export_path={run_dir / 'exports'}",
         "trainer.epochs=1",
@@ -89,6 +96,11 @@ def main() -> None:
         "+generator.sampling_params.include_stop_str_in_output=true",
         f"+turn_credit.condition={args.condition}",
         f"+trainer.turn_credit.provenance_path={args.provenance_path.resolve()}",
+        f"trainer.terminal_rlsd.enabled={'true' if args.condition == 'hierarchical' else 'false'}",
+        "trainer.terminal_rlsd.lambda=0.5",
+        "trainer.terminal_rlsd.reweight_clip_range=0.2",
+        "trainer.terminal_rlsd.oracle_required=true",
+        f"+trainer.terminal_rlsd.evidence_dir={run_dir / 'metrics' / 'terminal_rlsd_evidence'}",
     ]
 
     with hydra.initialize_config_dir(version_base=None, config_dir=str(args.config_dir.resolve())):

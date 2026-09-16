@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Precommitted Task-15 analysis contract.
+"""Precommitted Task-16 analysis contract.
 
-The preflight mode must be run before any Task-15 evaluation trajectory.  The
+The preflight mode must be run before any Task-16 evaluation trajectory.  The
 analyze mode accepts only the fixed three-arm/two-seed result shape and cannot
 change the endpoint or comparison set after results are visible.
 """
@@ -15,7 +15,7 @@ from statistics import mean
 
 
 ARMS = ("baseline", "hindsight", "hierarchical")
-SEEDS = (13, 29)
+SEEDS = (17, 41)
 PAIRWISE_COMPARISONS = (
     ("hindsight", "baseline", "hindsight_minus_grpo"),
     ("hierarchical", "hindsight", "hierarchical_minus_hindsight"),
@@ -38,9 +38,9 @@ def _load_results(results_dir: Path) -> dict[str, dict]:
                 raise FileNotFoundError(path)
             data = json.loads(path.read_text(encoding="utf-8"))
             if data.get("status") != "PASS" or int(data.get("trajectories", 0)) <= 0:
-                raise ValueError("Task-15 result must be a non-empty PASS evaluation artifact")
+                raise ValueError("Task-16 result must be a non-empty PASS evaluation artifact")
             if data.get("optimizer_updates") != 0 or data.get("critic_used") is not False:
-                raise ValueError("Task-15 evaluation must be student-only with zero optimizer updates")
+                raise ValueError("Task-16 evaluation must be student-only with zero optimizer updates")
             results[f"{arm}_seed{seed}"] = data
     return results
 

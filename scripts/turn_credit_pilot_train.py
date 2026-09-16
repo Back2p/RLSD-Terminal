@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one real Task-14 turn-credit pilot condition/seed.
+"""Run one real Task-16 turn-credit pilot condition/seed.
 
 This is a small project overlay around the pinned SkyRL trainer.  It keeps
 SkyRL's GRPO computation and policy-loss path intact, carrying only compact
@@ -182,7 +182,7 @@ def make_instrumented_generator(base_cls):
                 "critic_valid": None,
                 "critic_fallback_reason": None,
                 "critic_prompt": _critic_prompt(prompt, turn_records, reward)
-                if self.turn_credit_condition == "hindsight"
+                if self.turn_credit_condition in ("hindsight", "hierarchical")
                 else None,
             }
             return row
@@ -206,9 +206,9 @@ def make_instrumented_generator(base_cls):
                 for prompt, env_class, env_extra in zip(prompts, env_classes, env_extras)
             ]
             rows = await asyncio.gather(*tasks)
-            if self.turn_credit_condition == "hindsight":
+            if self.turn_credit_condition in ("hindsight", "hierarchical"):
                 if self.lifecycle_manager is None:
-                    raise RuntimeError("hindsight arm requires a sequential lifecycle manager")
+                    raise RuntimeError("hindsight-based arm requires a sequential lifecycle manager")
                 await self.lifecycle_manager.score_hindsight_rows(rows)
             return {
                 "prompt_token_ids": [
@@ -257,6 +257,20 @@ class TurnCreditTrainerMixin:
         training_input.metadata["turn_metadata"] = generator_output.get("turn_metadata", [])
         training_input.metadata["turn_credit_condition"] = str(self.cfg.turn_credit.condition)
         training_input.metadata["turn_credit_seed"] = int(self.cfg.trainer.seed)
+        if str(self.cfg.turn_credit.condition) == "hierarchical":
+            if teacher_prompts is None or oracle_guidelines is None:
+                raise ValueError("hierarchical arm requires teacher prompts and frozen guidelines")
+            from terminal_rlsd.alignment import build_teacher_batch
+
+            response_ids = generator_output["response_ids"]
+            teacher_batch = build_teacher_batch(
+                self.tokenizer, teacher_prompts, response_ids, oracle_guidelines
+            )
+            expected = [list(row) for row in response_ids]
+            if teacher_batch.target_response_ids != expected:
+                raise ValueError("teacher target IDs differ from student response IDs")
+            training_input.metadata["teacher_target_response_ids"] = teacher_batch.target_response_ids
+            training_input.metadata["hierarchical_token_sign_source"] = "A_turn"
         return training_input
 
     @staticmethod
@@ -280,6 +294,9 @@ class TurnCreditTrainerMixin:
         condition = str(data.metadata.get("turn_credit_condition", "baseline"))
         if len(metadata) != int(data["advantages"].shape[0]):
             raise ValueError("turn provenance count does not match training batch")
+        teacher_target_rows = data.metadata.get("teacher_target_response_ids")
+        if condition == "hierarchical" and teacher_target_rows is None:
+            raise ValueError("hierarchical arm is missing teacher target identity metadata")
         episode_advantages = self._base_episode_advantages(data)
         log_probs = data.get("action_log_probs")
         if log_probs is None:
@@ -291,8 +308,12 @@ class TurnCreditTrainerMixin:
             row_log_probs = [float(value) for value in log_probs[index, : len(response_ids)].tolist()]
             if not all(_finite(value) for value in row_log_probs):
                 raise ValueError("student action log-probs contain non-finite values")
+            if condition == "hierarchical":
+                target_row = [int(value) for value in teacher_target_rows[index]]
+                if target_row != response_ids:
+                    raise ValueError("teacher target IDs differ from student response IDs")
             critic_records = row.get("critic_records") or []
-            if condition == "hindsight" and row.get("critic_valid"):
+            if condition in ("hindsight", "hierarchical") and row.get("critic_valid"):
                 for turn, critic in zip(row["turns"], critic_records):
                     turn["critic_score"] = float(critic["credit_score"])
             records.append(
@@ -314,10 +335,12 @@ class TurnCreditTrainerMixin:
                         for turn in row["turns"]
                     ],
                     student_log_probs=row_log_probs,
+                    teacher_target_response_ids=(response_ids if condition == "hierarchical" else None),
                     metadata={
                         "critic_valid": row.get("critic_valid"),
                         "critic_fallback_reason": row.get("critic_fallback_reason"),
                         "critic_scores": [turn.get("critic_score") for turn in row["turns"]],
+                        "hierarchical_token_sign_source": "A_turn" if condition == "hierarchical" else None,
                     },
                 )
             )
@@ -341,7 +364,7 @@ class TurnCreditTrainerMixin:
                 TurnCreditConfig(enabled=True, mix=0.5, criticality_clip=1.0, eps=1e-6),
             )
             diagnostics["condition"] = "nll_turn"
-        elif condition == "hindsight":
+        elif condition in ("hindsight", "hierarchical"):
             # Reuse Task-13's exact bounded centered-normalized transform, but
             # substitute the validated post-hoc critic score for NLL.
             from collections import defaultdict
@@ -388,13 +411,21 @@ class TurnCreditTrainerMixin:
                         fallback_count += 1
                     turn_advantages[(record.rollout_id, turn.turn_index)] = transformed
             diagnostics = {
-                "condition": "hindsight",
+                "condition": condition,
                 "turn_count": sum(len(record.turns) for record in records),
                 "nontrivial_turn_variation": any(value > 1e-6 for value in score_ranges),
                 "critic_fallback_count": fallback_count,
                 "critic_score_range_mean": sum(score_ranges) / max(1, len(score_ranges)),
                 "critic_invalid_ratio": sum(not bool(row.get("critic_valid")) for row in metadata) / max(1, len(metadata)),
             }
+            if condition == "hierarchical":
+                diagnostics.update(
+                    {
+                        "token_refinement_expected": True,
+                        "token_sign_source": "A_turn",
+                        "teacher_target_ids_equal_student": True,
+                    }
+                )
         else:
             raise ValueError(f"unknown turn_credit condition: {condition}")
 
@@ -629,7 +660,7 @@ def build_experiment_classes():
                 await self._restore_student_engines()
 
         def _setup_trainer(self):
-            if str(self.cfg.turn_credit.condition) != "hindsight":
+            if str(self.cfg.turn_credit.condition) not in ("hindsight", "hierarchical"):
                 return super()._setup_trainer()
 
             from skyrl_train.entrypoints.main_base import create_ray_wrapped_inference_engines_from_config
@@ -736,7 +767,7 @@ def build_experiment_classes():
                 model_name=cfg.trainer.policy.model.path,
                 condition=condition,
                 seed=int(cfg.trainer.seed),
-                lifecycle_manager=self if condition == "hindsight" else None,
+                lifecycle_manager=self if condition in ("hindsight", "hierarchical") else None,
             )
 
         def get_trainer(self, cfg, tracker, tokenizer, train_dataset, eval_dataset, inference_engine_client, generator, colocate_pg):
