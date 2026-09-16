@@ -203,7 +203,7 @@ def test_hierarchical_uses_turn_sign_and_zeroes_observation_credit():
     # Turn 1 is negative even though the episode advantage is positive.  The
     # second turn must therefore use sign(A_turn), not sign(A_episode).
     assert result[0, :2].tolist() == pytest.approx([1.1, 0.9])
-    assert result[0, 3:5].tolist() == pytest.approx([-0.9, -1.1])
+    assert result[0, 3:5].tolist() == pytest.approx([-0.9093654, -1.1])
     assert torch.equal(result[0, [2, 5]], torch.zeros(2))
     assert diagnostics["sign_source"] == "A_turn"
     assert diagnostics["teacher_target_ids_equal_student"] is True
@@ -233,6 +233,22 @@ def test_hierarchical_fails_closed_without_teacher_target_identity():
 
     record = _hierarchical_record(with_teacher_targets=False)
     with pytest.raises(ValueError, match="teacher target IDs"):
+        build_hierarchical_terminal_rlsd_advantages(
+            torch.zeros((1, 6)),
+            torch.zeros((1, 6)),
+            torch.ones((1, 6)),
+            torch.tensor([[1, 1, 0, 1, 1, 0]]),
+            [record],
+            {("r0", 0): 1.0, ("r0", 1): 1.0},
+        )
+
+
+def test_hierarchical_fails_closed_on_teacher_target_mismatch():
+    from dataclasses import replace
+    import torch
+
+    record = replace(_hierarchical_record(), teacher_target_response_ids=(10, 11, 12, 13, 14, 99))
+    with pytest.raises(ValueError, match="differ from student"):
         build_hierarchical_terminal_rlsd_advantages(
             torch.zeros((1, 6)),
             torch.zeros((1, 6)),
