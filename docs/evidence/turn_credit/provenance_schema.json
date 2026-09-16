@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RLSD-Terminal trajectory-turn-action provenance",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task_id",
+    "rollout_id",
+    "group_id",
+    "seed",
+    "condition",
+    "terminal_reward",
+    "trajectory_advantage",
+    "response_token_ids",
+    "loss_mask",
+    "prefix_start",
+    "prefix_end",
+    "turns",
+    "termination_reason"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "rollout_id": {"type": "string", "minLength": 1},
+    "group_id": {"type": "string", "minLength": 1},
+    "seed": {"type": ["integer", "null"]},
+    "condition": {"type": "string", "minLength": 1},
+    "terminal_reward": {"type": "number"},
+    "trajectory_advantage": {"type": "number"},
+    "response_token_ids": {"type": "array", "items": {"type": "integer"}},
+    "loss_mask": {"type": "array", "items": {"type": "integer", "enum": [0, 1]}},
+    "prefix_start": {"type": "integer", "minimum": 0},
+    "prefix_end": {"type": "integer", "minimum": 0},
+    "termination_reason": {"type": "string"},
+    "teacher_target_response_ids": {
+      "type": ["array", "null"],
+      "items": {"type": "integer"}
+    },
+    "metadata": {"type": "object"},
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "turn_index",
+          "action_start",
+          "action_end",
+          "observation_start",
+          "observation_end",
+          "action_token_ids",
+          "observation_token_ids"
+        ],
+        "properties": {
+          "turn_index": {"type": "integer", "minimum": 0},
+          "action_start": {"type": "integer", "minimum": 0},
+          "action_end": {"type": "integer", "minimum": 0},
+          "observation_start": {"type": "integer", "minimum": 0},
+          "observation_end": {"type": "integer", "minimum": 0},
+          "action_token_ids": {"type": "array", "items": {"type": "integer"}},
+          "observation_token_ids": {"type": "array", "items": {"type": "integer"}},
+          "action_text": {"type": ["string", "null"]},
+          "environment_action_text": {"type": ["string", "null"]},
+          "observation_text": {"type": ["string", "null"]},
+          "student_log_probs": {
+            "type": ["array", "null"],
+            "items": {"type": "number"}
+          },
+          "teacher_log_probs": {
+            "type": ["array", "null"],
+            "items": {"type": "number"}
+          },
+          "mean_nll": {"type": ["number", "null"]},
+          "teacher_delta_mean": {"type": ["number", "null"]}
+        }
+      }
+    }
+  }
+}
