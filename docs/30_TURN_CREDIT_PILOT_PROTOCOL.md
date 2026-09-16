@@ -218,3 +218,13 @@ The code used was `scripts/turn_credit_pilot_train.py`
 (SHA256 `b536197eca7b42588c8c323bf19b4a2a118cd9f6aa1644fac1ee924d37be0831`)
 and `scripts/turn_credit_sequential_critic_smoke.py`
 (SHA256 `a3b79f713782fe1ec3d9bce1843b4d38e33e40389d28e27df12c14bc509009c3`).
+
+The first full Arm-C/seed-13 attempt then completed its real rollout and
+guided-critic pass but exited before optimizer update 1 when the policy-side
+weight-sync reinitialization attempted to recreate SkyRL's static `skyrl`
+process-group name after the sequential lifecycle had destroyed the old
+inference workers. No checkpoint or optimizer update was produced. This is
+recorded as a pre-update communication-lifecycle recovery. The Arm-C policy
+worker overlay now uses a fresh, run-local process-group name for each
+student-engine recreation; it does not alter model weights, rollout inputs,
+critic scoring, advantages, optimizer settings, or task/seed schedule.

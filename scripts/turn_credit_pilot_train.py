@@ -633,7 +633,73 @@ def build_experiment_classes():
                 return super()._setup_trainer()
 
             from skyrl_train.entrypoints.main_base import create_ray_wrapped_inference_engines_from_config
-            from skyrl_train.workers.fsdp.fsdp_worker import PolicyWorker, CriticWorker, RefWorker, RewardWorker
+            from skyrl_train.workers.fsdp.fsdp_worker import (
+                CriticWorker,
+                FSDPPolicyRayActorBase,
+                RefWorker,
+                RewardWorker,
+            )
+            import ray
+
+            class TurnCreditPolicyWorker(FSDPPolicyRayActorBase):
+                """Policy worker with fresh names for sequential sync groups.
+
+                SkyRL's pinned worker hard-codes the process-group name
+                ``skyrl``.  Arm C destroys and recreates inference workers
+                between rollout and policy update, so a fresh group name is
+                required after the old inference-side group has gone away.
+                This changes only communication lifetime; the model and
+                optimizer path remain the pinned implementation.
+                """
+
+                async def init_weight_sync_state(self, inference_engine_client):
+                    import socket
+
+                    import torch
+                    from skyrl_train.distributed.utils import init_custom_process_group
+
+                    assert inference_engine_client is not None
+                    if torch.distributed.get_rank() == 0:
+                        master_addr = ray._private.services.get_node_ip_address()
+                        with socket.socket() as sock:
+                            sock.bind(("", 0))
+                            master_port = sock.getsockname()[1]
+
+                        num_inference_engines = self.cfg.generator.num_inference_engines
+                        tensor_parallel_size = self.cfg.generator.inference_engine_tensor_parallel_size
+                        world_size = num_inference_engines * tensor_parallel_size + 1
+                        backend = self.cfg.generator.weight_sync_backend
+                        override_existing = (
+                            False
+                            if self.cfg.generator.override_existing_update_group == "disable"
+                            else True
+                        )
+                        group_name = f"skyrl_turn_credit_{uuid4().hex}"
+                        self._model_update_group_name = group_name
+                        tasks = [
+                            inference_engine_client.init_weight_update_communicator(
+                                master_addr=master_addr,
+                                master_port=master_port,
+                                rank_offset=1,
+                                world_size=world_size,
+                                group_name=group_name,
+                                backend=backend,
+                                override_existing=override_existing,
+                            ),
+                            asyncio.to_thread(
+                                init_custom_process_group,
+                                backend=backend,
+                                init_method=f"tcp://{master_addr}:{master_port}",
+                                world_size=world_size,
+                                rank=0,
+                                group_name=group_name,
+                            ),
+                        ]
+                        results = await asyncio.gather(*tasks)
+                        self._model_update_group = results[-1]
+                    torch.distributed.barrier()
+
+            TurnCreditPolicyWorkerRemote = ray.remote(num_gpus=1)(TurnCreditPolicyWorker)
 
             os.makedirs(self.cfg.trainer.export_path, exist_ok=True)
             os.makedirs(self.cfg.trainer.ckpt_path, exist_ok=True)
@@ -653,7 +719,7 @@ def build_experiment_classes():
                 generator=generator,
                 colocate_pg=self.colocate_pg,
             )
-            trainer.build_models(PolicyWorker, CriticWorker, RefWorker, RewardWorker)
+            trainer.build_models(TurnCreditPolicyWorkerRemote, CriticWorker, RefWorker, RewardWorker)
             self._lifecycle_trainer = trainer
             return trainer
 
