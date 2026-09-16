@@ -194,7 +194,20 @@ def run_checkpoint(
     prompts, extras = make_eval_prompts(task_root, task_ids)
     ray_root.mkdir(parents=True, exist_ok=True)
     os.environ["RAY_TMPDIR"] = str(ray_root)
-    ray.init(_temp_dir=str(ray_root), include_dashboard=False, log_to_driver=True)
+    # SkyRL creates the Endless environment inside Ray workers.  Propagate the
+    # user-space Apptainer and cache paths explicitly; a driver's shell PATH is
+    # not guaranteed to be present in a Ray runtime environment.
+    ray_env = {
+        key: os.environ[key]
+        for key in ("PATH", "LD_LIBRARY_PATH", "HOME", "TMPDIR", "APPTAINER_CACHEDIR", "APPTAINER_TMPDIR")
+        if os.environ.get(key)
+    }
+    ray.init(
+        _temp_dir=str(ray_root),
+        include_dashboard=False,
+        log_to_driver=True,
+        runtime_env={"env_vars": ray_env},
+    )
     engines = create_ray_wrapped_inference_engines_from_config(cfg, None, tokenizer)
     client = InferenceEngineClient(engines)
     generator_cls = make_instrumented_generator(SkyRLGymGenerator)
