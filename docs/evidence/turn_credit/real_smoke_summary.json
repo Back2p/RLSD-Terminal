@@ -1,0 +1,41 @@
+{
+  "artifact": "remote-only-bounded-smoke-summary",
+  "source_output_sha256": "5ad2cb56c2ace8c38cb3c2c4f9c4788d6433019acbe4c95fae48d3c69298c18b",
+  "task_id": "task_000000_02c76919",
+  "rollouts": 2,
+  "turns": 8,
+  "real_multi_turn": true,
+  "rewards": [1.0, 1.0],
+  "group_relative_advantages": [0.0, 0.0],
+  "provenance_invariants": {
+    "action_spans_match_loss_mask": true,
+    "observation_template_spans_are_non_action": true,
+    "ordered_non_overlapping_spans": true,
+    "flattened_response_round_trip": true,
+    "reward_and_advantage_attachment": true,
+    "teacher_target_ids_equal_student_ids": true,
+    "variable_length_turns": true,
+    "serialization_round_trip": true
+  },
+  "student_logprob_forward": {
+    "performed": true,
+    "all_finite": true,
+    "mean_nll_min": 0.2997347595633877,
+    "mean_nll_max": 0.6409648713505782,
+    "criticality_std_within_group": 0.13019804416189412
+  },
+  "critic_free_turn_credit": {
+    "enabled": true,
+    "mix": 0.5,
+    "criticality_clip": 1.0,
+    "turn_credit_all_zero": true,
+    "reason": "all group rewards homogeneous, so raw GRPO advantages are zero",
+    "nll_criticality_nontrivial": true
+  },
+  "teacher_forward_performed": false,
+  "optimizer_updates": 0,
+  "heldout_tasks_used": false,
+  "gpu_ids": [0, 1],
+  "YWJ_ROOT": "/mnt/data/ywj",
+  "remote_output": "/mnt/data/ywj/rlsd_terminal_runtime08/logs/task13/turn_credit_smoke.json"
+}
