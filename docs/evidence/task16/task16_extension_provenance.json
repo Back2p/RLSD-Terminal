@@ -2,6 +2,11 @@
   "schema_version": 1,
   "extension_salt": "task16-training-extension-v1",
   "extension_size": 24,
+  "server_root": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+  "generation_manifest_path": "generation/recovery_extension_v1/generation_manifest.json",
+  "verifier_evidence_path": "evidence/task16/recovery_extension_verifier.json",
+  "screen_evidence_path": "evidence/task16/recovery_extension_screen_4.json",
+  "confirmation_evidence_path": "evidence/task16/recovery_extension_confirmation_4.json",
   "generation_manifest_sha256": "901297ccaa0b727427e70dbc1cbbc692ad4f5cd61b80d1aa4ca5e96074d7b891",
   "verifier_evidence_sha256": "8bf16fa08c9dd92c0e10e415b36d1b71d675e2da86d3093f511ee2f36826d5f7",
   "screen_evidence_sha256": "1b2867f808824c52234df3803a3357422db7820bf8a05d73688c5efc871d6483",
@@ -231,4 +236,3 @@
     }
   ]
 }
-

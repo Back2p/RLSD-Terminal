@@ -67,8 +67,8 @@ No task, seed, estimator, endpoint, or task schedule was selected from Task-16 o
 
 - training schedule: `c4b7856b221d5e336494fdf67be5fa59e6529c6ba8490023c5e7bf352c5d85cf`
 - teacher guidelines: `d67b289865572270abbf82b1f7ea0367f6155967cb6eef779ad2eb6c73dd5241`
-- training-pool manifest: `1b2818f379705b81b91c4e801c89418477de6db2edafe5ea7bcef64cab51a68c`
-- extension provenance ledger: `18e0fa19961a5abba766b5004e082b4f5309773cc7dcf5e04a1da8c48b22e170`
+- training-pool manifest: `746e1fde72526119651a3cea597a1d34bf89e37aadd5cf5a595b5643a268d3db`
+- extension provenance ledger: `ec63baab55645801038a421cc576272fe2a50ae251a25c5d055ea65ab86e4cc2`
 - analyzer: `709fb5181237a4c58f83482b6e4b1849f1b754c91efac09bdd0971c54b0dda8e`
 - export helper: `d9196fe9a74c1c1661f9d231b8324f265387ae7ebcccf903b2711cc3584902ac`
 - independent load smoke: `8cb1eaa58a4b0b8058eab809219d70f5ebfb174c24aecc0a7bdcd1c01d9a650c`

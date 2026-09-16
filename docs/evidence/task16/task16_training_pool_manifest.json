@@ -18,6 +18,13 @@
   "excluded_task_id": "task_000000_beb73e6a",
   "extension": {
     "salt": "task16-training-extension-v1",
+    "server_root": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+    "raw_evidence_paths": {
+      "generation_manifest": "generation/recovery_extension_v1/generation_manifest.json",
+      "verifier": "evidence/task16/recovery_extension_verifier.json",
+      "screening": "evidence/task16/recovery_extension_screen_4.json",
+      "confirmation": "evidence/task16/recovery_extension_confirmation_4.json"
+    },
     "candidate_count": 24,
     "built_count": 17,
     "verifier_valid_count": 4,
@@ -38,6 +45,8 @@
     "confirmation_evidence_sha256": "f5fb6041b5806931a6c5f355c941c6313af098094c263a79b35fc3e55bd94ea7"
   },
   "existing_discovery_confirmation": {
+    "server_root": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+    "raw_evidence_path": "evidence/task16/recovery_existing_topup_4.json",
     "evidence_sha256": "04eb5eed5a7f230e728f615a39c83e0f51e737178b17da94456063106692d66b",
     "totals": {
       "task_000000_4f4cab71": "5/8",
@@ -99,4 +108,3 @@
   "optimizer_updates": 0,
   "evaluation_trajectories_completed": 0
 }
-
