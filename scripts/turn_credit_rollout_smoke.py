@@ -295,6 +295,15 @@ def main() -> None:
         }
         for _ in range(args.rollouts_per_task)
     ]
+    ray.init(
+        runtime_env={
+            "env_vars": {
+                "VLLM_ALLOW_INSECURE_SERIALIZATION": "1",
+                "VLLM_USE_V1": "1",
+                "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+            }
+        }
+    )
     engines = create_ray_wrapped_inference_engines_from_config(cfg, None, tokenizer)
     client = InferenceEngineClient(engines)
     generator_cls = make_instrumented_generator(SkyRLGymGenerator)
@@ -304,15 +313,6 @@ def main() -> None:
         inference_engine_client=client,
         tokenizer=tokenizer,
         model_name=args.model,
-    )
-    ray.init(
-        runtime_env={
-            "env_vars": {
-                "VLLM_ALLOW_INSECURE_SERIALIZATION": "1",
-                "VLLM_USE_V1": "1",
-                "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
-            }
-        }
     )
     try:
         generated = asyncio.run(
