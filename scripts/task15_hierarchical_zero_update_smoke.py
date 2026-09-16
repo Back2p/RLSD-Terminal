@@ -14,6 +14,7 @@ from pathlib import Path
 TASK15_ROOT = Path("/mnt/data/ywj/turn_credit_pilot_v1/runs/task15_zero_update")
 RAY_TEMP_ROOT = Path("/mnt/data/ywj/t15ray")
 HELPER_ROOT = Path("/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64")
+UPSTREAM_ROOT = Path("/mnt/data/ywj/rlsd_terminal_runtime08/tmp/endless-terminals-upstream")
 
 
 def _group_advantages(rewards: list[float]) -> list[float]:
@@ -74,6 +75,7 @@ def _compact_record(record: dict) -> dict:
 
 def _configure_userspace() -> None:
     smoke_root = TASK15_ROOT
+    project_root = Path(__file__).resolve().parents[1]
     env = {
         "PATH": ":".join(
             [str(HELPER_ROOT / "bin"), str(HELPER_ROOT / "utils/bin"), str(HELPER_ROOT / "utils/sbin"), os.environ.get("PATH", "")]
@@ -88,6 +90,9 @@ def _configure_userspace() -> None:
         "TORCH_HOME": str(smoke_root / "cache/torch"),
         "TRANSFORMERS_CACHE": str(smoke_root / "cache/huggingface/transformers"),
         "XDG_CACHE_HOME": str(smoke_root / "cache"),
+        "PYTHONPATH": ":".join(
+            [str(project_root), str(project_root / "src"), str(UPSTREAM_ROOT), os.environ.get("PYTHONPATH", "")]
+        ),
         "VLLM_USE_V1": "1",
         "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
         "VLLM_ALLOW_INSECURE_SERIALIZATION": "1",
@@ -337,7 +342,7 @@ def main() -> None:
         runtime_env={
             "env_vars": {
                 key: os.environ[key]
-                for key in ("PATH", "LD_LIBRARY_PATH", "HOME", "TMPDIR", "RAY_TMPDIR", "APPTAINER_CACHEDIR", "APPTAINER_TMPDIR", "HF_HOME", "TORCH_HOME", "TRANSFORMERS_CACHE", "XDG_CACHE_HOME")
+                for key in ("PATH", "LD_LIBRARY_PATH", "HOME", "TMPDIR", "RAY_TMPDIR", "APPTAINER_CACHEDIR", "APPTAINER_TMPDIR", "HF_HOME", "TORCH_HOME", "TRANSFORMERS_CACHE", "XDG_CACHE_HOME", "PYTHONPATH")
             }
         },
     )
