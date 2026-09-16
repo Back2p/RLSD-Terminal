@@ -1,0 +1,128 @@
+{
+  "canonical_exports_modified": false,
+  "config_diff_gate": "PASS",
+  "runs": [
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "baseline/seed_11",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "rlsd/seed_11",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "rlsd/seed_23",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "baseline/seed_23",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "baseline/seed_37",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "rlsd/seed_37",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "rlsd/seed_53",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "baseline/seed_53",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "baseline/seed_71",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    },
+    {
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "config_diff_gate": "PASS",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "run": "rlsd/seed_71",
+      "weight_identity_gate": "PASS",
+      "weight_index_files": 8
+    }
+  ],
+  "status": "PASS",
+  "weight_identity_gate": "PASS"
+}

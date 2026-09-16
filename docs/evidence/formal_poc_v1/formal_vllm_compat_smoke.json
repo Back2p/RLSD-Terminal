@@ -1,0 +1,8 @@
+{
+  "generated_token_count": 4,
+  "model": "/mnt/data/ywj/formal_poc_v1/baseline/seed_11/eval_compat/global_step_20/policy",
+  "prompt_kind": "synthetic_non_heldout",
+  "reward_or_environment_used": false,
+  "status": "PASS",
+  "vllm_version": "0.9.2"
+}

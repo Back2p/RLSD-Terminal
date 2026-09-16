@@ -15,7 +15,7 @@
     "algorithm": {"advantage_estimator": "grpo", "use_kl_loss": false, "advantage_batch_normalize": false, "loss_reduction": "token_mean", "eps_clip_low": 0.2, "eps_clip_high": 0.2},
     "optimizer": {"lr": 1.0e-6, "adam_betas": [0.9, 0.999], "weight_decay": 0.01, "max_grad_norm": 1.0, "num_warmup_steps": 0},
     "placement": {"policy_num_gpus_per_node": 4, "ref_num_gpus_per_node": 4, "critic_num_gpus_per_node": 4, "reward_num_gpus_per_node": 4, "colocate_all": false, "colocate_policy_ref": true},
-    "sequence": {"max_prompt_length": 1024, "max_input_length": 2048, "max_turns": 4, "max_generate_length": 256},
+    "sequence": {"max_prompt_length": 2048, "max_input_length": 2048, "max_turns": 4, "max_generate_length": 256},
     "policy": {"gradient_checkpointing": false, "fsdp_cpu_offload": true, "use_torch_compile": false, "record_memory": true},
     "terminal_rlsd": {"enabled": true, "lambda": 0.5, "reweight_clip_range": 0.2, "oracle_required": true, "evidence_dir": "/mnt/data/ywj/formal_poc_v1/rlsd/evidence"},
     "ckpt_path": "/mnt/data/ywj/formal_poc_v1/rlsd/checkpoints",

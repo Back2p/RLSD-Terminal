@@ -1,0 +1,437 @@
+{
+  "allowed_change": {
+    "field": "architectures",
+    "from": [
+      "FSDPQwen3ForCausalLM"
+    ],
+    "to": [
+      "Qwen3ForCausalLM"
+    ]
+  },
+  "canonical_exports_modified": false,
+  "event": "INFERENCE_METADATA_COMPATIBILITY_RECOVERY",
+  "reason": "vLLM 0.9.2 rejects FSDPQwen3ForCausalLM; the FSDP wrapper architecture metadata is not a vLLM model registry entry.",
+  "runs": [
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/baseline/seed_11/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/baseline/seed_11/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "baseline/seed_11",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "7b1a4260651ab6d6ef53eca945936a370ebe1abd5ecf1b05471de51aea28f204",
+        "model-00002-of-00007.safetensors": "f4027caaef78a432fd7bb9540d7995dc0c94385bc89ed16bce23cd014f456f0f",
+        "model-00003-of-00007.safetensors": "b6b9b6c422ea761e262b1699d5ea14225737539903d8228631798d278c5bb938",
+        "model-00004-of-00007.safetensors": "bb9990755d9773c92159cd3dac0ed91a351b754c8c9257d4bc413ab6d5a21534",
+        "model-00005-of-00007.safetensors": "85327f78680de341a2b64495f738cac0ae623a05c6352d96bf32d237770d5dce",
+        "model-00006-of-00007.safetensors": "a654b6994e4da23e21cee1d653e9f4eb0af184dd0316db74ac40acfff9f0a7f7",
+        "model-00007-of-00007.safetensors": "f6f56c829a105a8a41554cd46cc0a1cf151d9983c48f4d3368608002bd31d1bf",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_11/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_11/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "rlsd/seed_11",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "b202b6cc99a391927ddc944783fd6e8eac10e462ffc918e78acc0491baa7d243",
+        "model-00002-of-00007.safetensors": "8b35d5f1c00a73a22b8798a50c8c0b3af80c4b280843621c4588324224c4e35c",
+        "model-00003-of-00007.safetensors": "1e7587bfb20d78df1fcd26805c0415370176a9503ca22f038153ad9453c2d434",
+        "model-00004-of-00007.safetensors": "e5aab9cb7d1d4e1e215ebfc14c9bb9cc56ee91f18fb2c812cb4a357b3a59a8c0",
+        "model-00005-of-00007.safetensors": "f55e2627063b1bcea243756aca803f6e12eb475d608c7dca6a8efb3f07fe09a4",
+        "model-00006-of-00007.safetensors": "2b89cfabaa26ab7e5248f021e8e6f4f9adc5937ef0ff1d65966ec98a1c02ce11",
+        "model-00007-of-00007.safetensors": "a9e4c83f356d846b50410b54fc4982e2c4dff10e8c6469df4fac0cda61c20a95",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_23/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_23/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "rlsd/seed_23",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "1279b75842e675ee0545a06c5c906b7a25064c6936a5d249f025869c6383c49c",
+        "model-00002-of-00007.safetensors": "a51a9a1d0803c352b46baa734e796d1e67ec5164b4b59aa75d1028da450774d3",
+        "model-00003-of-00007.safetensors": "0a6302a1dfcfe51acdc6586c0f9a5f2ca05d1985f2f43a2e517ea7fcfe75f3f7",
+        "model-00004-of-00007.safetensors": "e2e88bd5550799da2e2188f794100a292f098bad03b3f582278f6fc97f84dba1",
+        "model-00005-of-00007.safetensors": "811cecc27e2e862b82f6ed25d070d520f8cb0bc097d0d3876b78879d0c998e3c",
+        "model-00006-of-00007.safetensors": "dd3fddcde64d2ae3f3c27e5ebf182a826529347f3a301a45d2a2731725f9d870",
+        "model-00007-of-00007.safetensors": "f6d85e198da88c7bd8cc6286c154b8d22678336bace4f6f94e20416cd789e980",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/baseline/seed_23/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/baseline/seed_23/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "baseline/seed_23",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "1b6a85014d325cd5f190340f3137a3e94ae585db634dd3218feebc787afe2a4c",
+        "model-00002-of-00007.safetensors": "319ffb825622fdda880535db94056b78a6d1990a9ed1017784a21c4aa696bb2e",
+        "model-00003-of-00007.safetensors": "5c68cb5fad68ad51b0689386208fb19ace0c168567d02cef2ba91f9c8b1abad4",
+        "model-00004-of-00007.safetensors": "dafbaa044b2b6c5a1ebe1c5e5c188ff4552996ec78ea2a2528ec2f34951c2e92",
+        "model-00005-of-00007.safetensors": "4af51670250ff7ca27595bdd0502dca00e53f5c67c0611da81bd7d3ee19595b8",
+        "model-00006-of-00007.safetensors": "9b23d617e9f13f33231647e41240036e95d5b3d48e14f24845761d4592238a7e",
+        "model-00007-of-00007.safetensors": "92cc382f092f211826e76cd997c931ae70400ea1fcdd9ced38cc3a25c493e3e3",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/baseline/seed_37/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/baseline/seed_37/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "baseline/seed_37",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "1badc869cbfb28147beb2522ba0e11c7d9705c2b60b4c1c6789847b57738d197",
+        "model-00002-of-00007.safetensors": "ed7d17ab35154915221729b52ff2f37b511efe530cb674f40fd26aec28788ea4",
+        "model-00003-of-00007.safetensors": "278b01fc3fc321d22dbead4550946028cae5f829d7a762bd9e277aa52080ba2d",
+        "model-00004-of-00007.safetensors": "0318a68ab27819e50f0561235ffb019f56056877dc2ff1af330adacb83716066",
+        "model-00005-of-00007.safetensors": "ead243fac316e6c67d5536ece3f9ddf2d8706dd384a72272a989313a6a3c9345",
+        "model-00006-of-00007.safetensors": "1628245ef54556dd47b0913099a12f8c1694c2b9bd8c005e336032e0df54141b",
+        "model-00007-of-00007.safetensors": "64d27f536652e70f29ac1cc9f200c511e81f9649870376631d705aa71573b6a5",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_37/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_37/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "rlsd/seed_37",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "8d72d6027d3a38445e869476b59ce7f112dbfe837eff0a73c01bdf1c6ce43f24",
+        "model-00002-of-00007.safetensors": "18bf2f00c8760a9fd033cf6b2d191442cac0ef0217e506218823e77bb32dbe45",
+        "model-00003-of-00007.safetensors": "2c705f977034d30270b5fad6e9b51184823c864e26767ae0caea162f71850875",
+        "model-00004-of-00007.safetensors": "fb4f5f94a721cf6a348d8df3a7ceb0e4b5e25089fc06c1e93ab55a63541fd116",
+        "model-00005-of-00007.safetensors": "52740acc9e18b5cadef128bfe6d0e9b86762666393ada445d5fc33400aab9363",
+        "model-00006-of-00007.safetensors": "150399e7223ee3d731fccdef59d332c885f0e3f7ee818d994fcca19ffdabb92f",
+        "model-00007-of-00007.safetensors": "ec900231a05f511b8277c10af5c78708c06652e61d031e551615a089c4ce074f",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_53/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_53/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "rlsd/seed_53",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "0868a015da7d8b89349d4612846ea11779f5407a51c9143c7fc0fa633866415e",
+        "model-00002-of-00007.safetensors": "006db4943c172fa32ea62c9a93a68d78ed53edcf829d29a8188266fd00e0e7f7",
+        "model-00003-of-00007.safetensors": "0484ddeb95f09f262d1c49f28e7f17135023a3817cb031eac175a317d31f24ee",
+        "model-00004-of-00007.safetensors": "102dbdb8f7deeec533b9904dec79243a344c0ad84e8fa3740ab342afa9555758",
+        "model-00005-of-00007.safetensors": "c58bb0ab4c9ef305496097769e5babddfdb0bbc07cf2dba7588cf508d0fd91b7",
+        "model-00006-of-00007.safetensors": "fb3de82a346a71a1456d5e96c4b50c522ae246e6fa462b25bc38c56ad1f84f83",
+        "model-00007-of-00007.safetensors": "56dcd7b593290da0d68cde97bb87ed4ec6141fb352f5593bdb1c616bd42fa3fc",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/baseline/seed_53/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/baseline/seed_53/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "baseline/seed_53",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "bb5b62fdfa8e009b2315d4314030c0e2b8ea28748488a2ea7d4d81f5a8367c40",
+        "model-00002-of-00007.safetensors": "829be66cd3ad30919be960d231d28b6c855c528a868fc213f3e29a526316ee58",
+        "model-00003-of-00007.safetensors": "ad65e4099e067ff3c11480e57053768531fe6ae27a15fa947ff892e32b6faaf9",
+        "model-00004-of-00007.safetensors": "6f872a7b7b2733a1f0872ef5e15aa2c488833232a119840e0ddba75799ab8083",
+        "model-00005-of-00007.safetensors": "7903a11f5144a207c804789eb793882c7517e21a9b128fa40bd11c7f3f9382bc",
+        "model-00006-of-00007.safetensors": "316f2b996423b9624096d3363b005a78f8c283e9fa22705bf0beb26994f7398c",
+        "model-00007-of-00007.safetensors": "459766e9539665cec31695313ac02f834d93b38c7a112275defbd3112d888be8",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/baseline/seed_71/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/baseline/seed_71/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "baseline/seed_71",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "be4c9794bd5047487ec9f2e46efc35a110a02bbe19fe4f7ea8c80bf1d13e376a",
+        "model-00002-of-00007.safetensors": "1b49b2c611476a65703a453a3cc842138210913a39fc64120863baacc6ea2fbe",
+        "model-00003-of-00007.safetensors": "e9103d06ad4633e1236cc9154a3ddf8aee824ace44ee0490666862efb839f1fa",
+        "model-00004-of-00007.safetensors": "e3f0ee7fc80f4dc26101aa9b7705f922a4c7f8b415abe5e3cc86c7f1bd178e03",
+        "model-00005-of-00007.safetensors": "959427a8633410ae0b9c4fce82976fea33c5c19258947c9ac9e9b885ccdf44bc",
+        "model-00006-of-00007.safetensors": "128afbbc3e66cbb2da79cc1ebd5dc9c641fe49bfc5b5b74419c2c1be0aff73ca",
+        "model-00007-of-00007.safetensors": "0924ad20029a0cd7583c6f28bfdc182d54b8e427a5a1bf297a4c9b5d91a88046",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    },
+    {
+      "canonical": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_71/exports/global_step_20/policy",
+      "canonical_architectures": [
+        "FSDPQwen3ForCausalLM"
+      ],
+      "canonical_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "eval_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "eval_compat": "/mnt/data/ywj/formal_poc_v1/rlsd/seed_71/eval_compat/global_step_20/policy",
+      "eval_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+      "metadata_change_only": true,
+      "reused_files_as_symlinks": [
+        "added_tokens.json",
+        "chat_template.jinja",
+        "generation_config.json",
+        "merges.txt",
+        "model-00001-of-00007.safetensors",
+        "model-00002-of-00007.safetensors",
+        "model-00003-of-00007.safetensors",
+        "model-00004-of-00007.safetensors",
+        "model-00005-of-00007.safetensors",
+        "model-00006-of-00007.safetensors",
+        "model-00007-of-00007.safetensors",
+        "model.safetensors.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json"
+      ],
+      "run": "rlsd/seed_71",
+      "weight_and_index_sha256": {
+        "model-00001-of-00007.safetensors": "de7e718911c9f1d774c81371bb1366b698cfe47f6ad4ea84b02dc68b02bc994e",
+        "model-00002-of-00007.safetensors": "8a6c0a5aad658e8379247f1ca76ad730b75cdd917ed5745c03edc38508dcef04",
+        "model-00003-of-00007.safetensors": "2ab39953765cb689a98bb777a75682685fb72963fca212c8bc6beca2024a8395",
+        "model-00004-of-00007.safetensors": "0ce40d3998fafb0f99b5e41bcade7b1ac08e237d71221500b7c30a52e84bd8cc",
+        "model-00005-of-00007.safetensors": "a3bb3ef172d436c7fd427398fc877aad5ef766068865ef5421e59407dadd8584",
+        "model-00006-of-00007.safetensors": "9e180cbc43e963f3672619045ee6c3b08bd6d5cfdf00c0658d2c75c6b2e356d3",
+        "model-00007-of-00007.safetensors": "cd05d83ac0a286aad461358e4106642ada703fd36af0c8a73a9bfe00841655da",
+        "model.safetensors.index.json": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+      }
+    }
+  ],
+  "scientific_protocol_changed": false
+}

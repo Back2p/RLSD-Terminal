@@ -1,0 +1,252 @@
+[
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      220
+    ],
+    "greedy_next_token": 220,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "baseline/seed_11",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      220
+    ],
+    "greedy_next_token": 220,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "rlsd/seed_11",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      220
+    ],
+    "greedy_next_token": 220,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "rlsd/seed_23",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      576
+    ],
+    "greedy_next_token": 576,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "baseline/seed_23",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      576
+    ],
+    "greedy_next_token": 576,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "baseline/seed_37",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      220
+    ],
+    "greedy_next_token": 220,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "rlsd/seed_37",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      220
+    ],
+    "greedy_next_token": 220,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "rlsd/seed_53",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      576
+    ],
+    "greedy_next_token": 576,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "baseline/seed_53",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      576
+    ],
+    "greedy_next_token": 576,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "baseline/seed_71",
+    "status": "PASS"
+  },
+  {
+    "canonical_model_class": "Qwen3ForCausalLM",
+    "eval_model_class": "Qwen3ForCausalLM",
+    "generated_token_ids": [
+      37134,
+      17556,
+      24748,
+      21730,
+      25,
+      470,
+      1172,
+      10402,
+      13,
+      220
+    ],
+    "greedy_next_token": 220,
+    "logits_shape": [
+      1,
+      9,
+      151936
+    ],
+    "max_abs_logit_diff": 0.0,
+    "run": "rlsd/seed_71",
+    "status": "PASS"
+  }
+]
