@@ -81,6 +81,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--max-concurrency", type=int, default=4)
     parser.add_argument("--max-tokens", type=int, default=1536)
+    parser.add_argument("--max-attempts", type=int, default=8)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     parser.add_argument("--safe-prompts", action="store_true")
     args = parser.parse_args()
@@ -129,10 +130,16 @@ services, ownership, or platform-specific packages.
 
     args.output_root.mkdir(parents=True, exist_ok=True)
     saved: list[str] = []
-    remaining = args.num_tasks
+    attempts = 0
     batch_size = max(1, args.batch_size)
-    while remaining > 0:
-        batch_count = min(batch_size, remaining)
+    while len(saved) < args.num_tasks:
+        attempts += 1
+        if attempts > args.max_attempts:
+            raise RuntimeError(
+                f"fixed generation recipe produced only {len(saved)}/{args.num_tasks} "
+                f"candidates after {args.max_attempts} attempts"
+            )
+        batch_count = min(batch_size, args.num_tasks - len(saved))
         templates = task_template_gen.generate_templates_batch(
             batch_count,
             model=args.model,
@@ -143,7 +150,6 @@ services, ownership, or platform-specific packages.
         descriptions = [row["description"].strip() for row in templates if row.get("description", "").strip()]
         truths = [row["truth"].strip() for row in templates if row.get("description", "").strip()]
         if not descriptions:
-            remaining -= batch_count
             continue
         init_tests = initial_state_test_gen.generate_test_templates_batch(
             list(zip(descriptions, truths)),
@@ -154,7 +160,6 @@ services, ownership, or platform-specific packages.
         )
         kept = [(d, t, init) for d, t, init in zip(descriptions, truths, init_tests) if init]
         if not kept:
-            remaining -= batch_count
             continue
         descriptions, truths, init_tests = map(list, zip(*kept))
         final_tests = completion_test_gen.generate_test_templates_batch(
@@ -166,7 +171,6 @@ services, ownership, or platform-specific packages.
         )
         kept = [(d, t, init, final) for d, t, init, final in zip(descriptions, truths, init_tests, final_tests) if final]
         if not kept:
-            remaining -= batch_count
             continue
         descriptions, truths, init_tests, final_tests = map(list, zip(*kept))
         # The upstream iterator also builds a temporary image with the
@@ -208,10 +212,14 @@ services, ownership, or platform-specific packages.
             if not def_text:
                 continue
             task_dir = _format_task_dir(args.output_root, idx=0)
+            if task_dir.name in saved:
+                continue
             task_obj = {"description": description, "truth": truth, "name": task_dir.name}
             _save_task_bundle(task_dir, task_obj, init_test, def_text, final_test, summary={})
             saved.append(task_dir.name)
-        remaining -= batch_count
+
+    if len(saved) != args.num_tasks:
+        raise AssertionError(f"expected exactly {args.num_tasks} saved candidates, got {len(saved)}")
 
     manifest = {
         "status": "GENERATED_CANDIDATES",
