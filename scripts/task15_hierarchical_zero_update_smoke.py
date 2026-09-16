@@ -348,7 +348,7 @@ def main() -> None:
     )
     try:
         payload = ray.get(
-            ray.remote(num_cpus=1)(_run_smoke_remote).remote(
+            ray.remote(num_cpus=1, num_gpus=1)(_run_smoke_remote).remote(
                 cfg,
                 args.task_id,
                 str(args.task_root.resolve()),
