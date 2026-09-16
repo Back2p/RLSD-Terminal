@@ -3,10 +3,12 @@ import json
 import pytest
 
 from terminal_rlsd import (
+    HierarchicalCreditConfig,
     TurnCreditConfig,
     assert_teacher_targets_equal,
     build_trajectory_provenance,
     estimate_turn_credit,
+    build_hierarchical_terminal_rlsd_advantages,
     validate_provenance,
 )
 from terminal_rlsd.hindsight_credit import (
@@ -164,3 +166,78 @@ def test_hindsight_transform_preserves_zero_and_has_bounded_turn_variation():
         config,
     )
     assert zero_values[("r0", 0)] == 0.0
+
+
+def _hierarchical_record(*, with_teacher_targets=True):
+    response = [10, 11, 12, 13, 14, 15]
+    return build_trajectory_provenance(
+        task_id="task_hierarchical",
+        rollout_id="r0",
+        group_id="g0",
+        seed=13,
+        condition="hindsight_turn_plus_rlsd_token",
+        terminal_reward=1.0,
+        trajectory_advantage=2.0,
+        response_token_ids=response,
+        loss_mask=[1, 1, 0, 1, 1, 0],
+        termination_reason="stop",
+        student_log_probs=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        teacher_log_probs=[0.4, -0.4, 9.0, 0.2, -0.2, 9.0],
+        teacher_target_response_ids=response if with_teacher_targets else None,
+    )
+
+
+def test_hierarchical_uses_turn_sign_and_zeroes_observation_credit():
+    import torch
+
+    record = _hierarchical_record()
+    result, diagnostics = build_hierarchical_terminal_rlsd_advantages(
+        torch.tensor([[0.4, -0.4, 9.0, 0.2, -0.2, 9.0]]),
+        torch.zeros((1, 6)),
+        torch.full((1, 6), 2.0),
+        torch.tensor([[1, 1, 0, 1, 1, 0]]),
+        [record],
+        {("r0", 0): 1.0, ("r0", 1): -1.0},
+        HierarchicalCreditConfig(),
+    )
+    # Turn 1 is negative even though the episode advantage is positive.  The
+    # second turn must therefore use sign(A_turn), not sign(A_episode).
+    assert result[0, :2].tolist() == pytest.approx([1.1, 0.9])
+    assert result[0, 3:5].tolist() == pytest.approx([-0.9, -1.1])
+    assert torch.equal(result[0, [2, 5]], torch.zeros(2))
+    assert diagnostics["sign_source"] == "A_turn"
+    assert diagnostics["teacher_target_ids_equal_student"] is True
+    assert diagnostics["nontrivial_turn_variation"] is True
+    assert diagnostics["nontrivial_token_variation"] is True
+    assert diagnostics["observation_tokens_zero_credit"] is True
+
+
+def test_hierarchical_zero_turn_cannot_invent_token_credit():
+    import torch
+
+    record = _hierarchical_record()
+    result, diagnostics = build_hierarchical_terminal_rlsd_advantages(
+        torch.tensor([[3.0, -3.0, 9.0, 3.0, -3.0, 9.0]]),
+        torch.zeros((1, 6)),
+        torch.ones((1, 6)),
+        torch.tensor([[1, 1, 0, 1, 1, 0]]),
+        [record],
+        {("r0", 0): 0.0, ("r0", 1): 0.0},
+    )
+    assert torch.equal(result, torch.zeros_like(result))
+    assert diagnostics["zero_turn_preserved"] is True
+
+
+def test_hierarchical_fails_closed_without_teacher_target_identity():
+    import torch
+
+    record = _hierarchical_record(with_teacher_targets=False)
+    with pytest.raises(ValueError, match="teacher target IDs"):
+        build_hierarchical_terminal_rlsd_advantages(
+            torch.zeros((1, 6)),
+            torch.zeros((1, 6)),
+            torch.ones((1, 6)),
+            torch.tensor([[1, 1, 0, 1, 1, 0]]),
+            [record],
+            {("r0", 0): 1.0, ("r0", 1): 1.0},
+        )

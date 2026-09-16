@@ -9,6 +9,7 @@ from .alignment import TeacherBatch, TeacherSequence, build_teacher_batch, build
 from .provenance import (
     TrajectoryProvenance,
     TurnProvenance,
+    attach_token_credit_evidence,
     assert_teacher_targets_equal,
     build_trajectory_provenance,
     validate_provenance,
@@ -19,6 +20,10 @@ from .hindsight_credit import (
     estimate_hindsight_turn_credit,
     parse_hindsight_credit,
 )
+from .hierarchical_credit import (
+    HierarchicalCreditConfig,
+    build_hierarchical_terminal_rlsd_advantages,
+)
 
 __all__ = [
     "TeacherBatch",
@@ -28,6 +33,7 @@ __all__ = [
     "build_terminal_rlsd_advantages",
     "TrajectoryProvenance",
     "TurnProvenance",
+    "attach_token_credit_evidence",
     "assert_teacher_targets_equal",
     "build_trajectory_provenance",
     "validate_provenance",
@@ -36,4 +42,6 @@ __all__ = [
     "HindsightCreditConfig",
     "estimate_hindsight_turn_credit",
     "parse_hindsight_credit",
+    "HierarchicalCreditConfig",
+    "build_hierarchical_terminal_rlsd_advantages",
 ]

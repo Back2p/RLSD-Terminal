@@ -8,7 +8,7 @@ checks and serializes the mapping used by turn-credit estimators.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import math
 from typing import Any, Mapping, Sequence
 
@@ -54,6 +54,11 @@ class TurnProvenance:
     teacher_log_probs: tuple[float, ...] | None = None
     mean_nll: float | None = None
     teacher_delta_mean: float | None = None
+    teacher_student_deltas: tuple[float, ...] | None = None
+    raw_token_weights: tuple[float, ...] | None = None
+    clipped_token_weights: tuple[float, ...] | None = None
+    effective_multipliers: tuple[float, ...] | None = None
+    token_advantages: tuple[float, ...] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -71,6 +76,17 @@ class TurnProvenance:
             "teacher_log_probs": None if self.teacher_log_probs is None else list(self.teacher_log_probs),
             "mean_nll": self.mean_nll,
             "teacher_delta_mean": self.teacher_delta_mean,
+            "teacher_student_deltas": None
+            if self.teacher_student_deltas is None
+            else list(self.teacher_student_deltas),
+            "raw_token_weights": None if self.raw_token_weights is None else list(self.raw_token_weights),
+            "clipped_token_weights": (
+                None if self.clipped_token_weights is None else list(self.clipped_token_weights)
+            ),
+            "effective_multipliers": (
+                None if self.effective_multipliers is None else list(self.effective_multipliers)
+            ),
+            "token_advantages": None if self.token_advantages is None else list(self.token_advantages),
         }
 
     @classmethod
@@ -92,6 +108,11 @@ class TurnProvenance:
             teacher_delta_mean=(
                 None if payload.get("teacher_delta_mean") is None else float(payload["teacher_delta_mean"])
             ),
+            teacher_student_deltas=_tuple_floats(payload.get("teacher_student_deltas")),
+            raw_token_weights=_tuple_floats(payload.get("raw_token_weights")),
+            clipped_token_weights=_tuple_floats(payload.get("clipped_token_weights")),
+            effective_multipliers=_tuple_floats(payload.get("effective_multipliers")),
+            token_advantages=_tuple_floats(payload.get("token_advantages")),
         )
 
 
@@ -247,8 +268,10 @@ def build_trajectory_provenance(
         teacher_lp = None if teacher_log_probs is None else _tuple_floats(teacher_log_probs[action_start:action_end])
         mean_nll = None if action_lp is None else -sum(action_lp) / max(1, len(action_lp))
         delta_mean = None
+        teacher_deltas = None
         if action_lp is not None and teacher_lp is not None:
-            delta_mean = sum(t - s for t, s in zip(teacher_lp, action_lp)) / max(1, len(action_lp))
+            teacher_deltas = tuple(t - s for t, s in zip(teacher_lp, action_lp))
+            delta_mean = sum(teacher_deltas) / max(1, len(action_lp))
         turns.append(
             TurnProvenance(
                 turn_index=turn_index,
@@ -267,6 +290,7 @@ def build_trajectory_provenance(
                 teacher_log_probs=teacher_lp,
                 mean_nll=mean_nll,
                 teacher_delta_mean=delta_mean,
+                teacher_student_deltas=teacher_deltas,
             )
         )
 
@@ -326,20 +350,57 @@ def validate_provenance(record: TrajectoryProvenance) -> None:
         reconstructed.extend(response[turn.action_start : turn.action_end])
         reconstructed.extend(response[turn.observation_start : turn.observation_end])
         previous_end = turn.observation_end
-        if turn.student_log_probs is not None and len(turn.student_log_probs) != turn.action_end - turn.action_start:
+        action_length = turn.action_end - turn.action_start
+        if turn.student_log_probs is not None and len(turn.student_log_probs) != action_length:
             raise AssertionError("student log-prob span length mismatch")
-        if turn.teacher_log_probs is not None and len(turn.teacher_log_probs) != turn.action_end - turn.action_start:
+        if turn.teacher_log_probs is not None and len(turn.teacher_log_probs) != action_length:
             raise AssertionError("teacher log-prob span length mismatch")
+        for values, name in (
+            (turn.teacher_student_deltas, "teacher-student delta"),
+            (turn.raw_token_weights, "raw token weight"),
+            (turn.clipped_token_weights, "clipped token weight"),
+            (turn.effective_multipliers, "effective multiplier"),
+            (turn.token_advantages, "token advantage"),
+        ):
+            if values is not None and len(values) != action_length:
+                raise AssertionError(f"{name} span length mismatch")
     if reconstructed != list(response):
         raise AssertionError("action/observation spans do not reconstruct flattened response")
     if record.teacher_target_response_ids is not None:
         assert_teacher_targets_equal(response, record.teacher_target_response_ids)
 
 
+def attach_token_credit_evidence(
+    record: TrajectoryProvenance,
+    evidence_by_turn: Mapping[int, Mapping[str, Sequence[float]]],
+) -> TrajectoryProvenance:
+    """Return a record with derived token-credit arrays attached compactly."""
+
+    updated_turns = []
+    for turn in record.turns:
+        evidence = evidence_by_turn.get(turn.turn_index)
+        if evidence is None:
+            raise ValueError(f"missing token-credit evidence for turn {turn.turn_index}")
+        updated_turns.append(
+            replace(
+                turn,
+                teacher_student_deltas=_tuple_floats(evidence.get("teacher_student_delta")),
+                raw_token_weights=_tuple_floats(evidence.get("raw_token_weight")),
+                clipped_token_weights=_tuple_floats(evidence.get("clipped_token_weight")),
+                effective_multipliers=_tuple_floats(evidence.get("effective_multiplier")),
+                token_advantages=_tuple_floats(evidence.get("token_advantage")),
+            )
+        )
+    result = replace(record, turns=tuple(updated_turns))
+    validate_provenance(result)
+    return result
+
+
 __all__ = [
     "TrajectoryProvenance",
     "TurnProvenance",
     "assert_teacher_targets_equal",
+    "attach_token_credit_evidence",
     "build_trajectory_provenance",
     "validate_provenance",
 ]

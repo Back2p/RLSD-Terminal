@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "status": "PLAN_ONLY_NO_OUTCOME_SCREENING",
+  "selection_salt": "task15-hierarchical-combination-v1",
+  "endless_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "selection_rule": "deterministic candidate ordering under selection_salt; no base-model reward screening for primary evaluation",
+  "excluded_sources": {
+    "formal_v1_training": [
+      "task_000000_0063591c",
+      "task_000000_009a1afa",
+      "task_000000_02c27199",
+      "task_000000_06845958",
+      "task_000000_4b6539fe",
+      "task_000000_56187cec"
+    ],
+    "formal_v1_heldout": [
+      "task_000000_090b53a5",
+      "task_000000_0acea65f",
+      "task_000000_188c3217",
+      "task_000000_283f8836",
+      "task_000000_285a29d3",
+      "task_000000_325e2f23",
+      "task_000000_3bda8695",
+      "task_000000_511e8746"
+    ],
+    "task_13_smoke": [
+      "task_000000_02c76919"
+    ],
+    "task_14_training": [
+      "task_000000_16b932f9",
+      "task_000000_376ab767",
+      "task_000000_3a4762bc",
+      "task_000000_5bd12beb"
+    ],
+    "task_14_evaluation": [
+      "task_000000_211ac7bf",
+      "task_000000_23852d09",
+      "task_000000_3b9d29c0",
+      "task_000000_3caa6434"
+    ]
+  },
+  "excluded_task_ids": [
+    "task_000000_0063591c",
+    "task_000000_009a1afa",
+    "task_000000_02c27199",
+    "task_000000_02c76919",
+    "task_000000_06845958",
+    "task_000000_090b53a5",
+    "task_000000_0acea65f",
+    "task_000000_16b932f9",
+    "task_000000_188c3217",
+    "task_000000_211ac7bf",
+    "task_000000_23852d09",
+    "task_000000_283f8836",
+    "task_000000_285a29d3",
+    "task_000000_325e2f23",
+    "task_000000_376ab767",
+    "task_000000_3a4762bc",
+    "task_000000_3b9d29c0",
+    "task_000000_3bda8695",
+    "task_000000_3caa6434",
+    "task_000000_4b6539fe",
+    "task_000000_511e8746",
+    "task_000000_56187cec",
+    "task_000000_5bd12beb"
+  ],
+  "planned_subsets": {
+    "development_screening": [],
+    "engineering_smoke": [
+      "task_000000_0033979a",
+      "task_000000_003d339f"
+    ],
+    "blind_primary_evaluation": []
+  },
+  "primary_evaluation_rule": "freeze exact verifier-valid task identities before training; validity may be checked, but base-model rewards must remain unread until final evaluation",
+  "note": "Any task used for the zero-update engineering smoke is permanently ineligible for the later primary evaluation set."
+}
