@@ -256,7 +256,9 @@ def main() -> None:
                 "max_input_length": 4096,
                 "max_num_batched_tokens": 2048,
                 "max_num_seqs": 4,
-                "gpu_memory_utilization": 0.75,
+                # Keep the bounded smoke below the startup free-memory gate;
+                # this is a runtime resource budget, not a training setting.
+                "gpu_memory_utilization": 0.55,
                 "async_engine": True,
                 "batched": False,
                 "max_turns": args.max_turns,
