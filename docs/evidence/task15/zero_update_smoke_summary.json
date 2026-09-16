@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "scope": "real zero-update hierarchical engineering smoke",
+  "server_root": "/mnt/data/ywj",
+  "runtime": {
+    "python": "3.12.14",
+    "ray": "2.44.0",
+    "vllm": "0.9.2",
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0"
+  },
+  "attempted": [
+    {
+      "task_id": "task_000000_0033979a",
+      "rewards": [1.0, 1.0, 0.0, 0.0],
+      "mixed_reward": true
+    }
+  ],
+  "selected_task_id": "task_000000_0033979a",
+  "episode_advantages": [0.99999998, 0.99999998, -0.99999998, -0.99999998],
+  "turn_counts": [4, 4, 4, 4],
+  "critic_valid_count": 4,
+  "provenance_count": 4,
+  "invariants": {
+    "sign_source": "A_turn",
+    "teacher_target_ids_equal_student": true,
+    "teacher_detached": true,
+    "action_span_ownership_pass": true,
+    "observation_tokens_zero_credit": true,
+    "zero_turn_preserved": true,
+    "finite_values": true,
+    "nontrivial_turn_variation": true,
+    "nontrivial_token_variation": true,
+    "student_rollout_policy_exposed_to_hindsight": false,
+    "optimizer_updates": 0
+  },
+  "fixed_parameters": {
+    "beta": 0.5,
+    "turn_clip": 1.0,
+    "eps": 1e-06,
+    "lambda": 0.5,
+    "token_clip": 0.2
+  },
+  "changed_action_token_fraction_by_rollout": [
+    0.5578231293,
+    0.4955223881,
+    0.5569334837,
+    0.5984162896
+  ],
+  "teacher_forward": "real Qwen3-8B HF inference_mode, privileged guideline teacher-only",
+  "smoke_output_sha256": "a33792ce8b41b380379482a20e6c977feb75453358e75658fc2d910852d90f0f",
+  "semantic_export": {
+    "path": "/mnt/data/ywj/turn_credit_pilot_v1/runs/task15_zero_update/export_smoke/update_0_final",
+    "metadata_sha256": "aeb8fc86e464f5c14ef07ce1378a72af8b4ba960aa23e8fd29b7464458b733b1",
+    "completed_optimizer_updates": 0,
+    "policy_update_steps": 0,
+    "loadability_smoke_status": "NOT_RUN"
+  },
+  "raw_artifacts_retained_on_server": true,
+  "raw_artifacts_committed": false,
+  "note": "Engineering smoke only; no Task15 evaluation trajectory and no outcome-producing training. Selected smoke task is permanently excluded from any later primary evaluation set."
+}
