@@ -12,6 +12,7 @@ from pathlib import Path
 
 
 TASK15_ROOT = Path("/mnt/data/ywj/turn_credit_pilot_v1/runs/task15_zero_update")
+RAY_TEMP_ROOT = Path("/mnt/data/ywj/t15ray")
 HELPER_ROOT = Path("/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64")
 
 
@@ -80,7 +81,7 @@ def _configure_userspace() -> None:
         "LD_LIBRARY_PATH": f"{HELPER_ROOT / 'utils/lib'}:{os.environ.get('LD_LIBRARY_PATH', '')}",
         "HOME": str(smoke_root / "home"),
         "TMPDIR": str(smoke_root / "tmp"),
-        "RAY_TMPDIR": str(smoke_root / "ray"),
+        "RAY_TMPDIR": str(RAY_TEMP_ROOT),
         "APPTAINER_CACHEDIR": str(smoke_root / "cache/apptainer"),
         "APPTAINER_TMPDIR": str(smoke_root / "tmp/apptainer"),
         "HF_HOME": str(smoke_root / "cache/huggingface"),
@@ -331,7 +332,7 @@ def main() -> None:
 
     cfg = OmegaConf.load(str(args.resolved_config.resolve()))
     ray.init(
-        _temp_dir=str(TASK15_ROOT / "ray"),
+        _temp_dir=str(RAY_TEMP_ROOT),
         include_dashboard=False,
         runtime_env={
             "env_vars": {
