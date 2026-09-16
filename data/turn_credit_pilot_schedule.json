@@ -1,0 +1,113 @@
+{
+  "duplicate_task_rows": false,
+  "rollouts_per_task": 4,
+  "schedules": {
+    "13": [
+      {
+        "task_ids": [
+          "task_000000_5bd12beb",
+          "task_000000_16b932f9",
+          "task_000000_376ab767",
+          "task_000000_3a4762bc"
+        ],
+        "update": 1
+      },
+      {
+        "task_ids": [
+          "task_000000_376ab767",
+          "task_000000_3a4762bc",
+          "task_000000_5bd12beb",
+          "task_000000_16b932f9"
+        ],
+        "update": 2
+      },
+      {
+        "task_ids": [
+          "task_000000_5bd12beb",
+          "task_000000_16b932f9",
+          "task_000000_376ab767",
+          "task_000000_3a4762bc"
+        ],
+        "update": 3
+      },
+      {
+        "task_ids": [
+          "task_000000_376ab767",
+          "task_000000_3a4762bc",
+          "task_000000_5bd12beb",
+          "task_000000_16b932f9"
+        ],
+        "update": 4
+      },
+      {
+        "task_ids": [
+          "task_000000_5bd12beb",
+          "task_000000_16b932f9",
+          "task_000000_376ab767",
+          "task_000000_3a4762bc"
+        ],
+        "update": 5
+      }
+    ],
+    "29": [
+      {
+        "task_ids": [
+          "task_000000_5bd12beb",
+          "task_000000_3a4762bc",
+          "task_000000_376ab767",
+          "task_000000_16b932f9"
+        ],
+        "update": 1
+      },
+      {
+        "task_ids": [
+          "task_000000_376ab767",
+          "task_000000_16b932f9",
+          "task_000000_5bd12beb",
+          "task_000000_3a4762bc"
+        ],
+        "update": 2
+      },
+      {
+        "task_ids": [
+          "task_000000_5bd12beb",
+          "task_000000_3a4762bc",
+          "task_000000_376ab767",
+          "task_000000_16b932f9"
+        ],
+        "update": 3
+      },
+      {
+        "task_ids": [
+          "task_000000_376ab767",
+          "task_000000_16b932f9",
+          "task_000000_5bd12beb",
+          "task_000000_3a4762bc"
+        ],
+        "update": 4
+      },
+      {
+        "task_ids": [
+          "task_000000_5bd12beb",
+          "task_000000_3a4762bc",
+          "task_000000_376ab767",
+          "task_000000_16b932f9"
+        ],
+        "update": 5
+      }
+    ]
+  },
+  "seeds": [
+    13,
+    29
+  ],
+  "task_exposure_min_per_seed": 5,
+  "task_ids": [
+    "task_000000_16b932f9",
+    "task_000000_376ab767",
+    "task_000000_3a4762bc",
+    "task_000000_5bd12beb"
+  ],
+  "tasks_per_update": 4,
+  "updates": 5
+}

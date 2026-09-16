@@ -14,6 +14,11 @@ from .provenance import (
     validate_provenance,
 )
 from .turn_credit import TurnCreditConfig, estimate_turn_credit
+from .hindsight_credit import (
+    HindsightCreditConfig,
+    estimate_hindsight_turn_credit,
+    parse_hindsight_credit,
+)
 
 __all__ = [
     "TeacherBatch",
@@ -28,4 +33,7 @@ __all__ = [
     "validate_provenance",
     "TurnCreditConfig",
     "estimate_turn_credit",
+    "HindsightCreditConfig",
+    "estimate_hindsight_turn_credit",
+    "parse_hindsight_credit",
 ]

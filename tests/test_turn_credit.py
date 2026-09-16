@@ -9,6 +9,11 @@ from terminal_rlsd import (
     estimate_turn_credit,
     validate_provenance,
 )
+from terminal_rlsd.hindsight_credit import (
+    HindsightCreditConfig,
+    estimate_hindsight_turn_credit,
+    parse_hindsight_credit,
+)
 
 
 def make_record(*, rollout_id="r0", group_id="g0", advantage=1.0, nlls=(1.0, 2.0)):
@@ -110,3 +115,52 @@ def test_one_turn_and_homogeneous_advantage_are_stable():
     result, diagnostics = estimate_turn_credit(None, [record], TurnCreditConfig(enabled=True))
     assert result[("r", 0)] == 0.0
     assert diagnostics["groups"]["g"]["homogeneous_criticality"] is True
+
+
+def test_hindsight_parser_requires_exact_bounded_records():
+    config = HindsightCreditConfig()
+    rows = parse_hindsight_credit(
+        '[{"turn_index": 0, "credit_score": -0.2, "uncertainty": 0.1}, '
+        '{"turn_index": 1, "credit_score": 0.4, "uncertainty": 0.2}]',
+        2,
+        config,
+    )
+    assert [int(row["turn_index"]) for row in rows] == [0, 1]
+    with pytest.raises(ValueError, match="exactly"):
+        parse_hindsight_credit(
+            '[{"turn_index": 0, "credit_score": 0.0, "uncertainty": 0.1, "extra": 1}]',
+            1,
+            config,
+        )
+    with pytest.raises(ValueError, match="out of range"):
+        parse_hindsight_credit(
+            '[{"turn_index": 0, "credit_score": 2.0, "uncertainty": 0.1}]',
+            1,
+            config,
+        )
+
+
+def test_hindsight_transform_preserves_zero_and_has_bounded_turn_variation():
+    config = HindsightCreditConfig(beta=0.5, criticality_clip=1.0)
+    values, diagnostics = estimate_hindsight_turn_credit(
+        [1.0, -1.0],
+        {
+            "r0": [
+                {"turn_index": 0, "credit_score": -1.0, "uncertainty": 0.0},
+                {"turn_index": 1, "credit_score": 1.0, "uncertainty": 0.0},
+            ],
+            "r1": [{"turn_index": 0, "credit_score": 0.0, "uncertainty": 0.0}],
+        },
+        {"r0": 2, "r1": 1},
+        config,
+    )
+    assert values[("r0", 0)] != values[("r0", 1)]
+    assert values[("r1", 0)] == -1.0
+    assert diagnostics["critic_fallback_count"] == 0
+    zero_values, _ = estimate_hindsight_turn_credit(
+        [0.0],
+        {"r0": [{"turn_index": 0, "credit_score": 1.0, "uncertainty": 0.0}]},
+        {"r0": 1},
+        config,
+    )
+    assert zero_values[("r0", 0)] == 0.0

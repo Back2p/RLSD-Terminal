@@ -6,11 +6,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import subprocess
+import time
 import urllib.request
 from pathlib import Path
 
 
 DATASET = "obiwan96/endless-terminals"
+DEFAULT_ENDPOINT = "https://huggingface.co"
 FILES = (
     "environment/container.def",
     "environment/Dockerfile",
@@ -53,13 +57,44 @@ def hash_files(root: Path, relative_paths: tuple[str, ...]) -> str:
     return digest.hexdigest()
 
 
+def fetch_bytes(url: str, timeout: int = 120) -> bytes:
+    """Fetch through IPv4 when requested; some lab egress has broken IPv6."""
+    if os.environ.get("RLSD_FORCE_IPV4") == "1":
+        time.sleep(0.25)
+        result = subprocess.run(
+            [
+                "curl",
+                "-4",
+                "-fsSL",
+                "-A",
+                "Mozilla/5.0",
+                "--retry",
+                "5",
+                "--retry-all-errors",
+                "--retry-delay",
+                "2",
+                "--max-time",
+                str(timeout),
+                url,
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+        )
+        return result.stdout
+    with urllib.request.urlopen(url, timeout=timeout) as response:
+        return response.read()
+
+
+def endpoint() -> str:
+    return os.environ.get("HF_ENDPOINT", DEFAULT_ENDPOINT).rstrip("/")
+
+
 def official_task_ids(revision: str) -> list[str]:
     url = (
-        f"https://huggingface.co/api/datasets/{DATASET}/tree/{revision}"
+        f"{endpoint()}/api/datasets/{DATASET}/tree/{revision}"
         "?recursive=false&expand=false&limit=1000"
     )
-    with urllib.request.urlopen(url, timeout=60) as response:
-        entries = json.load(response)
+    entries = json.loads(fetch_bytes(url, timeout=60))
     return sorted(
         entry["path"]
         for entry in entries
@@ -68,9 +103,8 @@ def official_task_ids(revision: str) -> list[str]:
 
 
 def download_file(dataset: str, revision: str, task_id: str, relative: str) -> bytes:
-    url = f"https://huggingface.co/datasets/{dataset}/resolve/{revision}/{task_id}/{relative}"
-    with urllib.request.urlopen(url, timeout=120) as response:
-        return response.read()
+    url = f"{endpoint()}/datasets/{dataset}/resolve/{revision}/{task_id}/{relative}?download=true"
+    return fetch_bytes(url, timeout=120)
 
 
 def main() -> None:
@@ -109,6 +143,7 @@ def main() -> None:
                 "task_id": task_id,
                 "official_dataset": DATASET,
                 "official_source_revision": args.revision,
+                "download_endpoint": endpoint(),
                 "official_source_path": f"{task_id}/",
                 "candidate_selection_salt": args.selection_salt,
                 "candidate_selection_rank": rank,
