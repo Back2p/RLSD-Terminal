@@ -1,418 +1,304 @@
-# CURRENT TASK — Formal v2.1 TermiGen Source Contract + DEV Runtime Audit (NO TRAINING)
+# CURRENT TASK — Formal v2.1 TermiGen Offline Runtime Unblock Canary (NO TRAINING)
 
-> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. **No target-model reward screening or Formal-v2.1 training is authorized.**
+> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. **No target-model reward screening or training is authorized.**
 
 ## Context
 
-The prior GitHub-native staging attempt was blocked only by lab-server network access:
+Latest audit commit:
+`5ad861b78ab0161aea15642ac79553eed2669bad`
 
-- blocked record commit: `3c1b5e75327642193b006fd2e1db5fc0ad117ee6`
-- report: `docs/52_FORMAL_V21_GITHUB_NATIVE_SOURCE_AUDIT.md`
+Latest result:
+`BLOCKED_TERMIGEN_RUNTIME`
 
-The source has now been staged by a project-owned local relay and verified on the server:
-
-- repository: `ucsb-mlsec/terminal-bench-env`
-- pinned commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
+Pinned TermiGen source:
+- commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
 - server path: `/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/`
-- file count: `31,213`
-- Harbor task directories: `3,567`
-- total bytes: `909,695,584`
-- commit identity verified: YES
-- `git fsck`: PASS
-- local/server ZIP SHA256: matching
-- no Hugging Face dependency
-- no target-model reward/training/evaluation occurred
+- source integrity: PASS
+- actual Harbor task dirs: 3,566 (+ auxiliary `data/`)
+- metadata-complete: 3,566
+- shipped executable witnesses: 0
+- untouched metadata-complete after prior DEV exclusion: 3,554
 
-Do **not** fetch/clone the source again from the network. Use the verified server copy above as the immutable source for this task.
+The scientific integration is interface-feasible and does **not** require changing Hindsight/RLSD credit formulas. The only current blocker is the lab-server user-space container/runtime path.
 
-The scientific method under consideration remains:
+The first DEV canary failed for a uniform infrastructure reason:
+- TermiGen Dockerfile base image pull from GHCR unavailable;
+- local Ubuntu SIF fallback reached `apt-get` but package retrieval stalled;
+- Docker daemon was detected but intentionally not used because its storage/state is system-global;
+- `newuidmap` is unavailable;
+- project-owned Apptainer 1.5.3 and root-mapped user namespace are available.
 
-`Hindsight-turn` vs `Hindsight-turn + RLSD token refinement`
+For the first DEV task, the pinned Dockerfile uses:
+`FROM ghcr.io/laude-institute/t-bench/ubuntu-24-04:20250624`
+and then performs apt/pip installs. Therefore relaying only the source repository is insufficient; a viable runtime must eliminate or bypass server-side registry/package-network dependence.
 
-This task is only a source/runtime feasibility audit. It does not create the Formal-v2.1 confirmatory protocol.
+The previously frozen 12 DEV identities remain permanently DEV-only. Do not consume new confirmatory identities in this task.
+
+---
+
+## Goal
+
+Find and validate **one uniform, project-owned, network-independent container path** for exactly one already-consumed DEV canary, without using target-model outcomes.
+
+Preferred end state:
+
+```text
+prebuilt linux/amd64 OCI/Docker image archive
+-> local relay to /mnt/data/ywj
+-> SHA256 verification
+-> Apptainer SIF conversion/import without registry/package downloads
+-> writable disposable task instance
+-> shell command works
+-> TermiGen verifier command runs
+-> teardown succeeds
+```
+
+This task is a runtime-engineering gate only. It does not decide the Formal-v2.1 protocol.
 
 ---
 
 ## Hard prohibitions
 
-Throughout this task:
+- NO Qwen3-8B rollout or reward screening;
+- NO optimizer update/training/evaluation;
+- NO new confirmatory task selection;
+- NO Hindsight critic or RLSD teacher forward;
+- NO task-specific semantic repair;
+- NO use of system-global Docker daemon for builds/pulls/images;
+- NO sudo/global package installation;
+- NO touching other users' files/processes;
+- NO deletion/modification of prior scientific assets;
+- NO retry loops against GHCR/HF/GitHub that can stall shared resources.
 
-- NO Qwen3-8B target-policy rollout;
-- NO target-model reward screening;
-- NO Formal-v2.1 training;
-- NO optimizer update;
-- NO confirmatory blind identity selection;
-- NO confirmatory training-task selection;
-- NO Hindsight critic execution on target trajectories;
-- NO RLSD teacher forward;
-- NO outcome-driven task filtering;
-- NO adaptive task generation;
-- NO task-specific content repair;
-- NO modification/deletion of Task16, Formal-v1, Formal-v2, fourway, or historical scientific assets;
-- NO Hugging Face access attempt;
-- NO re-download of TermiGen from GitHub;
-- NO switch to rLLM as trainer.
-
-Small DEV-only environment executions are allowed solely for source/runtime validation. Every DEV task touched becomes permanently excluded from later confirmatory Formal-v2.1 use.
+Bounded lightweight connectivity probes are allowed only to determine whether a uniform package mirror route exists.
 
 ---
 
-## Phase 0 — Verify the relayed immutable source
+## Phase 0 — Preflight
 
-1. Pull `origin/main` and verify commit `3c1b5e75327642193b006fd2e1db5fc0ad117ee6` is present.
-2. Use exactly:
-   `/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/`
-3. Verify, without network access:
-   - `git rev-parse HEAD == 03bddac74ada2fa344df0e93b4a3ace2034294d1`;
-   - repository integrity / `git fsck` passes;
-   - regular-file count = 31,213 or explain any deterministic counting-method difference;
-   - top-level Harbor task dirs = 3,567;
-   - total source bytes ≈ 909,695,584, recording exact fresh measurement;
-   - `termigen_env.zip` SHA256 matches the already relayed/verified value recorded on server.
-4. Record fresh `df -B1 /mnt/data`.
-5. Confirm no project-owned target training/eval process is running.
-
-If commit/integrity drift is found: `BLOCKED_SOURCE_INTEGRITY` and STOP.
-
-Create/update append-only evidence:
-`docs/evidence/formal_v21/termigen_source_stage_manifest_v2.json`
-
-Do not rewrite the old blocked network-access record.
+1. Verify latest audit commit `5ad861b78ab0161aea15642ac79553eed2669bad`.
+2. Read:
+   - `docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md`
+   - `docs/evidence/formal_v21/termigen_dev_runtime_results_v2.json`
+   - `docs/evidence/formal_v21/termigen_dev_freeze.json`
+3. Reuse only the already-consumed DEV canary:
+   `R_package_dependency_missing_medium`.
+4. Record `df -B1 /mnt/data` and current project-owned Apptainer identity.
+5. Do not freeze or touch any new task identity.
 
 ---
 
-## Phase 1 — Full source-contract audit
+## Phase 1 — Static runtime dependency decomposition
 
-Audit all top-level:
-`environments_harbor/<task>/`
+For the DEV canary, record the exact Dockerfile dependency chain:
 
-For every task, count and record existence/hashes where appropriate for:
+- base image identity/tag;
+- apt packages;
+- pip packages;
+- copied environment files;
+- working directory/env vars;
+- expected Harbor test bind/mount contract.
 
-- `instruction.md`
-- `task.toml`
-- `environment/Dockerfile`
-- other environment payload files
-- `tests/test.sh`
-- verifier/test implementation files
-- any shipped reference solution / oracle / gold patch / successful trajectory / witness artifact
-
-Also inspect the pinned `termigen_env.zip` file listing/metadata to determine whether the TerminalBench-format copy includes any additional reference/oracle assets not present in Harbor format.
-
-Explicitly distinguish:
-
-1. verifier/test exists;
-2. upstream task is described as verified;
-3. executable reference/witness is shipped;
-4. successful trajectory is shipped;
-5. no witness is available.
-
-Do not infer an executable witness merely from a README claim.
-
-Define `METADATA_COMPLETE` minimally as:
-
-- instruction exists;
-- task metadata exists;
-- environment build recipe exists;
-- verifier/test entrypoint exists.
+Classify every dependency as one of:
+- `SOURCE_LOCAL`
+- `BASE_IMAGE_REMOTE`
+- `APT_REMOTE`
+- `PIP_REMOTE`
+- `RUNTIME_MOUNT`
+- `NO_NETWORK_RUNTIME`
 
 Create:
-`docs/evidence/formal_v21/termigen_source_contract_audit_v2.json`
+`docs/evidence/formal_v21/termigen_canary_dependency_manifest.json`
 
-Required headline counts:
-
-- total Harbor tasks;
-- metadata-complete tasks;
-- tasks missing instruction;
-- tasks missing build recipe;
-- tasks missing verifier;
-- shipped executable witness count;
-- shipped successful trajectory count;
-- no-witness count.
-
-No target model may be run.
+The purpose is to prove whether a fully prebuilt image archive can make server execution network-independent.
 
 ---
 
-## Phase 2 — Freeze DEV-only tasks before any environment execution
+## Phase 2 — Bounded server-local options audit
 
-Create deterministic ordering over all `METADATA_COMPLETE` Harbor tasks using:
+Before requesting any new relay artifact, check only safe/project-owned options:
 
-1. task directory name ascending;
-2. task tree SHA/hash as tie-breaker.
+1. existing project-owned OCI/Docker archives, SIFs, or Apptainer cache entries that exactly or compatibly contain the required base/runtime;
+2. existing project-owned package caches relevant to this canary;
+3. whether Apptainer can import a local `docker-archive://` or `oci-archive://` image without network under the current root-mapped user namespace.
 
-Freeze the first **12** tasks as:
+Do not recursively hash all `/mnt/data/ywj`; use bounded filename/metadata inspection in known project-owned cache/runtime locations.
 
-`TERMIGEN_DEV_ONLY_PERMANENTLY_EXCLUDED`
+Also perform at most one short, bounded connectivity probe per candidate mirror class if useful:
+- Debian/Ubuntu package mirror;
+- Python package mirror.
 
-Before building/running any of these tasks, create and commit/push:
+No long apt/pip install attempt is allowed in this phase.
 
-`docs/evidence/formal_v21/termigen_dev_freeze.json`
+Return one of:
 
-Each record must contain:
+### `SERVER_LOCAL_RUNTIME_PATH_AVAILABLE`
+A completely project-owned path exists and can be tested immediately.
 
-- task name/id;
-- deterministic order index;
-- task tree SHA/hash;
-- instruction SHA256;
-- Dockerfile SHA256;
-- verifier/test hashes;
-- role = `DEV_ONLY_PERMANENTLY_EXCLUDED`.
+### `LOCAL_RELAY_REQUIRED`
+Server cannot build independently; a prebuilt linux/amd64 image archive must be produced off-server and relayed.
 
-Once frozen, these 12 may never be used in any later Formal-v2.1 confirmatory blind/training pool, regardless of success/failure.
-
-If fewer than 12 metadata-complete tasks exist: STOP `BLOCKED_TERMIGEN_SOURCE_CONTRACT`.
+### `BLOCKED_RUNTIME_PRIMITIVE`
+Even importing/running a local image archive is not viable with current Apptainer/user namespace.
 
 ---
 
-## Phase 3 — DEV runtime feasibility, sequential only
+## Phase 3A — If server-local path exists
 
-Run the 12 frozen DEV tasks sequentially. Do not build tasks in parallel.
+Use only the already-consumed DEV canary.
 
-Goal: determine whether TermiGen environments and verifier/test lifecycle can run under the lab's current user-space infrastructure.
+Build/import the environment without registry/package downloads, then validate:
 
-Preferred route:
+1. image import/build succeeds;
+2. fresh disposable instance starts;
+3. writable task workspace is available using project-owned overlay/tmpfs/binds;
+4. `sh`/`bash` command execution works;
+5. frozen TermiGen `tests/test.sh` can be mounted/invoked;
+6. pristine verifier executes to a real PASS/FAIL result;
+7. teardown succeeds;
+8. no server-global state was modified.
 
-1. use repository-native Harbor/local Docker execution if it is available and permitted;
-2. otherwise use one uniform project-owned conversion/runner path (e.g. Dockerfile -> Apptainer/SIF) across all applicable tasks;
-3. no task-specific patches.
+A pristine verifier FAIL is acceptable/expected for an unsolved task.
 
-For each DEV task record:
+If this succeeds, status:
+`RUNTIME_CANARY_PASS`.
 
-- environment build success/failure;
-- environment start success/failure;
-- shell/command execution available;
-- verifier/test command runnable;
-- pristine verifier result;
-- teardown success;
-- external dependency/runtime blocker if any;
-- runtime path used.
+Do not proceed to the remaining 11 DEV tasks in this task.
 
-Important semantics:
+---
 
-- a pristine task is normally unsolved;
-- therefore final verifier FAIL on pristine state is expected and is **not** a task invalidity;
-- if pristine verifier PASSes, classify `PRISTINE_ALREADY_SOLVED_OR_LEAKY`.
+## Phase 3B — If local relay is required
 
-If a shipped upstream witness/reference exists:
-
-- replay it only on DEV tasks;
-- do not edit it;
-- record whether final verifier then passes.
-
-If no shipped witness exists:
-
-- do not invent one;
-- classify successful runtime/verifier tasks as `RUNTIME_VERIFIER_USABLE_NO_SHIPPED_WITNESS`;
-- state clearly that local satisfiability was not independently replayed.
-
-Task-specific repair is forbidden.
-
-A uniform/global harness correction is allowed only if it is demonstrably independent of task semantics, documented append-only before rerun, and applied consistently.
+Do **not** pretend server-side network will recover. Prepare an exact, reproducible relay specification for one fully built image.
 
 Create:
-`docs/evidence/formal_v21/termigen_dev_runtime_results_v2.json`
+
+- `tools/termigen/build_canary_relay_image.sh`
+- `tools/termigen/verify_and_import_canary_relay.sh`
+- `docs/evidence/formal_v21/termigen_canary_relay_spec.json`
+
+The build script must be suitable for a local machine with Docker/BuildKit and working network access and must:
+
+1. use the pinned TermiGen source commit/task Dockerfile;
+2. build for `linux/amd64` explicitly;
+3. build the complete canary image including all apt/pip dependencies;
+4. export a single immutable Docker or OCI archive;
+5. compute SHA256 + byte size;
+6. emit a small manifest containing source commit, task ID, Dockerfile SHA256, platform, image/archive SHA256.
+
+Do not use floating task source or edit task semantics.
+
+Preferred archive naming:
+`termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar`
+
+Expected relay destination:
+`/mnt/data/ywj/formal_v21_runtime/relay/`
+
+The server import script must:
+
+1. verify exact SHA256 from the relay manifest;
+2. import/convert the archive to project-owned SIF/rootfs without network;
+3. never contact GHCR/apt/pip during import;
+4. start a disposable writable instance;
+5. mount the frozen tests as required;
+6. execute a shell smoke and the pristine verifier;
+7. teardown cleanly;
+8. record logs and final image hash.
+
+If the archive is not yet present on server, **do not fail the science gate**. Return:
+`READY_FOR_LOCAL_IMAGE_RELAY`.
+
+The task then waits for the user/local relay before server canary execution.
 
 ---
 
-## Phase 4 — SkyRL / Terminal-RLSD compatibility audit
+## Phase 4 — Runtime portability assessment
 
-Using the actual pinned TermiGen task contract and the existing SkyRL/Terminal-RLSD code, map:
+Regardless of Phase 3A/3B, inspect all 12 previously frozen DEV Dockerfiles statically and answer:
 
-- `instruction.md` -> student prompt;
-- environment startup -> environment init;
-- shell command/action -> agent action;
-- stdout/stderr/state -> observation;
-- TermiGen verifier/test -> binary terminal outcome reward;
-- multi-turn history -> SkyRL flattened response/action masking;
-- termination/done semantics -> rollout termination.
+- how many share the same base-image family;
+- how many require apt/pip/npm/R/etc. during build;
+- whether the prebuilt-image relay approach is generic across these 12;
+- expected archive/SIF storage order of magnitude;
+- whether scaling to 12 DEV images is operationally reasonable under current ~538 GB free space.
 
-Answer precisely:
+Do not build the 11 remaining images yet.
 
-1. Can TermiGen be wrapped as a SkyRL environment without changing actor-loss semantics?
-2. Can the same Hindsight critic input remain `(task, ordered actions, observations, terminal outcome)`?
-3. Can Hierarchical RLSD still compute teacher/student log-prob differences on the student's sampled action tokens only?
-4. Can observation/template tokens remain actor-loss masked?
-5. Can the frozen formulas remain exactly unchanged?
-6. What environment adapter/plumbing code is required?
-7. What, if anything, would be a genuine scientific-method change rather than environment plumbing?
-
-Target desired boundary:
-
-- environment adapter may change;
-- Hindsight transform unchanged;
-- RLSD token transform unchanged;
-- actor loss unchanged.
-
-If formulas or credit semantics need material modification, classify `SCIENTIFIC_CONFOUND`.
-
-Output:
-`docs/evidence/formal_v21/termigen_skyrl_compatibility_audit_v2.json`
+This is engineering planning only.
 
 ---
 
-## Phase 5 — Source-capacity gate
+## Phase 5 — Report
 
-Count all metadata-complete tasks at the pinned commit.
+Create:
+`docs/54_FORMAL_V21_TERMIGEN_RUNTIME_UNBLOCK_CANARY.md`
 
-Remove the 12 DEV-consumed identities.
-
-Do **not** run model reward and do **not** choose future confirmatory identities.
-
-Report:
-
-- total task dirs;
-- metadata-complete tasks;
-- DEV environment build/start successes;
-- DEV verifier runnable count;
-- pristine leakage/already-solved count;
-- tasks with shipped witness/reference;
-- tasks without shipped witness;
-- untouched metadata-complete tasks remaining after DEV exclusion.
-
-Source readiness classes:
-
-### `TERMIGEN_SOURCE_CAPACITY_STRONG`
-if all are true:
-
-- >= 500 untouched metadata-complete tasks remain;
-- DEV environment+verifier lifecycle succeeds on >= 8/12;
-- a uniform environment adapter path exists;
-- Hindsight/RLSD credit formulas remain unchanged;
-- no target-model outcome was inspected.
-
-### `TERMIGEN_SOURCE_CAPACITY_POSSIBLE`
-if all are true:
-
-- >= 100 untouched metadata-complete tasks remain;
-- DEV lifecycle succeeds on >= 6/12;
-- failures are predominantly uniform engineering/runtime issues rather than per-task semantic corruption;
-- method formulas remain unchanged.
-
-Otherwise:
-`TERMIGEN_SOURCE_NOT_READY`.
-
-These are engineering/source-readiness gates only, not statistical evidence.
-
----
-
-## Phase 6 — Scientific implications of source switch
-
-Write a concise comparison:
-
-### Prior pilot line
-`Task16: Endless-style tasks + SkyRL`
-
-### Candidate Formal-v2.1 line
-`TermiGen tasks + SkyRL + same Hindsight/Hierarchical algorithms`
-
-Explicitly discuss:
-
-- loss of strict same-task-distribution continuity with Task16;
-- gain from an independent terminal task source;
-- Task16 should remain pilot/gating evidence rather than pooled Formal-v2.1 evidence;
-- Formal-v2.1 Hindsight vs Hierarchical comparison can remain internally paired;
-- source switch happened before Formal-v2.1 target-model outcomes and because Endless/HF payload was inaccessible;
-- whether adding a fresh GRPO arm becomes more scientifically useful after a source switch, but **do not decide it from target-model rewards**.
-
-Do not claim cross-source generalization before running the future experiment.
-
----
-
-## Phase 7 — Report and next gate
-
-Create append-only report:
-
-`docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md`
-
-Do not overwrite the previous blocked network-access report.
+Also create/update:
+- `docs/evidence/formal_v21/termigen_runtime_unblock_summary.json`
+- dependency/relay artifacts from phases above.
 
 Return exactly one:
 
-### `READY_TO_DESIGN_TERMIGEN_FORMAL_V21`
-Use only if source capacity is STRONG or POSSIBLE and the adapter can preserve the scientific method unchanged.
+### `RUNTIME_CANARY_PASS`
+One already-consumed DEV task starts and its verifier runs through a fully project-owned, network-independent path.
 
-### `BLOCKED_TERMIGEN_RUNTIME`
-Source is present but current runtime cannot execute a sufficient DEV sample.
+### `READY_FOR_LOCAL_IMAGE_RELAY`
+The safe path is a locally prebuilt linux/amd64 image archive; scripts/spec are frozen and server is waiting for the archive.
 
-### `BLOCKED_TERMIGEN_SOURCE_CONTRACT`
-Source lacks enough metadata-complete/verifiable tasks or the task contract is fundamentally unsuitable.
+### `BLOCKED_RUNTIME_PRIMITIVE`
+Even a local immutable image archive cannot be imported/executed safely with current user-space runtime.
 
-### `BLOCKED_SOURCE_INTEGRITY`
-Relayed source identity/integrity does not match the pinned commit.
+### `BLOCKED_ENGINEERING_GATE`
+Unexpected identity/storage/integrity issue.
 
-### `BLOCKED_SCIENTIFIC_CONFOUND`
-TermiGen requires material changes to the Hindsight/RLSD credit method.
-
-Also create/update:
-
-- `docs/evidence/formal_v21/termigen_source_audit_summary_v2.json`
-- `docs/evidence/formal_v21/termigen_dev_consumed_manifest.json`
-
-Do not implement the full adapter, create a new preregistration, select confirmatory identities, screen Qwen3-8B rewards, or start training in this task.
+No training or reward screening is authorized under any status.
 
 ---
 
-## Storage / process safety
+## Storage/process safety
 
-Current source payload is only ~0.91 GB, but environment builds can be much larger.
-
-Requirements:
-
-- record `df -B1 /mnt/data` before and after;
-- emergency free-space floor remains `60,000,000,000` bytes;
-- sequential environment builds only;
-- do not retain duplicate build outputs unnecessarily;
-- do not delete prior scientific assets;
-- release all project-owned DEV processes on completion;
-- do not touch unrelated user processes.
-
-If cleanup of DEV-only build artifacts is desired, first seal path/hash/bytes and delete only artifacts created by this task. Report exact deletion. If uncertain, keep them.
-
-No GPU model inference is authorized.
+- Current free space is roughly 538 GB; measure fresh values.
+- Emergency floor remains 60 GB.
+- All new artifacts under `/mnt/data/ywj/formal_v21_runtime/`.
+- No system-global Docker image/cache usage.
+- No parallel environment builds.
+- Stop on abnormal shared-storage degradation.
+- Release all task-owned processes on completion.
 
 ---
 
 ## Git output
 
-Commit/push small reports/manifests only. Do not commit source payload, ZIP, images, SIFs, or model files.
+Commit/push only scripts, manifests, and reports. Do not commit OCI/Docker archives or SIFs.
 
 Suggested commit:
+`formal-v21: define offline TermiGen runtime relay canary`
 
-`formal-v21: audit relayed TermiGen source and dev runtime`
-
----
-
-## Completion format
+Completion format:
 
 ```text
-Formal v2.1 TermiGen source/runtime audit complete.
+Formal v2.1 TermiGen runtime unblock canary complete.
 
 Commit: <sha>
-Overall: READY_TO_DESIGN_TERMIGEN_FORMAL_V21 / BLOCKED_TERMIGEN_RUNTIME / BLOCKED_TERMIGEN_SOURCE_CONTRACT / BLOCKED_SOURCE_INTEGRITY / BLOCKED_SCIENTIFIC_CONFOUND
-Pinned TermiGen commit: 03bddac74ada2fa344df0e93b4a3ace2034294d1
-Source integrity: PASS/FAIL
-Task directories: ...
-Metadata-complete tasks: ...
-Shipped executable/reference witnesses: ...
-Shipped successful trajectories: ...
-DEV tasks frozen: 12
-DEV environment build/start success: .../12
-DEV verifier runnable: .../12
-DEV pristine leakage/already-solved: ...
-DEV witness replay success: .../12 or NOT_AVAILABLE
-Untouched metadata-complete tasks remaining: ...
-SkyRL adapter feasible: YES/NO
-Credit formulas unchanged: YES/NO
-Source capacity: STRONG/POSSIBLE/NOT_READY
+Overall: RUNTIME_CANARY_PASS / READY_FOR_LOCAL_IMAGE_RELAY / BLOCKED_RUNTIME_PRIMITIVE / BLOCKED_ENGINEERING_GATE
+DEV task: R_package_dependency_missing_medium
+Server-local runtime path: YES/NO
+Local image relay required: YES/NO
+Local archive import primitive validated: YES/NO
+Canary environment start: PASS/FAIL/NOT_RUN
+Shell smoke: PASS/FAIL/NOT_RUN
+Pristine verifier runnable: PASS/FAIL/NOT_RUN
+Pristine verifier result: PASS/FAIL/NOT_RUN
+Credit/method code changed: NO
 Target-model reward rollouts: 0
 Optimizer updates: 0
-Confirmatory identities selected: NO
+New confirmatory identities consumed: 0
 Files deleted from prior experiments: NONE
 Free before: ...
 Free after: ...
-Report: docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md
+Report: docs/54_FORMAL_V21_TERMIGEN_RUNTIME_UNBLOCK_CANARY.md
 ```
 
 ## Supervisor note
 
-Even if the result is `READY_TO_DESIGN_TERMIGEN_FORMAL_V21`, do **not** implement the full adapter, freeze Formal-v2.1 confirmatory tasks, run Qwen3-8B reward screening, or start training. Wait for the next Supervisor-authored task.
+Do not start the other 11 DEV tasks, build the SkyRL adapter, select Formal-v2.1 confirmatory identities, run Qwen3-8B screening, or start training. Wait for the next Supervisor review.
