@@ -1,0 +1,212 @@
+{
+  "frozen_at_utc": "2026-09-17T16:12:11+00:00",
+  "inventory_sha256": "7a876d7b4b7002eb751d8a7e7b831f88e384fa08f868bbd7aa44af63047b533f",
+  "outcomes": {
+    "builds_started": false,
+    "evaluation_started": false,
+    "reward_screening_started": false,
+    "training_started": false,
+    "verifier_runs_started": false
+  },
+  "permanent_exclusion": "Every listed task is DEV-only and excluded from all future Formal v2.1 training and primary evaluation pools.",
+  "schema_version": "termigen_dev_freeze_v2",
+  "selection_rule": "first 12 metadata-complete task records in deterministic inventory order; no reward screening",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "source_path": "/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local",
+  "status": "FROZEN_PRE_RUNTIME",
+  "task_count": 12,
+  "tasks": [
+    {
+      "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+      "freeze_index": 0,
+      "instruction_sha256": "5b441fd05b73ff573ba2a489c81f852bfed27279f91510c50339dfc708068457",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "R_package_dependency_missing_medium",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "b9d50ef6e61d2bceb856a1a9210c5f7282016282afa4abfa8b13031c34d6f663",
+      "freeze_index": 1,
+      "instruction_sha256": "5f0526bb8b8df97a5278a1111cf6ac6e8aae005b95d49287085f8b644ad87091",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "Rscript_segfault_debugging_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "18b4de9460dcb3bfde9559a5605ea3350345454f676f7528c4870cdbdeebfcf0",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "af93f0bae37ae13496a2f4d3d30fc1acbb7e8018668c662969094f037fb69259",
+      "freeze_index": 2,
+      "instruction_sha256": "4392a5bfbf563848edcc09b7bb4075b4b142cca033785ab3ea8cd8d3dcd935d9",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "Rscript_segfault_debugging_medium",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "3b680ac8f0a1bd63204ea6fde75c384e4a8f5963fb691bf3d8a35af25c0ac479",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "7bc92275cce4daec6d0f934b6d1378eca8c6b3a2bee86f1a2b5ef3b8b1cc0a03",
+      "freeze_index": 3,
+      "instruction_sha256": "58353d4c74fd98d35b22e8b418b8d890a2e5ff784090722ee7277b4ef4d0b92b",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "a_b_testing_models_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "fe0a8233fc8ca515486cb6e4408122384bef9282aa5b3c02ca20a9e6a83d5559",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "aab7b92376907f486e251436f14f352f7fad6b7677449867f99cf803b8064e0f",
+      "freeze_index": 4,
+      "instruction_sha256": "66bad200d48e49d580082c9b30481f382a7b8b4a7b140e347f21d2d10ddb309e",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "a_b_testing_models_medium",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "813196179b0cda68cd9745b41f86ae1f46fe2f32b3152123c8aec73976765917",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "c46bb63d37259118500317feb08a8b5094c94d6cbc79e9e54be2ae968c81972a",
+      "freeze_index": 5,
+      "instruction_sha256": "4af94b4917330dd69644fa66acd9e8b19de26b9b7006dce83f214d4329700f69",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "a_star_pathfinding_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "46dd35ee5f45f1b0a26506aba38fd8c00effed929f2b9ed46ce99efa0af45097",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "feb7bc03d5d3e4e4c7141152cded4f9071dfb75de5a5ef5ccdeb74ad519a5490",
+      "freeze_index": 6,
+      "instruction_sha256": "8ae1d71be7ed9e8ac8d878d58ae7653713d41288113fd49eddad8cd46e711d17",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "a_star_pathfinding_medium",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "f02f002281ddb98785893feafc598181d5c5e96aa5420aeb220c590c1d2deda8",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "6d70547b19f31c76af1e1721862ed28751c554a5f25252b188362da02d96fc6b",
+      "freeze_index": 7,
+      "instruction_sha256": "d2ad9326cd33bd5713027f4750a21358f8c9bbcc4953bc46a2aaf9541d0f786d",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "aar_android_library_packaging_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "b4002d36347c9df1ff08ca04069d02c4da0cab7eb9972d048b5f0de38ebf9837",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "ce95893e7c68ead196dac5e17de12541c82fdf1723ee805a4c3c9f9871c5dae9",
+      "freeze_index": 8,
+      "instruction_sha256": "6095f7111152dec6bf605801c931db095242eb41c350d5e1e189fe54c149d528",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "aar_android_library_packaging_medium",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "e0489d169d9519fd6e7826860cdb873478f111514857bb679d556611ae9139fa",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "20c75b5ee732d48df2b8fdd8aca7793566fb7ef4a72839949f9974cc89ddb3cf",
+      "freeze_index": 9,
+      "instruction_sha256": "880c47dad63101cbb05eeb0e3e3d621ccd5f7b4437106b2da5b1fe319c311c53",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "abc_synthesis_optimization_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "4e55f7b1a2c9a9d675b9654bc5af46e09f0331eb65ccf96401d86ab1bb8ee8b7",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "404527158eb300ffd66ccd907434747d6a08af39bed210df4de3e76473fc8e5c",
+      "freeze_index": 10,
+      "instruction_sha256": "474af640877e77ae630c104a62f8b4982be2a818a459e7255839245a90dce798",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "abc_synthesis_optimization_medium",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "b7c5849fd3c118d97c12480929a68eaf31c3a20c2abb3388a7048ecd1fdb6432",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    },
+    {
+      "dockerfile_sha256": "5119a743daef90fc7cfd64be3908adc37149045f0a93dd772c9f6770c6b42a95",
+      "freeze_index": 11,
+      "instruction_sha256": "e715cb63c27bdb4fe1a3c6b9df46f32dd38382f2a33cf8ed9c917f5aee33a9a5",
+      "metadata_class": "METADATA_COMPLETE",
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "task_id": "abi_compliance_checker_tool_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+      "tree_sha256": "5a5b9f1806683ac7b7b10cb95e3f2fb3bb926553fe7a02b06390724d55d1b0e7",
+      "verifier_files": [
+        "tests/test.sh",
+        "tests/test_outputs.py"
+      ],
+      "witness_available_at_freeze": false
+    }
+  ]
+}

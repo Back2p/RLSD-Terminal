@@ -1,0 +1,92 @@
+{
+  "generated_at_utc": "2026-09-17T16:12:11+00:00",
+  "inventory_sha256": "7a876d7b4b7002eb751d8a7e7b831f88e384fa08f868bbd7aa44af63047b533f",
+  "runtime_scope": {
+    "dev_tasks_to_be_frozen_before_build": 12,
+    "runtime_outcome_policy": "build/start/verifier smoke only; no Qwen reward, training, blind selection, or optimization"
+  },
+  "schema_version": "termigen_source_contract_audit_v2",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "source_path": "/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local",
+  "status": "PASS_METADATA_AUDIT_NO_WITNESS",
+  "task_contract": {
+    "counts": {
+      "metadata_complete": 3566,
+      "missing_build_recipe": 0,
+      "missing_instruction": 0,
+      "missing_task_toml": 0,
+      "missing_verifier": 0,
+      "no_witness": 3566,
+      "shipped_executable_witness": 0,
+      "shipped_successful_trajectory": 0
+    },
+    "harbor_task_count": 3566,
+    "harbor_top_level_directory_count": 3567,
+    "non_task_top_level_dirs": [
+      "data"
+    ],
+    "zip_contract": {
+      "bytes": 33748855,
+      "entry_count": 43140,
+      "listing_sha256": "3aa145476b93f8d94f61c8f51a586e6a243b6aadfdf03d19f72d0116d157075e",
+      "run_tests_count": 3566,
+      "sha256": "1d6cfab428b496d489922426f9800fca502200a04a0deff351b4b1e786e185b8",
+      "solution_or_oracle_like_entries": [
+        "monocle3_trajectory_inference_medium/",
+        "monocle3_trajectory_inference_medium/Dockerfile",
+        "monocle3_trajectory_inference_medium/data/",
+        "monocle3_trajectory_inference_medium/data/trajectory_results.csv",
+        "monocle3_trajectory_inference_medium/docker-compose.yaml",
+        "monocle3_trajectory_inference_medium/tests/",
+        "monocle3_trajectory_inference_medium/tests/test_outputs.py",
+        "monocle3_trajectory_inference_medium/run-tests.sh",
+        "monocle3_trajectory_inference_medium/task.yaml",
+        "vmd_trajectory_wrapping_medium/",
+        "vmd_trajectory_wrapping_medium/Dockerfile",
+        "vmd_trajectory_wrapping_medium/data/",
+        "vmd_trajectory_wrapping_medium/data/trajectory.xyz",
+        "vmd_trajectory_wrapping_medium/data/bonds.txt",
+        "vmd_trajectory_wrapping_medium/docker-compose.yaml",
+        "vmd_trajectory_wrapping_medium/tests/",
+        "vmd_trajectory_wrapping_medium/tests/test_outputs.py",
+        "vmd_trajectory_wrapping_medium/run-tests.sh",
+        "vmd_trajectory_wrapping_medium/task.yaml",
+        "vmd_trajectory_wrapping_hard/",
+        "vmd_trajectory_wrapping_hard/Dockerfile",
+        "vmd_trajectory_wrapping_hard/data/",
+        "vmd_trajectory_wrapping_hard/data/box_info.txt",
+        "vmd_trajectory_wrapping_hard/data/trajectory.xyz",
+        "vmd_trajectory_wrapping_hard/docker-compose.yaml",
+        "vmd_trajectory_wrapping_hard/tests/",
+        "vmd_trajectory_wrapping_hard/tests/test_outputs.py",
+        "vmd_trajectory_wrapping_hard/run-tests.sh",
+        "vmd_trajectory_wrapping_hard/task.yaml",
+        "monocle3_trajectory_inference_hard/",
+        "monocle3_trajectory_inference_hard/Dockerfile",
+        "monocle3_trajectory_inference_hard/data/",
+        "monocle3_trajectory_inference_hard/data/expression/",
+        "monocle3_trajectory_inference_hard/data/expression/cell_metadata.csv",
+        "monocle3_trajectory_inference_hard/data/expression/gene_expression.csv",
+        "monocle3_trajectory_inference_hard/docker-compose.yaml",
+        "monocle3_trajectory_inference_hard/tests/",
+        "monocle3_trajectory_inference_hard/tests/test_outputs.py",
+        "monocle3_trajectory_inference_hard/run-tests.sh",
+        "monocle3_trajectory_inference_hard/task.yaml",
+        "mdtraj_rmsd_calculation_hard/data/trajectory_data/",
+        "mdtraj_rmsd_calculation_hard/data/trajectory_data/trajectory.xyz",
+        "mdtraj_rmsd_calculation_hard/data/trajectory_data/structure.xyz",
+        "mdtraj_rmsd_calculation_medium/data/protein_coords/trajectory.txt"
+      ],
+      "solution_or_oracle_like_entry_count": 44,
+      "task_yaml_count": 3566,
+      "top_level_directory_count": 3566
+    }
+  },
+  "witness_interpretation": {
+    "no_witness_task_count": 3566,
+    "note": "The 44 zip entries matching trajectory/reference/oracle-like names are task data or test assets, not executable official solution witnesses. No task has solution/solve.sh or equivalent shipped witness in the audited Harbor tree.",
+    "readme_verified_claim_is_not_treated_as_per_task_witness": true,
+    "shipped_executable_witness_count": 0,
+    "shipped_successful_trajectory_count": 0
+  }
+}

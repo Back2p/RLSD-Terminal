@@ -1,0 +1,35 @@
+{
+  "generated_at_utc": "2026-09-17T16:12:11+00:00",
+  "observed_source": {
+    "harbor_task_directories": 3566,
+    "harbor_top_level_directories": 3567,
+    "non_task_top_level_directories": [
+      "data"
+    ],
+    "regular_file_count": 31213,
+    "termigen_env_zip_bytes": 33748855,
+    "termigen_env_zip_entry_count": 43140,
+    "termigen_env_zip_listing_sha256": "3aa145476b93f8d94f61c8f51a586e6a243b6aadfdf03d19f72d0116d157075e",
+    "termigen_env_zip_sha256": "1d6cfab428b496d489922426f9800fca502200a04a0deff351b4b1e786e185b8",
+    "total_bytes": 909695584
+  },
+  "safety": {
+    "evaluation_started": false,
+    "server_free_bytes_before_audit": 537963196416,
+    "source_payload_committed": false,
+    "target_reward_or_model_inference_started": false,
+    "training_started": false,
+    "writes_under_ywj_only": true
+  },
+  "schema_version": "termigen_source_stage_manifest_v2",
+  "source": {
+    "commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "git_fsck_pass": true,
+    "inventory_path_server": "/mnt/data/ywj/formal_v21_source/termigen_contract_inventory_v2.json",
+    "inventory_sha256": "7a876d7b4b7002eb751d8a7e7b831f88e384fa08f868bbd7aa44af63047b533f",
+    "kind": "local_relay_of_pinned_git_source",
+    "network_access_used_on_server": false,
+    "path": "/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local"
+  },
+  "status": "PASS_PRE_RUNTIME"
+}
