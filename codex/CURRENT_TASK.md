@@ -1,60 +1,44 @@
-# CURRENT TASK — Formal v2.1 GitHub-Native TermiGen Source Feasibility Audit (NO TRAINING)
+# CURRENT TASK — Formal v2.1 TermiGen Source Contract + DEV Runtime Audit (NO TRAINING)
 
 > Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. **No target-model reward screening or Formal-v2.1 training is authorized.**
 
 ## Context
 
-Latest HF staging result:
-`7e5a4a1481faf5eefead3bb61a112ba247a6636b`
+The prior GitHub-native staging attempt was blocked only by lab-server network access:
 
-Report:
-`docs/51_FORMAL_V21_HF_SOURCE_STAGING_AND_DEV_REPLAY.md`
+- blocked record commit: `3c1b5e75327642193b006fd2e1db5fc0ad117ee6`
+- report: `docs/52_FORMAL_V21_GITHUB_NATIVE_SOURCE_AUDIT.md`
 
-Current source status:
-`BLOCKED_SOURCE_STAGING`
-
-The exact Endless HF revision could not be resolved from the server even under bounded attempts. The server/user also reports Hugging Face access is generally unreliable. Do not spend more time repeatedly retrying HF in this task.
-
-Supervisor source search found no verified ModelScope/OpenDataLab/Kaggle mirror for the exact `obiwan96/endless-terminals@26ecf784...` payload.
-
-A GitHub-native alternative is available:
+The source has now been staged by a project-owned local relay and verified on the server:
 
 - repository: `ucsb-mlsec/terminal-bench-env`
-- source: TermiGen verified terminal environments
-- pinned commit for this audit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
-- repository directly contains `environments_harbor/`
-- README claims 3,500+ verified Docker environments across 11 categories
-- task shape includes `instruction.md`, `task.toml`, `environment/`, and `tests/`
-- `termigen_env.zip` also exists for TerminalBench-format tasks
+- pinned commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
+- server path: `/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/`
+- file count: `31,213`
+- Harbor task directories: `3,567`
+- total bytes: `909,695,584`
+- commit identity verified: YES
+- `git fsck`: PASS
+- local/server ZIP SHA256: matching
+- no Hugging Face dependency
+- no target-model reward/training/evaluation occurred
 
-This source change is being considered **because of source accessibility/runtime constraints, before any Formal-v2.1 target-model outcome exists**. It is not an outcome-driven source switch.
+Do **not** fetch/clone the source again from the network. Use the verified server copy above as the immutable source for this task.
 
-The purpose of this task is to decide whether TermiGen can support a clean new Formal-v2.1 protocol while keeping the RL algorithm comparison unchanged.
-
----
-
-## Scientific boundary
-
-The primary scientific comparison remains conceptually:
+The scientific method under consideration remains:
 
 `Hindsight-turn` vs `Hindsight-turn + RLSD token refinement`
 
-This task does NOT freeze a new confirmatory protocol yet.
-
-Potential source change:
-
-`Endless tasks -> TermiGen GitHub-native tasks`
-
-would alter the task distribution/environment source and therefore must be explicitly audited and preregistered before any target-model reward.
-
-SkyRL remains the intended trainer unless this audit proves integration infeasible.
+This task is only a source/runtime feasibility audit. It does not create the Formal-v2.1 confirmatory protocol.
 
 ---
 
 ## Hard prohibitions
 
 Throughout this task:
-- NO Qwen3-8B target-policy reward rollout;
+
+- NO Qwen3-8B target-policy rollout;
+- NO target-model reward screening;
 - NO Formal-v2.1 training;
 - NO optimizer update;
 - NO confirmatory blind identity selection;
@@ -64,324 +48,371 @@ Throughout this task:
 - NO outcome-driven task filtering;
 - NO adaptive task generation;
 - NO task-specific content repair;
-- NO deletion/modification of Task16/Formal-v1/Formal-v2/fourway assets;
-- NO use of Hugging Face as a required dependency for this source audit;
-- NO switch to rLLM as trainer in this task.
+- NO modification/deletion of Task16, Formal-v1, Formal-v2, fourway, or historical scientific assets;
+- NO Hugging Face access attempt;
+- NO re-download of TermiGen from GitHub;
+- NO switch to rLLM as trainer.
 
-Small DEV-only environment executions are allowed solely for source/runtime validation and must be permanently excluded from any later confirmatory pool.
-
----
-
-## Phase 0 — Preflight
-
-1. Pull `origin/main`.
-2. Verify the HF staging result commit `7e5a4a1481faf5eefead3bb61a112ba247a6636b` is present.
-3. Record fresh `df -B1 /mnt/data`.
-4. Current reference free space: `539032645632` bytes.
-5. Emergency free-space floor: `60000000000` bytes.
-6. Confirm no project-owned target training/eval process is running.
-7. Do not retry the blocked HF source as part of this task.
+Small DEV-only environment executions are allowed solely for source/runtime validation. Every DEV task touched becomes permanently excluded from later confirmatory Formal-v2.1 use.
 
 ---
 
-## Phase 1 — Pin and stage the GitHub-native TermiGen source
+## Phase 0 — Verify the relayed immutable source
 
-Clone/fetch exactly:
+1. Pull `origin/main` and verify commit `3c1b5e75327642193b006fd2e1db5fc0ad117ee6` is present.
+2. Use exactly:
+   `/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/`
+3. Verify, without network access:
+   - `git rev-parse HEAD == 03bddac74ada2fa344df0e93b4a3ace2034294d1`;
+   - repository integrity / `git fsck` passes;
+   - regular-file count = 31,213 or explain any deterministic counting-method difference;
+   - top-level Harbor task dirs = 3,567;
+   - total source bytes ≈ 909,695,584, recording exact fresh measurement;
+   - `termigen_env.zip` SHA256 matches the already relayed/verified value recorded on server.
+4. Record fresh `df -B1 /mnt/data`.
+5. Confirm no project-owned target training/eval process is running.
 
-- repo: `https://github.com/ucsb-mlsec/terminal-bench-env.git`
-- commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
+If commit/integrity drift is found: `BLOCKED_SOURCE_INTEGRITY` and STOP.
 
-Use a project-owned path under `/mnt/data/ywj/`.
+Create/update append-only evidence:
+`docs/evidence/formal_v21/termigen_source_stage_manifest_v2.json`
 
-Do not use floating `main` after the initial clone. Verify HEAD equals the pinned commit.
-
-Record:
-- commit SHA;
-- repository bytes;
-- file count;
-- `environments_harbor/` task-directory count;
-- `termigen_env.zip` bytes/hash;
-- no-HF-dependency assertion.
-
-Create:
-`docs/evidence/formal_v21/termigen_source_stage_manifest.json`
-
-If GitHub staging itself fails: stop `BLOCKED_GITHUB_SOURCE_ACCESS`.
+Do not rewrite the old blocked network-access record.
 
 ---
 
-## Phase 2 — Audit the source contract before execution
+## Phase 1 — Full source-contract audit
 
-Inspect the pinned repo and determine the exact task contract.
+Audit all top-level:
+`environments_harbor/<task>/`
 
-For every top-level `environments_harbor/<task>/`, count existence of:
+For every task, count and record existence/hashes where appropriate for:
+
 - `instruction.md`
 - `task.toml`
 - `environment/Dockerfile`
 - other environment payload files
 - `tests/test.sh`
-- test implementation files
-- any reference solution / oracle / gold patch / successful trajectory / witness artifact if present anywhere in the repo or corresponding TerminalBench zip
+- verifier/test implementation files
+- any shipped reference solution / oracle / gold patch / successful trajectory / witness artifact
 
-Important:
-- do NOT assume the README phrase `verified environments` means an executable reference solution is shipped;
-- explicitly distinguish:
-  1. verifier/test availability;
-  2. upstream claim of verification;
-  3. shipped executable witness/reference;
-  4. shipped successful trajectory;
-  5. no witness available.
+Also inspect the pinned `termigen_env.zip` file listing/metadata to determine whether the TerminalBench-format copy includes any additional reference/oracle assets not present in Harbor format.
 
-Also inspect `termigen_env.zip` metadata/listing without unnecessarily extracting everything if possible, to determine whether TerminalBench-format tasks contain extra oracle/solution artifacts absent from Harbor format.
+Explicitly distinguish:
+
+1. verifier/test exists;
+2. upstream task is described as verified;
+3. executable reference/witness is shipped;
+4. successful trajectory is shipped;
+5. no witness is available.
+
+Do not infer an executable witness merely from a README claim.
+
+Define `METADATA_COMPLETE` minimally as:
+
+- instruction exists;
+- task metadata exists;
+- environment build recipe exists;
+- verifier/test entrypoint exists.
 
 Create:
-`docs/evidence/formal_v21/termigen_source_contract_audit.json`
+`docs/evidence/formal_v21/termigen_source_contract_audit_v2.json`
 
-Report exact counts.
+Required headline counts:
 
----
+- total Harbor tasks;
+- metadata-complete tasks;
+- tasks missing instruction;
+- tasks missing build recipe;
+- tasks missing verifier;
+- shipped executable witness count;
+- shipped successful trajectory count;
+- no-witness count.
 
-## Phase 3 — Determine compatibility with the current Terminal-RLSD stack
-
-Compare TermiGen task semantics with the current Endless/SkyRL integration.
-
-Document mapping for:
-
-- task instruction -> student prompt
-- environment startup -> current environment init
-- shell command/action -> agent action
-- stdout/stderr/state -> observation
-- tests/test.sh or equivalent -> binary terminal verifier reward
-- multi-turn history -> SkyRL response/action masking
-- task completion/done semantics
-
-Answer concretely:
-
-1. Can TermiGen be wrapped as a SkyRL environment without changing the actor-loss / credit-assignment implementation?
-2. Can Hindsight critic still consume the same completed `(action, observation, outcome)` trajectory format?
-3. Can Hierarchical RLSD still apply teacher/student log-prob refinement only on sampled action tokens?
-4. What adapter code is required?
-5. Which changes are environment-source plumbing only, versus changes that would alter the scientific method?
-
-Expected desired result:
-- environment adapter changes are allowed in a future task;
-- Hindsight/RLSD credit formulas remain unchanged.
-
-If method formulas would need to change materially, flag this as a scientific confound.
-
-Output:
-`docs/evidence/formal_v21/termigen_skyrl_compatibility_audit.json`
+No target model may be run.
 
 ---
 
-## Phase 4 — Freeze a small DEV-only runtime subset before execution
+## Phase 2 — Freeze DEV-only tasks before any environment execution
 
-We need evidence that GitHub-native tasks can actually run on the lab server.
+Create deterministic ordering over all `METADATA_COMPLETE` Harbor tasks using:
 
-Build a deterministic source ordering using:
 1. task directory name ascending;
-2. tree/hash tie-breaker.
+2. task tree SHA/hash as tie-breaker.
 
-Before running/building any selected task, freeze the first **12 metadata-complete tasks** as:
+Freeze the first **12** tasks as:
 
-`TERMiGEN_DEV_ONLY_PERMANENTLY_EXCLUDED`
+`TERMIGEN_DEV_ONLY_PERMANENTLY_EXCLUDED`
 
-Create and push:
+Before building/running any of these tasks, create and commit/push:
+
 `docs/evidence/formal_v21/termigen_dev_freeze.json`
 
-Each record:
-- task ID/name
-- task tree SHA/hash
-- instruction hash
-- Dockerfile hash
-- test hash
-- order index
-- role = DEV_ONLY
+Each record must contain:
 
-These 12 may never be used in a later Formal-v2.1 confirmatory blind/training pool.
+- task name/id;
+- deterministic order index;
+- task tree SHA/hash;
+- instruction SHA256;
+- Dockerfile SHA256;
+- verifier/test hashes;
+- role = `DEV_ONLY_PERMANENTLY_EXCLUDED`.
 
-If fewer than 12 metadata-complete tasks exist: stop `BLOCKED_TERMIGEN_SOURCE_CONTRACT`.
+Once frozen, these 12 may never be used in any later Formal-v2.1 confirmatory blind/training pool, regardless of success/failure.
+
+If fewer than 12 metadata-complete tasks exist: STOP `BLOCKED_TERMIGEN_SOURCE_CONTRACT`.
 
 ---
 
-## Phase 5 — DEV runtime feasibility, no target model
+## Phase 3 — DEV runtime feasibility, sequential only
 
-For the frozen 12 DEV tasks, work sequentially.
+Run the 12 frozen DEV tasks sequentially. Do not build tasks in parallel.
 
-Goal: determine whether the environment/test lifecycle can run under available user-space infrastructure.
+Goal: determine whether TermiGen environments and verifier/test lifecycle can run under the lab's current user-space infrastructure.
 
-Preferred execution route:
-1. use the repository's native Harbor/local Docker route if available and permitted;
-2. otherwise evaluate a uniform project-owned Dockerfile -> Apptainer/SIF conversion path;
-3. do not apply task-specific patches.
+Preferred route:
 
-For each task record:
-- environment build/start success;
-- initial shell availability;
-- test/verifier command executable;
-- pristine verifier outcome;
-- external dependency failure if any;
-- teardown success.
+1. use repository-native Harbor/local Docker execution if it is available and permitted;
+2. otherwise use one uniform project-owned conversion/runner path (e.g. Dockerfile -> Apptainer/SIF) across all applicable tasks;
+3. no task-specific patches.
 
-A pristine task is normally expected not to satisfy the final task tests. A failing final test on pristine state is therefore not itself an invalidity.
+For each DEV task record:
 
-If a shipped upstream reference/witness exists, replay it only on DEV tasks and record whether final verifier passes.
+- environment build success/failure;
+- environment start success/failure;
+- shell/command execution available;
+- verifier/test command runnable;
+- pristine verifier result;
+- teardown success;
+- external dependency/runtime blocker if any;
+- runtime path used.
+
+Important semantics:
+
+- a pristine task is normally unsolved;
+- therefore final verifier FAIL on pristine state is expected and is **not** a task invalidity;
+- if pristine verifier PASSes, classify `PRISTINE_ALREADY_SOLVED_OR_LEAKY`.
+
+If a shipped upstream witness/reference exists:
+
+- replay it only on DEV tasks;
+- do not edit it;
+- record whether final verifier then passes.
 
 If no shipped witness exists:
-- do NOT invent one;
-- classify the task as `RUNTIME_VERIFIER_USABLE_NO_SHIPPED_WITNESS` if environment starts and verifier runs;
-- preserve the fact that satisfiability is supported only by upstream verification provenance, not by our own local witness replay.
 
-No target Qwen policy is allowed.
+- do not invent one;
+- classify successful runtime/verifier tasks as `RUNTIME_VERIFIER_USABLE_NO_SHIPPED_WITNESS`;
+- state clearly that local satisfiability was not independently replayed.
+
+Task-specific repair is forbidden.
+
+A uniform/global harness correction is allowed only if it is demonstrably independent of task semantics, documented append-only before rerun, and applied consistently.
 
 Create:
-`docs/evidence/formal_v21/termigen_dev_runtime_results.json`
+`docs/evidence/formal_v21/termigen_dev_runtime_results_v2.json`
 
 ---
 
-## Phase 6 — Assess source capacity without outcome-driven selection
+## Phase 4 — SkyRL / Terminal-RLSD compatibility audit
 
-Count all metadata-complete source tasks at the pinned commit.
+Using the actual pinned TermiGen task contract and the existing SkyRL/Terminal-RLSD code, map:
 
-Remove the 12 DEV-consumed tasks.
+- `instruction.md` -> student prompt;
+- environment startup -> environment init;
+- shell command/action -> agent action;
+- stdout/stderr/state -> observation;
+- TermiGen verifier/test -> binary terminal outcome reward;
+- multi-turn history -> SkyRL flattened response/action masking;
+- termination/done semantics -> rollout termination.
 
-Do not run target-model rewards and do not choose future blind identities.
+Answer precisely:
+
+1. Can TermiGen be wrapped as a SkyRL environment without changing actor-loss semantics?
+2. Can the same Hindsight critic input remain `(task, ordered actions, observations, terminal outcome)`?
+3. Can Hierarchical RLSD still compute teacher/student log-prob differences on the student's sampled action tokens only?
+4. Can observation/template tokens remain actor-loss masked?
+5. Can the frozen formulas remain exactly unchanged?
+6. What environment adapter/plumbing code is required?
+7. What, if anything, would be a genuine scientific-method change rather than environment plumbing?
+
+Target desired boundary:
+
+- environment adapter may change;
+- Hindsight transform unchanged;
+- RLSD token transform unchanged;
+- actor loss unchanged.
+
+If formulas or credit semantics need material modification, classify `SCIENTIFIC_CONFOUND`.
+
+Output:
+`docs/evidence/formal_v21/termigen_skyrl_compatibility_audit_v2.json`
+
+---
+
+## Phase 5 — Source-capacity gate
+
+Count all metadata-complete tasks at the pinned commit.
+
+Remove the 12 DEV-consumed identities.
+
+Do **not** run model reward and do **not** choose future confirmatory identities.
 
 Report:
+
 - total task dirs;
 - metadata-complete tasks;
-- tasks with runnable verifier/test contract;
+- DEV environment build/start successes;
+- DEV verifier runnable count;
+- pristine leakage/already-solved count;
 - tasks with shipped witness/reference;
 - tasks without shipped witness;
-- DEV runtime successes/failures;
-- untouched source tasks remaining after DEV exclusion.
+- untouched metadata-complete tasks remaining after DEV exclusion.
 
-For planning, classify source capacity:
+Source readiness classes:
 
 ### `TERMIGEN_SOURCE_CAPACITY_STRONG`
-if:
+if all are true:
+
 - >= 500 untouched metadata-complete tasks remain;
-- DEV runtime succeeds on at least 8/12 tasks;
+- DEV environment+verifier lifecycle succeeds on >= 8/12;
 - a uniform environment adapter path exists;
-- no target-model outcomes were inspected.
+- Hindsight/RLSD credit formulas remain unchanged;
+- no target-model outcome was inspected.
 
 ### `TERMIGEN_SOURCE_CAPACITY_POSSIBLE`
-if:
+if all are true:
+
 - >= 100 untouched metadata-complete tasks remain;
-- DEV runtime succeeds on at least 6/12;
-- remaining failures look like uniform engineering/runtime issues rather than per-task semantic breakage.
+- DEV lifecycle succeeds on >= 6/12;
+- failures are predominantly uniform engineering/runtime issues rather than per-task semantic corruption;
+- method formulas remain unchanged.
 
 Otherwise:
 `TERMIGEN_SOURCE_NOT_READY`.
 
-These thresholds are engineering/source-readiness gates, not Formal-v2.1 statistical thresholds.
+These are engineering/source-readiness gates only, not statistical evidence.
 
 ---
 
-## Phase 7 — Scientific implications of changing source
+## Phase 6 — Scientific implications of source switch
 
-Write a concise analysis comparing:
+Write a concise comparison:
 
-### Original line
-Task16 / Formal-v2 attempt:
-`Endless-style tasks + SkyRL`
+### Prior pilot line
+`Task16: Endless-style tasks + SkyRL`
 
 ### Candidate Formal-v2.1 line
-`TermiGen tasks + SkyRL + same Hindsight/Hierarchical methods`
+`TermiGen tasks + SkyRL + same Hindsight/Hierarchical algorithms`
 
 Explicitly discuss:
-- loss of strict same-distribution continuity with Task16;
-- gain in source independence and stronger cross-task-source validation;
-- whether Task16 should become pilot evidence only;
-- why the Formal-v2.1 primary comparison remains internally paired and unbiased;
-- why the source switch is not outcome-driven (it occurred because Endless payload is inaccessible before target Formal-v2.1 outcomes);
-- whether a fresh GRPO arm becomes scientifically necessary after source switch.
 
-Do not decide the final protocol by looking at target-model rewards; none are allowed.
+- loss of strict same-task-distribution continuity with Task16;
+- gain from an independent terminal task source;
+- Task16 should remain pilot/gating evidence rather than pooled Formal-v2.1 evidence;
+- Formal-v2.1 Hindsight vs Hierarchical comparison can remain internally paired;
+- source switch happened before Formal-v2.1 target-model outcomes and because Endless/HF payload was inaccessible;
+- whether adding a fresh GRPO arm becomes more scientifically useful after a source switch, but **do not decide it from target-model rewards**.
+
+Do not claim cross-source generalization before running the future experiment.
 
 ---
 
-## Phase 8 — Decide the next protocol gate
+## Phase 7 — Report and next gate
 
-Create:
-`docs/52_FORMAL_V21_GITHUB_NATIVE_SOURCE_AUDIT.md`
+Create append-only report:
 
-Return exactly one overall status:
+`docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md`
+
+Do not overwrite the previous blocked network-access report.
+
+Return exactly one:
 
 ### `READY_TO_DESIGN_TERMIGEN_FORMAL_V21`
-Use only if source capacity is STRONG/POSSIBLE and the adapter can preserve the Hindsight/RLSD scientific method unchanged.
+Use only if source capacity is STRONG or POSSIBLE and the adapter can preserve the scientific method unchanged.
 
 ### `BLOCKED_TERMIGEN_RUNTIME`
-Source exists but current user-space runtime cannot execute a sufficient DEV sample.
+Source is present but current runtime cannot execute a sufficient DEV sample.
 
 ### `BLOCKED_TERMIGEN_SOURCE_CONTRACT`
-Source lacks enough complete/verifiable task assets or has a fundamental contract problem.
+Source lacks enough metadata-complete/verifiable tasks or the task contract is fundamentally unsuitable.
 
-### `BLOCKED_GITHUB_SOURCE_ACCESS`
-GitHub staging itself fails.
+### `BLOCKED_SOURCE_INTEGRITY`
+Relayed source identity/integrity does not match the pinned commit.
 
-The report must recommend, without implementing, whether the next task should be:
-1. build a TermiGen->SkyRL adapter on DEV-only tasks;
-2. design a new Formal-v2.1 preregistration;
-3. search another source.
+### `BLOCKED_SCIENTIFIC_CONFOUND`
+TermiGen requires material changes to the Hindsight/RLSD credit method.
 
-Do NOT start any of those automatically.
+Also create/update:
 
-Also create:
-`docs/evidence/formal_v21/termigen_source_audit_summary.json`
+- `docs/evidence/formal_v21/termigen_source_audit_summary_v2.json`
+- `docs/evidence/formal_v21/termigen_dev_consumed_manifest.json`
+
+Do not implement the full adapter, create a new preregistration, select confirmatory identities, screen Qwen3-8B rewards, or start training in this task.
 
 ---
 
-## Storage/process safety
+## Storage / process safety
 
-Current free-space reference:
-`539032645632` bytes.
+Current source payload is only ~0.91 GB, but environment builds can be much larger.
 
-Do not extract/copy duplicate large archives unnecessarily.
-Do not build environments in parallel.
-Do not modify prior scientific assets.
-Release all project-owned DEV processes after each task.
-Do not touch unrelated user processes.
+Requirements:
 
-No GPU model inference is needed or authorized.
+- record `df -B1 /mnt/data` before and after;
+- emergency free-space floor remains `60,000,000,000` bytes;
+- sequential environment builds only;
+- do not retain duplicate build outputs unnecessarily;
+- do not delete prior scientific assets;
+- release all project-owned DEV processes on completion;
+- do not touch unrelated user processes.
+
+If cleanup of DEV-only build artifacts is desired, first seal path/hash/bytes and delete only artifacts created by this task. Report exact deletion. If uncertain, keep them.
+
+No GPU model inference is authorized.
 
 ---
 
 ## Git output
 
-Commit/push small reports/manifests only; do not commit large archives/images.
+Commit/push small reports/manifests only. Do not commit source payload, ZIP, images, SIFs, or model files.
 
 Suggested commit:
-`formal-v21: audit GitHub-native TermiGen source feasibility`
+
+`formal-v21: audit relayed TermiGen source and dev runtime`
 
 ---
 
 ## Completion format
 
 ```text
-Formal v2.1 GitHub-native TermiGen source audit complete.
+Formal v2.1 TermiGen source/runtime audit complete.
 
 Commit: <sha>
-Overall: READY_TO_DESIGN_TERMIGEN_FORMAL_V21 / BLOCKED_TERMIGEN_RUNTIME / BLOCKED_TERMIGEN_SOURCE_CONTRACT / BLOCKED_GITHUB_SOURCE_ACCESS
+Overall: READY_TO_DESIGN_TERMIGEN_FORMAL_V21 / BLOCKED_TERMIGEN_RUNTIME / BLOCKED_TERMIGEN_SOURCE_CONTRACT / BLOCKED_SOURCE_INTEGRITY / BLOCKED_SCIENTIFIC_CONFOUND
 Pinned TermiGen commit: 03bddac74ada2fa344df0e93b4a3ace2034294d1
+Source integrity: PASS/FAIL
 Task directories: ...
 Metadata-complete tasks: ...
 Shipped executable/reference witnesses: ...
+Shipped successful trajectories: ...
 DEV tasks frozen: 12
-DEV environment start/build success: .../12
+DEV environment build/start success: .../12
 DEV verifier runnable: .../12
+DEV pristine leakage/already-solved: ...
 DEV witness replay success: .../12 or NOT_AVAILABLE
-Untouched tasks remaining: ...
+Untouched metadata-complete tasks remaining: ...
 SkyRL adapter feasible: YES/NO
 Credit formulas unchanged: YES/NO
+Source capacity: STRONG/POSSIBLE/NOT_READY
 Target-model reward rollouts: 0
 Optimizer updates: 0
 Confirmatory identities selected: NO
 Files deleted from prior experiments: NONE
-Free space: ...
-Report: docs/52_FORMAL_V21_GITHUB_NATIVE_SOURCE_AUDIT.md
+Free before: ...
+Free after: ...
+Report: docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md
 ```
 
 ## Supervisor note
 
-Even if the result is `READY_TO_DESIGN_TERMIGEN_FORMAL_V21`, do not implement the adapter, select confirmatory tasks, run Qwen3-8B screening, or start training. Wait for the next Supervisor-authored task.
+Even if the result is `READY_TO_DESIGN_TERMIGEN_FORMAL_V21`, do **not** implement the full adapter, freeze Formal-v2.1 confirmatory tasks, run Qwen3-8B reward screening, or start training. Wait for the next Supervisor-authored task.
