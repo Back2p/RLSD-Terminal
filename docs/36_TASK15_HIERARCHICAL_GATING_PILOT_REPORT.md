@@ -117,6 +117,10 @@ endpoint or decision rule.
   reward rollout and recorded append-only. Known post-rollout vLLM cleanup
   warnings and pre-update Ray reference-count recoveries did not change any
   scientific setting or resume a checkpoint.
+- The original append-only recovery ledger was retained byte-for-byte. A
+  non-destructive normalized 25-record JSONL view was also generated under
+  `runtime/engineering_recovery_ledger.normalized_20260917.jsonl` for audit
+  tooling after validating the serialized record boundaries.
 - All operations remained under the user's YWJ directory tree; no sudo,
   system configuration change, or other-user process/file modification was
   used.
