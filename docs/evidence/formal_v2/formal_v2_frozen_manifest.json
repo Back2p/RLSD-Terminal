@@ -1,0 +1,121 @@
+{
+  "schema_version": "formal_v2_frozen_manifest_v1",
+  "protocol_version": "formal-v2-hierarchical-incremental-v1",
+  "protocol_commit": "6b8a4c1f2f32afb3f402d10c8dff1d996719150f",
+  "status": "FROZEN_PROCEDURE_TASK_IDENTITIES_PENDING_MATERIALIZATION",
+  "scientific_question": "Does privileged-teacher RLSD token refinement add stable incremental blind-task benefit after hindsight turn credit?",
+  "primary_comparison": "hierarchical_minus_hindsight",
+  "arms": [
+    "hindsight",
+    "hierarchical"
+  ],
+  "training_seeds": [151, 163, 173, 181, 191],
+  "training_task_count": 6,
+  "blind_primary_count": 12,
+  "blind_alternate_count": 2,
+  "optimizer_updates": 10,
+  "rollouts_per_training_task_per_update": 4,
+  "training_trajectories_per_run": 240,
+  "total_training_trajectories": 2400,
+  "evaluation_seeds": [233, 239, 241, 251],
+  "evaluation_rollouts_per_task_per_model": 4,
+  "evaluation_trajectory_count": 480,
+  "fresh_grpo": false,
+  "rllm": false,
+  "framework": {
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "endless_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "rlsd_reference_commit": "aca313b978de4fb3a509ddf1831bf61fe597a2eb",
+    "python": "3.12.14",
+    "ray": "2.44.0",
+    "pytorch": "2.7.0+cu128",
+    "vllm": "0.9.2",
+    "apptainer": "userspace-1.5.3-fakeroot-helper",
+    "model": "Qwen3-8B",
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+  },
+  "task_identity_freeze": {
+    "exclusion_manifest": "TO_BE_MATERIALIZED_BEFORE_REWARD_SCREENING",
+    "excluded_scopes": ["Formal-v1/Task11", "Task13", "Task14", "Task15", "Task16"],
+    "dataset": "obiwan96/endless-terminals",
+    "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "generation_salt": "formal-v2-hierarchical-v1",
+    "candidate_definition_count": 36,
+    "blind_primary_selection": "reserve first 12 verifier-valid identities before any model reward rollout",
+    "blind_alternate_selection": "reserve next 2 identities in the same frozen order",
+    "alternate_replacement_reasons": ["structural_invalidity", "build_failure", "verifier_integrity_failure"],
+    "alternate_replacement_forbidden_reasons": ["difficulty", "reward", "learnability", "task_length"],
+    "training_qualification_model": "original Qwen3-8B, no optimizer, no teacher, no critic",
+    "training_qualification_seed": 42,
+    "training_qualification_rollouts_per_candidate": 8,
+    "training_mixed_success_range": [2, 6],
+    "training_selection": "first six qualifying identities in frozen source-rank/hash order",
+    "training_task_ids": null,
+    "blind_primary_task_ids": null,
+    "blind_alternate_task_ids": null
+  },
+  "estimator": {
+    "hindsight": {
+      "critic": "frozen post-hoc Qwen3-8B",
+      "beta": 0.5,
+      "turn_clip": 1.0,
+      "normalization_epsilon": 1e-6,
+      "credit_score_range": [-1.0, 1.0],
+      "uncertainty_range": [0.0, 1.0],
+      "invalid_output": "fallback_to_episode_advantage_with_explicit_counter"
+    },
+    "hierarchical": {
+      "lambda": 0.5,
+      "reweight_clip_range": 0.2,
+      "direction_source": "sign(A_turn)",
+      "teacher_delta": "stop_gradient(log_p_teacher - log_p_student)",
+      "action_only_loss_mask": true,
+      "post_transform_renormalization": false
+    }
+  },
+  "statistics": {
+    "primary_unit": "paired_training_seed",
+    "task_weighting": "equal_task_mean",
+    "bootstrap": {
+      "type": "paired_hierarchical_percentile",
+      "iterations": 10000,
+      "seed": 20260917,
+      "resample_order": ["training_seed_pair", "task", "paired_evaluation_seed_cell"],
+      "confidence_level": 0.95
+    },
+    "exact_paired_sign_flip": {
+      "assignments": 32,
+      "role": "small_sample_diagnostic_not_headline_test"
+    },
+    "interpretation": {
+      "positive": "mean_delta >= +5pp, bootstrap lower bound > 0, and at least 4/5 seed deltas nonnegative",
+      "negative": "bootstrap upper bound < 0, or mean_delta <= -5pp with at least 4/5 seed deltas negative",
+      "inconclusive": "all other outcomes"
+    }
+  },
+  "storage": {
+    "current_free_bytes": 540981354496,
+    "final_export_bytes": 327789059760,
+    "non_export_reserve_bytes": 56193394688,
+    "minimum_free_gate_bytes": 383982454448,
+    "planning_margin_bytes": 156998900048,
+    "max_ckpts_to_keep": 1,
+    "canonical_final_name": "update_10_final",
+    "project_root": "/mnt/data/ywj/formal_v2",
+    "emergency_low_disk_threshold_bytes": 60000000000,
+    "cleanup_rule": "only superseded optimizer/intermediate state after final hash and independent loadability PASS"
+  },
+  "execution_state": {
+    "training_started": false,
+    "evaluation_started": false,
+    "blind_reward_inspected": false,
+    "task_generation_started": false,
+    "task_reward_screening_started": false,
+    "server_modified": false,
+    "task16_modified": false,
+    "files_deleted": false,
+    "resolved_configs": "TO_BE_HASHED_BEFORE_UPDATE_1",
+    "analyzer": "TO_BE_COMMITTED_BEFORE_FIRST_BLIND_EVALUATION_TRAJECTORY",
+    "teacher_guidelines": "TO_BE_HASHED_AFTER_TRAINING_TASK_IDENTITIES_ARE_MATERIALIZED"
+  }
+}
