@@ -1,294 +1,342 @@
-# CURRENT TASK — Formal v2.1 TermiGen Offline Runtime Unblock Canary (NO TRAINING)
+# CURRENT TASK — Formal v2.1 TermiGen Real Offline Image Relay Canary (NO TRAINING)
 
-> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. **No target-model reward screening or training is authorized.**
+> Canonical Supervisor instruction for Codex / local operator. Pull `origin/main`, read this file, and execute only the stage that is applicable to the machine you are on. Do not broaden scope. **No target-model reward screening or training is authorized.**
 
 ## Context
 
-Latest audit commit:
-`5ad861b78ab0161aea15642ac79553eed2669bad`
+Latest relay-spec result:
+`eacf554ce1a9c4e42bd2f92818e804d49c161063`
 
-Latest result:
-`BLOCKED_TERMIGEN_RUNTIME`
+Latest status:
+`READY_FOR_LOCAL_IMAGE_RELAY`
 
-Pinned TermiGen source:
-- commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
-- server path: `/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/`
-- source integrity: PASS
-- actual Harbor task dirs: 3,566 (+ auxiliary `data/`)
-- metadata-complete: 3,566
-- shipped executable witnesses: 0
-- untouched metadata-complete after prior DEV exclusion: 3,554
+Supervisor review found and fixed two validation-script bugs **before any real archive was relayed**:
 
-The scientific integration is interface-feasible and does **not** require changing Hindsight/RLSD credit formulas. The only current blocker is the lab-server user-space container/runtime path.
+1. TermiGen Harbor `tests/test.sh` is stored as a regular non-executable file, so the server validator must invoke it through `/bin/bash /tests/test.sh` rather than executing `/tests/test.sh` directly.
+2. The old result writer compared the shell string `true/false` against Python string `"True"`, which could falsely mark a runnable verifier as blocked.
 
-The first DEV canary failed for a uniform infrastructure reason:
-- TermiGen Dockerfile base image pull from GHCR unavailable;
-- local Ubuntu SIF fallback reached `apt-get` but package retrieval stalled;
-- Docker daemon was detected but intentionally not used because its storage/state is system-global;
-- `newuidmap` is unavailable;
-- project-owned Apptainer 1.5.3 and root-mapped user namespace are available.
+The hardened server validator is committed in:
+`41143ddf08249260bf2a653168c697e5930aec41`
 
-For the first DEV task, the pinned Dockerfile uses:
-`FROM ghcr.io/laude-institute/t-bench/ubuntu-24-04:20250624`
-and then performs apt/pip installs. Therefore relaying only the source repository is insufficient; a viable runtime must eliminate or bypass server-side registry/package-network dependence.
+It also re-verifies the server-side pinned source commit and Dockerfile SHA256 before importing the archive.
 
-The previously frozen 12 DEV identities remain permanently DEV-only. Do not consume new confirmatory identities in this task.
+Pinned scientific/engineering identities remain unchanged:
 
----
+- TermiGen source commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
+- DEV canary only: `R_package_dependency_missing_medium`
+- task tree SHA256: `897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6`
+- Dockerfile SHA256: `ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b`
+- platform: `linux/amd64`
+- expected archive name: `termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar`
+- server relay destination: `/mnt/data/ywj/formal_v21_runtime/relay/`
 
-## Goal
-
-Find and validate **one uniform, project-owned, network-independent container path** for exactly one already-consumed DEV canary, without using target-model outcomes.
-
-Preferred end state:
+This task validates **one real offline image path only**:
 
 ```text
-prebuilt linux/amd64 OCI/Docker image archive
--> local relay to /mnt/data/ywj
--> SHA256 verification
--> Apptainer SIF conversion/import without registry/package downloads
--> writable disposable task instance
--> shell command works
--> TermiGen verifier command runs
--> teardown succeeds
+pinned TermiGen Dockerfile
+-> local networked Docker build for linux/amd64
+-> immutable Docker archive + manifest
+-> local-to-server relay
+-> SHA256/bytes validation
+-> docker-archive:// -> project-owned Apptainer SIF
+-> disposable shell smoke
+-> pristine Harbor verifier
+-> teardown
 ```
 
-This task is a runtime-engineering gate only. It does not decide the Formal-v2.1 protocol.
+No new task identity may be consumed.
 
 ---
 
 ## Hard prohibitions
 
-- NO Qwen3-8B rollout or reward screening;
-- NO optimizer update/training/evaluation;
-- NO new confirmatory task selection;
+Throughout this task:
+
+- NO Qwen3-8B rollout or target-model reward screening;
+- NO optimizer update / RL training / final evaluation;
 - NO Hindsight critic or RLSD teacher forward;
+- NO new confirmatory identity selection;
+- NO new DEV identity selection;
 - NO task-specific semantic repair;
-- NO use of system-global Docker daemon for builds/pulls/images;
+- NO editing the TermiGen Dockerfile/tests to make the task pass;
+- NO server-side GHCR/apt/pip download attempt;
+- NO system-global Docker usage on the lab server;
 - NO sudo/global package installation;
-- NO touching other users' files/processes;
 - NO deletion/modification of prior scientific assets;
-- NO retry loops against GHCR/HF/GitHub that can stall shared resources.
+- NO other-user process/file interaction;
+- NO automatic continuation to the remaining 11 DEV tasks after the canary.
 
-Bounded lightweight connectivity probes are allowed only to determine whether a uniform package mirror route exists.
-
----
-
-## Phase 0 — Preflight
-
-1. Verify latest audit commit `5ad861b78ab0161aea15642ac79553eed2669bad`.
-2. Read:
-   - `docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md`
-   - `docs/evidence/formal_v21/termigen_dev_runtime_results_v2.json`
-   - `docs/evidence/formal_v21/termigen_dev_freeze.json`
-3. Reuse only the already-consumed DEV canary:
-   `R_package_dependency_missing_medium`.
-4. Record `df -B1 /mnt/data` and current project-owned Apptainer identity.
-5. Do not freeze or touch any new task identity.
+The networked **local machine** may use Docker/BuildKit and the network solely to build the exact frozen image.
 
 ---
 
-## Phase 1 — Static runtime dependency decomposition
+# STAGE A — Local machine: build the immutable archive
 
-For the DEV canary, record the exact Dockerfile dependency chain:
+Run this stage only on a networked local machine with Docker/BuildKit.
 
-- base image identity/tag;
-- apt packages;
-- pip packages;
-- copied environment files;
-- working directory/env vars;
-- expected Harbor test bind/mount contract.
+## A0. Source identity
 
-Classify every dependency as one of:
-- `SOURCE_LOCAL`
-- `BASE_IMAGE_REMOTE`
-- `APT_REMOTE`
-- `PIP_REMOTE`
-- `RUNTIME_MOUNT`
-- `NO_NETWORK_RUNTIME`
+Use an exact checkout of:
 
-Create:
-`docs/evidence/formal_v21/termigen_canary_dependency_manifest.json`
+`ucsb-mlsec/terminal-bench-env@03bddac74ada2fa344df0e93b4a3ace2034294d1`
 
-The purpose is to prove whether a fully prebuilt image archive can make server execution network-independent.
+A sparse checkout is acceptable if it contains at least:
 
----
+`environments_harbor/R_package_dependency_missing_medium/environment/`
 
-## Phase 2 — Bounded server-local options audit
+Before building, ensure:
 
-Before requesting any new relay artifact, check only safe/project-owned options:
+```bash
+git rev-parse HEAD
+```
 
-1. existing project-owned OCI/Docker archives, SIFs, or Apptainer cache entries that exactly or compatibly contain the required base/runtime;
-2. existing project-owned package caches relevant to this canary;
-3. whether Apptainer can import a local `docker-archive://` or `oci-archive://` image without network under the current root-mapped user namespace.
+returns exactly:
 
-Do not recursively hash all `/mnt/data/ywj`; use bounded filename/metadata inspection in known project-owned cache/runtime locations.
+`03bddac74ada2fa344df0e93b4a3ace2034294d1`
 
-Also perform at most one short, bounded connectivity probe per candidate mirror class if useful:
-- Debian/Ubuntu package mirror;
-- Python package mirror.
+Do not build from floating `main`.
 
-No long apt/pip install attempt is allowed in this phase.
+## A1. Pull the project task scripts
 
-Return one of:
+Use the latest `Back2p/RLSD-Terminal` main containing commit:
 
-### `SERVER_LOCAL_RUNTIME_PATH_AVAILABLE`
-A completely project-owned path exists and can be tested immediately.
+`41143ddf08249260bf2a653168c697e5930aec41`
 
-### `LOCAL_RELAY_REQUIRED`
-Server cannot build independently; a prebuilt linux/amd64 image archive must be produced off-server and relayed.
+The local builder is:
 
-### `BLOCKED_RUNTIME_PRIMITIVE`
-Even importing/running a local image archive is not viable with current Apptainer/user namespace.
+`tools/termigen/build_canary_relay_image.sh`
 
----
+## A2. Build exactly one canary
 
-## Phase 3A — If server-local path exists
+Run, substituting only local filesystem paths:
 
-Use only the already-consumed DEV canary.
+```bash
+bash tools/termigen/build_canary_relay_image.sh \
+  /ABS/PATH/TO/terminal-bench-env \
+  /ABS/PATH/TO/termigen-relay-output
+```
 
-Build/import the environment without registry/package downloads, then validate:
+Requirements:
 
-1. image import/build succeeds;
-2. fresh disposable instance starts;
-3. writable task workspace is available using project-owned overlay/tmpfs/binds;
-4. `sh`/`bash` command execution works;
-5. frozen TermiGen `tests/test.sh` can be mounted/invoked;
-6. pristine verifier executes to a real PASS/FAIL result;
-7. teardown succeeds;
-8. no server-global state was modified.
+- build exactly one task: `R_package_dependency_missing_medium`;
+- platform must resolve to `linux/amd64`;
+- use the frozen Dockerfile unchanged;
+- do not add workaround layers or modify package versions;
+- do not build the other 11 DEV tasks.
 
-A pristine verifier FAIL is acceptable/expected for an unsolved task.
+Expected outputs:
 
-If this succeeds, status:
-`RUNTIME_CANARY_PASS`.
+```text
+termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar
+termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.manifest.json
+```
 
-Do not proceed to the remaining 11 DEV tasks in this task.
+The manifest must report:
 
----
+- source commit = exact pinned commit;
+- task ID = exact canary;
+- Dockerfile SHA256 = frozen SHA;
+- platform = `linux/amd64`;
+- archive byte size;
+- archive SHA256;
+- Docker image ID / architecture metadata.
 
-## Phase 3B — If local relay is required
+If the local image fails to build, STOP and report `BLOCKED_LOCAL_IMAGE_BUILD` with the exact failure. Do not modify task semantics to force success.
 
-Do **not** pretend server-side network will recover. Prepare an exact, reproducible relay specification for one fully built image.
+## A3. Local validation before transfer
 
-Create:
+Before relay:
 
-- `tools/termigen/build_canary_relay_image.sh`
-- `tools/termigen/verify_and_import_canary_relay.sh`
-- `docs/evidence/formal_v21/termigen_canary_relay_spec.json`
+1. confirm both archive and manifest exist;
+2. independently recompute archive SHA256 and byte size;
+3. confirm they match the manifest;
+4. retain the archive unchanged after hashing.
 
-The build script must be suitable for a local machine with Docker/BuildKit and working network access and must:
+Record the local Docker version/buildx version and whether the host is arm64 or amd64. The exported image itself must remain linux/amd64.
 
-1. use the pinned TermiGen source commit/task Dockerfile;
-2. build for `linux/amd64` explicitly;
-3. build the complete canary image including all apt/pip dependencies;
-4. export a single immutable Docker or OCI archive;
-5. compute SHA256 + byte size;
-6. emit a small manifest containing source commit, task ID, Dockerfile SHA256, platform, image/archive SHA256.
+## A4. Relay only these two artifacts
 
-Do not use floating task source or edit task semantics.
+Transfer only:
 
-Preferred archive naming:
-`termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar`
+- the `.tar` archive;
+- its `.manifest.json`;
 
-Expected relay destination:
+to:
+
 `/mnt/data/ywj/formal_v21_runtime/relay/`
 
-The server import script must:
+on the lab server using the already established project-owned local relay method.
 
-1. verify exact SHA256 from the relay manifest;
-2. import/convert the archive to project-owned SIF/rootfs without network;
-3. never contact GHCR/apt/pip during import;
-4. start a disposable writable instance;
-5. mount the frozen tests as required;
-6. execute a shell smoke and the pristine verifier;
-7. teardown cleanly;
-8. record logs and final image hash.
+Do not upload the multi-GB archive to GitHub.
+Do not use Hugging Face.
+Do not alter archive bytes during relay.
 
-If the archive is not yet present on server, **do not fail the science gate**. Return:
-`READY_FOR_LOCAL_IMAGE_RELAY`.
-
-The task then waits for the user/local relay before server canary execution.
+After successful transfer, proceed to Stage B on the server.
 
 ---
 
-## Phase 4 — Runtime portability assessment
+# STAGE B — Lab server: verify, import, and run one canary
 
-Regardless of Phase 3A/3B, inspect all 12 previously frozen DEV Dockerfiles statically and answer:
+Run this stage only after the real archive + manifest are present at the frozen relay directory.
 
-- how many share the same base-image family;
-- how many require apt/pip/npm/R/etc. during build;
-- whether the prebuilt-image relay approach is generic across these 12;
-- expected archive/SIF storage order of magnitude;
-- whether scaling to 12 DEV images is operationally reasonable under current ~538 GB free space.
+## B0. Preflight
 
-Do not build the 11 remaining images yet.
+1. `git pull origin main` in `RLSD-Terminal`.
+2. Verify commit `41143ddf08249260bf2a653168c697e5930aec41` is present.
+3. Use the existing pinned TermiGen source only:
 
-This is engineering planning only.
+`/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/`
+
+4. Verify its HEAD is exactly:
+
+`03bddac74ada2fa344df0e93b4a3ace2034294d1`
+
+5. Record:
+
+```bash
+df -B1 /mnt/data
+```
+
+6. Confirm the expected archive and manifest exist under:
+
+`/mnt/data/ywj/formal_v21_runtime/relay/`
+
+7. Confirm no stale canary SIF already exists at the canonical output path. If a stale/partial SIF exists from some unexpected prior real import, STOP and document it; do not silently overwrite it.
+
+## B1. Run the hardened validator exactly once
+
+Canonical archive:
+
+`/mnt/data/ywj/formal_v21_runtime/relay/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar`
+
+Canonical manifest:
+
+`/mnt/data/ywj/formal_v21_runtime/relay/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.manifest.json`
+
+Run:
+
+```bash
+bash tools/termigen/verify_and_import_canary_relay.sh \
+  /mnt/data/ywj/formal_v21_runtime/relay/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar \
+  /mnt/data/ywj/formal_v21_runtime/relay/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.manifest.json
+```
+
+Do not change the command based on verifier outcome.
+
+The script must independently verify:
+
+- server source commit;
+- frozen Dockerfile hash;
+- manifest source/task/tree/Dockerfile/platform identities;
+- archive filename;
+- archive byte size;
+- archive SHA256;
+- successful local `docker-archive://` Apptainer conversion;
+- shell smoke;
+- Harbor verifier execution;
+- numeric `reward.txt` existence (`0` or `1`);
+- disposable-workspace teardown.
+
+No network should be needed during import or runtime.
+
+## B2. Interpretation of pristine verifier
+
+This is **not target-model reward screening**. The task is already DEV-only.
+
+For pristine state:
+
+- verifier return code nonzero + `reward.txt=0` is acceptable and likely expected;
+- verifier return code zero + `reward.txt=1` indicates `PRISTINE_ALREADY_SOLVED_OR_LEAKY`, but runtime can still be considered technically runnable;
+- missing/invalid reward file means verifier contract is not established.
+
+The runtime canary gate passes only if:
+
+- archive/SIF import succeeded;
+- shell smoke succeeded;
+- verifier actually ran and produced valid `reward.txt`;
+- teardown succeeded.
+
+## B3. Preserve evidence
+
+Record at minimum:
+
+- archive SHA256/bytes;
+- manifest SHA256;
+- SIF SHA256/bytes;
+- import log SHA256;
+- runtime log SHA256;
+- shell return code;
+- verifier return code;
+- reward file value;
+- pristine PASS/FAIL classification;
+- measured free space before/after;
+- assertion: target-model rollouts = 0;
+- assertion: optimizer updates = 0;
+- assertion: new task identities consumed = 0.
+
+Do not delete the relay archive or SIF during this gate. We need measured storage evidence before deciding scaling policy.
 
 ---
 
-## Phase 5 — Report
+# STAGE C — Append-only result + STOP
 
 Create:
-`docs/54_FORMAL_V21_TERMIGEN_RUNTIME_UNBLOCK_CANARY.md`
 
-Also create/update:
-- `docs/evidence/formal_v21/termigen_runtime_unblock_summary.json`
-- dependency/relay artifacts from phases above.
+`docs/55_FORMAL_V21_TERMIGEN_REAL_OFFLINE_CANARY_RESULT.md`
 
-Return exactly one:
+Create/update compact evidence:
+
+- `docs/evidence/formal_v21/termigen_real_offline_canary_result.json`
+- `docs/evidence/formal_v21/termigen_real_offline_canary_artifacts.json`
+
+Return exactly one overall status:
 
 ### `RUNTIME_CANARY_PASS`
-One already-consumed DEV task starts and its verifier runs through a fully project-owned, network-independent path.
+Use only if real archive import + shell smoke + verifier runnable + teardown all pass.
 
-### `READY_FOR_LOCAL_IMAGE_RELAY`
-The safe path is a locally prebuilt linux/amd64 image archive; scripts/spec are frozen and server is waiting for the archive.
+### `BLOCKED_LOCAL_IMAGE_BUILD`
+Local frozen Docker image could not be built without changing task semantics.
+
+### `BLOCKED_ARCHIVE_INTEGRITY`
+Relay archive/manifest identities, hashes, bytes, or platform do not match.
+
+### `BLOCKED_OFFLINE_IMPORT`
+Real Docker archive cannot be converted to a usable SIF under the project-owned Apptainer runtime.
 
 ### `BLOCKED_RUNTIME_PRIMITIVE`
-Even a local immutable image archive cannot be imported/executed safely with current user-space runtime.
+SIF imports but shell/verifier/disposable runtime does not work.
 
 ### `BLOCKED_ENGINEERING_GATE`
-Unexpected identity/storage/integrity issue.
+Unexpected storage/source/process integrity failure.
 
-No training or reward screening is authorized under any status.
-
----
-
-## Storage/process safety
-
-- Current free space is roughly 538 GB; measure fresh values.
-- Emergency floor remains 60 GB.
-- All new artifacts under `/mnt/data/ywj/formal_v21_runtime/`.
-- No system-global Docker image/cache usage.
-- No parallel environment builds.
-- Stop on abnormal shared-storage degradation.
-- Release all task-owned processes on completion.
-
----
-
-## Git output
-
-Commit/push only scripts, manifests, and reports. Do not commit OCI/Docker archives or SIFs.
+Commit/push **small evidence only**. Never commit the archive or SIF.
 
 Suggested commit:
-`formal-v21: define offline TermiGen runtime relay canary`
+
+`formal-v21: validate real offline TermiGen canary relay`
 
 Completion format:
 
 ```text
-Formal v2.1 TermiGen runtime unblock canary complete.
+Formal v2.1 real offline TermiGen canary complete.
 
 Commit: <sha>
-Overall: RUNTIME_CANARY_PASS / READY_FOR_LOCAL_IMAGE_RELAY / BLOCKED_RUNTIME_PRIMITIVE / BLOCKED_ENGINEERING_GATE
+Overall: RUNTIME_CANARY_PASS / BLOCKED_LOCAL_IMAGE_BUILD / BLOCKED_ARCHIVE_INTEGRITY / BLOCKED_OFFLINE_IMPORT / BLOCKED_RUNTIME_PRIMITIVE / BLOCKED_ENGINEERING_GATE
 DEV task: R_package_dependency_missing_medium
-Server-local runtime path: YES/NO
-Local image relay required: YES/NO
-Local archive import primitive validated: YES/NO
-Canary environment start: PASS/FAIL/NOT_RUN
+Local image build: PASS/FAIL
+Local image platform: ...
+Archive bytes: ...
+Archive SHA256 match after relay: PASS/FAIL
+Offline SIF import: PASS/FAIL
+SIF bytes: ...
+SIF SHA256: ...
 Shell smoke: PASS/FAIL/NOT_RUN
 Pristine verifier runnable: PASS/FAIL/NOT_RUN
-Pristine verifier result: PASS/FAIL/NOT_RUN
+Pristine verifier return code: ...
+Pristine reward.txt: 0/1/NOT_RUN
+Pristine task result: PASS/FAIL/NOT_RUN
+Teardown: PASS/FAIL/NOT_RUN
+Network used on server import/run: NO
 Credit/method code changed: NO
 Target-model reward rollouts: 0
 Optimizer updates: 0
@@ -296,9 +344,19 @@ New confirmatory identities consumed: 0
 Files deleted from prior experiments: NONE
 Free before: ...
 Free after: ...
-Report: docs/54_FORMAL_V21_TERMIGEN_RUNTIME_UNBLOCK_CANARY.md
+Report: docs/55_FORMAL_V21_TERMIGEN_REAL_OFFLINE_CANARY_RESULT.md
 ```
 
-## Supervisor note
+## Supervisor stop condition
 
-Do not start the other 11 DEV tasks, build the SkyRL adapter, select Formal-v2.1 confirmatory identities, run Qwen3-8B screening, or start training. Wait for the next Supervisor review.
+Even if this returns `RUNTIME_CANARY_PASS`, STOP.
+
+Do **not**:
+
+- build/relay the remaining 11 DEV images;
+- implement the full TermiGen->SkyRL adapter;
+- select Formal-v2.1 confirmatory tasks;
+- run Qwen3-8B reward screening;
+- start training.
+
+The Supervisor must first review the measured image/SIF size and real runtime behavior and decide whether to scale DEV validation or change the environment strategy.
