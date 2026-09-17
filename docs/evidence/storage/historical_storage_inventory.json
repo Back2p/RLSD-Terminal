@@ -1,0 +1,237 @@
+{
+  "schema": "historical_checkpoint_reclaim_audit_v1",
+  "audit_date": "2026-09-17",
+  "host": "lh4090-node031",
+  "scope_root": "/mnt/data/ywj",
+  "mutations": {
+    "files_deleted": [],
+    "processes_killed": [],
+    "training_started": false,
+    "evaluation_started": false
+  },
+  "filesystem": {
+    "mount": "/mnt/data",
+    "total_bytes": 3927413760000,
+    "used_bytes": 3317970153472,
+    "free_bytes": 409865412608,
+    "capacity_percent": 90,
+    "ywj_du_bytes": 2971453886464
+  },
+  "assets": [
+    {
+      "path": "/mnt/data/ywj/turn_credit_pilot_v1/runs/baseline/seed_29/exports/global_step_6",
+      "bytes": 32778985472,
+      "experiment": "Task14 turn-credit gating pilot",
+      "asset_type": "superseded_final_export",
+      "scientific_role": "duplicate of canonical step5 evaluation export",
+      "canonical": false,
+      "duplicate_of": "/mnt/data/ywj/turn_credit_pilot_v1/runs/baseline/seed_29/exports/global_step_5",
+      "reproducible": true,
+      "evidence_archived": true,
+      "hash_verified": true,
+      "recommendation": "SAFE_TO_DELETE_AFTER_APPROVAL",
+      "reason": "All metadata and all 7 safetensors shard SHA256 values match step5."
+    },
+    {
+      "path": "/mnt/data/ywj/turn_credit_pilot_v1/runs/nll_turn/seed_29/exports/global_step_6",
+      "bytes": 32778985472,
+      "experiment": "Task14 turn-credit gating pilot",
+      "asset_type": "superseded_final_export",
+      "scientific_role": "duplicate of canonical step5 evaluation export",
+      "canonical": false,
+      "duplicate_of": "/mnt/data/ywj/turn_credit_pilot_v1/runs/nll_turn/seed_29/exports/global_step_5",
+      "reproducible": true,
+      "evidence_archived": true,
+      "hash_verified": true,
+      "recommendation": "SAFE_TO_DELETE_AFTER_APPROVAL",
+      "reason": "All metadata and all 7 safetensors shard SHA256 values match step5."
+    },
+    {
+      "path": "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_13/exports/global_step_6",
+      "bytes": 32778985472,
+      "experiment": "Task14 turn-credit gating pilot",
+      "asset_type": "superseded_final_export",
+      "scientific_role": "duplicate of canonical step5 evaluation export",
+      "canonical": false,
+      "duplicate_of": "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_13/exports/global_step_5",
+      "reproducible": true,
+      "evidence_archived": true,
+      "hash_verified": true,
+      "recommendation": "SAFE_TO_DELETE_AFTER_APPROVAL",
+      "reason": "All metadata and all 7 safetensors shard SHA256 values match step5."
+    },
+    {
+      "path": "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_29/exports/global_step_6",
+      "bytes": 32778985472,
+      "experiment": "Task14 turn-credit gating pilot",
+      "asset_type": "superseded_final_export",
+      "scientific_role": "duplicate of canonical step5 evaluation export",
+      "canonical": false,
+      "duplicate_of": "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_29/exports/global_step_5",
+      "reproducible": true,
+      "evidence_archived": true,
+      "hash_verified": true,
+      "recommendation": "SAFE_TO_DELETE_AFTER_APPROVAL",
+      "reason": "All metadata and all 7 safetensors shard SHA256 values match step5."
+    },
+    {
+      "path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs",
+      "bytes": 316565196800,
+      "experiment": "RLSD reproduction historical runs",
+      "asset_type": "checkpoint_collection",
+      "scientific_role": "mixed smoke, bootstrap, sync, and intermediate experiments",
+      "canonical": false,
+      "duplicate_of": null,
+      "reproducible": "unknown",
+      "evidence_archived": "partial",
+      "hash_verified": false,
+      "recommendation": "NEEDS_EVIDENCE_SEAL",
+      "reason": "Nine material run trees exist; local evidence is incomplete and no full canonical artifact hashes were sealed."
+    },
+    {
+      "path": "/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs",
+      "bytes": 1458362769408,
+      "experiment": "RLSD/GRPO/OPSD historical fourway and transfer experiments",
+      "asset_type": "checkpoint_collection",
+      "scientific_role": "primary results, stopped runs, smoke runs, and qualifications",
+      "canonical": "mixed",
+      "duplicate_of": null,
+      "reproducible": "mixed",
+      "evidence_archived": "partial",
+      "hash_verified": false,
+      "recommendation": "NEEDS_EVIDENCE_SEAL",
+      "reason": "Primary results are protected; non-primary smoke/qualification groups need compact evidence and artifact identity before cleanup."
+    },
+    {
+      "path": "/mnt/data/ywj/formal_poc_v1",
+      "bytes": 329491017728,
+      "experiment": "Task11 formal GRPO vs Terminal-RLSD",
+      "asset_type": "formal_result_collection",
+      "scientific_role": "10 final model exports plus evaluation and audit evidence",
+      "canonical": true,
+      "duplicate_of": null,
+      "reproducible": false,
+      "evidence_archived": true,
+      "hash_verified": "partial",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Formal result assets; no deletion in this audit."
+    },
+    {
+      "path": "/mnt/data/ywj/.cache",
+      "bytes": 8135421952,
+      "experiment": "shared user-scoped runtime caches",
+      "asset_type": "cache_collection",
+      "scientific_role": "rebuildable pip, Hugging Face, vLLM, and uv caches",
+      "canonical": false,
+      "duplicate_of": null,
+      "reproducible": true,
+      "evidence_archived": true,
+      "hash_verified": false,
+      "recommendation": "NEEDS_PROCESS_CHECK",
+      "reason": "Potentially rebuildable, but active user processes and future runs must be checked first."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+      "bytes": 208537944064,
+      "experiment": "Task16 hierarchical credit gate",
+      "asset_type": "formal_result_collection",
+      "scientific_role": "six final exports, task environments, raw evidence, and provenance",
+      "canonical": true,
+      "duplicate_of": null,
+      "reproducible": false,
+      "evidence_archived": true,
+      "hash_verified": "partial",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Protected Task16 result and replay assets; not in scope for cleanup."
+    }
+  ],
+  "turn_credit_hashes": {
+    "metadata_files": [
+      "config.json",
+      "model.safetensors.index.json",
+      "tokenizer_config.json",
+      "generation_config.json"
+    ],
+    "pairs": {
+      "baseline_seed29_step5_step6": {
+        "result": "IDENTICAL_DUPLICATE",
+        "shard_sha256": [
+          "83e2a9d3390099c73ba5b4c06dfabb5a03d655b07a340bd52df91de954b7786b",
+          "8398291efba377ba5c9f4d62b6438ad8b68fbab8972fa2f2ec2ff5427478ef58",
+          "c57f3338b1903e471587e250a99c73cabc90dfac6ea2c9e8f03664ba14a027c4",
+          "f9c7fff5dfae5fb2e0bb52acbba6b02662bc3cebe750d486af9442c28691b5cd",
+          "023120d9c0f3582bba54ccfb0818bb046ef941d97b6023caea558be7082854be",
+          "b392cd6bb091a1db0166834707096d59b6eb1a117337431f2ea065c817688370",
+          "4994a99371aa354bf6b448206aca771c74ab9245cc26caea8fe3748eab6d1d34"
+        ]
+      },
+      "nll_turn_seed29_step5_step6": {
+        "result": "IDENTICAL_DUPLICATE",
+        "shard_sha256": [
+          "3c8be610708f93ffd08c3286d70d2795e70e71fcf60fd935cb69ed63e8d2df47",
+          "078d69e2a7934c16cebff0bd1f3ed7805764e1e89dc6b873b13f144098495b03",
+          "117fef66d79d7e663a67b3353e55a72687890f7ad5941648b2a0990e9f78877d",
+          "c120d3a154a8cd6ac8af51a203df17a28cffd95322f74efdc02ac2243e54e7fe",
+          "b2888ab2dbc6e286aa432231b5e5280795e8651b2e74964916ec32848cd00536",
+          "4144f5b14bf3a92f74d36d172f7fabcb8a1e297570e0ed2853e066d004f621c0",
+          "fd08ebb2da4613ced47fc57697191e23d9633b5fc3c893c50b346c15d592d42e"
+        ]
+      },
+      "hindsight_seed13_step5_step6": {
+        "result": "IDENTICAL_DUPLICATE",
+        "shard_sha256": [
+          "5b9ee9423dfa3f6f225dff6c562ebb138402f38af504616fd40fedf8c81595ad",
+          "af01546ba3e16411e13044c729959cba291ee10edb9d9b4477afa4a1bdd2f3ea",
+          "4328bac3516c49b95361a73c83240fd3d6ea277ae49cac3cac0aa337f650d91b",
+          "a6a5b48fe094242592d1a19245eb8abc1610e083933a31fd1a0f1811addafad1",
+          "e7afa37426a7c8fc0c49f82af974a44ca25fadff11a752494908194d7573a3af",
+          "f92f47cd40c5a84b706d430db5415a6c9a2a4a9f183c7844c8d2bd94cd547877",
+          "e2ef2006e737d75a8afc1565bf9c7280a6cc3360da6f2d3c9aca03ca7ac63e80"
+        ]
+      },
+      "hindsight_seed29_step5_step6": {
+        "result": "IDENTICAL_DUPLICATE",
+        "shard_sha256": [
+          "e5a1b16b0ff0714a3de2672226b54bf92516c51b2cfb69cd27206be18252c21b",
+          "7899b0521dd3c67c44a43a96623d6c3e499a4b59182fd2c131c0b776d1620b60",
+          "5ecbe306a1f8c8a26a474db5d308812e68d5f82c5f21c3364a7c0016e941a63b",
+          "adf4c8751547638993f7c7061315e9414610927f34e55d54e670c396277a9c75",
+          "50a1ad703ef91cc2d709e397d5d1118c0bfa1095e51b0efaedad780e78a40658",
+          "a15b8dbd93245e2f188c3c3cebe2e7daec9fa4f2ba48971ca87b2d5d80005708",
+          "a4d34711eb0e5eab99efecb3fffbc4985eeb43e2cfb06d904a361d15ba9f6e17"
+        ]
+      }
+    }
+  },
+  "processes": [
+    {
+      "pids": [1771687, 1771695],
+      "owner": "ywj",
+      "association": "old Apptainer apt install attached to Task16 generated SIF/build log",
+      "status": "STALE_SAFE_TO_STOP_AFTER_APPROVAL",
+      "action_taken": "NONE"
+    },
+    {
+      "pids": [3399148, 3399227, 3399256, 3399531, 3399536],
+      "owner": "ywj",
+      "association": "old fakeroot Apptainer build under rlsd_terminal_fakeroot_helper_retry",
+      "status": "STALE_SAFE_TO_STOP_AFTER_APPROVAL",
+      "action_taken": "NONE"
+    },
+    {
+      "pids": [1297595, 1327602],
+      "owner": "ywj",
+      "association": "long-running AgentWorld/loopback service",
+      "status": "UNKNOWN_DO_NOT_TOUCH",
+      "action_taken": "NONE"
+    }
+  ],
+  "reclaim_summary": {
+    "high_confidence_reclaimable_bytes": 131115941888,
+    "possible_rlsd_reclaimable_bytes": 316565196800,
+    "possible_fourway_non_primary_bytes": 425485664256,
+    "possible_cache_bytes": 8135421952,
+    "conservative_expected_free_bytes": 540981354496,
+    "possible_upper_bound_not_safe_plan_bytes": 1291167637504
+  }
+}
