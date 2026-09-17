@@ -1,0 +1,14 @@
+[
+  {
+    "status": "PASS",
+    "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/hindsight/seed_17/exports/update_5_final",
+    "tokenizer": "Qwen2TokenizerFast",
+    "model": "Qwen3ForCausalLM",
+    "logits_shape": [
+      1,
+      4,
+      151936
+    ],
+    "generated_tokens": 1
+  }
+]

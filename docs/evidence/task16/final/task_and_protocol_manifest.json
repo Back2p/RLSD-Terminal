@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "final_git_commit": "08019a648da22f7e6523633754e5309bca2410ee",
+  "protocol_commits": {
+    "task16_pilot_freeze": "e573f9eec1c6617124e0ed73f32de6bc1149aa1f",
+    "execution_order_freeze": "b66007d5fed1d14e5262611807745f2aa262a11d",
+    "training_pool_recovery": "397f59090ad1482dd9248ea4b17cc95dc0775248"
+  },
+  "protocol_file_sha256": {
+    "docs/task15_amendments/002_task16_pilot_freeze.md": "9f1dbd43585e6a7470637e900c283fcccf67e6e4c9b4bff35b32d93b79f3377b",
+    "docs/task15_amendments/003_task16_execution_order_freeze.md": "29e13ee682f7808febfc61070025378bd61cef19d4371c6f7a180bf1f148a508",
+    "docs/33_TASK15_HIERARCHICAL_COMBINATION_PREREGISTRATION.md": "f1ddf04021894a7e78211ebeffb62c73161eeaf7421036d607a3123443186c9c",
+    "codex/19_TASK16_TRAIN_AND_EVALUATE.md": "7cf0adf1b895d6e80187389d720c0e0e63398f3866ccfec4cae796bbf4ff1892"
+  },
+  "training_task_ids": {
+    "task_000000_8f0f80f8": {"source": "generation/generated_safe2", "task_json_sha256": "67ef6560c0f525747a186b6c242293089c42a0c57e5e427aae8d0664b2b2a6db", "container_sha256": "20f7f80ddf4a2c88593b18405165fa296f221f0772ee993b67f256bc758009a4", "reference_sha256": "744f5867f89cf516f9ba16e0120a6898c976309dbf4bddf24fab8d4504dbf73d"},
+    "task_000000_c29fe900": {"source": "generation/generated_safe2", "task_json_sha256": "68c5a76939cd100c866200840bf666122fbbc01e402ea7044cfe1d01556be842", "container_sha256": "7f5f54f5f94d9a0ec4ef62119af1987ea78800cb504d507e061a81ee1bb5c1cd", "reference_sha256": "46cb09db9bf99c26e4b37aeba1ebf67f79ef8fbf1502d5dd1cedb00855c96c4d"},
+    "task_000000_23614fef": {"source": "generation/recovery_extension_v1", "task_json_sha256": "0404ad921a41202ecdd11750dadb36782ceb25db0389180f478cddfd6e5b642f", "container_sha256": "059b4e682ba9fcc4d86c2ca8a45e54074de4cd8da5b801615fd93bf6abee233b", "reference_sha256": "e332b5fefde75dafccf74533a7efd1d78cd032a6f8dd6cb13c59becbf24f70ec"},
+    "task_000000_4f4cab71": {"source": "generation/generated_safe", "task_json_sha256": "a17a11cfd1d59116c2c0063723d743a8dcc3f88b42745bf5346cf39c1326bcdf", "container_sha256": "3763c5fe0e9f70bd49a6bc09289207da71d6c20918f53b4da74aa2dffd95fb72", "reference_sha256": "a9a2abb968b352e6154d816654c4f7f5d7f36ca90983babf08debae4ae99144e"}
+  },
+  "blind_evaluation_tasks": {
+    "stage_manifest": "final/blind_task_stage_manifest.server.json",
+    "screening_before_final_evaluation": false,
+    "task_ids": ["task_000000_9fdb2890", "task_000000_d7c3f57d", "task_000000_3486180d", "task_000000_8e562345", "task_000000_3edeb64e", "task_000000_5e17151b"],
+    "task_json_and_container_hashes": "See server stage manifest archive; all six entries are retained there."
+  },
+  "frozen_runtime_settings": {
+    "model": "Qwen3-8B",
+    "updates_per_run": 5,
+    "tasks_per_update": 4,
+    "rollouts_per_task": 4,
+    "training_seeds": [17, 41],
+    "evaluation_seeds": [211, 223, 227, 229],
+    "hindsight_beta": 0.5,
+    "hindsight_turn_clip": 1.0,
+    "rlsd_lambda": 0.5,
+    "rlsd_token_clip": 0.2,
+    "hierarchical_token_sign_source": "A_turn"
+  },
+  "artifact_sha256": {
+    "training_schedule": "c4b7856b221d5e336494fdf67be5fa59e6529c6ba8490023c5e7bf352c5d85cf",
+    "teacher_guidelines": "d67b289865572270abbf82b1f7ea0367f6155967cb6eef779ad2eb6c73dd5241",
+    "resolved_config_hashes": "59c3ffb87a47feaa11b13330d9fe6ed882981a509afe9d0afaad8b1d2ae8b53f",
+    "analyzer_output": "b443bf774f07084f4a5c6e26879c8c14231d664c60589a485967acacd869afaa"
+  }
+}

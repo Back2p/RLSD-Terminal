@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "audit_host": "lh4090-node031",
+  "audit_user": "ywj",
+  "audit_scope": "/mnt/data/ywj only; read-only",
+  "filesystem": {
+    "mount": "/mnt/data",
+    "total_bytes": 3927413760000,
+    "used_bytes": 3317970153472,
+    "available_bytes": 409865412608,
+    "use_percent": 90,
+    "total_gb_decimal": 3927.41376,
+    "used_gb_decimal": 3317.970153472,
+    "available_gb_decimal": 409.865412608,
+    "available_gib": 381.805
+  },
+  "ywj_root": {
+    "path": "/mnt/data/ywj",
+    "bytes": 2971453886464,
+    "gb_decimal": 2971.453886464,
+    "gib": 2767.34
+  },
+  "task16_root": {
+    "path": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+    "bytes": 208537944064,
+    "gb_decimal": 208.537944064,
+    "gib": 194.16,
+    "owner_uid_gid": "1002:1002"
+  },
+  "task16_components_bytes": {
+    "runs": 196722864128,
+    "generation_all": 11807858688,
+    "evaluation": 565248,
+    "evidence": 282624,
+    "runtime": 4792320,
+    "freeze": 147456,
+    "project": 135168
+  },
+  "six_final_exports": {
+    "bytes": 196673435856,
+    "gb_decimal": 196.673435856,
+    "gib": 183.1664,
+    "per_export_bytes": {
+      "baseline_seed17": 32778905971,
+      "baseline_seed41": 32778905971,
+      "hindsight_seed17": 32778905974,
+      "hindsight_seed41": 32778905974,
+      "hierarchical_seed17": 32778905983,
+      "hierarchical_seed41": 32778905983
+    },
+    "average_bytes": 32778905976,
+    "average_gb_decimal": 32.778905976
+  },
+  "generation_classification": {
+    "selected_training_and_blind_bytes": 2096697344,
+    "unselected_candidate_bytes": 9705336832,
+    "unselected_candidate_note": "Exact task directories not selected for the four training tasks or six blind tasks; candidate SIFs/build artifacts only. Deletion not performed."
+  },
+  "major_ywj_directories_bytes": {
+    "task16_hierarchical_gate_v1": 208537944064,
+    "formal_poc_v1": 329491017728,
+    "turn_credit_pilot_v1": 329704435712,
+    "rlsd_reproduction_20260907": 1820603236352,
+    "models": 124930805760,
+    "seta_reproduction_20260826": 57001144320,
+    ".cache": 7965974528
+  },
+  "deletion_performed": false
+}

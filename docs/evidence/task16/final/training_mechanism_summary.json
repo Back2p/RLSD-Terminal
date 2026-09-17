@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/*/metrics/provenance.jsonl and logs/training.log",
+  "training_trajectories": 480,
+  "per_run": {
+    "baseline_seed17": {"reward_mean_by_update": [0.75, 0.875, 0.6875, 0.75, 0.8125], "reward_mean": 0.775, "final_raw_grad_norm": 0.6647, "mean_changed_action_token_fraction": 0.0, "critic_fallback_max": 0, "critic_invalid_ratio_max": 0.0, "nontrivial_turn_variation": false, "teacher_target_ids_equal_student": null, "token_sign_source": null, "provenance_sha256": "79b7c2e5fee74ac07969de64106e72b0c999209ea96eb1b0138d64777a1eeb34", "training_log_sha256": "ec9afcd4007c62001779e434c2e8f48d8c818bd55940957fabeb54b796264156"},
+    "baseline_seed41": {"reward_mean_by_update": [0.75, 0.6875, 0.875, 0.6875, 0.75], "reward_mean": 0.75, "final_raw_grad_norm": 1.2497, "mean_changed_action_token_fraction": 0.0, "critic_fallback_max": 0, "critic_invalid_ratio_max": 0.0, "nontrivial_turn_variation": false, "teacher_target_ids_equal_student": null, "token_sign_source": null, "provenance_sha256": "a33502cecc5e863e000f01752dbd99a93a632fe402842a2da828db6d589362fa", "training_log_sha256": "190404d7501b9eeb1821be82c22ce3c6da29bd4c8c697a38f75bdbd6bb0161a2"},
+    "hindsight_seed17": {"reward_mean_by_update": [0.6875, 0.875, 0.5625, 0.6875, 0.75], "reward_mean": 0.7125, "final_raw_grad_norm": 0.9825, "mean_changed_action_token_fraction": 0.52990661, "critic_fallback_max": 0, "critic_invalid_ratio_max": 0.0, "nontrivial_turn_variation": true, "teacher_target_ids_equal_student": null, "token_sign_source": null, "provenance_sha256": "28242e951def53407d9222348f89da5adbb47773784b3cf46be5e477d364d014", "training_log_sha256": "a4e8fedd329d6ecd7cf0a69eb13a45b9d321ddd3bbc3c2e9f67080d6bdf6afb4"},
+    "hindsight_seed41": {"reward_mean_by_update": [0.8125, 0.625, 0.8125, 0.625, 0.625], "reward_mean": 0.7, "final_raw_grad_norm": 0.9975, "mean_changed_action_token_fraction": 0.48895841, "critic_fallback_max": 0, "critic_invalid_ratio_max": 0.0, "nontrivial_turn_variation": true, "teacher_target_ids_equal_student": null, "token_sign_source": null, "provenance_sha256": "0d3c3b304fe61cfeefb543a04bd4874b57da3543927de8ecf9548a5c736255b4", "training_log_sha256": "3544661c829abdf9db0876ff5dc6019aee3b31bbc3d80bff872c2325ec93b71c"},
+    "hierarchical_seed17": {"reward_mean_by_update": [0.8125, 0.75, 0.75, 0.875, 0.6875], "reward_mean": 0.775, "final_raw_grad_norm": 0.6363, "mean_changed_action_token_fraction": 0.43882062, "critic_fallback_max": 0, "critic_invalid_ratio_max": 0.0, "nontrivial_turn_variation": true, "teacher_target_ids_equal_student": true, "token_sign_source": "A_turn", "provenance_sha256": "dd007414b1da072dfe0b1ae9b5bd0ad54b92b93c04b031b735879362e2d2ff89", "training_log_sha256": "c394c7ca25877ed6be9edeab52b7ed94a4ad02a642295617b0cf34e559e83a54"},
+    "hierarchical_seed41": {"reward_mean_by_update": [0.625, 0.875, 0.6875, 0.75, 0.75], "reward_mean": 0.7375, "final_raw_grad_norm": 1.0221, "mean_changed_action_token_fraction": 0.54031704, "critic_fallback_max": 1, "critic_invalid_ratio_max": 0.0625, "nontrivial_turn_variation": true, "teacher_target_ids_equal_student": true, "token_sign_source": "A_turn", "provenance_sha256": "ee7fac1dfe3d196568b7085f22cba532105393410e446c98e130a2fef10825d2", "training_log_sha256": "18d0887322dcdce7fe821f16e8e688f6a5244ff1c6c9d07317a7c7de2a32e674"}
+  },
+  "bounded_engineering_recoveries": [
+    "Analyzer/runner mismatch was detected and synchronized before evaluation; frozen analyzer hash is 709fb5181237a4c58f83482b6e4b1849f1b754c91efac09bdd0971c54b0dda8e.",
+    "hierarchical seed 41 had a pre-update Ray reference-count recovery; valid run remained unchanged.",
+    "hindsight seed 41 had a pre-update critic teardown recovery; valid run remained unchanged.",
+    "A baseline seed 41 wrong-identity partial export was quarantined; canonical export was preserved.",
+    "The raw engineering ledger is retained with its original hash; the normalized 25-record copy is archived for machine-readable audit."
+  ],
+  "normalized_ledger": {
+    "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runtime/engineering_recovery_ledger.normalized_20260917.jsonl",
+    "archive_file": "engineering_recovery_ledger.normalized_20260917.jsonl",
+    "records": 25,
+    "normalized_sha256": "a900066d18268effffe91ace9f01d41e94c88891b8300adbddac90c69564156d",
+    "raw_server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runtime/engineering_recovery_ledger.jsonl",
+    "raw_sha256": "4803d9b83045bb6fb2b4d1e539ae11af13546d8bc13da1e246170e7145109c53"
+  }
+}

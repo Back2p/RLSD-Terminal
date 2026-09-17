@@ -1,0 +1,26 @@
+{
+  "completed_optimizer_updates": 5,
+  "condition": "hierarchical",
+  "created_after_update_timestamp": "2026-09-17T03:49:15.336880+00:00",
+  "export_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/hierarchical/seed_17/exports/update_5_final",
+  "loadability_smoke_status": "NOT_RUN",
+  "model_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+  "model_init_hash_or_identity": "Qwen3-8B@/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "per_shard_sha256": {
+    "model-00001-of-00007.safetensors": "da9e7cb64577604e926d87b9182f79dd67ba8e383233f3e1e6cb43ce36cd99cc",
+    "model-00002-of-00007.safetensors": "23f1ca49c12ebb152fa36315da940eda391c79b112fb21b080e0f4dc18c55ef0",
+    "model-00003-of-00007.safetensors": "50f6e093991b1585bcc0b51ba73083486a5f31a17ac53c7a53b4c797d9a1e050",
+    "model-00004-of-00007.safetensors": "80232d383f7e660ee2f9523aa93437440d5811d36879e5ebf3f7636c7c255381",
+    "model-00005-of-00007.safetensors": "ffca697453df35d371cadff15fc5febaabecd6d379e6d845f02a04617b33ff6a",
+    "model-00006-of-00007.safetensors": "8a70dc253d65ee3dfaaed39a26a02c4fefa3f64a97e8cc9e73389a990f4a4727",
+    "model-00007-of-00007.safetensors": "85d6f4d4f8f621b53f2a5b798d3086a01a7e2e93282987ca328594b8dd64ace7"
+  },
+  "policy_update_steps": 5,
+  "resolved_config_sha256": "abe4e82bff330d892d31fb5a49be701b049c7324d5ddca94d55ca5f9bd00cf4d",
+  "safetensors_index_sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877",
+  "schema_version": 1,
+  "semantic_final_export": "update_5_final",
+  "source_checkpoint_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/hierarchical/seed_17/exports/global_step_5/policy",
+  "tokenizer_config_hash": "8cb6528a6282089f56153766ec3604f5c3dcbe9b4b42cdd9e94fa1d86e4a37b4",
+  "training_seed": 17
+}

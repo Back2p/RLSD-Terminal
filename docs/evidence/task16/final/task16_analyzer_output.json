@@ -1,0 +1,77 @@
+{
+  "decision_labels": [
+    "PROMOTE_HIERARCHICAL",
+    "PROMOTE_HINDSIGHT_ONLY",
+    "NEED_MORE_DIAGNOSIS",
+    "STOP_HIERARCHICAL_PIVOT"
+  ],
+  "means": {
+    "baseline": 0.375,
+    "hierarchical": 0.47916666666666663,
+    "hindsight": 0.4375
+  },
+  "paired_deltas": {
+    "hierarchical_minus_grpo": {
+      "17": 0.041666666666666685,
+      "41": 0.16666666666666663
+    },
+    "hierarchical_minus_hindsight": {
+      "17": 0.041666666666666685,
+      "41": 0.04166666666666663
+    },
+    "hindsight_minus_grpo": {
+      "17": 0.0,
+      "41": 0.125
+    }
+  },
+  "primary_endpoint": "final_checkpoint_task_averaged_success_rate",
+  "scores": {
+    "baseline": {
+      "17": 0.375,
+      "41": 0.375
+    },
+    "hierarchical": {
+      "17": 0.4166666666666667,
+      "41": 0.5416666666666666
+    },
+    "hindsight": {
+      "17": 0.375,
+      "41": 0.5
+    }
+  },
+  "significance_claim": false,
+  "task_level_results": {
+    "baseline": {
+      "task_000000_3486180d": 0.875,
+      "task_000000_3edeb64e": 0.0,
+      "task_000000_5e17151b": 0.0,
+      "task_000000_8e562345": 0.375,
+      "task_000000_9fdb2890": 0.75,
+      "task_000000_d7c3f57d": 0.25
+    },
+    "hierarchical": {
+      "task_000000_3486180d": 0.875,
+      "task_000000_3edeb64e": 0.0,
+      "task_000000_5e17151b": 0.0,
+      "task_000000_8e562345": 0.625,
+      "task_000000_9fdb2890": 0.375,
+      "task_000000_d7c3f57d": 1.0
+    },
+    "hindsight": {
+      "task_000000_3486180d": 0.875,
+      "task_000000_3edeb64e": 0.0,
+      "task_000000_5e17151b": 0.0,
+      "task_000000_8e562345": 0.75,
+      "task_000000_9fdb2890": 0.375,
+      "task_000000_d7c3f57d": 0.625
+    }
+  },
+  "training_diagnostics": {
+    "baseline_seed17": {},
+    "baseline_seed41": {},
+    "hierarchical_seed17": {},
+    "hierarchical_seed41": {},
+    "hindsight_seed17": {},
+    "hindsight_seed41": {}
+  }
+}

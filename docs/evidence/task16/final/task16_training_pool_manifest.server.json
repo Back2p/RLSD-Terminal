@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "status": "READY_FOR_PRETRAINING_FREEZE",
+  "recovery_amendment": "docs/task15_amendments/002_task16_pilot_freeze.md",
+  "blind_primary_evaluation": {
+    "task_ids": [
+      "task_000000_9fdb2890",
+      "task_000000_d7c3f57d",
+      "task_000000_3486180d",
+      "task_000000_8e562345",
+      "task_000000_3edeb64e",
+      "task_000000_5e17151b"
+    ],
+    "reward_screening_before_final_evaluation": false,
+    "touched_during_recovery": false,
+    "evaluation_trajectories": 144
+  },
+  "excluded_task_id": "task_000000_beb73e6a",
+  "extension": {
+    "salt": "task16-training-extension-v1",
+    "server_root": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+    "raw_evidence_paths": {
+      "generation_manifest": "generation/recovery_extension_v1/generation_manifest.json",
+      "verifier": "evidence/task16/recovery_extension_verifier.json",
+      "screening": "evidence/task16/recovery_extension_screen_4.json",
+      "confirmation": "evidence/task16/recovery_extension_confirmation_4.json"
+    },
+    "candidate_count": 24,
+    "built_count": 17,
+    "verifier_valid_count": 4,
+    "discovery_mixed": {
+      "task_000000_23614fef": "2/4",
+      "task_000000_a3a27398": "1/4"
+    },
+    "non_discovery_valid": {
+      "task_000000_29715681": "0/4",
+      "task_000000_60a4edc2": "4/4"
+    },
+    "confirmed_mixed_extension": {
+      "task_000000_23614fef": "5/8"
+    },
+    "generation_manifest_sha256": "901297ccaa0b727427e70dbc1cbbc692ad4f5cd61b80d1aa4ca5e96074d7b891",
+    "verifier_evidence_sha256": "8bf16fa08c9dd92c0e10e415b36d1b71d675e2da86d3093f511ee2f36826d5f7",
+    "screening_evidence_sha256": "1b2867f808824c52234df3803a3357422db7820bf8a05d73688c5efc871d6483",
+    "confirmation_evidence_sha256": "f5fb6041b5806931a6c5f355c941c6313af098094c263a79b35fc3e55bd94ea7"
+  },
+  "existing_discovery_confirmation": {
+    "server_root": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+    "raw_evidence_path": "evidence/task16/recovery_existing_topup_4.json",
+    "evidence_sha256": "04eb5eed5a7f230e728f615a39c83e0f51e737178b17da94456063106692d66b",
+    "totals": {
+      "task_000000_4f4cab71": "5/8",
+      "task_000000_8f0f80f8": "3/8",
+      "task_000000_c29fe900": "3/8"
+    }
+  },
+  "confirmed_mixed_total": 4,
+  "selected_training_tasks": [
+    {
+      "task_id": "task_000000_8f0f80f8",
+      "order_key": "489e9f784c3f2b75a16918e30ece1e10714d2535ec43dd5131f3416e58a4ef7c",
+      "source": "model_generated_safe2",
+      "task_root": "/mnt/data/ywj/task16_hierarchical_gate_v1/generation/training_candidates/task_000000_8f0f80f8",
+      "task_json_sha256": "67ef6560c0f525747a186b6c242293089c42a0c57e5e427aae8d0664b2b2a6db",
+      "container_sha256": "20f7f80ddf4a2c88593b18405165fa296f221f0772ee993b67f256bc758009a4",
+      "reference_solution_sha256": "744f5867f89cf516f9ba16e0120a6898c976309dbf4bddf24fab8d4504dbf73d",
+      "screen_total": "3/8",
+      "confirmation_rule": "2/8 through 6/8",
+      "eligibility": "CONFIRMED_MIXED"
+    },
+    {
+      "task_id": "task_000000_c29fe900",
+      "order_key": "532e9fa2c4f121aac02bef196ebc4ab5827df5a65fe68f88d90e18d962bdf7d3",
+      "source": "model_generated_safe2",
+      "task_root": "/mnt/data/ywj/task16_hierarchical_gate_v1/generation/training_candidates/task_000000_c29fe900",
+      "task_json_sha256": "68c5a76939cd100c866200840bf666122fbbc01e402ea7044cfe1d01556be842",
+      "container_sha256": "7f5f54f5f94d9a0ec4ef62119af1987ea78800cb504d507e061a81ee1bb5c1cd",
+      "reference_solution_sha256": "46cb09db9bf99c26e4b37aeba1ebf67f79ef8fbf1502d5dd1cedb00855c96c4d",
+      "screen_total": "3/8",
+      "confirmation_rule": "2/8 through 6/8",
+      "eligibility": "CONFIRMED_MIXED"
+    },
+    {
+      "task_id": "task_000000_23614fef",
+      "order_key": "800e0bc01a7402c51b325bd12c11360f1944d6e46272aa5f846f42fb8a531cb5",
+      "source": "model_generated_safe2_extension",
+      "task_root": "/mnt/data/ywj/task16_hierarchical_gate_v1/generation/recovery_extension_v1/task_000000_23614fef",
+      "task_json_sha256": "0404ad921a41202ecdd11750dadb36782ceb25db0389180f478cddfd6e5b642f",
+      "container_sha256": "059b4e682ba9fcc4d86c2ca8a45e54074de4cd8da5b801615fd93bf6abee233b",
+      "reference_solution_sha256": "e332b5fefde75dafccf74533a7efd1d78cd032a6f8dd6cb13c59becbf24f70ec",
+      "screen_total": "5/8",
+      "confirmation_rule": "2/8 through 6/8",
+      "eligibility": "CONFIRMED_MIXED"
+    },
+    {
+      "task_id": "task_000000_4f4cab71",
+      "order_key": "da0d27c346afeba29e49818322d0c43f4f113f58ffe14dcd464f183fe3aaaff6",
+      "source": "model_generated_safe",
+      "task_root": "/mnt/data/ywj/task16_hierarchical_gate_v1/generation/training_candidates/task_000000_4f4cab71",
+      "task_json_sha256": "a17a11cfd1d59116c2c0063723d743a8dcc3f88b42745bf5346cf39c1326bcdf",
+      "container_sha256": "3763c5fe0e9f70bd49a6bc09289207da71d6c20918f53b4da74aa2dffd95fb72",
+      "reference_solution_sha256": "a9a2abb968b352e6154d816654c4f7f5d7f36ca90983babf08debae4ae99144e",
+      "screen_total": "5/8",
+      "confirmation_rule": "2/8 through 6/8",
+      "eligibility": "CONFIRMED_MIXED"
+    }
+  ],
+  "optimizer_updates": 0,
+  "evaluation_trajectories_completed": 0
+}

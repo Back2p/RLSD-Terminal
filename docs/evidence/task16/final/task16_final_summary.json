@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "git_commit": "08019a648da22f7e6523633754e5309bca2410ee",
+  "status": "COMPLETE_ARCHIVED",
+  "model": "Qwen3-8B",
+  "arms": ["baseline", "hindsight", "hierarchical"],
+  "training_seeds": [17, 41],
+  "evaluation_seeds": [211, 223, 227, 229],
+  "training_task_ids": [
+    "task_000000_8f0f80f8",
+    "task_000000_c29fe900",
+    "task_000000_23614fef",
+    "task_000000_4f4cab71"
+  ],
+  "blind_evaluation_task_ids": [
+    "task_000000_9fdb2890",
+    "task_000000_d7c3f57d",
+    "task_000000_3486180d",
+    "task_000000_8e562345",
+    "task_000000_3edeb64e",
+    "task_000000_5e17151b"
+  ],
+  "runs": {"completed": 6, "expected": 6},
+  "loadability": {"passed": 6, "expected": 6, "evidence": "loadability/*.json"},
+  "evaluation": {
+    "trajectories": 144,
+    "result_files": 6,
+    "optimizer_updates": 0,
+    "critic_used": false,
+    "oracle_used": false
+  },
+  "task_averaged_success_rate": {
+    "baseline_grpo": 0.375,
+    "hindsight_turn": 0.4375,
+    "hierarchical": 0.47916666666666663
+  },
+  "pairwise_deltas": {
+    "hindsight_minus_grpo": {"seed_17": 0.0, "seed_41": 0.125},
+    "hierarchical_minus_hindsight": {"seed_17": 0.041666666666666685, "seed_41": 0.04166666666666663},
+    "hierarchical_minus_grpo": {"seed_17": 0.041666666666666685, "seed_41": 0.16666666666666663}
+  },
+  "decision": "PROMOTE_HIERARCHICAL",
+  "formal_v2_claim": false,
+  "crosscheck": {
+    "final_metadata_completed_optimizer_updates": "6/6 = 5",
+    "independent_loadability": "6/6 PASS",
+    "evaluation_result_status": "6/6 PASS",
+    "blind_task_stage_manifest": "FROZEN_BLIND_STAGE",
+    "training_pool_manifest": "four frozen training tasks",
+    "metadata_loadability_status_note": "All six update_final_metadata.json files say NOT_RUN; separate canonical independent loadability evidence says PASS. This discrepancy is preserved and reported, not silently rewritten."
+  },
+  "server_source": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+  "archive_scope": "Small text/JSON evidence only; no model weights, optimizer state, SIF, cache, or raw large logs committed."
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "status": "AUDIT_ONLY_NO_DELETION",
+  "server": "lh4090-node031",
+  "scope": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+  "assets": [
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/*/exports/update_5_final",
+      "bytes": 196673435856,
+      "category": "final_weights_and_inference_exports",
+      "scientific_required": true,
+      "reproducible": false,
+      "canonical": true,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "final/final_export_manifest.json plus six final_export_metadata/*.json",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Six canonical update_5_final exports are the primary trained artifacts; weight files are intentionally not committed to GitHub."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/*/metrics",
+      "bytes": 18398098,
+      "category": "raw_training_provenance",
+      "scientific_required": true,
+      "reproducible": false,
+      "canonical": true,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "training_mechanism_summary.json; raw provenance hashes recorded there",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Raw per-update provenance supports mechanism and credit-path audit; compact summaries are archived in GitHub."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runs/*/logs",
+      "bytes": 3665832,
+      "category": "training_logs",
+      "scientific_required": false,
+      "reproducible": true,
+      "canonical": false,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "training_mechanism_summary.json records training.log SHA256",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Small raw logs retain exact runtime context and are cheaper to keep than to reconstruct."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/generation/(four training tasks plus six blind tasks)",
+      "bytes": 2096697344,
+      "category": "task_environments_and_containers",
+      "scientific_required": true,
+      "reproducible": false,
+      "canonical": true,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "task_and_protocol_manifest.json and server blind_task_stage_manifest",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Verifier-valid SIF/task environments are needed to independently reproduce the frozen evaluation."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/generation/(unselected candidate directories)",
+      "bytes": 9705336832,
+      "category": "unselected_generated_candidate_pool",
+      "scientific_required": false,
+      "reproducible": true,
+      "canonical": false,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "task16_training_pool_manifest.server.json records selected and excluded identities",
+      "recommendation": "SAFE_TO_DELETE_AFTER_APPROVAL",
+      "reason": "These candidate SIF/build artifacts were not used by the four training tasks or six blind tasks. This is only a recommendation; nothing was deleted."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/runtime, cache, tmp and Apptainer scratch",
+      "bytes": 5533696,
+      "category": "rebuildable_runtime_scratch",
+      "scientific_required": false,
+      "reproducible": true,
+      "canonical": false,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "storage_snapshot.json; raw normalized ledger is separately archived",
+      "recommendation": "SAFE_TO_DELETE_AFTER_APPROVAL",
+      "reason": "Only after checking no active process and retaining the normalized ledger; audit did not delete it."
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation, evidence, freeze and project metadata",
+      "bytes": 1130496,
+      "category": "small_audit_evidence",
+      "scientific_required": true,
+      "reproducible": true,
+      "canonical": true,
+      "github_evidence_exists": true,
+      "sha256_or_manifest": "docs/evidence/task16/final/",
+      "recommendation": "ARCHIVE_GITHUB",
+      "reason": "Small JSON/Markdown evidence is now committed; retain a server copy until Supervisor approves lifecycle cleanup."
+    },
+    {
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "bytes": 16397615104,
+      "category": "original_model_input",
+      "scientific_required": true,
+      "reproducible": false,
+      "canonical": true,
+      "github_evidence_exists": false,
+      "sha256_or_manifest": "Referenced by final export metadata; not copied to GitHub",
+      "recommendation": "KEEP_SERVER",
+      "reason": "Original initialization is required for replay and is outside the Task16 project root."
+    }
+  ],
+  "historical_note": "Previously approved deletion of four superseded Task14/15 optimizer trees occurred before this audit; no deletion occurred in this audit."
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "server_root": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results",
+  "evaluation_seeds": [211, 223, 227, 229],
+  "task_ids": [
+    "task_000000_9fdb2890",
+    "task_000000_d7c3f57d",
+    "task_000000_3486180d",
+    "task_000000_8e562345",
+    "task_000000_3edeb64e",
+    "task_000000_5e17151b"
+  ],
+  "results": [
+    {"arm": "baseline", "training_seed": 17, "trajectory_count": 24, "success_count": 9, "success_rate": 0.375, "optimizer_updates": 0, "critic_used": false, "oracle_used": false, "sha256": "56b3e36718a30e86be754a0e907526f26905899d0ba705884e3bcaf135d1627d", "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results/baseline_seed17.json", "archive_file": "evaluation_results/baseline_seed17.json"},
+    {"arm": "baseline", "training_seed": 41, "trajectory_count": 24, "success_count": 9, "success_rate": 0.375, "optimizer_updates": 0, "critic_used": false, "oracle_used": false, "sha256": "f6d48d2caaca574751f77575430570ee11bbd46d1597e7461873f5059e951fb2", "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results/baseline_seed41.json", "archive_file": "evaluation_results/baseline_seed41.json"},
+    {"arm": "hindsight", "training_seed": 17, "trajectory_count": 24, "success_count": 9, "success_rate": 0.375, "optimizer_updates": 0, "critic_used": false, "oracle_used": false, "sha256": "a5c21b2ae1f545efa979264fb5420d5a37d248517a5bf01d080a11d574d880b9", "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results/hindsight_seed17.json", "archive_file": "evaluation_results/hindsight_seed17.json"},
+    {"arm": "hindsight", "training_seed": 41, "trajectory_count": 24, "success_count": 12, "success_rate": 0.5, "optimizer_updates": 0, "critic_used": false, "oracle_used": false, "sha256": "32266892be982ef324128625e0dbf5d6cdef91550a39a6f3e2d14c7bb61f02c0", "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results/hindsight_seed41.json", "archive_file": "evaluation_results/hindsight_seed41.json"},
+    {"arm": "hierarchical", "training_seed": 17, "trajectory_count": 24, "success_count": 10, "success_rate": 0.4166666666666667, "optimizer_updates": 0, "critic_used": false, "oracle_used": false, "sha256": "8544749e06e28411403d69f8c554602a8e896d529079e0ca3ccd5ffac1e26f78", "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results/hierarchical_seed17.json", "archive_file": "evaluation_results/hierarchical_seed17.json"},
+    {"arm": "hierarchical", "training_seed": 41, "trajectory_count": 24, "success_count": 13, "success_rate": 0.5416666666666666, "optimizer_updates": 0, "critic_used": false, "oracle_used": false, "sha256": "24a1fa5caca17c79be92e8ab07bf93eb4e93945c5585fa2bf48c53751b8bd2e9", "server_path": "/mnt/data/ywj/task16_hierarchical_gate_v1/evaluation/results/hierarchical_seed41.json", "archive_file": "evaluation_results/hierarchical_seed41.json"}
+  ],
+  "total_trajectories": 144
+}
