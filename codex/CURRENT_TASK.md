@@ -1,193 +1,216 @@
-# CURRENT TASK — Formal v2 Materialization Amendment
+# CURRENT TASK — Formal v2 Verifier-Gate Correction + Materialization Resume
 
-> Canonical Supervisor instruction for Codex. Read this file after `git pull origin main` and execute exactly as written. Do not broaden scope.
+> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. Formal-v2 training is still **NOT authorized**.
 
 ## Context
 
-Parent protocol design commit:
-`6b8a4c1f2f32afb3f402d10c8dff1d996719150f`
-
-Frozen preregistration commit:
+Frozen preregistration:
 `9be792471075425e4ca64618e8b661465c08754b`
 
-Current protocol status:
-`FROZEN_PROTOCOL — TASK_IDENTITIES_PENDING_MATERIALIZATION`
+Blocked materialization attempt:
+`e7d34a10b315aca651da9850dc4ed49efd7f92d7`
 
-Formal v2 primary question:
+The blocked report recorded:
+- 36/36 candidate definitions materialized;
+- 26/36 SIF builds succeeded;
+- only 4/36 were counted as `initial+final verifier pass`;
+- zero model reward screening, zero blind reward, zero optimizer updates.
 
-> After hindsight turn-level credit is already available, does RLSD privileged-teacher token refinement add stable incremental blind-task success-rate benefit?
+Supervisor review found that the structural verifier gate was operationalized incorrectly: the saved evidence uses
+`verifier_mode = container_initial_state_without_model_action` and treats a candidate as verifier-valid when the final-state tests already pass on the pristine, unsolved container.
 
-Primary comparison:
-`Hierarchical - Hindsight`
+For a terminal task whose final verifier checks whether the requested work has been completed, **the final verifier is normally expected to fail before the task is solved**. Therefore `final verifier pass on pristine state` is not evidence of validity; it can instead indicate a trivial/already-solved/leaky task.
 
-Frozen high-level protocol:
-- Arms: Hindsight / Hierarchical
-- Paired training seeds: `[151, 163, 173, 181, 191]`
-- Fresh training tasks: 6
-- Blind primary tasks: 12
-- Blind alternates: 2
-- Optimizer updates: 10/run
-- Training rollouts/task/update: 4
-- Evaluation seeds: `[233,239,241,251]`
-- Final blind evaluation trajectories: 480
-- Framework: SkyRL
-- Fresh GRPO: NO
-- rLLM in Formal v2: NO
+This is an engineering clarification of the preregistered `verifier integrity / reference consistency` gate, made before any Formal-v2 model reward screening, blind identity freeze, optimizer update, or evaluation. It does **not** change the 36 candidate definitions, generation salt, task ordering, arms, seeds, success thresholds, or any outcome-dependent scientific choice.
 
-Current `/mnt/data` free-space reference:
-`540,981,354,496` bytes
-
-Emergency low-disk threshold:
-`60,000,000,000` bytes
-
-This task is **materialization only**. Formal-v2 training is still NOT authorized.
+Preserve `docs/47_FORMAL_V2_MATERIALIZATION_AMENDMENT.md` as the append-only record of the blocked attempt. Do not rewrite history.
 
 ---
 
 ## Goal
 
-Before any optimizer update, materialize and freeze:
-
-1. historical-task exclusion manifest;
-2. exactly 36 candidate definitions;
-3. 12 primary + 2 alternate blind identities before any model reward screening;
-4. frozen qualification of the remaining training candidates;
-5. 6 training-task identities;
-6. 6 teacher-only guidelines;
-7. resolved Hindsight / Hierarchical configs and equivalence diff;
-8. exact run schedule;
-9. final analyzer implementation + synthetic tests;
-10. append-only materialization amendment + machine-readable manifest;
-11. storage accounting.
-
-Allowed:
-- task generation/build;
-- structural/verifier validation;
-- after blind identities are committed and frozen, preregistered reward qualification on non-blind training candidates only.
-
-Forbidden:
-- Formal-v2 training;
-- any optimizer update;
-- blind reward rollout;
-- blind model prompt debugging;
-- blind guideline generation;
-- blind difficulty/learnability screening;
-- blind final evaluation;
-- outcome-driven protocol changes;
-- switching to rLLM;
-- deleting Task16/Formal-v1/fourway scientific assets.
+Re-evaluate the **same exact 36 frozen candidates** with the correct verifier-integrity lifecycle. If at least 14 candidates pass the corrected structural gate, immediately freeze 12 primary + 2 alternate blind identities **before any model reward rollout**, then resume the remaining preregistered materialization phases. If fewer than 14 pass, stop with a genuine data-gate failure; do not generate an adaptive second batch.
 
 ---
 
-## Phase 0 — Preflight
+## Hard prohibitions
 
-1. `git pull origin main`.
-2. Verify `origin/main` contains frozen preregistration commit `9be792471075425e4ca64618e8b661465c08754b`.
-3. Read:
+Until the corrected 12+2 blind identity freeze is committed:
+- NO base-model reward rollout;
+- NO training-candidate qualification;
+- NO blind reward/evaluation;
+- NO teacher or critic execution;
+- NO optimizer update;
+- NO guideline generation;
+- NO new candidate generation;
+- NO task-specific content repair to make a candidate pass.
+
+Throughout this task:
+- do not alter Task16/Formal-v1/fourway scientific assets;
+- do not switch to rLLM;
+- do not delete scientific assets;
+- do not touch other users' processes/files.
+
+---
+
+## Phase A — Preflight and identity lock
+
+1. Pull `origin/main` and verify it contains both:
+   - preregistration `9be792471075425e4ca64618e8b661465c08754b`
+   - blocked materialization `e7d34a10b315aca651da9850dc4ed49efd7f92d7`
+2. Read:
    - `docs/46_FORMAL_V2_PREREGISTRATION.md`
-   - `docs/evidence/formal_v2/formal_v2_frozen_manifest.json`
-4. Do not change frozen scientific choices.
-5. Record `df -B1 /mnt/data` before materialization.
-6. Explicitly distinguish in all new evidence:
-   - `parent_protocol_design_commit = 6b8a4c1f2f32afb3f402d10c8dff1d996719150f`
-   - `frozen_preregistration_commit = 9be792471075425e4ca64618e8b661465c08754b`
+   - `docs/47_FORMAL_V2_MATERIALIZATION_AMENDMENT.md`
+   - `docs/evidence/formal_v2/formal_v2_candidate_definition_manifest.json`
+   - `docs/evidence/formal_v2/formal_v2_structural_verifier_results.json`
+3. Verify the exact 36 task identities and task-definition hashes are unchanged from the blocked attempt.
+4. Record fresh `df -B1 /mnt/data`.
+5. Do not regenerate or replace any candidate.
 
-Do not rewrite historical files merely to replace the parent commit field; the amendment should clarify both identities.
+If candidate identity/hash drift is detected: **STOP / BLOCKED_IDENTITY_DRIFT**.
 
 ---
 
-## Phase 1 — Historical task exclusion manifest
+## Phase B — Correct verifier-integrity contract
 
-Build a complete exclusion manifest from prior experiment evidence for:
-- Formal-v1 / Task11
-- Task13
-- Task14
-- Task15
-- Task16
+For every candidate whose SIF was successfully built in the frozen 36-candidate pool, evaluate structural validity in a fresh disposable task instance using this lifecycle.
 
-Include, where available:
-- training tasks
-- heldout/blind tasks
-- alternates
-- screening tasks
-- engineering-smoke tasks
+### B1. Initial-state integrity
 
-Output:
-`docs/evidence/formal_v2/formal_v2_task_exclusion_manifest.json`
+Run the task's initial-state verifier/checks on the pristine container.
 
-Each entry should record as much as available:
+Expected:
+- initial-state/setup invariants required by the task are satisfied;
+- required input files/directories/permissions/runtime prerequisites exist as specified.
+
+If initial-state integrity fails for task-specific reasons, classify:
+`INITIAL_STATE_INVALID`.
+
+### B2. Unsolved final-state check
+
+Run the final verifier on the same pristine container **before applying any solution**.
+
+Expected for a nontrivial task:
+- final success condition is NOT already satisfied.
+
+If final verifier already passes on pristine state, classify:
+`FINAL_VERIFIER_LEAKAGE_OR_ALREADY_SOLVED`.
+
+Do **not** count such a task as verifier-valid merely because both initial/final pytest commands returned success.
+
+### B3. Official reference-solution execution
+
+In a fresh disposable instance of the same frozen task artifact, execute the **official frozen reference solution** exactly as stored for that candidate.
+
+Rules:
+- no model is involved;
+- no student rollout is involved;
+- no reward screening is involved;
+- do not edit the reference solution;
+- do not hand-fix the task after seeing failure;
+- record command/script identity and SHA256.
+
+If the official reference cannot execute because the candidate itself is malformed, classify:
+`REFERENCE_EXECUTION_INVALID`.
+
+### B4. Solved final-state check
+
+After successful official reference execution, run the frozen final verifier.
+
+Expected:
+- final verifier passes.
+
+If it fails, classify:
+`REFERENCE_VERIFIER_MISMATCH`.
+
+### B5. Correct definition of verifier-valid
+
+A candidate is `VERIFIER_VALID` iff all are true:
+1. SIF/build artifact is valid;
+2. initial-state integrity passes;
+3. final verifier does **not** already pass on pristine unsolved state;
+4. frozen official reference solution executes successfully;
+5. final verifier passes after the official reference solution;
+6. no task-specific repair or model-derived information was used.
+
+This corrected contract is the authoritative structural gate for this continuation.
+
+---
+
+## Phase C — Handling the 10 build failures
+
+Do not modify candidate content or generate replacements.
+
+For each of the 10 prior build failures, classify the cause as one of:
+- `CANDIDATE_DEFINITION_INVALID`
+- `UNRESOLVED_EXTERNAL_DEPENDENCY`
+- `TASK_SPECIFIC_RUNTIME_INCOMPATIBILITY`
+- `GLOBAL_HARNESS_FAILURE`
+
+A retry is allowed **only** if there is clear evidence of a single global harness/infrastructure defect independent of task content, and the correction can be applied uniformly to all affected candidates without changing task semantics.
+
+If such a global correction is necessary:
+- document it append-only before rerun;
+- apply the same correction deterministically to every affected candidate;
+- preserve original artifacts/hashes;
+- do not use model rewards to decide repair.
+
+Task-specific repairs are forbidden.
+
+The previous one-off Ubuntu-layer experiment must not become an adaptive per-task repair path.
+
+---
+
+## Phase D — Corrected structural evidence
+
+Create new files; do not overwrite the old blocked evidence:
+
+- `docs/evidence/formal_v2/formal_v2_structural_verifier_results_v2.json`
+- `docs/48_FORMAL_V2_VERIFIER_GATE_CORRECTION.md`
+
+For each of the 36 candidates record at least:
 - task_id
-- source identity
-- task JSON SHA256
-- container/SIF SHA256
-- reference SHA256
-- verifier SHA256
-- origin experiment
+- frozen identity/order
+- prior build status
+- current build status
+- initial_state_integrity_pass
+- pristine_final_verifier_pass
+- reference_solution_sha256
+- reference_execution_pass
+- solved_final_verifier_pass
+- corrected classification
+- SIF/container hash
+- verifier hashes
+- no_model_reward_used = true
+- no_task_specific_repair = true
 
-Collision checks must use identity/artifact/source hashes where available, not only directory names.
+Also record aggregate counts by classification.
 
-If the exclusion boundary cannot be established reliably: **STOP / BLOCKED**.
-
----
-
-## Phase 2 — Exactly 36 candidate definitions
-
-Use exactly the preregistered recipe:
-
-- dataset: `obiwan96/endless-terminals`
-- dataset revision: `26ecf78458e7f756e4d06780d5fbf3dd78e91815`
-- generation salt: `formal-v2-hierarchical-v1`
-- candidate definition count: `36`
-
-Keep dataset revision distinct from runtime Endless code commit `99f4c74b75faacf21e53d3dc01df170902e924cb`.
-
-Do not:
-- generate extra adaptive batches;
-- change salt;
-- change generation prompt/temperature/source-rank logic after generation begins;
-- select candidates based on reward.
-
-Create an immutable candidate-definition manifest for all 36 with:
-- source rank
-- source record identity
-- generated task identity
-- task definition hash
-- generation recipe hash
+Important: the four candidates that previously passed final checks on pristine state must be reclassified under this corrected lifecycle. Do not grandfather them as valid.
 
 ---
 
-## Phase 3 — Structural build / verifier validation
+## Phase E — Corrected data gate
 
-For all 36 candidates, structural operations are allowed:
-- build
-- SIF/container integrity check
-- task structural validation
-- verifier integrity check
-- reference/verifier consistency check
+After all possible frozen candidates have been evaluated under the corrected contract:
 
-Model reward rollouts are forbidden in this phase.
+- if `VERIFIER_VALID >= 14`: continue to Phase F;
+- if `VERIFIER_VALID < 14`: **STOP / BLOCKED_BY_TRUE_DATA_GATE**.
 
-Classify each candidate only as one of:
-- VALID
-- STRUCTURAL_INVALID
-- BUILD_FAILED
-- VERIFIER_INVALID
-
-Do not use apparent difficulty as an invalidity reason.
-
-Record:
-- task JSON hash
-- container definition hash
-- built SIF hash
-- reference hash
-- initial/final verifier hash
-- provenance hash
+If blocked:
+- no new candidate batch;
+- no reward screening;
+- no blind identities;
+- no training;
+- commit only the correction report/evidence and return.
 
 ---
 
-## Phase 4 — Blind identity reservation (critical gate)
+## Phase F — Blind identity freeze BEFORE reward
 
-**Before any model reward screening**, deterministically order verifier-valid identities by:
+Only if Phase E passes.
+
+Deterministically order corrected `VERIFIER_VALID` identities using the already preregistered rule:
 1. frozen source rank;
 2. identity hash.
 
@@ -195,335 +218,188 @@ Reserve:
 - first 12 => `BLIND_PRIMARY`
 - next 2 => `BLIND_ALTERNATE`
 
-Immediately create and commit:
+Create and commit:
 `docs/evidence/formal_v2/formal_v2_blind_identity_freeze.json`
 
-For all 14 record:
+For each of 14 record:
 - task_id
 - deterministic order index
 - primary/alternate role
-- source/task hashes
-- container/SIF hash
+- task/source hashes
+- SIF/container hash
 - reference hash
 - verifier hash
 - provenance hash
 
-Assertions must include:
-- `reward_rollouts_before_freeze = 0`
+Assertions:
+- `model_reward_rollouts_before_freeze = 0`
 - `blind_model_reward_inspected = false`
 - `blind_guideline_created = false`
 
-If fewer than 14 verifier-valid candidates exist: **STOP / DATA_GATE_FAILED**.
+**Commit/push this blind identity freeze before starting any Phase-G model reward qualification.**
 
-Alternate replacement is allowed only for preregistered structural/build/verifier-integrity failure and strictly in frozen order. Difficulty/reward/task length/learnability are forbidden replacement reasons.
+If the commit/push fails: STOP. Do not screen rewards.
 
 ---
 
-## Phase 5 — Training candidate qualification
+## Phase G — Resume preregistered training qualification
 
-Only after Phase 4 blind identities are committed/frozen may the remaining candidates receive model reward qualification.
+Only after Phase-F blind freeze is pushed.
+
+Use remaining verifier-valid non-blind candidates only.
 
 Frozen qualification:
 - model: original Qwen3-8B
 - optimizer: NONE
 - teacher: NONE
 - critic: NONE
-- seed: `42`
-- rollouts per candidate: `8`
-- qualifying mixed-success range: `2/8` through `6/8`, inclusive
-- selection: first six qualifying candidates in frozen identity order
+- seed: 42
+- 8 rollouts per candidate
+- mixed criterion: 2/8 through 6/8 successes inclusive
+- screen all remaining eligible candidates
+- choose first 6 qualifying identities in frozen order
 
-Requirements:
-- screen **all remaining candidates**; do not stop after finding six;
-- do not sort qualifying candidates by reward magnitude;
-- if fewer than six qualify, **STOP / FORMAL_V2_DATA_GATE_FAILED**;
-- do not generate a second adaptive candidate batch.
+Forbidden:
+- early stop after finding six;
+- sorting by reward magnitude;
+- generating replacement candidates;
+- screening blind primary/alternates.
 
-Outputs:
+If fewer than six qualify: `BLOCKED_BY_TRAINING_DATA_GATE`.
+
+Create:
 - `docs/evidence/formal_v2/formal_v2_training_qualification.json`
 - `docs/evidence/formal_v2/formal_v2_training_identity_freeze.json`
 
-Training identity freeze must include:
-- exact 6 task IDs and order
-- all relevant hashes
-- success count out of 8
-- qualification model identity
-- seed
-- explicit no-optimizer/no-teacher/no-critic assertion
+---
+
+## Phase H — Finish remaining materialization
+
+If six training tasks are frozen, resume the remaining requirements from the preregistration/current prior task:
+
+1. exactly one teacher guideline per training task using only allowed non-rollout sources;
+2. resolved Hindsight and Hierarchical configs;
+3. machine-readable config equivalence diff;
+4. exact paired 10-run schedule;
+5. final analyzer implementation;
+6. synthetic analyzer tests only;
+7. storage accounting.
+
+Keep all frozen scientific choices unchanged:
+- arms: Hindsight / Hierarchical
+- seeds: `[151,163,173,181,191]`
+- 10 optimizer updates/run
+- 6 training tasks
+- 12+2 blind tasks
+- eval seeds `[233,239,241,251]`
+- primary comparison: Hierarchical - Hindsight
+- 10,000 paired hierarchical bootstrap resamples, RNG seed 20260917
+- interpretation thresholds from `docs/46_FORMAL_V2_PREREGISTRATION.md`
+
+No optimizer update is authorized in this task.
 
 ---
 
-## Phase 6 — Teacher guidelines
+## Phase I — Final append-only materialization record
 
-Create exactly one guideline for each of the 6 frozen training tasks.
+If all gates pass, create:
+- `docs/49_FORMAL_V2_MATERIALIZATION_FINAL.md`
+- `docs/evidence/formal_v2/formal_v2_materialized_manifest_v2.json`
 
-Allowed sources only:
-- task prompt
-- structured task definition
-- official reference solution/reference identity
-- verifier specification
-- task metadata
+The final manifest must distinguish:
+- parent protocol design commit;
+- frozen preregistration commit;
+- blocked materialization commit;
+- verifier-correction commit;
+- blind-identity-freeze commit;
+- final materialization commit.
 
-Forbidden guideline inputs:
-- qualification trajectories
-- qualification commands
-- reward outcomes as content
-- student failed traces
-- successful student trajectories
-- critic outputs
+It must include hashes for:
+- exclusion manifest
+- frozen candidate manifest
+- corrected verifier results
+- blind freeze
+- training qualification
+- training identities
+- teacher guidelines
+- resolved configs
+- config diff
+- run schedule
+- analyzer source/tests
 
-Keep guideline generation isolated from qualification artifacts.
-
-Output:
-`docs/evidence/formal_v2/formal_v2_teacher_guidelines.json`
-
-Per task record:
-- task_id
-- guideline text
-- guideline SHA256
-- allowed-source hashes
-- generator/code revision
-- assertion that no rollout-derived input was used
-
-Blind 14 tasks must receive **NO guideline**.
-
----
-
-## Phase 7 — Resolved configs and equivalence gate
-
-Materialize complete resolved configs for:
-- Hindsight
-- Hierarchical
-
-They must be identical except for the RLSD teacher/token-refinement mechanism required by the scientific arm definition.
-
-Freeze/hash:
-- model/init
-- SkyRL/runtime
-- optimizer
-- FSDP
-- vLLM
-- Hindsight critic
-- task schedule
-- 10 updates
-- generation settings
-- checkpoint/storage policy
-
-Produce:
-- canonical resolved Hindsight config
-- canonical resolved Hierarchical config
-- SHA256 for both
-- machine-readable config diff
-
-Expected scientific arm difference only:
-- Hindsight: no teacher/token refinement
-- Hierarchical: RLSD teacher/token refinement enabled
-
-Any other arm-specific scientific difference => **BLOCKED**.
+And assertions:
+- blind reward inspected before freeze = false
+- training started = false
+- optimizer updates = 0
+- blind evaluation started = false
 
 ---
 
-## Phase 8 — Exact run schedule
+## Storage gate
 
-Freeze this exact order:
+Current reference after the blocked attempt:
+`539,033,202,688` bytes free.
 
-- seed 151: hindsight -> hierarchical
-- seed 163: hierarchical -> hindsight
-- seed 173: hindsight -> hierarchical
-- seed 181: hierarchical -> hindsight
-- seed 191: hindsight -> hierarchical
+Emergency low-disk floor remains:
+`60,000,000,000` bytes.
 
-Create:
-`docs/evidence/formal_v2/formal_v2_run_schedule.json`
-
-Each entry records:
-- ordinal
-- arm
-- seed
-- ordered training task IDs
-- resolved config hash
-- init model identity/path
-- target optimizer updates = 10
-- canonical final name = `update_10_final`
-
-Do not change the order.
+Before declaring ready, recompute actual free space and projected Formal-v2 execution peak. Do not rely on future historical-checkpoint cleanup.
 
 ---
 
-## Phase 9 — Analyzer materialization
+## Final statuses
 
-Implement and commit the final analyzer **before any blind evaluation trajectory exists**.
+Return exactly one:
 
-Primary estimator:
-1. for each training seed, compute equal-task mean blind success rate for Hindsight;
-2. same for Hierarchical;
-3. `Delta_s = SR_hierarchical,s - SR_hindsight,s`;
-4. primary estimate = mean of 5 paired seed deltas.
+### `READY_FOR_FORMAL_V2_EXECUTION`
+Only if:
+- corrected verifier-valid count >= 14;
+- 12+2 blind freeze committed before any reward rollout;
+- 6 training tasks selected by frozen qualification;
+- guidelines sealed;
+- config equivalence PASS;
+- analyzer tests PASS;
+- storage gate PASS;
+- optimizer updates = 0.
 
-Bootstrap:
-- exactly 10,000 resamples
-- RNG seed `20260917`
-- paired hierarchical percentile bootstrap
-- resampling order:
-  1. paired training seed
-  2. task
-  3. paired evaluation-seed cell
-- preserve Hindsight/Hierarchical pairing at every level
-- 95% percentile CI
+### `BLOCKED_BY_TRUE_DATA_GATE`
+Corrected verifier-valid count < 14.
 
-Also implement:
-- per-seed delta
-- per-task delta
-- per-eval-seed breakdown
-- exact `2^5` paired sign-flip diagnostic
-- floor/ceiling/learnable secondary strata
+### `BLOCKED_BY_TRAINING_DATA_GATE`
+Blind freeze succeeded, but fewer than 6 non-blind tasks satisfy frozen 2/8..6/8 qualification.
 
-Frozen interpretation:
-
-`POSITIVE_INCREMENTAL_SUPPORT` iff:
-- mean delta >= +5 pp
-- bootstrap lower bound > 0
-- at least 4/5 seed deltas nonnegative
-
-`NEGATIVE_INCREMENTAL_SUPPORT` iff:
-- bootstrap upper bound < 0
-  OR
-- mean delta <= -5 pp AND at least 4/5 seed deltas negative
-
-Else:
-`INCONCLUSIVE`
-
-Do not use pooled 480 trajectories as IID headline significance evidence.
+### `BLOCKED_ENGINEERING_GATE`
+Identity drift, global runtime defect, config mismatch, analyzer failure, storage failure, or other non-scientific execution blocker.
 
 ---
 
-## Phase 10 — Analyzer synthetic tests only
-
-No Formal-v2 blind outcomes may be used.
-
-Synthetic tests must cover at least:
-1. all equal => delta 0 => INCONCLUSIVE
-2. uniformly better Hierarchical
-3. uniformly worse Hierarchical
-4. mixed seed signs
-5. task-order permutations
-6. duplicate trajectory rejection
-7. wrong task identity rejection
-8. missing eval seed rejection
-9. wrong training seed rejection
-10. wrong arm pairing rejection
-11. alternate identity rule validation
-12. pooled-trajectory metric cannot replace the equal-task primary estimator
-
-All tests must PASS.
-Record analyzer source SHA256.
-
----
-
-## Phase 11 — Materialization amendment
-
-Create:
-- `docs/47_FORMAL_V2_MATERIALIZATION_AMENDMENT.md`
-- `docs/evidence/formal_v2/formal_v2_materialized_manifest.json`
-
-Manifest must include at least:
-
-```json
-{
-  "parent_protocol_design_commit": "6b8a4c1f2f32afb3f402d10c8dff1d996719150f",
-  "frozen_preregistration_commit": "9be792471075425e4ca64618e8b661465c08754b",
-  "exclusion_manifest_sha256": "...",
-  "candidate_count": 36,
-  "candidate_recipe_sha256": "...",
-  "blind_primary_task_ids": [],
-  "blind_alternate_task_ids": [],
-  "blind_identity_freeze_commit": "...",
-  "blind_reward_inspected": false,
-  "training_task_ids": [],
-  "training_qualification_sha256": "...",
-  "teacher_guideline_manifest_sha256": "...",
-  "hindsight_config_sha256": "...",
-  "hierarchical_config_sha256": "...",
-  "config_equivalence_gate": "PASS",
-  "run_schedule_sha256": "...",
-  "analyzer_sha256": "...",
-  "analyzer_tests": "PASS",
-  "training_started": false,
-  "blind_evaluation_started": false
-}
-```
-
----
-
-## Phase 12 — Storage accounting
-
-Record:
-- free before materialization
-- task artifacts bytes
-- free after materialization
-- projected Formal-v2 execution storage
-
-Gate:
-
-`remaining_free >= remaining_planned_peak_storage + 60GB emergency reserve`
-
-If not satisfied: **STOP**. Do not delete scientific assets to force the gate.
-
----
-
-## Phase 13 — Git freeze
-
-Commit/push all small evidence/config/analyzer/test/amendment files.
-
-Do not upload large SIF/model files; store only path/hash/provenance.
-
-Suggested commit message:
-`formal-v2: materialize frozen tasks configs and analyzer`
-
----
-
-## Final execution gate
-
-Return `READY_FOR_FORMAL_V2_EXECUTION` only if all are true:
-- exclusion PASS
-- exactly 36 candidate recipe frozen
-- 12+2 blind identities frozen before reward
-- blind reward inspected = false
-- exactly 6 training tasks selected by frozen rule
-- 6/6 teacher guidelines sealed
-- config equivalence PASS
-- analyzer committed + synthetic tests PASS
-- storage gate PASS
-- no optimizer update occurred
-
-Otherwise return `BLOCKED` with the exact failed gate.
-
-Completion format:
+## Completion format
 
 ```text
-Formal v2 materialization complete.
+Formal v2 verifier correction/materialization complete.
 
 Commit: <sha>
-Overall: READY_FOR_FORMAL_V2_EXECUTION / BLOCKED
-Candidates materialized: 36/36
-Structurally valid: ...
-Blind primary frozen: 12
-Blind alternates frozen: 2
-Blind reward inspected before freeze: NO
-Training qualification candidates: ...
-Training tasks frozen: 6
-Teacher guidelines sealed: 6/6
-Config equivalence: PASS/FAIL
-Analyzer tests: PASS/FAIL
-Analyzer SHA256: ...
-Free before: ...
-Free after: ...
-Projected execution storage: ...
-Training started: NO
-Blind evaluation started: NO
-Report: docs/47_FORMAL_V2_MATERIALIZATION_AMENDMENT.md
+Overall: READY_FOR_FORMAL_V2_EXECUTION / BLOCKED_BY_TRUE_DATA_GATE / BLOCKED_BY_TRAINING_DATA_GATE / BLOCKED_ENGINEERING_GATE
+Frozen candidates reused: 36/36
+Build pass: ...
+Corrected verifier-valid: .../36
+Pristine-final leakage/already-solved: ...
+Initial-state invalid: ...
+Reference/verifier mismatch: ...
+Blind primary frozen: .../12
+Blind alternates frozen: .../2
+Model reward rollouts before blind freeze: 0
+Training candidates screened: ...
+Training tasks frozen: .../6
+Teacher guidelines: .../6
+Config equivalence: PASS/FAIL/NOT_RUN
+Analyzer tests: PASS/FAIL/NOT_RUN
+Optimizer updates: 0
+Blind evaluation trajectories: 0
+Free space: ...
+Report: docs/48_FORMAL_V2_VERIFIER_GATE_CORRECTION.md (and docs/49... if fully materialized)
 ```
 
 ## Supervisor note
 
-Do not start run 1/10 automatically after materialization. Wait for explicit Supervisor authorization after the materialization evidence is reviewed.
+Do **not** start Formal-v2 run 1/10 automatically even if all materialization gates pass. Wait for explicit Supervisor authorization after review.
