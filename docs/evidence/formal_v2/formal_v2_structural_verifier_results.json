@@ -1,0 +1,276 @@
+[
+  {
+    "build_pass": true,
+    "final_verifier_pass": true,
+    "initial_verifier_pass": true,
+    "task_id": "task_000000_05f1721f",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_06700f94",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "rror\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-k03c0m73'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-xm8kadzy'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Assertion...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_exists - Asser...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_is_regular_file\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_permissions - ...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_content - File...\n5 failed, 5 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": true,
+    "initial_verifier_pass": true,
+    "task_id": "task_000000_1274d8e2",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_1dabc9df",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_27c586dd",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "f14047b7c40>('/home/user/data/employee_data.csv')\nE        +    where <function exists at 0x7f14047b7c40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:13: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-iintzu89'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-awp7yf7d'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Assertion...\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n2 failed, 2 warnings in 0.10s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_29a0cb07",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "minal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-rxb4zcu4'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-2maqic9i'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_data_directory_readable_and_writable\nFAILED ../../../opt/formal_v2_test_initial.py::test_records_json_file_has_expected_content\nFAILED ../../../opt/formal_v2_test_final.py::test_report_file_exists - Assert...\nFAILED ../../../opt/formal_v2_test_final.py::test_report_file_is_readable - A...\nFAILED ../../../opt/formal_v2_test_final.py::test_report_file_has_expected_content\nFAILED ../../../opt/formal_v2_test_final.py::test_report_file_has_correct_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_data_directory_has_correct_permissions\n7 failed, 5 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_32e2187f",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "at 0x7fe886208c20>('/home/user/data/input.tsv')\nE        +    where <function getsize at 0x7fe886208c20> = <module 'posixpath' (frozen)>.getsize\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:21: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-eg74hf51'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-4x9retfy'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Assertion...\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n2 failed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_40a5ce8c",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "\n\n/opt/formal_v2_test_final.py:85: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-fd9unjvr'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-ru2y84re'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_checksum_manifest_has_read_write_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_expected_files_have_write_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_checksum_manifest_has_write_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_no_special_permissions_on_files\n4 failed, 18 passed, 2 warnings in 0.10s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_4a3aeb7e",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "\nE       assert False\nE        +  where False = <function exists at 0x7f7b3b087c40>('/home/user/data/employee_data.csv')\nE        +    where <function exists at 0x7f7b3b087c40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:14: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-9a84v05j'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-cv8tfzng'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n1 failed, 1 passed, 2 warnings in 0.05s\n"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_4eb7c0b7",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_57770a43",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_5dbfb215",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": " at 0x7f8ef1cc7c40>('/home/user/data/output.csv')\nE        +    where <function exists at 0x7f8ef1cc7c40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:14: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-dizpurvi'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-w34jlobj'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Attribute...\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n2 failed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_6cbb12fa",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "-3.12.14-linux-x86_64-gnu/lib/python3.12/gzip.py:201: FileNotFoundError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-8h6rp9g7'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-fahcuf0d'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_final.py::test_backup_file_exists - Assert...\nFAILED ../../../opt/formal_v2_test_final.py::test_backup_file_contains_expected_content\nFAILED ../../../opt/formal_v2_test_final.py::test_backup_file_has_expected_checksums\nFAILED ../../../opt/formal_v2_test_final.py::test_backup_file_has_expected_sizes\n4 failed, 15 passed, 2 warnings in 0.22s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_700407be",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "     assert False\nE        +  where False = <function exists at 0x7ff2fefdbc40>('/home/user/reports/records_report.txt')\nE        +    where <function exists at 0x7ff2fefdbc40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:22: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-y2elx49t'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-17q_m_26'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n1 failed, 1 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_73c63433",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "nt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-ge5pu9af'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-scn0cvsc'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_directories_are_writable\nFAILED ../../../opt/formal_v2_test_initial.py::test_input_json_file_has_expected_content\nFAILED ../../../opt/formal_v2_test_final.py::test_directories_are_writable - ...\nFAILED ../../../opt/formal_v2_test_final.py::test_input_json_file_has_expected_content\nFAILED ../../../opt/formal_v2_test_final.py::test_output_txt_file_exists - As...\nFAILED ../../../opt/formal_v2_test_final.py::test_output_txt_file_has_expected_content\nFAILED ../../../opt/formal_v2_test_final.py::test_output_txt_file_permissions\n7 failed, 8 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_7678407e",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_7a39bb0a",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "e/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-674bnjub'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-wtxe6ydi'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_setup_env_sh_content - As...\nFAILED ../../../opt/formal_v2_test_initial.py::test_setup_env_sh_permissions\nFAILED ../../../opt/formal_v2_test_initial.py::test_config_env_permissions - ...\nFAILED ../../../opt/formal_v2_test_initial.py::test_validation_report_txt_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_setup_env_sh_content - Asse...\nFAILED ../../../opt/formal_v2_test_final.py::test_setup_env_sh_permissions - ...\nFAILED ../../../opt/formal_v2_test_final.py::test_config_env_permissions - As...\nFAILED ../../../opt/formal_v2_test_final.py::test_validation_report_txt_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_validation_report_was_generated_by_script\n9 failed, 14 passed, 2 warnings in 0.08s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": true,
+    "initial_verifier_pass": true,
+    "task_id": "task_000000_7a9a71df",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_835d7920",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_9fbca1fe",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_a0470a48",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": " at 0x7f1f575d3c40>('/home/user/data/report.txt')\nE        +    where <function exists at 0x7f1f575d3c40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:12: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-623wvi9r'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-o6kgju3r'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Assertion...\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n2 failed, 2 warnings in 0.05s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_aa1ed195",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-op23mtb8'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-wkjaxck9'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_output_file_permissions\nFAILED ../../../opt/formal_v2_test_initial.py::test_data_directory_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_output_file_exists - Assert...\nFAILED ../../../opt/formal_v2_test_final.py::test_output_file_permissions - A...\nFAILED ../../../opt/formal_v2_test_final.py::test_output_file_content - FileN...\nFAILED ../../../opt/formal_v2_test_final.py::test_output_directory_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_data_directory_permissions\n7 failed, 6 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_b25603ab",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "exist\nE       assert False\nE        +  where False = <function exists at 0x7f0d12cfbc40>('/home/user/output/report.txt')\nE        +    where <function exists at 0x7f0d12cfbc40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:14: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-w3c7tcpt'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-n6t52955'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n1 failed, 1 passed, 2 warnings in 0.05s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_b7a2e34c",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "cess\nE            +    and   2 = os.W_OK\n\n/opt/formal_v2_test_final.py:58: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-3zyvdox2'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-qo1v0mqb'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_files_have_correct_content\nFAILED ../../../opt/formal_v2_test_initial.py::test_permissions - AssertionEr...\nFAILED ../../../opt/formal_v2_test_final.py::test_files_have_correct_content\nFAILED ../../../opt/formal_v2_test_final.py::test_permissions - AssertionErro...\n4 failed, 4 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_bb1dc1fa",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_be27500a",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "ytest-cache-files-hje5mqhv'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-koubup8n'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Assertion...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_exists - Asser...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_is_regular_file\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_permissions - ...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_content - File...\nFAILED ../../../opt/formal_v2_test_final.py::test_logs_directory_writable - A...\nFAILED ../../../opt/formal_v2_test_final.py::test_logs_directory_not_block_device\nFAILED ../../../opt/formal_v2_test_final.py::test_logs_directory_not_char_device\nFAILED ../../../opt/formal_v2_test_final.py::test_logs_directory_not_fifo - A...\nFAILED ../../../opt/formal_v2_test_final.py::test_logs_directory_not_socket\n10 failed, 7 passed, 2 warnings in 0.08s\n"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_c11db79f",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": true,
+    "initial_verifier_pass": true,
+    "task_id": "task_000000_cff684f7",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_dad79d0d",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "40>('/home/user/reports/deterministic_report.csv')\nE        +    where <function exists at 0x7f0826edfc40> = <module 'posixpath' (frozen)>.exists\nE        +      where <module 'posixpath' (frozen)> = os.path\n\n/opt/formal_v2_test_final.py:8: AssertionError\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-kg_dzagl'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-gxwevwdi'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_initial_state - Assertion...\nFAILED ../../../opt/formal_v2_test_final.py::test_final_state - AssertionErro...\n2 failed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_df34afed",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-rhsmg382'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-d2m7dnd_'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_exists - Asser...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_is_file - Asse...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_permissions - ...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_contains_expected_lines\nFAILED ../../../opt/formal_v2_test_final.py::test_main_log_file_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_no_trailing_spaces_or_empty_lines\n6 failed, 5 passed, 2 warnings in 0.09s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_e1808e21",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "\n=============================== warnings summary ===============================\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-ni7f1cb6'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-4zimfbo4'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_log_file_has_correct_content\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_exists - Asser...\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_has_correct_content\nFAILED ../../../opt/formal_v2_test_final.py::test_summary_file_permissions - ...\nFAILED ../../../opt/formal_v2_test_final.py::test_log_file_has_not_changed - ...\n5 failed, 3 passed, 2 warnings in 0.05s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_e3d7f50d",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-wvw7swhn'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-j28lhpls'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_note1_md_content - Assert...\nFAILED ../../../opt/formal_v2_test_initial.py::test_note2_md_content - Assert...\nFAILED ../../../opt/formal_v2_test_initial.py::test_note3_md_content - Assert...\nFAILED ../../../opt/formal_v2_test_initial.py::test_index_md_content - Assert...\nFAILED ../../../opt/formal_v2_test_final.py::test_note1_md_content - Assertio...\nFAILED ../../../opt/formal_v2_test_final.py::test_note2_md_content - Assertio...\nFAILED ../../../opt/formal_v2_test_final.py::test_note3_md_content - Assertio...\nFAILED ../../../opt/formal_v2_test_final.py::test_index_md_content - Assertio...\n8 failed, 24 passed, 2 warnings in 0.08s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_f56239ee",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "lsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-gv4wrm3n'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-9drwyk7h'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_app_log_file_has_correct_content\nFAILED ../../../opt/formal_v2_test_final.py::test_app_summary_file_exists - A...\nFAILED ../../../opt/formal_v2_test_final.py::test_app_summary_file_has_correct_content\nFAILED ../../../opt/formal_v2_test_final.py::test_app_summary_file_has_correct_permissions\nFAILED ../../../opt/formal_v2_test_final.py::test_app_log_file_has_not_changed\nFAILED ../../../opt/formal_v2_test_final.py::test_app_summary_file_has_correct_owner\nFAILED ../../../opt/formal_v2_test_final.py::test_app_summary_file_has_correct_group\n7 failed, 5 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": true,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_f7a0acbd",
+    "verifier_mode": "container_initial_state_without_model_action",
+    "verifier_output_tail": "mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/opt/pytest-cache-files-nbukfw_s'\n    config.cache.set(\"cache/nodeids\", sorted(self.cached_nodeids))\n\nrlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429\n  /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /opt/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/opt/pytest-cache-files-1rbeehe6'\n    config.cache.set(\"cache/lastfailed\", self.lastfailed)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED ../../../opt/formal_v2_test_initial.py::test_expected_files_exist - As...\nFAILED ../../../opt/formal_v2_test_initial.py::test_manifest_file_has_correct_content\nFAILED ../../../opt/formal_v2_test_final.py::test_backup_file_exists - Assert...\nFAILED ../../../opt/formal_v2_test_final.py::test_backup_file_is_regular_file\nFAILED ../../../opt/formal_v2_test_final.py::test_expected_files_exist - Asse...\nFAILED ../../../opt/formal_v2_test_final.py::test_expected_files_have_correct_checksums\nFAILED ../../../opt/formal_v2_test_final.py::test_manifest_file_has_correct_content\n7 failed, 7 passed, 2 warnings in 0.06s\n"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_fc28d3d4",
+    "verifier_mode": "container_initial_state_without_model_action"
+  },
+  {
+    "build_pass": false,
+    "final_verifier_pass": false,
+    "initial_verifier_pass": false,
+    "task_id": "task_000000_fcd31eee",
+    "verifier_mode": "container_initial_state_without_model_action"
+  }
+]
