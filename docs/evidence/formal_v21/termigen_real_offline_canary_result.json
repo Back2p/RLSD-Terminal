@@ -1,0 +1,47 @@
+{
+  "schema_version": "termigen_real_offline_canary_result",
+  "status": "BLOCKED_LOCAL_IMAGE_BUILD",
+  "task_id": "R_package_dependency_missing_medium",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "task_tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6",
+  "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+  "local_machine": {
+    "hostname": "yaowenjiadeMacBook-Air.local",
+    "host_os": "macOS",
+    "host_architecture": "arm64",
+    "docker_command_available": false,
+    "docker_buildkit_available": false,
+    "failure": "docker: command not found",
+    "build_script_invoked": false,
+    "reason": "Stage A requires a networked local Docker/BuildKit machine; no Docker installation or alternate builder was used."
+  },
+  "relay": {
+    "archive_name": "termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar",
+    "archive_created": false,
+    "manifest_created": false,
+    "archive_relayed": false,
+    "archive_sha256_match_after_relay": "NOT_RUN",
+    "archive_bytes": "NOT_RUN"
+  },
+  "server": {
+    "free_before_bytes": 537960488960,
+    "free_after_bytes": 537960484864,
+    "relay_directory_empty": true,
+    "stale_canonical_sif_present": false,
+    "offline_sif_import": "NOT_RUN",
+    "network_used_on_import_or_run": false,
+    "shell_smoke": "NOT_RUN",
+    "pristine_verifier_runnable": "NOT_RUN",
+    "pristine_verifier_return_code": "NOT_RUN",
+    "pristine_reward": "NOT_RUN",
+    "teardown": "NOT_RUN"
+  },
+  "scientific_safety": {
+    "credit_or_method_code_changed": false,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "new_confirmatory_identities_consumed": 0,
+    "files_deleted_from_prior_experiments": []
+  },
+  "next_action": "Run the frozen local build script on a machine with Docker/BuildKit and working network, then relay only the archive and manifest."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "termigen_real_offline_canary_artifacts",
+  "status": "NO_REAL_ARTIFACTS_CREATED",
+  "task_id": "R_package_dependency_missing_medium",
+  "archive": null,
+  "manifest": null,
+  "sif": null,
+  "logs": {
+    "server_validator_import_log": null,
+    "server_validator_runtime_log": null
+  },
+  "integrity": {
+    "archive_sha256": null,
+    "manifest_sha256": null,
+    "sif_sha256": null
+  },
+  "reason": "Local Stage A stopped before any source checkout/build because Docker and BuildKit are unavailable on the current arm64 macOS host."
+}
