@@ -1,405 +1,346 @@
-# CURRENT TASK — Formal v2 Verifier-Gate Correction + Materialization Resume
+# CURRENT TASK — Formal v2 Data-Source Recovery Audit (NO TRAINING)
 
-> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. Formal-v2 training is still **NOT authorized**.
+> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope.
 
 ## Context
 
-Frozen preregistration:
+Frozen Formal-v2 preregistration:
 `9be792471075425e4ca64618e8b661465c08754b`
 
-Blocked materialization attempt:
+Blocked materialization:
 `e7d34a10b315aca651da9850dc4ed49efd7f92d7`
 
-The blocked report recorded:
-- 36/36 candidate definitions materialized;
-- 26/36 SIF builds succeeded;
-- only 4/36 were counted as `initial+final verifier pass`;
-- zero model reward screening, zero blind reward, zero optimizer updates.
+Corrected verifier-gate result:
+`3be880c8314cd85e6a2999a533b312a9fb9e8ef5`
 
-Supervisor review found that the structural verifier gate was operationalized incorrectly: the saved evidence uses
-`verifier_mode = container_initial_state_without_model_action` and treats a candidate as verifier-valid when the final-state tests already pass on the pristine, unsolved container.
+Formal v2 as preregistered is now **closed as DATA_GATE_FAILED**:
+- frozen candidates: 36/36 reused;
+- build pass: 26/36;
+- corrected verifier-valid: 0/36;
+- pristine-final leakage/already-solved: 4;
+- initial-state invalid: 17;
+- reference execution invalid: 5 (frozen reference artifact missing);
+- model reward rollouts: 0;
+- optimizer updates: 0;
+- blind evaluation: 0.
 
-For a terminal task whose final verifier checks whether the requested work has been completed, **the final verifier is normally expected to fail before the task is solved**. Therefore `final verifier pass on pristine state` is not evidence of validity; it can instead indicate a trivial/already-solved/leaky task.
+Do **not** repair these 36 tasks and do **not** generate an adaptive replacement batch under the same preregistration. The original Formal-v2 protocol has correctly failed its data gate.
 
-This is an engineering clarification of the preregistered `verifier integrity / reference consistency` gate, made before any Formal-v2 model reward screening, blind identity freeze, optimizer update, or evaluation. It does **not** change the 36 candidate definitions, generation salt, task ordering, arms, seeds, success thresholds, or any outcome-dependent scientific choice.
+The repository code audit already established an important upstream fact: canonical Endless preparation filters task directories using existing solution evidence (`solutions/o3_summary.json`) and a positive archived pass-at-k signal before producing training rows. The failed Formal-v2 generator instead produced task bundles without a usable frozen reference/witness artifact. The next step is therefore to audit a **validated source of complete task assets** before designing a new preregistered protocol version.
 
-Preserve `docs/47_FORMAL_V2_MATERIALIZATION_AMENDMENT.md` as the append-only record of the blocked attempt. Do not rewrite history.
+This task is **audit/design only**. No Formal-v2.1 task identities may be reward-screened or trained in this task.
 
 ---
 
 ## Goal
 
-Re-evaluate the **same exact 36 frozen candidates** with the correct verifier-integrity lifecycle. If at least 14 candidates pass the corrected structural gate, immediately freeze 12 primary + 2 alternate blind identities **before any model reward rollout**, then resume the remaining preregistered materialization phases. If fewer than 14 pass, stop with a genuine data-gate failure; do not generate an adaptive second batch.
+Produce an outcome-safe data-source audit answering:
+
+1. Is there a sufficiently large pool of **fresh, complete, verifier-replayable Endless tasks** already present in the pinned upstream dataset/repository assets?
+2. Can each eligible task be validated by a frozen upstream witness/reference artifact without using our target Qwen3-8B policy?
+3. After excluding every task identity/artifact previously touched by Formal-v1/Task11, Task13–16, and the failed Formal-v2 36-candidate pool, how many fresh eligible tasks remain?
+4. Is that pool large enough to support a new **Formal v2.1** protocol with 12 blind + 2 alternates + a non-blind training candidate pool?
+5. If not, what is the cleanest alternative data source/generation strategy that can be preregistered before any target-model reward outcome?
+
+Do not choose final Formal-v2.1 task identities yet unless explicitly required for a count-only deterministic dry run. The Supervisor will review this audit before a new protocol is frozen.
 
 ---
 
 ## Hard prohibitions
 
-Until the corrected 12+2 blind identity freeze is committed:
-- NO base-model reward rollout;
-- NO training-candidate qualification;
-- NO blind reward/evaluation;
-- NO teacher or critic execution;
-- NO optimizer update;
-- NO guideline generation;
-- NO new candidate generation;
-- NO task-specific content repair to make a candidate pass.
-
 Throughout this task:
-- do not alter Task16/Formal-v1/fourway scientific assets;
-- do not switch to rLLM;
-- do not delete scientific assets;
-- do not touch other users' processes/files.
+- NO target-model (Qwen3-8B) reward rollout;
+- NO Formal-v2/2.1 training;
+- NO optimizer update;
+- NO blind evaluation;
+- NO Hindsight critic;
+- NO RLSD teacher forward;
+- NO guideline generation;
+- NO adaptive task generation;
+- NO task-specific repair;
+- NO deletion of scientific assets;
+- NO modification of the failed 36 candidate definitions;
+- NO reuse of the failed 36 as future blind tasks;
+- NO switching the actual experiment to rLLM/Terminal-Bench in this task.
+
+A frozen upstream successful witness/reference may be replayed **only for structural/verifier validation**, never as a target-model reward sample.
 
 ---
 
-## Phase A — Preflight and identity lock
+## Phase 0 — Close the failed protocol explicitly
 
-1. Pull `origin/main` and verify it contains both:
-   - preregistration `9be792471075425e4ca64618e8b661465c08754b`
-   - blocked materialization `e7d34a10b315aca651da9850dc4ed49efd7f92d7`
-2. Read:
-   - `docs/46_FORMAL_V2_PREREGISTRATION.md`
-   - `docs/47_FORMAL_V2_MATERIALIZATION_AMENDMENT.md`
-   - `docs/evidence/formal_v2/formal_v2_candidate_definition_manifest.json`
-   - `docs/evidence/formal_v2/formal_v2_structural_verifier_results.json`
-3. Verify the exact 36 task identities and task-definition hashes are unchanged from the blocked attempt.
-4. Record fresh `df -B1 /mnt/data`.
-5. Do not regenerate or replace any candidate.
+Create an append-only status note if one does not already exist:
 
-If candidate identity/hash drift is detected: **STOP / BLOCKED_IDENTITY_DRIFT**.
+`docs/49_FORMAL_V2_DATA_GATE_CLOSURE.md`
 
----
+Record:
+- Formal-v2 protocol commit;
+- materialization/correction commits;
+- final status = `CLOSED_DATA_GATE_FAILED`;
+- 0 reward rollouts;
+- 0 optimizer updates;
+- 0 blind evaluations;
+- reason: preregistered fresh-generation pipeline produced 0 verifier-valid complete tasks;
+- the failed 36 identities/hashes are permanently excluded from future Formal-v2.1 blind/training pools unless a later experiment explicitly studies generator repair (not this confirmatory protocol).
 
-## Phase B — Correct verifier-integrity contract
-
-For every candidate whose SIF was successfully built in the frozen 36-candidate pool, evaluate structural validity in a fresh disposable task instance using this lifecycle.
-
-### B1. Initial-state integrity
-
-Run the task's initial-state verifier/checks on the pristine container.
-
-Expected:
-- initial-state/setup invariants required by the task are satisfied;
-- required input files/directories/permissions/runtime prerequisites exist as specified.
-
-If initial-state integrity fails for task-specific reasons, classify:
-`INITIAL_STATE_INVALID`.
-
-### B2. Unsolved final-state check
-
-Run the final verifier on the same pristine container **before applying any solution**.
-
-Expected for a nontrivial task:
-- final success condition is NOT already satisfied.
-
-If final verifier already passes on pristine state, classify:
-`FINAL_VERIFIER_LEAKAGE_OR_ALREADY_SOLVED`.
-
-Do **not** count such a task as verifier-valid merely because both initial/final pytest commands returned success.
-
-### B3. Official reference-solution execution
-
-In a fresh disposable instance of the same frozen task artifact, execute the **official frozen reference solution** exactly as stored for that candidate.
-
-Rules:
-- no model is involved;
-- no student rollout is involved;
-- no reward screening is involved;
-- do not edit the reference solution;
-- do not hand-fix the task after seeing failure;
-- record command/script identity and SHA256.
-
-If the official reference cannot execute because the candidate itself is malformed, classify:
-`REFERENCE_EXECUTION_INVALID`.
-
-### B4. Solved final-state check
-
-After successful official reference execution, run the frozen final verifier.
-
-Expected:
-- final verifier passes.
-
-If it fails, classify:
-`REFERENCE_VERIFIER_MISMATCH`.
-
-### B5. Correct definition of verifier-valid
-
-A candidate is `VERIFIER_VALID` iff all are true:
-1. SIF/build artifact is valid;
-2. initial-state integrity passes;
-3. final verifier does **not** already pass on pristine unsolved state;
-4. frozen official reference solution executes successfully;
-5. final verifier passes after the official reference solution;
-6. no task-specific repair or model-derived information was used.
-
-This corrected contract is the authoritative structural gate for this continuation.
+Do not rewrite `docs/46`, `docs/47`, or `docs/48`.
 
 ---
 
-## Phase C — Handling the 10 build failures
+## Phase 1 — Build a unified exclusion boundary
 
-Do not modify candidate content or generate replacements.
-
-For each of the 10 prior build failures, classify the cause as one of:
-- `CANDIDATE_DEFINITION_INVALID`
-- `UNRESOLVED_EXTERNAL_DEPENDENCY`
-- `TASK_SPECIFIC_RUNTIME_INCOMPATIBILITY`
-- `GLOBAL_HARNESS_FAILURE`
-
-A retry is allowed **only** if there is clear evidence of a single global harness/infrastructure defect independent of task content, and the correction can be applied uniformly to all affected candidates without changing task semantics.
-
-If such a global correction is necessary:
-- document it append-only before rerun;
-- apply the same correction deterministically to every affected candidate;
-- preserve original artifacts/hashes;
-- do not use model rewards to decide repair.
-
-Task-specific repairs are forbidden.
-
-The previous one-off Ubuntu-layer experiment must not become an adaptive per-task repair path.
-
----
-
-## Phase D — Corrected structural evidence
-
-Create new files; do not overwrite the old blocked evidence:
-
-- `docs/evidence/formal_v2/formal_v2_structural_verifier_results_v2.json`
-- `docs/48_FORMAL_V2_VERIFIER_GATE_CORRECTION.md`
-
-For each of the 36 candidates record at least:
-- task_id
-- frozen identity/order
-- prior build status
-- current build status
-- initial_state_integrity_pass
-- pristine_final_verifier_pass
-- reference_solution_sha256
-- reference_execution_pass
-- solved_final_verifier_pass
-- corrected classification
-- SIF/container hash
-- verifier hashes
-- no_model_reward_used = true
-- no_task_specific_repair = true
-
-Also record aggregate counts by classification.
-
-Important: the four candidates that previously passed final checks on pristine state must be reclassified under this corrected lifecycle. Do not grandfather them as valid.
-
----
-
-## Phase E — Corrected data gate
-
-After all possible frozen candidates have been evaluated under the corrected contract:
-
-- if `VERIFIER_VALID >= 14`: continue to Phase F;
-- if `VERIFIER_VALID < 14`: **STOP / BLOCKED_BY_TRUE_DATA_GATE**.
-
-If blocked:
-- no new candidate batch;
-- no reward screening;
-- no blind identities;
-- no training;
-- commit only the correction report/evidence and return.
-
----
-
-## Phase F — Blind identity freeze BEFORE reward
-
-Only if Phase E passes.
-
-Deterministically order corrected `VERIFIER_VALID` identities using the already preregistered rule:
-1. frozen source rank;
-2. identity hash.
-
-Reserve:
-- first 12 => `BLIND_PRIMARY`
-- next 2 => `BLIND_ALTERNATE`
-
-Create and commit:
-`docs/evidence/formal_v2/formal_v2_blind_identity_freeze.json`
-
-For each of 14 record:
-- task_id
-- deterministic order index
-- primary/alternate role
-- task/source hashes
-- SIF/container hash
-- reference hash
-- verifier hash
-- provenance hash
-
-Assertions:
-- `model_reward_rollouts_before_freeze = 0`
-- `blind_model_reward_inspected = false`
-- `blind_guideline_created = false`
-
-**Commit/push this blind identity freeze before starting any Phase-G model reward qualification.**
-
-If the commit/push fails: STOP. Do not screen rewards.
-
----
-
-## Phase G — Resume preregistered training qualification
-
-Only after Phase-F blind freeze is pushed.
-
-Use remaining verifier-valid non-blind candidates only.
-
-Frozen qualification:
-- model: original Qwen3-8B
-- optimizer: NONE
-- teacher: NONE
-- critic: NONE
-- seed: 42
-- 8 rollouts per candidate
-- mixed criterion: 2/8 through 6/8 successes inclusive
-- screen all remaining eligible candidates
-- choose first 6 qualifying identities in frozen order
-
-Forbidden:
-- early stop after finding six;
-- sorting by reward magnitude;
-- generating replacement candidates;
-- screening blind primary/alternates.
-
-If fewer than six qualify: `BLOCKED_BY_TRAINING_DATA_GATE`.
+Start from the existing Formal-v2 exclusion manifest and append the full failed Formal-v2 36-candidate identities/artifact hashes.
 
 Create:
-- `docs/evidence/formal_v2/formal_v2_training_qualification.json`
-- `docs/evidence/formal_v2/formal_v2_training_identity_freeze.json`
+`docs/evidence/formal_v21/formal_v21_exclusion_manifest.json`
+
+Exclude at minimum all identities/artifacts touched by:
+- Formal-v1 / Task11;
+- Task13;
+- Task14;
+- Task15;
+- Task16;
+- Formal-v2 failed 36-candidate pool;
+- any known screening/alternate/engineering-smoke tasks from those experiments.
+
+Use task ID plus available task JSON/container/reference/verifier/source hashes; do not rely only on directory names.
+
+Report exact excluded task-ID count and artifact-hash count.
 
 ---
 
-## Phase H — Finish remaining materialization
+## Phase 2 — Audit the canonical Endless source contract
 
-If six training tasks are frozen, resume the remaining requirements from the preregistration/current prior task:
+Audit the pinned Endless source and dataset identities already used by the project:
+- runtime Endless code commit: `99f4c74b75faacf21e53d3dc01df170902e924cb`;
+- dataset revision used for later task creation: `26ecf78458e7f756e4d06780d5fbf3dd78e91815`.
 
-1. exactly one teacher guideline per training task using only allowed non-rollout sources;
-2. resolved Hindsight and Hierarchical configs;
-3. machine-readable config equivalence diff;
-4. exact paired 10-run schedule;
-5. final analyzer implementation;
-6. synthetic analyzer tests only;
-7. storage accounting.
+Read the actual upstream preparation/generation code and document the canonical task eligibility contract, including the existing `prepare_endless.py` behavior around:
+- task directories;
+- final tests/verifier;
+- `solutions/o3_summary.json` or equivalent solution/witness artifact;
+- archived `pass_at_k` eligibility;
+- task description / environment construction.
 
-Keep all frozen scientific choices unchanged:
-- arms: Hindsight / Hierarchical
-- seeds: `[151,163,173,181,191]`
-- 10 optimizer updates/run
-- 6 training tasks
-- 12+2 blind tasks
-- eval seeds `[233,239,241,251]`
-- primary comparison: Hierarchical - Hindsight
-- 10,000 paired hierarchical bootstrap resamples, RNG seed 20260917
-- interpretation thresholds from `docs/46_FORMAL_V2_PREREGISTRATION.md`
+Distinguish clearly:
+- executable reference solution;
+- archived successful trajectory/witness;
+- summary metadata only;
+- target-model rollout.
 
-No optimizer update is authorized in this task.
+Do not assume `o3_summary.json` is executable unless the file format/code proves it.
 
----
-
-## Phase I — Final append-only materialization record
-
-If all gates pass, create:
-- `docs/49_FORMAL_V2_MATERIALIZATION_FINAL.md`
-- `docs/evidence/formal_v2/formal_v2_materialized_manifest_v2.json`
-
-The final manifest must distinguish:
-- parent protocol design commit;
-- frozen preregistration commit;
-- blocked materialization commit;
-- verifier-correction commit;
-- blind-identity-freeze commit;
-- final materialization commit.
-
-It must include hashes for:
-- exclusion manifest
-- frozen candidate manifest
-- corrected verifier results
-- blind freeze
-- training qualification
-- training identities
-- teacher guidelines
-- resolved configs
-- config diff
-- run schedule
-- analyzer source/tests
-
-And assertions:
-- blind reward inspected before freeze = false
-- training started = false
-- optimizer updates = 0
-- blind evaluation started = false
+Output:
+`docs/evidence/formal_v21/endless_source_contract_audit.json`
 
 ---
 
-## Storage gate
+## Phase 3 — Enumerate fresh upstream task assets (NO target-model reward)
 
-Current reference after the blocked attempt:
-`539,033,202,688` bytes free.
+Enumerate all accessible tasks in the pinned upstream source/dataset that are not in the exclusion boundary.
 
-Emergency low-disk floor remains:
-`60,000,000,000` bytes.
+For each candidate record, where available:
+- task/source ID;
+- source rank/order;
+- task JSON hash;
+- container definition hash;
+- SIF/image identity if already built;
+- initial verifier hash;
+- final verifier hash;
+- solution/witness artifact type and hash;
+- whether a successful upstream witness is available;
+- whether that witness can be deterministically replayed;
+- whether the task is already solved in pristine state;
+- whether the initial state is structurally valid;
+- whether external dependencies are resolvable under our user-space runtime.
 
-Before declaring ready, recompute actual free space and projected Formal-v2 execution peak. Do not rely on future historical-checkpoint cleanup.
+Important outcome-safety rule:
+- You may use **existing upstream witness existence** as a structural eligibility signal.
+- You may replay an upstream frozen witness to verify that the verifier is satisfiable.
+- Do not run our Qwen3-8B policy.
+- Do not rank/order tasks by archived success-rate magnitude. If canonical Endless eligibility uses `pass_at_k > 0`, record only the boolean eligibility needed by the upstream contract, not the magnitude for selection purposes.
+
+Create:
+`docs/evidence/formal_v21/formal_v21_upstream_task_inventory.json`
 
 ---
 
-## Final statuses
+## Phase 4 — Define verifier-replayable eligibility
 
-Return exactly one:
+For this audit, classify a fresh upstream task as `STRUCTURALLY_REPLAYABLE` only if all of the following are demonstrated without target-model reward:
 
-### `READY_FOR_FORMAL_V2_EXECUTION`
-Only if:
-- corrected verifier-valid count >= 14;
-- 12+2 blind freeze committed before any reward rollout;
-- 6 training tasks selected by frozen qualification;
-- guidelines sealed;
-- config equivalence PASS;
-- analyzer tests PASS;
-- storage gate PASS;
-- optimizer updates = 0.
+1. environment/container can be materialized under the current user-space runtime;
+2. initial-state/setup invariants are valid;
+3. pristine final verifier does not already report success;
+4. an upstream frozen witness/reference artifact exists and its identity is sealed;
+5. the witness/reference can be replayed deterministically enough to reach a solved state;
+6. final verifier passes after that replay;
+7. no task-specific repair or hand-authored new solution is required;
+8. identity/artifact hashes do not collide with the exclusion manifest.
 
-### `BLOCKED_BY_TRUE_DATA_GATE`
-Corrected verifier-valid count < 14.
+If upstream assets provide only a non-executable summary with no replayable witness, do **not** call the task structurally replayable. Classify the limitation explicitly.
 
-### `BLOCKED_BY_TRAINING_DATA_GATE`
-Blind freeze succeeded, but fewer than 6 non-blind tasks satisfy frozen 2/8..6/8 qualification.
+Do not modify task content to make it pass.
 
-### `BLOCKED_ENGINEERING_GATE`
-Identity drift, global runtime defect, config mismatch, analyzer failure, storage failure, or other non-scientific execution blocker.
+---
+
+## Phase 5 — Count-only capacity analysis for Formal v2.1
+
+Do **not** freeze final blind/training identities yet.
+
+Using deterministic source-rank + identity-hash ordering only, report:
+- total fresh source tasks;
+- buildable tasks;
+- structurally replayable tasks;
+- leakage/already-solved tasks;
+- initial-state-invalid tasks;
+- missing-witness tasks;
+- witness/verifier mismatch tasks;
+- runtime/dependency failures.
+
+Then answer whether the clean pool can support:
+- 12 primary blind tasks;
+- 2 sealed alternates;
+- **plus enough remaining non-blind candidates to plausibly obtain 6 mixed training tasks** under the previously used 2/8..6/8 target-model criterion.
+
+For the last item, do not run target-model screening. Give only a capacity assessment from pool size and previous observed mixed-task yield; clearly label that as planning inference, not a measured Formal-v2.1 result.
+
+If the structurally replayable pool is only 14–20 tasks, flag it as likely insufficient because freezing 14 blind identities would leave too few training candidates.
+
+---
+
+## Phase 6 — Diagnose why the failed generator diverged from canonical Endless
+
+Compare the failed Formal-v2 generation pipeline against the canonical upstream task contract.
+
+Explain concretely why the failed 36 pool had:
+- missing frozen reference/witness artifacts;
+- 17 initial-state failures;
+- 4 pristine-final leakage cases;
+- build/runtime incompatibilities.
+
+Classify causes as:
+- generator schema/prompt deficiency;
+- artifact-packaging deficiency;
+- runtime incompatibility;
+- source-data deficiency;
+- verifier-generation deficiency;
+- other evidence-backed cause.
+
+Do not repair the generator in this task.
+
+Output a concise root-cause table with evidence paths/hashes.
+
+---
+
+## Phase 7 — Compare clean Formal-v2.1 data strategies
+
+Evaluate, without training, at least these strategies:
+
+### Strategy A — Validated upstream Endless tasks
+Use existing upstream tasks with replayable witness/verifier evidence, after full historical exclusion.
+
+Assess:
+- freshness relative to our experiments;
+- verifier reliability;
+- enough pool size?;
+- comparability with Task16;
+- risk of selection bias from upstream witness eligibility;
+- engineering cost.
+
+### Strategy B — Fresh generation with a repaired generator
+A future generator version would have to guarantee a complete task package including valid initial state, nontrivial final verifier, and frozen replayable witness/reference **before** identities enter a new preregistered pool.
+
+Assess:
+- whether this preserves the strongest “fresh tasks” claim;
+- engineering effort;
+- failure risk;
+- how to validate the generator before preregistration without contaminating the confirmatory pool (e.g. separate development tasks/salt/source split).
+
+### Strategy C — New external terminal benchmark/framework task source
+Examples may include rLLM/Terminal-Bench-style validated environments, but this strategy is **future/alternative only** here.
+
+Assess:
+- cross-framework/generalization value;
+- comparability cost vs current Endless/SkyRL line;
+- whether it changes too many variables for the immediate confirmatory experiment.
+
+Do not implement or migrate frameworks in this task.
+
+---
+
+## Phase 8 — Recommendation, but no new preregistration yet
+
+Create:
+`docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md`
+
+The report must state one of:
+
+- `UPSTREAM_ENDLESS_POOL_SUFFICIENT`
+- `UPSTREAM_ENDLESS_POOL_INSUFFICIENT_REPAIR_GENERATOR_FIRST`
+- `UPSTREAM_ENDLESS_POOL_INSUFFICIENT_CONSIDER_NEW_SOURCE`
+- `BLOCKED_BY_SOURCE_ACCESS_OR_RUNTIME`
+
+Include:
+1. exact structurally replayable count;
+2. exact fresh-after-exclusion count;
+3. whether 12+2 blind + a training pool is feasible;
+4. recommended Formal-v2.1 data strategy;
+5. what would need to change from Formal-v2 preregistration;
+6. which scientific choices remain unchanged (arms, seeds, estimator, 10 updates, analyzer/statistical plan unless evidence requires a separate later decision);
+7. what must be newly preregistered before any target-model reward rollout.
+
+Also create:
+`docs/evidence/formal_v21/formal_v21_data_source_audit_manifest.json`
+
+Do not create the new Formal-v2.1 preregistration in this task. Supervisor review comes first.
+
+---
+
+## Storage / runtime safety
+
+Current free-space reference after the failed verifier gate:
+`539,033,092,096` bytes.
+
+This task should be lightweight relative to model training. Reuse existing artifacts where possible. Avoid unnecessary rebuilds of large SIFs; build only when needed to establish structural replayability and record exact bytes created.
+
+No GPU model inference is authorized. Release all project-owned test processes on completion. Do not touch other users' processes.
+
+---
+
+## Git outputs
+
+Commit/push only small reports/manifests/code needed for the audit. Do not upload SIF/model binaries.
+
+Suggested commit:
+`formal-v21: audit validated task sources after data-gate failure`
 
 ---
 
 ## Completion format
 
 ```text
-Formal v2 verifier correction/materialization complete.
+Formal v2.1 data-source recovery audit complete.
 
 Commit: <sha>
-Overall: READY_FOR_FORMAL_V2_EXECUTION / BLOCKED_BY_TRUE_DATA_GATE / BLOCKED_BY_TRAINING_DATA_GATE / BLOCKED_ENGINEERING_GATE
-Frozen candidates reused: 36/36
-Build pass: ...
-Corrected verifier-valid: .../36
-Pristine-final leakage/already-solved: ...
+Overall: UPSTREAM_ENDLESS_POOL_SUFFICIENT / UPSTREAM_ENDLESS_POOL_INSUFFICIENT_REPAIR_GENERATOR_FIRST / UPSTREAM_ENDLESS_POOL_INSUFFICIENT_CONSIDER_NEW_SOURCE / BLOCKED_BY_SOURCE_ACCESS_OR_RUNTIME
+Formal-v2 closed as data-gate failed: YES
+Fresh upstream tasks after exclusion: ...
+Structurally replayable: ...
+Pristine-final leakage: ...
 Initial-state invalid: ...
-Reference/verifier mismatch: ...
-Blind primary frozen: .../12
-Blind alternates frozen: .../2
-Model reward rollouts before blind freeze: 0
-Training candidates screened: ...
-Training tasks frozen: .../6
-Teacher guidelines: .../6
-Config equivalence: PASS/FAIL/NOT_RUN
-Analyzer tests: PASS/FAIL/NOT_RUN
+Missing/non-replayable witness: ...
+Runtime/build failures: ...
+Enough for 12+2 blind: YES/NO
+Remaining candidate pool after 14 blind: ...
+Target-model reward rollouts: 0
 Optimizer updates: 0
 Blind evaluation trajectories: 0
+Files deleted: NONE
 Free space: ...
-Report: docs/48_FORMAL_V2_VERIFIER_GATE_CORRECTION.md (and docs/49... if fully materialized)
+Report: docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md
 ```
 
 ## Supervisor note
 
-Do **not** start Formal-v2 run 1/10 automatically even if all materialization gates pass. Wait for explicit Supervisor authorization after review.
+Do not start Formal-v2.1 task reward screening or training automatically, even if a sufficient upstream pool is found. Wait for explicit Supervisor review and a new preregistration commit.
