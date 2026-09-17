@@ -1,0 +1,17 @@
+{
+  "run_name": "rlsd_lora8_cpu_sync_smoke2_20260907",
+  "original_server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs/rlsd_lora8_cpu_sync_smoke2_20260907",
+  "bytes": 35174432450,
+  "date": "2026-09-07",
+  "purpose": "2-step CPU synchronization smoke.",
+  "scientific_role": "ENGINEERING_SMOKE",
+  "status": "SYNC_TEST",
+  "canonical_result": false,
+  "model": {"base_model": "/mnt/data/ywj/rlsd_reproduction_20260907/models/Qwen3-VL-8B-Instruct", "base_model_exists_at_audit": true, "actor_type": "LoRA rank 8 FSDP sharded actor", "full_model_shards": 8, "optimizer_shards": 8, "extra_state_shards": 8, "adapter_config_present": true, "adapter_only_reconstruction_verified": false},
+  "training": {"seed": 1, "configured_steps": 2, "checkpoint_step": 2, "log_last_step": 2, "final_reward_overall": 0.0, "final_grad_norm": 0.0, "teacher_synced_final": 0.0},
+  "hashes": {"experiment_config_sha256": "3a278bd85185d120d605ae3dcd52527e7f9bc6645fa6050ae9322e74b1423a0c", "experiment_log_sha256": "81f68501acbf46525b824285dd3cf71acc01d0ca9aaa3c40c80e69c70b8db4c6", "console_sha256": "2bbe19f0350f78cf3dca0e5e9827f1885d5e8ba79aa1ea696eacfce6b873308f", "checkpoint_tracker_sha256": "5edec042a7e1a85376dc2cea5ec493a2093ff518d1ee2455581781441e6cae16", "launch_sha256": "a038db4aa5fc173fbc003307bc468231d565421bfbfbcd9d8c05ecf4ef0e6d54", "adapter_config_sha256": "d8eaeada13dde8c9ce91e8217be4aef50ea083afaa1a7844dff9850f304198e2", "checkpoint_tree_sha256": null, "full_model_shard_sha256": null},
+  "evidence": {"local_compact_evidence": "none_complete; remote metadata inspected", "evidence_archived": "this_manifest_only", "relevant_git_commit": null},
+  "reconstruction": {"base_plus_adapter_sufficient": false, "reason": "Full FSDP model/optimizer/extra-state shards are present; no standalone adapter weights were verified."},
+  "recommendation": "NEEDS_HASH_VERIFICATION",
+  "why_non_canonical": "CPU synchronization smoke, not a reported scientific result."
+}

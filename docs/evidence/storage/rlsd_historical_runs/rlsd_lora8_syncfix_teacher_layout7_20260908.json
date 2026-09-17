@@ -1,0 +1,17 @@
+{
+  "run_name": "rlsd_lora8_syncfix_teacher_layout7_20260908",
+  "original_server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs/rlsd_lora8_syncfix_teacher_layout7_20260908",
+  "bytes": 35169374453,
+  "date": "2026-09-08",
+  "purpose": "1-step teacher-layout synchronization fix regression.",
+  "scientific_role": "ENGINEERING_SMOKE",
+  "status": "SYNC_TEST",
+  "canonical_result": false,
+  "model": {"base_model": "/mnt/data/ywj/rlsd_reproduction_20260907/models/Qwen3-VL-8B-Instruct", "base_model_exists_at_audit": true, "actor_type": "LoRA rank 8 FSDP sharded actor", "full_model_shards": 8, "optimizer_shards": 8, "extra_state_shards": 8, "adapter_config_present": true, "adapter_only_reconstruction_verified": false},
+  "training": {"seed": 1, "configured_steps": 1, "checkpoint_step": 1, "log_last_step": 1, "final_reward_overall": 0.0359375, "final_grad_norm": 0.030417240224778652, "teacher_synced_final": 1.0},
+  "hashes": {"experiment_config_sha256": "6c89fe815782b18fe473616a37fc7f837d3c2dd2f182c79d4e8e13221b15c07e", "experiment_log_sha256": "cb35d8cd8e447bca391c0409174dacf5cc0ca9a5bcd776bf6d38af448309e327", "console_sha256": "5601ff528dd9d72dea025cee6a164d5e3b77b7b22fea823ccec8dd474784ac5f", "checkpoint_tracker_sha256": "4bf6a4bab123e95dd990886e45d4c39609871478c95e48846fc7bbb6c7ca3ff7", "launch_sha256": "d27737ad84795d98f68f9929d3dbe038831a2ea1690195901c8c9743da021b8c", "adapter_config_sha256": "d8eaeada13dde8c9ce91e8217be4aef50ea083afaa1a7844dff9850f304198e2", "checkpoint_tree_sha256": null, "full_model_shard_sha256": null},
+  "evidence": {"local_compact_evidence": "none_complete; remote metadata inspected", "evidence_archived": "this_manifest_only", "relevant_git_commit": null},
+  "reconstruction": {"base_plus_adapter_sufficient": false, "reason": "Full FSDP model/optimizer/extra-state shards are present; no standalone adapter weights were verified."},
+  "recommendation": "NEEDS_HASH_VERIFICATION",
+  "why_non_canonical": "Teacher-layout synchronization regression, not a reported scientific result."
+}

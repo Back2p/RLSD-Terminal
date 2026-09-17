@@ -1,0 +1,17 @@
+{
+  "run_name": "rlsd_lora8_bootstrap_teacher2_20260908",
+  "original_server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs/rlsd_lora8_bootstrap_teacher2_20260908",
+  "bytes": 35169808293,
+  "date": "2026-09-08",
+  "purpose": "2-step teacher-sync regression after LoRA/FSDP layout correction.",
+  "scientific_role": "ENGINEERING_SMOKE",
+  "status": "BOOTSTRAP",
+  "canonical_result": false,
+  "model": {"base_model": "/mnt/data/ywj/rlsd_reproduction_20260907/models/Qwen3-VL-8B-Instruct", "base_model_exists_at_audit": true, "actor_type": "LoRA rank 8 FSDP sharded actor", "full_model_shards": 8, "optimizer_shards": 8, "extra_state_shards": 8, "adapter_config_present": true, "adapter_only_reconstruction_verified": false},
+  "training": {"seed": 1, "configured_steps": 2, "checkpoint_step": 2, "log_last_step": 2, "final_reward_overall": 0.0953125, "final_grad_norm": 0.04177331901155412, "teacher_synced_final": 1.0},
+  "hashes": {"experiment_config_sha256": "77ecdc4a9d20c9945ebcfe98947c6ff1664a15280036e80d8e7399484d7f8f42", "experiment_log_sha256": "951a8264599162f2354987f1fa3bb264034e1b86be3e99deda85f953ed889260", "console_sha256": "dc4a8aa2b849e925b66afb38a87a903bfaf5141d8fe5781dd99a1bf3972e69f7", "checkpoint_tracker_sha256": "40bdc1c302b35fdec968c79cc5f03939a5a5008a9fb9a18e542d7a383ad75174", "launch_sha256": "a79f0b99de00a77610e5b76641b65bff2dfe9137805edaa687efc14dfc9854cb", "adapter_config_sha256": "d8eaeada13dde8c9ce91e8217be4aef50ea083afaa1a7844dff9850f304198e2", "checkpoint_tree_sha256": null, "full_model_shard_sha256": null},
+  "evidence": {"local_compact_evidence": "rlsd_reproduction_20260907/evidence/remote_runs/rlsd_lora8_bootstrap_teacher2_20260908", "evidence_archived": "partial_existing_plus_this_manifest", "relevant_git_commit": null},
+  "reconstruction": {"base_plus_adapter_sufficient": false, "reason": "Full FSDP model/optimizer/extra-state shards are present; no standalone adapter weights were verified."},
+  "recommendation": "NEEDS_HASH_VERIFICATION",
+  "why_non_canonical": "Teacher-layout regression, not a reported scientific result."
+}

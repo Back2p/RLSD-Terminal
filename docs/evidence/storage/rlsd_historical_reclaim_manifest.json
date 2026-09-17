@@ -1,0 +1,77 @@
+{
+  "schema": "rlsd_historical_evidence_seal_v1",
+  "audit_date": "2026-09-17",
+  "host": "lh4090-node031",
+  "scope_root": "/mnt/data/ywj/rlsd_reproduction_20260907/runs",
+  "scope_boundaries": {
+    "included": ["this runs directory only"],
+    "excluded_and_protected": ["/mnt/data/ywj/task16_hierarchical_gate_v1", "/mnt/data/ywj/formal_poc_v1", "/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908", "all other users and system paths"],
+    "mutations": {"files_deleted": [], "processes_killed": [], "training_started": false, "evaluation_started": false}
+  },
+  "filesystem_snapshot": {
+    "mount": "/mnt/data",
+    "free_bytes": 540981354496,
+    "runs_du_bytes_including_directory_overhead": 316563600678,
+    "runs_regular_file_bytes": 316563264806,
+    "note": "The earlier approximate 316565196800-byte inventory differed by about 1.9 MB; this manifest uses the fresh read-only snapshot above."
+  },
+  "inventory": {
+    "top_level_run_directories": 54,
+    "material_checkpoint_runs": 9,
+    "non_checkpoint_runs": 45,
+    "canonical_result_runs_in_scope": 0,
+    "canonical_note": "Formal and fourway result assets are outside this scope; no run here is used as a canonical reported result."
+  },
+  "bytes_by_role": {
+    "canonical_bytes": 0,
+    "checkpoint_engineering_smoke_bytes": 175849856210,
+    "checkpoint_sync_test_bytes": 140682992143,
+    "non_checkpoint_engineering_smoke_bytes": 7721487,
+    "non_checkpoint_sync_test_bytes": 1669713,
+    "failed_or_aborted_bytes": 8439377,
+    "unknown_bytes": 12585876,
+    "material_checkpoint_total_bytes": 316532848353,
+    "historical_total_regular_file_bytes": 316563264806
+  },
+  "checkpoint_composition_across_9_material_runs": {
+    "full_model_shard_bytes": 315928383888,
+    "optimizer_shard_bytes": 449138592,
+    "extra_state_shard_bytes": 1090152,
+    "huggingface_metadata_bytes": 127101808,
+    "adapter_config_bytes": 7448,
+    "verified_standalone_lora_adapter_bytes": 0,
+    "interpretation": "The model_world_size_* files are full FSDP actor shards. adapter_config.json is metadata only; no standalone adapter_model weight export was verified."
+  },
+  "evidence_files": {
+    "material_runs": "docs/evidence/storage/rlsd_historical_runs/<run>.json",
+    "non_checkpoint_runs": "docs/evidence/storage/rlsd_historical_runs/non_checkpoint_runs.json",
+    "report": "docs/43_RLSD_HISTORICAL_EVIDENCE_SEAL_AND_RECLAIM_PLAN.md"
+  },
+  "hash_status": {
+    "config_log_console_tracker_launch": "sealed for all 9 material runs",
+    "non_checkpoint_file_hashes": "sealed as per-run deterministic tree hashes",
+    "full_model_shard_sha256": "NOT_SEALED_IN_THIS_MANIFEST",
+    "checkpoint_tree_sha256": "NOT_SEALED_IN_THIS_MANIFEST",
+    "deletion_gate": "BLOCKED for all material checkpoint trees until complete model-shard/tree hash evidence is recorded and independently reviewed"
+  },
+  "recommendations": {
+    "high_confidence_reclaimable_after_supervisor_approval_bytes": 15665816,
+    "high_confidence_components": ["explicitly failed/OOM/aborted metadata-only runs", "explicitly completed non-canonical metadata-only engineering/sync smoke runs"],
+    "possible_reclaimable_after_full_hash_and_approval_bytes": 316532848353,
+    "needs_evidence_seal_bytes": 12585876,
+    "verified_lora_only_recoverable_bytes": 0,
+    "high_confidence_full_model_redundant_bytes": 0,
+    "material_recommendation": "NEEDS_HASH_VERIFICATION",
+    "unknown_recommendation": "UNKNOWN_DO_NOT_DELETE"
+  },
+  "formal_v2_free_space_scenarios": {
+    "baseline_free_bytes": 540981354496,
+    "assumed_formal_v2_requirements_decimal_bytes": {"3x3": 349000000000, "2x5": 382000000000, "3x5": 546000000000},
+    "scenarios": {
+      "release_0GB": {"free_bytes": 540981354496, "margin_3x3_bytes": 191981354496, "margin_2x5_bytes": 158981354496, "margin_3x5_bytes": -5018645504},
+      "release_100GB": {"free_bytes": 640981354496, "margin_3x3_bytes": 291981354496, "margin_2x5_bytes": 258981354496, "margin_3x5_bytes": 94981354496},
+      "release_200GB": {"free_bytes": 740981354496, "margin_3x3_bytes": 391981354496, "margin_2x5_bytes": 358981354496, "margin_3x5_bytes": 194981354496},
+      "release_300GB": {"free_bytes": 840981354496, "margin_3x3_bytes": 491981354496, "margin_2x5_bytes": 458981354496, "margin_3x5_bytes": 294981354496}
+    }
+  }
+}

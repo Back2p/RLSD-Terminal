@@ -1,0 +1,17 @@
+{
+  "run_name": "rlsd_lora8_smoke17",
+  "original_server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs/rlsd_lora8_smoke17",
+  "bytes": 35156307363,
+  "date": "2026-09-07",
+  "purpose": "LoRA/vLLM runtime smoke; checkpoint directory exists but log ends at step 1.",
+  "scientific_role": "ENGINEERING_SMOKE",
+  "status": "SMOKE",
+  "canonical_result": false,
+  "model": {"base_model": "/mnt/data/ywj/rlsd_reproduction_20260907/models/Qwen3-VL-8B-Instruct", "base_model_exists_at_audit": true, "actor_type": "LoRA rank 8 FSDP sharded actor", "full_model_shards": 8, "optimizer_shards": 8, "extra_state_shards": 8, "adapter_config_present": false, "adapter_only_reconstruction_verified": false},
+  "training": {"seed": 1, "configured_steps": 2, "checkpoint_step": 2, "log_last_step": 1, "final_reward_overall": 0.06875, "final_grad_norm": 0.03417495511166635, "teacher_synced_final": 0.0},
+  "hashes": {"experiment_config_sha256": "1d120d87d82b807142eb24003fcb21e5ebfab758d714aa8a8afcb6ff7083e055", "experiment_log_sha256": "e8263bcddca854fc1969b740a100e4eca110a9775a6c0142e42f0faabd1e7c43", "console_sha256": "51856f6451089cd185e25e07b86ea3540b07bd4bd76bde6f6ac2c55acf604509", "checkpoint_tracker_sha256": null, "launch_sha256": "b2aa4ac3281f38f6206936708224c393b2bc46bf0b844b33ec1a8e3c26994ed4", "adapter_config_sha256": null, "checkpoint_tree_sha256": null, "full_model_shard_sha256": null},
+  "evidence": {"local_compact_evidence": "rlsd_reproduction_20260907/evidence/remote_runs/rlsd_lora8_smoke17", "evidence_archived": "partial_existing_plus_this_manifest", "relevant_git_commit": null},
+  "reconstruction": {"base_plus_adapter_sufficient": false, "reason": "No standalone adapter metadata was present in this checkpoint tree; full model/optimizer/extra-state shards are present."},
+  "recommendation": "NEEDS_HASH_VERIFICATION",
+  "why_non_canonical": "Runtime smoke with a checkpoint/log step mismatch; not a reported scientific result."
+}

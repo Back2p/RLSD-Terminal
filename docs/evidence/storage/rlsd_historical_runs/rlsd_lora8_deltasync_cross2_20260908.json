@@ -1,0 +1,17 @@
+{
+  "run_name": "rlsd_lora8_deltasync_cross2_20260908",
+  "original_server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs/rlsd_lora8_deltasync_cross2_20260908",
+  "bytes": 35169803404,
+  "date": "2026-09-08",
+  "purpose": "2-step delta-sync cross smoke.",
+  "scientific_role": "ENGINEERING_SMOKE",
+  "status": "SYNC_TEST",
+  "canonical_result": false,
+  "model": {"base_model": "/mnt/data/ywj/rlsd_reproduction_20260907/models/Qwen3-VL-8B-Instruct", "base_model_exists_at_audit": true, "actor_type": "LoRA rank 8 FSDP sharded actor", "full_model_shards": 8, "optimizer_shards": 8, "extra_state_shards": 8, "adapter_config_present": true, "adapter_only_reconstruction_verified": false},
+  "training": {"seed": 1, "configured_steps": 2, "checkpoint_step": 2, "log_last_step": 2, "final_reward_overall": 0.0, "final_grad_norm": 0.0, "teacher_synced_final": null},
+  "hashes": {"experiment_config_sha256": "159fa25a0af01e8caeeb69390d9c67104faa3cd9d91aa6ef6639295ed3fe1f7e", "experiment_log_sha256": "bd622416bcecabb4370cc944876c67de92ad81470e12cdf875b612bc352a4844", "console_sha256": "2b43ead96922632a536a44381bcba5f493b5050fc733150bf8515b9e38c223b7", "checkpoint_tracker_sha256": "fabed8a70586a0d99dbcdcc40e636f55ba1742ef556cac196badb80d3fd29e59", "launch_sha256": "b23cd325ade68781034c1fe02a7e6a2a6fe296ecd6c48c6035529aaaa5f30ab4", "adapter_config_sha256": "d8eaeada13dde8c9ce91e8217be4aef50ea083afaa1a7844dff9850f304198e2", "checkpoint_tree_sha256": null, "full_model_shard_sha256": null},
+  "evidence": {"local_compact_evidence": "rlsd_reproduction_20260907/evidence/remote_runs/rlsd_lora8_bootstrap_cross2_20260908 not exact run; remote metadata inspected", "evidence_archived": "this_manifest_only", "relevant_git_commit": null},
+  "reconstruction": {"base_plus_adapter_sufficient": false, "reason": "Full FSDP model/optimizer/extra-state shards are present; no standalone adapter weights were verified."},
+  "recommendation": "NEEDS_HASH_VERIFICATION",
+  "why_non_canonical": "Delta-sync engineering smoke, not a reported scientific result."
+}
