@@ -1,346 +1,420 @@
-# CURRENT TASK — Formal v2 Data-Source Recovery Audit (NO TRAINING)
+# CURRENT TASK — Formal v2.1 Pinned Hugging Face Source Staging + Dev Replay Audit
 
-> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope.
+> Canonical Supervisor instruction for Codex. Run `git pull origin main`, read this file, and execute exactly as written. Do not broaden scope. **No Formal-v2.1 training or target-model reward screening is authorized.**
 
 ## Context
 
-Frozen Formal-v2 preregistration:
-`9be792471075425e4ca64618e8b661465c08754b`
+Latest source-recovery audit:
+`8fc667a24e02a91441381e463a0d0d75e735ebfa`
 
-Blocked materialization:
-`e7d34a10b315aca651da9850dc4ed49efd7f92d7`
+Report:
+`docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md`
 
-Corrected verifier-gate result:
-`3be880c8314cd85e6a2999a533b312a9fb9e8ef5`
+That audit ended `BLOCKED_BY_SOURCE_ACCESS_OR_RUNTIME` because:
+- pinned GitHub Endless checkout had source code but no task payload directories;
+- all 80 locally inventoried historical copies were excluded;
+- no upstream dataset snapshot was actually staged;
+- therefore fresh accessible task count was 0, but the audit explicitly did **not** establish that the upstream dataset itself was exhausted.
 
-Formal v2 as preregistered is now **closed as DATA_GATE_FAILED**:
-- frozen candidates: 36/36 reused;
-- build pass: 26/36;
-- corrected verifier-valid: 0/36;
-- pristine-final leakage/already-solved: 4;
-- initial-state invalid: 17;
-- reference execution invalid: 5 (frozen reference artifact missing);
-- model reward rollouts: 0;
-- optimizer updates: 0;
-- blind evaluation: 0.
+Supervisor independently verified that the Hugging Face dataset
+`obiwan96/endless-terminals` is publicly available, is roughly 406 MB / ~2500 synthetic environments, and contains task directories with assets such as:
+- `environment/task.json`
+- `environment/container.def` / `Dockerfile`
+- `environment/test_initial_state.py`
+- `solution/o3_summary.json`
+- `solution/solve.sh`
+- `tests/test_final_state.py`
 
-Do **not** repair these 36 tasks and do **not** generate an adaptive replacement batch under the same preregistration. The original Formal-v2 protocol has correctly failed its data gate.
+The dataset revision already frozen in our prior protocol is:
+`26ecf78458e7f756e4d06780d5fbf3dd78e91815`
 
-The repository code audit already established an important upstream fact: canonical Endless preparation filters task directories using existing solution evidence (`solutions/o3_summary.json`) and a positive archived pass-at-k signal before producing training rows. The failed Formal-v2 generator instead produced task bundles without a usable frozen reference/witness artifact. The next step is therefore to audit a **validated source of complete task assets** before designing a new preregistered protocol version.
+Therefore the next action is **source staging and engineering replay validation**, not generator repair and not training.
 
-This task is **audit/design only**. No Formal-v2.1 task identities may be reward-screened or trained in this task.
+The original Formal-v2 preregistration remains closed as `DATA_GATE_FAILED`. Formal v2.1 does not yet have a new preregistration.
 
 ---
 
 ## Goal
 
-Produce an outcome-safe data-source audit answering:
+1. Materialize the exact pinned Hugging Face dataset snapshot at revision `26ecf784...` into project-owned storage.
+2. Build a complete metadata inventory and apply the sealed historical exclusion boundary.
+3. Determine how many **fresh metadata-complete witness-backed tasks** remain.
+4. Validate the actual upstream task contract on a deterministic **engineering development subset** using the full lifecycle:
 
-1. Is there a sufficiently large pool of **fresh, complete, verifier-replayable Endless tasks** already present in the pinned upstream dataset/repository assets?
-2. Can each eligible task be validated by a frozen upstream witness/reference artifact without using our target Qwen3-8B policy?
-3. After excluding every task identity/artifact previously touched by Formal-v1/Task11, Task13–16, and the failed Formal-v2 36-candidate pool, how many fresh eligible tasks remain?
-4. Is that pool large enough to support a new **Formal v2.1** protocol with 12 blind + 2 alternates + a non-blind training candidate pool?
-5. If not, what is the cleanest alternative data source/generation strategy that can be preregistered before any target-model reward outcome?
+```text
+build
+-> pristine initial PASS
+-> pristine final FAIL
+-> frozen upstream solution/solve.sh replay
+-> final PASS
+```
 
-Do not choose final Formal-v2.1 task identities yet unless explicitly required for a count-only deterministic dry run. The Supervisor will review this audit before a new protocol is frozen.
+5. Permanently mark every task touched by this engineering replay audit as **DEV_CONSUMED / excluded from any future Formal-v2.1 confirmatory blind or training pool**.
+6. Decide whether the upstream source is ready for a new Formal-v2.1 preregistration.
+
+This task does **not** choose Formal-v2.1 blind identities and does **not** run Qwen3-8B reward screening.
 
 ---
 
 ## Hard prohibitions
 
 Throughout this task:
-- NO target-model (Qwen3-8B) reward rollout;
-- NO Formal-v2/2.1 training;
+- NO target Qwen3-8B policy rollout;
+- NO target-model reward screening;
+- NO Formal-v2.1 blind identity freeze;
+- NO Formal-v2.1 training;
 - NO optimizer update;
 - NO blind evaluation;
 - NO Hindsight critic;
 - NO RLSD teacher forward;
-- NO guideline generation;
+- NO teacher guideline generation;
 - NO adaptive task generation;
-- NO task-specific repair;
-- NO deletion of scientific assets;
-- NO modification of the failed 36 candidate definitions;
-- NO reuse of the failed 36 as future blind tasks;
-- NO switching the actual experiment to rLLM/Terminal-Bench in this task.
+- NO editing or repairing individual upstream tasks;
+- NO using dev replay outcomes to choose future confirmatory task identities;
+- NO deletion/modification of Task16, Formal-v1, Formal-v2, or fourway scientific assets;
+- NO touching other users' files/processes.
 
-A frozen upstream successful witness/reference may be replayed **only for structural/verifier validation**, never as a target-model reward sample.
+A task's upstream `solution/solve.sh` may be executed only as a frozen engineering witness for structural replay validation.
 
 ---
 
-## Phase 0 — Close the failed protocol explicitly
+## Phase 0 — Preflight
 
-Create an append-only status note if one does not already exist:
+1. Pull `origin/main` and verify it contains commit `8fc667a24e02a91441381e463a0d0d75e735ebfa`.
+2. Read:
+   - `docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md`
+   - `docs/evidence/formal_v21/formal_v21_exclusion_manifest.json`
+   - `docs/evidence/formal_v21/formal_v21_data_source_audit_manifest.json`
+3. Record `df -B1 /mnt/data`.
+4. Current free-space reference: `539032662016` bytes.
+5. Emergency free-space floor remains `60000000000` bytes.
+6. Confirm no project-owned model training/eval process is left from previous tasks.
 
-`docs/49_FORMAL_V2_DATA_GATE_CLOSURE.md`
+---
+
+## Phase 1 — Stage the exact Hugging Face dataset snapshot
+
+Dataset identity:
+- repo id: `obiwan96/endless-terminals`
+- repo type: `dataset`
+- revision: `26ecf78458e7f756e4d06780d5fbf3dd78e91815`
+
+Use a pinned/revision-aware Hugging Face mechanism, e.g. `huggingface_hub.snapshot_download` or `hf download` with the exact revision.
+
+Requirements:
+- all cache/data writes must remain in user/project-owned `/mnt/data/ywj/...` paths;
+- do not use sudo/global install;
+- do not silently fall back to dataset `main` if the exact revision cannot be resolved;
+- do not use GitHub source checkout as a substitute for the dataset payload;
+- verify the resolved dataset revision/commit identity after download;
+- record exact local snapshot path and bytes.
+
+Suggested project root:
+`/mnt/data/ywj/formal_v21_source/endless_hf_26ecf78/`
+
+If exact revision access fails: stop with `BLOCKED_SOURCE_STAGING`.
+
+Create small evidence:
+`docs/evidence/formal_v21/hf_snapshot_stage_manifest.json`
 
 Record:
-- Formal-v2 protocol commit;
-- materialization/correction commits;
-- final status = `CLOSED_DATA_GATE_FAILED`;
-- 0 reward rollouts;
-- 0 optimizer updates;
-- 0 blind evaluations;
-- reason: preregistered fresh-generation pipeline produced 0 verifier-valid complete tasks;
-- the failed 36 identities/hashes are permanently excluded from future Formal-v2.1 blind/training pools unless a later experiment explicitly studies generator repair (not this confirmatory protocol).
+- repo/revision
+- resolved revision
+- local path
+- total bytes
+- top-level task-directory count
+- staging tool/version
+- timestamp
+- no target-model execution assertion
 
-Do not rewrite `docs/46`, `docs/47`, or `docs/48`.
+Do not commit the dataset payload itself to GitHub.
 
 ---
 
-## Phase 1 — Build a unified exclusion boundary
+## Phase 2 — Full metadata inventory, no builds yet
 
-Start from the existing Formal-v2 exclusion manifest and append the full failed Formal-v2 36-candidate identities/artifact hashes.
+Enumerate every top-level `task_*` directory in the staged pinned snapshot.
+
+For each task record existence + SHA256 (for small text assets) of:
+- `environment/task.json`
+- `environment/container.def` if present
+- `environment/Dockerfile` if present
+- `environment/test_initial_state.py`
+- `tests/test_final_state.py`
+- `tests/test.sh` if present
+- `solution/solve.sh`
+- `solution/o3_summary.json`
+- any task metadata / instruction file needed by the canonical source contract
+
+Parse `solution/o3_summary.json` only to establish the canonical boolean eligibility condition already used upstream, e.g. whether recorded `pass_at_k["16"] > 0` where that field exists.
+
+Do **not** rank tasks by pass@k magnitude and do not use magnitude for selection.
+
+Define metadata classes:
+
+### `SOURCE_METADATA_ELIGIBLE`
+Requires at minimum:
+- task spec exists;
+- initial verifier exists;
+- final verifier exists;
+- container definition/build recipe exists;
+- non-empty upstream `solution/solve.sh` exists;
+- solution witness identity can be hashed;
+- canonical archived-solution eligibility condition passes where required by upstream preparation.
+
+### Other explicit failure classes
+Examples:
+- `MISSING_SOLVE_SH`
+- `MISSING_INITIAL_VERIFIER`
+- `MISSING_FINAL_VERIFIER`
+- `MISSING_CONTAINER_RECIPE`
+- `UPSTREAM_SOLUTION_INELIGIBLE`
+- `MALFORMED_METADATA`
 
 Create:
-`docs/evidence/formal_v21/formal_v21_exclusion_manifest.json`
+`docs/evidence/formal_v21/formal_v21_hf_full_inventory.json`
 
-Exclude at minimum all identities/artifacts touched by:
-- Formal-v1 / Task11;
-- Task13;
-- Task14;
-- Task15;
-- Task16;
-- Formal-v2 failed 36-candidate pool;
-- any known screening/alternate/engineering-smoke tasks from those experiments.
-
-Use task ID plus available task JSON/container/reference/verifier/source hashes; do not rely only on directory names.
-
-Report exact excluded task-ID count and artifact-hash count.
+Report exact counts.
 
 ---
 
-## Phase 2 — Audit the canonical Endless source contract
+## Phase 3 — Apply unified exclusion boundary
 
-Audit the pinned Endless source and dataset identities already used by the project:
-- runtime Endless code commit: `99f4c74b75faacf21e53d3dc01df170902e924cb`;
-- dataset revision used for later task creation: `26ecf78458e7f756e4d06780d5fbf3dd78e91815`.
+Use the sealed exclusion boundary from `docs/50`:
+- 138 excluded task IDs;
+- 915 excluded artifact hashes;
 
-Read the actual upstream preparation/generation code and document the canonical task eligibility contract, including the existing `prepare_endless.py` behavior around:
-- task directories;
-- final tests/verifier;
-- `solutions/o3_summary.json` or equivalent solution/witness artifact;
-- archived `pass_at_k` eligibility;
-- task description / environment construction.
+Re-check exact current manifest rather than trusting only these headline numbers.
 
-Distinguish clearly:
-- executable reference solution;
-- archived successful trajectory/witness;
-- summary metadata only;
-- target-model rollout.
-
-Do not assume `o3_summary.json` is executable unless the file format/code proves it.
-
-Output:
-`docs/evidence/formal_v21/endless_source_contract_audit.json`
-
----
-
-## Phase 3 — Enumerate fresh upstream task assets (NO target-model reward)
-
-Enumerate all accessible tasks in the pinned upstream source/dataset that are not in the exclusion boundary.
-
-For each candidate record, where available:
-- task/source ID;
-- source rank/order;
+For every staged task, determine whether it collides by:
+- task ID;
 - task JSON hash;
-- container definition hash;
-- SIF/image identity if already built;
-- initial verifier hash;
-- final verifier hash;
-- solution/witness artifact type and hash;
-- whether a successful upstream witness is available;
-- whether that witness can be deterministically replayed;
-- whether the task is already solved in pristine state;
-- whether the initial state is structurally valid;
-- whether external dependencies are resolvable under our user-space runtime.
+- container/build recipe hash;
+- initial/final verifier hash;
+- solution/witness hash where available;
+- other sealed source/artifact hashes.
 
-Important outcome-safety rule:
-- You may use **existing upstream witness existence** as a structural eligibility signal.
-- You may replay an upstream frozen witness to verify that the verifier is satisfiable.
-- Do not run our Qwen3-8B policy.
-- Do not rank/order tasks by archived success-rate magnitude. If canonical Endless eligibility uses `pass_at_k > 0`, record only the boolean eligibility needed by the upstream contract, not the magnitude for selection purposes.
+Do not treat a renamed duplicate as fresh.
+
+Produce:
+`docs/evidence/formal_v21/formal_v21_hf_fresh_inventory.json`
+
+Required headline counts:
+- total staged task dirs;
+- source-metadata-eligible;
+- excluded historical collisions;
+- **fresh metadata-eligible after exclusion**.
+
+No target-model reward is allowed.
+
+---
+
+## Phase 4 — Freeze a DEV-ONLY engineering replay subset
+
+We need to validate that the upstream assets actually replay under our current user-space Apptainer runtime **without consuming future confirmatory identities**.
+
+Order all fresh `SOURCE_METADATA_ELIGIBLE` tasks deterministically by:
+1. task ID ascending;
+2. identity hash as tie-breaker.
+
+Freeze the first **24** as `DEV_REPLAY_BATCH_1` before any build/replay result is known.
+
+Immediately create and commit/push:
+`docs/evidence/formal_v21/formal_v21_dev_replay_freeze.json`
+
+For all 24 record:
+- task ID
+- order index
+- hashes
+- role = `DEV_ONLY_PERMANENTLY_EXCLUDED`
+
+After this commit, all 24 are permanently excluded from any future Formal-v2.1 confirmatory blind/training pool regardless of replay success/failure.
+
+If fewer than 24 fresh metadata-eligible tasks exist: stop `UPSTREAM_POOL_INSUFFICIENT`.
+
+No Qwen reward screening is involved.
+
+---
+
+## Phase 5 — Replay DEV batch 1 using the upstream lifecycle
+
+For each frozen dev task, sequentially and independently:
+
+1. Build/materialize its environment using the frozen upstream build recipe.
+2. Start a fresh disposable instance.
+3. Run the frozen initial-state verifier.
+   - expected: PASS.
+4. Run the frozen final verifier on pristine state.
+   - expected: FAIL / unsolved.
+5. Start a separate fresh instance if needed to avoid verifier side effects.
+6. Execute the exact frozen upstream `solution/solve.sh` without editing it.
+7. Run the frozen final verifier.
+   - expected: PASS.
+
+A task is `STRUCTURALLY_REPLAYABLE` iff all lifecycle gates pass.
+
+Classify failures explicitly:
+- `BUILD_FAILURE`
+- `INITIAL_STATE_INVALID`
+- `PRISTINE_FINAL_LEAKAGE`
+- `WITNESS_EXECUTION_FAILURE`
+- `WITNESS_VERIFIER_MISMATCH`
+- `GLOBAL_RUNTIME_HARNESS_FAILURE`
+- other evidence-backed class
+
+Task-specific repairs are forbidden.
+
+A single **global harness correction** is allowed only when clearly independent of task content and applied uniformly; document append-only before rerun.
+
+Record per-task logs/hashes and create:
+`docs/evidence/formal_v21/formal_v21_dev_replay_results.json`
+
+Do not upload SIF binaries to GitHub.
+
+---
+
+## Phase 6 — Predeclared second DEV batch only if needed
+
+This is an engineering source-validation audit, not confirmatory task selection.
+
+After all 24 Batch-1 tasks have been attempted:
+
+- if `STRUCTURALLY_REPLAYABLE >= 16`, do **not** consume more tasks; proceed to Phase 7;
+- if `<16`, freeze the **next 24** fresh metadata-eligible tasks in the same deterministic order as `DEV_REPLAY_BATCH_2`, commit/push their identities before replay, and permanently exclude them as dev-only;
+- replay all Batch-2 tasks using the identical lifecycle;
+- no third batch is allowed in this task.
+
+This stopping rule is predeclared here. It cannot be changed after seeing Batch-1 outcomes.
+
+If Batch 2 is used, create:
+`docs/evidence/formal_v21/formal_v21_dev_replay_freeze_batch2.json`
+
+All Batch-2 tasks are permanently excluded from future confirmatory pools.
+
+---
+
+## Phase 7 — Source viability gate
+
+Compute:
+- dev tasks attempted: 24 or 48;
+- structurally replayable dev tasks;
+- replayability fraction;
+- fresh metadata-eligible tasks remaining **after historical exclusions and after removing all dev-consumed IDs**.
+
+Return `READY_FOR_V21_PREREGISTRATION` only if all are true:
+
+1. exact HF revision was successfully staged;
+2. lifecycle has been demonstrated on at least **16 structurally replayable dev tasks**;
+3. at least **100 untouched fresh metadata-eligible tasks** remain after dev consumption;
+4. no target-model reward rollout occurred;
+5. no confirmatory blind/training identity was selected;
+6. no task-specific repair was used.
+
+The `100` threshold is a source-capacity planning gate, not a claim that all 100 are replayable. The purpose is to ensure a large untouched reservoir remains for a separately preregistered confirmatory selection procedure.
+
+If lifecycle success <16 after 48 dev tasks:
+`BLOCKED_UPSTREAM_RUNTIME_OR_REPLAYABILITY`.
+
+If untouched fresh metadata-eligible remainder <100:
+`BLOCKED_UPSTREAM_POOL_CAPACITY`.
+
+---
+
+## Phase 8 — Update the permanent exclusion ledger
+
+Append every DEV batch task identity/artifact hash to the Formal-v2.1 exclusion ledger with reason:
+`ENGINEERING_DEV_CONSUMED_NOT_CONFIRMATORY_ELIGIBLE`.
+
+Do not delete prior exclusion entries.
+
+Create/update an append-only dev-consumption manifest:
+`docs/evidence/formal_v21/formal_v21_dev_consumed_manifest.json`
+
+This ensures future Formal-v2.1 preregistration cannot accidentally use tasks whose verifier/reference behavior we already inspected.
+
+---
+
+## Phase 9 — Report
 
 Create:
-`docs/evidence/formal_v21/formal_v21_upstream_task_inventory.json`
+`docs/51_FORMAL_V21_HF_SOURCE_STAGING_AND_DEV_REPLAY.md`
 
----
+It must answer:
 
-## Phase 4 — Define verifier-replayable eligibility
+1. Was exact HF revision `26ecf784...` staged successfully?
+2. How many task directories are in that snapshot?
+3. How many satisfy source metadata eligibility?
+4. How many collide with historical exclusion?
+5. How many fresh metadata-eligible remain?
+6. How many dev tasks were consumed: 24 or 48?
+7. How many dev tasks are structurally replayable?
+8. Main replay failure modes?
+9. How many untouched fresh metadata-eligible tasks remain after dev exclusion?
+10. Is the source ready for a **new Formal-v2.1 preregistration**?
 
-For this audit, classify a fresh upstream task as `STRUCTURALLY_REPLAYABLE` only if all of the following are demonstrated without target-model reward:
-
-1. environment/container can be materialized under the current user-space runtime;
-2. initial-state/setup invariants are valid;
-3. pristine final verifier does not already report success;
-4. an upstream frozen witness/reference artifact exists and its identity is sealed;
-5. the witness/reference can be replayed deterministically enough to reach a solved state;
-6. final verifier passes after that replay;
-7. no task-specific repair or hand-authored new solution is required;
-8. identity/artifact hashes do not collide with the exclusion manifest.
-
-If upstream assets provide only a non-executable summary with no replayable witness, do **not** call the task structurally replayable. Classify the limitation explicitly.
-
-Do not modify task content to make it pass.
-
----
-
-## Phase 5 — Count-only capacity analysis for Formal v2.1
-
-Do **not** freeze final blind/training identities yet.
-
-Using deterministic source-rank + identity-hash ordering only, report:
-- total fresh source tasks;
-- buildable tasks;
-- structurally replayable tasks;
-- leakage/already-solved tasks;
-- initial-state-invalid tasks;
-- missing-witness tasks;
-- witness/verifier mismatch tasks;
-- runtime/dependency failures.
-
-Then answer whether the clean pool can support:
-- 12 primary blind tasks;
-- 2 sealed alternates;
-- **plus enough remaining non-blind candidates to plausibly obtain 6 mixed training tasks** under the previously used 2/8..6/8 target-model criterion.
-
-For the last item, do not run target-model screening. Give only a capacity assessment from pool size and previous observed mixed-task yield; clearly label that as planning inference, not a measured Formal-v2.1 result.
-
-If the structurally replayable pool is only 14–20 tasks, flag it as likely insufficient because freezing 14 blind identities would leave too few training candidates.
-
----
-
-## Phase 6 — Diagnose why the failed generator diverged from canonical Endless
-
-Compare the failed Formal-v2 generation pipeline against the canonical upstream task contract.
-
-Explain concretely why the failed 36 pool had:
-- missing frozen reference/witness artifacts;
-- 17 initial-state failures;
-- 4 pristine-final leakage cases;
-- build/runtime incompatibilities.
-
-Classify causes as:
-- generator schema/prompt deficiency;
-- artifact-packaging deficiency;
-- runtime incompatibility;
-- source-data deficiency;
-- verifier-generation deficiency;
-- other evidence-backed cause.
-
-Do not repair the generator in this task.
-
-Output a concise root-cause table with evidence paths/hashes.
-
----
-
-## Phase 7 — Compare clean Formal-v2.1 data strategies
-
-Evaluate, without training, at least these strategies:
-
-### Strategy A — Validated upstream Endless tasks
-Use existing upstream tasks with replayable witness/verifier evidence, after full historical exclusion.
-
-Assess:
-- freshness relative to our experiments;
-- verifier reliability;
-- enough pool size?;
-- comparability with Task16;
-- risk of selection bias from upstream witness eligibility;
-- engineering cost.
-
-### Strategy B — Fresh generation with a repaired generator
-A future generator version would have to guarantee a complete task package including valid initial state, nontrivial final verifier, and frozen replayable witness/reference **before** identities enter a new preregistered pool.
-
-Assess:
-- whether this preserves the strongest “fresh tasks” claim;
-- engineering effort;
-- failure risk;
-- how to validate the generator before preregistration without contaminating the confirmatory pool (e.g. separate development tasks/salt/source split).
-
-### Strategy C — New external terminal benchmark/framework task source
-Examples may include rLLM/Terminal-Bench-style validated environments, but this strategy is **future/alternative only** here.
-
-Assess:
-- cross-framework/generalization value;
-- comparability cost vs current Endless/SkyRL line;
-- whether it changes too many variables for the immediate confirmatory experiment.
-
-Do not implement or migrate frameworks in this task.
-
----
-
-## Phase 8 — Recommendation, but no new preregistration yet
-
-Create:
-`docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md`
-
-The report must state one of:
-
-- `UPSTREAM_ENDLESS_POOL_SUFFICIENT`
-- `UPSTREAM_ENDLESS_POOL_INSUFFICIENT_REPAIR_GENERATOR_FIRST`
-- `UPSTREAM_ENDLESS_POOL_INSUFFICIENT_CONSIDER_NEW_SOURCE`
-- `BLOCKED_BY_SOURCE_ACCESS_OR_RUNTIME`
-
-Include:
-1. exact structurally replayable count;
-2. exact fresh-after-exclusion count;
-3. whether 12+2 blind + a training pool is feasible;
-4. recommended Formal-v2.1 data strategy;
-5. what would need to change from Formal-v2 preregistration;
-6. which scientific choices remain unchanged (arms, seeds, estimator, 10 updates, analyzer/statistical plan unless evidence requires a separate later decision);
-7. what must be newly preregistered before any target-model reward rollout.
+Important wording:
+- do not call untouched metadata-eligible tasks `verifier-valid` unless replayed;
+- do not claim Formal-v2.1 is ready to train;
+- do not claim statistical evidence from the dev audit;
+- dev replay exists only to validate source/runtime contract.
 
 Also create:
-`docs/evidence/formal_v21/formal_v21_data_source_audit_manifest.json`
-
-Do not create the new Formal-v2.1 preregistration in this task. Supervisor review comes first.
+`docs/evidence/formal_v21/formal_v21_hf_source_stage_summary.json`
 
 ---
 
-## Storage / runtime safety
+## Storage / process safety
 
-Current free-space reference after the failed verifier gate:
-`539,033,092,096` bytes.
+Current free-space reference:
+`539032662016` bytes.
 
-This task should be lightweight relative to model training. Reuse existing artifacts where possible. Avoid unnecessary rebuilds of large SIFs; build only when needed to establish structural replayability and record exact bytes created.
+The HF snapshot itself should be small relative to model checkpoints. Build dev SIFs sequentially; do not build 24/48 concurrently.
 
-No GPU model inference is authorized. Release all project-owned test processes on completion. Do not touch other users' processes.
+Where safe, keep only what is necessary to preserve reproducibility of the dev audit. **Do not delete anything from prior scientific experiments.** If dev-generated SIF cleanup is desired, first seal path/hash/bytes and only clean artifacts created by this task; report exact deletion. If uncertain, keep them.
+
+Stop if free space approaches the 60 GB emergency floor or shared storage becomes abnormally degraded.
+
+Release all task-owned build/test processes at completion. Do not touch unrelated processes.
 
 ---
 
-## Git outputs
+## Git output
 
-Commit/push only small reports/manifests/code needed for the audit. Do not upload SIF/model binaries.
+Commit/push small manifests/reports only. Do not upload dataset payload or SIF binaries.
 
-Suggested commit:
-`formal-v21: audit validated task sources after data-gate failure`
+Suggested final commit:
+`formal-v21: stage pinned HF Endless source and validate dev replay`
 
 ---
 
 ## Completion format
 
 ```text
-Formal v2.1 data-source recovery audit complete.
+Formal v2.1 HF source staging/dev replay complete.
 
 Commit: <sha>
-Overall: UPSTREAM_ENDLESS_POOL_SUFFICIENT / UPSTREAM_ENDLESS_POOL_INSUFFICIENT_REPAIR_GENERATOR_FIRST / UPSTREAM_ENDLESS_POOL_INSUFFICIENT_CONSIDER_NEW_SOURCE / BLOCKED_BY_SOURCE_ACCESS_OR_RUNTIME
-Formal-v2 closed as data-gate failed: YES
-Fresh upstream tasks after exclusion: ...
-Structurally replayable: ...
-Pristine-final leakage: ...
-Initial-state invalid: ...
-Missing/non-replayable witness: ...
-Runtime/build failures: ...
-Enough for 12+2 blind: YES/NO
-Remaining candidate pool after 14 blind: ...
+Overall: READY_FOR_V21_PREREGISTRATION / BLOCKED_SOURCE_STAGING / UPSTREAM_POOL_INSUFFICIENT / BLOCKED_UPSTREAM_RUNTIME_OR_REPLAYABILITY / BLOCKED_UPSTREAM_POOL_CAPACITY / BLOCKED_ENGINEERING_GATE
+HF revision staged: YES/NO
+Resolved revision: ...
+Dataset bytes: ...
+Task directories: ...
+Source metadata eligible: ...
+Historical collisions: ...
+Fresh metadata eligible before dev consumption: ...
+DEV batches: 1 or 2
+DEV tasks consumed: 24 or 48
+Structurally replayable DEV: ...
+Replayability fraction: ...
+Untouched fresh metadata eligible remaining: ...
 Target-model reward rollouts: 0
 Optimizer updates: 0
 Blind evaluation trajectories: 0
-Files deleted: NONE
+Confirmatory identities selected: NO
+Files deleted from prior experiments: NONE
 Free space: ...
-Report: docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md
+Report: docs/51_FORMAL_V21_HF_SOURCE_STAGING_AND_DEV_REPLAY.md
 ```
 
 ## Supervisor note
 
-Do not start Formal-v2.1 task reward screening or training automatically, even if a sufficient upstream pool is found. Wait for explicit Supervisor review and a new preregistration commit.
+Even if this returns `READY_FOR_V21_PREREGISTRATION`, do **not** select blind tasks, run Qwen3-8B reward screening, or start training. Wait for a new Supervisor-authored Formal-v2.1 preregistration task.
