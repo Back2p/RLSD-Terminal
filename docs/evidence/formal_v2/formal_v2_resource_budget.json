@@ -1,0 +1,81 @@
+{
+  "schema_version": "formal_v2_resource_budget_v1",
+  "status": "DESIGN_ONLY_NOT_AUTHORIZED",
+  "source_evidence": {
+    "task16_audit": "docs/40_TASK16_EVIDENCE_AND_STORAGE_AUDIT.md",
+    "task16_final_export_total_bytes": 196673435856,
+    "task16_final_export_average_bytes": 32778905976,
+    "current_free_bytes": 540981354496,
+    "current_free_source": "latest server storage audit supplied in task context"
+  },
+  "recommended_protocol": {
+    "arms": ["hindsight", "hierarchical"],
+    "seeds": [151, 163, 173, 181, 191],
+    "updates_per_run": 10,
+    "training_tasks": 6,
+    "blind_evaluation_tasks": 12,
+    "sealed_blind_alternates": 2,
+    "rollouts_per_training_task_per_update": 4,
+    "evaluation_seeds": [233, 239, 241, 251],
+    "primary_comparison": "hierarchical_minus_hindsight",
+    "fresh_grpo_required": false,
+    "rllm_included": false
+  },
+  "planning_assumptions": {
+    "final_export_bytes_per_run": 32778905976,
+    "task_environment_count": 20,
+    "task_environment_reserve_bytes": 4193394688,
+    "single_run_scratch_reserve_bytes": 8000000000,
+    "evaluation_and_log_reserve_bytes": 4000000000,
+    "safety_headroom_bytes": 40000000000,
+    "total_non_export_reserve_bytes": 56193394688,
+    "retention_policy": "one verified update_10_final export per completed run; superseded optimizer/intermediate state removed only after hash and loadability evidence",
+    "execution_topology": "sequential_one_active_run"
+  },
+  "scenarios": [
+    {
+      "name": "recommended_two_arm_five_seed",
+      "arms": 2,
+      "seeds_per_arm": 5,
+      "run_count": 10,
+      "final_export_bytes": 327789059760,
+      "minimum_free_bytes": 383982454448,
+      "margin_vs_current_free_bytes": 156998900048,
+      "fits_current_free_space": true,
+      "training_trajectories": 2400,
+      "final_evaluation_trajectories": 480
+    },
+    {
+      "name": "three_arm_three_seed_alternative",
+      "arms": 3,
+      "seeds_per_arm": 3,
+      "run_count": 9,
+      "final_export_bytes": 295010153784,
+      "minimum_free_bytes": 351203548472,
+      "margin_vs_current_free_bytes": 189777806024,
+      "fits_current_free_space": true,
+      "training_trajectories": 2160,
+      "final_evaluation_trajectories": 432
+    },
+    {
+      "name": "three_arm_five_seed_not_safe",
+      "arms": 3,
+      "seeds_per_arm": 5,
+      "run_count": 15,
+      "final_export_bytes": 491683589640,
+      "minimum_free_bytes": 547876984328,
+      "margin_vs_current_free_bytes": -6895629832,
+      "fits_current_free_space": false,
+      "training_trajectories": 3600,
+      "final_evaluation_trajectories": 720
+    }
+  ],
+  "execution_flags": {
+    "training_started": false,
+    "evaluation_started": false,
+    "task_generation_started": false,
+    "server_modified": false,
+    "task16_modified": false,
+    "files_deleted": false
+  }
+}
