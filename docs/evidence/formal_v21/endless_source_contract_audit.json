@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "AUDITED_NO_TARGET_MODEL_REWARD",
+  "upstream_repository": "endless-terminals",
+  "upstream_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+  "dataset_revision_declared_by_frozen_protocol": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "dataset_revision_contents_verified_in_checkout": false,
+  "canonical_checkout_task_directory_count_observed": 0,
+  "canonical_checkout_path": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/endless-terminals-upstream",
+  "audited_files": {
+    "train/prepare_endless.py": {
+      "sha256": "5624329970b40fc472fc845a1876ac9039985bcb9b05fff68269498aaf9c7196",
+      "relevant_lines": [60, 67, 97, 130]
+    },
+    "generate_tasks.py": {
+      "sha256": "335d065f5b5af9f6859f5178edc40b2f0822a7b0cb4955ed3eaa796e13e52b3c",
+      "relevant_lines": [72, 84]
+    },
+    "generator/env.py": {
+      "sha256": "402a7d7b6fb828108f65e6750904addf4182d3d53d90c8f8d51d3b4bdad48e1f"
+    },
+    "generator/sample_solutions.py": {
+      "sha256": "8fc29fc191c90403a23d11bc4a15e60c51fb1bc6b24d12d09a388e5f3179847b"
+    },
+    "generator/apptainer_def_gen.py": {
+      "sha256": "8d4348e68cd442d401e2fcbf6ad2dfc31df2a40b847c5dc0700b58cbf771ab25"
+    }
+  },
+  "prepare_endless_contract": {
+    "task_directory_discovery": "os.listdir(task_dir) entries containing task",
+    "eligibility_requires": [
+      "solutions/o3_summary.json exists",
+      "solutions/o3_summary.json pass_at_k.16 > 0"
+    ],
+    "ordering": "sort eligible names, then random.shuffle with the preparation seed",
+    "description_source": "task.json description",
+    "container_build": "optional build_sif path invokes the repository build helper",
+    "reference_replay_is_not_performed_by_prepare_endless": true,
+    "training_row_contains": ["description", "task_dir", "data_source", "prompt", "reward_model"],
+    "replayability_implication": "Eligibility metadata alone is not an executable official witness; a structurally replayable task must also expose a frozen reference solution or equivalent witness that can be executed in a pristine container."
+  },
+  "generator_bundle_contract": {
+    "writes": [
+      "task.json",
+      "test_initial_state.py",
+      "test_final_state.py",
+      "container.def",
+      "solutions/summary.json"
+    ],
+    "writes_executable_reference_solution": false,
+    "relevant_lines": "generate_tasks.py:72-84",
+    "diagnosis": "The generated bundle's summary.json is metadata, not a replayable reference witness. This explains why the prior Formal-v2 generated pool could build containers without satisfying the corrected initial -> reference witness -> final verifier contract."
+  },
+  "observed_source_state": {
+    "accessible_historical_project_copies_inventoried": 80,
+    "unique_historical_task_ids_inventoried": 63,
+    "all_historical_records_hit_unified_exclusion": true,
+    "fresh_records_after_exclusion": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "blind_evaluation_trajectories": 0
+  },
+  "target_model_reward_used": false,
+  "system_changes": false,
+  "other_user_assets_touched": false
+}

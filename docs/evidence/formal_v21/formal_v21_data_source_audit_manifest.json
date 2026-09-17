@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_BY_SOURCE_ACCESS_OR_RUNTIME",
+  "audit_scope": "Formal v2.1 data-source recovery; no target-model reward, training, or evaluation",
+  "source_contract": {
+    "repository": "endless-terminals",
+    "commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "dataset_revision_declared": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "canonical_task_directories_observed": 0
+  },
+  "counts": {
+    "historical_records_inventoried": 80,
+    "unique_historical_task_ids": 63,
+    "unified_excluded_task_ids": 138,
+    "unified_excluded_artifact_hashes": 915,
+    "fresh_after_exclusion": 0,
+    "structurally_replayable_fresh": 0,
+    "blind_capacity_12_plus_2": false,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "blind_evaluation_trajectories": 0
+  },
+  "prior_formal_v2_corrected_counts": {
+    "candidate_count": 36,
+    "verifier_valid": 0,
+    "initial_state_invalid": 17,
+    "runtime_incompatibility": 7,
+    "candidate_definition_invalid": 2,
+    "unresolved_external_dependency": 1,
+    "pristine_final_leakage_or_already_solved": 4,
+    "reference_execution_invalid": 5
+  },
+  "artifacts": {
+    "docs/49_FORMAL_V2_DATA_GATE_CLOSURE.md": {
+      "sha256": "175702e960c3f1dda204f8feab2c11b3df2f39af89795e257ee359d0afd2a616"
+    },
+    "docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md": {
+      "sha256": "f0f44f7981ecd55723b78a315d3f047ed57850fbf9205e6b93c8ab11451fef7b"
+    },
+    "docs/evidence/formal_v21/formal_v21_exclusion_manifest.json": {
+      "sha256": "fb0960b7d3a757225caaf4d93ad62546e2c03d26cc472a96f93a948c1a9a9227"
+    },
+    "docs/evidence/formal_v21/endless_source_contract_audit.json": {
+      "sha256": "cac5dfbde26f24dd1c41e068538c609aef6279d90337c8aec31115673de58ff0"
+    },
+    "docs/evidence/formal_v21/formal_v21_upstream_task_inventory.json": {
+      "sha256": "66cd696aee499fd4c28f3f133359fd6d2bfbbd000bc93422af5e300f184a3655"
+    },
+    "scripts/materialize_formal_v21_exclusion.py": {
+      "sha256": "5093ebec9fbdd808725fdb348815a58b62c588e113fc483029972f3cf01b8be4"
+    },
+    "scripts/audit_formal_v21_task_inventory.py": {
+      "sha256": "dfc5ebb1a1d3244a241133ea99d14caa138a6a8759c2eed9770465c57e6de2fe"
+    }
+  },
+  "server_evidence": {
+    "inventory_path": "/mnt/data/ywj/formal_v2/evidence/formal_v21/formal_v21_upstream_task_inventory.json",
+    "source_contract_path": "/mnt/data/ywj/formal_v2/evidence/formal_v21/endless_source_contract_audit.json",
+    "project_owned_only": true,
+    "files_deleted": 0,
+    "unrelated_processes_touched": 0
+  },
+  "decision": {
+    "formal_v2_closed_as_data_gate_failure": true,
+    "fresh_upstream_pool_sufficient": false,
+    "strategy_a_ready": false,
+    "strategy_b_generator_repair_first_if_source_assets_unavailable": true,
+    "strategy_c_new_source_deferred": true,
+    "next_step_is_not_training": true
+  }
+}

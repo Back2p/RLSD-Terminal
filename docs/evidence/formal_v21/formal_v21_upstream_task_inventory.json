@@ -1,0 +1,4171 @@
+{
+  "blind_evaluation_trajectories": 0,
+  "canonical_checkout_task_directory_count": 0,
+  "fresh_after_exclusion_count": 0,
+  "hash_policy": {
+    "large_artifacts_are_metadata_only": true,
+    "max_hash_bytes": 67108864,
+    "reason": "Avoid re-reading large container.sif files on shared storage during count-only source audit."
+  },
+  "note": "Existing task roots are historical/project copies; canonical pinned checkout contains no task directories. No fresh task was replayed because no candidate survived the unified exclusion boundary. Large container artifacts were inventoried by size/mtime without a new content hash.",
+  "optimizer_updates": 0,
+  "records": [
+    {
+      "artifact_hashes": {
+        "container.def": "8726fcf37aff47a0aa27af223132ce82ee4a9eb1c14dd3c9ef5059d5807a65f3",
+        "container.sif": "791265255bd527937ff4cf82ecac0778c16a8aabfa2f647ccca2d990d02cfe45",
+        "solution/solve.sh": "ea25af999fb7cd599bceeba05232c7cbc2e4d1cf679b115fd72c5bd34768770d",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "9aecd51a1958ccbef7638731e61a68a20d706bed6ad564a190b7ccaf750b17fb",
+        "test_final_state.py": "2642f917ff4797341ad2c2ee552b3c72db95e9e47f469357dbc50b22022aae7c",
+        "test_initial_state.py": "8b6c588981051bd83692ba0aa530bb807a6f82d18acd3138cd7d3e0329bf7989"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1577,
+          "mtime_ns": 1789383556000000000
+        },
+        "container.sif": {
+          "bytes": 55099392,
+          "mtime_ns": 1789383995632469958
+        },
+        "solution/solve.sh": {
+          "bytes": 318,
+          "mtime_ns": 1789383556000000000
+        },
+        "task.json": {
+          "bytes": 5435,
+          "mtime_ns": 1789383556000000000
+        },
+        "test_final_state.py": {
+          "bytes": 7338,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 1845,
+          "mtime_ns": 1789383556000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_0063591c",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_0063591c",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0063591c"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "b933553754fc11be821f2f4576a3d91a99df52127722b9f49e5d24eb680d741e",
+        "container.sif": null,
+        "solution/solve.sh": "5746060516e00602fb33989e767ba3d1861aebe36af1eb2c4ce386072fab7050",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "1f637a5b2630544d58cf29f719e0b1e37b59310b29891ff84671850cdefff050",
+        "test_final_state.py": "0323e2e974308a75c1a3fded6e50924364336424fac33cd16bb94e5826b44237",
+        "test_initial_state.py": "c2f34a963389100b79a78d48c4d689070abeee6d50d521d222821c8f325cf4c3"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1519,
+          "mtime_ns": 1789383557000000000
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789384087780171530
+        },
+        "solution/solve.sh": {
+          "bytes": 217,
+          "mtime_ns": 1789383557000000000
+        },
+        "task.json": {
+          "bytes": 2022,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_final_state.py": {
+          "bytes": 5286,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 3513,
+          "mtime_ns": 1789383557000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_009a1afa",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_009a1afa",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_009a1afa"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "7acc5a54b3837ff15b1f3f013d6ccbcc41063c67677861d6f13b263b3faf7962",
+        "container.sif": null,
+        "solution/solve.sh": "207cb85fed26e92cad77300ffcfac5df00b32e5cfe2378890b21d345ab75434c",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "55c8659dee5ef3bf6c7c238099eebd0764ad6ec7521bd503591e7b176e7f0d9d",
+        "test_final_state.py": "b9a8e0de685ca0b79e46873c39cbff6da1e06f9e2424a0469649ede4defc31a9",
+        "test_initial_state.py": "c6d6d502d1d242631b76156f63fda00e65f74867c0004aee228bae352140a7ce"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1217,
+          "mtime_ns": 1789400000762407986
+        },
+        "container.sif": {
+          "bytes": 113225728,
+          "mtime_ns": 1789400351021686885
+        },
+        "solution/solve.sh": {
+          "bytes": 660,
+          "mtime_ns": 1789400000434408587
+        },
+        "task.json": {
+          "bytes": 2747,
+          "mtime_ns": 1789400001022407509
+        },
+        "test_final_state.py": {
+          "bytes": 6297,
+          "mtime_ns": 1789400000214408989
+        },
+        "test_initial_state.py": {
+          "bytes": 1999,
+          "mtime_ns": 1789400000666408162
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_02c27199",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_02c27199",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_02c27199"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "31da08cb3adb5549821dec3e2640b98cad9766791bfd0a25de15b0d6104d62fa",
+        "container.sif": "fe2435c00bbd937c7a33e132d5dc388ee0915b6536b30390b43cfbdcc7baa155",
+        "solution/solve.sh": "f2a72c7bece825a5ba8aea64d22c47837b118c5b1d71fcfb41a7c35a941daa92",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "fc9aa69ff917b2fe9c43a664d2e7598951b712f7d2e0f0aa992a01d623803dfc",
+        "test_final_state.py": "217165752a9a23e2014af092861db36eb347616e15ef997329fb5cb585102d8f",
+        "test_initial_state.py": "c2279a4ff4b10c7d4a484501ddd914ad4fc00832d09627028d3db30d44ee8082"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2157,
+          "mtime_ns": 1789400002074405585
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789400799472619750
+        },
+        "solution/solve.sh": {
+          "bytes": 442,
+          "mtime_ns": 1789400001674406316
+        },
+        "task.json": {
+          "bytes": 5207,
+          "mtime_ns": 1789400002262405239
+        },
+        "test_final_state.py": {
+          "bytes": 6758,
+          "mtime_ns": 1789400001530406580
+        },
+        "test_initial_state.py": {
+          "bytes": 4733,
+          "mtime_ns": 1789400001978405764
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_06845958",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_06845958",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_06845958"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5d9f55740c4e894d377dd9b73fc4d297136078a08eabe8f22a2940cd8ba764df",
+        "container.sif": "6a4a08c21b1caffcddb8b01fcfffa9842b71a001a4f281e2532644fdc021b803",
+        "solution/solve.sh": "9bb9e4c2fdd0223fc855343dc2a5821b163bd9bbf2a99843236f4bf40223dd00",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "4280ec9d906108f06572740e742a1da47d79f0cb5f45f96460ea865d1c87bf64",
+        "test_final_state.py": "bac2400c99433f9301e04e096d908b3a1227afd8c72c1f85ab3c0e07e60f942a",
+        "test_initial_state.py": "9e7f4cc197374ec50b3aa0d7eb66d38c10c5c6baad070881f017a275198b2b6d"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2434,
+          "mtime_ns": 1789400003458403045
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789400665608948919
+        },
+        "solution/solve.sh": {
+          "bytes": 531,
+          "mtime_ns": 1789400003054403786
+        },
+        "task.json": {
+          "bytes": 4873,
+          "mtime_ns": 1789400003794402428
+        },
+        "test_final_state.py": {
+          "bytes": 6307,
+          "mtime_ns": 1789400002838404181
+        },
+        "test_initial_state.py": {
+          "bytes": 3560,
+          "mtime_ns": 1789400003362403222
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_090b53a5",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_090b53a5",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5cf932ec741c9458d86f737f8ca521f236ce9a04f577fbe1873981bdd463a02b",
+        "container.sif": null,
+        "solution/solve.sh": "3fd1a23be1bc8f434cd8319e54e76b1e1b6f1df821a91ed597af88613bb5cf81",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "68ec80f28a9a10bc1bb815ad771486961de0f3aa75225a1a888ab160f484aff4",
+        "test_final_state.py": "a90eab06fda6e6af222f9ce29a6be12452bbbfcefd16772894978eed15c2e4b2",
+        "test_initial_state.py": "65729292726c534fc7e5d1644781a55b145eb784fdc79bf1ba8b94569756f441"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2361,
+          "mtime_ns": 1789400005022400172
+        },
+        "container.sif": {
+          "bytes": 104820736,
+          "mtime_ns": 1789400740092766605
+        },
+        "solution/solve.sh": {
+          "bytes": 522,
+          "mtime_ns": 1789400004602400943
+        },
+        "task.json": {
+          "bytes": 4901,
+          "mtime_ns": 1789400005370399537
+        },
+        "test_final_state.py": {
+          "bytes": 5260,
+          "mtime_ns": 1789400004366401376
+        },
+        "test_initial_state.py": {
+          "bytes": 3773,
+          "mtime_ns": 1789400004922400355
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_0acea65f",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_0acea65f",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "a6de8357c8f21b7a2d5030136afff45a82f9d3ea83d435b0820ff3c765120948",
+        "container.sif": null,
+        "solution/solve.sh": "011dfae0ed7b0ca4a489d728417073a7a77ceb48a286c53b7302b76ac90d62cc",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7499741985703e39a4936b84a992df4aeb13d0514328769acf87bc6f5574a04a",
+        "test_final_state.py": "b87f8780b661e76cd20282b7b1dc9a006081f79dd04a0b424951294d3ebddcd9",
+        "test_initial_state.py": "f0dbee478d4febc2ee676162d9351c84e25786a2ec2e003840c3c6020e65aad8"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1743,
+          "mtime_ns": 1789400006610397254
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789400948580246081
+        },
+        "solution/solve.sh": {
+          "bytes": 917,
+          "mtime_ns": 1789400006198398011
+        },
+        "task.json": {
+          "bytes": 4872,
+          "mtime_ns": 1789400006938396651
+        },
+        "test_final_state.py": {
+          "bytes": 7421,
+          "mtime_ns": 1789400005966398438
+        },
+        "test_initial_state.py": {
+          "bytes": 3494,
+          "mtime_ns": 1789400006510397437
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_188c3217",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_188c3217",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "a7b080696470c5277e30c490292c44dc2b45ff543a457e43dc4a9e93550ac04f",
+        "container.sif": "5bd7f39304e17715647d81fe2ad56151d5c87511bdafebf327bcd281ed4097de",
+        "solution/solve.sh": "b840676bf99d8db4adc95e5ad75b59e74ce6cfeaa3db56cb79d2387c3f52d8e5",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "ad696a3600428ef30f696e40684549ef26af050a410428156b76c711187e1b12",
+        "test_final_state.py": "22ac5b6120596199a414ae3ef33aecc9a16d8bb3517e935e0aedd775d1657623",
+        "test_initial_state.py": "19e85632587013372a0ac6084ec299d8de76bb48e2e0fa5d29daa6861a62ff8f"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 903,
+          "mtime_ns": 1789400011282388638
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402108825222351
+        },
+        "solution/solve.sh": {
+          "bytes": 650,
+          "mtime_ns": 1789400010786389554
+        },
+        "task.json": {
+          "bytes": 5226,
+          "mtime_ns": 1789400011638387981
+        },
+        "test_final_state.py": {
+          "bytes": 6686,
+          "mtime_ns": 1789400010634389835
+        },
+        "test_initial_state.py": {
+          "bytes": 1936,
+          "mtime_ns": 1789400011186388814
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_283f8836",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_283f8836",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5c2b575de36515f547b6ee2149db8ef3552bb10af18e6dba80f376d416366a60",
+        "container.sif": "62e60c0fc5d9a9cdac8ff3e6173f3e21be39b9e0bd215c9c549bc1883bdf7e7c",
+        "solution/solve.sh": "9fe5cf9f47c62785ef326a21d1bd368e0891885c1f34ed8159a9ce2b3efd1fb4",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "a4e10a25c77c756928153f7e21cd705f8b7b01a2c92df5f09c3ac83649dc041b",
+        "test_final_state.py": "e33ce9c2f756e0200102abbb2d6ac4dd11767089b0a1bc226b2a8dd362ebdc6c",
+        "test_initial_state.py": "8f4b8b03ef96342f16bdd9c3c8b88e7cf71f7b25c51b51df4b0a5de8355e99c4"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1944,
+          "mtime_ns": 1789400012890385665
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789401347655221522
+        },
+        "solution/solve.sh": {
+          "bytes": 673,
+          "mtime_ns": 1789400012470386444
+        },
+        "task.json": {
+          "bytes": 2823,
+          "mtime_ns": 1789400013230385034
+        },
+        "test_final_state.py": {
+          "bytes": 7122,
+          "mtime_ns": 1789400012234386877
+        },
+        "test_initial_state.py": {
+          "bytes": 3806,
+          "mtime_ns": 1789400012786385855
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_285a29d3",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_285a29d3",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "3fe11e04f7dde75f6c6c68e1d55c4c0eddc555e70ae8d2783e7391626669a1ae",
+        "container.sif": "510efa2c09fd5a7265ebadd1119369e08c0b2dcdef5aeb8167c0c53e4ee84253",
+        "solution/solve.sh": "709c8cdb0e7accafc76957bf4f62847ced6b1e61aa8e4de986f71d4a3e60568a",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "d1dd9afdd6343b79b90f31527dd4e6a4b870a111dabc9fb09c1228ed1e32122b",
+        "test_final_state.py": "f0996f75de3786694f19f27a2edbe86048989de6e3c611fd60240503a19aead7",
+        "test_initial_state.py": "3eb59cef54c9b2cb640e0f1eedfbf9fdc6001194e51e51638fb9d51dc3f62863"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1212,
+          "mtime_ns": 1789400014450382774
+        },
+        "container.sif": {
+          "bytes": 55341056,
+          "mtime_ns": 1789401468686906151
+        },
+        "solution/solve.sh": {
+          "bytes": 184,
+          "mtime_ns": 1789400014034383547
+        },
+        "task.json": {
+          "bytes": 1738,
+          "mtime_ns": 1789400014782382159
+        },
+        "test_final_state.py": {
+          "bytes": 3789,
+          "mtime_ns": 1789400013802383975
+        },
+        "test_initial_state.py": {
+          "bytes": 3024,
+          "mtime_ns": 1789400014354382953
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_325e2f23",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_325e2f23",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "cdde4513946150575a4662217d3ce7aaa871482d96222d3089b570c928197f85",
+        "container.sif": "bf48726dd81d8f17507d0181f8578fa49363189390f5efbc03216bf155c8b55b",
+        "solution/solve.sh": "449cabdaef976b6cf2fc34d2d7a0af58020fbd8fa79c7e2ae310bff1008d54b9",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "70a58d95f4095d40964c2ad9c083468dcfaf762d0db04a3e07c1fcd715bca198",
+        "test_final_state.py": "8bee657e231bc3372aeca1f861d27c96b94b48c55b1580abfca69c0a5d4da4bf",
+        "test_initial_state.py": "5e8b6af7b5b2fed0b5db155eaf992810ea3338bc1cd83e42f44e8e4867b20a7f"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1219,
+          "mtime_ns": 1789400015998379904
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789401597994567843
+        },
+        "solution/solve.sh": {
+          "bytes": 208,
+          "mtime_ns": 1789400015518380795
+        },
+        "task.json": {
+          "bytes": 1981,
+          "mtime_ns": 1789400016354379243
+        },
+        "test_final_state.py": {
+          "bytes": 4888,
+          "mtime_ns": 1789400015378381054
+        },
+        "test_initial_state.py": {
+          "bytes": 2214,
+          "mtime_ns": 1789400015902380082
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_3bda8695",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_3bda8695",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "27ec3050dac6593464fa76e47564fb958b094ed63aba51fa3e96fb2bc15937bc",
+        "container.sif": "923ae35a540c7a5bafbb9780bb210943ed229e90f195d6f0ea18c66dfe15e3fe",
+        "solution/solve.sh": "090622d19ca87faad9ea79a07f540272bcc4b9a864a75722aaec5e7de4c3b1c8",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "3f5eb426a28e495a8c805a3ad2e5e7922f33a2d8e75979efcb9d5b306309f657",
+        "test_final_state.py": "42a3cb8cb42c54adf3e701ab706d59166034e3af0c2f1ef72774eba2d36c7c85",
+        "test_initial_state.py": "d983e2b49fc616e6c9f8911dc5ff8ccb478b7ff15945cc50e0af270c4cfcec22"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1280,
+          "mtime_ns": 1789400022266368245
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402053685368065
+        },
+        "solution/solve.sh": {
+          "bytes": 362,
+          "mtime_ns": 1789400021786369147
+        },
+        "task.json": {
+          "bytes": 2996,
+          "mtime_ns": 1789400022618367589
+        },
+        "test_final_state.py": {
+          "bytes": 4994,
+          "mtime_ns": 1789400021642369415
+        },
+        "test_initial_state.py": {
+          "bytes": 3096,
+          "mtime_ns": 1789400022166368432
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_4b6539fe",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_4b6539fe",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_4b6539fe"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "d7c5520990a41a496f3439cbb6f983bbc97b0e13dee8942989a6c0d8fc8626c6",
+        "container.sif": null,
+        "solution/solve.sh": "0c01bd8ff081d0a22b385e55c02521f319fa726bddda31ff401298aa498c7771",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "602c6df368cfcc1908641b9f51141cd0694d3c82be283ec060fa230981e57751",
+        "test_final_state.py": "a25211ad9201f6fe15b0addd229feae854ad029f35f528d84822e9bc1351d6b2",
+        "test_initial_state.py": "bac2c5ae5b2e237e1ca4e83daf53272ee40a1c2eecceb0432961f943156e3eeb"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2187,
+          "mtime_ns": 1789400025458362285
+        },
+        "container.sif": {
+          "bytes": 104820736,
+          "mtime_ns": 1789402307932695562
+        },
+        "solution/solve.sh": {
+          "bytes": 267,
+          "mtime_ns": 1789400024958363220
+        },
+        "task.json": {
+          "bytes": 5402,
+          "mtime_ns": 1789400025798361651
+        },
+        "test_final_state.py": {
+          "bytes": 6372,
+          "mtime_ns": 1789400024810363496
+        },
+        "test_initial_state.py": {
+          "bytes": 3655,
+          "mtime_ns": 1789400025346362494
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_511e8746",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_511e8746",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "6630010480ead145b60c06341899ab360ab2bde1c66ed8e8b2aa6d4f81ef2ac6",
+        "container.sif": null,
+        "solution/solve.sh": "f8df5a4bcd414d2d1c34bc7484825d1784d652bf1ab2476e704bd3c56d31840c",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "88cd6663913757a1c5442a4820e0c1a3959e58171771e84332adc37751db19a6",
+        "test_final_state.py": "84e482d162e1f59d8dbb290f355340abd9b041acfac92f3b35067b6baf31f960",
+        "test_initial_state.py": "9e870cae200dd11ef375206bb45646e0aaeb61442ca321b45de17a7680a37cc2"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1301,
+          "mtime_ns": 1789400028922355801
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789402309452691536
+        },
+        "solution/solve.sh": {
+          "bytes": 370,
+          "mtime_ns": 1789400028494356603
+        },
+        "task.json": {
+          "bytes": 2555,
+          "mtime_ns": 1789400029130355411
+        },
+        "test_final_state.py": {
+          "bytes": 4962,
+          "mtime_ns": 1789400028266357029
+        },
+        "test_initial_state.py": {
+          "bytes": 3735,
+          "mtime_ns": 1789400028822355989
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "formal_poc_v1",
+      "source_order_key": "task_000000_56187cec",
+      "source_path": "/mnt/data/ywj/formal_poc_v1/tasks/task_000000_56187cec",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_56187cec"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "af8372edec0ae68fca7d9f290fb10f347a1e76501075f28d0d6c019a5c3b79a1",
+        "container.sif": null,
+        "solution/solve.sh": "8985fce1b8097c9bde8c2e44f53b91ac477932586f7178f6307624927fd80928",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "21aa706e32ffc5c47e5c1f8dc2bbb8625eb197d78b80b126810eebdd3155ae18",
+        "test_final_state.py": "e7d70b1cbd0f01ace7375ddeeea31cd4d6cd860fbdae96d0468184fd014e707d",
+        "test_initial_state.py": "5d984722533deb7f8028d07a9f35c6b38e787e4695e0b1c76df05f1a8a903f6a"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2518,
+          "mtime_ns": 1789532115434656479
+        },
+        "container.sif": {
+          "bytes": 156041216,
+          "mtime_ns": 1789532629023785719
+        },
+        "solution/solve.sh": {
+          "bytes": 2695,
+          "mtime_ns": 1789532122909971236
+        },
+        "task.json": {
+          "bytes": 6153,
+          "mtime_ns": 1789532118625255174
+        },
+        "test_final_state.py": {
+          "bytes": 6210,
+          "mtime_ns": 1789532127746161943
+        },
+        "test_initial_state.py": {
+          "bytes": 4592,
+          "mtime_ns": 1789532120006782727
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_0b92c5c3",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_0b92c5c3",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0b92c5c3"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "21b9fc0b020918b32d9f40261cd70a27929f6be74a17e429d3083d071db681e0",
+        "container.sif": "605cc51197eecafd74ed62f54a770a47ef2b4fa1b1eff052566fdc5b5c2d2fef",
+        "solution/solve.sh": "889bf228f6300011126869656a56fbacf42cec48870c602ff15e9d26417dfaa5",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "b63f3034c017ef417e4c995586808565695319419cdf2f4b98e60ceb3906c3e0",
+        "test_final_state.py": "de3cc877ed367c325fe3a2f8d10d1a8ccdf03085c17822d7d4f726767a83f74c",
+        "test_initial_state.py": "78b2fd43e12ae5c3d8995f4db02955f090c89bd4486f9c9143705543f594d931"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 3031,
+          "mtime_ns": 1789531983745822541
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789532524980793211
+        },
+        "solution/solve.sh": {
+          "bytes": 3157,
+          "mtime_ns": 1789531991070451762
+        },
+        "task.json": {
+          "bytes": 7128,
+          "mtime_ns": 1789531986821460062
+        },
+        "test_final_state.py": {
+          "bytes": 6735,
+          "mtime_ns": 1789531995318907004
+        },
+        "test_initial_state.py": {
+          "bytes": 4815,
+          "mtime_ns": 1789531988251049903
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_0bda426e",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_0bda426e",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0bda426e"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "7b1f7aef246339f994034f852ce7038bc4d16843ec0bf5738c2dd7ebddce39ba",
+        "container.sif": "4f93d6c5720cb9a1f755ae9125d0463b73cd8e98476378e3a009699f831676be",
+        "solution/solve.sh": "f01d05baf3178292aa0b3c18518e8c256b500f2e7ff13e15e03f83e5ae7ed33e",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "46482465b3caded1da665022bd717c34241ec3360dd041f82b771fa3949804fe",
+        "test_final_state.py": "39bddc7e8b205d77cc895da68674a381d09c62a6d8bd33c35473979b1f0b63b0",
+        "test_initial_state.py": "16ea8d48befa767d75d4f54c4fdce6a95fb58cbf5dcb7b54b738efc8d02a18e8"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1729,
+          "mtime_ns": 1789532129208001643
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789532682471269904
+        },
+        "solution/solve.sh": {
+          "bytes": 2995,
+          "mtime_ns": 1789532137105631818
+        },
+        "task.json": {
+          "bytes": 4752,
+          "mtime_ns": 1789532132650572246
+        },
+        "test_final_state.py": {
+          "bytes": 5135,
+          "mtime_ns": 1789532141546051962
+        },
+        "test_initial_state.py": {
+          "bytes": 3112,
+          "mtime_ns": 1789532134276462201
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_0d1d14d3",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_0d1d14d3",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0d1d14d3"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "cf2f2ea86a95755449f990c9aca193504c60068a7ed5a488148f1aaeafe73077",
+        "container.sif": "a1d38afc6099ede33078326b3729539b3ae999a2c6e33d2728895685ef77f733",
+        "solution/solve.sh": "001e1fbbd7f855d105f58fba6a91ff9c13cf16621a0e7b9e43af0f54111ac59b",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "6e8c4e9eb0e91410df85ae60ac20b9166d53b6cb9e7d4b19e6008d4c85bb4008",
+        "test_final_state.py": "099b2a66c014720c61e99fafac54e4239b245e19e96fd3887e24eb2d8a7a9d83",
+        "test_initial_state.py": "c109d693a5a95372f284b0396bc36dff9f9ade14059681d7a51edf1831221466"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 801,
+          "mtime_ns": 1789532020549833497
+        },
+        "container.sif": {
+          "bytes": 51101696,
+          "mtime_ns": 1789532725646853984
+        },
+        "solution/solve.sh": {
+          "bytes": 1432,
+          "mtime_ns": 1789532039352402189
+        },
+        "task.json": {
+          "bytes": 5120,
+          "mtime_ns": 1789532029492620584
+        },
+        "test_final_state.py": {
+          "bytes": 6656,
+          "mtime_ns": 1789532049108368795
+        },
+        "test_initial_state.py": {
+          "bytes": 2164,
+          "mtime_ns": 1789532031602419506
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_1425dd17",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_1425dd17",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_1425dd17"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "a82670559f965478c03232675637f941be0ded3c0b7c7a595b1245913266e9d6",
+        "container.sif": "481eed52201a4c5a0b815a7a5c32e270378a9196104dbbc7fef82d2fb3634ded",
+        "solution/solve.sh": "f34f70241b5ec04364e8f400445d11a6edda8cc3d3b6bab207af6a0036dd174e",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "5439098a68098ced6aa994eb416268deb212596f3c495d49845e4c1770381ee0",
+        "test_final_state.py": "1b8267f1f2a49d6aa83da4edb619a3afa89fc6e4e4e7646304d9d3889e64d0e7",
+        "test_initial_state.py": "2c6413705bd8e3abbc7ab8c2d41363e0dad4323e1c3255481a5ebeed17f4d2e7"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 694,
+          "mtime_ns": 1789532224719999955
+        },
+        "container.sif": {
+          "bytes": 47083520,
+          "mtime_ns": 1789532765530470321
+        },
+        "solution/solve.sh": {
+          "bytes": 1042,
+          "mtime_ns": 1789532231862240031
+        },
+        "task.json": {
+          "bytes": 4043,
+          "mtime_ns": 1789532227567775295
+        },
+        "test_final_state.py": {
+          "bytes": 5818,
+          "mtime_ns": 1789532236369949270
+        },
+        "test_initial_state.py": {
+          "bytes": 3242,
+          "mtime_ns": 1789532228944452261
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_155368e9",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_155368e9",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_155368e9"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "ffe849356a1bf9c3800f551c97017afc7f4860bc30af076d22f9134108ab35f7",
+        "container.sif": "e338db67387756bad954787d31bbc9e116beb9cb8b49160c56dbe1680d1e7eff",
+        "solution/solve.sh": "7b5cc16dd67c2857b7dd70ad29647475bcd827f14f662e20d520c3828cbde6ec",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "6bd64101bde734631042badbca1153b9b0f15d9e87e31af48d9e217e8045efb9",
+        "test_final_state.py": "d4d9a82bdefc0b798803963b1f58ab5037e18e0b20da94fcccdba2355389931e",
+        "test_initial_state.py": "3f6a8a4ab222b4cc0a1ba58b564c698f677256b85f5ba08682701ca402d9d439"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 3036,
+          "mtime_ns": 1789532315218774044
+        },
+        "container.sif": {
+          "bytes": 56107008,
+          "mtime_ns": 1789532822781920422
+        },
+        "solution/solve.sh": {
+          "bytes": 809,
+          "mtime_ns": 1789532322599650143
+        },
+        "task.json": {
+          "bytes": 5157,
+          "mtime_ns": 1789532318189153190
+        },
+        "test_final_state.py": {
+          "bytes": 7645,
+          "mtime_ns": 1789532326996509877
+        },
+        "test_initial_state.py": {
+          "bytes": 3756,
+          "mtime_ns": 1789532319596941430
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_16a4ec74",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_16a4ec74",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_16a4ec74"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "0e7fda40625dc6336d917fb65e5e19abc972f61d9cbcd0b44e6f84bd060ab91e",
+        "container.sif": null,
+        "solution/solve.sh": "f94ecd8dd7d2f773eef7d2d4ceda48e29da8a2d997a282051a0b240cea387fe5",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "4c0793ae854072cd43612bfca7f7004e7abc46515eabae3de35cfca5ee30d89e",
+        "test_final_state.py": "d63089fa23bcd3c0b2376f8910ba8d371bb1d35ad497aa9c1a069d5839eedadc",
+        "test_initial_state.py": "24dda171ed5fffee81853950de73e312030b36a733fddde89ff0e3a925b94240"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1196,
+          "mtime_ns": 1789531947335794522
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789532871521452998
+        },
+        "solution/solve.sh": {
+          "bytes": 552,
+          "mtime_ns": 1789531953455127538
+        },
+        "task.json": {
+          "bytes": 5730,
+          "mtime_ns": 1789531949820523325
+        },
+        "test_final_state.py": {
+          "bytes": 6314,
+          "mtime_ns": 1789531956795136351
+        },
+        "test_initial_state.py": {
+          "bytes": 3093,
+          "mtime_ns": 1789531951191274119
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_16b932f9",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_16b932f9",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_16b932f9"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "703fa517013fd40e79af019877c968f667bbf4fa131d3a2f3255d7106d7594e0",
+        "container.sif": null,
+        "solution/solve.sh": "403934c3a927ccdae3f4563b8cae78b633266b71e4b842b9b97dee71215e1540",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "eb4b38fbe69748f86032d439e966dbd95603ca807d16afbbd1fa1b268bcc7f04",
+        "test_final_state.py": "2a51baddc35ef1bf347f63e343204048dea0af93a8de9040de1bf1dca13b45fc",
+        "test_initial_state.py": "e4f05501913cdf606cf7204f8c0da1ff0d135b20026cbbd69044578d6daa20a3"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1415,
+          "mtime_ns": 1789532301394646048
+        },
+        "container.sif": {
+          "bytes": 104943616,
+          "mtime_ns": 1789532932968864538
+        },
+        "solution/solve.sh": {
+          "bytes": 854,
+          "mtime_ns": 1789532308869624055
+        },
+        "task.json": {
+          "bytes": 4918,
+          "mtime_ns": 1789532304366117028
+        },
+        "test_final_state.py": {
+          "bytes": 8362,
+          "mtime_ns": 1789532313538871546
+        },
+        "test_initial_state.py": {
+          "bytes": 2072,
+          "mtime_ns": 1789532305797715204
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_1a9b1926",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_1a9b1926",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_1a9b1926"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "2f36b758d43a781bca4b9d2a971b0e6c47da27568ac35e79f03f41387a2fb5d5",
+        "container.sif": "7dd6169b72c7bd19dd095f643400d6214b01f00075431951d1b0834fc40630d6",
+        "solution/solve.sh": "fe5182e53d7d91d93b74246e8e404699d222d8ea1f6b0fa2740e56f4bcdd049e",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "20077b4eb7c05fbf86094ae1826428a26042e6ce03d262b0f9e0f5319b4e61bb",
+        "test_final_state.py": "8a12a1e04e843ef813cd4857e19642579d227b5f89f3a207ce4bc83ba33273df",
+        "test_initial_state.py": "29ef6d27791f3fc22f8b66e38eb3b6b7236759da61e912f3d23b37fd63123858"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1330,
+          "mtime_ns": 1789532272146617663
+        },
+        "container.sif": {
+          "bytes": 30035968,
+          "mtime_ns": 1789532409121921425
+        },
+        "solution/solve.sh": {
+          "bytes": 265,
+          "mtime_ns": 1789532280608472951
+        },
+        "task.json": {
+          "bytes": 2376,
+          "mtime_ns": 1789532275266026093
+        },
+        "test_final_state.py": {
+          "bytes": 5255,
+          "mtime_ns": 1789532285723419255
+        },
+        "test_initial_state.py": {
+          "bytes": 3051,
+          "mtime_ns": 1789532277023388194
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_1d8c7430",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_1d8c7430",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_1d8c7430"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "3ac80a950db4362b16e9b90f9c27ec7b8a51f7838d960f8b45e0e524eb295c2a",
+        "container.sif": "c39b383e21f18408d1627e299d70733982f4f2e1cb4b4c6c60dd6efa62678fef",
+        "solution/solve.sh": "954b032bd762cf52ce9ef26bb20bb7d6efc8815997725cf2796eeacae6ceb3a8",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7414c28dc580a420e1901261bc1d0fd2d0f7e97112dbd6fc102f4ef5981884ee",
+        "test_final_state.py": "66c0e57016a05fd5b987d391c8d9085d0e2bd899a051effdee6bc3dc05ac4302",
+        "test_initial_state.py": "63359705a4ef2ae515b6df18c6f9091d7e7dd333bb1e7d4a4319e1c72d01f043"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1154,
+          "mtime_ns": 1789532143264684490
+        },
+        "container.sif": {
+          "bytes": 52609024,
+          "mtime_ns": 1789533010864119758
+        },
+        "solution/solve.sh": {
+          "bytes": 322,
+          "mtime_ns": 1789532157050513581
+        },
+        "task.json": {
+          "bytes": 3755,
+          "mtime_ns": 1789532147076944178
+        },
+        "test_final_state.py": {
+          "bytes": 5446,
+          "mtime_ns": 1789532163666353866
+        },
+        "test_initial_state.py": {
+          "bytes": 2966,
+          "mtime_ns": 1789532149183912223
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_20b70a42",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_20b70a42",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_20b70a42"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "1058c01d1aec1c5b88cfe5d84bafdb44fa47bbd641728a23d35fb16bd497bb78",
+        "container.sif": null,
+        "solution/solve.sh": "ea76b9b9dfa301a3e5f71817f9dada4c53057582d28094d0cf55d648f9a59dad",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "1dc8d32732f77a3c592b3abcf994ed77e16e7d8f67ba862019ea3092adad5620",
+        "test_final_state.py": "ab711355b9d4aebc6d681e7c95bbe33f2b73a23bb09d6f19e4ba39f20afbea8c",
+        "test_initial_state.py": "ca111bf20b0d8489ee462521d71ad921b505d6b35174b707ece0c7d877217a7a"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1951,
+          "mtime_ns": 1789532201742620164
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789533069035564317
+        },
+        "solution/solve.sh": {
+          "bytes": 346,
+          "mtime_ns": 1789532212926287401
+        },
+        "task.json": {
+          "bytes": 2195,
+          "mtime_ns": 1789532204930149564
+        },
+        "test_final_state.py": {
+          "bytes": 3998,
+          "mtime_ns": 1789532220424537551
+        },
+        "test_initial_state.py": {
+          "bytes": 2879,
+          "mtime_ns": 1789532207040991946
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_211ac7bf",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_211ac7bf",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_211ac7bf"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "fc1cc8ba4f56ddec359c9cd7a25004308d85836cd4bec84ae9f7d309bff3ddf0",
+        "container.sif": "23621ebce122e639780abbc3f229773dd79af7d690bbb53a5c1ea75282bdd64a",
+        "solution/solve.sh": "e5e35aa5cee9d7e631e0c66df5ad5340775ca1303267dc571e086a503f1a7a43",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "37a873b9f3c3c416bfaf2d2b5a5b00ecd138f6d79ca6564119f776b153db8827",
+        "test_final_state.py": "b1b53eae5d35279106da531a406886089ddbf484c0b8ab2abbbac575c63b05f1",
+        "test_initial_state.py": "7dda950b345353c7ee382bc7dbf10c7b645389e0bb3db46679f114fabb83e1f5"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2141,
+          "mtime_ns": 1789532102325150424
+        },
+        "container.sif": {
+          "bytes": 49897472,
+          "mtime_ns": 1789533121483064019
+        },
+        "solution/solve.sh": {
+          "bytes": 411,
+          "mtime_ns": 1789532109699897893
+        },
+        "task.json": {
+          "bytes": 4791,
+          "mtime_ns": 1789532105221666677
+        },
+        "test_final_state.py": {
+          "bytes": 6164,
+          "mtime_ns": 1789532113997180465
+        },
+        "test_initial_state.py": {
+          "bytes": 2647,
+          "mtime_ns": 1789532106837315166
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_23852d09",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_23852d09",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_23852d09"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5e67e7ac32fef4b65c43320a9958b9b7406f97a6d5cc32abfe729fcdbb1b55c8",
+        "container.sif": "869f80f770fcae57062e2385eb85c663a054db1a4baac574eeef880093a8fdbc",
+        "solution/solve.sh": "b26ec87fd2fe88aad6cc94896c5c06710d6d17a3e2ccc60938c36962dc7c20cd",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "c75d307c37b2b4eb1c0139229c9f8a42ebf7b580a58b70dd76a3aff4ae556c21",
+        "test_final_state.py": "79b99d65bbfa8611090ca43c5d8bf35f70bf7f11f7766de98dffb2de80bd7758",
+        "test_initial_state.py": "071b452a0601d95c98b82ccb70caf3a5733a825902784030d7d9d781857d09a2"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1971,
+          "mtime_ns": 1789532051367644502
+        },
+        "container.sif": {
+          "bytes": 50425856,
+          "mtime_ns": 1789533174594557799
+        },
+        "solution/solve.sh": {
+          "bytes": 752,
+          "mtime_ns": 1789532063821472120
+        },
+        "task.json": {
+          "bytes": 4520,
+          "mtime_ns": 1789532055986672995
+        },
+        "test_final_state.py": {
+          "bytes": 9202,
+          "mtime_ns": 1789532067981085875
+        },
+        "test_initial_state.py": {
+          "bytes": 4527,
+          "mtime_ns": 1789532060577697175
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_376ab767",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_376ab767",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_376ab767"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "84ef8678aca219efa55ddf7e2d276ea773c176036f45df739ee484097328a7cd",
+        "container.sif": "a8219cd1a2fe433a47cd76d3345846f3d0bf70430d4214706ea59bf8b83b4cd2",
+        "solution/solve.sh": "f4687dd15c2618fe166104c47dc13fc2b8cac5e0715fb2e5f72d8fb8cf3c0966",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "07c1e59401660b3471343234dba8dec1d6b1d133a5a32f278e4abeddfd6fd343",
+        "test_final_state.py": "d24ba217fc11399ee381be2aca05b38a9be8ccfdb2c9cc5847c645ad7e0e962f",
+        "test_initial_state.py": "c677ff7e8d563a5169d35f1bfad5a55a9915e688f898e673fc0a041067aa8e3d"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1171,
+          "mtime_ns": 1789532256520551488
+        },
+        "container.sif": {
+          "bytes": 51105792,
+          "mtime_ns": 1789533236965963852
+        },
+        "solution/solve.sh": {
+          "bytes": 653,
+          "mtime_ns": 1789532265349899193
+        },
+        "task.json": {
+          "bytes": 3394,
+          "mtime_ns": 1789532260638888002
+        },
+        "test_final_state.py": {
+          "bytes": 5186,
+          "mtime_ns": 1789532270575406001
+        },
+        "test_initial_state.py": {
+          "bytes": 2123,
+          "mtime_ns": 1789532262481610670
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_3a4762bc",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_3a4762bc",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3a4762bc"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "b1771017f4bf5f7abb9caa80f878e6b532af6aa91e3927b5113ac29bef3ea860",
+        "container.sif": null,
+        "solution/solve.sh": "78a1a2c92d0c172284e04ffda52d4747de19c7bfb9247522f392bbf88cc94361",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "a11a90c89bfb24bc210c515d6ce6c3ce6406fe19a916feb2c41c34c433f6b00a",
+        "test_final_state.py": "6e3e68750d34418f8113859dcd2e201424f14e6655138081643981d91387e07b",
+        "test_initial_state.py": "f11279f6afb6f004d9cae86c8596de20b5ae74f30840167f4eb86573ba48a450"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2559,
+          "mtime_ns": 1789532238211181938
+        },
+        "container.sif": {
+          "bytes": 105500672,
+          "mtime_ns": 1789533307837289506
+        },
+        "solution/solve.sh": {
+          "bytes": 899,
+          "mtime_ns": 1789532246839490275
+        },
+        "task.json": {
+          "bytes": 7965,
+          "mtime_ns": 1789532241489685869
+        },
+        "test_final_state.py": {
+          "bytes": 11931,
+          "mtime_ns": 1789532254701011838
+        },
+        "test_initial_state.py": {
+          "bytes": 4744,
+          "mtime_ns": 1789532242921988879
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_3aa91448",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_3aa91448",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3aa91448"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "84f1db5b54e855385c599a95d9e3f75d13fc1a6a64b279b42e009ba586984bea",
+        "container.sif": "3f3c373c8e250f9ea4841df032983379efea6ae78dd06965f127726eaea9076b",
+        "solution/solve.sh": "3405e1126ddede997f6f789a1fdcfcda7f3358b07cf0d3de95e83db62ab94edc",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "ec3249d1a5fc8c7ba57047662afd2c0b28e133b66fbe036b22a204a94a5abde0",
+        "test_final_state.py": "a4190448f24c8de673ade0be117a30c1c4992620b5b2655d2b7cdaf628d101a2",
+        "test_initial_state.py": "1242798fd16c86376c64949841e1f0eab4ebd0f8431b3ee3397ea7f668e9f197"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1687,
+          "mtime_ns": 1789532165825635118
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789533379216610870
+        },
+        "solution/solve.sh": {
+          "bytes": 159,
+          "mtime_ns": 1789532181119020862
+        },
+        "task.json": {
+          "bytes": 3158,
+          "mtime_ns": 1789532176597900363
+        },
+        "test_final_state.py": {
+          "bytes": 3597,
+          "mtime_ns": 1789532185988766096
+        },
+        "test_initial_state.py": {
+          "bytes": 2171,
+          "mtime_ns": 1789532178119316944
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_3b9d29c0",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_3b9d29c0",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3b9d29c0"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "9b2dac32367e21708b49e102f9d6bf4563f3fe59c652a6f95fc50c87a3193eba",
+        "container.sif": null,
+        "solution/solve.sh": "6f40842b1692c3aae109e59cc6b8e3abae83a714a4d7a193c5e86b6980ee0044",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "208ee3e805d588d4f084fb7f9165bdad0276751923d46282b64d78286d2bda20",
+        "test_final_state.py": "05cda7ff53b1da483592543b490f080d8a4541b9ad5debc06be165f695e19a76",
+        "test_initial_state.py": "ac6f784db84f59726e57c089698e2871d5692ba4f4ee5272979645480b09f4a2"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2403,
+          "mtime_ns": 1789532287557669417
+        },
+        "container.sif": {
+          "bytes": 105582592,
+          "mtime_ns": 1789533454583894809
+        },
+        "solution/solve.sh": {
+          "bytes": 664,
+          "mtime_ns": 1789532295352743094
+        },
+        "task.json": {
+          "bytes": 5844,
+          "mtime_ns": 1789532290542378573
+        },
+        "test_final_state.py": {
+          "bytes": 5440,
+          "mtime_ns": 1789532299964331790
+        },
+        "test_initial_state.py": {
+          "bytes": 4387,
+          "mtime_ns": 1789532292078208957
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_3caa6434",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_3caa6434",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3caa6434"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "c4ec8a45b018b90e455e90df0d5e96cac23255a5b193e291ab9eba385fbfd6e7",
+        "container.sif": "4cec782ec4959deaa5ad16fb7d63d09154dae95f85da04e8d7fc2ef0f70d7610",
+        "solution/solve.sh": "83743b786913f13f707e50340a6dc73a212a6a18739c5149888498e4455247db",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "5f4589983ed7784139eccdfe2919a456ae70baf34c192194aaae9b506b9d0349",
+        "test_final_state.py": "325892e4784ec2f5730e4bcc10aea8fc42fd87191c32a42bc3475ee5937edbe4",
+        "test_initial_state.py": "32c367d96f151fa56038b3f2f2b4dbcb28f451e1d548f3f77e923293ed33c420"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1593,
+          "mtime_ns": 1789532069362084511
+        },
+        "container.sif": {
+          "bytes": 52920320,
+          "mtime_ns": 1789533514147329225
+        },
+        "solution/solve.sh": {
+          "bytes": 363,
+          "mtime_ns": 1789532081032423467
+        },
+        "task.json": {
+          "bytes": 3180,
+          "mtime_ns": 1789532076830419637
+        },
+        "test_final_state.py": {
+          "bytes": 5452,
+          "mtime_ns": 1789532085638201159
+        },
+        "test_initial_state.py": {
+          "bytes": 1874,
+          "mtime_ns": 1789532078251477514
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_3db1d1fe",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_3db1d1fe",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3db1d1fe"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "095ab0e6492ee5ea6929717c2bd1e0ec1ea8180495631e24037d5af583d95ae1",
+        "container.sif": null,
+        "solution/solve.sh": "fb0b8096813af98c0228f6d469379a568a8a23ca5972e4884609f77011b3b7fe",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "d2296032748f9a3c0a0e5e69b47d065b27ce12461e1ff9e1a55766ce7741ee0e",
+        "test_final_state.py": "96c3a73b4e2694d9a3264dc0faabbdffa5dd64816125026f8a61fcdb3fdb55fb",
+        "test_initial_state.py": "2f44ff87d7eb6089a8ad1bad3e85aeee7c468f68a0ee3be424db780eb142d0f7"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1702,
+          "mtime_ns": 1789532187522854979
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789533623838288266
+        },
+        "solution/solve.sh": {
+          "bytes": 967,
+          "mtime_ns": 1789532195189217970
+        },
+        "task.json": {
+          "bytes": 4286,
+          "mtime_ns": 1789532191037435389
+        },
+        "test_final_state.py": {
+          "bytes": 5830,
+          "mtime_ns": 1789532200012728126
+        },
+        "test_initial_state.py": {
+          "bytes": 4056,
+          "mtime_ns": 1789532192405328973
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_552a3961",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_552a3961",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_552a3961"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "c26fc4f5a941813de7b59238d07e47ce142c6be2282c6a08481f9401152b7765",
+        "container.sif": "f8e463d2bef617975b2962f063f20b950c6bdf6121dbb2dec32083eb32f18b70",
+        "solution/solve.sh": "49cea6c7146892f092af54d2306716eb7c8adeced0bb82c876142482e5ab59ca",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "d31928d6ca9e63b4971f53139dd5a47436cda64e683e817466d48fe21574905a",
+        "test_final_state.py": "7593b0b05f4000785da2817fc393085167201cf58968e51b8dbd06f41a757cde",
+        "test_initial_state.py": "6509b2873827019d9204dcd141c036bb685e1c2446ac73daa0dad958f4e54158"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1425,
+          "mtime_ns": 1789531969523106854
+        },
+        "container.sif": {
+          "bytes": 65642496,
+          "mtime_ns": 1789533697945585440
+        },
+        "solution/solve.sh": {
+          "bytes": 389,
+          "mtime_ns": 1789531977482310161
+        },
+        "task.json": {
+          "bytes": 2583,
+          "mtime_ns": 1789531972480670614
+        },
+        "test_final_state.py": {
+          "bytes": 4660,
+          "mtime_ns": 1789531982289345887
+        },
+        "test_initial_state.py": {
+          "bytes": 2283,
+          "mtime_ns": 1789531974122755582
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_5bd12beb",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_5bd12beb",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_5bd12beb"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "1aacdc2a231540e5480103a6bdb6f3a2e1a3cebcfca4f861a7e73b044bd39432",
+        "container.sif": "d807aabc9580daf738cc859d56c5b4423018632dcd9239412dc61503c0ced64d",
+        "solution/solve.sh": "d65d651cc0d0d182f55f3afb07b1d0a805118eedc960295ab91370c8d555ca50",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "a4fa77dc50cf91017f72ab1d653f3fb2734ef37bb1f7fcf9754156e12fa05138",
+        "test_final_state.py": "615ba41a2d96059a9a063dd230a572df18dfe4e3a396763e2fdb4ea5bea15ad4",
+        "test_initial_state.py": "95ec1c670d57013e769c1cd398061d2d5b9db583285cac5a15cfd3bf297f7a9c"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2515,
+          "mtime_ns": 1789531997507239405
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789533015172078602
+        },
+        "solution/solve.sh": {
+          "bytes": 416,
+          "mtime_ns": 1789532011162506517
+        },
+        "task.json": {
+          "bytes": 4610,
+          "mtime_ns": 1789532001542904394
+        },
+        "test_final_state.py": {
+          "bytes": 5958,
+          "mtime_ns": 1789532018418126850
+        },
+        "test_initial_state.py": {
+          "bytes": 3791,
+          "mtime_ns": 1789532004022902526
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_5e01077c",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_5e01077c",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_5e01077c"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "bee72d323f825f6443b2f568893c3748a19ad0aaa7789455b4c6d284df02cc71",
+        "container.sif": "de59aaddfd20684eafc9b9dc02ee87475779dfc887417621307d2d7b77be528f",
+        "solution/solve.sh": "343fd855cda70158091c87e98dc47f67c0399612295396e7d7d5573761a5d41c",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "04c87d8b9dd0018c5a440130b2ebaa6e677e4cdcc39397ad5883dea21e96137d",
+        "test_final_state.py": "a448ca9b4b235797c0ef95acf1c804c83afab3852e8f8ba793569e0fa26018ef",
+        "test_initial_state.py": "7866f73e8a695052788656044375a8084f3ef3861d28bd9e5335b74eff815e73"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1950,
+          "mtime_ns": 1789531934857930426
+        },
+        "container.sif": {
+          "bytes": 50331648,
+          "mtime_ns": 1789533075719500535
+        },
+        "solution/solve.sh": {
+          "bytes": 2046,
+          "mtime_ns": 1789531942767088027
+        },
+        "task.json": {
+          "bytes": 6172,
+          "mtime_ns": 1789531937441133765
+        },
+        "test_final_state.py": {
+          "bytes": 7886,
+          "mtime_ns": 1789531946188319863
+        },
+        "test_initial_state.py": {
+          "bytes": 3158,
+          "mtime_ns": 1789531938554600355
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_609ebf49",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_609ebf49",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_609ebf49"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "c0099a5855c2206fbe2d9fde67d5cec341821f8e1c4d78832d3905b6e0d93988",
+        "container.sif": null,
+        "solution/solve.sh": "60cdfddfc918d3baf4d713eb883b4fc012e6d56e6b888167210804c1f174c066",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "1b2698fe6555a208d8ac476f5b3b1153c443de530c49091a6fbf27be590646af",
+        "test_final_state.py": "1db333e60d451cae1abac663cb7a03561b834540aefa89fe2e7db156cf5f88c8",
+        "test_initial_state.py": "0ccd5e9f458f123346a1a5147aa856a7788f20bff5cfff48c4979075cc0e1d32"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1237,
+          "mtime_ns": 1789532087375193952
+        },
+        "container.sif": {
+          "bytes": 105144320,
+          "mtime_ns": 1789533128474997354
+        },
+        "solution/solve.sh": {
+          "bytes": 156,
+          "mtime_ns": 1789532096080145933
+        },
+        "task.json": {
+          "bytes": 3273,
+          "mtime_ns": 1789532090954034288
+        },
+        "test_final_state.py": {
+          "bytes": 4955,
+          "mtime_ns": 1789532100899851711
+        },
+        "test_initial_state.py": {
+          "bytes": 3263,
+          "mtime_ns": 1789532092907132836
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_625695b5",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_625695b5",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_625695b5"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "e0f3f63ef96a034438fc52b8d0678ff4b8f596fc9ee53491ebf640fc84dca494",
+        "container.sif": null,
+        "solution/solve.sh": "1d928bf8f8f751ea327cd26bb065b5620127746781e01fc9ff25b408925a9df3",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "9fa1ef86cc5c7ab4c7b912a749f5c812957b5d37c116b2549a0a82b4174f8d35",
+        "test_final_state.py": "72825137d951cc3fb3576a971476339c9ce56911d84b15cf899c0d7e2fcc6030",
+        "test_initial_state.py": "e2b387d63987b10d57d74dd64f4fdbbbb401d0fa464476d1a70368916c0db8cb"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 3028,
+          "mtime_ns": 1789531958142146669
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789533202190294948
+        },
+        "solution/solve.sh": {
+          "bytes": 696,
+          "mtime_ns": 1789531963876384046
+        },
+        "task.json": {
+          "bytes": 5582,
+          "mtime_ns": 1789531960368589933
+        },
+        "test_final_state.py": {
+          "bytes": 7577,
+          "mtime_ns": 1789531968080260669
+        },
+        "test_initial_state.py": {
+          "bytes": 5308,
+          "mtime_ns": 1789531961600670576
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "turn_credit_pilot_v1",
+      "source_order_key": "task_000000_69c294b2",
+      "source_path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks/task_000000_69c294b2",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_69c294b2"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "21b7c3194d2d0ef349ae394039d486c04ad52bfc0aa2ff9834b6344546667de7",
+        "container.sif": "3f3b02b6f6a76e2bac92db25df4ac9d1b1577e51bc08cf34e71f76fca8e4e75d",
+        "solution/solve.sh": null,
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "e17ab0b0f6c4bb1fb70555783d7705cb23d52d0c7e7b307d92f4025e6ce19fc1",
+        "test_final_state.py": "03d303218ef8740735caa46bc67b9ed452038fdd85789f091200c40be78e5409",
+        "test_initial_state.py": "b636657cbed4f87b54dafaf86b2e711ca2189bb4219cebf57c82b46a3539681a"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 718,
+          "mtime_ns": 1789371599000000000
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789374784938461774
+        },
+        "task.json": {
+          "bytes": 2187,
+          "mtime_ns": 1789371600000000000
+        },
+        "test_final_state.py": {
+          "bytes": 4614,
+          "mtime_ns": 1789371607000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 1566,
+          "mtime_ns": 1789371600000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": false,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime08",
+      "source_order_key": "task_000000_02c76919",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime08/tasks/task_000000_02c76919",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_02c76919"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "481b54be5e7d29f3a37e11353fd1414d5756656eb00cfca9f3e013ff44f07067",
+        "container.sif": "e6f15850a333bd83868bacabdeb5829cc7f83a3184aa4a4c96d53d876bd0e512",
+        "solution/solve.sh": "3cd455e737da725fe1ba65ab9aab06e8c7ec75565a6e8fa312fd1778bd71613f",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "e2b0ec694e3b5734f86ba927bfd49ddf0da5e24daf47b069250fb5151cff1020",
+        "test_final_state.py": "8063bbdc23454501b82dcbd6bd6988bbb081a36f666fe8081baa5c1dd13f5476",
+        "test_initial_state.py": "862a89b3d74e3e92c6a738110d05546c36fc9133c7446cd8e2d8efe1c0be3ab9"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1241,
+          "mtime_ns": 1789383555000000000
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789383887664815504
+        },
+        "solution/solve.sh": {
+          "bytes": 560,
+          "mtime_ns": 1789383556000000000
+        },
+        "task.json": {
+          "bytes": 3442,
+          "mtime_ns": 1789383556000000000
+        },
+        "test_final_state.py": {
+          "bytes": 3702,
+          "mtime_ns": 1789383556000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 2018,
+          "mtime_ns": 1789383556000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_0033979a",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_0033979a",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0033979a"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "9caee9f40a78c33d3485d11659eab334804a83148bb31ea8af70415511860df2",
+        "container.sif": "c88dce26a90f0028295ad26db0dd1acad18895ace74c811282307ca5d2d54073",
+        "solution/solve.sh": "ca1cd90f04cbc234e359e10e380e239ef99470a270184782ce0bb9b314cb6c59",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "67653499218b12df7a6f6d1e9700e8fb8483977eb605ca1a401d542fe8bba57c",
+        "test_final_state.py": "6a8b43a55daf679a940b9f4a69fda4695edb8570679575362b7f7d6749214666",
+        "test_initial_state.py": "5145f19c37ce20ca7e9a5df00928fbfa7d72ea1b6b6ddf8beca2d1eb7eaf72da"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 832,
+          "mtime_ns": 1789383556000000000
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789383953064606775
+        },
+        "solution/solve.sh": {
+          "bytes": 866,
+          "mtime_ns": 1789383556000000000
+        },
+        "task.json": {
+          "bytes": 4403,
+          "mtime_ns": 1789383556000000000
+        },
+        "test_final_state.py": {
+          "bytes": 7097,
+          "mtime_ns": 1789383556000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 2401,
+          "mtime_ns": 1789383556000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_003d339f",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_003d339f",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_003d339f"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "8726fcf37aff47a0aa27af223132ce82ee4a9eb1c14dd3c9ef5059d5807a65f3",
+        "container.sif": "791265255bd527937ff4cf82ecac0778c16a8aabfa2f647ccca2d990d02cfe45",
+        "solution/solve.sh": "ea25af999fb7cd599bceeba05232c7cbc2e4d1cf679b115fd72c5bd34768770d",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "9aecd51a1958ccbef7638731e61a68a20d706bed6ad564a190b7ccaf750b17fb",
+        "test_final_state.py": "2642f917ff4797341ad2c2ee552b3c72db95e9e47f469357dbc50b22022aae7c",
+        "test_initial_state.py": "8b6c588981051bd83692ba0aa530bb807a6f82d18acd3138cd7d3e0329bf7989"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1577,
+          "mtime_ns": 1789383556000000000
+        },
+        "container.sif": {
+          "bytes": 55099392,
+          "mtime_ns": 1789383995632469958
+        },
+        "solution/solve.sh": {
+          "bytes": 318,
+          "mtime_ns": 1789383556000000000
+        },
+        "task.json": {
+          "bytes": 5435,
+          "mtime_ns": 1789383556000000000
+        },
+        "test_final_state.py": {
+          "bytes": 7338,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 1845,
+          "mtime_ns": 1789383556000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_0063591c",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_0063591c",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0063591c"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "e2ef50e6f3a0c0880d50790905b8c78e68c0d6c5e054177924664d2b693fb1ed",
+        "container.sif": "7869d8d4fc76871c1fede517fc87e21812adca879509222b9b619a2f9f21dff7",
+        "solution/solve.sh": "bae04378d19200aaaf78e96f67ba377e3e9404b80fee88f28b55fd419264796d",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7d27858b4f0280e1d02a5665188104c8b1e4e4717a5a66951de04473c3326043",
+        "test_final_state.py": "d6a8a56a669b4d06c11fc1f4b210adbbec1ee5638c8ca496de177c9a6441f6b3",
+        "test_initial_state.py": "51e6bc878f412d50f1b48c7963e2edc0ecc8f722122463ec23a0eec1afeb4cd4"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1677,
+          "mtime_ns": 1789383557000000000
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789384045828307758
+        },
+        "solution/solve.sh": {
+          "bytes": 2025,
+          "mtime_ns": 1789383557000000000
+        },
+        "task.json": {
+          "bytes": 6130,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_final_state.py": {
+          "bytes": 11732,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 3091,
+          "mtime_ns": 1789383557000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_0090c771",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_0090c771",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0090c771"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "b933553754fc11be821f2f4576a3d91a99df52127722b9f49e5d24eb680d741e",
+        "container.sif": null,
+        "solution/solve.sh": "5746060516e00602fb33989e767ba3d1861aebe36af1eb2c4ce386072fab7050",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "1f637a5b2630544d58cf29f719e0b1e37b59310b29891ff84671850cdefff050",
+        "test_final_state.py": "0323e2e974308a75c1a3fded6e50924364336424fac33cd16bb94e5826b44237",
+        "test_initial_state.py": "c2f34a963389100b79a78d48c4d689070abeee6d50d521d222821c8f325cf4c3"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1519,
+          "mtime_ns": 1789383557000000000
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789384087780171530
+        },
+        "solution/solve.sh": {
+          "bytes": 217,
+          "mtime_ns": 1789383557000000000
+        },
+        "task.json": {
+          "bytes": 2022,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_final_state.py": {
+          "bytes": 5286,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 3513,
+          "mtime_ns": 1789383557000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_009a1afa",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_009a1afa",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_009a1afa"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "9e38e6a9cb1f2c4a018be90d5a051c4d19da2e7348c82d1fc63bf9815d056443",
+        "container.sif": null,
+        "solution/solve.sh": "cf728da3912254966e919eb37359905742a503788cd024bbd47b00ce29227b3e",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7e9eb280f2f77979ce21165401e2249aff3c121ac1855a14d7fc6d42c1f9137b",
+        "test_final_state.py": "686618f3a36256d737ef4aa56d5b0293fb065958f89f4f033ae065f48bd68d49",
+        "test_initial_state.py": "b50316e2981b338b5c8b9254f3c9e3724d63f29ace1914023a9bc0475fa7d665"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1383,
+          "mtime_ns": 1789383557000000000
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789384140328000114
+        },
+        "solution/solve.sh": {
+          "bytes": 148,
+          "mtime_ns": 1789383558000000000
+        },
+        "task.json": {
+          "bytes": 3567,
+          "mtime_ns": 1789383557000000000
+        },
+        "test_final_state.py": {
+          "bytes": 3916,
+          "mtime_ns": 1789383558000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 2102,
+          "mtime_ns": 1789383557000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_00ac916d",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_00ac916d",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_00ac916d"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "589a396588deacda39e8a48355a6919e5e4385b5c318d3207400a7414b1ec4c3",
+        "container.sif": "93eb26b0d4ba9a9071ff5ee4fe1cfb74698c9441d8bfcf62d2c9aa1356088c2f",
+        "solution/solve.sh": "6edacccd183649d6a2ddbaa0fb78b1b668c3a321c635b0b4f4e39c0d19f4d5b8",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "df4e9456cbbd715f604220226001809232fc5475d90cdac41d59151b05ccc2ed",
+        "test_final_state.py": "fcf5f4a22724b875ff61a9df1ba65c814c8842c59eb98dfab51c136278a71074",
+        "test_initial_state.py": "424da442792d906a3e7a871e46f2f5bcfefe88bed5a5ba2d5249330dff1238c0"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1462,
+          "mtime_ns": 1789383558000000000
+        },
+        "container.sif": {
+          "bytes": 55197696,
+          "mtime_ns": 1789384189291839685
+        },
+        "solution/solve.sh": {
+          "bytes": 2754,
+          "mtime_ns": 1789383558000000000
+        },
+        "task.json": {
+          "bytes": 3293,
+          "mtime_ns": 1789383558000000000
+        },
+        "test_final_state.py": {
+          "bytes": 5650,
+          "mtime_ns": 1789383558000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 1752,
+          "mtime_ns": 1789383558000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_00b7d96d",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_00b7d96d",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_00b7d96d"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "3d062cef51ed5f0dc382abf19d900c20064e232453ec5ab024bba98d382e8134",
+        "container.sif": "d3f9a91ee5ab742726af880570a025be5530ebe3449ead8a0bc1252bd4ee8e61",
+        "solution/solve.sh": "11a0b36ea723de8cb0a3dbd2074e352590a7940ab6ab7ed5340b2cd62647fb15",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7575922ef4aeade3bdb139de5449e024bf16a6e04248612cc6056cd7a50d08a8",
+        "test_final_state.py": "eec13ef95a9f57b9ae7166ad7505f7fd7ec7e8ae471bbb5976479aac6ca720ad",
+        "test_initial_state.py": "a853ae8117172e4c2487c7ddcb875ee2348013ef45d16d846138ef74ec579e29"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2076,
+          "mtime_ns": 1789383558000000000
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789384225403720971
+        },
+        "solution/solve.sh": {
+          "bytes": 272,
+          "mtime_ns": 1789383558000000000
+        },
+        "task.json": {
+          "bytes": 3318,
+          "mtime_ns": 1789383558000000000
+        },
+        "test_final_state.py": {
+          "bytes": 6176,
+          "mtime_ns": 1789383558000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 3733,
+          "mtime_ns": 1789383558000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_00e67104",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_00e67104",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_00e67104"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "b6525d236dc623a442631b3f4cf3074dfe1648def5a1a3c94d1209aaacdbbdd6",
+        "container.sif": "e5fc29ea91ef1a6a73e415309e091e6144e0cc69ade3b72245c0da4046c7d9bf",
+        "solution/solve.sh": "f47cd006d930367b9461b4987ef9ccc3566fb19af9220cda9277cb49ab28d51e",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "6fb0de49582349520f017a6a20e6a1814bb9f6c96deb19adfad1ec92523df28c",
+        "test_final_state.py": "65400e74404a368ebc06d14c8aa77f1cc09bb98a9fc3db8e3cdd7c82fd2fbc62",
+        "test_initial_state.py": "2456cc83295525db7a30d73f1c700abbf170ce6b70bf30d86d16ebefe3c2b2c2"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1574,
+          "mtime_ns": 1789383559000000000
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789384265783587858
+        },
+        "solution/solve.sh": {
+          "bytes": 894,
+          "mtime_ns": 1789383562000000000
+        },
+        "task.json": {
+          "bytes": 1686,
+          "mtime_ns": 1789383560000000000
+        },
+        "test_final_state.py": {
+          "bytes": 5722,
+          "mtime_ns": 1789383562000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 3120,
+          "mtime_ns": 1789383560000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_010b99da",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_010b99da",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_010b99da"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "b0189b6ca9590a062c00795a549e4d3f3418062c36457cd9528da5728f6b596a",
+        "container.sif": null,
+        "solution/solve.sh": "8919e9d348724d386423676e0086cea05ad8d6a073338fa891c4f235e1cbd5ee",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "fdafa33b9b96aa24361447ef805a20e400661fa4d137df5b0dd17aae9992c69c",
+        "test_final_state.py": "8f81a79f78a0622b77098acfed1d1f1aacaee78cc0bcf5c50606d627958adaa1",
+        "test_initial_state.py": "2d03ce5e8f769d6e1dd0c1ffdea986d3d28406a311ff65b69ebbaf95494f9f74"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 805,
+          "mtime_ns": 1789383564000000000
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789384308355447127
+        },
+        "solution/solve.sh": {
+          "bytes": 565,
+          "mtime_ns": 1789383566000000000
+        },
+        "task.json": {
+          "bytes": 3378,
+          "mtime_ns": 1789383564000000000
+        },
+        "test_final_state.py": {
+          "bytes": 4321,
+          "mtime_ns": 1789383567000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 2042,
+          "mtime_ns": 1789383565000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_010d25ed",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_010d25ed",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_010d25ed"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "9a4c86c986e2935603b9b59c7b5e0ca895f0544139380f7a56120c56cb787554",
+        "container.sif": null,
+        "solution/solve.sh": "411bac4734618f4d990b16e09be94a94f88479e9fe11179510db52dcb266581f",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "d32c851fe5bf8063d1f64f496b00f29131a1bd9f4e2d444f01a5eb82968cecce",
+        "test_final_state.py": "2f3ab2fd1bc32289eab8f9c4f433a7a5bb6fbc8ce9f179b7dd5283dac6e74bc3",
+        "test_initial_state.py": "d8c84831aa66752e41be7133be857d96ce1c7a7db6ddba62162bef738c70076b"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1303,
+          "mtime_ns": 1789383568000000000
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789384346351321212
+        },
+        "solution/solve.sh": {
+          "bytes": 458,
+          "mtime_ns": 1789383571000000000
+        },
+        "task.json": {
+          "bytes": 3873,
+          "mtime_ns": 1789383569000000000
+        },
+        "test_final_state.py": {
+          "bytes": 6981,
+          "mtime_ns": 1789383571000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 2822,
+          "mtime_ns": 1789383569000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_010fa6d9",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_010fa6d9",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_010fa6d9"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "9df57f51d1db489dd6607b093e1cff88ac4d15508e631388e777270b2531d894",
+        "container.sif": null,
+        "solution/solve.sh": "ae73bc1fdba859b4d88ed33e36091bf2351241fb9ed2664d66703f1d58add6ee",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "87895020cefe999796f66f6345560f2be100e6d158f1902f57ed53381462be00",
+        "test_final_state.py": "06796ff3820d8ca8a67ccd88c29efdcde273b5b78d14da9730efc001e87dc3e5",
+        "test_initial_state.py": "f7aed28cc54c5c8107e45c1b9a58afc7d29908561427ab8c738efa047f8fc27d"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 769,
+          "mtime_ns": 1789383573000000000
+        },
+        "container.sif": {
+          "bytes": 106348544,
+          "mtime_ns": 1789384392575143374
+        },
+        "solution/solve.sh": {
+          "bytes": 585,
+          "mtime_ns": 1789383577000000000
+        },
+        "task.json": {
+          "bytes": 3850,
+          "mtime_ns": 1789383574000000000
+        },
+        "test_final_state.py": {
+          "bytes": 5794,
+          "mtime_ns": 1789383578000000000
+        },
+        "test_initial_state.py": {
+          "bytes": 2227,
+          "mtime_ns": 1789383575000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime09",
+      "source_order_key": "task_000000_0119f5d7",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks/task_000000_0119f5d7",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0119f5d7"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "7acc5a54b3837ff15b1f3f013d6ccbcc41063c67677861d6f13b263b3faf7962",
+        "container.sif": null,
+        "solution/solve.sh": "207cb85fed26e92cad77300ffcfac5df00b32e5cfe2378890b21d345ab75434c",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "55c8659dee5ef3bf6c7c238099eebd0764ad6ec7521bd503591e7b176e7f0d9d",
+        "test_final_state.py": "b9a8e0de685ca0b79e46873c39cbff6da1e06f9e2424a0469649ede4defc31a9",
+        "test_initial_state.py": "c6d6d502d1d242631b76156f63fda00e65f74867c0004aee228bae352140a7ce"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1217,
+          "mtime_ns": 1789400000762407986
+        },
+        "container.sif": {
+          "bytes": 113225728,
+          "mtime_ns": 1789400351021686885
+        },
+        "solution/solve.sh": {
+          "bytes": 660,
+          "mtime_ns": 1789400000434408587
+        },
+        "task.json": {
+          "bytes": 2747,
+          "mtime_ns": 1789400001022407509
+        },
+        "test_final_state.py": {
+          "bytes": 6297,
+          "mtime_ns": 1789400000214408989
+        },
+        "test_initial_state.py": {
+          "bytes": 1999,
+          "mtime_ns": 1789400000666408162
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_02c27199",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_02c27199",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_02c27199"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "31da08cb3adb5549821dec3e2640b98cad9766791bfd0a25de15b0d6104d62fa",
+        "container.sif": "fe2435c00bbd937c7a33e132d5dc388ee0915b6536b30390b43cfbdcc7baa155",
+        "solution/solve.sh": "f2a72c7bece825a5ba8aea64d22c47837b118c5b1d71fcfb41a7c35a941daa92",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "fc9aa69ff917b2fe9c43a664d2e7598951b712f7d2e0f0aa992a01d623803dfc",
+        "test_final_state.py": "217165752a9a23e2014af092861db36eb347616e15ef997329fb5cb585102d8f",
+        "test_initial_state.py": "c2279a4ff4b10c7d4a484501ddd914ad4fc00832d09627028d3db30d44ee8082"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2157,
+          "mtime_ns": 1789400002074405585
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789400799472619750
+        },
+        "solution/solve.sh": {
+          "bytes": 442,
+          "mtime_ns": 1789400001674406316
+        },
+        "task.json": {
+          "bytes": 5207,
+          "mtime_ns": 1789400002262405239
+        },
+        "test_final_state.py": {
+          "bytes": 6758,
+          "mtime_ns": 1789400001530406580
+        },
+        "test_initial_state.py": {
+          "bytes": 4733,
+          "mtime_ns": 1789400001978405764
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_06845958",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_06845958",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_06845958"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5d9f55740c4e894d377dd9b73fc4d297136078a08eabe8f22a2940cd8ba764df",
+        "container.sif": "6a4a08c21b1caffcddb8b01fcfffa9842b71a001a4f281e2532644fdc021b803",
+        "solution/solve.sh": "9bb9e4c2fdd0223fc855343dc2a5821b163bd9bbf2a99843236f4bf40223dd00",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "4280ec9d906108f06572740e742a1da47d79f0cb5f45f96460ea865d1c87bf64",
+        "test_final_state.py": "bac2400c99433f9301e04e096d908b3a1227afd8c72c1f85ab3c0e07e60f942a",
+        "test_initial_state.py": "9e7f4cc197374ec50b3aa0d7eb66d38c10c5c6baad070881f017a275198b2b6d"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2434,
+          "mtime_ns": 1789400003458403045
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789400665608948919
+        },
+        "solution/solve.sh": {
+          "bytes": 531,
+          "mtime_ns": 1789400003054403786
+        },
+        "task.json": {
+          "bytes": 4873,
+          "mtime_ns": 1789400003794402428
+        },
+        "test_final_state.py": {
+          "bytes": 6307,
+          "mtime_ns": 1789400002838404181
+        },
+        "test_initial_state.py": {
+          "bytes": 3560,
+          "mtime_ns": 1789400003362403222
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_090b53a5",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_090b53a5",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5cf932ec741c9458d86f737f8ca521f236ce9a04f577fbe1873981bdd463a02b",
+        "container.sif": null,
+        "solution/solve.sh": "3fd1a23be1bc8f434cd8319e54e76b1e1b6f1df821a91ed597af88613bb5cf81",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "68ec80f28a9a10bc1bb815ad771486961de0f3aa75225a1a888ab160f484aff4",
+        "test_final_state.py": "a90eab06fda6e6af222f9ce29a6be12452bbbfcefd16772894978eed15c2e4b2",
+        "test_initial_state.py": "65729292726c534fc7e5d1644781a55b145eb784fdc79bf1ba8b94569756f441"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2361,
+          "mtime_ns": 1789400005022400172
+        },
+        "container.sif": {
+          "bytes": 104820736,
+          "mtime_ns": 1789400740092766605
+        },
+        "solution/solve.sh": {
+          "bytes": 522,
+          "mtime_ns": 1789400004602400943
+        },
+        "task.json": {
+          "bytes": 4901,
+          "mtime_ns": 1789400005370399537
+        },
+        "test_final_state.py": {
+          "bytes": 5260,
+          "mtime_ns": 1789400004366401376
+        },
+        "test_initial_state.py": {
+          "bytes": 3773,
+          "mtime_ns": 1789400004922400355
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_0acea65f",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_0acea65f",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "a6de8357c8f21b7a2d5030136afff45a82f9d3ea83d435b0820ff3c765120948",
+        "container.sif": null,
+        "solution/solve.sh": "011dfae0ed7b0ca4a489d728417073a7a77ceb48a286c53b7302b76ac90d62cc",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7499741985703e39a4936b84a992df4aeb13d0514328769acf87bc6f5574a04a",
+        "test_final_state.py": "b87f8780b661e76cd20282b7b1dc9a006081f79dd04a0b424951294d3ebddcd9",
+        "test_initial_state.py": "f0dbee478d4febc2ee676162d9351c84e25786a2ec2e003840c3c6020e65aad8"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1743,
+          "mtime_ns": 1789400006610397254
+        },
+        "container.sif": {
+          "bytes": 104816640,
+          "mtime_ns": 1789400948580246081
+        },
+        "solution/solve.sh": {
+          "bytes": 917,
+          "mtime_ns": 1789400006198398011
+        },
+        "task.json": {
+          "bytes": 4872,
+          "mtime_ns": 1789400006938396651
+        },
+        "test_final_state.py": {
+          "bytes": 7421,
+          "mtime_ns": 1789400005966398438
+        },
+        "test_initial_state.py": {
+          "bytes": 3494,
+          "mtime_ns": 1789400006510397437
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_188c3217",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_188c3217",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "d85073bb325527bd009381421cf8a4bf77972c6b5e9ff785785a02ab1477280f",
+        "container.sif": null,
+        "solution/solve.sh": "131d1acb7b04d88e2ccc4023d8a63638a188335e29da5e80ba054ae6b50ce161",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "3027940f38ab57859c3ba4fd0aa121c3ca9498fa67812ec03793a0c2df4730f9",
+        "test_final_state.py": "e1bad5ccafd8211f5f3abb2f5bf23b3531dbf760d073fa85d9b85c19dcb85e88",
+        "test_initial_state.py": "efbbaa56d2b739d57113eff1bb1d5580089005b2584d8ffb66544c9cabe166b6"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1653,
+          "mtime_ns": 1789400008130394453
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789401115971819847
+        },
+        "solution/solve.sh": {
+          "bytes": 825,
+          "mtime_ns": 1789400007654395331
+        },
+        "task.json": {
+          "bytes": 5278,
+          "mtime_ns": 1789400008462393841
+        },
+        "test_final_state.py": {
+          "bytes": 6868,
+          "mtime_ns": 1789400007510395597
+        },
+        "test_initial_state.py": {
+          "bytes": 3460,
+          "mtime_ns": 1789400008038394623
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_2129b0c0",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_2129b0c0",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_2129b0c0"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "e33a5b93d407ee7e171c31e0d057a42967ce301cda577fdccb5a47b73f687451",
+        "container.sif": "be99c1b71e54f2c0284e94eabd79795aa4c143df9303b5a384b73fc6033c1b53",
+        "solution/solve.sh": "c1d69dd7ba2e6f4fe82be082355deed5fa7dbdfb504cfda2384d55a74520980d",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "9c242c7e8cf88bc532ce22a480b8a9f41caf3ed910dfcf955ebf1f37eb8aff28",
+        "test_final_state.py": "b1e0993090135ba9848acba0f9c76f761af76011340f33cf9a41bbcda50e8fcd",
+        "test_initial_state.py": "a3444d14a1c399e5471bf0207cd07690c91c465707d2f118f7d6170ca0e2fa48"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1911,
+          "mtime_ns": 1789400009682391592
+        },
+        "container.sif": {
+          "bytes": 50425856,
+          "mtime_ns": 1789401276223406812
+        },
+        "solution/solve.sh": {
+          "bytes": 287,
+          "mtime_ns": 1789400009206392469
+        },
+        "task.json": {
+          "bytes": 3206,
+          "mtime_ns": 1789400010038390934
+        },
+        "test_final_state.py": {
+          "bytes": 5154,
+          "mtime_ns": 1789400009062392735
+        },
+        "test_initial_state.py": {
+          "bytes": 4113,
+          "mtime_ns": 1789400009586391771
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_22baf5ef",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_22baf5ef",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_22baf5ef"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "a7b080696470c5277e30c490292c44dc2b45ff543a457e43dc4a9e93550ac04f",
+        "container.sif": "5bd7f39304e17715647d81fe2ad56151d5c87511bdafebf327bcd281ed4097de",
+        "solution/solve.sh": "b840676bf99d8db4adc95e5ad75b59e74ce6cfeaa3db56cb79d2387c3f52d8e5",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "ad696a3600428ef30f696e40684549ef26af050a410428156b76c711187e1b12",
+        "test_final_state.py": "22ac5b6120596199a414ae3ef33aecc9a16d8bb3517e935e0aedd775d1657623",
+        "test_initial_state.py": "19e85632587013372a0ac6084ec299d8de76bb48e2e0fa5d29daa6861a62ff8f"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 903,
+          "mtime_ns": 1789400011282388638
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402108825222351
+        },
+        "solution/solve.sh": {
+          "bytes": 650,
+          "mtime_ns": 1789400010786389554
+        },
+        "task.json": {
+          "bytes": 5226,
+          "mtime_ns": 1789400011638387981
+        },
+        "test_final_state.py": {
+          "bytes": 6686,
+          "mtime_ns": 1789400010634389835
+        },
+        "test_initial_state.py": {
+          "bytes": 1936,
+          "mtime_ns": 1789400011186388814
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_283f8836",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_283f8836",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5c2b575de36515f547b6ee2149db8ef3552bb10af18e6dba80f376d416366a60",
+        "container.sif": "62e60c0fc5d9a9cdac8ff3e6173f3e21be39b9e0bd215c9c549bc1883bdf7e7c",
+        "solution/solve.sh": "9fe5cf9f47c62785ef326a21d1bd368e0891885c1f34ed8159a9ce2b3efd1fb4",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "a4e10a25c77c756928153f7e21cd705f8b7b01a2c92df5f09c3ac83649dc041b",
+        "test_final_state.py": "e33ce9c2f756e0200102abbb2d6ac4dd11767089b0a1bc226b2a8dd362ebdc6c",
+        "test_initial_state.py": "8f4b8b03ef96342f16bdd9c3c8b88e7cf71f7b25c51b51df4b0a5de8355e99c4"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1944,
+          "mtime_ns": 1789400012890385665
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789401347655221522
+        },
+        "solution/solve.sh": {
+          "bytes": 673,
+          "mtime_ns": 1789400012470386444
+        },
+        "task.json": {
+          "bytes": 2823,
+          "mtime_ns": 1789400013230385034
+        },
+        "test_final_state.py": {
+          "bytes": 7122,
+          "mtime_ns": 1789400012234386877
+        },
+        "test_initial_state.py": {
+          "bytes": 3806,
+          "mtime_ns": 1789400012786385855
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_285a29d3",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_285a29d3",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "3fe11e04f7dde75f6c6c68e1d55c4c0eddc555e70ae8d2783e7391626669a1ae",
+        "container.sif": "510efa2c09fd5a7265ebadd1119369e08c0b2dcdef5aeb8167c0c53e4ee84253",
+        "solution/solve.sh": "709c8cdb0e7accafc76957bf4f62847ced6b1e61aa8e4de986f71d4a3e60568a",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "d1dd9afdd6343b79b90f31527dd4e6a4b870a111dabc9fb09c1228ed1e32122b",
+        "test_final_state.py": "f0996f75de3786694f19f27a2edbe86048989de6e3c611fd60240503a19aead7",
+        "test_initial_state.py": "3eb59cef54c9b2cb640e0f1eedfbf9fdc6001194e51e51638fb9d51dc3f62863"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1212,
+          "mtime_ns": 1789400014450382774
+        },
+        "container.sif": {
+          "bytes": 55341056,
+          "mtime_ns": 1789401468686906151
+        },
+        "solution/solve.sh": {
+          "bytes": 184,
+          "mtime_ns": 1789400014034383547
+        },
+        "task.json": {
+          "bytes": 1738,
+          "mtime_ns": 1789400014782382159
+        },
+        "test_final_state.py": {
+          "bytes": 3789,
+          "mtime_ns": 1789400013802383975
+        },
+        "test_initial_state.py": {
+          "bytes": 3024,
+          "mtime_ns": 1789400014354382953
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_325e2f23",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_325e2f23",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "cdde4513946150575a4662217d3ce7aaa871482d96222d3089b570c928197f85",
+        "container.sif": "bf48726dd81d8f17507d0181f8578fa49363189390f5efbc03216bf155c8b55b",
+        "solution/solve.sh": "449cabdaef976b6cf2fc34d2d7a0af58020fbd8fa79c7e2ae310bff1008d54b9",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "70a58d95f4095d40964c2ad9c083468dcfaf762d0db04a3e07c1fcd715bca198",
+        "test_final_state.py": "8bee657e231bc3372aeca1f861d27c96b94b48c55b1580abfca69c0a5d4da4bf",
+        "test_initial_state.py": "5e8b6af7b5b2fed0b5db155eaf992810ea3338bc1cd83e42f44e8e4867b20a7f"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1219,
+          "mtime_ns": 1789400015998379904
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789401597994567843
+        },
+        "solution/solve.sh": {
+          "bytes": 208,
+          "mtime_ns": 1789400015518380795
+        },
+        "task.json": {
+          "bytes": 1981,
+          "mtime_ns": 1789400016354379243
+        },
+        "test_final_state.py": {
+          "bytes": 4888,
+          "mtime_ns": 1789400015378381054
+        },
+        "test_initial_state.py": {
+          "bytes": 2214,
+          "mtime_ns": 1789400015902380082
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_3bda8695",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_3bda8695",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "e6467e23d3457af00751019ccf0234fecb692fe511a919c318acf26785dfa143",
+        "container.sif": null,
+        "solution/solve.sh": "679e562b30418a2caa46ae31080f077dffbc7dba3b00a6909248e3ae956173ec",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "562ed56a49848539fad894e952850421ae9bc46b3f5c3495c519d11f5f68601f",
+        "test_final_state.py": "2fa6f875bb3fe17f8988cd5a2d1a2e8d409dc28295fa1b5a09d174f9a367fb2c",
+        "test_initial_state.py": "ff110fd3f7ac53d8df10e241004671ff980a1f330d9ab91aed8cad3069499bca"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1192,
+          "mtime_ns": 1789400017566376994
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789401662626398330
+        },
+        "solution/solve.sh": {
+          "bytes": 531,
+          "mtime_ns": 1789400017074377908
+        },
+        "task.json": {
+          "bytes": 3506,
+          "mtime_ns": 1789400017898376378
+        },
+        "test_final_state.py": {
+          "bytes": 5500,
+          "mtime_ns": 1789400016930378177
+        },
+        "test_initial_state.py": {
+          "bytes": 2524,
+          "mtime_ns": 1789400017474377164
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_412c7af0",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_412c7af0",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_412c7af0"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "ab2ff4b2d67d9176b925fe4d556855d382d04f243ebe5d4e1d205e1062aa0285",
+        "container.sif": null,
+        "solution/solve.sh": "91f6965619a27d8e21027cc09a8643ac43d16bc6beb843b5e933638173700284",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "04643033289bb8465237354a7ed64dbefee88f931c3b683c848b7ddeaf8daabf",
+        "test_final_state.py": "45b6c803661c34a20f52f75fe2d9b7560155ec331269211c458cab5732a9ce94",
+        "test_initial_state.py": "3ce81a42eaf865312178754d249c2e92127c317cd75686d699983594532456e5"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1632,
+          "mtime_ns": 1789400019122374104
+        },
+        "container.sif": {
+          "bytes": 109912064,
+          "mtime_ns": 1789401840157931466
+        },
+        "solution/solve.sh": {
+          "bytes": 639,
+          "mtime_ns": 1789400018642374995
+        },
+        "task.json": {
+          "bytes": 4694,
+          "mtime_ns": 1789400019470373455
+        },
+        "test_final_state.py": {
+          "bytes": 6533,
+          "mtime_ns": 1789400018494375269
+        },
+        "test_initial_state.py": {
+          "bytes": 3891,
+          "mtime_ns": 1789400019026374283
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_437d97ee",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_437d97ee",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_437d97ee"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "82cfb44ae61a7b735f62372875b02f6cafac10d4064ec800c55014f093ee1ca2",
+        "container.sif": null,
+        "solution/solve.sh": "d7b3b9094567b79ef3161af65d90f63b02cf5e2eaa033c1a86b7754f8bf87bfe",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "639c59b694e0c12422c531b77f9e2d650fcfd69d4d4ba55c6c9dc9a685100cff",
+        "test_final_state.py": "13b93e6cac3696d5a16cce82b7cca23343a2bbcf5490969ff7544e7a9f700564",
+        "test_initial_state.py": "a94511f5da25964997f614d8a56eb17d016d67ed07e38504d95f491fa3c7e455"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2623,
+          "mtime_ns": 1789400020694371183
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789401848741908850
+        },
+        "solution/solve.sh": {
+          "bytes": 1891,
+          "mtime_ns": 1789400020194372106
+        },
+        "task.json": {
+          "bytes": 6076,
+          "mtime_ns": 1789400021046370526
+        },
+        "test_final_state.py": {
+          "bytes": 7306,
+          "mtime_ns": 1789400020046372382
+        },
+        "test_initial_state.py": {
+          "bytes": 3246,
+          "mtime_ns": 1789400020594371369
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_48955954",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_48955954",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_48955954"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "27ec3050dac6593464fa76e47564fb958b094ed63aba51fa3e96fb2bc15937bc",
+        "container.sif": "923ae35a540c7a5bafbb9780bb210943ed229e90f195d6f0ea18c66dfe15e3fe",
+        "solution/solve.sh": "090622d19ca87faad9ea79a07f540272bcc4b9a864a75722aaec5e7de4c3b1c8",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "3f5eb426a28e495a8c805a3ad2e5e7922f33a2d8e75979efcb9d5b306309f657",
+        "test_final_state.py": "42a3cb8cb42c54adf3e701ab706d59166034e3af0c2f1ef72774eba2d36c7c85",
+        "test_initial_state.py": "d983e2b49fc616e6c9f8911dc5ff8ccb478b7ff15945cc50e0af270c4cfcec22"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1280,
+          "mtime_ns": 1789400022266368245
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402053685368065
+        },
+        "solution/solve.sh": {
+          "bytes": 362,
+          "mtime_ns": 1789400021786369147
+        },
+        "task.json": {
+          "bytes": 2996,
+          "mtime_ns": 1789400022618367589
+        },
+        "test_final_state.py": {
+          "bytes": 4994,
+          "mtime_ns": 1789400021642369415
+        },
+        "test_initial_state.py": {
+          "bytes": 3096,
+          "mtime_ns": 1789400022166368432
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_4b6539fe",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_4b6539fe",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_4b6539fe"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "5f36108842a1acd6091e91f76e583b4fd94650bbcf5da16121d5932c2ecaf274",
+        "container.sif": "627a32d6cc3b31b1248c7ac751ca558f2a4d216f9f186b56be1a55f2045251ef",
+        "solution/solve.sh": "91d8f5ec3f23a41ed416e79e426f60c71a519cff24a3f25e0bc788b246bad2b0",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "0070402fb0f90292dd39e1b697ccf434f83acf0d7a23545bf4245c35d8d26308",
+        "test_final_state.py": "dce4139e54b022faf45d97dd536c139fd44edfb7930ce47a025ca3a00e248d9e",
+        "test_initial_state.py": "b87bb1fc34fad313249eea168c3d25a28219c2ab0e7fbd477d5203afd482db54"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1159,
+          "mtime_ns": 1789400023862365267
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402065481336897
+        },
+        "solution/solve.sh": {
+          "bytes": 923,
+          "mtime_ns": 1789400023374366179
+        },
+        "task.json": {
+          "bytes": 4338,
+          "mtime_ns": 1789400024194364648
+        },
+        "test_final_state.py": {
+          "bytes": 4896,
+          "mtime_ns": 1789400023222366463
+        },
+        "test_initial_state.py": {
+          "bytes": 3173,
+          "mtime_ns": 1789400023766365446
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_4de29b94",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_4de29b94",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_4de29b94"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "d7c5520990a41a496f3439cbb6f983bbc97b0e13dee8942989a6c0d8fc8626c6",
+        "container.sif": null,
+        "solution/solve.sh": "0c01bd8ff081d0a22b385e55c02521f319fa726bddda31ff401298aa498c7771",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "602c6df368cfcc1908641b9f51141cd0694d3c82be283ec060fa230981e57751",
+        "test_final_state.py": "a25211ad9201f6fe15b0addd229feae854ad029f35f528d84822e9bc1351d6b2",
+        "test_initial_state.py": "bac2c5ae5b2e237e1ca4e83daf53272ee40a1c2eecceb0432961f943156e3eeb"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2187,
+          "mtime_ns": 1789400025458362285
+        },
+        "container.sif": {
+          "bytes": 104820736,
+          "mtime_ns": 1789402307932695562
+        },
+        "solution/solve.sh": {
+          "bytes": 267,
+          "mtime_ns": 1789400024958363220
+        },
+        "task.json": {
+          "bytes": 5402,
+          "mtime_ns": 1789400025798361651
+        },
+        "test_final_state.py": {
+          "bytes": 6372,
+          "mtime_ns": 1789400024810363496
+        },
+        "test_initial_state.py": {
+          "bytes": 3655,
+          "mtime_ns": 1789400025346362494
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_511e8746",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_511e8746",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "251a1eabba6ed40bf36b732e73b9e1f63421b44d3501e9a0135cebe18b03dd6a",
+        "container.sif": "afb1c4a3e6a964582e9e836b8077677434b4620498004e7881111c4a9b95a559",
+        "solution/solve.sh": "efb2657b5eab341282550f46abc8a58b95458db7b96c404a61fcf3751c99ef28",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "304b5d29f1185b51fb31cecc9b155137a460024f3a6d94ffccc1b465c8437c56",
+        "test_final_state.py": "56e5eacaf3811e09e271f9f83529a084407b056da2c3042576ff722c4c8e02d6",
+        "test_initial_state.py": "f145565ba49e15ef38707d1bc40895f575504754c45f0cc1e457d0e187b359e7"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 3608,
+          "mtime_ns": 1789400027222358980
+        },
+        "container.sif": {
+          "bytes": 49573888,
+          "mtime_ns": 1789402313092681899
+        },
+        "solution/solve.sh": {
+          "bytes": 1264,
+          "mtime_ns": 1789400026678360004
+        },
+        "task.json": {
+          "bytes": 6905,
+          "mtime_ns": 1789400027494358473
+        },
+        "test_final_state.py": {
+          "bytes": 5380,
+          "mtime_ns": 1789400026434360459
+        },
+        "test_initial_state.py": {
+          "bytes": 5358,
+          "mtime_ns": 1789400027046359315
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_52e18e5e",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_52e18e5e",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_52e18e5e"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "6630010480ead145b60c06341899ab360ab2bde1c66ed8e8b2aa6d4f81ef2ac6",
+        "container.sif": null,
+        "solution/solve.sh": "f8df5a4bcd414d2d1c34bc7484825d1784d652bf1ab2476e704bd3c56d31840c",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "88cd6663913757a1c5442a4820e0c1a3959e58171771e84332adc37751db19a6",
+        "test_final_state.py": "84e482d162e1f59d8dbb290f355340abd9b041acfac92f3b35067b6baf31f960",
+        "test_initial_state.py": "9e870cae200dd11ef375206bb45646e0aaeb61442ca321b45de17a7680a37cc2"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1301,
+          "mtime_ns": 1789400028922355801
+        },
+        "container.sif": {
+          "bytes": 104812544,
+          "mtime_ns": 1789402309452691536
+        },
+        "solution/solve.sh": {
+          "bytes": 370,
+          "mtime_ns": 1789400028494356603
+        },
+        "task.json": {
+          "bytes": 2555,
+          "mtime_ns": 1789400029130355411
+        },
+        "test_final_state.py": {
+          "bytes": 4962,
+          "mtime_ns": 1789400028266357029
+        },
+        "test_initial_state.py": {
+          "bytes": 3735,
+          "mtime_ns": 1789400028822355989
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_56187cec",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_56187cec",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_56187cec"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "8aa9bd0af373325f860a1a9fef8f2e569ad27a745869534914c2fb808262bd65",
+        "container.sif": null,
+        "solution/solve.sh": "30e45db905bea516ca8f4cbd85e63ef37e8310242362f0e47633361ac8e911fa",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "695e872f8c53df6da2b698f258aad8ee2fabb05f8fddc63b1b5f3cbee735edb3",
+        "test_final_state.py": "fe8395a50958736479b4886f406078096a91dfe799ed54570c8298f0c2cd7322",
+        "test_initial_state.py": "2ad135d44f44b0bdc7a3f768413874a8d83f11dd5becf622fdaa3929d8fc6dc9"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1794,
+          "mtime_ns": 1789400030418352994
+        },
+        "container.sif": {
+          "bytes": 194617344,
+          "mtime_ns": 1789402533116098941
+        },
+        "solution/solve.sh": {
+          "bytes": 5485,
+          "mtime_ns": 1789400029910353947
+        },
+        "task.json": {
+          "bytes": 6801,
+          "mtime_ns": 1789400030982351933
+        },
+        "test_final_state.py": {
+          "bytes": 6529,
+          "mtime_ns": 1789400029762354225
+        },
+        "test_initial_state.py": {
+          "bytes": 2449,
+          "mtime_ns": 1789400030202353398
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [
+        "container.sif"
+      ],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_5c24b67b",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_5c24b67b",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_5c24b67b"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "88aa4ceb87216348e03734011c441a46776bec2a5ea10bcc68e6b49f1cfcc58a",
+        "container.sif": "ba32f23508b270d58ada1425425f3b035426b1658ef8f4af3c4077743b4dc543",
+        "solution/solve.sh": "0a804eb9b7bab95ef3c52bd098a6388fba681005ce652616c6e8fdec0c20eef6",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "c62bbdfec0674420a9042f9cf213266e9ed679327e3bc3876dbf760279b7ce3b",
+        "test_final_state.py": "95d238777c4d40d8d446a2585deff0ba81fa22b9aef3ca1620478a043a978acc",
+        "test_initial_state.py": "e6f2b3afe3f9732b7991cdaccd07bff3fdff202cc74ea0865278ebd7e752796e"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1055,
+          "mtime_ns": 1789400032770348574
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402483356230847
+        },
+        "solution/solve.sh": {
+          "bytes": 1036,
+          "mtime_ns": 1789400032262349530
+        },
+        "task.json": {
+          "bytes": 5367,
+          "mtime_ns": 1789400033010348123
+        },
+        "test_final_state.py": {
+          "bytes": 7176,
+          "mtime_ns": 1789400032014349992
+        },
+        "test_initial_state.py": {
+          "bytes": 2229,
+          "mtime_ns": 1789400032630348838
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_5f3f1f43",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_5f3f1f43",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_5f3f1f43"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "df749cf271a1d92bb581e20230707064eb4a8adccc0d08fd2a505491b63ae973",
+        "container.sif": "cdb52f30adae52c6fa753aa5bef29f2d6b529298dbd88f351cc92145d75acafe",
+        "solution/solve.sh": "2ef68cbe71b6b5f6e7ace0b26c33709bfee94ab27fa6faeb618e88b70e377177",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "a6fa4165ebb6d4bba2afff0c28038022095ac1b7aba8a89845e6850ebc1d0bbe",
+        "test_final_state.py": "d7179b5638d41a129c7953f7526b03fdecbeb265aed406ab418dc899696884e9",
+        "test_initial_state.py": "571374a19797e67dd1e168b7f3d2b710e7afb30fb7e4ad1ee6a687d4cd34d882"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 2448,
+          "mtime_ns": 1789400034186345910
+        },
+        "container.sif": {
+          "bytes": 50413568,
+          "mtime_ns": 1789402506580169290
+        },
+        "solution/solve.sh": {
+          "bytes": 3324,
+          "mtime_ns": 1789400033658346904
+        },
+        "task.json": {
+          "bytes": 5699,
+          "mtime_ns": 1789400034390345527
+        },
+        "test_final_state.py": {
+          "bytes": 6560,
+          "mtime_ns": 1789400033486347227
+        },
+        "test_initial_state.py": {
+          "bytes": 3611,
+          "mtime_ns": 1789400033930346392
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_612612d6",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_612612d6",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_612612d6"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "1b992677c6ae9b8420fe4d95f2a97e79c869c7c45564b68e09dcd75ccf087230",
+        "container.sif": "962b93bf43b3b8c2fba91391305ff37da98f9b724f23d61b12cb3cfa257cabc4",
+        "solution/solve.sh": "37b5abaaaaf2f9b4390ae62defae7935403071dd3668f737c1dec043e30b8e83",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "7ac281e6b317d84dd5096ddb263e607bf2528125af2a5e7c9cf78b70c740d1a3",
+        "test_final_state.py": "037dd775345e72521875cf7919d7060cf4c689648000ad3f0277cf915bf6768b",
+        "test_initial_state.py": "a4862c37e4d2d6a26eb5adecb8a3c7443bc5eea708d30e4f071e278f7ff6a8b8"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1603,
+          "mtime_ns": 1789400035350343717
+        },
+        "container.sif": {
+          "bytes": 49569792,
+          "mtime_ns": 1789402714891616929
+        },
+        "solution/solve.sh": {
+          "bytes": 286,
+          "mtime_ns": 1789400035006344365
+        },
+        "task.json": {
+          "bytes": 5004,
+          "mtime_ns": 1789400035546343346
+        },
+        "test_final_state.py": {
+          "bytes": 8105,
+          "mtime_ns": 1789400034854344651
+        },
+        "test_initial_state.py": {
+          "bytes": 2652,
+          "mtime_ns": 1789400035250343905
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_632baa52",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_632baa52",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_632baa52"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": "dd74de4b90bc4841ca80e4c872f06dbc4443e917c4885d8a6552fe2e994f090a",
+        "container.sif": "ccc0ecab8b05fae9b0134b204c41b80eeef332805a4320f34ffa94fae5e630bc",
+        "solution/solve.sh": "35215e2e865ec59b082bd99c9190f29ec4ffac8a4aae9d4e7b63cdca66ded1ea",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": "1b75a668cdaa71fc4124baf29f40f4b2c46425c96bd44fe004b561944abcd0d1",
+        "test_final_state.py": "d6287d81aeb8fdfdcb339ad73d25100831966398a85790420552c915566f7aa5",
+        "test_initial_state.py": "443b5f44155e7af1b519b8bb7551bbc3b07df38d8f9cbb3e72d0aa0066a0d58d"
+      },
+      "artifact_metadata": {
+        "container.def": {
+          "bytes": 1034,
+          "mtime_ns": 1789400036522341505
+        },
+        "container.sif": {
+          "bytes": 55422976,
+          "mtime_ns": 1789402694915669916
+        },
+        "solution/solve.sh": {
+          "bytes": 811,
+          "mtime_ns": 1789400036154342200
+        },
+        "task.json": {
+          "bytes": 5045,
+          "mtime_ns": 1789400036738341097
+        },
+        "test_final_state.py": {
+          "bytes": 6169,
+          "mtime_ns": 1789400036002342487
+        },
+        "test_initial_state.py": {
+          "bytes": 2348,
+          "mtime_ns": 1789400036414341710
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": true,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": true,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "runtime10",
+      "source_order_key": "task_000000_68e116cf",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks/task_000000_68e116cf",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_68e116cf"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": null,
+        "container.sif": null,
+        "solution/solve.sh": "2e10ff18a732384d638a73328e1ea7e56fa5184419df3de5f800b678621363ec",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": null,
+        "test_final_state.py": null,
+        "test_initial_state.py": null
+      },
+      "artifact_metadata": {
+        "solution/solve.sh": {
+          "bytes": 278,
+          "mtime_ns": 1789371604000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": false,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": false,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "baseimage_retry",
+      "source_order_key": "task_000000_02c76919",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_baseimage_retry/tasks/task_000000_02c76919",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_02c76919"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": null,
+        "container.sif": null,
+        "solution/solve.sh": "2e10ff18a732384d638a73328e1ea7e56fa5184419df3de5f800b678621363ec",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": null,
+        "test_final_state.py": null,
+        "test_initial_state.py": null
+      },
+      "artifact_metadata": {
+        "solution/solve.sh": {
+          "bytes": 278,
+          "mtime_ns": 1789371604000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": false,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": false,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "fakeroot_helper_retry",
+      "source_order_key": "task_000000_02c76919",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/tasks/task_000000_02c76919",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_02c76919"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": null,
+        "container.sif": null,
+        "solution/solve.sh": "2e10ff18a732384d638a73328e1ea7e56fa5184419df3de5f800b678621363ec",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": null,
+        "test_final_state.py": null,
+        "test_initial_state.py": null
+      },
+      "artifact_metadata": {
+        "solution/solve.sh": {
+          "bytes": 278,
+          "mtime_ns": 1789371604000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": false,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": false,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "server_unblock_endless_smoke",
+      "source_order_key": "task_000000_02c76919",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_server_unblock/data/endless_smoke/task_000000_02c76919",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_02c76919"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": null,
+        "container.sif": null,
+        "solution/solve.sh": "dc327b003f58539876c6a1354feb05e3cad7dc409243f2523047f0aa9abd4ec3",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": null,
+        "test_final_state.py": null,
+        "test_initial_state.py": null
+      },
+      "artifact_metadata": {
+        "solution/solve.sh": {
+          "bytes": 511,
+          "mtime_ns": 1789371615000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": false,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": false,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "server_unblock_endless_smoke",
+      "source_order_key": "task_000000_03ff931e",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_server_unblock/data/endless_smoke/task_000000_03ff931e",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_03ff931e"
+    },
+    {
+      "artifact_hashes": {
+        "container.def": null,
+        "container.sif": null,
+        "solution/solve.sh": "3cbd983f347f3842e496a8def1c156ff8c8eb4c00b4f90ed808eebec795017df",
+        "solutions/o3_summary.json": null,
+        "solutions/summary.json": null,
+        "task.json": null,
+        "test_final_state.py": null,
+        "test_initial_state.py": null
+      },
+      "artifact_metadata": {
+        "solution/solve.sh": {
+          "bytes": 80,
+          "mtime_ns": 1789371623000000000
+        }
+      },
+      "classification": "HISTORICAL_OR_PROJECT_COPY_EXCLUDED",
+      "excluded_by_artifact_hash": false,
+      "excluded_by_identity": true,
+      "fresh_after_exclusion": false,
+      "has_executable_reference_solution": true,
+      "has_o3_summary": false,
+      "has_sif": false,
+      "has_summary_only": false,
+      "large_artifact_hashes_skipped": [],
+      "source_label": "server_unblock_endless_smoke",
+      "source_order_key": "task_000000_0b8658d4",
+      "source_path": "/mnt/data/ywj/rlsd_terminal_server_unblock/data/endless_smoke/task_000000_0b8658d4",
+      "structural_replayability_checked": false,
+      "task_id": "task_000000_0b8658d4"
+    }
+  ],
+  "roots": [
+    {
+      "label": "formal_poc_v1",
+      "path": "/mnt/data/ywj/formal_poc_v1/tasks"
+    },
+    {
+      "label": "turn_credit_pilot_v1",
+      "path": "/mnt/data/ywj/turn_credit_pilot_v1/tasks"
+    },
+    {
+      "label": "runtime08",
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime08/tasks"
+    },
+    {
+      "label": "runtime09",
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime09/tasks"
+    },
+    {
+      "label": "runtime10",
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime10/tasks"
+    },
+    {
+      "label": "baseimage_retry",
+      "path": "/mnt/data/ywj/rlsd_terminal_baseimage_retry/tasks"
+    },
+    {
+      "label": "fakeroot_helper_retry",
+      "path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/tasks"
+    },
+    {
+      "label": "server_unblock_endless_smoke",
+      "path": "/mnt/data/ywj/rlsd_terminal_server_unblock/data/endless_smoke"
+    }
+  ],
+  "schema_version": 1,
+  "status": "FORMAL_V21_UPSTREAM_TASK_INVENTORY_NO_TARGET_MODEL_REWARD",
+  "structurally_replayable_count": 0,
+  "target_model_reward_rollouts": 0,
+  "unique_task_id_count": 63,
+  "upstream_commit_observed": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+  "upstream_root": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/endless-terminals-upstream"
+}
