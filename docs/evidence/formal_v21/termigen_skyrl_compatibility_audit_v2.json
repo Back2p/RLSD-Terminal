@@ -1,0 +1,41 @@
+{
+  "adapter_work_required": [
+    "Harbor task loader and task-root provenance",
+    "user-space container lifecycle implementation",
+    "command/observation normalization and turn boundary capture",
+    "generic test.sh/verifier runner and binary reward normalization"
+  ],
+  "code_evidence": {
+    "src/terminal_rlsd/advantages.py": "a7bd65f697b0dd29bf24311b231b02ed7df65d3d849cc600a6d82ed2e02e38c5",
+    "src/terminal_rlsd/hierarchical_credit.py": "948ebfd3c24de85ab930f4681801eb770869d7779a9d5c277a8d2985da226cd7",
+    "src/terminal_rlsd/hindsight_credit.py": "4d24ee1d8f0bca134bfdfed77edf99825f9924a9d1dd0bd670755521bcce78e1",
+    "src/terminal_rlsd/provenance.py": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b"
+  },
+  "generated_at_utc": "2026-09-17T16:22:22+00:00",
+  "mapping": {
+    "environment_start_to_init": "YES; generic adapter starts the task image and mounts a task workspace",
+    "history_to_skyrl_response_mask": "YES; existing provenance represents action spans and observation gaps",
+    "instruction_to_student_prompt": "YES; generic Harbor adapter reads instruction.md",
+    "shell_action_to_agent_action": "YES; one shell command/action per turn",
+    "stdout_stderr_state_to_observation": "YES; adapter returns ordered terminal observation text/state",
+    "termination_to_rollout_done": "YES; verifier completion, failure, timeout, or turn limit can terminate",
+    "verifier_to_binary_terminal_reward": "YES; test.sh exit status / reward file is normalized to terminal outcome"
+  },
+  "method_invariants": {
+    "action_only_loss_mask": true,
+    "actor_loss_unchanged": true,
+    "credit_formulas_unchanged": true,
+    "hierarchical_sign_source_is_A_turn": true,
+    "observation_template_tokens_actor_loss_masked": true,
+    "same_hindsight_input": true,
+    "same_teacher_student_action_token_difference": true,
+    "teacher_delta_detached": true
+  },
+  "project_commit": "f3272d6",
+  "runtime_validation": "NOT_PASS; uniform container build/start route is blocked before a verifier can execute",
+  "schema_version": "termigen_skyrl_compatibility_audit_v2",
+  "scientific_method_change_required": false,
+  "scope_note": "This is a code/interface audit, not evidence of TermiGen model performance or cross-source generalization.",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "status": "INTERFACE_COMPATIBLE_RUNTIME_UNVALIDATED"
+}

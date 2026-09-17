@@ -1,0 +1,97 @@
+{
+  "freeze_artifact": "docs/evidence/formal_v21/termigen_dev_freeze.json",
+  "generated_at_utc": "2026-09-17T16:22:22+00:00",
+  "no_confirmatory_selection": true,
+  "no_target_model_outcome": true,
+  "permanent_exclusion": true,
+  "schema_version": "termigen_dev_consumed_manifest",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "status": "FROZEN_DEV_ONLY_RUNTIME_BLOCKED",
+  "task_count": 12,
+  "tasks": [
+    {
+      "freeze_index": 0,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "BLOCKED_INFRASTRUCTURE_CANARY",
+      "task_id": "R_package_dependency_missing_medium",
+      "tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6"
+    },
+    {
+      "freeze_index": 1,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "Rscript_segfault_debugging_hard",
+      "tree_sha256": "18b4de9460dcb3bfde9559a5605ea3350345454f676f7528c4870cdbdeebfcf0"
+    },
+    {
+      "freeze_index": 2,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "Rscript_segfault_debugging_medium",
+      "tree_sha256": "3b680ac8f0a1bd63204ea6fde75c384e4a8f5963fb691bf3d8a35af25c0ac479"
+    },
+    {
+      "freeze_index": 3,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "a_b_testing_models_hard",
+      "tree_sha256": "fe0a8233fc8ca515486cb6e4408122384bef9282aa5b3c02ca20a9e6a83d5559"
+    },
+    {
+      "freeze_index": 4,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "a_b_testing_models_medium",
+      "tree_sha256": "813196179b0cda68cd9745b41f86ae1f46fe2f32b3152123c8aec73976765917"
+    },
+    {
+      "freeze_index": 5,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "a_star_pathfinding_hard",
+      "tree_sha256": "46dd35ee5f45f1b0a26506aba38fd8c00effed929f2b9ed46ce99efa0af45097"
+    },
+    {
+      "freeze_index": 6,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "a_star_pathfinding_medium",
+      "tree_sha256": "f02f002281ddb98785893feafc598181d5c5e96aa5420aeb220c590c1d2deda8"
+    },
+    {
+      "freeze_index": 7,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "aar_android_library_packaging_hard",
+      "tree_sha256": "b4002d36347c9df1ff08ca04069d02c4da0cab7eb9972d048b5f0de38ebf9837"
+    },
+    {
+      "freeze_index": 8,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "aar_android_library_packaging_medium",
+      "tree_sha256": "e0489d169d9519fd6e7826860cdb873478f111514857bb679d556611ae9139fa"
+    },
+    {
+      "freeze_index": 9,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "abc_synthesis_optimization_hard",
+      "tree_sha256": "4e55f7b1a2c9a9d675b9654bc5af46e09f0331eb65ccf96401d86ab1bb8ee8b7"
+    },
+    {
+      "freeze_index": 10,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "abc_synthesis_optimization_medium",
+      "tree_sha256": "b7c5849fd3c118d97c12480929a68eaf31c3a20c2abb3388a7048ecd1fdb6432"
+    },
+    {
+      "freeze_index": 11,
+      "role": "DEV_ONLY_PERMANENT_EXCLUSION",
+      "runtime_status": "NOT_ATTEMPTED_UNIFORM_RUNTIME_BLOCK",
+      "task_id": "abi_compliance_checker_tool_hard",
+      "tree_sha256": "5a5b9f1806683ac7b7b10cb95e3f2fb3bb926553fe7a02b06390724d55d1b0e7"
+    }
+  ]
+}
