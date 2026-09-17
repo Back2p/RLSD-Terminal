@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_SOURCE_STAGING",
+  "repo_id": "obiwan96/endless-terminals",
+  "repo_type": "dataset",
+  "requested_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "resolved_revision": null,
+  "exact_revision_resolved": false,
+  "local_snapshot_path": "/mnt/data/ywj/formal_v21_source/endless_hf_26ecf78",
+  "local_snapshot_exists": true,
+  "local_snapshot_payload_present": false,
+  "local_snapshot_bytes_observed": 4096,
+  "staging_cache_path": "/mnt/data/ywj/formal_v21_source/hf_cache",
+  "hf_home_path": "/mnt/data/ywj/formal_v21_source/hf_home",
+  "staging_tool": "huggingface_hub.snapshot_download",
+  "huggingface_hub_version": "0.33.1",
+  "attempts": [
+    {
+      "operation": "HfApi.repo_info + snapshot_download",
+      "timeout_seconds": 30,
+      "result": "TIMEOUT_BEFORE_REVISION_RESOLUTION_OR_PAYLOAD",
+      "evidence_path": "/mnt/data/ywj/formal_v21_source/stage.log"
+    },
+    {
+      "operation": "HfApi.repo_info exact revision probe",
+      "timeout_seconds": 5,
+      "result": "TIMEOUT",
+      "exit_code": 124,
+      "evidence_path": "/mnt/data/ywj/formal_v21_source/revision_probe.log"
+    }
+  ],
+  "staged_at_utc": "2026-09-17T15:38:51Z",
+  "current_free_bytes_observed": 539032645632,
+  "target_model_execution": false,
+  "target_model_reward_rollouts": 0,
+  "optimizer_updates": 0,
+  "blind_evaluation_trajectories": 0,
+  "task_directories_inventoried": 0,
+  "dev_replay_started": false,
+  "reason": "The server could not resolve or download the exact Hugging Face revision within bounded network timeouts. No fallback to main or GitHub source was used."
+}
