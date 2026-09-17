@@ -1,0 +1,53 @@
+{
+  "authorization": "SUPERVISOR_APPROVED_EXACT_FOUR_DUPLICATES",
+  "audit_commit": "2f3ed841231860cd7fd741eac92c029cf1c0e90b",
+  "host": "lh4090-node031",
+  "deleted_paths": [
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/baseline/seed_29/exports/global_step_6",
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/nll_turn/seed_29/exports/global_step_6",
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_13/exports/global_step_6",
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_29/exports/global_step_6"
+  ],
+  "deleted_directories": 4,
+  "expected_bytes": 131115941888,
+  "actual_reclaimed_bytes": 131115941888,
+  "free_before_bytes": 409865412608,
+  "free_after_bytes": 540981354496,
+  "df_before": {
+    "total_bytes": 3927413760000,
+    "used_bytes": 3317970153472,
+    "available_bytes": 409865412608,
+    "capacity_percent": 90
+  },
+  "df_after": {
+    "total_bytes": 3927413760000,
+    "used_bytes": 3186854211584,
+    "available_bytes": 540981354496,
+    "capacity_percent": 86
+  },
+  "canonical_paths_verified": [
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/baseline/seed_29/exports/global_step_5",
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/nll_turn/seed_29/exports/global_step_5",
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_13/exports/global_step_5",
+    "/mnt/data/ywj/turn_credit_pilot_v1/runs/hindsight/seed_29/exports/global_step_5"
+  ],
+  "canonical_hashes_verified": true,
+  "canonical_shards_per_export": 7,
+  "post_delete_candidate_paths_absent": true,
+  "task16_touched": false,
+  "formal_poc_touched": false,
+  "rlsd_reproduction_touched": false,
+  "fourway_touched": false,
+  "caches_touched": false,
+  "processes_killed": [],
+  "training_started": false,
+  "evaluation_started": false,
+  "verification": {
+    "predelete_owner_gate": "PASS",
+    "predelete_process_dependency_gate": "PASS",
+    "immediate_pair_hash_gate": "PASS_4_OF_4",
+    "postdelete_canonical_presence_gate": "PASS_4_OF_4",
+    "postdelete_canonical_hash_gate": "PASS_4_OF_4",
+    "reclaim_difference_bytes": 0
+  }
+}
