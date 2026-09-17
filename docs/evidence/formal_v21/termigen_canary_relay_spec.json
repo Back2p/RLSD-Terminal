@@ -1,0 +1,69 @@
+{
+  "schema_version": "termigen_canary_relay_spec",
+  "status": "READY_FOR_LOCAL_IMAGE_RELAY",
+  "task_id": "R_package_dependency_missing_medium",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "task_tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6",
+  "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+  "platform": "linux/amd64",
+  "archive_name": "termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar",
+  "relay_destination": "/mnt/data/ywj/formal_v21_runtime/relay/",
+  "local_build_script": "tools/termigen/build_canary_relay_image.sh",
+  "server_import_script": "tools/termigen/verify_and_import_canary_relay.sh",
+  "build_contract": {
+    "builder": "Docker BuildKit/buildx on a networked local machine",
+    "context": "environments_harbor/R_package_dependency_missing_medium/environment",
+    "platform_flag": "--platform linux/amd64",
+    "export_format": "Docker image archive from docker image save",
+    "archive_is_immutable_after_hash": true
+  },
+  "server_contract": {
+    "input_scheme": "docker-archive://",
+    "importer": "project-owned Apptainer 1.5.3 with APPTAINER_IGNORE_SUBUID=1 and --fakeroot",
+    "registry_access_required": false,
+    "apt_access_required": false,
+    "pip_access_required": false,
+    "all_cache_tmp_log_sif_paths_under_ywj": true,
+    "disposable_runtime": "Apptainer --writable-tmpfs with frozen tests mounted read-only and verifier logs bound under formal_v21_runtime",
+    "pristine_verifier_fail_is_acceptable": true
+  },
+  "validation_gates": [
+    "archive filename, byte size, and SHA256 exact match",
+    "source commit/task/Dockerfile hashes exact match",
+    "local docker-archive import to SIF succeeds without network",
+    "shell smoke succeeds",
+    "tests/test.sh is runnable and produces reward.txt",
+    "pristine verifier result is recorded without target-model reward interpretation",
+    "disposable runtime teardown succeeds"
+  ],
+  "twelve_dev_portability_audit": {
+    "same_base_image_family": "12/12 exact ghcr.io/laude-institute/t-bench/ubuntu-24-04:20250624",
+    "apt_build_dependency": "12/12",
+    "pip_build_dependency": "12/12",
+    "R_or_r_base_build_dependency": "3/12",
+    "wget_or_curl_build_dependency": "2/12",
+    "npm_or_node_build_dependency": "0/12",
+    "generic_relay_assessment": "The image-archive relay is uniform across the 12 tasks; each task still needs its own immutable image because Dockerfile RUN/COPY payloads differ.",
+    "storage_order_of_magnitude": "Unmeasured until local build; expect GB-scale per fully provisioned image and low tens of GB for 12 archives/SIFs, not hundreds of GB. Keep only one canary image during this gate."
+  },
+  "current_server_state": {
+    "existing_exact_canary_archive": false,
+    "existing_compatible_project_sif": false,
+    "existing_relevant_apptainer_oci_cache": false,
+    "local_archive_import_primitive_validated": "PARSER_ONLY_NO_ARCHIVE",
+    "local_archive_uri_probe": {
+      "scheme": "docker-archive://",
+      "result": "Apptainer accepted the local archive URI and failed only on the expected missing-file check; no registry access occurred",
+      "log_path": "/mnt/data/ywj/formal_v21_runtime/logs/docker_archive_uri_probe.log",
+      "log_sha256": "d66499c41524845b337e865d818d5953429d84bccc84b4aa8d9b95998a434176"
+    },
+    "free_bytes_at_preflight": 537960488960,
+    "emergency_floor_bytes": 60000000000
+  },
+  "scientific_scope": {
+    "credit_method_changed": false,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "new_confirmatory_identities_consumed": 0
+  }
+}

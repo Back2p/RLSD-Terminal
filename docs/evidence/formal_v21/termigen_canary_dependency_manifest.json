@@ -1,0 +1,90 @@
+{
+  "schema_version": "termigen_canary_dependency_manifest",
+  "status": "STATIC_DEPENDENCY_CHAIN_SEALED",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "task_id": "R_package_dependency_missing_medium",
+  "task_tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6",
+  "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+  "base_image": {
+    "reference": "ghcr.io/laude-institute/t-bench/ubuntu-24-04:20250624",
+    "class": "BASE_IMAGE_REMOTE",
+    "required_for_build": true,
+    "server_access": "BLOCKED_OR_TIMEOUT"
+  },
+  "dependencies": [
+    {
+      "name": "python3-pip",
+      "source": "apt-get install",
+      "class": "APT_REMOTE"
+    },
+    {
+      "name": "r-base",
+      "source": "apt-get install",
+      "class": "APT_REMOTE"
+    },
+    {
+      "name": "r-base-dev",
+      "source": "apt-get install",
+      "class": "APT_REMOTE"
+    },
+    {
+      "name": "build-essential",
+      "source": "apt-get install",
+      "class": "APT_REMOTE"
+    },
+    {
+      "name": "pytest==8.4.1",
+      "source": "pip3 install --no-cache-dir --break-system-packages",
+      "class": "PIP_REMOTE"
+    },
+    {
+      "name": "pandas==2.3.2",
+      "source": "pip3 install --no-cache-dir --break-system-packages",
+      "class": "PIP_REMOTE"
+    },
+    {
+      "name": "scipy==1.16.1",
+      "source": "pip3 install --no-cache-dir --break-system-packages",
+      "class": "PIP_REMOTE"
+    },
+    {
+      "name": "test_jsonlite.R",
+      "source": "COPY environment/test_jsonlite.R -> /home/user/test_jsonlite.R",
+      "class": "SOURCE_LOCAL"
+    },
+    {
+      "name": "tests/test.sh + tests/test_outputs.py",
+      "source": "frozen Harbor task mount at /tests",
+      "class": "RUNTIME_MOUNT"
+    },
+    {
+      "name": "/logs/verifier/reward.txt",
+      "source": "writable project-owned verifier log bind",
+      "class": "RUNTIME_MOUNT"
+    }
+  ],
+  "runtime_contract": {
+    "workdir": "/home/user",
+    "environment": {
+      "DEBIAN_FRONTEND": "noninteractive",
+      "TEST_DIR": "/tests"
+    },
+    "expected_commands": [
+      "sh or bash",
+      "/tests/test.sh",
+      "R",
+      "Rscript",
+      "pytest"
+    ],
+    "pristine_verifier_semantics": "FAIL is expected because /tmp/solution.txt is not created; this is a runtime smoke, not a reward or task-screening outcome"
+  },
+  "offline_relay_conclusion": {
+    "fully_prebuilt_image_satisfies_server_network_independence": true,
+    "server_import_requires_registry": false,
+    "server_import_requires_apt_or_pip": false,
+    "remaining_server_requirement": "local docker-archive import plus project-owned writable disposable runtime"
+  },
+  "target_model_reward_rollouts": 0,
+  "optimizer_updates": 0,
+  "generated_by": "pre-runtime offline runtime unblock audit"
+}

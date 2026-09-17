@@ -1,0 +1,27 @@
+{
+  "schema_version": "termigen_runtime_unblock_summary",
+  "overall": "READY_FOR_LOCAL_IMAGE_RELAY",
+  "task_id": "R_package_dependency_missing_medium",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "server_local_runtime_path": false,
+  "local_image_relay_required": true,
+  "local_archive_import_primitive_validated": "PARSER_ONLY_NO_ARCHIVE",
+  "canary_environment_start": "NOT_RUN",
+  "shell_smoke": "NOT_RUN",
+  "pristine_verifier_runnable": "NOT_RUN",
+  "pristine_verifier_result": "NOT_RUN",
+  "reason": "No compatible project-owned canary archive or exact runtime cache exists on the server. The pinned GHCR base and build-time apt/pip/R dependencies cannot be fetched safely there.",
+  "relay": {
+    "archive_name": "termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar",
+    "destination": "/mnt/data/ywj/formal_v21_runtime/relay/",
+    "build_script": "tools/termigen/build_canary_relay_image.sh",
+    "server_script": "tools/termigen/verify_and_import_canary_relay.sh",
+    "spec": "docs/evidence/formal_v21/termigen_canary_relay_spec.json"
+  },
+  "credit_method_changed": false,
+  "target_model_reward_rollouts": 0,
+  "optimizer_updates": 0,
+  "new_confirmatory_identities_consumed": 0,
+  "files_deleted_from_prior_experiments": [],
+  "generated_without_server_archive": true
+}
