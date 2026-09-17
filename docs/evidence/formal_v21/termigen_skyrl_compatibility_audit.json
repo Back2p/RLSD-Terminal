@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "NOT_RUN_BLOCKED_GITHUB_SOURCE_ACCESS",
+  "task_to_skyrl_mapping": "NOT_MEASURED",
+  "environment_adapter_feasible": null,
+  "hindsight_trajectory_format_compatible": null,
+  "hierarchical_rlsd_token_refinement_compatible": null,
+  "credit_formulas_unchanged": null,
+  "adapter_code_required": "NOT_MEASURED",
+  "reason": "No pinned TermiGen task payload was available for contract inspection."
+}

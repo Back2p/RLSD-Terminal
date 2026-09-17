@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_GITHUB_SOURCE_ACCESS",
+  "pinned_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "task_directories": null,
+  "metadata_complete_tasks": null,
+  "shipped_executable_witnesses": null,
+  "dev_tasks_frozen": 0,
+  "dev_environment_success": null,
+  "dev_verifier_runnable": null,
+  "dev_witness_replay_success": "NOT_AVAILABLE",
+  "untouched_tasks_remaining": null,
+  "skyrl_adapter_feasible": null,
+  "credit_formulas_unchanged": null,
+  "target_model_reward_rollouts": 0,
+  "optimizer_updates": 0,
+  "confirmatory_identities_selected": false,
+  "files_deleted_from_prior_experiments": 0,
+  "next_action": "Restore bounded project-owned access to the exact GitHub commit before any source-contract or DEV replay work."
+}

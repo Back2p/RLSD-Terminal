@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "NOT_RUN_BLOCKED_GITHUB_SOURCE_ACCESS",
+  "repository": "ucsb-mlsec/terminal-bench-env",
+  "requested_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "repository_payload_available": false,
+  "task_contract_audit": "NOT_MEASURED",
+  "instruction_md_count": null,
+  "task_toml_count": null,
+  "dockerfile_count": null,
+  "tests_count": null,
+  "shipped_executable_witness_count": null,
+  "shipped_successful_trajectory_count": null,
+  "reason": "Contract inspection requires the pinned repository payload, which could not be staged."
+}
