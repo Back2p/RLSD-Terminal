@@ -20,11 +20,15 @@ config_path="$task16_root/runtime/configs/${condition}_seed${seed}.json"
 # Ray appends a session/socket suffix.  Keep this under YWJ but short enough
 # for Ray's AF_UNIX 107-byte socket limit.
 ray_root="/mnt/data/ywj/t16_${condition}_${seed}"
+# vLLM's ZMQ IPC endpoint is derived from TMPDIR and must also stay below
+# Linux's 107-byte AF_UNIX path limit.  Keep this per-run temp root short;
+# run-local artifacts remain under run_root.
+short_tmp_root="$ray_root/tmp"
 helper_root=/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64
 
 test -f "$config_path"
 mkdir -p "$run_root"/{logs,metrics,checkpoints,exports,home,tmp,cache}
-mkdir -p "$ray_root"
+mkdir -p "$ray_root" "$short_tmp_root"
 
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export RAY_TMPDIR="$ray_root"
@@ -39,7 +43,9 @@ export PATH="$helper_root/bin:$helper_root/utils/bin:$helper_root/utils/sbin:$PA
 export LD_LIBRARY_PATH="$helper_root/utils/lib:${LD_LIBRARY_PATH:-}"
 export PYTHONPATH="$project_root/src:$runtime_root/tmp/skyrl-upstream/skyrl-train:$runtime_root/tmp/endless-terminals-upstream"
 export HOME="$run_root/home"
-export TMPDIR="$run_root/tmp"
+export TMPDIR="$short_tmp_root"
+export TMP="$short_tmp_root"
+export TEMP="$short_tmp_root"
 export APPTAINER_CACHEDIR="$run_root/cache/apptainer"
 export APPTAINER_TMPDIR="$run_root/cache/apptainer_tmp"
 export HF_HOME="$run_root/cache/hf"
