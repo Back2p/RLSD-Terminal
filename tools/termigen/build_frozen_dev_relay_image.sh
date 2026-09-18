@@ -10,6 +10,7 @@ TASK_ID=${2:-${TERMIGEN_TASK_ID:-}}
 OUTPUT_DIR=${3:-${TERMIGEN_RELAY_OUTPUT_DIR:-./breadth_relay}}
 MANIFEST_PATH=${4:-${TERMIGEN_BREADTH_MANIFEST:-docs/evidence/formal_v21/termigen_runtime_breadth_manifest.json}}
 PLATFORM=linux/amd64
+BUILDER=${TERMIGEN_BUILDER:-desktop-linux}
 
 if [[ -z "$SOURCE_ROOT" || -z "$TASK_ID" || ! -d "$SOURCE_ROOT/.git" ]]; then
   echo "usage: $0 /path/to/termigen-terminal-bench-env TASK_ID output-dir [breadth-manifest]" >&2
@@ -87,7 +88,7 @@ PY
 [[ "$(sha256 "$INSTRUCTION")" == "$EXPECTED_INSTRUCTION_SHA256" ]] || { echo "instruction hash mismatch" >&2; exit 3; }
 [[ "$(sha256 "$TEST_SH")" == "$EXPECTED_TEST_SH_SHA256" ]] || { echo "test.sh hash mismatch" >&2; exit 3; }
 
-docker buildx inspect --bootstrap 2>&1 | grep -q 'linux/amd64' || {
+docker buildx inspect --builder "$BUILDER" --bootstrap 2>&1 | grep -q 'linux/amd64' || {
   echo "selected Docker builder does not advertise linux/amd64" >&2
   exit 4
 }
@@ -101,7 +102,7 @@ ARCHIVE="$OUTPUT_DIR/$ARCHIVE_NAME"
 MANIFEST="$OUTPUT_DIR/${ARCHIVE_NAME%.tar}.manifest.json"
 [[ ! -e "$ARCHIVE" && ! -e "$MANIFEST" ]] || { echo "refusing to overwrite existing relay artifact" >&2; exit 5; }
 
-docker buildx build   --platform "$PLATFORM"   --load   --tag "$TAG"   --file "$DOCKERFILE"   "$TASK_ROOT/environment"
+docker buildx build   --builder "$BUILDER"   --platform "$PLATFORM"   --load   --tag "$TAG"   --file "$DOCKERFILE"   "$TASK_ROOT/environment"
 
 image_meta=$(docker image inspect "$TAG" --format '{{.Id}}|{{.Os}}|{{.Architecture}}|{{json .RepoDigests}}')
 IFS='|' read -r image_id image_os image_arch repo_digests <<< "$image_meta"
@@ -155,4 +156,3 @@ echo "manifest=$MANIFEST"
 echo "archive_bytes=$archive_bytes"
 echo "archive_sha256=$archive_sha256"
 echo "manifest_sha256=$manifest_sha256"
-
