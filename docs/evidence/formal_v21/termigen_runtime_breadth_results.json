@@ -1,0 +1,100 @@
+{
+  "schema_version": "termigen_runtime_breadth_results_v1",
+  "status": "READY_FOR_V21_PREREGISTRATION",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "breadth_manifest_commit": "06021bfa045557e2ad1980dfc85d3b8c67ce8731",
+  "breadth_manifest_sha256": "3ea5c4debb8ea13fa2f52c12df7f4461741c380e25efea522cdd628ac31dca37",
+  "execution_code_commit": "da3d6bc264f4bf081ffe98a19c113451baf4dd54",
+  "server_source_root": "/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local",
+  "server_repo_root": "/mnt/data/ywj/formal_v21_runtime/repo_sync_breadth",
+  "apptainer": "userspace-1.5.3-root-mapped-ignore-subuid",
+  "prior_r_canary": {
+    "task_id": "R_package_dependency_missing_medium",
+    "status": "TERMIGEN_ADAPTER_SMOKE_PASS",
+    "sif_sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa",
+    "pristine_reward": 0,
+    "persistence": "PASS",
+    "reset_isolation": "PASS",
+    "remaining_instances": 0
+  },
+  "tasks": [
+    {
+      "task_id": "a_b_testing_models_medium",
+      "dependency_family": "Python/ML",
+      "archive_bytes": 304792576,
+      "archive_sha256": "b2aaba9c770ff47481bf9538ef4456687395fc898d8050dfcf4f336d1565b479",
+      "archive_manifest_sha256": "163c4394e2fe6c143c4b909250f8f58e8a7cc262a71815a4560d36b65814a9a9",
+      "import_status": "OFFLINE_SIF_IMPORT_PASS",
+      "sif_bytes": 277618688,
+      "sif_sha256": "e3cd3032ca6497c0247da051105b2ff886435ab12768be01b89496d0cbe8c750",
+      "import_result_sha256": "ceb1a3ccffd87276f70d181c83905a2d47ca61e175f6b9dcda4f8ed07d0b49eb",
+      "smoke_status": "TERMIGEN_ADAPTER_SMOKE_PASS",
+      "smoke_result_sha256": "bc4fa620fd03d90a5b9ac14f76230507ffadf694b67d6d37676b9cf0a30f2ada",
+      "pristine_reward": 0,
+      "persistence": "PASS",
+      "reset_isolation": "PASS",
+      "teardown_instances": 0
+    },
+    {
+      "task_id": "aar_android_library_packaging_medium",
+      "dependency_family": "Android/JDK/external SDK",
+      "archive_bytes": 809397760,
+      "archive_sha256": "edf89599afaaa3bb452ed0f10da67192f85a834173ac700235b507ea339d5229",
+      "archive_manifest_sha256": "4597b5c4e87c33f21a99a7edd0aced12143c650a84ad61084d3ed54966400182",
+      "import_status": "OFFLINE_SIF_IMPORT_PASS",
+      "sif_bytes": 774516736,
+      "sif_sha256": "2eb173c6258531af28fbfc593d06838cd403a06d126bd110a2cc58afa9aca404",
+      "import_result_sha256": "8e2949958daf37b6f35c5763c4d5d84ebcf624fcc8fae60008b812745ecbbb17",
+      "smoke_status": "TERMIGEN_ADAPTER_SMOKE_PASS",
+      "smoke_result_sha256": "474a0c474b8a52826b36472fafe10b19af642e899fbe675065b0f3fb5ec4879b",
+      "pristine_reward": 0,
+      "persistence": "PASS",
+      "reset_isolation": "PASS",
+      "teardown_instances": 0
+    },
+    {
+      "task_id": "abc_synthesis_optimization_medium",
+      "dependency_family": "bundled EDA/tool binary",
+      "archive_bytes": 288397312,
+      "archive_sha256": "38c2226642df4ff80b535997bffecfd935533a8ebf51b11916f8b4b8d1f38e20",
+      "archive_manifest_sha256": "7279fef5ba0b3de3f8c87c0b43b7a0482def71a58d73ae01a30dcca722605306",
+      "import_status": "OFFLINE_SIF_IMPORT_PASS",
+      "sif_bytes": 261328896,
+      "sif_sha256": "1c54dfbdee9e1643d96753562d1e90d173fb65b728ef0750b1636f07b51721b1",
+      "import_result_sha256": "62767f20c5a7a3a2acf72087391d1859cb777849b9c345d27222cc5bc0f76132",
+      "smoke_status": "TERMIGEN_ADAPTER_SMOKE_PASS",
+      "smoke_result_sha256": "f226d9e1497319d972a2f77d0ced501c6a379efa4b10192e81ef938d026b63c3",
+      "pristine_reward": 0,
+      "persistence": "PASS",
+      "reset_isolation": "PASS",
+      "teardown_instances": 0
+    }
+  ],
+  "engineering_recovery": {
+    "initial_import_attempt": "BLOCKED_MISSING_NEWUIDMAP",
+    "initial_result_sha256": "651e1741402207d27a149bb58bcaed8fe379788cfff3fb0ec86c1e22eda647dc",
+    "initial_log_sha256": "6ea27692c05128279aa077d512a7ad5c8096955fa6c61551d15fbb7f2d9d58d4",
+    "recovery": "reran unchanged archive via --ignore-subuid --fakeroot in separate project-owned retry directories",
+    "scientific_inputs_changed": false
+  },
+  "aggregate": {
+    "runtime_families_passed": 4,
+    "new_tasks_passed": 3,
+    "new_task_full_lifecycle_passes": 3,
+    "model_calls": 0,
+    "reward_screening": false,
+    "critic_forwards": 0,
+    "teacher_forwards": 0,
+    "optimizer_updates": 0,
+    "new_task_identities_consumed": 0,
+    "server_network_used_for_import_or_smoke": false,
+    "remaining_apptainer_instances": 0,
+    "server_free_bytes_after": 534243438592
+  },
+  "limitations": [
+    "This is runtime breadth validation only; no Qwen tokenizer alignment was tested.",
+    "No reward screening, training, critic, teacher, or formal evaluation was run.",
+    "The initial fakeroot import attempt was retained as an engineering recovery record."
+  ]
+}
+
