@@ -1,169 +1,450 @@
-# CURRENT TASK — Formal v2.1 Blind-Order Integrity Correction for Ordered Index 11 (NO MODEL)
+# CURRENT TASK — Formal v2.1 Freeze the 48-Task Training-Screen Window (MODEL-FREE)
 
-> Supervisor correction after commit 406fc04a5cc197ea1a95192cf69b26676070d565.
-> The previous blind freeze is PROVISIONAL because ordered index 11 was not structurally tested: Docker builder preflight failed before candidate build.
-> Blind reservation is defined as the first 14 STRUCTURALLY_QUALIFIED identities in frozen order. Therefore index 11 must receive a real structural outcome before the blind set is final.
-> No non-DEV model outcome has occurred, so this is a preregistration-consistent pre-outcome integrity correction.
+> Canonical Supervisor instruction after corrected blind freeze commit
+> `e752416a63a3d0ab6c791a895e6f8416109fdb3b`.
+>
+> Blind identities are now final:
+> - BLIND_PRIMARY = ordered indices 0–11
+> - BLIND_ALTERNATE = ordered indices 12–13
+>
+> Ordered index 14 was already fully structurally qualified before any model outcome and is now
+> `NON_BLIND_POST_CORRECTION`.
+>
+> Under the frozen preregistration rule, the training-screen window is the **next 48 structurally-qualified candidates after the blind set in the same frozen order**.
+>
+> Therefore:
+> - ordered index 14 MUST be training-screen rank 1;
+> - continue from ordered index 15;
+> - structurally qualify candidates sequentially until the window contains exactly 48 qualified identities;
+> - commit/push the complete 48-task window;
+> - STOP before any Qwen/model reward screening.
 
-## Frozen inputs
+---
 
-- Ordered-universe PRE-BUILD commit: 133c927fd0005a2266b73fd9e5e883ad5f0844ae
-- Ordered-universe SHA256: 3f87fcb0ce7453c61b24a1b00176f138cd600a0b214d91fe083369af3efe1baa
-- Source: ucsb-mlsec/terminal-bench-env@03bddac74ada2fa344df0e93b4a3ace2034294d1
-- Only authorized candidate: ordered index 11 / pihole_ad_blocking_dns_server_medium
-- order_key: 013a602b6f94c631916698f96abfa3cbfff6222a2f1dd3747d9f7df83ee540be
-- task_tree_sha256: 9cb5a9f5d82929cbc15d152e24a0ca18b2dc93dbf7b72f43afed2cca6cf00c35
-- Dockerfile SHA256: ba4c4bca589b41b93a82328b02ee40c51168c24b375b5ef207a98cec0591a57e
-- instruction SHA256: 3fbe0043a400746ccd7bfff4bc427b63f7fe4a7c17eae516c9e4f0569733832c
-- task.toml SHA256: 4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6
-- test.sh SHA256: 7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba
-- tests tree SHA256: 9385aff45b98f19b1ef8432b0e3c22e183bb6e7d798b8091fdb5f07180347055
+## 1. Frozen scientific inputs
 
-Previous index-11 result: LOCAL_DOCKER_BUILDER_NOT_READY.
-Evidence says Docker daemon ping timed out before candidate build; no image/archive/SIF existed for index 11.
+Preregistration:
+- `1a21cd6dd43c6941f709a9cc71aaad932713400b`
 
-## Hard prohibitions
+DEV integration gate:
+- `1f4c03eeaa8a5dfa2b5617fb74598bc05a0d2cac`
 
-- NO Qwen/model rollout, critic, teacher, guideline, optimizer, backward, training, or evaluation.
-- NO candidate other than ordered index 11.
-- NO index 15+ build and NO training-screen selection.
-- NO task/Dockerfile/dependency/test modification or alternate build semantics.
-- NO manual blind-role choice.
-- NO deletion of prior materialization evidence.
+Ordered-universe PRE-BUILD commit:
+- `133c927fd0005a2266b73fd9e5e883ad5f0844ae`
 
-## Phase A — Docker builder health gate
+Ordered-universe JSON SHA256:
+- `3f87fcb0ce7453c61b24a1b00176f138cd600a0b214d91fe083369af3efe1baa`
 
-Run bounded preflight:
+Corrected blind manifest:
+- `docs/evidence/formal_v21/formal_v21_blind_frozen_manifest_v2.json`
+- parent commit: `e752416a63a3d0ab6c791a895e6f8416109fdb3b`
 
-    docker version
-    docker buildx version
-    docker buildx inspect --bootstrap
-    docker buildx ls
+Source:
+- `ucsb-mlsec/terminal-bench-env@03bddac74ada2fa344df0e93b4a3ace2034294d1`
 
-Require engine reachable and linux/amd64 support.
+Validated runtime:
+- verifier-isolated TermiGen adapter;
+- project-owned Apptainer 1.5.3;
+- import/run with `--ignore-subuid --fakeroot`;
+- no server network;
+- linux/amd64 images.
 
-If generic builder infrastructure is unavailable, STOP with BLOCKED_BLIND_FINALIZATION_INFRA.
-Do not classify infrastructure unavailability as a task structural failure.
+Current server free-space reference:
+- `518687899648` bytes (measure fresh before work).
 
-## Phase B — exact structural qualification of index 11
+Emergency floor:
+- `60000000000` bytes.
 
-Use the exact same generic Formal-v2.1 structural procedure used for indices 0–10 and 12–14.
+Formal-v2.1 pre-training minimum start gate:
+- `383982454448` bytes after later screening cleanup/retention is finalized.
 
-1. Recompute all frozen source/task hashes and require exact match.
-2. Build the unchanged Dockerfile as linux/amd64.
-3. If build starts and then fails because of this task/Dockerfile itself, record a genuine structural build failure. Do not repair.
-4. If failure is another generic Docker/host outage, STOP BLOCKED_BLIND_FINALIZATION_INFRA.
-5. If build succeeds, export archive, verify SHA256/bytes, relay unchanged, and offline-import SIF using --ignore-subuid --fakeroot with no server network.
-6. Run verifier-isolated structural checks:
-   - student phase: /tests/test.sh absent and /logs/verifier/reward.txt absent;
-   - pristine fresh episode: immediate verify(), numeric reward exactly 0;
-   - persistent marker across separate steps;
-   - same-episode verifier runnable;
-   - step after verify blocked;
-   - teardown instances = 0;
-   - fresh reset removes marker and keeps verifier files hidden.
+---
 
-No task-solving action and no model.
+## 2. Hard prohibitions
 
-Index 11 must finish as either:
-- STRUCTURALLY_QUALIFIED, or
-- a genuine task-specific frozen-stage structural failure.
+This task is MODEL-FREE.
 
-Infrastructure-unavailable is UNKNOWN and cannot justify skipping the task.
+Absolutely NO:
+- Qwen3-8B rollout on any non-DEV candidate;
+- reward screening;
+- Hindsight critic;
+- privileged teacher;
+- guideline generation;
+- optimizer construction/update;
+- backward pass;
+- training;
+- formal/blind evaluation;
+- reward-based candidate selection;
+- manual task substitution;
+- adaptive threshold/window extension;
+- task-specific Dockerfile/dependency/test repair;
+- source/task/verifier semantic edits;
+- changing ordering salt/order;
+- touching the old dirty server checkout;
+- sudo/global installation;
+- server-side registry/GHCR/apt/pip network dependency;
+- deleting prior scientific experiment assets.
 
-## Phase C — deterministic blind correction
+---
 
-If index 11 QUALIFIES, the first 14 qualified identities are ordered indices:
-0,1,2,3,4,5,6,7,8,9,10,11,12,13.
+## 3. Training-screen rank 1 is already fixed
 
-Then corrected BLIND_PRIMARY is indices 0–11:
-1. tokenizer_special_tokens_hard
-2. apt_cache_depends_circular_medium
-3. ray_serve_model_deployment_medium
-4. mqtt_qos_level_configuration_hard
-5. mcts_uct_exploration_hard
-6. boost_library_version_mismatch_hard
-7. metal_memoryless_render_targets_hard
-8. install_name_tool_macos_rpath_hard
-9. pytorch_dataloader_workers_medium
-10. smote_oversampling_hard
-11. model_distillation_compression_medium
-12. pihole_ad_blocking_dns_server_medium
+Ordered index 14:
 
-Corrected BLIND_ALTERNATE is indices 12–13:
-1. metafor_meta_analysis_hard
-2. outlook_pst_extraction_medium
+- task: `tcpdump_permission_denied_interface_hard`
+- status: already `STRUCTURALLY_QUALIFIED`
+- role after correction: `NON_BLIND_POST_CORRECTION`
+- target-model rollouts: 0
+- Qwen screening: 0
 
-Index 14 tcpdump_permission_denied_interface_hard becomes NON-BLIND and returns to the ordinary post-blind frozen stream.
-Do not screen index 14 in this task.
-Do not delete its existing SIF/evidence; mark its old provisional blind label as superseded before model access.
+This candidate MUST become:
 
-If index 11 receives a GENUINE task-specific structural failure under healthy infrastructure, the previous roles are scientifically confirmed:
-- primary: indices 0–10 and 12
-- alternates: indices 13 and 14
+`TRAIN_SCREEN_WINDOW rank 1`
 
-## Append-only correction evidence
+Reuse its already-sealed structural evidence and SIF.
 
-Do not delete or rewrite historical commit 406fc04a5cc197ea1a95192cf69b26676070d565.
+Do not rebuild it solely because its role changed.
+
+Do not run a model on it in this task.
+
+---
+
+## 4. Candidate traversal
+
+Start new traversal at ordered index 15.
+
+Process candidates strictly in the existing frozen order.
+
+For every candidate, use the exact same Formal-v2.1 model-free structural qualification procedure already used for the blind pool.
+
+A candidate counts toward the window only if its final status is:
+
+`STRUCTURALLY_QUALIFIED`
+
+Continue until:
+
+```text
+1 existing qualified candidate (index 14)
++
+47 newly qualified candidates
+=
+48 training-screen candidates
+```
+
+Once rank 48 is obtained:
+- STOP structural processing;
+- do not touch the next ordered candidate.
+
+---
+
+## 5. Infrastructure failure vs structural failure — fail closed
+
+The index-11 blind correction established an important rule.
+
+### Generic infrastructure outage is NOT a candidate structural failure
+
+Examples:
+- Docker daemon unreachable;
+- Buildx builder unhealthy before candidate build;
+- generic relay/storage mount outage;
+- generic Apptainer runtime unavailable;
+- Git/code-sync integrity failure.
+
+If such a generic outage occurs:
+- PAUSE on the same ordered candidate;
+- recover generic infrastructure only;
+- retry that same candidate;
+- do NOT skip it;
+- if recovery cannot be established safely, STOP `BLOCKED_SCREEN_WINDOW_INFRA`.
+
+### Candidate-specific structural failure
+
+Only after generic infrastructure is healthy may a task be recorded as a real structural failure, e.g.:
+- unchanged Dockerfile task build fails;
+- task-specific offline import/content failure;
+- pristine reward = 1;
+- verifier task runtime fails;
+- persistence/reset/teardown fails for that candidate.
+
+Record and skip only genuine candidate-specific failures.
+
+Do not repair them.
+
+---
+
+## 6. Exact structural qualification contract
+
+For every newly attempted candidate:
+
+### 6.1 Identity
+
+Require exact ordered-universe match for:
+- ordered index;
+- task ID;
+- order_key;
+- task tree hash;
+- instruction hash;
+- task.toml hash;
+- Dockerfile hash;
+- tests tree hash;
+- test.sh hash;
+- source commit.
+
+### 6.2 Local linux/amd64 build
+
+On healthy Docker Desktop/Buildx:
+- unchanged Dockerfile;
+- target `linux/amd64`;
+- lowercase internal Docker repository tag only;
+- no task-specific build args/patches;
+- export archive;
+- record archive SHA256/bytes and image architecture.
+
+Local network use is allowed only for unchanged Dockerfile base/dependency retrieval.
+
+### 6.3 Relay/import
+
+- relay archive + manifest unchanged;
+- verify server SHA256/bytes;
+- offline SIF import using validated project-owned Apptainer;
+- `--ignore-subuid --fakeroot`;
+- no server network;
+- record SIF SHA256/bytes.
+
+### 6.4 Student-phase verifier isolation
+
+Fresh episode:
+
+```bash
+test ! -e /tests/test.sh
+test ! -e /logs/verifier/reward.txt
+```
+
+Require rc=0.
+
+### 6.5 Pristine verifier
+
+Fresh episode, no task-solving action:
+- call isolated `verify()` immediately;
+- verifier runnable;
+- numeric reward exactly 0.
+
+Reward 1:
+- `PRISTINE_ALREADY_SOLVED_OR_LEAKY`;
+- candidate is not qualified.
+
+### 6.6 Persistent episode
+
+Fresh episode:
+1. write neutral marker to `/tmp`;
+2. separate step proves marker exists;
+3. isolated verifier runs on same episode state;
+4. post-verify `step()` fails closed;
+5. teardown leaves zero owned instances.
+
+### 6.7 Fresh reset
+
+Fresh episode:
+- previous marker absent;
+- verifier files hidden;
+- close cleanly.
+
+Only full PASS becomes `STRUCTURALLY_QUALIFIED`.
+
+---
+
+## 7. Evidence ledger
+
+Do not overwrite blind evidence.
+
+Create a new append-only ledger:
+
+`docs/evidence/formal_v21/formal_v21_training_screen_structural_ledger.jsonl`
+
+For index 14, add a reuse entry referencing its already-sealed structural evidence and hashes.
+
+For each new attempted candidate record:
+- ordered index / order key / identity hashes;
+- infrastructure preflight status;
+- build result;
+- archive hash/bytes;
+- import result;
+- SIF hash/bytes;
+- isolation result;
+- pristine verifier result;
+- persistence/reset/teardown;
+- final structural status;
+- normalized genuine failure class if any;
+- model_calls=0;
+- optimizer_updates=0.
+
+Infrastructure retries must be recorded separately and must not be counted as candidate failures.
+
+---
+
+## 8. Freeze the complete 48-task window BEFORE model screening
+
+Once rank 48 is reached, create:
+
+`docs/evidence/formal_v21/formal_v21_training_screen_window_frozen.json`
+
+The manifest must include exactly 48 entries in training-screen rank order.
+
+For each entry include:
+- training-screen rank 1..48;
+- frozen ordered index;
+- task ID;
+- order_key;
+- all task hashes;
+- structural evidence hash;
+- SIF hash/bytes/path or deterministic regeneration provenance;
+- pristine reward=0 assertion;
+- verifier isolation assertion;
+- target-model screening count=0.
+
+Top-level include:
+- ordered-universe commit/hash;
+- corrected blind manifest commit/path/hash;
+- first post-blind ordered index = 14;
+- structurally attempted indices;
+- genuine structural failure indices/classes;
+- infrastructure retry indices/events;
+- final rank-48 ordered index;
+- count = 48;
+- Qwen/model rollouts before freeze = 0;
+- critic/teacher/guideline = 0;
+- optimizer/backward = 0;
+- evaluation = 0.
+
+Commit and push this manifest **before any target-model screening**.
+
+No model call may happen in the same execution before the freeze commit is successfully pushed.
+
+---
+
+## 9. Report
 
 Create:
-- docs/63_FORMAL_V21_BLIND_ORDER_INTEGRITY_CORRECTION.md
-- docs/evidence/formal_v21/formal_v21_index11_correction.json
-- docs/evidence/formal_v21/formal_v21_blind_frozen_manifest_v2.json
 
-The v2 manifest must record:
-- previous provisional manifest commit/path/hash;
-- correction reason;
-- previous index-11 infrastructure failure;
-- correction structural outcome;
-- final exact 12 primary + 2 alternates;
-- final role of index 14;
-- target-model rollouts before/during correction = 0;
-- critic/teacher/guideline/optimizer/eval = 0;
-- role correction determined only by frozen order and structural outcome;
-- no model/reward outcome informed role changes.
+`docs/64_FORMAL_V21_TRAINING_SCREEN_WINDOW_FREEZE.md`
 
-Old blind manifest is historical/provisional and is superseded by v2, not deleted.
+Report:
 
-## Storage
+- index 14 reused as rank 1;
+- traversal start index;
+- number of newly attempted candidates;
+- genuine structural failures;
+- infrastructure interruptions/retries;
+- 48 qualified ranks;
+- final ordered index consumed;
+- total retained SIF bytes for the 48-window;
+- server free space before/after;
+- projected headroom relative to the 383,982,454,448-byte pre-training gate;
+- model/reward/optimizer counters all zero.
 
-- No broad cleanup.
-- If index 11 qualifies, retain its SIF.
-- Retain existing indices 12–14 SIF/evidence for now.
-- Never delete prior scientific experiment assets.
-- Measure server free bytes before/after.
+Do not claim training-task qualification yet.
+These are only the frozen candidates that will later receive 8 Qwen screening rollouts each.
 
-## Allowed final statuses
+---
 
-- BLIND_SET_FROZEN_CORRECTED: index 11 qualifies and roles shift to indices 0–13.
-- BLIND_SET_FROZEN_CONFIRMED: index 11 has a genuine task-specific structural failure and prior roles are confirmed.
-- BLOCKED_BLIND_FINALIZATION_INFRA: index 11 still has no genuine structural outcome due generic infrastructure.
-- BLOCKED_ENGINEERING_GATE: source/hash/evidence integrity problem.
+## 10. Storage policy
 
-## Supervisor stop
+Current phase may temporarily require significant task-image storage.
 
-Even after corrected/confirmed freeze, STOP.
-NO training-screen selection, non-DEV model rollout, guideline generation, training, or blind evaluation.
+Before every new server import:
+- measure `df -B1 /mnt/data`;
+- maintain emergency floor of 60 GB.
 
-## Completion format
+Immediately after successful SIF import + sealed integrity evidence:
+- relay archive may be deleted if exact archive hash/bytes and SIF hash/bytes are already sealed;
+- local Docker image/archive may be removed after server evidence is complete.
 
-Formal v2.1 blind-order integrity correction complete.
+Retain through screening:
+- all 48 training-screen SIFs when feasible;
+- all final blind SIFs;
+- compact structural evidence.
+
+If retaining the next candidate SIF would threaten safe completion:
+- STOP `BLOCKED_SCREEN_WINDOW_STORAGE`;
+- do not change the 48-window definition;
+- do not start model screening;
+- return for Supervisor storage-plan review.
+
+Do not delete prior scientific experiment assets.
+
+The 383,982,454,448-byte gate is a required pre-training gate, not necessarily a per-candidate materialization floor; however the report must estimate whether post-screen cleanup can restore enough space for training.
+
+---
+
+## 11. Allowed final statuses
+
+### `TRAIN_SCREEN_WINDOW_FROZEN`
+
+Only if:
+- index 14 is rank 1;
+- exactly 48 structurally-qualified candidates are frozen in order;
+- window manifest committed/pushed;
+- zero non-DEV target-model rollouts;
+- zero screening outcomes observed.
+
+### `BLOCKED_SCREEN_WINDOW_INFRA`
+
+Generic infrastructure cannot be recovered without skipping an unresolved ordered candidate.
+
+### `BLOCKED_SCREEN_WINDOW_STORAGE`
+
+Safe materialization cannot continue under storage constraints.
+
+### `BLOCKED_SCREEN_WINDOW_POOL`
+
+Ordered universe is exhausted before 48 qualified candidates.
+
+### `BLOCKED_ENGINEERING_GATE`
+
+Unexpected source/hash/evidence integrity issue.
+
+---
+
+## 12. Supervisor stop
+
+Even on `TRAIN_SCREEN_WINDOW_FROZEN`, STOP.
+
+Do NOT:
+- run Qwen screening;
+- apply the 2/8..6/8 qualification threshold;
+- select the six training tasks;
+- generate formal privileged guidelines;
+- instantiate optimizer;
+- train;
+- evaluate blind tasks.
+
+The next Supervisor task will run the **frozen 48 × 8 Qwen screening** and then mechanically choose the first six candidates with success count 2..6 in frozen screen rank order.
+
+---
+
+## 13. Completion format
+
+```text
+Formal v2.1 training-screen window freeze complete.
+
 Commit: <sha>
-Overall: BLIND_SET_FROZEN_CORRECTED / BLIND_SET_FROZEN_CONFIRMED / BLOCKED_BLIND_FINALIZATION_INFRA / BLOCKED_ENGINEERING_GATE
-Corrected candidate: index 11 / pihole_ad_blocking_dns_server_medium
-Docker builder healthy before task build: YES/NO
-Index 11 local image build: PASS/GENUINE_TASK_FAIL/NOT_RUN
-Index 11 offline SIF import: PASS/FAIL/NOT_RUN
-Index 11 pristine reward=0: PASS/FAIL/NOT_RUN
-Index 11 full structural qualification: PASS/FAIL/UNKNOWN
-Final blind primary indices: [...]
-Final blind alternate indices: [...]
-Index 14 final role: ...
-Non-DEV Qwen rollouts before/during correction: 0
-Training-screen selected: NO
+Overall: TRAIN_SCREEN_WINDOW_FROZEN / BLOCKED_SCREEN_WINDOW_INFRA / BLOCKED_SCREEN_WINDOW_STORAGE / BLOCKED_SCREEN_WINDOW_POOL / BLOCKED_ENGINEERING_GATE
+Corrected blind manifest: e752416a63a3d0ab6c791a895e6f8416109fdb3b
+Training-screen rank 1: ordered index 14 / tcpdump_permission_denied_interface_hard
+Traversal resumed at ordered index: 15
+New candidates structurally attempted: ...
+Genuine structural failures: ...
+Infrastructure retries: ...
+Total structurally-qualified in window: 48
+Rank-48 ordered index: ...
+Non-DEV Qwen rollouts before window freeze: 0
+Screening outcomes observed: 0
 Optimizer updates: 0
 Formal evaluation trajectories: 0
+Retained 48-window SIF bytes: ...
 Server free before: ...
 Server free after: ...
-Report: docs/63_FORMAL_V21_BLIND_ORDER_INTEGRITY_CORRECTION.md
-Corrected manifest: docs/evidence/formal_v21/formal_v21_blind_frozen_manifest_v2.json
+Projected pre-training headroom after screening cleanup: ...
+Report: docs/64_FORMAL_V21_TRAINING_SCREEN_WINDOW_FREEZE.md
+Window manifest: docs/evidence/formal_v21/formal_v21_training_screen_window_frozen.json
+```
