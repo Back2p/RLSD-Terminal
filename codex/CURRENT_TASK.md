@@ -264,11 +264,11 @@ Loss of BuildKit cache may make later builds slower, but it does not change scie
 
 ### CURRENT NETWORK RECOVERY STATE — index 32 PyPI transport only
 
-After the storage recovery, ordered index 32 (`memory_leak_training_medium`) was retried in place twice.
+Previous bounded official-PyPI recovery has now exhausted 3 additional unchanged-build attempts.
 
-Both attempts failed during external dependency retrieval before any candidate structural outcome:
-- one attempt reported a downloaded wheel SHA256 mismatch;
-- one attempt reported a `files.pythonhosted.org` read timeout.
+Observed failures:
+- 1 wheel SHA256 mismatch;
+- 2 sustained official PyPI throughput/read failures.
 
 Therefore:
 - ranks 1–18 / ordered indices 14–31 remain valid;
@@ -276,51 +276,91 @@ Therefore:
 - index 33+ remain untouched;
 - model/training/evaluation counters remain zero.
 
-The user authorizes the following **official-PyPI transport recovery only**.
+### IMPORTANT SCIENTIFIC DECISION — do NOT inject a wheelhouse yet
 
-#### Allowed diagnostics
+Do NOT create a task-specific vendored wheelhouse, local PyPI mirror, edited Dockerfile, altered package command, or manual wheel substitution for index 32.
 
-Before retrying the task build:
+Reason:
+the frozen protocol requires the unchanged candidate Dockerfile/build semantics. Injecting pre-downloaded wheels into this single task would introduce a task-specific transport/build semantic deviation.
 
-1. Verify host DNS/TLS/connectivity to:
-   - `https://pypi.org/simple/`
-   - `https://files.pythonhosted.org/`
-2. Record timestamps, HTTP/TLS errors, and whether repeated small requests are stable.
-3. Inspect the failed build logs to identify the exact package/file whose download failed and whether the two failures were on the same artifact.
-4. If a specific wheel URL is available in logs, a host-side diagnostic download of that exact official `files.pythonhosted.org` artifact is allowed solely to verify transport integrity; compute SHA256, then delete the diagnostic file. Do NOT inject it into the Docker build.
+The next recovery must preserve:
+- unchanged Dockerfile;
+- unchanged package/version requests;
+- unchanged official PyPI / files.pythonhosted.org origin;
+- unchanged candidate identity;
+- unchanged dependency resolver semantics.
 
-#### Allowed recovery
+### Phase N1 — distinguish host transport from Docker-VM transport
 
-- Keep the Dockerfile, package versions, indexes, task source, and build semantics unchanged.
-- Use only official PyPI / files.pythonhosted.org endpoints already implied by the Dockerfile/package tooling.
-- Retry the exact same index-32 build up to **3 additional bounded attempts**.
-- Use a backoff of at least 2 minutes between attempts.
-- Before each retry, ensure local free space >=25 GiB.
-- If a failed attempt leaves BuildKit cache large enough to threaten the next attempt, the previously approved command is allowed:
-  `docker buildx prune --builder desktop-linux --all --force`
-- Large tar/temp outputs remain on the external SSD where configurable.
+Use the exact official artifact URL(s) observed in the failed index-32 logs.
 
-#### Explicitly forbidden without new Supervisor approval
+On the macOS HOST, outside Docker:
 
-- changing package versions;
-- editing Dockerfile/RUN commands;
-- adding `--trusted-host`;
-- disabling TLS/certificate verification;
-- switching to a third-party PyPI mirror;
-- changing `index-url` / `extra-index-url`;
-- pre-vendoring wheels into the build context;
-- manually substituting a wheel;
-- accepting a checksum mismatch;
-- skipping index 32.
+1. Query official PyPI metadata for the exact package/version/file where possible.
+2. Record the official filename, URL and published SHA256.
+3. Download the exact official file 3 times sequentially to the external SSD scratch area:
+   `/Volumes/WD-1TBSSD - Data/Users/yaowenjia/读研项目/formal_v21_local_work/network_diag/`
+4. For each download record:
+   - start/end timestamp;
+   - bytes;
+   - elapsed seconds;
+   - measured throughput;
+   - SHA256;
+   - whether SHA256 exactly matches official PyPI metadata.
+5. Delete diagnostic copies after hashes/results are sealed.
 
-A wheel checksum mismatch must always be treated fail-closed; never bypass or ignore it.
+Interpretation:
+- HOST 3/3 hash-correct and reasonably stable => Docker VM path is the likely transport problem.
+- HOST itself unstable / hash-mismatching => stop `BLOCKED_HOST_PYPI_TRANSPORT`; do not change build semantics and do not touch index 33.
 
-#### Resolution rule
+### Phase N2 — generic Docker host-network recovery
 
-- If one exact unchanged build completes successfully, continue the normal structural qualification for index 32.
-- If all 3 additional attempts still fail only on official PyPI transport/integrity, STOP `BLOCKED_SCREEN_WINDOW_PYPI_TRANSPORT`.
-- Do NOT classify index 32 as a structural candidate failure.
-- Do NOT touch index 33.
+Only if Phase N1 shows stable official PyPI transport on the host:
+
+Test whether Docker Desktop supports host networking for the builder/runtime.
+
+Run a small, non-candidate connectivity probe first using official PyPI endpoints only.
+
+If supported and stable, retry ordered index 32 with the exact unchanged Dockerfile and source, but use ONLY the generic build-network transport flag:
+
+`--network=host`
+
+This is an infrastructure-level transport change only.
+
+Hard requirements:
+- official PyPI/files.pythonhosted.org only;
+- no mirror;
+- no package/version changes;
+- no Dockerfile/source changes;
+- no TLS weakening;
+- no checksum bypass;
+- no pre-vendored wheel injection;
+- no task-specific build args that affect dependency selection.
+
+Allow at most 2 unchanged index-32 build attempts under host-network mode.
+
+If an unchanged build succeeds:
+- continue the normal structural qualification for index 32;
+- record that index 32 used the approved generic host-network transport;
+- from that point onward, use the SAME host-network transport mode for ALL remaining newly built training-screen candidates in this materialization phase, so the recovery is not task-specific;
+- do not rebuild already-qualified ranks 1–18.
+
+If host-network mode is unsupported or still fails only on official transport:
+STOP `BLOCKED_SCREEN_WINDOW_NETWORK_ROUTE`.
+
+### Phase N3 — no further semantic relaxation in this task
+
+Do NOT automatically proceed to:
+- third-party mirrors;
+- local PyPI server;
+- wheelhouse injection;
+- edited Dockerfile;
+- dependency pin changes;
+- manually supplied package files;
+- remote/cloud builder.
+
+Those require a separate Supervisor protocol-amendment decision.
+
 
 ### Generic infrastructure outage is NOT a candidate structural failure
 
@@ -633,9 +673,17 @@ Safe materialization cannot continue under storage constraints.
 
 Ordered universe is exhausted before 48 qualified candidates.
 
+### `BLOCKED_HOST_PYPI_TRANSPORT`
+
+Official PyPI artifact retrieval is unstable or hash-inconsistent even on the macOS host; index 32 remains unresolved and index 33+ must remain untouched.
+
+### `BLOCKED_SCREEN_WINDOW_NETWORK_ROUTE`
+
+Host-side official PyPI is healthy, but the approved Docker host-network route is unsupported or remains unstable; index 32 remains unresolved and index 33+ must remain untouched.
+
 ### `BLOCKED_SCREEN_WINDOW_PYPI_TRANSPORT`
 
-Official PyPI/files.pythonhosted.org transport remains unstable after the bounded unchanged-build recovery attempts; index 32 remains unresolved and index 33+ must remain untouched.
+Historical status for the exhausted default Docker-network recovery attempts. Do not use it as a task failure.
 
 ### `BLOCKED_EXTERNAL_DOCKER_RELOCATION`
 
