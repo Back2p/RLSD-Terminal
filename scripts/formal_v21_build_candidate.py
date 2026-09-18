@@ -47,6 +47,12 @@ def main() -> None:
         default="default",
         help="Generic Docker build network mode; host is allowed only by the approved recovery task.",
     )
+    parser.add_argument(
+        "--proxy-mode",
+        choices=("default", "pypi-bypass"),
+        default="default",
+        help="Generic per-build proxy mode authorized by the approved recovery task.",
+    )
     args = parser.parse_args()
 
     manifest = json.loads(args.ordered_universe.read_text(encoding="utf-8"))
@@ -112,6 +118,11 @@ def main() -> None:
     ]
     if args.network == "host":
         build_cmd.extend(["--network", "host"])
+    if args.proxy_mode == "pypi-bypass":
+        for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
+            build_cmd.extend(["--build-arg", f"{name}="])
+        for name in ("NO_PROXY", "no_proxy"):
+            build_cmd.extend(["--build-arg", f"{name}=pypi.org,files.pythonhosted.org"])
     build_cmd.append(str(task_root / "environment"))
     subprocess.run(build_cmd, check=True)
     image_meta = subprocess.check_output(
@@ -137,6 +148,21 @@ def main() -> None:
         **checks,
         "platform": PLATFORM,
         "build_network": args.network,
+        "proxy_mode": args.proxy_mode,
+        "proxy_build_args": (
+            {
+                "HTTP_PROXY": "",
+                "HTTPS_PROXY": "",
+                "ALL_PROXY": "",
+                "http_proxy": "",
+                "https_proxy": "",
+                "all_proxy": "",
+                "NO_PROXY": "pypi.org,files.pythonhosted.org",
+                "no_proxy": "pypi.org,files.pythonhosted.org",
+            }
+            if args.proxy_mode == "pypi-bypass"
+            else {}
+        ),
         "archive_name": archive_name,
         "archive_bytes": archive_bytes,
         "archive_sha256": archive_sha256,
