@@ -1,0 +1,402 @@
+{
+  "schema_version": "formal_v21_frozen_manifest_v1",
+  "protocol_name": "Formal v2.1 TermiGen Hindsight vs Hierarchical",
+  "protocol_status": "FROZEN_PROTOCOL_PENDING_DEV_INTEGRATION_AND_MATERIALIZATION",
+  "task_identity_status": "NOT_MATERIALIZED",
+  "training_status": "NOT_STARTED",
+  "evaluation_status": "NOT_STARTED",
+  "task_instruction_commit": "5cc857dfb3432bcdfc0fad19a80347995b1d1335",
+  "parent_evidence": [
+    {
+      "path": "docs/46_FORMAL_V2_PREREGISTRATION.md",
+      "commit": "9be792471075425e4ca64618e8b661465c08754b",
+      "sha256": "00c77d02cf2ad66d666922ba95b79a96028990200fd9e18098732bce789c4580"
+    },
+    {
+      "path": "docs/48_FORMAL_V2_VERIFIER_GATE_CORRECTION.md",
+      "commit": "3be880c8314cd85e6a2999a533b312a9fb9e8ef5",
+      "sha256": "c974d002016d01ce8c40d534925724b470f8ef129c88187cb222ea176053f0b3"
+    },
+    {
+      "path": "docs/50_FORMAL_V21_DATA_SOURCE_RECOVERY_AUDIT.md",
+      "commit": "8fc667a24e02a91441381e463a0d0d75e735ebfa",
+      "sha256": "f0f44f7981ecd55723b78a315d3f047ed57850fbf9205e6b93c8ab11451fef7b"
+    },
+    {
+      "path": "docs/53_FORMAL_V21_TERMIGEN_SOURCE_AND_RUNTIME_AUDIT.md",
+      "commit": "5ad861b78ab0161aea15642ac79553eed2669bad",
+      "sha256": "9598936b9b64be0b0e9aa24eba7a95f4d37f067242cf4c56eea51360254d0782"
+    },
+    {
+      "path": "docs/57_FORMAL_V21_TERMIGEN_REAL_CANARY_RETRY.md",
+      "commit": "6e0c427065cc85660f955aedc36293c490901c8e",
+      "sha256": "19ee872dd46e857bb1af8c24ca50267a5e3288ed61360388ec4a930e44285b14"
+    },
+    {
+      "path": "docs/58_FORMAL_V21_TERMIGEN_PERSISTENT_ADAPTER_SMOKE.md",
+      "commit": "93d38a85e56580c8302b6001e2ea0ed3b8386a25",
+      "sha256": "bde6ca5e1d3bbfd9dd2ec3004173696c1faf2523d6f25efbc59b227bd1d42f50"
+    },
+    {
+      "path": "docs/59_FORMAL_V21_TERMIGEN_RUNTIME_BREADTH_GATE.md",
+      "commit": "adf3efd13a29690928a72f31368f83591f3d3b3e",
+      "sha256": "fac00b16ba0e04b3c33d6c5dab558ca757e67e58e32a4233fd4795df72e00e19"
+    },
+    {
+      "path": "docs/evidence/formal_v21/termigen_dev_freeze.json",
+      "commit": "f3272d6fb6af6aaae9e59b6bd041ea1d3fad51bb",
+      "sha256": "9094659a2a54a9c4cbb40236b6f0d6821438e215006f9a21248b0143ef1fcd3f"
+    },
+    {
+      "path": "docs/evidence/formal_v21/termigen_runtime_breadth_results.json",
+      "commit": "adf3efd13a29690928a72f31368f83591f3d3b3e",
+      "sha256": "189ad03bcb48edee5b5a1d2923122bae6ecad347ced853c0404c183eb526c9a6"
+    }
+  ],
+  "primary_question": "After outcome-aware Hindsight turn-level credit, does frozen privileged-teacher RLSD action-token refinement add stable success-rate gains on fresh TermiGen tasks, paired seeds, and blind tasks?",
+  "primary_comparison": "hierarchical - hindsight",
+  "primary_estimand": "mean paired blind-task success-rate difference across five paired training seeds",
+  "arms": [
+    {
+      "name": "hindsight",
+      "description": "GRPO with outcome-aware Hindsight turn-level credit"
+    },
+    {
+      "name": "hierarchical",
+      "description": "Hindsight turn-level credit plus privileged-teacher RLSD action-token refinement"
+    }
+  ],
+  "fresh_grpo_arm": false,
+  "fresh_grpo_exclusion_reasons": [
+    "The primary estimand is the incremental RLSD effect conditional on Hindsight turn credit.",
+    "Three arms would leave only 42,559,848,952 B after final exports, below the 60,000,000,000 B emergency floor before SIF, scratch, logs, and evaluation artifacts."
+  ],
+  "source": {
+    "repository": "ucsb-mlsec/terminal-bench-env",
+    "commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "metadata_complete_tasks": 3566,
+    "shipped_executable_reference_witnesses": 0,
+    "shipped_successful_trajectories": 0
+  },
+  "dev_exclusion": {
+    "manifest_path": "docs/evidence/formal_v21/termigen_dev_freeze.json",
+    "manifest_commit": "f3272d6fb6af6aaae9e59b6bd041ea1d3fad51bb",
+    "manifest_sha256": "9094659a2a54a9c4cbb40236b6f0d6821438e215006f9a21248b0143ef1fcd3f",
+    "inventory_sha256": "7a876d7b4b7002eb751d8a7e7b831f88e384fa08f868bbd7aa44af63047b533f",
+    "excluded_task_count": 12,
+    "selection_rule": "first 12 metadata-complete records in deterministic inventory order; no reward screening",
+    "permanent_exclusion": true,
+    "outcomes_started": false
+  },
+  "untouched_candidate_pool_before_materialization": 3554,
+  "identity_ordering": {
+    "salt": "formal-v21-termigen-confirmatory-v1",
+    "order_key_formula": "SHA256(salt + newline + source_commit + newline + task_id + newline + task_tree_sha256)",
+    "sort_keys": [
+      "order_key ascending",
+      "task_id ascending tie-break"
+    ],
+    "human_or_model_outcomes_in_ordering": false,
+    "actual_confirmatory_identities_selected": 0
+  },
+  "dev_integration_gate": {
+    "required_before_materialization": true,
+    "status": "NOT_RUN_IN_THIS_TASK",
+    "allowed_identities": "already-frozen DEV-only identities only",
+    "optimizer_updates": 0,
+    "requirements": [
+      "real Qwen3-8B tokenizer and chat template",
+      "SkyRL multi-turn rollout into TermiGenSifEnv",
+      "exact model action extraction to environment command text",
+      "real flattened response IDs",
+      "loss_mask one exactly on student action-token spans and zero on observation/template tokens",
+      "build_trajectory_provenance round-trip",
+      "teacher scores the same sampled student action tokens",
+      "teacher target IDs exactly equal student response IDs",
+      "strict Hindsight post-hoc JSON contract",
+      "finite zero-update hierarchical advantage computation",
+      "student-phase verifier isolation assertion"
+    ],
+    "verifier_isolation": {
+      "required": true,
+      "current_dev_adapter_exposes_tests_during_episode": true,
+      "formal_student_tests_visible": false,
+      "formal_mechanism": "inject verifier material only after the final student action or use an isolated verifier sidecar",
+      "student_must_not_access": [
+        "/tests/test.sh",
+        "verifier source",
+        "reward artifacts"
+      ],
+      "failure_status": "BLOCKED_VERIFIER_ISOLATION"
+    },
+    "generic_dev_repairs_append_only": true
+  },
+  "materialization": {
+    "structural_qualification_is_model_free": true,
+    "structural_qualification_all_must_pass": [
+      "exact source commit",
+      "exact task-tree hash",
+      "Dockerfile/instruction/test hashes",
+      "local immutable linux/amd64 build",
+      "archive SHA256 and bytes",
+      "offline project-owned SIF import with --ignore-subuid --fakeroot",
+      "SIF SHA256 and bytes",
+      "persistent episode",
+      "multi-turn marker persistence",
+      "student-phase verifier isolation",
+      "pristine verifier runnable with numeric reward.txt=0",
+      "zero task-owned instances after teardown",
+      "fresh reset removes prior marker"
+    ],
+    "task_specific_repairs_allowed": false,
+    "blind_reservation": {
+      "structurally_qualified_scan_target": 14,
+      "primary_count": 12,
+      "alternate_count": 2,
+      "model_screening_before_freeze": false,
+      "replacement_rule": "alternate 1 then alternate 2 in frozen order only, only for pre-outcome artifact corruption or infrastructure integrity failure"
+    },
+    "training_screen_window": {
+      "structurally_qualified_candidate_count": 48,
+      "screen_model": "original read-only Qwen3-8B",
+      "screen_seed": 42,
+      "independent_rollouts_per_candidate": 8,
+      "qualification_successes_inclusive": [
+        2,
+        6
+      ],
+      "process_all_48": true,
+      "selected_training_task_count": 6,
+      "if_fewer_than_six": "BLOCKED_TRAIN_POOL",
+      "adaptive_extension": false
+    },
+    "semantic_scope": "Because the audited TermiGen Harbor tree ships no executable reference witness, structural qualification proves runtime/verifier integrity and pristine-unsolved state, not semantic solvability."
+  },
+  "workload": {
+    "training_seeds": [
+      151,
+      163,
+      173,
+      181,
+      191
+    ],
+    "evaluation_seeds": [
+      233,
+      239,
+      241,
+      251
+    ],
+    "run_order": [
+      [151, "hindsight"],
+      [151, "hierarchical"],
+      [163, "hierarchical"],
+      [163, "hindsight"],
+      [173, "hindsight"],
+      [173, "hierarchical"],
+      [181, "hierarchical"],
+      [181, "hindsight"],
+      [191, "hindsight"],
+      [191, "hierarchical"]
+    ],
+    "arms": 2,
+    "training_tasks_planned": 6,
+    "primary_blind_tasks_planned": 12,
+    "blind_alternates_planned": 2,
+    "optimizer_updates_per_run": 10,
+    "rollouts_per_task_per_update": 4,
+    "training_trajectories_per_run": 240,
+    "total_training_trajectories": 2400,
+    "evaluation_seeds_per_model_task": 4,
+    "final_blind_trajectories": 480
+  },
+  "student_visibility": {
+    "allowed": [
+      "task instruction/user prompt",
+      "normal chat/system template",
+      "prior student actions",
+      "isolated adapter observations"
+    ],
+    "forbidden": [
+      "verifier/test files",
+      "reward file",
+      "privileged guideline",
+      "teacher metadata/log-probs",
+      "Hindsight critic output",
+      "blind identity labels",
+      "hidden verifier metadata"
+    ]
+  },
+  "privileged_guideline": {
+    "training_tasks_only": true,
+    "blind_guidelines": false,
+    "allowed_sources": [
+      "task instruction",
+      "task.toml/static metadata",
+      "static environment files",
+      "frozen verifier/tests"
+    ],
+    "forbidden_sources": [
+      "student rollouts/actions",
+      "model screening traces",
+      "Hindsight critic output",
+      "optimizer state",
+      "successful student trajectory",
+      "blind task material"
+    ],
+    "generator": {
+      "model": "read-only Qwen3-8B",
+      "temperature": 0,
+      "prompt_revision_sampling_config_must_be_frozen": true
+    },
+    "teacher_only": true
+  },
+  "runtime_model_pins": {
+    "student_init": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "rlsd_reference_commit": "aca313b978de4fb3a509ddf1831bf61fe597a2eb",
+    "python": "3.12.14",
+    "ray": "2.44.0",
+    "pytorch": "2.7.0+cu128",
+    "vllm": "0.9.2",
+    "apptainer": "project-owned 1.5.3 --ignore-subuid --fakeroot",
+    "termigen_source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "adapter": "TermiGenSifEnv; verifier-isolated formal adapter pending DEV gate",
+    "adapter_execution_commit_before_isolation": "da3d6bc264f4bf081ffe98a19c113451baf4dd54"
+  },
+  "optimizer_config": {
+    "advantage_estimator": "grpo",
+    "use_kl_loss": false,
+    "advantage_batch_normalize": false,
+    "loss_reduction": "token_mean",
+    "eps_clip_low": 0.2,
+    "eps_clip_high": 0.2,
+    "train_batch_size": 4,
+    "policy_mini_batch_size": 4,
+    "critic_mini_batch_size": 4,
+    "micro_train_batch_size_per_gpu": 1,
+    "micro_forward_batch_size_per_gpu": 1,
+    "update_epochs_per_batch": 1,
+    "optimizer": "AdamW-compatible",
+    "learning_rate": 1e-06,
+    "adam_betas": [0.9, 0.999],
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "num_warmup_steps": 0,
+    "max_input_length": 2048,
+    "max_turns": 4,
+    "max_generate_length_per_turn": 256,
+    "n_samples_per_prompt": 4,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "top_k": -1,
+    "stop": ["</command>"],
+    "include_stop_str_in_output": true,
+    "use_conversation_multi_turn": true,
+    "gradient_checkpointing": true,
+    "fsdp_cpu_offload": true,
+    "torch_compile": false
+  },
+  "vllm_config": {
+    "backend": "vllm",
+    "model_dtype": "bfloat16",
+    "num_inference_engines": 1,
+    "inference_engine_tensor_parallel_size": 4,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 4,
+    "enforce_eager": true,
+    "gpu_memory_utilization": 0.4,
+    "enable_prefix_caching": false,
+    "async_engine": true,
+    "batched": false,
+    "zero_reward_on_non_stop": false
+  },
+  "credit_contract": {
+    "turn": "z_turn=clip((credit_score-mean)/(std+1e-6),-1,1); A_turn=A_episode*(1+0.5*z_turn)",
+    "hierarchical_token": "Delta=stop_grad(logP_teacher-logP_student); raw=exp(sign(A_turn)*Delta); r=0.5+0.5*clip(raw,0.8,1.2); A_token=A_turn*r",
+    "beta": 0.5,
+    "turn_clip": 1.0,
+    "eps": 1e-06,
+    "lambda": 0.5,
+    "token_clip": 0.2,
+    "sign_source": "A_turn",
+    "action_spans_only": true,
+    "observation_template_zero_credit": true,
+    "zero_credit_turn_preserved": true,
+    "post_transform_renormalization": false,
+    "teacher_delta_detached": true
+  },
+  "checkpoint_storage": {
+    "final_endpoint": "update_10_final",
+    "final_exports_retained_through_analysis": 10,
+    "max_ckpts_to_keep": 1,
+    "current_free_bytes": 534243438592,
+    "mean_final_export_bytes": 32778905976,
+    "two_arm_final_exports_bytes": 327789059760,
+    "free_after_two_arm_finals_bytes": 206454378832,
+    "three_arm_final_exports_bytes": 491683589640,
+    "free_after_three_arm_finals_bytes": 42559848952,
+    "non_export_reserve_bytes": 56193394688,
+    "minimum_start_gate_bytes": 383982454448,
+    "planning_margin_bytes": 150260984144,
+    "emergency_active_run_floor_bytes": 60000000000,
+    "relay_archives_deletable_after_verified_import": true,
+    "prior_scientific_assets_deletable": false
+  },
+  "analysis": {
+    "primary_task_rate": "equal mean over four evaluation seeds",
+    "model_score": "equal mean over 12 task rates",
+    "paired_unit": "training seed",
+    "delta": "SR_hierarchical,s - SR_hindsight,s",
+    "bootstrap": {
+      "resamples": 10000,
+      "method": "paired hierarchical percentile bootstrap over training-seed pairs, then paired tasks, then paired evaluation-seed cells",
+      "rng_seed": 20260917
+    },
+    "sign_flip_diagnostic": "exact 2^5 paired sign-flip",
+    "positive_support": "mean delta >= +5 pp AND bootstrap lower bound > 0 AND at least 4/5 seed deltas >= 0",
+    "negative_support": "bootstrap upper bound < 0 OR mean delta <= -5 pp AND at least 4/5 seed deltas < 0",
+    "otherwise": "INCONCLUSIVE",
+    "floor_ceiling_tasks_in_primary": true
+  },
+  "failure_rules": {
+    "append_only_pre_update_amendments": [
+      "materialized task/artifact hashes under this procedure",
+      "generic DEV engineering repair with scientific semantics unchanged",
+      "storage/runtime recovery without arm/task/seed/model/sampling/optimizer endpoint changes",
+      "failed-run restart ledger with the same frozen configuration"
+    ],
+    "forbidden_adaptation": [
+      "new arm",
+      "new seed",
+      "new screen window after 48",
+      "changed qualification threshold",
+      "changed learning rate",
+      "changed rollout budget",
+      "changed credit coefficients",
+      "post-hoc analyzer change",
+      "blind replacement for difficulty/reward"
+    ],
+    "uniform_defect_before_target_model_rollout": "stop and append amendment; do not silently patch",
+    "defect_after_target_model_screening_or_training": "stop and require Supervisor review"
+  },
+  "counters": {
+    "target_model_rollouts": 0,
+    "critic_forwards": 0,
+    "teacher_forwards": 0,
+    "optimizer_updates": 0,
+    "formal_evaluation_trajectories": 0,
+    "confirmatory_identities_selected": 0,
+    "training_started": false,
+    "evaluation_started": false
+  },
+  "safety": {
+    "all_mutable_outputs_under": "/mnt/data/ywj",
+    "old_dirty_checkout_must_not_be_modified": true,
+    "server_network_for_import_or_smoke": false,
+    "no_sudo": true,
+    "no_global_changes": true,
+    "no_other_user_process_or_file_impact": true
+  }
+}
+
