@@ -262,6 +262,66 @@ Resume ordered index 32 exactly. Do not rebuild ranks 1–18.
 Loss of BuildKit cache may make later builds slower, but it does not change scientific semantics or candidate identity.
 
 
+### CURRENT NETWORK RECOVERY STATE — index 32 PyPI transport only
+
+After the storage recovery, ordered index 32 (`memory_leak_training_medium`) was retried in place twice.
+
+Both attempts failed during external dependency retrieval before any candidate structural outcome:
+- one attempt reported a downloaded wheel SHA256 mismatch;
+- one attempt reported a `files.pythonhosted.org` read timeout.
+
+Therefore:
+- ranks 1–18 / ordered indices 14–31 remain valid;
+- index 32 remains `UNRESOLVED_INFRA_INTERRUPTED`, NOT a task failure;
+- index 33+ remain untouched;
+- model/training/evaluation counters remain zero.
+
+The user authorizes the following **official-PyPI transport recovery only**.
+
+#### Allowed diagnostics
+
+Before retrying the task build:
+
+1. Verify host DNS/TLS/connectivity to:
+   - `https://pypi.org/simple/`
+   - `https://files.pythonhosted.org/`
+2. Record timestamps, HTTP/TLS errors, and whether repeated small requests are stable.
+3. Inspect the failed build logs to identify the exact package/file whose download failed and whether the two failures were on the same artifact.
+4. If a specific wheel URL is available in logs, a host-side diagnostic download of that exact official `files.pythonhosted.org` artifact is allowed solely to verify transport integrity; compute SHA256, then delete the diagnostic file. Do NOT inject it into the Docker build.
+
+#### Allowed recovery
+
+- Keep the Dockerfile, package versions, indexes, task source, and build semantics unchanged.
+- Use only official PyPI / files.pythonhosted.org endpoints already implied by the Dockerfile/package tooling.
+- Retry the exact same index-32 build up to **3 additional bounded attempts**.
+- Use a backoff of at least 2 minutes between attempts.
+- Before each retry, ensure local free space >=25 GiB.
+- If a failed attempt leaves BuildKit cache large enough to threaten the next attempt, the previously approved command is allowed:
+  `docker buildx prune --builder desktop-linux --all --force`
+- Large tar/temp outputs remain on the external SSD where configurable.
+
+#### Explicitly forbidden without new Supervisor approval
+
+- changing package versions;
+- editing Dockerfile/RUN commands;
+- adding `--trusted-host`;
+- disabling TLS/certificate verification;
+- switching to a third-party PyPI mirror;
+- changing `index-url` / `extra-index-url`;
+- pre-vendoring wheels into the build context;
+- manually substituting a wheel;
+- accepting a checksum mismatch;
+- skipping index 32.
+
+A wheel checksum mismatch must always be treated fail-closed; never bypass or ignore it.
+
+#### Resolution rule
+
+- If one exact unchanged build completes successfully, continue the normal structural qualification for index 32.
+- If all 3 additional attempts still fail only on official PyPI transport/integrity, STOP `BLOCKED_SCREEN_WINDOW_PYPI_TRANSPORT`.
+- Do NOT classify index 32 as a structural candidate failure.
+- Do NOT touch index 33.
+
 ### Generic infrastructure outage is NOT a candidate structural failure
 
 Examples:
@@ -572,6 +632,10 @@ Safe materialization cannot continue under storage constraints.
 ### `BLOCKED_SCREEN_WINDOW_POOL`
 
 Ordered universe is exhausted before 48 qualified candidates.
+
+### `BLOCKED_SCREEN_WINDOW_PYPI_TRANSPORT`
+
+Official PyPI/files.pythonhosted.org transport remains unstable after the bounded unchanged-build recovery attempts; index 32 remains unresolved and index 33+ must remain untouched.
 
 ### `BLOCKED_EXTERNAL_DOCKER_RELOCATION`
 
