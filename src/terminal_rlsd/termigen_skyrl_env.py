@@ -232,6 +232,21 @@ class TermiGenSkyRLEnv(BaseTextEnv):
             "postprocessed_action": command,
         }
 
+    def finalize(self) -> tuple[float, str]:
+        """Run the isolated verifier at a fixed runtime terminal boundary.
+
+        SkyRL's pinned generator can hit its frozen input cap immediately
+        after a valid student turn. This boundary records a length stop and
+        verifies the already-completed episode without fabricating an extra
+        assistant action or changing the response token sequence.
+        """
+
+        if self._done:
+            raise RuntimeError("TermiGen episode is already terminal")
+        result = self._finish()
+        self.close()
+        return result
+
     def close(self) -> None:
         if self.adapter is not None and self.adapter.active:
             self.adapter.close()

@@ -135,9 +135,16 @@ def make_instrumented_generator(base_cls):
                 else:
                     _, input_ids = self._update_engine_input_token_ids(chat_action, new_obs, [], input_ids)
                 if len(input_ids) > max_input_length:
-                    # The fixed gate treats a context overflow as a runtime
-                    # failure rather than silently fabricating a terminal turn.
-                    raise RuntimeError(f"DEV rollout exceeded max_input_length={max_input_length}")
+                    if done:
+                        raise RuntimeError(
+                            f"terminal response exceeded max_input_length={max_input_length}; token alignment would truncate it"
+                        )
+                    # Preserve the frozen cap and the sampled response IDs:
+                    # stop at the cap, then verify the completed episode
+                    # without fabricating another assistant action.
+                    reward, _ = env.finalize()
+                    done = True
+                    stop_reason = "length"
 
             env.close()
             prompt_ids = ids(input_ids[:initial_prompt_length])
