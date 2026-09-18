@@ -1,0 +1,466 @@
+"""Persistent, model-independent TermiGen SIF environment primitive.
+
+The adapter deliberately knows nothing about Ray, SkyRL, CUDA, or tokenizers.
+One Apptainer instance owns one episode filesystem.  Each ``step`` launches a
+shell command in that same instance, so filesystem mutations survive across
+turns while the host-side trace remains ordered and auditable.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+from typing import Any, Callable, Mapping, Sequence
+import uuid
+
+
+CommandRunner = Callable[..., subprocess.CompletedProcess[str]]
+
+
+def _default_runner(args: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(list(args), **kwargs)
+
+
+def _bounded(value: str, limit: int) -> str:
+    if len(value) <= limit:
+        return value
+    omitted = len(value) - limit
+    return value[:limit] + f"\n...[truncated {omitted} characters]"
+
+
+def _safe_component(value: str) -> str:
+    component = re.sub(r"[^A-Za-z0-9_.-]+", "_", value).strip("._")
+    return component or "termigen"
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+@dataclass(frozen=True)
+class StepResult:
+    """One ordered command turn and its bounded observation."""
+
+    turn_index: int
+    command: str
+    stdout: str
+    stderr: str
+    returncode: int
+    timed_out: bool
+    observation: str
+    started_at: float
+    finished_at: float
+    duration_s: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "turn_index": self.turn_index,
+            "command": self.command,
+            "stdout": self.stdout,
+            "stderr": self.stderr,
+            "returncode": self.returncode,
+            "timed_out": self.timed_out,
+            "observation": self.observation,
+            "started_at": self.started_at,
+            "finished_at": self.finished_at,
+            "duration_s": self.duration_s,
+        }
+
+
+@dataclass(frozen=True)
+class VerifyResult:
+    """Terminal verifier result from the same persistent episode instance."""
+
+    command: str
+    stdout: str
+    stderr: str
+    returncode: int
+    timed_out: bool
+    reward: float | None
+    reward_text: str | None
+    reward_path: str
+    observation: str
+    started_at: float
+    finished_at: float
+    duration_s: float
+
+    @property
+    def runnable(self) -> bool:
+        return self.reward is not None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "command": self.command,
+            "stdout": self.stdout,
+            "stderr": self.stderr,
+            "returncode": self.returncode,
+            "timed_out": self.timed_out,
+            "reward": self.reward,
+            "reward_text": self.reward_text,
+            "reward_path": self.reward_path,
+            "observation": self.observation,
+            "runnable": self.runnable,
+            "started_at": self.started_at,
+            "finished_at": self.finished_at,
+            "duration_s": self.duration_s,
+        }
+
+
+class TermiGenSifEnv:
+    """Run one persistent terminal episode inside a project-owned SIF.
+
+    ``reset`` starts a long-lived Apptainer instance.  ``step`` uses
+    ``apptainer exec instance://...`` for each command; unlike unrelated
+    fresh ``exec --writable-tmpfs`` calls, all commands see the same instance
+    overlay.  ``verify`` runs the frozen test script in that same instance.
+    """
+
+    def __init__(
+        self,
+        *,
+        sif_path: str | os.PathLike[str],
+        task_id: str,
+        tests_path: str | os.PathLike[str],
+        runtime_root: str | os.PathLike[str],
+        apptainer_path: str | os.PathLike[str],
+        source_commit: str,
+        sif_sha256: str | None = None,
+        max_output_chars: int = 16_000,
+        runner: CommandRunner | None = None,
+        validate_paths: bool = True,
+    ) -> None:
+        self.sif_path = Path(sif_path)
+        self.task_id = str(task_id)
+        self.tests_path = Path(tests_path)
+        self.runtime_root = Path(runtime_root)
+        self.apptainer_path = Path(apptainer_path)
+        self.source_commit = str(source_commit)
+        self.sif_sha256 = sif_sha256
+        self.max_output_chars = int(max_output_chars)
+        self._runner = runner or _default_runner
+        if self.max_output_chars <= 0:
+            raise ValueError("max_output_chars must be positive")
+        if validate_paths:
+            if not self.sif_path.is_file():
+                raise FileNotFoundError(f"SIF not found: {self.sif_path}")
+            if not self.tests_path.is_dir():
+                raise FileNotFoundError(f"tests directory not found: {self.tests_path}")
+            if not self.apptainer_path.is_file() or not os.access(self.apptainer_path, os.X_OK):
+                raise FileNotFoundError(f"Apptainer binary not executable: {self.apptainer_path}")
+        if self.sif_sha256 is None and self.sif_path.is_file():
+            self.sif_sha256 = _sha256(self.sif_path)
+        self._instance_name: str | None = None
+        self._episode_id: str | None = None
+        self._episode_root: Path | None = None
+        self._steps: list[StepResult] = []
+        self._verification: VerifyResult | None = None
+        self._termination_reason: str | None = None
+
+    @property
+    def active(self) -> bool:
+        return self._instance_name is not None
+
+    @property
+    def episode_id(self) -> str | None:
+        return self._episode_id
+
+    @property
+    def steps(self) -> tuple[StepResult, ...]:
+        return tuple(self._steps)
+
+    @property
+    def verification(self) -> VerifyResult | None:
+        return self._verification
+
+    @property
+    def termination_reason(self) -> str | None:
+        return self._termination_reason
+
+    @property
+    def environment_action_texts(self) -> tuple[str, ...]:
+        return tuple(step.command for step in self._steps)
+
+    @property
+    def observation_texts(self) -> tuple[str, ...]:
+        return tuple(step.observation for step in self._steps)
+
+    def _run(self, args: Sequence[str], timeout_s: float | None = None) -> subprocess.CompletedProcess[str]:
+        kwargs: dict[str, Any] = {
+            "capture_output": True,
+            "text": True,
+            "check": False,
+        }
+        if timeout_s is not None:
+            kwargs["timeout"] = timeout_s
+        return self._runner(args, **kwargs)
+
+    def reset(self) -> str:
+        """Start a new clean episode and return its unique episode ID."""
+
+        if self.active:
+            raise RuntimeError("episode is active; close() before reset()")
+        self.runtime_root.mkdir(parents=True, exist_ok=True)
+        episode_id = f"episode_{uuid.uuid4().hex}"
+        episode_root = self.runtime_root / "episodes" / episode_id
+        logs_root = episode_root / "logs"
+        logs_root.mkdir(parents=True, exist_ok=False)
+        instance_name = f"termigen_{_safe_component(self.task_id)}_{uuid.uuid4().hex[:12]}"
+        start_command = [
+            str(self.apptainer_path),
+            "instance",
+            "start",
+            "--cleanenv",
+            "--containall",
+            "--writable-tmpfs",
+            "-B",
+            f"{self.tests_path}:/tests:ro",
+            "-B",
+            f"{logs_root}:/logs:rw",
+            str(self.sif_path),
+            instance_name,
+            "/bin/sh",
+            "-c",
+            "while :; do sleep 3600; done",
+        ]
+        try:
+            result = self._run(start_command)
+        except Exception:
+            self._safe_remove_episode_root(episode_root)
+            raise
+        if result.returncode != 0:
+            self._safe_remove_episode_root(episode_root)
+            details = _bounded((result.stdout or "") + (result.stderr or ""), self.max_output_chars)
+            raise RuntimeError(f"failed to start Apptainer instance ({result.returncode}): {details}")
+        self._instance_name = instance_name
+        self._episode_id = episode_id
+        self._episode_root = episode_root
+        self._steps = []
+        self._verification = None
+        self._termination_reason = None
+        return episode_id
+
+    def _require_active(self) -> str:
+        if not self.active:
+            raise RuntimeError("episode is not active; call reset() first")
+        assert self._instance_name is not None
+        return self._instance_name
+
+    def _execute_in_instance(
+        self,
+        command: str,
+        timeout_s: float | None,
+    ) -> tuple[subprocess.CompletedProcess[str], bool, float, float]:
+        instance_name = self._require_active()
+        started_at = time.time()
+        try:
+            result = self._run(
+                [
+                    str(self.apptainer_path),
+                    "exec",
+                    "--cleanenv",
+                    "--containall",
+                    f"instance://{instance_name}",
+                    "/bin/bash",
+                    "-lc",
+                    command,
+                ],
+                timeout_s=timeout_s,
+            )
+            timed_out = False
+        except subprocess.TimeoutExpired as exc:
+            result = subprocess.CompletedProcess(
+                args=[],
+                returncode=124,
+                stdout=exc.stdout or "",
+                stderr=(exc.stderr or "") + "\ncommand timed out",
+            )
+            timed_out = True
+        finished_at = time.time()
+        return result, timed_out, started_at, finished_at
+
+    def step(self, command: str, timeout_s: float | None = None) -> StepResult:
+        """Execute one shell command in the persistent episode instance."""
+
+        self._require_active()
+        if not isinstance(command, str) or not command.strip():
+            raise ValueError("command must be a non-empty string")
+        if timeout_s is not None and timeout_s <= 0:
+            raise ValueError("timeout_s must be positive")
+        result, timed_out, started_at, finished_at = self._execute_in_instance(command, timeout_s)
+        stdout = _bounded(result.stdout or "", self.max_output_chars)
+        stderr = _bounded(result.stderr or "", self.max_output_chars)
+        observation_parts = []
+        if stdout:
+            observation_parts.append(stdout)
+        if stderr:
+            observation_parts.append(f"[stderr]\n{stderr}")
+        observation = _bounded("\n".join(observation_parts), self.max_output_chars)
+        step = StepResult(
+            turn_index=len(self._steps),
+            command=command,
+            stdout=stdout,
+            stderr=stderr,
+            returncode=int(result.returncode),
+            timed_out=timed_out,
+            observation=observation,
+            started_at=started_at,
+            finished_at=finished_at,
+            duration_s=finished_at - started_at,
+        )
+        self._steps.append(step)
+        return step
+
+    def verify(self, timeout_s: float | None = None) -> VerifyResult:
+        """Run the frozen verifier without stopping or resetting the instance."""
+
+        self._require_active()
+        if self._verification is not None:
+            raise RuntimeError("verify() may only be called once per episode")
+        result, timed_out, started_at, finished_at = self._execute_in_instance(
+            "/bin/bash /tests/test.sh", timeout_s
+        )
+        stdout = _bounded(result.stdout or "", self.max_output_chars)
+        stderr = _bounded(result.stderr or "", self.max_output_chars)
+        observation_parts = []
+        if stdout:
+            observation_parts.append(stdout)
+        if stderr:
+            observation_parts.append(f"[stderr]\n{stderr}")
+        reward_path = self._episode_root / "logs" / "verifier" / "reward.txt"  # type: ignore[operator]
+        reward_text: str | None = None
+        reward: float | None = None
+        if reward_path.is_file():
+            reward_text = reward_path.read_text(encoding="utf-8").strip()
+            try:
+                reward = float(reward_text)
+            except ValueError:
+                reward = None
+        verification = VerifyResult(
+            command="/bin/bash /tests/test.sh",
+            stdout=stdout,
+            stderr=stderr,
+            returncode=int(result.returncode),
+            timed_out=timed_out,
+            reward=reward,
+            reward_text=reward_text,
+            reward_path=str(reward_path),
+            observation=_bounded("\n".join(observation_parts), self.max_output_chars),
+            started_at=started_at,
+            finished_at=finished_at,
+            duration_s=finished_at - started_at,
+        )
+        self._verification = verification
+        self._termination_reason = "verifier_complete"
+        return verification
+
+    def provenance_fields(self) -> dict[str, Any]:
+        """Expose text-only fields expected by the existing provenance layer."""
+
+        if self._episode_id is None:
+            raise RuntimeError("episode has not been reset")
+        reward = None if self._verification is None else self._verification.reward
+        return {
+            "task_id": self.task_id,
+            "rollout_id": self._episode_id,
+            "group_id": self._episode_id,
+            "seed": None,
+            "condition": "termigen_sif",
+            "terminal_reward": reward,
+            "termination_reason": self._termination_reason,
+            "environment_action_texts": self.environment_action_texts,
+            "observation_texts": self.observation_texts,
+            "turn_count": len(self._steps),
+            "source_commit": self.source_commit,
+            "sif_sha256": self.sif_sha256,
+        }
+
+    def build_provenance(
+        self,
+        *,
+        response_token_ids: Sequence[int],
+        loss_mask: Sequence[int],
+        trajectory_advantage: float,
+        terminal_reward: float | None = None,
+        condition: str = "termigen_sif",
+        seed: int | None = None,
+        group_id: str | None = None,
+    ) -> Any:
+        """Bridge the text trace into ``build_trajectory_provenance``.
+
+        Token IDs and ``loss_mask`` are intentionally supplied by the future
+        rollout layer.  This helper does not tokenize text or claim tokenizer
+        alignment; it only forwards the ordered environment fields.
+        """
+
+        from .provenance import build_trajectory_provenance
+
+        fields = self.provenance_fields()
+        reward = terminal_reward if terminal_reward is not None else fields["terminal_reward"]
+        if reward is None:
+            raise RuntimeError("terminal verifier reward is not available")
+        return build_trajectory_provenance(
+            task_id=fields["task_id"],
+            rollout_id=fields["rollout_id"],
+            group_id=group_id or fields["group_id"],
+            seed=seed,
+            condition=condition,
+            terminal_reward=float(reward),
+            trajectory_advantage=float(trajectory_advantage),
+            response_token_ids=response_token_ids,
+            loss_mask=loss_mask,
+            termination_reason=fields["termination_reason"] or "unknown",
+            action_texts=fields["environment_action_texts"],
+            environment_action_texts=fields["environment_action_texts"],
+            observation_texts=fields["observation_texts"],
+        )
+
+    def close(self) -> None:
+        """Stop the instance once; repeated calls are safe."""
+
+        if not self.active:
+            return
+        assert self._instance_name is not None
+        instance_name = self._instance_name
+        try:
+            result = self._run(
+                [str(self.apptainer_path), "instance", "stop", instance_name],
+                timeout_s=30,
+            )
+            if result.returncode != 0:
+                details = _bounded((result.stdout or "") + (result.stderr or ""), self.max_output_chars)
+                raise RuntimeError(f"failed to stop Apptainer instance ({result.returncode}): {details}")
+        finally:
+            self._instance_name = None
+
+    def _safe_remove_episode_root(self, episode_root: Path) -> None:
+        # A failed start has no live instance and only its project-owned empty
+        # episode directory is removed. Successful episodes retain logs.
+        try:
+            if episode_root.exists():
+                for child in sorted(episode_root.rglob("*"), reverse=True):
+                    if child.is_file() or child.is_symlink():
+                        child.unlink()
+                    elif child.is_dir():
+                        child.rmdir()
+                episode_root.rmdir()
+        except OSError:
+            pass
+
+    def __enter__(self) -> "TermiGenSifEnv":
+        self.reset()
+        return self
+
+    def __exit__(self, exc_type: Any, exc_value: Any, traceback: Any) -> None:
+        self.close()
+
+
+__all__ = ["StepResult", "TermiGenSifEnv", "VerifyResult"]

@@ -24,6 +24,7 @@ from .hierarchical_credit import (
     HierarchicalCreditConfig,
     build_hierarchical_terminal_rlsd_advantages,
 )
+from .termigen_env import StepResult, TermiGenSifEnv, VerifyResult
 
 __all__ = [
     "TeacherBatch",
@@ -44,4 +45,7 @@ __all__ = [
     "parse_hindsight_credit",
     "HierarchicalCreditConfig",
     "build_hierarchical_terminal_rlsd_advantages",
+    "StepResult",
+    "TermiGenSifEnv",
+    "VerifyResult",
 ]

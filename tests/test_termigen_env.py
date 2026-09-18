@@ -1,0 +1,129 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from terminal_rlsd import TermiGenSifEnv
+
+
+@dataclass
+class FakeRunner:
+    calls: list[tuple[list[str], dict]]
+    responses: list[subprocess.CompletedProcess[str]]
+
+    def __call__(self, args, **kwargs):
+        self.calls.append((list(args), kwargs))
+        if not self.responses:
+            return subprocess.CompletedProcess(args, 0, "", "")
+        response = self.responses.pop(0)
+        if isinstance(response, BaseException):
+            raise response
+        return response
+
+
+def make_env(tmp_path: Path, runner: FakeRunner) -> TermiGenSifEnv:
+    return TermiGenSifEnv(
+        sif_path=tmp_path / "task.sif",
+        task_id="task smoke",
+        tests_path=tmp_path / "tests",
+        runtime_root=tmp_path / "runtime",
+        apptainer_path=tmp_path / "apptainer",
+        source_commit="source-commit",
+        sif_sha256="sif-sha",
+        runner=runner,
+        validate_paths=False,
+    )
+
+
+def test_step_ordering_and_action_observation_trace(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "started", ""),
+            subprocess.CompletedProcess([], 0, "one\n", ""),
+            subprocess.CompletedProcess([], 0, "two\n", "warn\n"),
+            subprocess.CompletedProcess([], 0, "stopped", ""),
+        ],
+    )
+    env = make_env(tmp_path, runner)
+    assert env.reset().startswith("episode_")
+    first = env.step("echo one")
+    second = env.step("echo two")
+    assert [first.turn_index, second.turn_index] == [0, 1]
+    assert env.environment_action_texts == ("echo one", "echo two")
+    assert env.observation_texts == ("one\n", "two\n\n[stderr]\nwarn\n")
+    env.close()
+    assert len(runner.calls) == 4
+
+
+def test_nonzero_return_code_is_retained(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 7, "out", "err"),
+        ],
+    )
+    env = make_env(tmp_path, runner)
+    env.reset()
+    result = env.step("false")
+    assert result.returncode == 7
+    assert result.timed_out is False
+    assert result.stdout == "out"
+    assert result.stderr == "err"
+
+
+def test_timeout_is_explicit_and_bounded(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.TimeoutExpired(cmd="fake", timeout=0.01, output="partial", stderr="late"),
+        ],
+    )
+    env = make_env(tmp_path, runner)
+    env.reset()
+    result = env.step("sleep 1", timeout_s=0.01)
+    assert result.timed_out is True
+    assert result.returncode == 124
+    assert "timed out" in result.stderr
+
+
+def test_cleanup_is_idempotent_and_invalid_lifecycle_is_clear(tmp_path):
+    runner = FakeRunner(calls=[], responses=[subprocess.CompletedProcess([], 0, "", "")])
+    env = make_env(tmp_path, runner)
+    with pytest.raises(RuntimeError, match=r"reset\(\) first"):
+        env.step("pwd")
+    env.close()
+    env.reset()
+    env.close()
+    env.close()
+    assert env.active is False
+
+
+def test_provenance_bridge_forwards_ordered_text_without_tokenizer_claim(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "obs1", ""),
+            subprocess.CompletedProcess([], 0, "obs2", ""),
+        ],
+    )
+    env = make_env(tmp_path, runner)
+    env.reset()
+    env.step("action-1")
+    env.step("action-2")
+    record = env.build_provenance(
+        response_token_ids=[10, 11, 12, 13, 14, 15],
+        loss_mask=[0, 1, 1, 0, 1, 0],
+        terminal_reward=0.0,
+        trajectory_advantage=0.0,
+    )
+    assert record.turns[0].environment_action_text == "action-1"
+    assert record.turns[1].environment_action_text == "action-2"
+    assert [turn.observation_text for turn in record.turns] == ["obs1", "obs2"]
+    assert record.loss_mask == (0, 1, 1, 0, 1, 0)
