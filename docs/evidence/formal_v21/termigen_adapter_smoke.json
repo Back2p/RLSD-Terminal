@@ -1,0 +1,83 @@
+{
+  "schema_version": "termigen_adapter_smoke_v1",
+  "status": "TERMIGEN_ADAPTER_SMOKE_PASS",
+  "task_id": "R_package_dependency_missing_medium",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "sif_sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa",
+  "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+  "apptainer_version": "apptainer version 1.5.3-3.el8",
+  "persistent_runtime_mechanism": "one Apptainer instance per episode; exec instance://name per turn",
+  "code": {
+    "execution_head": "d8766a494ed23265e55a6cd510a9098c744c3655",
+    "bundle_sha256": "2ae7b4f664f5f1aeeeebc7245302921bbb9b0545a504abda344adcbd4cd215e8",
+    "adapter_sha256": "f7ca9a7cfa9de45b3c70035cedeb74f089ac8aec5c7ef34425d297af4d4c9770",
+    "smoke_runner_sha256": "e449e77643d308fbcab75c4defd01c11f2395e37194ae29c4f86c3afe13c07b6",
+    "unit_test_sha256": "d1550e48cf2f0d465654c19ed3b264a156d9c8f33d0922f304b80c1769ba6f26",
+    "unit_and_regression_tests": "30 passed"
+  },
+  "episode_one": {
+    "episode_id": "episode_73c17379010b441597fe4ea7ac469564",
+    "steps": [
+      {
+        "turn_index": 0,
+        "command": "pwd",
+        "returncode": 0,
+        "observation_sha256": "6535d03fb5f249afa0fa91f93e58cae670c8162d9de6d07f61680ff5bb9ecac9"
+      },
+      {
+        "turn_index": 1,
+        "command": "printf 'termigen-adapter-smoke\\n' > /tmp/termigen_adapter_smoke_marker; cat /tmp/termigen_adapter_smoke_marker",
+        "returncode": 0,
+        "observation_sha256": "a04dfcf655729d7d8c1e81902a6a5ff1c2dbd6b67ff92020b84215c9dcc1044a"
+      },
+      {
+        "turn_index": 2,
+        "command": "test -f /tmp/termigen_adapter_smoke_marker && cat /tmp/termigen_adapter_smoke_marker",
+        "returncode": 0,
+        "observation_sha256": "a04dfcf655729d7d8c1e81902a6a5ff1c2dbd6b67ff92020b84215c9dcc1044a"
+      }
+    ],
+    "persistence_assertion": "PASS",
+    "verifier": {
+      "returncode": 1,
+      "runnable": true,
+      "reward_txt": "0",
+      "classification": "EXPECTED_UNSOLVED_FAILURE"
+    },
+    "provenance_bridge": {
+      "turn_count": 3,
+      "action_texts_count": 3,
+      "observation_texts_count": 3,
+      "loss_mask_preserved": true,
+      "real_tokenizer_alignment_validated": false
+    }
+  },
+  "episode_two": {
+    "episode_id": "episode_feee023921b1418db20c6c61d42d1524",
+    "reset_marker_absence_assertion": "PASS",
+    "steps": [
+      {
+        "turn_index": 0,
+        "command": "test ! -e /tmp/termigen_adapter_smoke_marker",
+        "returncode": 0,
+        "observation_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "turn_index": 1,
+        "command": "pwd",
+        "returncode": 0,
+        "observation_sha256": "6535d03fb5f249afa0fa91f93e58cae670c8162d9de6d07f61680ff5bb9ecac9"
+      }
+    ]
+  },
+  "remaining_adapter_owned_instances": 0,
+  "result_artifact_sha256": "60aaa3b05b99d78244c0273d9e45c50b64d6a69a1d321a0dd0af5db9fc14ab87",
+  "server_free_before_bytes": 536967217152,
+  "server_free_after_bytes": 536967180288,
+  "server_network_used": false,
+  "target_model_reward_rollouts": 0,
+  "critic_teacher_forwards": 0,
+  "optimizer_updates": 0,
+  "new_identities_consumed": 0,
+  "prior_assets_deleted": []
+}
