@@ -1,643 +1,580 @@
-# CURRENT TASK — Formal v2.1 DEV-Only Qwen/SkyRL Integration Gate (ZERO OPTIMIZER)
+# CURRENT TASK — Formal v2.1 Deterministic Materialization Phase 1: Ordered Universe + 12+2 Blind Freeze (NO MODEL)
 
-> Canonical Supervisor instruction after preregistration commit `1a21cd6dd43c6941f709a9cc71aaad932713400b`.
-> Formal-v2.1 protocol is frozen. This task executes the mandatory **DEV-only integration gate** required by that preregistration.
-> It may use only the already-frozen DEV identity below. It must not materialize or inspect any future Formal-v2.1 confirmatory candidate.
+> Canonical Supervisor instruction after `DEV_INTEGRATION_GATE_PASS` commit
+> `1f4c03eeaa8a5dfa2b5617fb74598bc05a0d2cac`.
+>
+> The preregistration is frozen at
+> `1a21cd6dd43c6941f709a9cc71aaad932713400b`.
+>
+> This task begins Formal-v2.1 confirmatory materialization.
+> It must:
+>
+> 1. freeze the complete deterministic candidate ordering **before any candidate build outcome**;
+> 2. structurally qualify candidates sequentially in that frozen order;
+> 3. freeze exactly the first 12 structurally-qualified identities as blind primary and the next 2 as blind alternates;
+> 4. STOP before any non-DEV Qwen/model rollout.
+>
+> No training-screen candidate window is selected in this task.
 
-## Overall objective
+---
 
-Validate, end-to-end and with the real frozen Qwen/SkyRL stack:
+# 1. Frozen scientific inputs
+
+TermiGen source:
+
+`ucsb-mlsec/terminal-bench-env@03bddac74ada2fa344df0e93b4a3ace2034294d1`
+
+Raw metadata-complete pool:
+- total = 3566
+- DEV-only permanent exclusions = 12
+- preregistered untouched raw pool = 3554
+
+Ordering salt:
+
+`formal-v21-termigen-confirmatory-v1`
+
+Frozen order key:
 
 ```text
-Qwen3-8B student rollout
--> TermiGen persistent environment
--> isolated final verifier
--> real flattened response IDs + SkyRL loss_mask
--> provenance
--> post-hoc Hindsight critic
--> same-token privileged teacher scoring
--> zero-update hierarchical advantage transform
+SHA256(
+  "formal-v21-termigen-confirmatory-v1\n"
+  + source_commit + "\n"
+  + task_id + "\n"
+  + task_tree_sha256
+)
 ```
 
-No optimizer update is authorized.
+Sort:
+1. order_key ascending
+2. task_id ascending tie-break
+
+Frozen formal implementation baseline:
+- project commit: `1f4c03eeaa8a5dfa2b5617fb74598bc05a0d2cac`
+- verifier-isolated `TermiGenSifEnv`
+- `TermiGenSkyRLEnv` exists but **must not be used for model inference in this task**
+
+Validated Apptainer invocation:
+`--ignore-subuid --fakeroot`
+
+Current server free-space reference:
+approximately 534 GB; measure fresh before work.
 
 ---
 
-# 0. Frozen identities
+# 2. Hard prohibitions
 
-Use exactly one already-consumed DEV-only task:
+This task is **model-free**.
 
-`R_package_dependency_missing_medium`
+Absolutely NO:
 
-Frozen TermiGen identities:
-- source commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
-- task tree SHA256: `897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6`
-- Dockerfile SHA256: `ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b`
-- existing SIF:
-  `/mnt/data/ywj/formal_v21_runtime/import/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.sif`
-- SIF SHA256:
-  `3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa`
+- Qwen3-8B student rollout;
+- any target-model reward screening;
+- Hindsight critic;
+- privileged teacher;
+- guideline generation;
+- optimizer construction/update;
+- backward pass;
+- training;
+- formal evaluation;
+- training-screen window selection;
+- manual task substitution;
+- task-specific Dockerfile/dependency/test repair;
+- source/task/verifier semantic edits;
+- non-frozen DEV reuse as confirmatory;
+- touching the old dirty server checkout;
+- sudo/global installation;
+- server registry/GHCR/apt/pip network dependency;
+- deleting prior scientific experiment assets.
 
-Frozen model/runtime:
-- student/critic/teacher base model:
-  `/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`
-- SkyRL commit:
-  `fc591709e31e215c0147db748cb03208bb1c9e8b`
-- RLSD reference:
-  `aca313b978de4fb3a509ddf1831bf61fe597a2eb`
-- Python 3.12.14
-- Ray 2.44.0
-- PyTorch 2.7.0+cu128
-- vLLM 0.9.2
-- project-owned Apptainer 1.5.3
-- validated import/runtime root mapping: `--ignore-subuid --fakeroot`
-
-Frozen preregistration:
-- `docs/60_FORMAL_V21_TERMIGEN_PREREGISTRATION.md`
-- `docs/evidence/formal_v21/formal_v21_frozen_manifest.json`
-
-Do not use another task if this one fails.
+Candidate names/content/build outcomes may not alter ordering.
 
 ---
 
-# 1. Hard prohibitions
+# 3. Phase A — freeze candidate-universe implementation
 
-Throughout this task:
+Create project-owned tooling, preferably:
 
-- NO confirmatory/blind/train-screen task identity selection;
-- NO ordered-universe materialization;
-- NO non-DEV task build;
-- NO Formal-v2.1 reward screening;
-- NO optimizer construction/update;
-- NO backward pass;
-- NO policy weight mutation;
-- NO checkpoint/export;
-- NO formal evaluation;
-- NO task/Dockerfile/verifier semantic edit;
-- NO sudo/global install;
-- NO other-user process/file interaction;
-- NO modification of the old dirty server checkout;
-- NO server-side registry/GHCR/apt/pip network dependency.
+- `scripts/formal_v21_freeze_ordered_universe.py`
+- `tools/termigen/build_formal_v21_candidate.sh`
+- `tools/termigen/import_formal_v21_candidate.sh`
+- `scripts/formal_v21_structural_qualify.py`
 
-Real Qwen inference is authorized **only for this frozen DEV gate**.
+Reuse previously validated hashing/build/import/adapter code where possible.
 
-Expected target-model student rollouts: exactly 4 if the gate reaches Phase 4.
+## A1. Tree/hash definition
+
+Use the same deterministic task-tree hashing convention already used by the TermiGen inventory/DEV-freeze evidence.
+
+For every metadata-complete Harbor task record at the pinned source commit, record at minimum:
+
+- task_id;
+- full task_tree_sha256;
+- instruction.md SHA256;
+- task.toml SHA256;
+- environment/Dockerfile SHA256;
+- full tests-tree SHA256;
+- tests/test.sh SHA256;
+- computed order_key.
+
+Do not use Dockerfile hash, test.sh hash, task name, or runtime family for deduplication.
+
+## A2. Exclusions
+
+Mechanically exclude:
+
+1. all 12 exact task IDs in `termigen_dev_freeze.json`;
+2. any exact full task-tree SHA collision with those 12 DEV tasks;
+3. any exact task-ID or full task-tree collision with a previously excluded project identity if found in the project evidence.
+
+Shared subfile hashes (for example identical `tests/test.sh`) are NOT identity collisions.
+
+## A3. Duplicate full task-tree hashes
+
+Before any candidate build, calculate duplicate groups among the remaining pool.
+
+If there are **no** duplicate full task-tree hashes:
+- proceed.
+
+If any duplicate full task-tree hash maps to multiple task IDs:
+- do NOT silently choose a keeper;
+- STOP `BLOCKED_ORDERING_AMBIGUITY`;
+- commit the duplicate-group evidence;
+- no candidate build may have started.
+
+The preregistration did not specify a duplicate keeper tie-break, so this must fail closed rather than invent an outcome-dependent rule.
 
 ---
 
-# 2. Phase A — verifier-isolated adapter amendment BEFORE any Qwen rollout
+# 4. Phase B — PRE-BUILD ordered-universe freeze commit
 
-The current engineering adapter mounts `/tests` for the whole episode.
-That is forbidden for formal student interaction.
+Before building **any** Formal-v2.1 candidate image, create:
 
-Modify the project-owned adapter generically so that:
+`docs/evidence/formal_v21/formal_v21_ordered_universe.json`
 
-## A1. Student phase
+It must contain the full ordered candidate universe after exclusions.
 
-After `reset()` and throughout all student `step()` calls:
+Also create:
 
-- `/tests/test.sh` is absent/inaccessible;
-- verifier implementation files are absent/inaccessible;
-- `/logs/verifier/reward.txt` is absent/inaccessible;
-- task reward is not available to the student;
-- no verifier bind is present in the persistent instance at reset.
+`docs/62_FORMAL_V21_ORDERED_UNIVERSE_AND_BLIND_MATERIALIZATION.md`
 
-Do not hide verifier by path renaming while still making it discoverable in the same student namespace.
+Initially record the pre-build freeze section.
 
-## A2. verify() phase
+The ordered-universe JSON must include:
 
-Only after the final student action:
+- schema version;
+- source commit;
+- source inventory/hash algorithm identity;
+- raw metadata-complete count;
+- DEV exclusion count;
+- global collision exclusion count;
+- remaining count;
+- duplicate-tree-group count;
+- ordering salt;
+- exact order-key formula;
+- every ordered candidate with index and hashes;
+- assertion:
+  `candidate_builds_started=false`;
+- assertion:
+  `target_model_rollouts=0`.
 
-- inject/mount the frozen test directory for the verifier execution only, **or**
-- use an isolated verifier sidecar that executes against the same completed episode state.
+**Commit and push this ordered universe before the first candidate build.**
 
-Preferred first attempt:
-use a per-`apptainer exec` read-only bind of frozen tests and an episode-local writable reward/log bind against the existing `instance://...`, if Apptainer supports this safely.
+Record:
+- Git commit SHA;
+- file SHA256;
+- candidate count.
 
-The verifier must observe the exact same mutable episode filesystem state produced by the student.
+This pre-build commit is a hard scientific gate.
 
-After `verify()`:
-- no more `step()` calls are permitted;
-- `step()` must fail closed if verification has begun/completed;
-- close/teardown remains idempotent.
+If GitHub push cannot be completed from the authenticated local checkout:
+- STOP before any build.
+- Do not rely only on an unpushed local file.
 
-If the current user-space Apptainer cannot provide verifier access to the same episode state without exposing tests during student turns, STOP:
-`BLOCKED_VERIFIER_ISOLATION`.
+Server code sync may continue via complete Git bundle -> separate project-owned checkout.
 
-Do not fall back to mounting tests at reset.
+---
 
-## A3. Scripted isolation proof
+# 5. Phase C — generic Formal-v2.1 candidate build/export
 
-Before any Qwen inference, on the existing DEV SIF run a fresh scripted episode.
+Process candidates strictly in frozen ordered-universe order, one at a time.
 
-During student phase require all:
+Local Mac is the build host.
+
+For candidate index `i`:
+
+1. verify source HEAD exactly equals pinned TermiGen commit;
+2. recompute candidate full tree/Dockerfile/instruction/tests hashes;
+3. require exact equality to ordered-universe manifest;
+4. build unchanged Dockerfile as `linux/amd64`;
+5. no task-specific build args or package edits;
+6. internal Docker repository tag may be normalized to lowercase only;
+7. inspect final image OS/arch;
+8. export Docker archive + compact immutable manifest;
+9. recompute archive SHA256/bytes.
+
+Allowed local internet use:
+- Docker base image/dependency acquisition required by the unchanged Dockerfile.
+
+Forbidden:
+- editing Dockerfile when a build fails;
+- retrying with alternative dependency versions;
+- choosing another candidate manually.
+
+A build failure is a structural failure; record and continue to the next frozen index.
+
+Do not build candidates in parallel.
+
+---
+
+# 6. Phase D — relay + offline server SIF import
+
+For every successful local image build:
+
+1. relay archive + manifest unchanged to a project-owned Formal-v2.1 scratch path, e.g.
+
+`/mnt/data/ywj/formal_v21/materialization/relay/<order-index>_<task-id>/`
+
+2. recompute server archive SHA256/bytes;
+3. require exact local/server match;
+4. build SIF using the validated project-owned Apptainer path and:
+
+`--ignore-subuid --fakeroot`
+
+5. NO server network;
+6. record SIF SHA256/bytes.
+
+Use a separate project-owned Git-bundle checkout based on the ordered-universe freeze commit.
+Never modify the old dirty checkout.
+
+An import failure is a structural failure.
+Do not patch it task-specifically.
+
+---
+
+# 7. Phase E — model-free structural qualification
+
+Use the verifier-isolated adapter from the frozen formal implementation.
+
+A candidate becomes `STRUCTURALLY_QUALIFIED` only if **all** checks pass.
+
+## E1. Student-phase isolation
+
+Fresh episode:
 
 ```bash
 test ! -e /tests/test.sh
 test ! -e /logs/verifier/reward.txt
 ```
 
-PASS.
+Require rc=0.
 
-Create a neutral marker across separate turns and prove persistence.
+No verifier file may be visible before `verify()`.
 
-Then call `verify()`:
-- frozen verifier executes;
-- numeric reward exists;
-- expected pristine reward remains 0.
+## E2. Pristine verifier episode
 
-Then assert:
-- a subsequent `step()` is rejected by lifecycle;
-- teardown leaves zero owned instances;
-- fresh reset has no prior marker;
-- tests remain absent again in the new student phase.
+Use a fresh episode with no task-solving action.
 
-No Qwen rollout may start unless all A1–A3 pass.
-
----
-
-# 3. Phase B — adapter/unit regression
-
-Implement or update focused tests for:
-
-1. tests/reward artifacts absent during student phase;
-2. verify-time injection only;
-3. `step()` forbidden after `verify()`;
-4. same-episode state visible to verifier;
-5. clean reset isolation;
-6. idempotent close;
-7. no change to provenance/credit formulas.
-
-Run all project unit/regression tests.
-
-Required:
-- new isolation tests PASS;
-- existing RLSD/Hindsight/hierarchical/provenance tests PASS.
-
-Record exact test count.
-
----
-
-# 4. Phase C — SkyRL TermiGen wrapper
-
-Implement a thin project-owned SkyRL gym adapter, preferably:
-
-`src/terminal_rlsd/termigen_skyrl_env.py`
-
-Do not edit pinned SkyRL scientific logic unless absolutely required.
-Prefer dynamic registration from the project script.
-
-Required SkyRL env contract:
-
-```text
-init(chat_history)
-step(model_output) ->
-  observations
-  reward
-  done
-  postprocessed_action
-close()
-```
-
-## C1. Prompt
-
-Use the frozen TermiGen task instruction as the user task content.
-
-Use the same command-oriented system/chat contract as the existing pinned Endless/SkyRL terminal rollout whenever possible.
-
-Inspect the pinned Endless action parser/system message and reuse its command protocol rather than inventing a new semantic format.
-
-Record:
-- source file/path;
-- commit/hash;
-- exact parser behavior used.
-
-Do not expose verifier/tests in prompt text.
-
-## C2. Action extraction
-
-For every model turn retain separately:
-
-- raw student-generated assistant text;
-- exact postprocessed environment shell command;
-- environment observation;
-- command return code if available.
-
-Action parsing must be deterministic and frozen before the first DEV Qwen rollout.
-
-Malformed/no-command output must follow one fixed rule based on the existing terminal rollout contract; do not adapt after seeing model outputs.
-
-## C3. Episode termination
-
-Use the formal frozen:
-- max turns = 4.
-
-Intermediate turns:
-- reward must not expose final verifier result;
-- episode remains active unless the fixed terminal contract ends it.
-
-At final termination:
-- call isolated `verify()` exactly once;
-- final reward comes from the numeric verifier result;
-- no student turn after verifier exposure.
-
----
-
-# 5. Phase D — exact frozen student rollout config
-
-Run exactly one DEV group with 4 independent student rollouts.
-
-Use:
-
-```yaml
-model: Qwen3-8B
-max_input_length: 2048
-max_turns: 4
-max_generate_length_per_turn: 256
-n_samples_per_prompt: 4
-temperature: 0.7
-top_p: 0.95
-min_p: 0.0
-top_k: -1
-stop: ["</command>"]
-include_stop_str_in_output: true
-use_conversation_multi_turn: true
-```
-
-vLLM:
-
-```yaml
-backend: vllm
-model_dtype: bfloat16
-num_inference_engines: 1
-inference_engine_tensor_parallel_size: 4
-max_num_batched_tokens: 1024
-max_num_seqs: 4
-enforce_eager: true
-gpu_memory_utilization: 0.40
-enable_prefix_caching: false
-async_engine: true
-batched: false
-zero_reward_on_non_stop: false
-```
-
-Use a fixed DEV integration seed:
-`20260918`.
-
-This seed is engineering-only and never becomes a Formal-v2.1 train/eval seed.
-
-Do not rerun because rewards are inconvenient.
-If the rollout path fails, diagnose only generic integration errors.
-
-Expected student rollout count for the gate: exactly 4.
-
----
-
-# 6. Phase E — real tokenizer / loss-mask / provenance alignment
-
-Use the real Qwen tokenizer and the exact SkyRL flattened multi-turn response representation.
-
-For every rollout validate:
-
-1. `len(response_ids) == len(loss_mask)`;
-2. at least one assistant/action token exists;
-3. `loss_mask` contains only 0/1;
-4. every contiguous `loss_mask=1` run maps to one ordered student action turn;
-5. number/order of action spans equals environment turn count;
-6. observation/template gaps have mask 0;
-7. no environment observation is accidentally actor-loss-bearing;
-8. raw generated action and postprocessed shell command are preserved separately;
-9. `build_trajectory_provenance(...)` validates and round-trips;
-10. reconstructed flattened response IDs equal the original real response IDs.
-
-Record:
-- response token count;
-- action token count;
-- action-token ratio;
-- number of turns;
-- span indices;
-- hashes of raw/postprocessed action text and observation text.
-
-Do not manually edit token IDs or masks to make alignment pass.
-
-Failure status:
-`BLOCKED_TOKEN_ALIGNMENT`.
-
----
-
-# 7. Phase F — student log-probs and DEV-only teacher same-token alignment
-
-After student rollouts are complete, destroy the student vLLM engine before loading other Qwen components.
-
-## F1. Frozen DEV-only guideline
-
-Before scoring, commit/hash one **integration-only** teacher guideline for this already-frozen DEV task.
-
-It may be derived only from static DEV material:
-- task instruction;
-- task.toml/static metadata;
-- environment files;
-- frozen verifier/tests.
-
-It must not use:
-- the four student rollouts;
-- their rewards;
-- critic output.
-
-Clearly label it:
-`DEV_INTEGRATION_ONLY_NOT_FORMAL_TRAIN_GUIDELINE`.
-
-The content is used only to exercise the frozen teacher prompt/target path and is never reused for Formal-v2.1 training-task guideline construction.
-
-## F2. Log-prob alignment
-
-Using frozen Qwen3-8B in read-only inference:
-
-For each sampled rollout:
-- score the exact real student `response_ids`;
-- build the teacher sequence with the DEV-only guideline;
-- score the exact same target `response_ids`;
-- assert teacher target suffix IDs exactly equal student response IDs;
-- retain student and teacher log-probs aligned to the full response;
-- consume only action spans in hierarchical credit.
+Call isolated `verify()` immediately.
 
 Require:
-- finite student log-probs on every action token;
-- finite teacher log-probs on every action token;
-- target-ID equality = true for all 4 trajectories.
+- verifier runnable;
+- numeric reward;
+- exact reward = `0`.
 
-No replacement generation.
+This is the formal pristine-unsolved check.
 
-Failure status:
-`BLOCKED_TEACHER_ALIGNMENT`.
+If reward=1:
+- classify `PRISTINE_ALREADY_SOLVED_OR_LEAKY`;
+- candidate is NOT structurally qualified.
 
----
+Do not inspect model behavior because no model is allowed.
 
-# 8. Phase G — real post-hoc Hindsight critic
+## E3. Persistent-state episode
 
-Use the same completed 4 DEV trajectories.
+Use another fresh episode.
 
-Critic input only:
-- task prompt;
-- ordered completed student actions;
-- ordered environment observations;
-- terminal verifier outcome.
-
-Student rollout is already finished.
-
-Use the frozen strict contract from the preregistration:
-
-```json
-[
-  {
-    "turn_index": 0,
-    "credit_score": 0.0,
-    "uncertainty": 0.0
-  }
-]
+Turn 1:
+```bash
+printf 'formal-v21-structural-smoke\n' > /tmp/formal_v21_structural_marker
 ```
 
-with:
-- one object per actual turn;
-- exact keys only;
-- `credit_score in [-1,1]`;
-- `uncertainty in [0,1]`;
-- deterministic temperature 0;
-- strict/guided JSON where supported.
-
-Use the previously validated sequential lifecycle:
-student vLLM destroyed before critic allocation.
-
-Require all 4 critic outputs parse validly.
-If a generic strict-decoding/runtime issue occurs, record it; do not loosen the schema based on output.
-
-Failure status:
-`BLOCKED_CRITIC_CONTRACT`.
-
----
-
-# 9. Phase H — zero-update real hierarchical transform
-
-Compute real episode GRPO advantages from the four DEV verifier rewards using the same group formula used by the project/SkyRL path.
-
-Then run:
-
-1. Hindsight turn transform;
-2. Hierarchical RLSD token transform.
-
-Use frozen coefficients:
-
-```text
-beta = 0.5
-turn_clip = 1.0
-eps = 1e-6
-lambda = 0.5
-token_clip = 0.2
-sign source = A_turn
+Turn 2:
+```bash
+test -f /tmp/formal_v21_structural_marker && cat /tmp/formal_v21_structural_marker
 ```
 
-Required invariants:
+Require persistence.
 
-- all tensors finite;
-- teacher delta detached;
-- teacher target IDs equal student IDs;
-- action-span ownership PASS;
-- observation/template token advantages exactly zero/non-credit-bearing according to the hierarchical path;
-- zero episode/turn advantage remains zero;
-- no post-transform renormalization;
-- no optimizer object is stepped;
-- backward count = 0;
-- policy parameter checksum before/after gate unchanged.
+Do not solve the task.
 
-If all four real rewards are homogeneous and GRPO advantages are all zero:
-- this is acceptable;
-- record `all_episode_advantages_zero=true`;
-- do NOT rerun to seek mixed rewards;
-- still validate the zero-preservation and alignment invariants.
+Run isolated verifier against the same episode state and require numeric reward.
+The neutral marker should not be treated as a task solution; record actual reward.
 
-A separate existing unit-test fixture may demonstrate nonzero-sign behavior, but do not inject synthetic advantages into the real-outcome evidence and do not call it a real trajectory result.
+After verify:
+- `step()` must fail closed.
 
----
+Teardown:
+- zero candidate-owned instances.
 
-# 10. Phase I — resource/process cleanup
+## E4. Fresh reset
 
-At end require:
+Fresh episode:
 
-- student engines gone;
-- critic engines gone;
-- teacher/HF model gone;
-- Ray shut down;
-- adapter-owned Apptainer instances = 0;
-- no other-user process touched;
-- no optimizer/checkpoint created;
-- no confirmatory identity touched.
+```bash
+test ! -e /tmp/formal_v21_structural_marker &&
+test ! -e /tests/test.sh &&
+test ! -e /logs/verifier/reward.txt
+```
 
-Record GPU/process snapshots before/after where safely possible.
+Require rc=0.
 
----
+Close cleanly.
 
-# 11. Implementation guidance
+## E5. Qualification criteria
 
-Prefer reusing existing project code:
+PASS only if:
 
-- `scripts/turn_credit_rollout_smoke.py`
-- `scripts/task15_hierarchical_zero_update_smoke.py`
-- `scripts/turn_credit_sequential_critic_smoke.py`
-- `scripts/turn_credit_pilot_train.py`
-- `scripts/verify_runtime_dump_alignment.py`
-- `src/terminal_rlsd/provenance.py`
-- `src/terminal_rlsd/hindsight_credit.py`
-- `src/terminal_rlsd/hierarchical_credit.py`
-- `src/terminal_rlsd/termigen_env.py`
+- source/artifact hashes exact;
+- linux/amd64 image build PASS;
+- archive integrity PASS;
+- offline SIF import PASS;
+- student verifier isolation PASS;
+- pristine verifier reward=0;
+- persistent state PASS;
+- same-episode verifier runnable;
+- post-verify step blocked;
+- reset isolation PASS;
+- teardown instances=0.
 
-Create one bounded integration runner, preferably:
-
-`scripts/formal_v21_dev_integration_smoke.py`
-
-Do not launch the trainer main loop.
-
-The runner must be explicitly zero-update.
-
-If SkyRL needs a project-side registration shim, keep it in project-owned code and hash it.
+No target model involved.
 
 ---
 
-# 12. Evidence
+# 8. Phase F — sequential blind reservation
 
-Create append-only:
+Continue frozen order until exactly 14 candidates have status
+`STRUCTURALLY_QUALIFIED`.
 
-`docs/61_FORMAL_V21_DEV_QWEN_SKYRL_INTEGRATION_GATE.md`
+Reservation is automatic:
+
+- qualified #1 through #12 -> `BLIND_PRIMARY`
+- qualified #13 through #14 -> `BLIND_ALTERNATE`
+
+Structural failures remain permanently recorded with:
+- order index;
+- task identity/hashes;
+- failure stage;
+- normalized failure class;
+- compact log SHA256.
+
+Do not let failure count/category influence selection beyond the preregistered
+"first structurally-qualified in frozen order" rule.
+
+If the entire ordered universe is exhausted before 14 qualifiers:
+`BLOCKED_BLIND_POOL`.
+
+---
+
+# 9. Phase G — blind manifest freeze
+
+Once qualified #14 completes:
+
+STOP all candidate processing.
+
+Do not build candidate #next for the training screen window.
 
 Create:
 
-`docs/evidence/formal_v21/formal_v21_dev_integration_gate.json`
+`docs/evidence/formal_v21/formal_v21_blind_frozen_manifest.json`
 
-Also seal compact artifacts/hashes for:
-- verifier-isolated adapter commit/hash;
-- SkyRL wrapper hash;
-- integration runner hash;
-- exact resolved DEV integration config hash;
-- Qwen tokenizer config/chat-template hash;
-- DEV-only guideline hash;
-- SIF/source hashes;
-- parser/source hash;
-- real rollout response-ID/loss-mask hashes;
-- provenance hashes;
-- critic raw-output hashes;
-- student/teacher LP evidence hashes;
-- parameter checksum before/after.
+Include:
 
-Do not commit large model/runtime dumps.
+- ordered-universe commit/hash;
+- exact structural qualification code/tool hashes;
+- materialization start/end timestamps;
+- attempted candidate count;
+- structural pass/failure count and failure breakdown;
+- 12 blind-primary identities;
+- 2 alternate identities;
+- per blind identity:
+  - frozen order index;
+  - task ID/tree hash;
+  - instruction/task.toml/Dockerfile/tests hashes;
+  - archive hash/bytes;
+  - SIF hash/bytes;
+  - pristine verifier result;
+  - isolation/persistence/reset/teardown evidence hashes;
+- assertion:
+  `target_model_rollouts_before_blind_freeze=0`;
+- assertion:
+  `blind_model_screening=0`;
+- assertion:
+  `blind_guidelines_generated=0`.
 
-The report must explicitly separate:
+Commit and push the blind manifest.
 
-### Validated by this gate
-- verifier isolation;
-- real Qwen/SkyRL TermiGen rollout;
-- real tokenizer/loss-mask alignment;
-- real provenance mapping;
-- real same-token teacher alignment;
-- real strict Hindsight critic;
-- real zero-update hierarchical transform.
-
-### Still not validated
-- Formal-v2.1 non-DEV task materialization;
-- 48-candidate screening;
-- optimizer/training dynamics;
-- blind evaluation;
-- final scientific effect.
+Only after this commit exists is Formal-v2.1 allowed to later define the training-screen window.
 
 ---
 
-# 13. Pass/fail status
+# 10. Storage policy during this task
+
+Measure server free bytes before each new candidate import.
+
+Emergency floor:
+`60,000,000,000` bytes.
+
+Retain:
+- SIFs for the final 12 primary + 2 alternate blind tasks;
+- compact manifests/evidence/log hashes.
+
+For candidates that fail structural qualification:
+- current-task relay archives/SIFs are cleanup-eligible only after failure identity, hashes, stage, and regeneration provenance are sealed.
+- these are not prior scientific assets.
+
+For blind-qualified candidates:
+- retain SIF;
+- relay archive may be deleted after:
+  - server archive hash matched local manifest;
+  - SIF import succeeded;
+  - SIF SHA/bytes recorded;
+  - structural evidence sealed.
+
+Local Docker candidate images and exported archives may be removed after corresponding server/evidence verification to avoid exhausting the Mac.
+
+Never delete:
+- Task16/Formal-v1/Formal-v2/fourway/historical results;
+- DEV canary/breadth scientific evidence;
+- final blind SIFs.
+
+Do not perform broad/global cleanup.
+
+---
+
+# 11. Evidence/report
+
+Complete append-only:
+
+`docs/62_FORMAL_V21_ORDERED_UNIVERSE_AND_BLIND_MATERIALIZATION.md`
+
+Create:
+
+- `docs/evidence/formal_v21/formal_v21_ordered_universe.json`
+- `docs/evidence/formal_v21/formal_v21_structural_qualification_ledger.jsonl`
+- `docs/evidence/formal_v21/formal_v21_blind_frozen_manifest.json`
+
+Do not commit large archives/SIFs.
+
+Report clearly:
+
+### Pre-build freeze
+- ordered-universe commit/hash;
+- candidate count;
+- duplicate-tree groups;
+- exclusions.
+
+### Structural attrition
+- attempted;
+- built;
+- imported;
+- pristine reward0;
+- fully structurally qualified;
+- failure counts by frozen stage.
+
+### Blind freeze
+- 12 primary + 2 alternates;
+- exact manifest hash/commit;
+- no model outcome before freeze.
+
+### Still not started
+- training-screen window selection;
+- Qwen screening;
+- guidelines;
+- optimizer/training;
+- evaluation.
+
+---
+
+# 12. Allowed final statuses
 
 Return exactly one:
 
-### `DEV_INTEGRATION_GATE_PASS`
+### `BLIND_SET_FROZEN`
 
-Only if ALL pass:
-- scripted verifier isolation before Qwen;
-- exactly 4 real DEV student rollouts;
-- no verifier visibility during student turns;
-- tokenizer/loss-mask/provenance alignment all 4;
-- teacher target-ID equality all 4;
-- critic strict JSON valid all 4;
-- zero-update hierarchical invariants pass;
-- policy checksum unchanged;
-- zero optimizer/backward;
-- clean teardown.
+Only if:
+- pre-build ordered universe was committed/pushed;
+- no ordering ambiguity;
+- 14 structural qualifiers obtained in frozen order;
+- 12+2 blind manifest committed/pushed;
+- zero non-DEV target-model rollouts;
+- zero model screening/training/evaluation.
 
-### `BLOCKED_VERIFIER_ISOLATION`
+### `BLOCKED_ORDERING_AMBIGUITY`
 
-Cannot hide verifier during student phase while verifying same episode state.
+Duplicate full task-tree identities make keeper selection under-specified.
+Must occur before any build.
 
-### `BLOCKED_SKYRL_TERMIGEN_INTEGRATION`
+### `BLOCKED_BLIND_POOL`
 
-Isolation works, but real SkyRL/Qwen environment loop fails generically.
+Frozen universe exhausted without 14 structural qualifiers.
 
-### `BLOCKED_TOKEN_ALIGNMENT`
+### `BLOCKED_STORAGE_GATE`
 
-Real response IDs/loss mask/turn mapping does not satisfy the frozen action-only provenance contract.
-
-### `BLOCKED_TEACHER_ALIGNMENT`
-
-Teacher cannot score exactly the sampled student IDs under the frozen prompt construction.
-
-### `BLOCKED_CRITIC_CONTRACT`
-
-Post-hoc critic cannot satisfy the frozen strict JSON contract.
+Cannot continue safely under preregistered storage constraints.
 
 ### `BLOCKED_ENGINEERING_GATE`
 
-Unexpected source/SIF/storage/GPU/process/code-sync integrity problem.
+Unexpected generic integrity/tooling/source/Git synchronization failure that
+cannot be handled without changing the frozen procedure.
 
 ---
 
-# 14. Supervisor stop condition
+# 13. Supervisor stop condition
 
-Even on `DEV_INTEGRATION_GATE_PASS`, STOP.
+Even on `BLIND_SET_FROZEN`, STOP.
 
 Do NOT:
-- compute/freeze the 3554-candidate ordered universe;
-- build a non-DEV task;
-- select the 12+2 blind tasks;
-- run the 48 training-screen candidates;
-- generate any Formal-v2.1 training guideline;
-- start optimizer/training;
-- run formal evaluation.
 
-After Supervisor review, the next task will be deterministic Formal-v2.1 materialization.
+- select the 48 training-screen candidates;
+- build the first post-blind candidate for screening purposes;
+- run Qwen on any non-DEV task;
+- create Formal-v2.1 privileged guidelines;
+- run Hindsight/teacher on Formal-v2.1 tasks;
+- construct optimizer;
+- train;
+- evaluate blind tasks.
+
+The next Supervisor task will freeze the **next 48 structurally-qualified training-screen window** before any screening reward is observed.
 
 ---
 
-# 15. Completion format
+# 14. Completion format
 
 ```text
-Formal v2.1 DEV Qwen/SkyRL integration gate complete.
+Formal v2.1 ordered universe + blind materialization complete.
 
 Commit: <sha>
-Overall: DEV_INTEGRATION_GATE_PASS / BLOCKED_VERIFIER_ISOLATION / BLOCKED_SKYRL_TERMIGEN_INTEGRATION / BLOCKED_TOKEN_ALIGNMENT / BLOCKED_TEACHER_ALIGNMENT / BLOCKED_CRITIC_CONTRACT / BLOCKED_ENGINEERING_GATE
-DEV task: R_package_dependency_missing_medium
-Verifier isolation scripted gate: PASS/FAIL
-/tests hidden during student phase: PASS/FAIL
-Post-verify step blocked: PASS/FAIL
-Real Qwen student rollouts: x/4
-SkyRL TermiGen loop: PASS/FAIL
-Tokenizer/loss-mask/provenance alignment: x/4
-Teacher target IDs == student IDs: x/4
-Hindsight critic strict JSON: x/4
-Real rewards: [...]
-All episode advantages zero: YES/NO
-Hierarchical zero-update invariants: PASS/FAIL
-Policy checksum unchanged: PASS/FAIL
-Backward calls: 0
+Overall: BLIND_SET_FROZEN / BLOCKED_ORDERING_AMBIGUITY / BLOCKED_BLIND_POOL / BLOCKED_STORAGE_GATE / BLOCKED_ENGINEERING_GATE
+Source commit: 03bddac74ada2fa344df0e93b4a3ace2034294d1
+Raw untouched pool: 3554
+Ordered-universe candidates after frozen exclusions/dedup: ...
+Ordered-universe PRE-BUILD commit: ...
+Duplicate full-tree groups: ...
+Candidates structurally attempted: ...
+Local linux/amd64 builds PASS: ...
+Offline SIF imports PASS: ...
+Pristine reward=0 PASS: ...
+Fully structurally qualified: ...
+Blind primary frozen: 12
+Blind alternates frozen: 2
+Blind manifest commit: ...
+Non-DEV Qwen rollouts before blind freeze: 0
+Training-screen window selected: NO
 Optimizer updates: 0
-Confirmatory identities touched: 0
-Adapter-owned instances remaining: 0
-Server network used for TermiGen runtime: NO
+Formal evaluation trajectories: 0
 Files deleted from prior experiments: NONE
-Free before: ...
-Free after: ...
-Report: docs/61_FORMAL_V21_DEV_QWEN_SKYRL_INTEGRATION_GATE.md
-Evidence: docs/evidence/formal_v21/formal_v21_dev_integration_gate.json
+Server free before: ...
+Server free after: ...
+Report: docs/62_FORMAL_V21_ORDERED_UNIVERSE_AND_BLIND_MATERIALIZATION.md
+Blind manifest: docs/evidence/formal_v21/formal_v21_blind_frozen_manifest.json
 ```
