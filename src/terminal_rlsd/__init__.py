@@ -24,6 +24,7 @@ from .hindsight_credit import (
     parse_hindsight_credit,
 )
 from .termigen_env import StepResult, TermiGenSifEnv, VerifyResult
+from .termigen_skyrl_env import TermiGenSkyRLEnv, extract_terminal_action
 
 
 _LAZY_EXPORTS = {
@@ -73,4 +74,6 @@ __all__ = [
     "StepResult",
     "TermiGenSifEnv",
     "VerifyResult",
+    "TermiGenSkyRLEnv",
+    "extract_terminal_action",
 ]
