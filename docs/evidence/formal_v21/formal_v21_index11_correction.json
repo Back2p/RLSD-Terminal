@@ -1,0 +1,154 @@
+{
+  "assertions": {
+    "blind_model_screening": 0,
+    "formal_evaluation_trajectories": 0,
+    "guidelines_generated": 0,
+    "hindsight_critic_runs": 0,
+    "optimizer_updates": 0,
+    "privileged_teacher_runs": 0,
+    "role_change_informed_by_model_reward": false,
+    "target_model_rollouts_before_correction": 0,
+    "target_model_rollouts_during_correction": 0,
+    "training_screen_window_selected": false
+  },
+  "builder_health": {
+    "builder": "desktop-linux",
+    "buildx_reachable": true,
+    "docker_version_reachable": true,
+    "linux_amd64_supported": true
+  },
+  "corrected_result": {
+    "archive": {
+      "bytes": 288394240,
+      "expected_bytes": 288394240,
+      "expected_sha256": "fa18ae5a0cfc3403efdfc38c3b735259c6e3728e79b756467dce4cfe9b6cb32c",
+      "name": "termigen_0011_pihole_ad_blocking_dns_server_medium_03bddac_linux_amd64.tar",
+      "path": "/mnt/data/ywj/formal_v21_materialization/relay/termigen_0011_pihole_ad_blocking_dns_server_medium_03bddac_linux_amd64.tar",
+      "sha256": "fa18ae5a0cfc3403efdfc38c3b735259c6e3728e79b756467dce4cfe9b6cb32c"
+    },
+    "checks": {
+      "fresh_reset": {
+        "episode_id": "episode_7e2fc306262d4ecdad8c5e643ffaf2b8",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "a8fe39f007cdec59244948097d469637612632942a183f7959fa691a3a1dab8d",
+          "observation_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "returncode": 0,
+          "turn_index": 0
+        }
+      },
+      "persistent_episode": {
+        "episode_id": "episode_a4f7b76388294eb6bdb94c450b68bfb6",
+        "post_verify_step_blocked": true,
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "d444d0ae87fbeb8993f6baccc7b6cbaee47481d1e51927a4dbc779110800518c",
+            "observation_sha256": "a3bf768a4a757976e395e7db0f1e15085bf4faa61e9c134b9c12c88b94396fe2",
+            "returncode": 0,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "10ccb3f8009cbdab764cd19ef10b865b0f63625b334062e007d5b86af1fa7178",
+            "observation_sha256": "a3bf768a4a757976e395e7db0f1e15085bf4faa61e9c134b9c12c88b94396fe2",
+            "returncode": 0,
+            "turn_index": 1
+          }
+        ],
+        "verification_reward": 0.0,
+        "verification_runnable": true
+      },
+      "pristine_verifier": {
+        "returncode": 1,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS"
+      },
+      "student_phase_isolation": {
+        "episode_id": "episode_3450e352799e4e26887070f518766837",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "returncode": 0,
+          "turn_index": 0
+        }
+      }
+    },
+    "dockerfile_sha256": "ba4c4bca589b41b93a82328b02ee40c51168c24b375b5ef207a98cec0591a57e",
+    "failure_class": null,
+    "failure_stage": null,
+    "formal_evaluation_trajectories": 0,
+    "free_after_bytes": 518687907840,
+    "free_before_bytes": 518949298176,
+    "import": {
+      "log_path": "/mnt/data/ywj/formal_v21_materialization/logs/0011_pihole_ad_blocking_dns_server_medium.import.log",
+      "log_sha256": "960d730983eb39409d4b4ff9d849c31b3e4c96ed0c2c16eb815c90c6988d9e60",
+      "network_used": false,
+      "returncode": 0
+    },
+    "instruction_sha256": "3fbe0043a400746ccd7bfff4bc427b63f7fe4a7c17eae516c9e4f0569733832c",
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "ordered_index": 11,
+    "qualification_log": "/mnt/data/ywj/formal_v21_materialization/logs/0011_pihole_ad_blocking_dns_server_medium.qualification.log",
+    "schema_version": "formal_v21_structural_qualification_v1",
+    "sif": {
+      "bytes": 261328896,
+      "path": "/mnt/data/ywj/formal_v21_materialization/sif/0011_pihole_ad_blocking_dns_server_medium.sif",
+      "sha256": "2591fd78a77afdcc3bc1a9116df4c62c80948b662015cd0558776eda54103807"
+    },
+    "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "status": "STRUCTURALLY_QUALIFIED",
+    "target_model_reward_rollouts": 0,
+    "task_id": "pihole_ad_blocking_dns_server_medium",
+    "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+    "task_tree_sha256": "9cb5a9f5d82929cbc15d152e24a0ca18b2dc93dbf7b72f43afed2cca6cf00c35",
+    "teardown": {
+      "adapter_owned_instances": 0,
+      "instance_list_sha256": [
+        "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+        "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+        "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+      ],
+      "status": "PASS"
+    },
+    "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba",
+    "tests_tree_sha256": "9385aff45b98f19b1ef8432b0e3c22e183bb6e7d798b8091fdb5f07180347055"
+  },
+  "final_roles": {
+    "blind_alternate_indices": [
+      12,
+      13
+    ],
+    "blind_primary_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "index14": "NON_BLIND_POST_CORRECTION"
+  },
+  "ordered_index": 11,
+  "previous_provisional_manifest": {
+    "commit": "406fc04a5cc197ea1a95192cf69b26676070d565",
+    "path": "docs/evidence/formal_v21/formal_v21_blind_frozen_manifest.json",
+    "sha256": "c1606f96266632c2cdc91a9da0afe60343aad98f760c6e470a05b805d19ccb10"
+  },
+  "previous_result": {
+    "failure_class": "LOCAL_DOCKER_BUILDER_NOT_READY",
+    "reason": "daemon ping context deadline exceeded before candidate build",
+    "status": "UNKNOWN"
+  },
+  "schema_version": "formal_v21_index11_blind_order_correction_v1",
+  "status": "BLIND_SET_FROZEN_CORRECTED",
+  "task_id": "pihole_ad_blocking_dns_server_medium"
+}
