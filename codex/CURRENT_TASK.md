@@ -387,6 +387,117 @@ Do NOT automatically proceed to:
 Those require a separate Supervisor protocol-amendment decision.
 
 
+### SUPERVISOR AUDIT CORRECTION AFTER `ec47cf4844b6414b245e2279157b7b66ba4d9445`
+
+The previous report `docs/67_FORMAL_V21_HOST_PYPI_INTEGRITY_BLOCKED.md` must NOT be treated as final artifact attribution.
+
+Audit finding:
+
+- host-side exact `nvidia_nvjitlink-13.4.92` downloads passed 3/3 with official bytes/hash;
+- the Docker build log later reported:
+  - expected SHA256 `fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963`;
+  - observed SHA256 `b267f4b13c2cb0b804e538059302aab39259642fde8b48cf51ee070a0182e613`;
+- the expected `fecff...` hash maps to the official PyPI artifact
+  `torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl`, not to the
+  42,452,378-byte `nvidia_nvjitlink` wheel.
+
+Therefore the prior report conflated an adjacent completed nvidia transfer with the artifact that triggered pip's hash check.
+
+Superseding status for index 32:
+
+`BLOCKED_DOCKER_ARTIFACT_IDENTITY_UNRESOLVED`
+
+This remains an INFRASTRUCTURE blocker, not a candidate structural failure.
+
+Do NOT run another candidate build until the following diagnostic is complete.
+
+#### D1. Recover exact build-log attribution
+
+From retained logs/shell history/process output where available, seal the exact pip/build context around the hash error.
+
+Record at minimum:
+- 100 lines before and 50 lines after the hash-error message, if available;
+- exact package name;
+- exact filename;
+- exact download URL or PyPI href/hash fragment if printed;
+- exact progress/size line belonging to that same file;
+- pip version;
+- Python version inside the build;
+- unchanged Dockerfile pip command responsible for the resolver/install;
+- base image;
+- whether pip said `Using cached`, `Downloading`, or similar.
+
+Do not infer file identity solely from a preceding progress line.
+
+#### D2. Official metadata hash mapping
+
+Using official PyPI metadata only, map and seal:
+
+- `e0391f24ed94ec879b84e3da4d4ec320c879aff681f2c7a638462f7199284323`
+- `fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963`
+- `b267f4b13c2cb0b804e538059302aab39259642fde8b48cf51ee070a0182e613` if present in official metadata.
+
+For each matched official artifact record:
+- project/version;
+- filename;
+- bytes;
+- URL;
+- SHA256.
+
+If observed `b267...` is not an official artifact hash, record exactly that; do not guess what content produced it.
+
+#### D3. Large-artifact host integrity diagnostic
+
+If D1/D2 confirm that the pip expected hash belongs to the ~554.6 MB
+`torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl`, test THAT exact official artifact on the macOS host.
+
+This is diagnostic only; it MUST NOT be injected into Docker.
+
+- download one complete copy from the exact official PyPI/files.pythonhosted.org URL;
+- prefer external SSD scratch if mounted; otherwise /tmp is allowed if local free-space gate remains satisfied;
+- allow up to 60 minutes;
+- retries/resume against the SAME official URL are allowed for this diagnostic;
+- record exact bytes, elapsed time, final SHA256, official SHA256 match;
+- delete the diagnostic file after evidence is sealed.
+
+Interpretation:
+- complete + official hash match => host can transport the large artifact correctly; blocker is Docker/BuildKit route or Docker-side transfer behavior;
+- complete but hash mismatch => `BLOCKED_HOST_PYPI_INTEGRITY`;
+- cannot complete within 60 minutes / repeated transport failure => `BLOCKED_HOST_LARGE_ARTIFACT_TRANSPORT`.
+
+#### D4. Compare host vs Docker proxy/network path — read-only
+
+Record, with credentials/tokens redacted:
+- host `HTTP_PROXY/HTTPS_PROXY/ALL_PROXY/NO_PROXY` environment presence;
+- macOS `scutil --proxy` effective proxy configuration;
+- Docker Desktop / `docker info` proxy configuration where exposed.
+
+Goal: determine whether successful host curl traffic and Docker build traffic are taking materially different proxy/network routes.
+
+Do NOT change proxy settings in this diagnostic task.
+
+#### Stop after diagnosis
+
+Create:
+- `docs/68_FORMAL_V21_INDEX32_ARTIFACT_ATTRIBUTION.md`
+- `docs/evidence/formal_v21/formal_v21_index32_artifact_attribution.json`
+
+Commit and push the correction/diagnosis.
+
+Do NOT:
+- rebuild index 32;
+- touch index 33;
+- inject host-downloaded wheels;
+- change Dockerfile/dependency/index/TLS;
+- start model/training/evaluation.
+
+Allowed final diagnostic statuses:
+- `DIAG_DOCKER_ARTIFACT_ATTRIBUTED_HOST_LARGE_ARTIFACT_PASS`
+- `BLOCKED_HOST_LARGE_ARTIFACT_TRANSPORT`
+- `BLOCKED_HOST_PYPI_INTEGRITY`
+- `BLOCKED_ARTIFACT_ATTRIBUTION_EVIDENCE_MISSING`
+
+
 ### Generic infrastructure outage is NOT a candidate structural failure
 
 Examples:
