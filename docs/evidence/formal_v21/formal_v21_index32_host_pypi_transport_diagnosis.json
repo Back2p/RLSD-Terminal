@@ -1,0 +1,70 @@
+{
+  "schema_version": "formal_v21_host_pypi_transport_diagnosis_v1",
+  "status": "BLOCKED_HOST_PYPI_TRANSPORT",
+  "ordered_index": 32,
+  "task_id": "memory_leak_training_medium",
+  "artifact": {
+    "filename": "nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/1d/6b/eef7a9e32872b8f41e145bf10cddc9af26e153c338852811fe9a9baddf9e/nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "official_bytes": 42452378,
+    "official_sha256": "e0391f24ed94ec879b84e3da4d4ec320c879aff681f2c7a638462f7199284323",
+    "source_metadata": "https://pypi.org/pypi/nvidia-nvjitlink/13.4.92/json"
+  },
+  "diagnostic_root": "/tmp/formal_v21_local_work/network_diag/",
+  "diagnostic_files_deleted": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "start_utc": "2026-09-18T16:08:47Z",
+      "end_utc": "2026-09-18T16:11:47Z",
+      "curl_rc": 28,
+      "bytes": 36421583,
+      "elapsed_seconds": 180.024,
+      "bytes_per_second": 202315.128,
+      "sha256": "3f85379a37535777d4457584ff2ee807d85df18935c782f03a54aa9cccb99995",
+      "sha256_match": false,
+      "failure": "official files.pythonhosted.org transfer timeout"
+    },
+    {
+      "attempt": 2,
+      "start_utc": "2026-09-18T16:11:47Z",
+      "end_utc": "2026-09-18T16:14:47Z",
+      "curl_rc": 28,
+      "bytes": 41907191,
+      "elapsed_seconds": 180.014,
+      "bytes_per_second": 232800.0,
+      "sha256": "a74875b3c9934aea1002b278d880f86f2102e42ff969f510323eac117383c6c9",
+      "sha256_match": false,
+      "failure": "official files.pythonhosted.org transfer timeout"
+    },
+    {
+      "attempt": 3,
+      "start_utc": "2026-09-18T16:14:48Z",
+      "end_utc": "2026-09-18T16:17:48Z",
+      "curl_rc": 28,
+      "bytes": 41418174,
+      "elapsed_seconds": 180.023,
+      "bytes_per_second": 230071.216,
+      "sha256": "d30bc8f9112509844d74c25a8cd405cf34bc9f6a7bb4fd1bb09b1ee58409dacc",
+      "sha256_match": false,
+      "failure": "official files.pythonhosted.org transfer timeout"
+    }
+  ],
+  "storage": {
+    "initial_free_kib": 41684332,
+    "final_free_kib": 41891684,
+    "local_free_space_gate_kib": 26214400
+  },
+  "scientific_counters": {
+    "non_dev_model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "next_ordered_index_touched": 33,
+  "next_ordered_index_touched_value": false,
+  "docker_host_network_test": false,
+  "dockerfile_modified": false,
+  "dependency_modified": false,
+  "wheel_injected": false
+}
