@@ -738,3 +738,28 @@ Projected pre-training headroom after screening cleanup: ...
 Report: docs/64_FORMAL_V21_TRAINING_SCREEN_WINDOW_FREEZE.md
 Window manifest: docs/evidence/formal_v21/formal_v21_training_screen_window_frozen.json
 ```
+
+---
+
+## 14. Append-only engineering amendment — local host diagnostic scratch
+
+The external SSD was not mounted when Phase N1 was resumed. For the bounded host-side
+PyPI transport diagnostic only, diagnostic files may therefore be written sequentially
+under:
+
+`/tmp/formal_v21_local_work/network_diag/`
+
+This is an infrastructure/storage-path substitution and does not change the scientific
+protocol, candidate identity, Dockerfile, package versions, package index, TLS behavior,
+or build semantics. The following constraints remain mandatory:
+
+- download only the exact official PyPI artifact URL;
+- retain at most one diagnostic wheel at a time;
+- record bytes, elapsed time, throughput, SHA256, and comparison with official metadata;
+- delete each diagnostic copy immediately after recording its result;
+- require local free space >= 25 GiB before any retry or Docker build;
+- do not create a wheelhouse, inject a wheel, or use the diagnostic file in a build;
+- if local free space drops below 25 GiB, stop and report the storage blocker.
+
+This amendment applies only while the external SSD is unavailable and only to Phase N1
+diagnostics. Large build outputs remain subject to the existing storage policy.
