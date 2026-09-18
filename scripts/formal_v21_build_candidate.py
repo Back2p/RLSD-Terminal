@@ -41,6 +41,12 @@ def main() -> None:
     parser.add_argument("--ordered-index", type=int, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--builder", default="desktop-linux")
+    parser.add_argument(
+        "--network",
+        choices=("default", "host"),
+        default="default",
+        help="Generic Docker build network mode; host is allowed only by the approved recovery task.",
+    )
     args = parser.parse_args()
 
     manifest = json.loads(args.ordered_universe.read_text(encoding="utf-8"))
@@ -99,14 +105,15 @@ def main() -> None:
     if archive.exists() or relay_manifest.exists():
         raise SystemExit("refusing to overwrite an existing relay artifact")
 
-    subprocess.run(
-        [
-            "docker", "buildx", "build", "--builder", args.builder,
-            "--platform", PLATFORM, "--load", "--tag", tag,
-            "--file", str(dockerfile), str(task_root / "environment"),
-        ],
-        check=True,
-    )
+    build_cmd = [
+        "docker", "buildx", "build", "--builder", args.builder,
+        "--platform", PLATFORM, "--load", "--tag", tag,
+        "--file", str(dockerfile),
+    ]
+    if args.network == "host":
+        build_cmd.extend(["--network", "host"])
+    build_cmd.append(str(task_root / "environment"))
+    subprocess.run(build_cmd, check=True)
     image_meta = subprocess.check_output(
         [
             "docker", "image", "inspect", tag,
@@ -129,6 +136,7 @@ def main() -> None:
         "task_id": task_id,
         **checks,
         "platform": PLATFORM,
+        "build_network": args.network,
         "archive_name": archive_name,
         "archive_bytes": archive_bytes,
         "archive_sha256": archive_sha256,
@@ -146,4 +154,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
