@@ -11,7 +11,7 @@
 - Duplicate full-tree groups: `0`
 - Ordering salt: `formal-v21-termigen-confirmatory-v1`
 - Ordered-universe JSON SHA256: `3f87fcb0ce7453c61b24a1b00176f138cd600a0b214d91fe083369af3efe1baa`
-- Ordered-universe PRE-BUILD commit: `TO_BE_RECORDED_AFTER_COMMIT`
+- Ordered-universe PRE-BUILD commit: `133c927fd0005a2266b73fd9e5e883ad5f0844ae`
 
 The complete ordered candidate list is stored in `docs/evidence/formal_v21/formal_v21_ordered_universe.json`.
 The candidate order is determined only by the frozen source commit, task identity, full task-tree hash, and the preregistered salt.
