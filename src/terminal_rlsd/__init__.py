@@ -1,11 +1,14 @@
 """Project-owned Terminal-RLSD primitives.
 
-The package intentionally contains no SkyRL, Ray, CUDA, or model imports so
-that correctness tests can run on a CPU-only workstation.
+The package intentionally keeps tensor/model-dependent modules lazy.  The
+environment adapter and provenance bridge must be importable in a minimal
+Apptainer runtime that has no PyTorch, Ray, CUDA, or tokenizer installation.
+Consumers that request RLSD tensor functions still receive the same public
+symbols; those modules are imported only when requested.
 """
 
-from .advantages import build_terminal_rlsd_advantages
-from .alignment import TeacherBatch, TeacherSequence, build_teacher_batch, build_teacher_sequence
+from importlib import import_module
+
 from .provenance import (
     TrajectoryProvenance,
     TurnProvenance,
@@ -20,11 +23,33 @@ from .hindsight_credit import (
     estimate_hindsight_turn_credit,
     parse_hindsight_credit,
 )
-from .hierarchical_credit import (
-    HierarchicalCreditConfig,
-    build_hierarchical_terminal_rlsd_advantages,
-)
 from .termigen_env import StepResult, TermiGenSifEnv, VerifyResult
+
+
+_LAZY_EXPORTS = {
+    "TeacherBatch": (".alignment", "TeacherBatch"),
+    "TeacherSequence": (".alignment", "TeacherSequence"),
+    "build_teacher_batch": (".alignment", "build_teacher_batch"),
+    "build_teacher_sequence": (".alignment", "build_teacher_sequence"),
+    "build_terminal_rlsd_advantages": (".advantages", "build_terminal_rlsd_advantages"),
+    "HierarchicalCreditConfig": (".hierarchical_credit", "HierarchicalCreditConfig"),
+    "build_hierarchical_terminal_rlsd_advantages": (
+        ".hierarchical_credit",
+        "build_hierarchical_terminal_rlsd_advantages",
+    ),
+}
+
+
+def __getattr__(name: str):
+    """Load tensor-dependent exports only when a caller actually requests one."""
+
+    target = _LAZY_EXPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module_name, attribute = target
+    value = getattr(import_module(module_name, __name__), attribute)
+    globals()[name] = value
+    return value
 
 __all__ = [
     "TeacherBatch",
