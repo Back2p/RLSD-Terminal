@@ -40,7 +40,8 @@ observed_dockerfile=$(shasum -a 256 "$DOCKERFILE" | awk '{print $1}')
 }
 
 mkdir -p "$OUTPUT_DIR"
-TAG="termigen/${TASK_ID}:03bddac-linux-amd64"
+TAG_TASK_ID=$(printf '%s' "$TASK_ID" | tr '[:upper:]' '[:lower:]')
+TAG="termigen/${TAG_TASK_ID}:03bddac-linux-amd64"
 ARCHIVE="$OUTPUT_DIR/$ARCHIVE_NAME"
 MANIFEST="$OUTPUT_DIR/${ARCHIVE_NAME%.tar}.manifest.json"
 
