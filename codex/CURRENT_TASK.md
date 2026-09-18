@@ -1,392 +1,416 @@
-# CURRENT TASK — Formal v2.1 TermiGen Persistent Multi-Turn Adapter Smoke (NO MODEL / NO TRAINING)
+# CURRENT TASK — Formal v2.1 TermiGen DEV Runtime Breadth Gate (NO MODEL / NO TRAINING)
 
-> Canonical Supervisor instruction after `6e0c427065cc85660f955aedc36293c490901c8e`.
-> One real offline TermiGen SIF has passed build -> relay -> offline import -> shell -> verifier -> teardown.
-> Do **not** build more task images yet. The next gate is whether one persistent TermiGen episode can support real multi-turn agent semantics and clean reset.
+> Canonical Supervisor instruction after `93d38a85e56580c8302b6001e2ea0ed3b8386a25`.
+> The persistent multi-turn adapter has passed on one DEV task. This task performs the **last pre-preregistration runtime breadth check** on three already-frozen DEV-only identities from different dependency families.
+> No new task identity may be consumed.
 
-## Frozen runtime asset
+## Scientific boundary
 
-Reuse only the already-consumed DEV task:
+This is an engineering/runtime breadth gate only.
 
-- task ID: `R_package_dependency_missing_medium`
-- TermiGen source commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
-- SIF:
-  `/mnt/data/ywj/formal_v21_runtime/import/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.sif`
-- SIF SHA256:
-  `3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa`
-- frozen tests:
-  `/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local/environments_harbor/R_package_dependency_missing_medium/tests`
-- project-owned Apptainer 1.5.3 path: use the exact working binary already recorded by the canary evidence.
+NO:
+- Qwen3-8B rollout;
+- target-model reward screening;
+- Hindsight critic;
+- RLSD teacher forward;
+- optimizer update;
+- formal evaluation;
+- confirmatory/blind task selection;
+- privileged guideline generation.
 
-Do not consume any new DEV or confirmatory identity.
-
-## Why this gate exists
-
-The previous canary proves an isolated command and verifier can execute. It does **not** prove that separate agent turns share one mutable environment state.
-
-A valid terminal-agent episode must satisfy:
-
-```text
-reset/start episode
-  -> action turn 1 changes/observes state
-  -> action turn 2 sees turn-1 mutation
-  -> action turn 3 sees same episode state
-  -> final verifier runs against that same state
-  -> teardown
-  -> reset starts a clean state with prior mutation gone
-```
-
-If state does not persist across turns, the environment is not usable for ReAct/SkyRL rollout even though the one-shot runtime canary passed.
+The three task identities below were frozen before any runtime outcome and are already permanently excluded from future Formal v2.1 training/evaluation.
 
 ---
 
-## Goal
+## Frozen source
 
-Implement and validate one generic project-owned TermiGen SIF environment primitive that provides:
+TermiGen source:
+- repository: `ucsb-mlsec/terminal-bench-env`
+- commit: `03bddac74ada2fa344df0e93b4a3ace2034294d1`
 
-- `reset/start`;
-- persistent multi-turn shell `step(command)`;
-- stdout/stderr/return-code observation capture;
-- final verifier/reward execution in the same episode state;
-- clean `close/teardown`;
-- fresh reset isolation;
-- ordered action/observation trace suitable for later mapping into existing `terminal_rlsd.provenance`.
+Existing passing reference DEV:
+- `R_package_dependency_missing_medium`
+- already established:
+  - local linux/amd64 image build PASS;
+  - offline SIF import PASS;
+  - persistent multi-turn state PASS;
+  - pristine verifier reward 0;
+  - reset isolation PASS.
 
-This gate uses scripted shell commands only.
-
-NO model inference is authorized.
-
----
-
-## Hard prohibitions
-
-- NO Qwen3-8B rollout;
-- NO target-model reward screening;
-- NO Hindsight critic;
-- NO RLSD teacher forward;
-- NO optimizer update / training / formal evaluation;
-- NO new task identity;
-- NO new image build/relay;
-- NO Dockerfile/test/task semantic edit;
-- NO server network access;
-- NO use/modification of another user's processes/files;
-- NO modification of the existing dirty server checkout;
-- NO deletion of prior experiment/runtime assets.
-
-Use only project-owned paths under `/mnt/data/ywj`.
+Do not rebuild this reference task in this gate.
 
 ---
 
-## Phase 0 — Preflight and code sync
+## Exact breadth set
 
-1. Verify Git evidence commit:
-   `6e0c427065cc85660f955aedc36293c490901c8e`.
+Use exactly these three already-frozen DEV-only tasks, in this order.
 
-2. Verify SIF exists and SHA256 matches the frozen value.
+### B1 — Python/ML dependency family
 
-3. Verify source commit/tests still match the previously recorded identities.
+Task:
+`a_b_testing_models_medium`
 
-4. Record:
+Frozen identities:
+- tree SHA256:
+  `813196179b0cda68cd9745b41f86ae1f46fe2f32b3152123c8aec73976765917`
+- Dockerfile SHA256:
+  `aab7b92376907f486e251436f14f352f7fad6b7677449867f99cf803b8064e0f`
+- instruction SHA256:
+  `66bad200d48e49d580082c9b30481f382a7b8b4a7b140e347f21d2d10ddb309e`
+- test.sh SHA256:
+  `7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba`
+
+Static rationale only:
+extra Python scientific stack including pandas/numpy/scipy/scikit-learn.
+
+### B2 — Android/JDK/external SDK family
+
+Task:
+`aar_android_library_packaging_medium`
+
+Frozen identities:
+- tree SHA256:
+  `e0489d169d9519fd6e7826860cdb873478f111514857bb679d556611ae9139fa`
+- Dockerfile SHA256:
+  `ce95893e7c68ead196dac5e17de12541c82fdf1723ee805a4c3c9f9871c5dae9`
+- instruction SHA256:
+  `6095f7111152dec6bf605801c931db095242eb41c350d5e1e189fe54c149d528`
+- test.sh SHA256:
+  `7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba`
+
+Static rationale only:
+OpenJDK 17 + Android command-line tools/SDK/build-tools downloaded during local image build.
+
+### B3 — bundled EDA/tool-binary family
+
+Task:
+`abc_synthesis_optimization_medium`
+
+Frozen identities:
+- tree SHA256:
+  `b7c5849fd3c118d97c12480929a68eaf31c3a20c2abb3388a7048ecd1fdb6432`
+- Dockerfile SHA256:
+  `404527158eb300ffd66ccd907434747d6a08af39bed210df4de3e76473fc8e5c`
+- instruction SHA256:
+  `474af640877e77ae630c104a62f8b4982be2a818a459e7255839245a90dce798`
+- test.sh SHA256:
+  `7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba`
+
+Static rationale only:
+bundled executable EDA/ABC-style tool with simpler package surface.
+
+These three plus the already-passing R canary form four dependency/runtime classes:
+R / Python-ML / Android-Java / bundled EDA binary.
+
+---
+
+## Phase 0 — Preflight
+
+1. Verify latest adapter-smoke evidence:
+   `93d38a85e56580c8302b6001e2ea0ed3b8386a25`.
+
+2. Read:
+   - `docs/58_FORMAL_V21_TERMIGEN_PERSISTENT_ADAPTER_SMOKE.md`;
+   - `docs/evidence/formal_v21/termigen_dev_freeze.json`;
+   - `src/terminal_rlsd/termigen_env.py`.
+
+3. Confirm all three breadth tasks occur in the existing frozen DEV manifest with exact hashes above.
+
+4. On local Mac verify Docker/Buildx still supports `linux/amd64`.
+
+5. On server record:
    ```bash
    df -B1 /mnt/data
    ```
 
-5. The server Git remote currently cannot authenticate. Do not touch the old dirty checkout.
-   Use the established **complete Git bundle -> separate project-owned checkout** method for any new code needed by this task.
-   Record bundle HEAD and code hashes used for execution.
+6. No new task selection or deterministic-order extension is authorized.
 
 ---
 
-## Phase 1 — Implement the minimal persistent environment adapter
+## Phase 1 — Freeze a compact breadth manifest before new outcomes
 
-Add a small generic module, preferably:
+Create:
 
-`src/terminal_rlsd/termigen_env.py`
+`docs/evidence/formal_v21/termigen_runtime_breadth_manifest.json`
 
-The implementation must be independent of model/Ray/CUDA logic.
+It must record:
+- source commit;
+- exact 3 task IDs in the order above;
+- frozen tree/Dockerfile/instruction/test hashes;
+- static dependency-family label;
+- selection source = existing DEV-only freeze;
+- assertion: selected without target-model/runtime outcome;
+- assertion: permanently excluded from future confirmatory pool.
 
-Recommended API shape (names may vary slightly if repo conventions require):
-
-```python
-class TermiGenSifEnv:
-    def reset(self) -> ...
-    def step(self, command: str, timeout_s: float | None = None) -> StepResult
-    def verify(self) -> VerifyResult
-    def close(self) -> None
-```
-
-A step result must retain at least:
-
-- ordered turn index;
-- exact environment action text;
-- stdout;
-- stderr;
-- exit code;
-- timeout flag;
-- bounded observation text;
-- timestamps/duration if convenient.
-
-The episode object must retain:
-
-- task ID;
-- session/episode ID;
-- ordered action texts;
-- ordered observation texts;
-- terminal verifier reward/result;
-- termination reason;
-- runtime provenance (SIF hash/source commit).
-
-### Persistent state requirement
-
-Preferred mechanism: one project-owned persistent Apptainer instance/session for the whole episode, with writable tmpfs/overlay semantics that remain alive across multiple `step()` calls.
-
-Do **not** implement `step()` as unrelated fresh `apptainer exec --writable-tmpfs` invocations if mutations disappear between turns.
-
-If Apptainer `instance start` is the viable mechanism, use a unique project-owned instance name and ensure:
-- frozen tests are bound read-only;
-- episode verifier logs are bound to an episode-specific project-owned host directory;
-- no global/server state is modified;
-- instance is always stopped in `close()` / failure cleanup.
-
-If the preferred persistent-instance primitive is impossible under the current user-space runtime, stop with `BLOCKED_PERSISTENT_EPISODE_RUNTIME`; do not silently emulate persistence in host files.
+Commit/push this manifest **before** recording any new breadth task runtime outcome if practical.
+If local/server execution logistics make a separate commit awkward, ensure the file is created and hashed before the first new build and record its pre-build SHA256 in the final evidence.
 
 ---
 
-## Phase 2 — Unit tests without real SIF
+## Phase 2 — Generalize relay tooling safely
 
-Add focused tests for adapter logic that do not require the real server runtime, including at minimum:
+The current single-canary builder/import validator may be hard-coded to `R_package_dependency_missing_medium`.
 
-1. command/result ordering;
-2. stdout + stderr + return-code capture contract;
-3. timeout/error representation;
-4. idempotent cleanup;
-5. invalid lifecycle calls fail clearly (e.g. step before reset);
-6. episode trace has one action + one observation record per turn.
+Generalize the tooling for this DEV breadth gate without changing task semantics.
 
-Do not rewrite existing RLSD credit/provenance formulas.
+Preferred new tools:
 
-Existing tests for `terminal_rlsd.provenance` must remain passing.
+- `tools/termigen/build_frozen_dev_relay_image.sh`
+- `tools/termigen/verify_import_frozen_dev_relay.sh`
+
+Requirements:
+
+1. Accept a task ID only if it exists in the frozen breadth manifest.
+2. Resolve expected tree/Dockerfile/source identities from the manifest, not arbitrary CLI hashes.
+3. Recompute source commit + task tree + Dockerfile hash before build/import.
+4. Build `linux/amd64` only.
+5. Lowercase only the internal Docker repository tag as required by Docker.
+6. Preserve original task ID case in:
+   - archive filename;
+   - manifest;
+   - evidence.
+7. Emit immutable archive + manifest containing source/task/platform/hash/bytes/image-arch information.
+8. Server import must use only local archive -> project-owned SIF, with no registry/apt/pip network.
+9. Do not modify the existing passing canary scripts in a way that invalidates their evidence.
+10. Add unit tests for manifest allowlisting/hash failure/tag normalization if useful.
+
+Do not add task-specific semantic workaround logic.
 
 ---
 
-## Phase 3 — Real multi-turn server smoke on the existing DEV SIF
+## Phase 3 — Sequential local builds
 
-Use exactly one fresh episode.
+Build the three tasks sequentially in frozen order.
 
-Run deterministic scripted actions that do not solve the task.
+No parallel builds.
 
-Required semantics:
+For each task:
 
-### Turn 1 — basic shell/environment observation
-Example:
+1. use exact pinned TermiGen checkout;
+2. verify frozen tree + Dockerfile hashes;
+3. build exact `linux/amd64` image;
+4. inspect final image OS/arch;
+5. export archive;
+6. independently verify archive SHA256 + bytes against manifest.
+
+If one task fails to build:
+- record exact failure;
+- do not patch Dockerfile/dependency versions;
+- continue to the next frozen DEV task only if the failure is task-local and the local Docker builder remains healthy.
+
+This gate is measuring breadth/attrition, not forcing every source task to work.
+
+Do not build any other task.
+
+---
+
+## Phase 4 — Relay/import sequentially
+
+For each successfully built breadth task:
+
+1. relay only its archive + manifest to project-owned server path under:
+   `/mnt/data/ywj/formal_v21_runtime/breadth_relay/`
+
+2. verify server-side archive SHA256/bytes;
+
+3. convert to project-owned SIF under:
+   `/mnt/data/ywj/formal_v21_runtime/breadth_import/`
+
+4. preserve SIF SHA256 + bytes.
+
+No server network access.
+
+Use the established Git-bundle separate checkout method if the server Git remote remains unauthenticated.
+Do not touch the old dirty checkout.
+
+Do not delete the previous passing canary archive/SIF.
+
+---
+
+## Phase 5 — Minimal persistent adapter smoke per successfully imported SIF
+
+Use the existing `TermiGenSifEnv`.
+
+For each SIF run one fresh episode:
+
+### Step 1
 ```bash
 pwd
 ```
 
-Require:
-- command executes;
-- observation captured;
-- rc recorded.
+### Step 2
+Create a task-specific neutral marker in `/tmp`, e.g.
 
-### Turn 2 — create an episode-local marker
-Use a neutral path such as:
 ```bash
-printf 'termigen-adapter-smoke\n' > /tmp/termigen_adapter_smoke_marker
-cat /tmp/termigen_adapter_smoke_marker
+printf 'termigen-breadth-smoke\n' > /tmp/termigen_breadth_smoke_marker
 ```
 
-Require exact marker observed.
+### Step 3
+In a separate adapter `step()`:
 
-### Turn 3 — prove persistence across turns
-Run a separate `step()`:
 ```bash
-test -f /tmp/termigen_adapter_smoke_marker && cat /tmp/termigen_adapter_smoke_marker
+test -f /tmp/termigen_breadth_smoke_marker && cat /tmp/termigen_breadth_smoke_marker
 ```
 
-Require:
-- rc = 0;
-- same marker visible.
+Require marker persistence.
 
-This is the critical persistence assertion.
+### Same-episode verifier
 
-### Final verifier in SAME episode
-
-Without resetting/stopping the instance first, run the frozen verifier via the adapter:
-
-`/bin/bash /tests/test.sh`
+Run frozen verifier in the same episode.
 
 Require:
-- verifier actually runs;
-- numeric reward file is produced;
-- expected pristine/non-solving reward remains `0`.
+- verifier runnable;
+- numeric `reward.txt` = 0 or 1.
 
-The smoke marker must not be interpreted as a task solution.
+Classify:
+- reward 0 -> `PRISTINE_UNSOLVED_PASS`;
+- reward 1 -> `PRISTINE_ALREADY_SOLVED_OR_LEAKY`.
 
-### Teardown
+Then teardown.
 
-Close/stop the episode and verify no adapter-owned Apptainer instance/process remains.
+### Fresh reset
+
+Start a second fresh episode and require:
+
+```bash
+test ! -e /tmp/termigen_breadth_smoke_marker
+```
+
+rc = 0.
+
+Teardown and require no adapter-owned instances remain.
+
+Do not attempt to solve the task.
 
 ---
 
-## Phase 4 — Fresh reset isolation
+## Phase 6 — Breadth interpretation
 
-Start a second fresh episode with the same SIF.
+For each of the 3 tasks record independently:
 
-First action:
+- local build PASS/FAIL;
+- image bytes/arch;
+- archive bytes/hash;
+- offline SIF import PASS/FAIL;
+- SIF bytes/hash;
+- persistent multi-turn marker PASS/FAIL;
+- verifier runnable PASS/FAIL;
+- pristine reward 0/1/NOT_RUN;
+- reset isolation PASS/FAIL;
+- teardown PASS/FAIL;
+- task-family failure reason if any.
 
-```bash
-test ! -e /tmp/termigen_adapter_smoke_marker
-```
+Then combine with the already-passing R canary.
 
-Require rc = 0.
+Return exactly one overall status:
 
-This proves reset isolation rather than accidental host persistence.
+### `READY_FOR_V21_PREREGISTRATION`
 
-Optionally run `pwd` as a second harmless action.
+Use if:
+- all 3 new breadth tasks build/import;
+- all 3 maintain cross-turn state;
+- all 3 verifier runs are valid;
+- all 3 pristine rewards are 0;
+- all 3 reset/teardown checks pass.
 
-Run verifier again only if needed to establish reset correctness; do not inspect any target-model outcome.
+This yields 4/4 runtime-family examples including the prior R canary.
 
-Close cleanly.
+### `TERMIGEN_BREADTH_PARTIAL`
 
----
+Use if:
+- at least 1 but fewer than 3 new breadth tasks completes the full lifecycle;
+- failures are task/family-specific rather than a uniform adapter/runtime collapse.
 
-## Phase 5 — Provenance bridge contract
+This is not automatically a science failure. Record empirical materialization attrition so the Supervisor can decide the preregistered materialization rule.
 
-Do **not** invoke a model/tokenizer.
+### `BLOCKED_TERMIGEN_BREADTH`
 
-Instead prove the environment adapter exposes exactly the ordered text fields required by the existing provenance layer:
+Use if:
+- no new breadth task completes the lifecycle;
+- or the generic adapter/import path regresses uniformly.
 
-- `environment_action_texts`;
-- `observation_texts`;
-- turn count/order;
-- terminal reward;
-- termination reason.
+### `BLOCKED_ENGINEERING_GATE`
 
-Add a small pure-code bridge/helper or contract test showing that, when flattened token IDs/loss mask are later supplied by the SkyRL rollout layer, these text fields can be passed into existing:
-
-`build_trajectory_provenance(...)`
-
-without changing:
-- action-token ownership;
-- observation masking;
-- RLSD formulas;
-- Hindsight formulas.
-
-A synthetic token-ID fixture is acceptable **only as an interface/unit test**.
-Do not claim this validates real tokenizer alignment.
-
-Explicitly distinguish:
-
-- **validated now:** runtime turn ordering/state/reset/text trace;
-- **already unit-tested:** provenance action/observation mask invariants;
-- **not yet validated:** real Qwen/SkyRL tokenizer flattening and model rollout integration.
+Use for unexpected source/hash/storage/process/code-sync integrity failures.
 
 ---
 
-## Phase 6 — Evidence
+## Phase 7 — Evidence
 
 Create:
 
-`docs/58_FORMAL_V21_TERMIGEN_PERSISTENT_ADAPTER_SMOKE.md`
+`docs/59_FORMAL_V21_TERMIGEN_RUNTIME_BREADTH_GATE.md`
 
-Create compact evidence:
+Create:
 
-- `docs/evidence/formal_v21/termigen_adapter_smoke.json`
+`docs/evidence/formal_v21/termigen_runtime_breadth_results.json`
 
 Record:
-
-- source/SIF identities and SHA256;
-- code/bundle execution HEAD;
-- Apptainer version;
-- persistent-runtime mechanism;
-- episode 1 ID;
-- per-turn command/rc and observation hashes or bounded text;
-- persistence assertion;
-- verifier rc + reward.txt;
-- teardown;
-- episode 2 ID;
-- reset-marker absence assertion;
-- remaining adapter-owned instances/processes = 0;
-- unit test results;
-- existing RLSD/provenance regression test results;
-- server free space before/after;
+- breadth-manifest SHA256;
+- tool/code hashes;
+- local Docker/Buildx versions;
+- execution Git-bundle HEAD/hash if used;
+- per-task all metrics above;
+- combined count:
+  - build successes / 3;
+  - import successes / 3;
+  - persistent runtime successes / 3;
+  - pristine-unsolved verifier successes / 3;
+- combined with previous R canary: x/4 validated runtime families;
+- total new server bytes consumed;
+- free space before/after;
 - server network used = false;
 - target-model rollouts = 0;
 - critic/teacher forwards = 0;
 - optimizer updates = 0;
-- new identities consumed = 0.
+- new task identities consumed = 0;
+- prior scientific assets deleted = none.
 
-Do not commit huge runtime logs; commit compact hashes/excerpts only.
+Do not commit archives/SIFs.
 
 ---
 
-## Pass/fail gate
+## Storage/process safety
 
-Return exactly one:
-
-### `TERMIGEN_ADAPTER_SMOKE_PASS`
-
-Only if all of these pass:
-
-- persistent episode starts;
-- >=3 scripted turns execute;
-- turn-2 mutation is visible in turn 3;
-- verifier executes in the same episode state and writes valid numeric reward;
-- episode teardown leaves no owned instance;
-- second reset does not contain prior marker;
-- adapter unit tests pass;
-- existing terminal RLSD/provenance tests still pass.
-
-### `BLOCKED_PERSISTENT_EPISODE_RUNTIME`
-
-SIF works one-shot but no safe persistent mutable episode can be maintained under the current user-space Apptainer primitive.
-
-### `BLOCKED_ADAPTER_IMPLEMENTATION`
-
-Runtime primitive is viable but adapter/tests have a reproducible implementation failure.
-
-### `BLOCKED_ENGINEERING_GATE`
-
-Unexpected SIF/source/storage/code-sync/process-integrity problem.
+- Current free space is roughly 537 GB; measure fresh.
+- Emergency floor remains 60 GB.
+- No parallel image builds/imports.
+- No deletion of prior scientific assets.
+- Stop on abnormal shared-storage degradation.
+- Stop/clean only processes/instances created by this task.
+- Do not upload large archives to GitHub.
 
 ---
 
 ## Supervisor stop condition
 
-Even on `TERMIGEN_ADAPTER_SMOKE_PASS`, STOP.
+Even on `READY_FOR_V21_PREREGISTRATION`, STOP.
 
 Do not:
-
-- build additional TermiGen images;
+- select/freeze Formal-v2.1 blind tasks;
 - run Qwen3-8B;
-- do reward screening;
-- choose confirmatory tasks;
+- reward-screen tasks;
 - generate privileged guidelines;
-- integrate Hindsight/teacher inference into a real rollout;
-- start Formal v2.1 training.
+- build any non-DEV task;
+- start training.
 
-The Supervisor will review this smoke and then decide the Formal-v2.1 data/materialization and arm design.
+The next Supervisor task will be Formal-v2.1 protocol/preregistration design.
 
 ## Completion format
 
 ```text
-Formal v2.1 TermiGen persistent adapter smoke complete.
+Formal v2.1 TermiGen runtime breadth gate complete.
 
 Commit: <sha>
-Overall: TERMIGEN_ADAPTER_SMOKE_PASS / BLOCKED_PERSISTENT_EPISODE_RUNTIME / BLOCKED_ADAPTER_IMPLEMENTATION / BLOCKED_ENGINEERING_GATE
-DEV task: R_package_dependency_missing_medium
-SIF SHA256 match: PASS/FAIL
-Persistent runtime mechanism: ...
-Episode 1 start: PASS/FAIL
-Turn count: ...
-Cross-turn marker persistence: PASS/FAIL
-Same-episode verifier runnable: PASS/FAIL
-Same-episode reward.txt: 0/1/NOT_RUN
-Episode 1 teardown: PASS/FAIL
-Episode 2 reset: PASS/FAIL
-Prior marker absent after reset: PASS/FAIL
-Adapter unit tests: PASS/FAIL
-Existing RLSD/provenance regression tests: PASS/FAIL
+Overall: READY_FOR_V21_PREREGISTRATION / TERMIGEN_BREADTH_PARTIAL / BLOCKED_TERMIGEN_BREADTH / BLOCKED_ENGINEERING_GATE
+Source commit: 03bddac74ada2fa344df0e93b4a3ace2034294d1
+Breadth tasks: 3
+Local build successes: x/3
+Offline SIF import successes: x/3
+Persistent runtime successes: x/3
+Pristine reward=0 successes: x/3
+Reset/teardown successes: x/3
+Combined validated runtime families including prior R canary: x/4
 Server network used: NO
 Target-model rollouts: 0
 Critic/teacher forwards: 0
@@ -395,5 +419,5 @@ New identities consumed: 0
 Files deleted from prior experiments: NONE
 Free before: ...
 Free after: ...
-Report: docs/58_FORMAL_V21_TERMIGEN_PERSISTENT_ADAPTER_SMOKE.md
+Report: docs/59_FORMAL_V21_TERMIGEN_RUNTIME_BREADTH_GATE.md
 ```
