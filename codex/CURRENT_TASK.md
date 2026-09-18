@@ -351,13 +351,66 @@ These are only the frozen candidates that will later receive 8 Qwen screening ro
 
 Current phase may temporarily require significant task-image storage.
 
+### 10.1 Server-side safety
+
 Before every new server import:
 - measure `df -B1 /mnt/data`;
 - maintain emergency floor of 60 GB.
 
 Immediately after successful SIF import + sealed integrity evidence:
-- relay archive may be deleted if exact archive hash/bytes and SIF hash/bytes are already sealed;
-- local Docker image/archive may be removed after server evidence is complete.
+- relay archive may be deleted if exact archive hash/bytes and SIF hash/bytes are already sealed.
+
+### 10.2 LOCAL MAC STORAGE IS EPHEMERAL — CLEAN AFTER EVERY CANDIDATE
+
+The user's Mac must NOT accumulate the full 48-candidate image/archive set.
+
+For each candidate, once ALL of the following are true:
+
+1. local archive SHA256 + byte size were recorded;
+2. server received the archive and server SHA256/bytes exactly match local;
+3. server SIF import succeeded;
+4. SIF SHA256/bytes were recorded;
+5. structural qualification result/evidence for that candidate is sealed locally and queued/committed as required;
+
+then immediately delete **only that candidate's local bulky artifacts**:
+
+- exported local `.tar` archive;
+- exact Docker image/tag created for that candidate;
+- candidate-specific temporary build/output directory if no longer needed.
+
+Retain locally only:
+- source checkout;
+- compact manifests/logs/hashes;
+- Git working tree;
+- any still-in-flight candidate artifact not yet verified on server.
+
+Do NOT wait until all 48 candidates are finished before local cleanup.
+
+Do NOT run broad destructive cleanup such as:
+- `docker system prune -a`;
+- deleting all Docker Desktop data;
+- removing unrelated images/build caches;
+- deleting other projects' files.
+
+Exact candidate-image removal is allowed, e.g. `docker image rm <exact-formal-v21-tag>`.
+
+Before and after every candidate cleanup, record:
+- local free disk bytes;
+- exact paths/tags deleted;
+- assertion that server archive hash had matched and SIF/evidence was already sealed.
+
+If Docker BuildKit cache itself grows enough to threaten local disk:
+- run `docker system df` / equivalent read-only inspection;
+- STOP and report `BLOCKED_LOCAL_STORAGE_CACHE` rather than globally pruning shared cache without explicit user approval.
+
+A Quark/cloud backup is OPTIONAL and is not required for scientific validity. The canonical long-term evidence is:
+- pinned source commit + task hashes in GitHub;
+- archive/SIF SHA256 + sizes in GitHub evidence;
+- retained server SIF for currently needed blind/screen tasks;
+- deterministic regeneration provenance.
+
+Do not upload every large candidate archive to Quark unless the user separately requests that redundancy.
+
 
 Retain through screening:
 - all 48 training-screen SIFs when feasible;
