@@ -1,6 +1,7 @@
 {
   "schema_version": "formal_v21_docker_proxy_path_recovery_v1",
-  "status": "DOCKER_PROXY_BYPASS_INTEGRITY_PASS_INDEX32_STRUCTURAL_PASS",
+  "status": "BLOCKED_LOCAL_STORAGE_CACHE",
+  "proxy_recovery_status": "DOCKER_PROXY_BYPASS_INTEGRITY_PASS_INDEX32_STRUCTURAL_PASS",
   "task_commit": "f672a44088cc1a6931878db3cff7b44ee7eb5298",
   "builder_wiring_commit": "9038960",
   "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
@@ -108,12 +109,59 @@
     "server_archive_manifest_deleted_after_verification": true,
     "local_image_deleted_after_verification": true
   },
+  "p3_index33": {
+    "ordered_index": 33,
+    "task_id": "label_smoothing_implementation_medium",
+    "status": "STRUCTURALLY_QUALIFIED",
+    "screen_rank": 20,
+    "dockerfile_sha256": "219563f84b27dbc8fe28673f846cd6c601dc0bfb884a82b308bf7580ab005d9e",
+    "task_tree_sha256": "d3500fe579e50bfdf608e0f0b3c1ee2c755f8d5ac5190ce71860a797dea4dc0b",
+    "archive": {
+      "bytes": 3351232000,
+      "sha256": "4dedc1e98405642188b08c9a5b0064705a7710ae6aea983280c9185bd6222d46",
+      "deleted_after_verification": true
+    },
+    "sif": {
+      "bytes": 3304562688,
+      "sha256": "05dff2fb0e9036b3bb857c4caf23981f8206f4524e8b33be8a454446c2940ac2",
+      "server_path": "/mnt/data/ywj/formal_v21_materialization/sif/0033_label_smoothing_implementation_medium.sif"
+    },
+    "server_import": {
+      "returncode": 0,
+      "network_used": false,
+      "server_free_before_bytes": 503881060352,
+      "server_free_after_bytes": 500576440320
+    },
+    "qualification": {
+      "pristine_verifier": "PASS",
+      "pristine_reward": 0.0,
+      "persistent_multi_turn": "PASS",
+      "reset_isolation": "PASS",
+      "student_phase_isolation": "PASS",
+      "teardown": "PASS",
+      "adapter_owned_instances": 0
+    },
+    "local_build_log_sha256": "13e4194587b3b5bfff67ef944896db4214bdc23526357f1694f324e062298a1b",
+    "server_archive_manifest_deleted_after_verification": true,
+    "local_image_deleted_after_verification": true
+  },
+  "storage_stop_after_index33": {
+    "status": "BLOCKED_LOCAL_STORAGE_CACHE",
+    "local_free_before_second_prune_bytes": 21866958848,
+    "local_free_after_second_prune_bytes": 21866958848,
+    "restart_gate_bytes": 26843545600,
+    "buildkit_cache_before_second_prune_bytes_approx": 18650000000,
+    "buildkit_cache_after_second_prune_bytes": 0,
+    "index34_plus_touched": false,
+    "broader_cleanup_performed": false
+  },
   "scientific_counters": {
     "non_dev_model_calls": 0,
     "target_model_reward_rollouts": 0,
     "optimizer_updates": 0,
     "formal_evaluation_trajectories": 0,
-    "ordered_index_33_plus_touched": false
+    "ordered_index_33_plus_touched": true,
+    "ordered_index_34_plus_touched": false
   },
   "protocol_changes": {
     "task_content_changed": false,

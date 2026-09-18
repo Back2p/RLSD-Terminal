@@ -1,11 +1,15 @@
 # Formal v2.1 Docker Proxy-Path Recovery
 
-Status: `DOCKER_PROXY_BYPASS_INTEGRITY_PASS_INDEX32_STRUCTURAL_PASS`
+Status: `BLOCKED_LOCAL_STORAGE_CACHE`
+
+Proxy probe and ordered indices 32–33 both passed; the overall ordered
+materialization is now stopped by the local storage gate below.
 
 Task commit: `f672a44088cc1a6931878db3cff7b44ee7eb5298`
 
 This report records the non-candidate Docker integrity probe and the authorized
-single retry of ordered index 32. No index 33+ candidate was touched.
+ordered retries. The initial proxy/index32 phase did not touch index 33+;
+the continuation phase below touched index 33 only.
 
 ## P0: cache and runtime baseline
 
@@ -106,13 +110,34 @@ retained with SHA256
 - Target-model reward rollouts: `0`
 - Optimizer updates: `0`
 - Formal evaluation trajectories: `0`
-- Training-screen rank advanced from 18 to 19; index 32 is rank 19.
-- Ordered index 33 and later remain untouched.
+- Training-screen rank advanced from 18 to 20; index 32 is rank 19 and index 33 is rank 20.
+- Ordered index 34 and later remain untouched.
 
 Index 32 is no longer unresolved infrastructure; it is structurally qualified.
-The next operation, if authorized by the next task, is strict ordered
-model-free traversal from index 33 using the same generic transport mode. No
-Qwen screening is authorized by this recovery report.
+## Continuation and storage stop after index 33
+
+Ordered index 33, `label_smoothing_implementation_medium`, was processed with
+the same generic transport and was also `STRUCTURALLY_QUALIFIED`.
+
+- screen rank: `20`
+- archive: 3,351,232,000 bytes,
+  `4dedc1e98405642188b08c9a5b0064705a7710ae6aea983280c9185bd6222d46`
+- retained SIF: 3,304,562,688 bytes,
+  `05dff2fb0e9036b3bb857c4caf23981f8206f4524e8b33be8a454446c2940ac2`
+- server import/qualification: PASS, network used: false
+- pristine verifier, persistence, reset isolation, student isolation, and
+  teardown: PASS
+- archive/manifest and local image: deleted after verification
+
+After this cleanup, the internal filesystem had `21,866,958,848` bytes free.
+BuildKit cache had grown to 18.65 GB. The already-authorized full BuildKit
+prune reduced that cache to zero, but the host free space remained
+`21,866,958,848` bytes, below the required 25 GiB restart gate
+(`26,843,545,600` bytes). No broader cleanup is authorized, so the task stops
+as `BLOCKED_LOCAL_STORAGE_CACHE`.
+
+Ordered index 34 and later remain untouched. No Qwen screening is authorized
+by this recovery report.
 
 Machine-readable evidence:
 `docs/evidence/formal_v21/formal_v21_docker_proxy_path_recovery.json`
