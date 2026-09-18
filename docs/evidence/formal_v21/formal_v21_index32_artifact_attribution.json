@@ -1,0 +1,99 @@
+{
+  "schema_version": "formal_v21_index32_artifact_attribution_v1",
+  "status": "DIAG_DOCKER_ARTIFACT_ATTRIBUTED_HOST_LARGE_ARTIFACT_PASS",
+  "ordered_index": 32,
+  "task_id": "memory_leak_training_medium",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "diagnosis_task_commit": "35f4d2d4c20040fa7646de58080de6c28a6f3096",
+  "prior_build_log": {
+    "path": "/tmp/formal_v21_materialization/relay/0032_memory_leak_training_medium/attempt2_full.log",
+    "sha256": "24102c0ec9a59db48cb56fc7e75c508d3fca89eaa324a11b0e32d56b57a057a2",
+    "total_lines": 194,
+    "hash_error_line_1based": 156,
+    "context_lines_sealed": "56-194",
+    "last_progress_filename_before_error": "nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+    "last_progress_filename_line_1based": 154,
+    "hash_error_package_label": "unknown package",
+    "filename_directly_bound_to_hash_error": false
+  },
+  "build_context": {
+    "base_image": "ghcr.io/laude-institute/t-bench/ubuntu-24-04:20250624",
+    "dockerfile_pip_command": "pip3 install --no-cache-dir --break-system-packages torch torchvision numpy pillow",
+    "dockerfile_unchanged": true,
+    "build_network": "host",
+    "python_version_in_base_image": "3.12.3",
+    "pip_in_base_image_before_dockerfile": "absent",
+    "apt_python3_pip_package_seen_in_build": "24.0+dfsg-1ubuntu1.3"
+  },
+  "official_metadata_mapping": [
+    {
+      "hash": "e0391f24ed94ec879b84e3da4d4ec320c879aff681f2c7a638462f7199284323",
+      "project": "nvidia-nvjitlink",
+      "version": "13.4.92",
+      "filename": "nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+      "bytes": 42452378,
+      "url": "https://files.pythonhosted.org/packages/1d/6b/eef7a9e32872b8f41e145bf10cddc9af26e153c338852811fe9a9baddf9e/nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+      "metadata_url": "https://pypi.org/pypi/nvidia-nvjitlink/13.4.92/json"
+    },
+    {
+      "hash": "fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963",
+      "project": "torch",
+      "version": "2.14.0",
+      "filename": "torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "bytes": 554620488,
+      "url": "https://files.pythonhosted.org/packages/15/71/49399acd41f750a906c686bd23c08a2001ccb8dd25f2971003c2ed89c1dd/torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "metadata_url": "https://pypi.org/pypi/torch/2.14.0/json"
+    },
+    {
+      "hash": "b267f4b13c2cb0b804e538059302aab39259642fde8b48cf51ee070a0182e613",
+      "official_metadata_matches": [],
+      "interpretation": "not present in the checked official metadata for torch 2.14.0 or nvidia-nvjitlink 13.4.92"
+    }
+  ],
+  "host_large_artifact_diagnostic": {
+    "status": "PASS",
+    "artifact": "torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "bytes": 554620488,
+    "official_bytes": 554620488,
+    "sha256": "fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963",
+    "official_sha256": "fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963",
+    "elapsed_seconds": 59.167,
+    "bytes_per_second": 9373814.593,
+    "curl_rc": 0,
+    "diagnostic_copy_deleted": true
+  },
+  "proxy_path_comparison": {
+    "host_environment_proxy_variables": "none_present",
+    "macos_scutil_proxy": {
+      "HTTPEnable": 0,
+      "HTTPSEnable": 0,
+      "SOCKSEnable": 0
+    },
+    "docker_info_http_proxy": "http.docker.internal:3128",
+    "docker_info_https_proxy": "http.docker.internal:3128",
+    "docker_info_no_proxy": ["hubproxy.docker.internal", "hubproxy.docker.internal:5555"],
+    "settings_changed": false
+  },
+  "conclusion": {
+    "hash_identity_attribution": "The expected fecff hash maps to the torch wheel; the adjacent nvidia progress line does not prove that nvidia triggered the hash error.",
+    "host_large_artifact_integrity": "PASS",
+    "docker_route_or_proxy_difference_remains_plausible": true,
+    "candidate_structural_outcome": "NONE",
+    "index32_remains_unresolved_infrastructure": true,
+    "index33_plus_touched": false
+  },
+  "scientific_counters": {
+    "non_dev_model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "prohibited_actions_performed": {
+    "index32_rebuilt_during_diagnosis": false,
+    "index33_touched": false,
+    "wheel_injected": false,
+    "dockerfile_changed": false,
+    "dependency_changed": false,
+    "proxy_settings_changed": false
+  }
+}
