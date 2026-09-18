@@ -88,7 +88,12 @@ PY
 [[ "$(sha256 "$INSTRUCTION")" == "$EXPECTED_INSTRUCTION_SHA256" ]] || { echo "instruction hash mismatch" >&2; exit 3; }
 [[ "$(sha256 "$TEST_SH")" == "$EXPECTED_TEST_SH_SHA256" ]] || { echo "test.sh hash mismatch" >&2; exit 3; }
 
-docker buildx inspect --builder "$BUILDER" --bootstrap 2>&1 | grep -q 'linux/amd64' || {
+builder_info=$(docker buildx inspect --builder "$BUILDER" --bootstrap 2>&1) || {
+  echo "$builder_info" >&2
+  echo "selected Docker builder inspection failed: $BUILDER" >&2
+  exit 4
+}
+[[ "$builder_info" == *linux/amd64* ]] || {
   echo "selected Docker builder does not advertise linux/amd64" >&2
   exit 4
 }
