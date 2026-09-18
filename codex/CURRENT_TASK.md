@@ -662,6 +662,95 @@ Allowed statuses for this recovery:
 - or the existing window-freeze statuses if the run proceeds beyond index32 under the proven generic transport.
 
 
+### STORAGE RECOVERY AFTER `188048a3d133464c5f970f758bede62ad7fbe480`
+
+Supervisor audit ACCEPTS:
+- ordered index 32 = `STRUCTURALLY_QUALIFIED`, training-screen rank 19;
+- ordered index 33 = `STRUCTURALLY_QUALIFIED`, training-screen rank 20;
+- both retained server SIFs/hashes and full structural qualification evidence are accepted;
+- ordered index 34+ remain untouched;
+- all model/training/evaluation counters remain zero.
+
+Current blocker:
+- BuildKit cache was ~18.65 GB;
+- approved full BuildKit prune reduced BuildKit cache to 0;
+- macOS host free space nevertheless remained exactly `21,866,958,848` bytes;
+- restart gate remains `26,843,545,600` bytes (25 GiB).
+
+This pattern is consistent with Docker VM blocks having been freed internally but not yet punched/reclaimed from the host-side `Docker.raw` sparse image.
+
+Docker's official Mac documentation provides a dedicated reclaim operation for this purpose:
+
+```bash
+docker run --privileged --pid=host docker/desktop-reclaim-space
+```
+
+This is authorized as an infrastructure-only reclaim step.
+
+#### S1. Pre-reclaim evidence
+
+Before running it:
+
+- confirm no Formal-v2.1 candidate build/import is active;
+- confirm no task-owned Docker container remains;
+- record:
+  - `df -B1 /` or macOS byte-equivalent;
+  - `docker system df -v`;
+  - `docker buildx du --builder desktop-linux`;
+  - actual host allocation and apparent size of active `Docker.raw`, using e.g. `ls -klsh` and `du -k`;
+  - active Docker.raw path.
+
+Do NOT prune images, volumes, or containers.
+
+#### S2. Official Docker Desktop host-space reclaim
+
+Run exactly:
+
+```bash
+docker run --privileged --pid=host docker/desktop-reclaim-space
+```
+
+If the official helper image is not present locally, pulling this Docker-official helper image is allowed solely for the reclaim operation.
+
+After completion:
+- wait up to 2 minutes for sparse-image reclamation;
+- re-record the same host/Docker.raw metrics;
+- record reclaimed host bytes;
+- remove ONLY the temporary `docker/desktop-reclaim-space` helper image if it was newly pulled for this task and is unused. Otherwise leave pre-existing Docker state untouched.
+
+This operation must not delete:
+- scientific SIFs/evidence;
+- source files;
+- Docker volumes;
+- unrelated images;
+- containers;
+- prior experiment assets.
+
+#### S3. Restart decision
+
+If host free space >=25 GiB after reclaim:
+- resume strict ordered traversal at ordered index 34;
+- preserve ranks 1–20;
+- use the already-proven generic transport `docker_proxy_bypass_v1`;
+- continue the exact same model-free structural qualification contract;
+- after every candidate, clean its local tar/image after server SIF/evidence verification;
+- before every new candidate, require >=25 GiB host free space.
+
+If host free space is <25 GiB:
+- STOP `BLOCKED_LOCAL_STORAGE_AFTER_DOCKER_RECLAIM`;
+- do not delete broader Docker/user data;
+- do not lower the 25 GiB gate automatically;
+- do not touch index 34.
+
+#### S4. Recurring reclaim
+
+During later traversal, if BuildKit cache is pruned but host free space does not return:
+- this same official Docker Desktop reclaim command may be used again;
+- record before/after metrics each time.
+
+Do not use `docker system prune -a`.
+
+
 ### Generic infrastructure outage is NOT a candidate structural failure
 
 Examples:
@@ -992,6 +1081,10 @@ Historical status for the exhausted default Docker-network recovery attempts. Do
 ### `BLOCKED_EXTERNAL_DOCKER_RELOCATION`
 
 Docker Desktop relocation to the external SSD cannot be verified or is not stable enough to resume index 32.
+
+### `BLOCKED_LOCAL_STORAGE_AFTER_DOCKER_RECLAIM`
+
+Official Docker Desktop sparse-image reclaim completed but host free space remains below the 25 GiB restart gate. Do not broaden deletion scope or touch the next ordered candidate.
 
 ### `BLOCKED_ENGINEERING_GATE`
 
