@@ -159,9 +159,35 @@ After local cache recovery, resume **the same ordered index 32**. Do not skip it
 
 ### Authorized local BuildKit-cache recovery
 
-The user explicitly needs local disk space restored. BuildKit cache is ephemeral build acceleration state and is NOT scientific evidence.
+The user has explicitly approved clearing the active Docker Desktop builder's full BuildKit cache.
 
-Codex is authorized to prune **only unused BuildKit cache for the active Docker Desktop builder**.
+BuildKit cache is ephemeral build acceleration state and is NOT scientific evidence.
+
+Codex is authorized to prune the full BuildKit cache for the active Docker Desktop builder, including cache entries shared by other local Docker projects, using:
+
+```bash
+docker buildx prune --builder desktop-linux --all --force
+```
+
+This approval applies only to BuildKit cache. It does NOT authorize deletion of:
+- Docker volumes;
+- unrelated Docker images;
+- containers;
+- Docker Desktop data reset;
+- source repositories;
+- user files;
+- server SIFs/evidence;
+- prior scientific experiment assets.
+
+Before pruning, record:
+- local root free bytes;
+- `docker system df`;
+- `docker buildx du --builder desktop-linux`;
+- Docker/Buildx version;
+- active builder name.
+
+After pruning, record the same metrics and reclaimed bytes.
+
 
 Before pruning, record:
 - `df -h /` (or equivalent local filesystem free space);
@@ -220,9 +246,18 @@ Before resuming index 32:
    All large local Formal-v2.1 tar exports and candidate-specific temporary build outputs should go there where configurable.
 7. Because the path contains spaces, all shell references MUST quote the full path.
 
-If Docker Desktop still writes its active disk image/cache to the internal disk, or the external volume is not stably mounted, STOP with `BLOCKED_EXTERNAL_DOCKER_RELOCATION`; do not resume index 32.
+External Docker disk-image relocation is no longer required for this recovery path.
 
-If relocation passes, resume ordered index 32 exactly. Do not rebuild ranks 1–18.
+After the approved full BuildKit-cache prune:
+- require internal free space >= 25 GiB before resuming index 32;
+- keep all large Formal-v2.1 tar exports and candidate-specific temporary outputs on the mounted external SSD at:
+  `/Volumes/WD-1TBSSD - Data/Users/yaowenjia/读研项目/formal_v21_local_work`
+  where configurable;
+- continue per-candidate cleanup immediately after server archive/SIF/evidence verification;
+- if internal free space later falls below 20 GiB before a new build, pause and prune BuildKit cache again with the same approved command;
+- if full BuildKit prune cannot restore >=25 GiB, STOP `BLOCKED_LOCAL_STORAGE_CACHE` and do not broaden deletion scope.
+
+Resume ordered index 32 exactly. Do not rebuild ranks 1–18.
 
 Loss of BuildKit cache may make later builds slower, but it does not change scientific semantics or candidate identity.
 
