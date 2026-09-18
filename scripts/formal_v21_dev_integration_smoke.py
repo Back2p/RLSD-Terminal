@@ -205,10 +205,18 @@ def make_instrumented_generator(base_cls):
 
 
 def model_parameter_checksum(model) -> str:
+    import torch
+
     digest = hashlib.sha256()
     for name, parameter in model.named_parameters():
         digest.update(name.encode())
-        digest.update(parameter.detach().cpu().contiguous().numpy().tobytes())
+        value = parameter.detach().cpu().contiguous()
+        if value.dtype == torch.bfloat16:
+            # NumPy does not expose a bfloat16 dtype on this runtime; hash
+            # the exact 16-bit storage words without changing parameters.
+            digest.update(value.view(torch.uint16).numpy().tobytes())
+        else:
+            digest.update(value.numpy().tobytes())
     return digest.hexdigest()
 
 
