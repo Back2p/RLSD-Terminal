@@ -192,7 +192,37 @@ After pruning, record:
 - local free disk bytes;
 - reclaimed bytes.
 
-Require at least **25 GiB local free space** before resuming index 32. If pruning does not reach that floor, STOP with `BLOCKED_LOCAL_STORAGE_CACHE` and report exact post-prune state rather than deleting anything broader.
+The user has now relocated Docker Desktop's disk image to the external SSD under:
+
+`/Volumes/WD-1TBSSD - Data/Users/yaowenjia/读研项目`
+
+This supersedes the previous "25 GiB internal free space" recovery gate, provided the relocation is actually verified.
+
+### External-SSD relocation verification gate
+
+Before resuming index 32:
+
+1. Require the external volume to be mounted at exactly:
+   `/Volumes/WD-1TBSSD - Data`
+2. Verify Docker Desktop is running normally after the relocation:
+   - `docker version`
+   - `docker info`
+   - `docker buildx inspect --builder desktop-linux --bootstrap`
+3. Record free space on BOTH:
+   - internal root filesystem;
+   - the external SSD path.
+4. Verify Docker build/cache activity is now backed by the relocated Docker Desktop disk image on the external SSD. Use Docker Desktop settings/state plus filesystem inspection sufficient to establish that the active Docker disk image is under the user-specified external path.
+5. Require:
+   - internal free space >= 15 GiB as a host-safety reserve;
+   - external SSD free space >= 100 GiB before resuming the multi-candidate build stream.
+6. Create/use a candidate scratch/export root on the external SSD, for example:
+   `/Volumes/WD-1TBSSD - Data/Users/yaowenjia/读研项目/formal_v21_local_work`
+   All large local Formal-v2.1 tar exports and candidate-specific temporary build outputs should go there where configurable.
+7. Because the path contains spaces, all shell references MUST quote the full path.
+
+If Docker Desktop still writes its active disk image/cache to the internal disk, or the external volume is not stably mounted, STOP with `BLOCKED_EXTERNAL_DOCKER_RELOCATION`; do not resume index 32.
+
+If relocation passes, resume ordered index 32 exactly. Do not rebuild ranks 1–18.
 
 Loss of BuildKit cache may make later builds slower, but it does not change scientific semantics or candidate identity.
 
@@ -507,6 +537,10 @@ Safe materialization cannot continue under storage constraints.
 ### `BLOCKED_SCREEN_WINDOW_POOL`
 
 Ordered universe is exhausted before 48 qualified candidates.
+
+### `BLOCKED_EXTERNAL_DOCKER_RELOCATION`
+
+Docker Desktop relocation to the external SSD cannot be verified or is not stable enough to resume index 32.
 
 ### `BLOCKED_ENGINEERING_GATE`
 
