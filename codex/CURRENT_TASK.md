@@ -141,6 +141,62 @@ Once rank 48 is obtained:
 
 The index-11 blind correction established an important rule.
 
+
+### CURRENT RECOVERY STATE — resume exactly at ordered index 32
+
+The previous execution stopped with `BLOCKED_SCREEN_WINDOW_INFRA` due LOCAL MAC DISK PRESSURE from Docker BuildKit cache, not due a candidate failure.
+
+Authoritative resume state:
+- training-screen ranks 1–18 are already complete and structurally qualified;
+- these correspond to ordered indices 14–31;
+- ordered index 32 was started but aborted before obtaining a structural outcome;
+- ordered index 32 is therefore `UNRESOLVED_INFRA_INTERRUPTED`, NOT a failure;
+- ordered index 33+ remain untouched;
+- no Qwen/model rollout has occurred;
+- no training-screen freeze manifest has been finalized yet.
+
+After local cache recovery, resume **the same ordered index 32**. Do not skip it and do not rebuild ranks 1–18.
+
+### Authorized local BuildKit-cache recovery
+
+The user explicitly needs local disk space restored. BuildKit cache is ephemeral build acceleration state and is NOT scientific evidence.
+
+Codex is authorized to prune **only unused BuildKit cache for the active Docker Desktop builder**.
+
+Before pruning, record:
+- `df -h /` (or equivalent local filesystem free space);
+- `docker system df`;
+- `docker buildx du --builder desktop-linux`;
+- Docker Desktop / Buildx version;
+- current builder name.
+
+Preferred recovery:
+
+```bash
+docker buildx prune --builder desktop-linux --force
+```
+
+This is allowed because it removes build cache only.
+
+Hard prohibitions remain:
+- DO NOT run `docker system prune -a`;
+- DO NOT prune/remove Docker volumes;
+- DO NOT delete unrelated Docker images or containers;
+- DO NOT reset Docker Desktop data;
+- DO NOT delete user files outside the exact Formal-v2.1 local artifacts already authorized;
+- DO NOT delete server SIFs/evidence.
+
+After pruning, record:
+- `docker system df`;
+- `docker buildx du --builder desktop-linux`;
+- local free disk bytes;
+- reclaimed bytes.
+
+Require at least **25 GiB local free space** before resuming index 32. If pruning does not reach that floor, STOP with `BLOCKED_LOCAL_STORAGE_CACHE` and report exact post-prune state rather than deleting anything broader.
+
+Loss of BuildKit cache may make later builds slower, but it does not change scientific semantics or candidate identity.
+
+
 ### Generic infrastructure outage is NOT a candidate structural failure
 
 Examples:
