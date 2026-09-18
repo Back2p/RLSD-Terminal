@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the bounded persistent TermiGen adapter smoke on the lab server.
 
-This script intentionally uses only deterministic shell commands.  It does
+This script intentionally uses only deterministic shell commands. It does
 not import a model, tokenizer, Ray, or CUDA stack.
 """
 
@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import time
@@ -18,10 +19,7 @@ import time
 from terminal_rlsd import TermiGenSifEnv
 
 
-TASK_ID = "R_package_dependency_missing_medium"
-SOURCE_COMMIT = "03bddac74ada2fa344df0e93b4a3ace2034294d1"
-SIF_SHA256 = "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa"
-MARKER = "/tmp/termigen_adapter_smoke_marker"
+EXPECTED_SOURCE_COMMIT = "03bddac74ada2fa344df0e93b4a3ace2034294d1"
 
 
 def sha256(path: Path) -> str:
@@ -56,24 +54,31 @@ def step_evidence(step) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--task-id", required=True)
     parser.add_argument("--sif", required=True, type=Path)
     parser.add_argument("--tests", required=True, type=Path)
     parser.add_argument("--runtime-root", required=True, type=Path)
     parser.add_argument("--apptainer", required=True, type=Path)
     parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--expected-sif-sha256", required=True)
+    parser.add_argument("--marker", default="/tmp/termigen_breadth_smoke_marker")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
-    free_before = shutil.disk_usage("/mnt/data").free
-    if args.source_commit != SOURCE_COMMIT:
+    if args.source_commit != EXPECTED_SOURCE_COMMIT:
         raise SystemExit(f"source commit mismatch: {args.source_commit}")
+    if not args.marker.startswith("/") or any(char in args.marker for char in " '\n\t;|&"):
+        raise SystemExit(f"unsafe marker path: {args.marker}")
+
+    free_before = shutil.disk_usage("/mnt/data").free
     observed_sif_sha256 = sha256(args.sif)
-    if observed_sif_sha256 != SIF_SHA256:
+    if observed_sif_sha256 != args.expected_sif_sha256:
         raise SystemExit(f"SIF SHA256 mismatch: {observed_sif_sha256}")
 
+    marker = shlex.quote(args.marker)
     env = TermiGenSifEnv(
         sif_path=args.sif,
-        task_id=TASK_ID,
+        task_id=args.task_id,
         tests_path=args.tests,
         runtime_root=args.runtime_root,
         apptainer_path=args.apptainer,
@@ -88,15 +93,18 @@ def main() -> int:
         episode_one_id = env.reset()
         first = env.step("pwd")
         assert first.returncode == 0, first.to_dict()
-        second = env.step("printf 'termigen-adapter-smoke\\n' > /tmp/termigen_adapter_smoke_marker; cat /tmp/termigen_adapter_smoke_marker")
+        second = env.step(
+            f"printf 'termigen-adapter-breadth-smoke\\n' > {marker}; "
+            f"cat {marker}"
+        )
         assert second.returncode == 0, second.to_dict()
-        assert "termigen-adapter-smoke" in second.observation, second.to_dict()
-        third = env.step("test -f /tmp/termigen_adapter_smoke_marker && cat /tmp/termigen_adapter_smoke_marker")
+        assert "termigen-adapter-breadth-smoke" in second.observation, second.to_dict()
+        third = env.step(f"test -f {marker} && cat {marker}")
         assert third.returncode == 0, third.to_dict()
-        assert "termigen-adapter-smoke" in third.observation, third.to_dict()
+        assert "termigen-adapter-breadth-smoke" in third.observation, third.to_dict()
         verification_one = env.verify()
         assert verification_one.runnable, verification_one.to_dict()
-        assert verification_one.reward == 0.0, verification_one.to_dict()
+        assert verification_one.reward in (0.0, 1.0), verification_one.to_dict()
         record = env.build_provenance(
             response_token_ids=list(range(12)),
             loss_mask=[0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0],
@@ -111,12 +119,18 @@ def main() -> int:
                 "reward_text": verification_one.reward_text,
                 "runnable": verification_one.runnable,
             },
+            "pristine_reward_class": (
+                "PRISTINE_UNSOLVED_REWARD_0"
+                if verification_one.reward == 0.0
+                else "PRISTINE_ALREADY_SOLVED_OR_LEAKY_REWARD_1"
+            ),
             "persistence_assertion": "PASS",
             "provenance_bridge": {
                 "turn_count": len(record.turns),
                 "action_texts_count": len(record.turns),
                 "observation_texts_count": len(record.turns),
-                "loss_mask_preserved": list(record.loss_mask) == [0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0],
+                "loss_mask_preserved": list(record.loss_mask)
+                == [0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0],
                 "real_tokenizer_alignment_validated": False,
             },
         }
@@ -126,7 +140,7 @@ def main() -> int:
 
     try:
         episode_two_id = env.reset()
-        clean = env.step("test ! -e /tmp/termigen_adapter_smoke_marker")
+        clean = env.step(f"test ! -e {marker}")
         assert clean.returncode == 0, clean.to_dict()
         pwd = env.step("pwd")
         assert pwd.returncode == 0, pwd.to_dict()
@@ -140,13 +154,20 @@ def main() -> int:
         remaining_instances.append(instance_output(args.apptainer))
 
     free_after = shutil.disk_usage("/mnt/data").free
-    no_adapter_instance = all(TASK_ID.lower() not in output.lower() for output in remaining_instances)
+    no_adapter_instance = all(
+        args.task_id.lower() not in output.lower() for output in remaining_instances
+    )
     payload = {
         "schema_version": "termigen_adapter_smoke_v1",
-        "status": "TERMIGEN_ADAPTER_SMOKE_PASS" if no_adapter_instance else "BLOCKED_PERSISTENT_EPISODE_RUNTIME",
-        "task_id": TASK_ID,
+        "status": (
+            "TERMIGEN_ADAPTER_SMOKE_PASS"
+            if no_adapter_instance
+            else "BLOCKED_PERSISTENT_EPISODE_RUNTIME"
+        ),
+        "task_id": args.task_id,
         "source_commit": args.source_commit,
         "sif_sha256": observed_sif_sha256,
+        "marker": args.marker,
         "apptainer_version": subprocess.run(
             [str(args.apptainer), "--version"], capture_output=True, text=True, check=False
         ).stdout.strip(),
