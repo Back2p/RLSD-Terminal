@@ -104,6 +104,36 @@ def test_cleanup_is_idempotent_and_invalid_lifecycle_is_clear(tmp_path):
     assert env.active is False
 
 
+def test_verifier_material_is_hidden_until_verify_and_step_closes_afterward(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+        ],
+    )
+    env = make_env(tmp_path, runner)
+    env.reset()
+    env.step("test ! -e /tests/test.sh && test ! -e /logs/verifier/reward.txt")
+    assert "-B" not in runner.calls[0][0]
+    assert "-B" not in runner.calls[1][0]
+
+    assert env._episode_root is not None
+    reward_path = env._episode_root / "logs" / "verifier" / "reward.txt"
+    reward_path.write_text("0\n", encoding="utf-8")
+    verification = env.verify()
+    assert verification.reward == 0.0
+    verify_args = runner.calls[2][0]
+    assert "-B" in verify_args
+    assert any(":/tests:ro" in value for value in verify_args)
+    assert any(":/logs:rw" in value for value in verify_args)
+    with pytest.raises(RuntimeError, match=r"forbidden after verify"):
+        env.step("pwd")
+    env.close()
+
+
 def test_provenance_bridge_forwards_ordered_text_without_tokenizer_claim(tmp_path):
     runner = FakeRunner(
         calls=[],

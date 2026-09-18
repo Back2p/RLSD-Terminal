@@ -118,10 +118,11 @@ class VerifyResult:
 class TermiGenSifEnv:
     """Run one persistent terminal episode inside a project-owned SIF.
 
-    ``reset`` starts a long-lived Apptainer instance.  ``step`` uses
-    ``apptainer exec instance://...`` for each command; unlike unrelated
-    fresh ``exec --writable-tmpfs`` calls, all commands see the same instance
-    overlay.  ``verify`` runs the frozen test script in that same instance.
+    ``reset`` starts a long-lived Apptainer instance without mounting verifier
+    material. ``step`` uses ``apptainer exec instance://...`` for each command;
+    unlike unrelated fresh ``exec --writable-tmpfs`` calls, all commands see
+    the same instance overlay. ``verify`` performs one separate exec against
+    that same instance with temporary read-only tests and writable logs binds.
     """
 
     def __init__(
@@ -213,8 +214,9 @@ class TermiGenSifEnv:
         episode_root = self.runtime_root / "episodes" / episode_id
         logs_root = episode_root / "logs"
         logs_root.mkdir(parents=True, exist_ok=False)
-        # The frozen Harbor test script writes its numeric reward here.  Keep
-        # the directory episode-local and bind the whole logs tree read-write.
+        # The frozen Harbor test script writes its numeric reward here. Keep
+        # the directory episode-local, but do not bind it during student
+        # interaction. ``verify`` adds the logs bind only for its one exec.
         (logs_root / "verifier").mkdir(parents=True, exist_ok=False)
         instance_name = f"termigen_{_safe_component(self.task_id)}_{uuid.uuid4().hex[:12]}"
         start_command = [
@@ -224,10 +226,6 @@ class TermiGenSifEnv:
             "--cleanenv",
             "--containall",
             "--writable-tmpfs",
-            "-B",
-            f"{self.tests_path}:/tests:ro",
-            "-B",
-            f"{logs_root}:/logs:rw",
             str(self.sif_path),
             instance_name,
             "/bin/sh",
@@ -261,21 +259,29 @@ class TermiGenSifEnv:
         self,
         command: str,
         timeout_s: float | None,
+        binds: Sequence[str] = (),
     ) -> tuple[subprocess.CompletedProcess[str], bool, float, float]:
         instance_name = self._require_active()
         started_at = time.time()
         try:
-            result = self._run(
+            exec_command = [
+                str(self.apptainer_path),
+                "exec",
+                "--cleanenv",
+                "--containall",
+            ]
+            for bind in binds:
+                exec_command.extend(["-B", bind])
+            exec_command.extend(
                 [
-                    str(self.apptainer_path),
-                    "exec",
-                    "--cleanenv",
-                    "--containall",
                     f"instance://{instance_name}",
                     "/bin/bash",
                     "-lc",
                     command,
-                ],
+                ]
+            )
+            result = self._run(
+                exec_command,
                 timeout_s=timeout_s,
             )
             timed_out = False
@@ -294,6 +300,8 @@ class TermiGenSifEnv:
         """Execute one shell command in the persistent episode instance."""
 
         self._require_active()
+        if self._verification is not None:
+            raise RuntimeError("step() is forbidden after verify()")
         if not isinstance(command, str) or not command.strip():
             raise ValueError("command must be a non-empty string")
         if timeout_s is not None and timeout_s <= 0:
@@ -328,8 +336,12 @@ class TermiGenSifEnv:
         self._require_active()
         if self._verification is not None:
             raise RuntimeError("verify() may only be called once per episode")
+        assert self._episode_root is not None
+        logs_root = self._episode_root / "logs"
         result, timed_out, started_at, finished_at = self._execute_in_instance(
-            "/bin/bash /tests/test.sh", timeout_s
+            "/bin/bash /tests/test.sh",
+            timeout_s,
+            binds=(f"{self.tests_path}:/tests:ro", f"{logs_root}:/logs:rw"),
         )
         stdout = _bounded(result.stdout or "", self.max_output_chars)
         stderr = _bounded(result.stderr or "", self.max_output_chars)
