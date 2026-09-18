@@ -290,28 +290,53 @@ The next recovery must preserve:
 - unchanged candidate identity;
 - unchanged dependency resolver semantics.
 
-### Phase N1 — distinguish host transport from Docker-VM transport
+### Phase N1 — revised host-integrity gate (completeness, not 180-second speed)
 
-Use the exact official artifact URL(s) observed in the failed index-32 logs.
+The prior host diagnosis at commit `5c4920e77f113d20031a2bfdb9326f4b477892d8` timed out all three downloads at an artificial 180-second wall-clock limit.
+
+Observed bytes before timeout for the 42,452,378-byte official wheel:
+- attempt 1: 36,421,583 bytes;
+- attempt 2: 41,907,191 bytes;
+- attempt 3: 41,418,174 bytes.
+
+Therefore the prior SHA256 mismatches were hashes of INCOMPLETE files. They are NOT evidence that a complete official artifact had an incorrect hash.
+
+Replace the old host gate with the following.
+
+Use the same exact official artifact:
+
+- file: `nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl`
+- official bytes: `42452378`
+- official SHA256: `e0391f24ed94ec879b84e3da4d4ec320c879aff681f2c7a638462f7199284323`
+- source metadata: official PyPI JSON
+- artifact URL: the exact `files.pythonhosted.org` URL already sealed in the diagnosis JSON.
 
 On the macOS HOST, outside Docker:
 
-1. Query official PyPI metadata for the exact package/version/file where possible.
-2. Record the official filename, URL and published SHA256.
-3. Download the exact official file 3 times sequentially to the external SSD scratch area:
-   `/Volumes/WD-1TBSSD - Data/Users/yaowenjia/读研项目/formal_v21_local_work/network_diag/`
-4. For each download record:
+1. Download the exact official file 3 times sequentially.
+2. Do NOT use a 180-second total-transfer cap.
+3. Allow up to 15 minutes per complete transfer.
+4. A transfer may fail early only for a real connection/TLS error or sustained zero/near-zero progress; do not reject merely because throughput is ~200–250 KB/s.
+5. For each attempt record:
    - start/end timestamp;
-   - bytes;
+   - curl rc;
+   - full byte count;
    - elapsed seconds;
-   - measured throughput;
+   - average throughput;
    - SHA256;
-   - whether SHA256 exactly matches official PyPI metadata.
-5. Delete diagnostic copies after hashes/results are sealed.
+   - exact match against official bytes;
+   - exact match against official SHA256.
+6. A host attempt counts PASS only if BOTH:
+   - bytes == 42,452,378;
+   - SHA256 == official SHA256.
+7. Delete each diagnostic copy after its evidence is sealed.
 
 Interpretation:
-- HOST 3/3 hash-correct and reasonably stable => Docker VM path is the likely transport problem.
-- HOST itself unstable / hash-mismatching => stop `BLOCKED_HOST_PYPI_TRANSPORT`; do not change build semantics and do not touch index 33.
+- 3/3 complete + official-hash-correct => HOST transport integrity PASS. Slow throughput is acceptable.
+- any COMPLETE 42,452,378-byte file with wrong SHA256 => STOP `BLOCKED_HOST_PYPI_INTEGRITY` immediately.
+- if attempts cannot complete within 15 minutes because the route genuinely stalls/disconnects => STOP `BLOCKED_HOST_PYPI_TRANSPORT`.
+
+This correction does not alter candidate semantics; it only fixes an overly strict diagnostic timeout.
 
 ### Phase N2 — generic Docker host-network recovery
 
@@ -675,7 +700,11 @@ Ordered universe is exhausted before 48 qualified candidates.
 
 ### `BLOCKED_HOST_PYPI_TRANSPORT`
 
-Official PyPI artifact retrieval is unstable or hash-inconsistent even on the macOS host; index 32 remains unresolved and index 33+ must remain untouched.
+Official PyPI retrieval on the macOS host cannot complete reliably even with the revised completeness-first gate; index 32 remains unresolved and index 33+ must remain untouched.
+
+### `BLOCKED_HOST_PYPI_INTEGRITY`
+
+A COMPLETE official-size artifact was obtained from the official PyPI URL but its SHA256 did not match official PyPI metadata. Fail closed immediately; do not use the artifact and do not touch index 33.
 
 ### `BLOCKED_SCREEN_WINDOW_NETWORK_ROUTE`
 
