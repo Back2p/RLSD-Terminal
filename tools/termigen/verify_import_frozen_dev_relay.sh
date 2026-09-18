@@ -133,7 +133,7 @@ free_before=$(df --output=avail -B1 /mnt/data | tail -n 1 | tr -d ' ')
 set +e
 APPTAINER_CACHEDIR="$PROJECT_ROOT/breadth_cache" \
 APPTAINER_TMPDIR="$PROJECT_ROOT/breadth_tmp" \
-  "$APPTAINER" build --fakeroot --disable-cache "$SIF" "docker-archive:$ARCHIVE" 2>&1 | tee "$IMPORT_LOG"
+  "$APPTAINER" build --ignore-subuid --fakeroot --disable-cache "$SIF" "docker-archive:$ARCHIVE" 2>&1 | tee "$IMPORT_LOG"
 import_rc=${PIPESTATUS[0]}
 set -e
 free_after=$(df --output=avail -B1 /mnt/data | tail -n 1 | tr -d ' ')
@@ -180,4 +180,3 @@ Path(result).write_text(json.dumps({
 PY
 cat "$RESULT"
 [[ "$status" == "OFFLINE_SIF_IMPORT_PASS" ]]
-
