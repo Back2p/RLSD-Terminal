@@ -1,0 +1,11 @@
+{
+  "schema_version": "termigen_real_offline_canary_artifacts_v2",
+  "status": "NO_REAL_IMAGE_ARTIFACTS_CREATED",
+  "task_id": "R_package_dependency_missing_medium",
+  "archive": null,
+  "manifest": null,
+  "sif": null,
+  "import_log": null,
+  "runtime_log": null,
+  "reason": "Docker rejected the frozen script's mixed-case image tag before starting the build."
+}
