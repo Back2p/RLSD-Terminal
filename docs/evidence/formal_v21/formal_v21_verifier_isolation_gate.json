@@ -1,0 +1,67 @@
+{
+  "confirmatory_identities_touched": 0,
+  "episode_one": {
+    "episode_id": "episode_212e20ee912e4c0cb88bb9a735a73294",
+    "post_verify_step_blocked": true,
+    "student_phase_tests_hidden": true,
+    "student_steps": [
+      {
+        "command": "test ! -e /tests/test.sh && test ! -e /logs/verifier/reward.txt",
+        "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+        "observation_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "returncode": 0,
+        "turn_index": 0
+      },
+      {
+        "command": "printf 'isolation-marker\\n' > /tmp/formal_v21_isolation_marker; cat /tmp/formal_v21_isolation_marker",
+        "command_sha256": "4e0dc2972cd09c4f19e5748fe97d35224d232e0e561797ccb1f1eeb7c625bdec",
+        "observation_sha256": "407a9e6973323a6aafba3fd61eb42f6762c47c6016b34a827bf84611ea43dda2",
+        "returncode": 0,
+        "turn_index": 1
+      },
+      {
+        "command": "test -f /tmp/formal_v21_isolation_marker && cat /tmp/formal_v21_isolation_marker",
+        "command_sha256": "57e9b98e80e3625ffcd2077b4ab0e771da1761cb2c564495b3c21bb04849562c",
+        "observation_sha256": "407a9e6973323a6aafba3fd61eb42f6762c47c6016b34a827bf84611ea43dda2",
+        "returncode": 0,
+        "turn_index": 2
+      }
+    ],
+    "verification": {
+      "returncode": 1,
+      "reward": 0.0,
+      "reward_text": "0",
+      "runnable": true
+    }
+  },
+  "episode_two": {
+    "episode_id": "episode_f598385581c04bda8e9fba3bc34226d8",
+    "fresh_reset_tests_hidden": true,
+    "marker_absent": true,
+    "student_steps": [
+      {
+        "command": "test ! -e /tests/test.sh && test ! -e /logs/verifier/reward.txt && test ! -e /tmp/formal_v21_isolation_marker",
+        "command_sha256": "386e600a6c91c08f31a24b1bf21ebc3115e696bb0e1f194b070da1d891fb18ce",
+        "observation_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "returncode": 0,
+        "turn_index": 0
+      }
+    ]
+  },
+  "generated_at_unix": 1789711999.01219,
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "remaining_adapter_owned_instances": 0,
+  "remaining_instance_output_sha256": [
+    "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+    "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+  ],
+  "schema_version": "formal_v21_verifier_isolation_smoke_v1",
+  "server_free_after_bytes": 534235987968,
+  "server_free_before_bytes": 534236024832,
+  "server_network_used": false,
+  "sif_sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "status": "VERIFIER_ISOLATION_SCRIPTED_PASS",
+  "task_id": "R_package_dependency_missing_medium"
+}
