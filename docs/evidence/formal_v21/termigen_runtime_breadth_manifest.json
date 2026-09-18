@@ -1,0 +1,38 @@
+{
+  "schema_version": "termigen_runtime_breadth_manifest_v1",
+  "status": "FROZEN_PRE_BREADTH_RUNTIME",
+  "source_repository": "ucsb-mlsec/terminal-bench-env",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "selection_source": "existing DEV-only freeze termigen_dev_freeze.json",
+  "selected_without_target_model_or_runtime_outcome": true,
+  "permanent_exclusion_from_future_confirmatory_pool": true,
+  "tasks": [
+    {
+      "order": 1,
+      "task_id": "a_b_testing_models_medium",
+      "dependency_family": "Python/ML",
+      "tree_sha256": "813196179b0cda68cd9745b41f86ae1f46fe2f32b3152123c8aec73976765917",
+      "dockerfile_sha256": "aab7b92376907f486e251436f14f352f7fad6b7677449867f99cf803b8064e0f",
+      "instruction_sha256": "66bad200d48e49d580082c9b30481f382a7b8b4a7b140e347f21d2d10ddb309e",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+    },
+    {
+      "order": 2,
+      "task_id": "aar_android_library_packaging_medium",
+      "dependency_family": "Android/JDK/external SDK",
+      "tree_sha256": "e0489d169d9519fd6e7826860cdb873478f111514857bb679d556611ae9139fa",
+      "dockerfile_sha256": "ce95893e7c68ead196dac5e17de12541c82fdf1723ee805a4c3c9f9871c5dae9",
+      "instruction_sha256": "6095f7111152dec6bf605801c931db095242eb41c350d5e1e189fe54c149d528",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+    },
+    {
+      "order": 3,
+      "task_id": "abc_synthesis_optimization_medium",
+      "dependency_family": "bundled EDA/tool binary",
+      "tree_sha256": "b7c5849fd3c118d97c12480929a68eaf31c3a20c2abb3388a7048ecd1fdb6432",
+      "dockerfile_sha256": "404527158eb300ffd66ccd907434747d6a08af39bed210df4de3e76473fc8e5c",
+      "instruction_sha256": "474af640877e77ae630c104a62f8b4982be2a818a459e7255839245a90dce798",
+      "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+    }
+  ]
+}
