@@ -213,6 +213,9 @@ class TermiGenSifEnv:
         episode_root = self.runtime_root / "episodes" / episode_id
         logs_root = episode_root / "logs"
         logs_root.mkdir(parents=True, exist_ok=False)
+        # The frozen Harbor test script writes its numeric reward here.  Keep
+        # the directory episode-local and bind the whole logs tree read-write.
+        (logs_root / "verifier").mkdir(parents=True, exist_ok=False)
         instance_name = f"termigen_{_safe_component(self.task_id)}_{uuid.uuid4().hex[:12]}"
         start_command = [
             str(self.apptainer_path),
