@@ -1,0 +1,125 @@
+{
+  "schema_version": "formal_v21_docker_proxy_path_recovery_v1",
+  "status": "DOCKER_PROXY_BYPASS_INTEGRITY_PASS_INDEX32_STRUCTURAL_PASS",
+  "task_commit": "f672a44088cc1a6931878db3cff7b44ee7eb5298",
+  "builder_wiring_commit": "9038960",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "p0_cache_prune": {
+    "command": "docker buildx prune --builder desktop-linux --all --force",
+    "buildkit_cache_before_bytes_approx": 1766000000,
+    "buildkit_cache_after_bytes": 0,
+    "docker_images_removed": false,
+    "containers_removed": false,
+    "volumes_removed": false,
+    "source_files_removed": false,
+    "scientific_assets_removed": false,
+    "host_free_before_human": "approximately 36 GiB",
+    "host_free_after_bytes": 26758209536
+  },
+  "p1_proxy_provenance": {
+    "host_proxy_environment": "none_present",
+    "macos_http_enable": 0,
+    "macos_https_enable": 0,
+    "macos_socks_enable": 0,
+    "docker_config_proxy_mapping": {},
+    "docker_info_http_proxy": "http.docker.internal:3128",
+    "docker_info_https_proxy": "http.docker.internal:3128",
+    "docker_info_no_proxy": ["hubproxy.docker.internal"],
+    "throwaway_container_proxy_environment": {},
+    "settings_changed": false,
+    "builder": "desktop-linux",
+    "docker_desktop": "4.91.0",
+    "docker_engine": "29.8.0",
+    "buildx": "0.37.0",
+    "buildkit": "v0.33.0",
+    "platform": "linux/amd64"
+  },
+  "p2_exact_artifact": {
+    "artifact": "torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/15/71/49399acd41f750a906c686bd23c08a2001ccb8dd25f2971003c2ed89c1dd/torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "expected_bytes": 554620488,
+    "expected_sha256": "fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963",
+    "mode_a": {
+      "network": "host",
+      "proxy_overrides": {},
+      "bytes": 554620488,
+      "sha256": "fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963",
+      "status": "PASS",
+      "elapsed_seconds": 20,
+      "log_path": "/tmp/formal_v21_local_work/network_diag/docker_mode_a_exact_torch.log",
+      "log_sha256": "ebc874c5adaff5fe036f5505b16e8b76e08cac41a61a49bc347e8598df8c62da"
+    },
+    "mode_b": {
+      "network": "host",
+      "proxy_overrides": {
+        "HTTP_PROXY": "",
+        "HTTPS_PROXY": "",
+        "ALL_PROXY": "",
+        "http_proxy": "",
+        "https_proxy": "",
+        "all_proxy": "",
+        "NO_PROXY": "pypi.org,files.pythonhosted.org",
+        "no_proxy": "pypi.org,files.pythonhosted.org"
+      },
+      "bytes": 554620488,
+      "sha256": "fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963",
+      "status": "PASS",
+      "elapsed_seconds": 21,
+      "log_path": "/tmp/formal_v21_local_work/network_diag/docker_mode_b_exact_torch.log",
+      "log_sha256": "8393bbdce82c5dc308074d0766ff6afbaee151313d41425ae4999d6dd1ec455a"
+    },
+    "host_wheel_used_in_probe": false,
+    "third_party_mirror_used": false,
+    "tls_weakened": false
+  },
+  "p3_index32": {
+    "ordered_index": 32,
+    "task_id": "memory_leak_training_medium",
+    "status": "STRUCTURALLY_QUALIFIED",
+    "screen_rank": 19,
+    "dockerfile_sha256": "47d34952dc7626bbd343c244babc6a1fc9778188ff6d876ef8ed2d888b1e7f61",
+    "task_tree_sha256": "25da575b1d6044bfec83debed8a8688663c22526aa9d7219efb504f831f984ab",
+    "archive": {
+      "bytes": 3367205888,
+      "sha256": "2f58ac9b3ad34504a9bae6710ca0df1ca6e939527afb44434b5520f8f79b31e7",
+      "deleted_after_verification": true
+    },
+    "sif": {
+      "bytes": 3320164352,
+      "sha256": "3bbb2494d6ce63d39faad3157283a536106d2f6df6143d4d2db96e63dc8fe59d",
+      "server_path": "/mnt/data/ywj/formal_v21_materialization/sif/0032_memory_leak_training_medium.sif"
+    },
+    "server_import": {
+      "returncode": 0,
+      "network_used": false,
+      "server_free_before_bytes": 507185324032,
+      "server_free_after_bytes": 503865098240
+    },
+    "qualification": {
+      "pristine_verifier": "PASS",
+      "pristine_reward": 0.0,
+      "persistent_multi_turn": "PASS",
+      "reset_isolation": "PASS",
+      "student_phase_isolation": "PASS",
+      "teardown": "PASS",
+      "adapter_owned_instances": 0
+    },
+    "local_build_log_sha256": "c0ecb9aa2dbba00d4e0158d82f760b71fc01ff2146f6f9993e73d6284a8c7bcf",
+    "server_archive_manifest_deleted_after_verification": true,
+    "local_image_deleted_after_verification": true
+  },
+  "scientific_counters": {
+    "non_dev_model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "formal_evaluation_trajectories": 0,
+    "ordered_index_33_plus_touched": false
+  },
+  "protocol_changes": {
+    "task_content_changed": false,
+    "dockerfile_changed": false,
+    "dependency_versions_changed": false,
+    "ordering_changed": false,
+    "candidate_substituted": false
+  }
+}
