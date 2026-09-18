@@ -105,12 +105,17 @@ def test_cleanup_is_idempotent_and_invalid_lifecycle_is_clear(tmp_path):
 
 
 def test_verifier_material_is_hidden_until_verify_and_step_closes_afterward(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test.sh").write_text("#!/bin/bash\necho 0 > /logs/verifier/reward.txt\n", encoding="utf-8")
     runner = FakeRunner(
         calls=[],
         responses=[
             subprocess.CompletedProcess([], 0, "", ""),
             subprocess.CompletedProcess([], 0, "", ""),
             subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "0\n", ""),
             subprocess.CompletedProcess([], 0, "", ""),
         ],
     )
@@ -122,13 +127,10 @@ def test_verifier_material_is_hidden_until_verify_and_step_closes_afterward(tmp_
 
     assert env._episode_root is not None
     reward_path = env._episode_root / "logs" / "verifier" / "reward.txt"
-    reward_path.write_text("0\n", encoding="utf-8")
     verification = env.verify()
     assert verification.reward == 0.0
-    verify_args = runner.calls[2][0]
-    assert "-B" in verify_args
-    assert any(":/tests:ro" in value for value in verify_args)
-    assert any(":/logs:rw" in value for value in verify_args)
+    assert all("-B" not in args for args, _ in runner.calls)
+    assert reward_path.read_text(encoding="utf-8") == "0\n"
     with pytest.raises(RuntimeError, match=r"forbidden after verify"):
         env.step("pwd")
     env.close()

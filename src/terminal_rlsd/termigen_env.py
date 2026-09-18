@@ -8,11 +8,13 @@ turns while the host-side trace remains ordered and auditable.
 
 from __future__ import annotations
 
+import base64
 from dataclasses import dataclass
 import hashlib
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import time
 from typing import Any, Callable, Mapping, Sequence
@@ -118,11 +120,14 @@ class VerifyResult:
 class TermiGenSifEnv:
     """Run one persistent terminal episode inside a project-owned SIF.
 
-    ``reset`` starts a long-lived Apptainer instance without mounting verifier
+    ``reset`` starts a long-lived Apptainer instance without creating verifier
     material. ``step`` uses ``apptainer exec instance://...`` for each command;
     unlike unrelated fresh ``exec --writable-tmpfs`` calls, all commands see
-    the same instance overlay. ``verify`` performs one separate exec against
-    that same instance with temporary read-only tests and writable logs binds.
+    the same instance overlay. ``verify`` injects the frozen test files only
+    at verification time into that same instance, then reads the reward back
+    to the host evidence directory. Apptainer instance namespaces do not
+    reliably accept new binds on a later ``instance exec``; late injection
+    preserves the same isolation contract without silently exposing tests.
     """
 
     def __init__(
@@ -259,7 +264,6 @@ class TermiGenSifEnv:
         self,
         command: str,
         timeout_s: float | None,
-        binds: Sequence[str] = (),
     ) -> tuple[subprocess.CompletedProcess[str], bool, float, float]:
         instance_name = self._require_active()
         started_at = time.time()
@@ -270,8 +274,6 @@ class TermiGenSifEnv:
                 "--cleanenv",
                 "--containall",
             ]
-            for bind in binds:
-                exec_command.extend(["-B", bind])
             exec_command.extend(
                 [
                     f"instance://{instance_name}",
@@ -295,6 +297,36 @@ class TermiGenSifEnv:
             timed_out = True
         finished_at = time.time()
         return result, timed_out, started_at, finished_at
+
+    def _stage_verifier_material(self, timeout_s: float | None = None) -> None:
+        """Copy tests into the live instance only immediately before verify.
+
+        The DEV and formal isolation contract requires that ``/tests`` and
+        ``/logs`` do not exist during student interaction.  Apptainer 1.5.x
+        does not reliably apply new binds to an already-started instance, so
+        the verifier inputs are transferred into the instance overlay at the
+        verifier boundary instead.  Test files are encoded as base64 in
+        bounded shell commands; no model or student action participates.
+        """
+
+        files = sorted(path for path in self.tests_path.rglob("*") if path.is_file())
+        if not files:
+            raise FileNotFoundError(f"no verifier files found under {self.tests_path}")
+        reset_command = "rm -rf /tests /logs && mkdir -p /tests /logs/verifier"
+        result, timed_out, _, _ = self._execute_in_instance(reset_command, timeout_s)
+        if timed_out or result.returncode != 0:
+            raise RuntimeError("failed to create late verifier staging directories")
+        for path in files:
+            relative = path.relative_to(self.tests_path)
+            target = Path("/tests") / relative
+            encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+            command = (
+                f"mkdir -p {shlex.quote(str(target.parent))} && "
+                f"printf %s {shlex.quote(encoded)} | base64 -d > {shlex.quote(str(target))}"
+            )
+            result, timed_out, _, _ = self._execute_in_instance(command, timeout_s)
+            if timed_out or result.returncode != 0:
+                raise RuntimeError(f"failed to stage verifier file: {relative}")
 
     def step(self, command: str, timeout_s: float | None = None) -> StepResult:
         """Execute one shell command in the persistent episode instance."""
@@ -337,11 +369,10 @@ class TermiGenSifEnv:
         if self._verification is not None:
             raise RuntimeError("verify() may only be called once per episode")
         assert self._episode_root is not None
-        logs_root = self._episode_root / "logs"
+        self._stage_verifier_material(timeout_s)
         result, timed_out, started_at, finished_at = self._execute_in_instance(
             "/bin/bash /tests/test.sh",
             timeout_s,
-            binds=(f"{self.tests_path}:/tests:ro", f"{logs_root}:/logs:rw"),
         )
         stdout = _bounded(result.stdout or "", self.max_output_chars)
         stderr = _bounded(result.stderr or "", self.max_output_chars)
@@ -353,12 +384,19 @@ class TermiGenSifEnv:
         reward_path = self._episode_root / "logs" / "verifier" / "reward.txt"  # type: ignore[operator]
         reward_text: str | None = None
         reward: float | None = None
-        if reward_path.is_file():
-            reward_text = reward_path.read_text(encoding="utf-8").strip()
+        reward_read, reward_timed_out, _, _ = self._execute_in_instance(
+            "cat /logs/verifier/reward.txt",
+            timeout_s,
+        )
+        if not reward_timed_out and reward_read.returncode == 0:
+            reward_text = (reward_read.stdout or "").strip()
             try:
                 reward = float(reward_text)
             except ValueError:
                 reward = None
+            if reward_text:
+                reward_path.parent.mkdir(parents=True, exist_ok=True)
+                reward_path.write_text(reward_text + "\n", encoding="utf-8")
         verification = VerifyResult(
             command="/bin/bash /tests/test.sh",
             stdout=stdout,
