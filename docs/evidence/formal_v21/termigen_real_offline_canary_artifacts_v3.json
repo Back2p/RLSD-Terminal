@@ -1,0 +1,40 @@
+{
+  "schema_version": "termigen_real_offline_canary_artifacts_v3",
+  "status": "RUNTIME_CANARY_PASS",
+  "task_id": "R_package_dependency_missing_medium",
+  "engineering_fix_commit": "6f92e09226a48f7287223b374775585b51566ac3",
+  "archive": {
+    "name": "termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar",
+    "bytes": 502011392,
+    "sha256": "c4aa4ce571d4ff7c3e2e599e0ede8390d6b9ba8d58a5cc369e54ab6f906215b5",
+    "server_sha256_match": true
+  },
+  "manifest": {
+    "sha256": "bac8b0728af1e24e026c18a1c671798c4c99cd0588d34d882d214ebd10565afb"
+  },
+  "sif": {
+    "path": "/mnt/data/ywj/formal_v21_runtime/import/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.sif",
+    "bytes": 469966848,
+    "sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa"
+  },
+  "logs": {
+    "import_log_sha256": "9bd8eeecd1bb14e64a09fc42c0a10034ce4994efafe4652a650ec1793c9f40e4",
+    "runtime_log_sha256": "ddda0e6590230b5a1e84a90de87b7fa0d8d92afaf5e5f043baa750e0c4e93b03",
+    "result_json_sha256": "12c874774daaa177aa31770239ea23a1aae99d5724796a81c78675749c0d7217"
+  },
+  "runtime": {
+    "offline_import": "PASS",
+    "shell_smoke": "PASS",
+    "pristine_verifier_runnable": "PASS",
+    "pristine_verifier_returncode": 1,
+    "pristine_reward_txt": "0",
+    "teardown": "PASS",
+    "network_used_on_server_import_or_run": false
+  },
+  "scientific_boundary": {
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "new_confirmatory_identities_consumed": 0,
+    "files_deleted": []
+  }
+}

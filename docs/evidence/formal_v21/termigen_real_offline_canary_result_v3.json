@@ -1,0 +1,66 @@
+{
+  "schema_version": "termigen_real_offline_canary_result_v3",
+  "status": "RUNTIME_CANARY_PASS",
+  "engineering_fix_commit": "6f92e09226a48f7287223b374775585b51566ac3",
+  "execution_commit": "543cc93409b13dab9a489651b7a3e73938e784c5",
+  "task_id": "R_package_dependency_missing_medium",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "task_tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6",
+  "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+  "platform": "linux/amd64",
+  "local_docker_tag": "termigen/r_package_dependency_missing_medium:03bddac-linux-amd64",
+  "local_image": {
+    "os": "linux",
+    "architecture": "amd64",
+    "digest": "sha256:9168dabac90a1663e6ea7e0827b5473dbfce4412ee2904688ef485aca44d09bb"
+  },
+  "preflight": {
+    "host_architecture": "arm64",
+    "docker_desktop": "4.91.0 (239619)",
+    "docker_engine": "29.8.0 linux/arm64",
+    "buildx": "v0.37.0",
+    "builder": "desktop-linux",
+    "buildkit": "v0.33.0",
+    "linux_amd64_supported": true
+  },
+  "archive": {
+    "name": "termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.tar",
+    "bytes": 502011392,
+    "sha256_local": "c4aa4ce571d4ff7c3e2e599e0ede8390d6b9ba8d58a5cc369e54ab6f906215b5",
+    "sha256_server": "c4aa4ce571d4ff7c3e2e599e0ede8390d6b9ba8d58a5cc369e54ab6f906215b5",
+    "bytes_server": 502011392,
+    "integrity_match": true,
+    "manifest_sha256": "bac8b0728af1e24e026c18a1c671798c4c99cd0588d34d882d214ebd10565afb"
+  },
+  "server": {
+    "repo_sync": "complete_git_bundle_to_separate_project_owned_checkout",
+    "repo_sync_head": "543cc93409b13dab9a489651b7a3e73938e784c5",
+    "direct_git_pull": "BLOCKED_SERVER_GITHUB_SSH_AUTH",
+    "network_used_during_import_or_run": false,
+    "free_before_bytes": 537960484864,
+    "free_after_bytes": 536983257088,
+    "sif": {
+      "path": "/mnt/data/ywj/formal_v21_runtime/import/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.sif",
+      "bytes": 469966848,
+      "sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa"
+    },
+    "import_log_sha256": "9bd8eeecd1bb14e64a09fc42c0a10034ce4994efafe4652a650ec1793c9f40e4",
+    "runtime_log_sha256": "ddda0e6590230b5a1e84a90de87b7fa0d8d92afaf5e5f043baa750e0c4e93b03",
+    "shell_smoke": {"status": "PASS", "returncode": 0},
+    "verifier": {
+      "runnable": true,
+      "returncode": 1,
+      "reward_txt": "0",
+      "pristine_result": "EXPECTED_UNSOLVED_FAILURE"
+    },
+    "teardown": "PASS"
+  },
+  "scientific_safety": {
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "new_confirmatory_identities_consumed": 0,
+    "training_started": false,
+    "evaluation_started": false,
+    "files_deleted_from_prior_experiments": []
+  }
+}
