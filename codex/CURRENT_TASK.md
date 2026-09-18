@@ -1,6 +1,6 @@
 # CURRENT TASK — Formal v2.1 Local Docker Desktop Builder Gate (NO TRAINING)
 
-> Canonical Supervisor instruction after commit `008dca15df607dc6008ef13ae0d916e7feffad67`. The scientific protocol is unchanged. The only blocker is that the user's Apple-silicon Mac currently has no Docker runtime. Do not consume new task identities and do not start training.
+> Canonical Supervisor instruction after commit `008dca15df607dc6008ef13ae0d916e7feffad67`. The scientific protocol is unchanged. Docker Desktop is now installed on the user's Apple-silicon Mac. The next blocker to test is Docker engine/Buildx readiness and linux/amd64 builder support. Do not consume new task identities and do not start training.
 
 ## Current state
 
@@ -17,7 +17,7 @@ Frozen scripts:
 - `tools/termigen/build_canary_relay_image.sh`
 - `tools/termigen/verify_and_import_canary_relay.sh`
 
-The user has already downloaded `Docker.dmg` locally and explicitly authorizes Codex to perform the remaining **command-line installation/setup/build steps**, subject to the interaction boundary below.
+The user has already installed Docker Desktop locally. Skip installer discovery/installation. Codex is authorized to perform the remaining **command-line start/preflight/build/export/relay steps**, subject to the interaction boundary below.
 
 ---
 
@@ -59,41 +59,21 @@ Do not use `--accept-license` unless the user explicitly authorizes accepting th
 
 ---
 
-## Phase A — Install/start Docker Desktop from the downloaded DMG
+## Phase A — Start/check Docker Desktop
 
-### A0. Locate installer
+Docker Desktop is already installed. Do not reinstall it.
 
-Find the downloaded DMG without broad filesystem crawling. Prefer:
-- `~/Downloads/Docker.dmg`
-- files matching `~/Downloads/Docker*.dmg`
-
-If multiple candidates exist, choose the obvious latest Docker Desktop installer and record the path. If ambiguous, STOP and ask the user which file to use.
-
-### A1. Install via official CLI path
-
-Use the Docker-documented installation flow. A typical flow is:
+1. First check whether the engine is already ready:
 
 ```bash
-hdiutil attach "/ABS/PATH/Docker.dmg"
-sudo /Volumes/Docker/Docker.app/Contents/MacOS/install
-hdiutil detach /Volumes/Docker
+docker version
 ```
 
-Do **not** pass `--accept-license` unless separately authorized.
-
-If `sudo` requests the administrator password, STOP and ask the user to enter it directly in their terminal. Never request the password in chat or save it.
-
-If the installer requires a GUI/license confirmation, STOP and ask the user to complete only that prompt, then resume.
-
-### A2. Start Docker Desktop
-
-After installation:
+2. If the client exists but the engine is not reachable, start Docker Desktop from CLI:
 
 ```bash
 open -a Docker
 ```
-
-Then wait boundedly for readiness.
 
 If available, also use:
 
@@ -101,7 +81,7 @@ If available, also use:
 docker desktop status
 ```
 
-Do not loop indefinitely. If first-launch consent is required, STOP for the user.
+Wait only boundedly for readiness. If first-launch license/system permission confirmation appears, STOP and ask the user to complete only that prompt, then resume.
 
 ---
 
