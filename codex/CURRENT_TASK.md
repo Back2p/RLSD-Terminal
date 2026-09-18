@@ -498,6 +498,170 @@ Allowed final diagnostic statuses:
 - `BLOCKED_ARTIFACT_ATTRIBUTION_EVIDENCE_MISSING`
 
 
+### SUPERVISOR NEXT STEP AFTER `9ba2b487df0e9544b75dffe65d67f262ce4becec` — Docker proxy-path integrity recovery
+
+The artifact-attribution diagnosis is accepted.
+
+Authoritative facts now are:
+
+- macOS host direct official-PyPI transport PASS;
+- exact official torch wheel:
+  - `torch-2.14.0-cp312-cp312-manylinux_2_28_x86_64.whl`
+  - bytes `554620488`
+  - SHA256 `fecffb58f51fd643d213acd68da21cc3fc19bea05a3bc64b4ee55128f47a4963`
+  - completed on host in 59.167 s with exact official hash;
+- host proxy env: none;
+- macOS HTTP/HTTPS/SOCKS proxy: disabled;
+- Docker reports HTTP/HTTPS proxy `http.docker.internal:3128`;
+- prior Docker build observed non-official hash `b267f4b13c2cb0b804e538059302aab39259642fde8b48cf51ee070a0182e613`;
+- report 67's direct nvidia attribution is superseded by report 68;
+- index 32 remains infrastructure-unresolved, NOT a structural failure;
+- index 33+ remain untouched.
+
+Working engineering hypothesis:
+Docker Desktop's proxy/cache/network path, not the candidate/task/PyPI artifact itself, is causing the bad Docker-side transfer.
+
+This task may test and, only if proven, use a GENERIC per-build proxy-bypass transport. It must not change task semantics.
+
+#### P0. Eliminate stale BuildKit cache as a confounder
+
+The user has already explicitly authorized full BuildKit-cache pruning.
+
+Before the probe, record current disk/cache metrics, then run:
+
+```bash
+docker buildx prune --builder desktop-linux --all --force
+```
+
+Do not remove unrelated images, volumes, containers, source files, or scientific assets.
+
+Require internal free space >=25 GiB afterwards.
+
+#### P1. Read-only proxy provenance
+
+Record, with any credentials/tokens redacted:
+
+- `docker info` HTTP Proxy / HTTPS Proxy / No Proxy;
+- active builder info;
+- relevant proxy section of `~/.docker/config.json`, if present;
+- proxy-related environment visible inside a throwaway linux/amd64 container;
+- proxy-related environment visible inside a throwaway BuildKit RUN step.
+
+Do not alter Docker Desktop global proxy settings in P1.
+
+#### P2. Generic exact-artifact Docker integrity probe
+
+Use a throwaway, NON-CANDIDATE probe only.
+
+Use the same architecture (`linux/amd64`) and preferably the same frozen base image:
+
+`ghcr.io/laude-institute/t-bench/ubuntu-24-04:20250624`
+
+Probe the exact official torch artifact from report 68.
+
+Run two modes, sealing logs/hashes for each:
+
+A. CURRENT Docker path:
+- `--network=host`;
+- no proxy overrides.
+
+B. GENERIC per-build proxy-bypass path:
+- `--network=host`;
+- explicitly empty standard proxy build args/env for the build step:
+  - `HTTP_PROXY`
+  - `HTTPS_PROXY`
+  - `ALL_PROXY`
+  - lowercase equivalents;
+- set `NO_PROXY` / `no_proxy` to include at least:
+  - `pypi.org`
+  - `files.pythonhosted.org`.
+
+The probe MUST:
+- fetch the exact official files.pythonhosted.org URL;
+- finish the complete 554,620,488 bytes;
+- compute SHA256 inside the Docker build/probe;
+- compare to official `fecffb58...`;
+- not use a third-party mirror;
+- not use the host-downloaded file;
+- not mount or inject a wheel;
+- not weaken TLS.
+
+Allow up to 20 minutes per probe mode.
+
+Interpretation:
+
+1. Mode B complete + official hash PASS:
+   `DOCKER_PROXY_BYPASS_INTEGRITY_PASS`
+
+2. Mode A fails/corrupt but Mode B passes:
+   evidence specifically supports Docker proxy-path involvement.
+
+3. Mode B still returns a complete wrong hash:
+   STOP `BLOCKED_DOCKER_PROXY_BYPASS_INTEGRITY`.
+
+4. Mode B cannot establish direct transport / cannot complete:
+   STOP `BLOCKED_DOCKER_PROXY_BYPASS_TRANSPORT`.
+
+Do not continue to candidate build unless Mode B passes exact bytes+hash.
+
+#### P3. Index-32 recovery only after Mode-B PASS
+
+If and only if Mode B passes:
+
+Retry ordered index 32 once using:
+- exact unchanged Dockerfile;
+- exact unchanged source/task;
+- `linux/amd64`;
+- `--network=host`;
+- the SAME generic empty-proxy / PyPI NO_PROXY transport settings proven in P2.
+
+No:
+- Dockerfile edits;
+- package/version changes;
+- PyPI mirror;
+- wheelhouse;
+- host wheel injection;
+- TLS weakening;
+- checksum bypass.
+
+If the unchanged build succeeds:
+- continue the full normal structural qualification for index 32;
+- record the generic transport mode as `docker_proxy_bypass_v1`;
+- from index 32 onward, use this exact same generic transport mode for ALL newly built training-screen candidates in this materialization phase;
+- do not rebuild ranks 1–18.
+
+If index 32 still fails on transport/integrity under the proven Mode-B path:
+STOP and report the exact failure. Do not touch index 33.
+
+If index 32 succeeds structurally:
+- count it as the next training-screen rank;
+- continue strict ordered traversal with the same generic transport mode until another blocker or the existing 48-window stop condition;
+- all original model-free restrictions remain.
+
+#### P4. Evidence
+
+Create/update:
+- `docs/69_FORMAL_V21_DOCKER_PROXY_PATH_RECOVERY.md`
+- `docs/evidence/formal_v21/formal_v21_docker_proxy_path_recovery.json`
+
+Seal:
+- cache-prune metrics;
+- P1 proxy provenance;
+- Mode A and B exact bytes/hash/timing;
+- whether Mode B passed;
+- exact per-build proxy settings used;
+- index32 result if authorized;
+- whether index33+ were touched;
+- scientific counters (must remain zero).
+
+Allowed statuses for this recovery:
+- `DOCKER_PROXY_BYPASS_INTEGRITY_PASS_INDEX32_STRUCTURAL_PASS`
+- `BLOCKED_DOCKER_PROXY_BYPASS_INTEGRITY`
+- `BLOCKED_DOCKER_PROXY_BYPASS_TRANSPORT`
+- `BLOCKED_INDEX32_AFTER_PROXY_BYPASS_PASS`
+- or the existing window-freeze statuses if the run proceeds beyond index32 under the proven generic transport.
+
+
 ### Generic infrastructure outage is NOT a candidate structural failure
 
 Examples:
