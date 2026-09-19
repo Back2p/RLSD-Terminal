@@ -1,464 +1,325 @@
-# CURRENT TASK — Formal v2.1 Frozen 48 × 8 Qwen Training-Screen
+# CURRENT TASK — Formal v2.1 Screening Timeout Recovery + Exact Resume
 
-> Supervisor audit accepts freeze commit:
-> `7368c69450b2cd80e1e86c936ce0a37431355078`
+> Screening parent execution freeze:
+> `0eb4b3458e8a551464b6d3fe98589baae747a09e`
 >
-> Authoritative frozen training-screen window:
-> - ranks 1–48
-> - ordered indices 14–61
-> - 48/48 structurally qualified
-> - zero target-model outcomes observed before freeze
+> Current screening runner:
+> `2a3488b252159e112adb3593c5c798db6bc5e8b4`
 >
-> This task runs ONLY the preregistered read-only Qwen screening and mechanically freezes the six training tasks.
-> It does NOT generate privileged guidelines, instantiate an optimizer, train, run critics/teachers, or evaluate blind tasks.
+> Formal screening has PAUSED after an unbounded Apptainer exec lifecycle/command hang at rank 30.
+>
+> Authoritative checkpoint from Supervisor/user report:
+> - 232 / 384 VALID rollout rows are retained;
+> - GPU / Ray / Apptainer resources from the interrupted run have been released;
+> - no training, critic, teacher, guideline, or blind evaluation has started;
+> - do NOT resample or alter any of the 232 completed outcomes.
+
+This task has two purposes:
+1. make the TermiGen adapter bounded and recoverable without changing task/model/reward semantics;
+2. resume the frozen screen exactly from the first missing rank/slot.
 
 ---
 
-## 1. Frozen inputs — do not change
+## 1. Freeze and audit the 232-row checkpoint BEFORE any new model call
 
-Preregistration:
-- `1a21cd6dd43c6941f709a9cc71aaad932713400b`
+On the server output root:
 
-Frozen screen-window commit:
-- `7368c69450b2cd80e1e86c936ce0a37431355078`
+`/mnt/data/ywj/formal_v21_qwen_screening_v21`
 
-Frozen window manifest:
-- `docs/evidence/formal_v21/formal_v21_training_screen_window_frozen.json`
+Verify and seal:
 
-Frozen structural ledger:
-- `docs/evidence/formal_v21/formal_v21_training_screen_structural_ledger_v2.jsonl`
+- rollout ledger exists and parses;
+- exactly 232 rows;
+- no duplicate (screen_rank, rollout_slot);
+- keys are exactly ranks 1–29 × slots 1–8;
+- effective seed for every row equals:
+  `42 + (screen_rank - 1) * 8 + (rollout_slot - 1)`;
+- every row has `valid_outcome=true`;
+- every reward is exactly 0.0 or 1.0;
+- model_updates=0, critic_calls=0, teacher_calls=0, guideline_used=false;
+- frozen model/sampling/task/SIF provenance matches execution freeze `0eb4b34...`.
 
-Corrected blind manifest:
-- `docs/evidence/formal_v21/formal_v21_blind_frozen_manifest_v2.json`
+If the first missing slot is NOT rank 30 / slot 1, STOP and report the actual first gap.
 
-TermiGen source:
-- `03bddac74ada2fa344df0e93b4a3ace2034294d1`
+Expected first missing slot if the 232-row checkpoint is exact:
+- screen rank = 30
+- rollout slot = 1
+- effective seed = 274
+- task = `sqlmap_injection_exploit_hard`
+- ordered index = 43
 
-Student/screen model:
-- original read-only Qwen3-8B
-- `/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`
+Create BEFORE any new model call:
 
-SkyRL:
-- `fc591709e31e215c0147db748cb03208bb1c9e8b`
+`docs/evidence/formal_v21/formal_v21_screening_checkpoint_232.json`
 
-Runtime pins:
-- Python 3.12.14
-- Ray 2.44.0
-- PyTorch 2.7.0+cu128
-- vLLM 0.9.2
-- 1 inference engine
-- tensor parallel size 4
-- dtype bfloat16
-- max_num_batched_tokens 1024
-- max_num_seqs 4
-- enforce_eager=true
-- gpu_memory_utilization=0.4
-- prefix caching=false
-- async_engine=true
-- batched=false
-- zero_reward_on_non_stop=false
+Include:
+- ledger SHA256/bytes/row count;
+- exact completed key range;
+- reward summary only as descriptive evidence;
+- first missing key;
+- process/GPU/Apptainer stopped assertions;
+- scientific counters.
 
-Frozen rollout policy:
-- max input length 2048
-- max turns 4
-- max generated length per turn 256
-- temperature 0.7
-- top_p 0.95
-- min_p 0
-- top_k -1
-- stop = `["</command>"]`
-- include_stop_str_in_output=true
-- conversation multi-turn=true
-
-Frozen screening rule:
-- screen seed = 42
-- exactly 8 independent rollouts per candidate
-- process ALL 48 candidates
-- qualifier iff success count is in [2, 6], inclusive
-- select the FIRST 6 qualifiers in frozen screen-rank order
-- no early stop
-- no second window
-- no adaptive threshold
-- if fewer than 6 qualifiers after all 48: `BLOCKED_TRAIN_POOL`
+Do not use observed rewards to change any recovery parameter.
 
 ---
 
-## 2. Pre-screen integrity gate
+## 2. Diagnose the interrupted rank30/slot1 without resampling
 
-Before ANY Qwen rollout:
+Inspect retained:
+- runner stdout/stderr;
+- Ray session logs;
+- screening events JSONL;
+- `runtime/rank_30_slot_01`;
+- Apptainer instance/process logs if any;
+- shell/process evidence already captured before cleanup.
 
-1. `git pull origin main`.
-2. Verify HEAD contains freeze commit `7368c694...`.
-3. Parse the frozen manifest and assert:
-   - status = `TRAIN_SCREEN_WINDOW_FROZEN`;
-   - exactly 48 candidates;
-   - screen ranks exactly 1..48;
-   - ordered indices exactly 14..61;
-   - 48 unique task IDs;
-   - every candidate has target-model/model counters = 0;
-   - every SIF path exists;
-   - every retained SIF SHA256 and byte size match the frozen manifest.
-4. Verify blind primary/alternate SIFs and identities are NOT in the screening input.
-5. Measure server free space. Maintain the existing 60GB emergency floor.
-6. Verify Qwen3-8B model path and pinned SkyRL/runtime versions.
-7. Verify the model is used inference-only:
-   - no optimizer;
-   - no backward;
-   - no gradient update;
-   - no teacher;
-   - no Hindsight critic;
-   - no privileged guideline.
+Determine:
+- whether Qwen had already produced an assistant response;
+- which turn hung;
+- exact raw assistant text if recoverable;
+- exact parsed command if recoverable;
+- whether any earlier turns in that slot completed;
+- whether any verifier reward was ever produced/observed.
 
-If any frozen identity/hash/SIF mismatch exists, STOP `BLOCKED_SCREENING_INTEGRITY`.
+Seal this in:
 
----
+`docs/evidence/formal_v21/formal_v21_rank30_slot1_interruption.json`
 
-## 3. Freeze the screening execution plan BEFORE outcomes
+CRITICAL:
+- do not claim the raw output is recovered unless bytes/text are actually present in retained evidence;
+- do not reconstruct it from memory or infer it from the task;
+- no formal model call in this diagnostic phase.
 
-Before the first target-model call create and commit/push:
-
-`docs/evidence/formal_v21/formal_v21_qwen_screening_execution_frozen.json`
-
-It must include:
-- parent freeze commit `7368c694...`;
-- hashes of the frozen window manifest and structural ledger;
-- Qwen model provenance/path;
-- SkyRL/runtime pins;
-- all sampling parameters above;
-- screen seed = 42;
-- rank order = 1..48;
-- exactly 8 rollout slots per rank;
-- fresh episode/reset for every rollout;
-- success definition;
-- all-48/no-early-stop rule;
-- [2,6] qualification threshold;
-- first-six selection rule;
-- failure/retry policy below;
-- counters all zero at plan freeze.
-
-### Seed semantics
-
-Use the preregistered screen seed `42` exactly.
-
-Before any outcome, document how the installed SkyRL/vLLM path implements the eight independent samples from this seed.
-
-- If the existing stack natively supports 8 independent samples under one frozen run seed, use it.
-- If it requires deterministic per-rollout seed derivation, define and freeze that derivation BEFORE the first rollout, derived only from seed 42 + frozen screen rank + rollout slot.
-- Do NOT choose or alter seeds after seeing any reward.
-- Do NOT use task difficulty/name/outcome to choose seeds.
-
-If the stack cannot provide a deterministic, auditable interpretation of the frozen seed without changing the protocol, STOP `BLOCKED_SCREENING_SEED_SEMANTICS`.
-
-No target-model rollout may happen until this execution manifest is successfully pushed.
+If a verifier reward for slot 30/1 was already observed anywhere, STOP for Supervisor review.
 
 ---
 
-## 4. Exact screening execution
+## 3. Protocol amendment: activate bounded execution from frozen task metadata
 
-Process screen ranks strictly 1 → 48.
+The root cause is visible in current code:
 
-For EACH candidate run exactly 8 independent rollouts.
+- `TermiGenSkyRLEnv.step()` calls `adapter.step(command)` with no timeout;
+- `_finish()` calls `adapter.verify()` with no timeout;
+- `TermiGenSifEnv.step/verify` support timeout arguments but formal screening never supplies them.
 
-For EACH rollout:
+Do NOT invent a timeout from observed rewards or task difficulty.
 
-1. Start from a fresh candidate episode/reset using the already-qualified retained SIF.
-2. Confirm student phase cannot see:
-   - `/tests/test.sh`;
-   - verifier reward files;
-   - privileged guideline;
-   - blind-task material.
-3. Give Qwen only the normal student-visible task instruction/history/observations through the validated TermiGen/SkyRL adapter.
-4. Run the frozen multi-turn sampling policy.
-5. Preserve raw model output, parsed action, observation chain, termination reason, turn count, token counts where available.
-6. At terminal/finalize boundary run the isolated verifier exactly once on that episode state.
-7. Record numeric verifier reward.
+Read the frozen source `task.toml` for the screening candidates and seal:
+- `[agent].timeout_sec`;
+- `[verifier].timeout_sec`.
 
-### Success definition
+Because task TOML identity is already frozen, use ONLY those task-declared timeout values.
 
-A rollout success is ONLY:
+If the required timeout fields are missing or malformed, STOP
+`BLOCKED_SCREENING_TIMEOUT_METADATA`.
 
-`numeric verifier reward == 1.0`
+Create and COMMIT/PUSH before any resumed formal model call:
 
-A rollout failure is:
+`docs/evidence/formal_v21/formal_v21_screening_timeout_recovery_amendment.json`
 
-`numeric verifier reward == 0.0`
-
-If verifier output is missing, non-numeric, outside the expected binary contract, or the episode cannot be verified, treat it as an engineering/infrastructure failure — do NOT coerce it into success/failure.
-
-Exactly 8 VALID screening outcomes are required for every one of the 48 candidates.
+The amendment must disclose:
+- it is post-outcome engineering recovery after 232 valid rows;
+- completed rows are immutable;
+- no reward from the interrupted slot was used to choose the recovery;
+- command/verifier timeout values come only from frozen task metadata;
+- rank30/slot1 will retain frozen seed 274;
+- selection threshold/window/order/model/sampling config remain unchanged;
+- no ninth rollout and no reward-conditioned retry is permitted.
 
 ---
 
-## 5. Failure / retry policy — avoid outcome-dependent resampling
+## 4. Adapter engineering fix
 
-Infrastructure recovery must never create selection bias.
+Implement project-owned changes only. Do not edit pinned SkyRL or TermiGen source tasks.
 
-### Before model output exists
+### 4.1 Persist model output BEFORE executing a command
 
-A generic infrastructure failure before a rollout produces model output may be retried for the same frozen slot/seed.
+In the project-owned TermiGen SkyRL wrapper, before any model-generated command is executed:
 
-### After model output exists
+- append an fsync'd episode-local turn journal entry containing:
+  - rank/slot/episode identity when available;
+  - turn index;
+  - raw assistant text;
+  - parsed action type;
+  - exact parsed command;
+  - timestamp;
+- write under the project-owned formal runtime root;
+- never include verifier/test contents.
 
-Once a rollout has produced model output/action trajectory:
-- do NOT resample that slot because its verifier result is inconvenient or because verification infrastructure failed;
-- recover and verify the SAME preserved trajectory/episode state if possible;
-- if the same outcome cannot be recovered without resampling, STOP `BLOCKED_SCREENING_OUTCOME_RECOVERY`.
+This journal is specifically to make future post-output infrastructure recovery exact.
 
-### Candidate-level / engine interruption
+### 4.2 Inner command timeout
 
-Do not silently restart with new stochastic samples.
+For student commands, enforce the frozen task-declared agent timeout INSIDE the persistent instance, not only on the host-side `apptainer exec` client.
 
-Use the frozen execution seed/slot mapping and append-only evidence to resume exactly. If exact resume is impossible, STOP for Supervisor review.
+Use a robust in-instance timeout mechanism (e.g. coreutils `timeout`) so the command process itself is terminated when the bound is reached.
 
-Never:
-- drop a failed rollout;
-- replace a rollout;
-- run a ninth rollout and choose which eight to keep;
-- retry based on reward;
-- skip a candidate.
+Requirements:
+- timeout is an environment observation, not an automatic rollout failure;
+- return a bounded observation explicitly indicating command timeout;
+- mark `timed_out=true`;
+- preserve the same episode instance if healthy;
+- allow the model to consume the timeout observation on the next turn;
+- do not change max_turns=4.
+
+### 4.3 Outer Apptainer lifecycle watchdog
+
+The outer `apptainer exec` must also have a slightly larger lifecycle watchdog than the inner command bound.
+
+If the OUTER lifecycle watchdog fires:
+- do NOT convert it silently to an ordinary reward-0 command;
+- append recovery evidence;
+- force-clean only the task-owned instance if necessary;
+- STOP the formal run so the persisted pre-step journal can be used for exact recovery.
+
+No silent resampling.
+
+### 4.4 Verifier timeout
+
+Use the frozen task-declared verifier timeout.
+
+If verifier execution/staging cannot complete safely:
+- do not coerce missing reward to 0;
+- stop with screening outcome-recovery status.
+
+### 4.5 Teardown
+
+Make close/teardown bounded.
+If graceful task-owned instance stop fails, use the narrow Apptainer force-stop path for that exact owned instance and verify zero owned instances remain.
+
+Do not kill other users' instances/processes.
 
 ---
 
-## 6. Model immutability
+## 5. Tests BEFORE formal resume
 
-Screening is read-only inference.
+No formal Qwen rollout until all tests pass.
 
-Before first rollout and after final rollout, seal enough evidence to prove:
-- same Qwen checkpoint/model provenance;
-- optimizer objects = 0;
-- backward calls = 0;
-- parameter updates = 0.
+Required tests:
 
-No training state or checkpoint may be written as part of screening.
+1. unit: normal command returns unchanged;
+2. unit/real adapter: a command exceeding the bound returns timeout observation and rc/timed_out evidence;
+3. after an INNER command timeout, the same persistent episode remains usable for a subsequent benign command;
+4. outer lifecycle watchdog fails closed and cleans only the owned instance;
+5. verifier timeout/missing reward fails closed;
+6. pre-step journal is fsync'd before `adapter.step`;
+7. no verifier/test path is exposed during student phase;
+8. zero owned instances after teardown;
+9. existing adapter/DEV regression suite passes.
+
+Also run a DEV-only deterministic replay check with Qwen3-8B:
+- same frozen prompt;
+- same sampling config;
+- same effective seed;
+- two fresh inference-engine lifecycles;
+- compare the first assistant output byte-for-byte/hash.
+
+This DEV check is only to characterize whether same-seed restart is deterministic on the actual 4×4090 stack. It is NOT a formal screening rollout.
+
+If same-seed replay is not deterministic, STOP
+`BLOCKED_SCREENING_REPLAY_NONDETERMINISTIC`.
+
+Commit/push the adapter fix + tests before formal resume.
 
 ---
 
-## 7. Append-only outcome evidence
+## 6. Recovery rule for the interrupted rank30/slot1
+
+The original frozen failure policy preferred exact preserved-trajectory recovery.
+
+### Case A — exact original model-output prefix is recoverable
+
+If Section 2 recovered the exact raw model-output/action prefix:
+
+- reconstruct a fresh episode using ONLY the same already-sampled actions;
+- do not call Qwen for the recovered prefix;
+- replay earlier completed commands in original order;
+- execute the hung command under the newly frozen timeout;
+- verify recovered observations/state as far as retained evidence allows;
+- only after the recovered prefix reaches the first not-yet-sampled turn may Qwen be called again with effective seed 274 and the reconstructed history.
+
+If exact reconstruction diverges materially, STOP
+`BLOCKED_SCREENING_OUTCOME_RECOVERY`.
+
+### Case B — original raw model output is NOT recoverable
+
+This is a transparent amendment to the original stricter failure policy.
+
+Permit EXACTLY ONE same-slot replay of rank30/slot1 only if ALL are true:
+- 232 prior rows are sealed immutable;
+- no verifier reward for rank30/slot1 was observed;
+- DEV same-seed replay test passed;
+- model/checkpoint/sampling config unchanged;
+- rank30/slot1 uses the same frozen effective seed 274;
+- no alternate sample is retained;
+- the replay is explicitly marked
+  `same_slot_same_seed_infra_replay=true`;
+- the reason is infrastructure hang, never reward.
+
+This replay is NOT an extra ninth sample and must occupy the original slot 30/1.
+
+If it fails again after model output, rely on the new pre-step journal for exact recovery; do not sample a replacement.
+
+---
+
+## 7. Resume the formal screen
+
+After the amendment + code/tests commits are pushed:
+
+- start from the existing 232-row ledger;
+- never rewrite/delete rows 1–232;
+- fill the first missing slot only;
+- continue strict rank/slot order to 384;
+- use exactly the original frozen:
+  - Qwen3-8B checkpoint;
+  - screen seed semantics;
+  - sampling params;
+  - max turns;
+  - success definition;
+  - 2..6 / 8 qualifier threshold;
+  - all-48 requirement;
+  - first-six selection rule.
+
+A student command timeout is part of the trajectory/environment interaction.
+It is NOT itself success/failure; final isolated verifier reward remains the only success label.
+
+No training, critic, teacher, guideline, or blind evaluation.
+
+---
+
+## 8. Evidence and report
+
+Append to the existing screening ledger; do not create competing outcome ledgers.
 
 Create:
 
-`docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl`
+- `docs/71_FORMAL_V21_SCREENING_TIMEOUT_RECOVERY.md`
+- `docs/evidence/formal_v21/formal_v21_screening_checkpoint_232.json`
+- `docs/evidence/formal_v21/formal_v21_rank30_slot1_interruption.json`
+- `docs/evidence/formal_v21/formal_v21_screening_timeout_recovery_amendment.json`
 
-One row per completed rollout, exactly 384 rows if complete.
-
-Each row must include at least:
-- schema version;
-- screen rank;
-- ordered index;
-- task ID;
-- frozen task/SIF identity hashes;
-- rollout slot 1..8;
-- effective seed / seed provenance;
-- model provenance;
-- sampling config identifier;
-- episode start/reset evidence;
-- turn count;
-- termination/finalize reason;
-- verifier reward;
-- success boolean;
-- trajectory/log artifact SHA256 or compact deterministic evidence reference;
-- model_updates=0;
-- critic_calls=0;
-- teacher_calls=0;
-- guideline_used=false.
-
-Do not expose verifier/test content to the model transcript.
-
-Also create a compact per-candidate summary:
-
-`docs/evidence/formal_v21/formal_v21_qwen_screening_summary.json`
-
-For all 48 ranks include:
-- rank/index/task;
-- 8 rollout rewards in frozen slot order;
-- successes / 8;
-- qualification boolean = 2 <= successes <= 6.
-
-Process all 48 before selection even if six qualifiers appear early.
+Final report must state:
+- whether rank30/slot1 original model output was recoverable;
+- whether same-slot replay was used;
+- exact frozen metadata timeout values;
+- DEV deterministic replay result;
+- adapter timeout tests;
+- completed rollout count;
+- any command timeouts observed after amendment;
+- no completed pre-amendment row changed;
+- scientific counters.
 
 ---
 
-## 8. Mechanical training-task selection
+## 9. Allowed stop statuses
 
-ONLY after all 384 valid rollout outcomes are sealed:
+- `SCREENING_RESUMED_AFTER_TIMEOUT_RECOVERY`
+- `TRAIN_TASKS_FROZEN` if the full original screening task later completes
+- `BLOCKED_SCREENING_TIMEOUT_METADATA`
+- `BLOCKED_SCREENING_REPLAY_NONDETERMINISTIC`
+- `BLOCKED_SCREENING_OUTCOME_RECOVERY`
+- `BLOCKED_SCREENING_ADAPTER_RECOVERY`
+- existing screening integrity/storage/infra statuses
 
-1. Traverse screen rank 1..48.
-2. Qualifier iff success count ∈ {2,3,4,5,6}.
-3. Select the FIRST SIX qualifiers.
-4. No subjective judgment.
-5. No preference for task family/difficulty/runtime.
-6. Do not replace a selected task because it looks undesirable.
-
-If fewer than six qualifiers:
-- status = `BLOCKED_TRAIN_POOL`;
-- select none as a formal six-task set;
-- do not extend the 48-window;
-- do not alter threshold.
-
-If at least six qualifiers, create:
-
-`docs/evidence/formal_v21/formal_v21_selected_training_tasks_frozen.json`
-
-Include:
-- exactly six selected tasks in selected rank order;
-- their original screen ranks/ordered indices/task IDs;
-- success counts and 8 reward cells;
-- task/SIF hashes;
-- selection rule;
-- count of all qualifiers;
-- assertion that all 48 were processed before selection;
-- no guideline/teacher/critic/training has occurred.
-
----
-
-## 9. Storage
-
-Retain all 48 screen SIFs through completion of this screening task.
-
-Do NOT delete unselected SIFs in this task.
-
-Current freeze reference:
-- retained 48-window SIF bytes = 23,260,504,064
-- server free after freeze = 494,951,206,912
-- pre-training minimum gate = 383,982,454,448
-
-Measure current space before/after screening.
-
-If screening itself threatens the 60GB emergency floor, STOP `BLOCKED_SCREENING_STORAGE`.
-
-Do not delete blind SIFs or prior scientific assets.
-
----
-
-## 10. Hard prohibitions
-
-Absolutely NO:
-- optimizer construction;
-- backward;
-- weight update;
-- GRPO training;
-- Hindsight critic;
-- RLSD privileged teacher;
-- privileged guideline generation or use;
-- blind primary/alternate rollout;
-- formal evaluation;
-- reward-conditioned retry;
-- adaptive screening threshold;
-- second screening window;
-- manual task substitution;
-- task/Dockerfile/verifier edits;
-- inspecting verifier tests to help the student;
-- changing Qwen checkpoint after screening begins.
-
----
-
-## 11. Deliverables
-
-Report:
-
-`docs/70_FORMAL_V21_QWEN_TRAINING_SCREEN.md`
-
-Evidence:
-- `docs/evidence/formal_v21/formal_v21_qwen_screening_execution_frozen.json`
-- `docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl`
-- `docs/evidence/formal_v21/formal_v21_qwen_screening_summary.json`
-- if >=6 qualifiers:
-  `docs/evidence/formal_v21/formal_v21_selected_training_tasks_frozen.json`
-
-Report:
-- exact runtime/model pins;
-- 48×8 = 384 valid outcomes;
-- success count for every rank;
-- number of qualifiers;
-- selected first six, if available;
-- any infra interruptions and exact recovery semantics;
-- model/critic/teacher/optimizer/eval counters;
-- server free before/after;
-- confirmation blind set untouched.
-
----
-
-## 12. Allowed final statuses
-
-### `TRAIN_TASKS_FROZEN`
-
-Only if:
-- all 48 candidates processed;
-- exactly 8 valid outcomes each;
-- 384 total valid rollouts;
-- first six [2,6]-qualifiers mechanically frozen;
-- evidence committed/pushed;
-- no training/guideline/critic/teacher/blind eval occurred.
-
-### `BLOCKED_TRAIN_POOL`
-
-All 48 × 8 completed but fewer than six candidates satisfy 2..6 successes.
-
-### `BLOCKED_SCREENING_INTEGRITY`
-
-Frozen identity/SIF/model provenance mismatch.
-
-### `BLOCKED_SCREENING_SEED_SEMANTICS`
-
-Cannot implement the frozen seed-42 independent-rollout contract audibly before outcomes.
-
-### `BLOCKED_SCREENING_OUTCOME_RECOVERY`
-
-A post-output infrastructure failure cannot be recovered without resampling.
-
-### `BLOCKED_SCREENING_STORAGE`
-
-Safe storage floor cannot be maintained.
-
-### `BLOCKED_SCREENING_INFRA`
-
-Other generic infrastructure failure blocks exact continuation.
-
----
-
-## 13. Supervisor stop
-
-Even if status = `TRAIN_TASKS_FROZEN`, STOP.
-
-Do NOT:
-- generate privileged guidelines;
-- call teacher;
-- call Hindsight critic;
-- instantiate optimizer;
-- train Hindsight arm;
-- train Hierarchical arm;
-- evaluate blind tasks.
-
-The next Supervisor task will audit the six frozen training tasks and authorize the next preregistered phase.
-
----
-
-## 14. Completion format
-
-```text
-Formal v2.1 frozen Qwen screening complete.
-
-Commit: <sha>
-Overall: TRAIN_TASKS_FROZEN / BLOCKED_TRAIN_POOL / BLOCKED_...
-Parent window freeze: 7368c69450b2cd80e1e86c936ce0a37431355078
-Screen model: Qwen3-8B read-only
-Screen seed: 42
-Candidates completed: <n>/48
-Valid rollout outcomes: <n>/384
-Qualifiers (2..6 successes): <n>
-Selected first six ranks: [...]
-Selected task IDs: [...]
-Non-DEV screening rollouts: <n>
-Optimizer updates: 0
-Critic calls: 0
-Teacher calls: 0
-Guidelines used/generated: 0
-Blind rollouts/evaluation: 0
-Server free before: ...
-Server free after: ...
-Report: docs/70_FORMAL_V21_QWEN_TRAINING_SCREEN.md
-Execution freeze: docs/evidence/formal_v21/formal_v21_qwen_screening_execution_frozen.json
-Rollout ledger: docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl
-Summary: docs/evidence/formal_v21/formal_v21_qwen_screening_summary.json
-Selected training tasks: docs/evidence/formal_v21/formal_v21_selected_training_tasks_frozen.json
-```
+Fail closed. Do not skip rank30/slot1 and do not touch rank30/slot2 until slot1 is validly resolved.
