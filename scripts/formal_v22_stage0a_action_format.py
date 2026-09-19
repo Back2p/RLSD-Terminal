@@ -37,6 +37,7 @@ ROLLOUTS_PER_TASK = 4
 EXPECTED_ROLLOUTS_PER_CELL = TASKS_PER_CELL * ROLLOUTS_PER_TASK
 SOURCE_COMMIT = "03bddac74ada2fa344df0e93b4a3ace2034294d1"
 APPTAINER_DEFAULT = "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer"
+RAY_TMPDIR = "/mnt/data/ywj/fv22rt"
 
 
 def canonical_sha(value: Any) -> str:
@@ -710,7 +711,9 @@ def run(args) -> int:
             "VLLM_USE_RAY_SPMD_WORKER": "1",
             "VLLM_USE_RAY_COMPILED_DAG": "0",
             "VLLM_RAY_PER_WORKER_GPUS": "1",
-            "RAY_TMPDIR": str(args.output_root / "ray_tmp"),
+            # Keep Ray's Unix socket path below Linux's AF_UNIX limit.  This is
+            # a project-owned YWJ path, not a system/global Ray directory.
+            "RAY_TMPDIR": RAY_TMPDIR,
         }
     )
     args.output_root.mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,7 @@
   "source_parent_commit_before_freeze": "4399077efcf74c1094415c261cb12b0983aa565",
   "runner": {
     "path": "scripts/formal_v22_stage0a_action_format.py",
-    "sha256": "41accf7a6052a0ee46fc5039fe5c684f491c0c2d4c314920a9340ec4bf279e58"
+    "sha256": "dced092367ac76cfc7b9432a73e61e9a3995e75ebf01f61da4a31e2e1ac84aba"
   },
   "tests": {
     "path": "tests/test_formal_v22_stage0a.py",
@@ -45,6 +45,7 @@
     "apptainer": "project-owned 1.5.3 --ignore-subuid --fakeroot",
     "termigen_source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
     "inference_topology": "one local vLLM engine, tensor_parallel_size=4, four GPUs"
+    ,"ray_tmpdir": "/mnt/data/ywj/fv22rt"
   },
   "generation_contract": {
     "thinking_mode": "current_thinking",
