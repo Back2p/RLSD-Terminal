@@ -41,7 +41,7 @@ def test_dual_stop_and_canonical_parser_taxonomy():
 def test_near_cap_uses_actual_engine_count():
     assert near_generation_cap(244, 256) is True
     assert near_generation_cap(243, 256) is False
-    assert near_generation_cap(486, 512) is True
+    assert near_generation_cap(487, 512) is True
 
 
 def test_budget_gate_is_mechanical_and_reward_independent():

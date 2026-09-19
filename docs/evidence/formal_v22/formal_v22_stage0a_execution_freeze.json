@@ -9,7 +9,7 @@
   },
   "tests": {
     "path": "tests/test_formal_v22_stage0a.py",
-    "sha256": "bb3da18e61a7c23a0b0b98cf8e840eb77208f02ecc3a4e6cc4e8c3a833c3039c"
+    "sha256": "948665d9861c0e2e6e48ad553ddd2309f447fc1a6ef94a034bfa7e58a539ed50"
   },
   "preflight_inputs": {
     "scaffold_freeze_path": "docs/evidence/formal_v22/formal_v22_stage0a_scaffold_freeze.json",
