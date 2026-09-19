@@ -1,0 +1,69 @@
+{
+  "schema_version": "formal_v21_screening_checkpoint_232_v1",
+  "status": "CHECKPOINT_232_SEALED",
+  "parent_execution_commit": "0eb4b3458e8a551464b6d3fe98589baae747a09e",
+  "runner_commit": "2a3488b252159e112adb3593c5c798db6bc5e8b4",
+  "audit_timestamp": "2026-09-19",
+  "server_host": "lh4090-node031",
+  "server_output_root": "/mnt/data/ywj/formal_v21_qwen_screening_v21",
+  "ledger": {
+    "path": "formal_v21_qwen_screening_rollouts.jsonl",
+    "rows": 232,
+    "bytes": 4746855,
+    "sha256": "8db5a846ec47713d89494bfc1c39c3cf59ee0a547fedd3489057692479d1634a"
+  },
+  "completed_key_range": {
+    "screen_ranks": [
+      1,
+      29
+    ],
+    "slots": [
+      1,
+      8
+    ],
+    "rule": "exact Cartesian product rank 1..29 × slot 1..8",
+    "duplicates": 0,
+    "missing_keys": 0
+  },
+  "first_missing": {
+    "screen_rank": 30,
+    "rollout_slot": 1,
+    "effective_seed": 274,
+    "task_id": "sqlmap_injection_exploit_hard",
+    "ordered_index": 43
+  },
+  "descriptive_reward_summary": {
+    "0.0": 230,
+    "1.0": 2
+  },
+  "row_invariants": {
+    "valid_outcome_all_true": true,
+    "reward_exactly_binary": true,
+    "effective_seed_formula_all_match": true,
+    "model_updates_all_zero": true,
+    "critic_calls_all_zero": true,
+    "teacher_calls_all_zero": true,
+    "guideline_used_all_false": true,
+    "frozen_provenance_matches_execution_plan": true
+  },
+  "resource_assertions": {
+    "formal_screening_process_stopped": true,
+    "formal_screening_ray_session_stopped": true,
+    "formal_screening_owned_apptainer_instances_zero": true,
+    "gpu_memory_used_mib": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "training_started": false,
+    "critic_started": false,
+    "teacher_started": false,
+    "blind_evaluation_started": false
+  },
+  "immutable_rule": "Rows 1..232 must not be rewritten, deleted, resampled, or reward-conditioned."
+}
