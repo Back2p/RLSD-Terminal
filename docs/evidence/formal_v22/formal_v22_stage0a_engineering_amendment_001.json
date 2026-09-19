@@ -1,0 +1,28 @@
+{
+  "schema_version": "formal_v22_stage0a_engineering_amendment_v1",
+  "amendment_id": "PRE_STAGE0A_ASYNC_ENGINE_TOKEN_COUNT_INSTRUMENTATION",
+  "status": "PRE_RESUME_ONLY_NOT_AUTHORIZED_TO_RESAMPLE",
+  "parent_execution_freeze_commit": "538765acf86b01762c804b3a028499fad1fbbaf1",
+  "trigger": "AsyncVLLMInferenceEngine output did not expose exact generated token counts through the first runner instrumentation path.",
+  "scope": "Instrumentation only: instrument both pinned synchronous and asynchronous vLLM actor classes; preserve token IDs count and finish metadata; no task, seed, sampling, parser, budget, or gate change.",
+  "runner_sha256_after_fix": "48d9b2f9a80493e30b4bc835526a030963c6793cbc42ca50dd804292bc9dcec6",
+  "affected_slot": {
+    "generation_budget": 256,
+    "dev_index": 0,
+    "task_id": "R_package_dependency_missing_medium",
+    "rollout_slot": 1,
+    "effective_seed": 42
+  },
+  "resampling_authorized": false,
+  "requires_supervisor_integrity_decision": true,
+  "counters": {
+    "model_requests_started": 1,
+    "completed_rollouts": 0,
+    "environment_actions_executed": 0,
+    "optimizer_updates": 0,
+    "training_trajectories": 0,
+    "teacher_forwards": 0,
+    "critic_calls": 0,
+    "blind_evaluation_trajectories": 0
+  }
+}

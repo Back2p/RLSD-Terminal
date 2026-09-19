@@ -335,7 +335,33 @@ def install_instrumented_vllm_actor():
             result["engine_stop_details"] = details
             return result
 
+    async_base_class = vllm_module.AsyncVLLMInferenceEngine
+
+    class Stage0AAsyncVLLMInferenceEngine(async_base_class):
+        def _postprocess_outputs(self, outputs):
+            result = super()._postprocess_outputs(outputs)
+            counts: list[int] = []
+            details: list[dict[str, Any]] = []
+            for output in outputs:
+                if not getattr(output, "outputs", None):
+                    raise RuntimeError("Stage 0A vLLM output has no completion")
+                completion = output.outputs[0]
+                token_ids = getattr(completion, "token_ids", None)
+                if token_ids is None:
+                    raise RuntimeError("Stage 0A exact engine token count unavailable")
+                counts.append(len(token_ids))
+                details.append(
+                    {
+                        "finish_reason": getattr(completion, "finish_reason", None),
+                        "stop_reason": getattr(completion, "stop_reason", None),
+                    }
+                )
+            result["generated_token_counts"] = counts
+            result["engine_stop_details"] = details
+            return result
+
     vllm_module.VLLMRayActor = ray.remote(Stage0AVLLMInferenceEngine)
+    vllm_module.AsyncVLLMRayActor = ray.remote(Stage0AAsyncVLLMInferenceEngine)
 
 
 def _preserve_engine_fields(result: dict[str, Any], indices: list[int], size: int) -> dict[str, Any]:
