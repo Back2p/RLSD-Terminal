@@ -1,0 +1,109 @@
+{
+  "schema_version": "formal_v22_stage0a_execution_freeze_v1",
+  "status": "STAGE0A_EXECUTION_FROZEN_BEFORE_MODEL_CALLS",
+  "freeze_scope": "Stage 0A DEV-only action-format and token-budget calibration; no Stage 0B or scientific training is authorized.",
+  "source_parent_commit_before_freeze": "4399077efcf74c1094415c261cb12b0983aa565",
+  "runner": {
+    "path": "scripts/formal_v22_stage0a_action_format.py",
+    "sha256": "a190e6e6209976cb2a80f5383d2ce4312e458cbf40f91739778bb7c51bd2e8fd"
+  },
+  "tests": {
+    "path": "tests/test_formal_v22_stage0a.py",
+    "sha256": "bb3da18e61a7c23a0b0b98cf8e840eb77208f02ecc3a4e6cc4e8c3a833c3039c"
+  },
+  "preflight_inputs": {
+    "scaffold_freeze_path": "docs/evidence/formal_v22/formal_v22_stage0a_scaffold_freeze.json",
+    "scaffold_freeze_sha256": "e91675d3d19954f5bcf6c6b77ed0760b48b133b3d4bf762391ebd0c40c30599f",
+    "runtime_manifest_path": "docs/evidence/formal_v22/formal_v22_stage0a_dev_12task_runtime_manifest.json",
+    "runtime_manifest_sha256": "da65ccececa6f348b34f25ac46dad08a363d1970d3605b05fb6b24b36f07d251",
+    "model_context_audit_path": "docs/evidence/formal_v22/formal_v22_qwen_context_limit_audit.json",
+    "model_context_audit_sha256": "0b22177ab28b00fe8f3da309a84f48e7c31b60fde9a66aa0e707bddc09b8dbcf",
+    "canonical_parser_path": "src/terminal_rlsd/termigen_skyrl_env.py::extract_terminal_action",
+    "canonical_parser_file_sha256": "1d6cff81aee36ab2b715d040cde30f4c0b6788ca6691ef5957b0832495faece9"
+  },
+  "model": {
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "context_limit": 40960,
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "generation_config_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "safetensors_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "weight_shards": {
+      "model-00001-of-00005.safetensors": {"bytes": 3996250744, "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"},
+      "model-00002-of-00005.safetensors": {"bytes": 3993160032, "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"},
+      "model-00003-of-00005.safetensors": {"bytes": 3959604768, "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"},
+      "model-00004-of-00005.safetensors": {"bytes": 3187841392, "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"},
+      "model-00005-of-00005.safetensors": {"bytes": 1244659840, "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"}
+    }
+  },
+  "runtime": {
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "ray": "2.44.0",
+    "vllm": "0.9.2",
+    "transformers": "4.53.0",
+    "apptainer": "project-owned 1.5.3 --ignore-subuid --fakeroot",
+    "termigen_source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "inference_topology": "one local vLLM engine, tensor_parallel_size=4, four GPUs"
+  },
+  "generation_contract": {
+    "thinking_mode": "current_thinking",
+    "explicit_nonthinking": false,
+    "horizon": 4,
+    "generation_budgets": [256, 512, 1024, 2048],
+    "max_input_length_formula": "40960 - generation_budget - 256",
+    "max_input_lengths": {"256": 40448, "512": 40192, "1024": 39680, "2048": 38656},
+    "stop": ["</command>", "</action>"],
+    "include_stop_str_in_output": true,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "top_k": -1,
+    "seed_base": 42,
+    "seed_formula": "42 + (((dev_index_zero_based * 4) + budget_index_zero_based) * 4) + (rollout_slot_one_based - 1)",
+    "rollouts_per_budget_cell": 48,
+    "task_count": 12,
+    "rollouts_per_task_per_budget": 4
+  },
+  "exact_engine_token_count": {
+    "required": true,
+    "source": "vllm CompletionOutput.token_ids",
+    "reconstructed_tokenizer_count_is_primary_gate": false,
+    "near_cap_formula": "actual_generated_tokens >= ceil(0.95 * configured_generation_budget)"
+  },
+  "engineering_gate": {
+    "fully_parser_valid_rollout_fraction_min": 0.8,
+    "parser_invalid_turn_fraction_max": 0.2,
+    "near_generation_cap_turn_fraction_max": 0.2,
+    "command_timeout_rollout_fraction_max": 0.05,
+    "unexplained_lifecycle_or_teardown_failures_max": 0,
+    "reward_used_for_selection": false,
+    "selection": "smallest budget passing all five gates; stop immediately; if all fail, BLOCKED_ACTION_FORMAT_GATE"
+  },
+  "evidence_contract": {
+    "raw_assistant_output_fsync_before_env_step": true,
+    "append_only_ledger": true,
+    "structured_stop_causes": [
+      "model_eos",
+      "stop_string_command",
+      "stop_string_done",
+      "generation_max_tokens",
+      "conversation_context_limit",
+      "max_turns_without_done",
+      "environment_done",
+      "command_timeout",
+      "outer_lifecycle_timeout",
+      "parser_invalid",
+      "verifier_finalize_boundary"
+    ]
+  },
+  "integrity_assertions_at_freeze": {
+    "stage0a_model_calls_before_execution_freeze": 0,
+    "optimizer_updates": 0,
+    "training_started": false,
+    "teacher_forwards": 0,
+    "critic_calls": 0,
+    "privileged_guideline_uses": 0,
+    "blind_evaluation_trajectories": 0
+  }
+}
