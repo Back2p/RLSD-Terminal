@@ -1,0 +1,32 @@
+{
+  "schema_version": "formal_v22_context_budget_formula_v1",
+  "status": "PASS_FORMULA_AUDIT",
+  "effective_context_limit_C": 40960,
+  "safety_margin_M": 256,
+  "safety_margin_rationale": "Reserve one fixed 256-token implementation margin for stop/EOS/template accounting and small tokenizer/runtime discrepancies. This is an engineering bound, not selected from reward or observed task success.",
+  "formula": "max_input_length(G) = C - G - M",
+  "interpretation": "G is the next assistant-turn generation budget. max_input_length is the accumulated conversation/input boundary. The runner must preserve complete system/task/action/observation history whenever it fits; it must not silently truncate history. If the updated history exceeds the boundary, emit structured stop cause conversation_context_limit and finalize explicitly.",
+  "ladder": [
+    {"generation_budget_G": 256, "max_input_length": 40448, "feasible": true},
+    {"generation_budget_G": 512, "max_input_length": 40192, "feasible": true},
+    {"generation_budget_G": 1024, "max_input_length": 39680, "feasible": true},
+    {"generation_budget_G": 2048, "max_input_length": 38656, "feasible": true}
+  ],
+  "dev_initial_prompt_audit": {
+    "tokenizer": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "min_prompt_tokens": 635,
+    "max_prompt_tokens": 918,
+    "all_ladder_cells_fit_initial_prompts": true
+  },
+  "implementation_validation": {
+    "instrumented_path": "scripts/formal_v21_dev_integration_smoke.py",
+    "observed_semantics": [
+      "The generator checks updated input_ids against max_input_length after each action/observation update.",
+      "When the boundary is exceeded, the current path calls env.finalize() and overwrites stop_reason with length; the future Stage 0A path must replace this ambiguous field with an explicit structured conversation_context_limit cause.",
+      "For multi-turn generation, the current response cap calculation uses max_tokens + max_input_length - initial_prompt_length; the proposed formula keeps max prompt plus G and margin below C.",
+      "The old max_input_length=2048 is a legacy project setting and is not reused by this formula."
+    ],
+    "hidden_history_truncation_allowed": false,
+    "inference_required_for_formula_check": false
+  }
+}

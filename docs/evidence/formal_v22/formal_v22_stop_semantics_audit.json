@@ -1,0 +1,42 @@
+{
+  "schema_version": "formal_v22_stop_semantics_audit_v1",
+  "status": "PASS_STATIC_DUAL_STOP_SUPPORT",
+  "current_frozen_baseline": {
+    "source": "scripts/formal_v21_qwen_screen.py",
+    "stop_strings": ["</command>"],
+    "include_stop_str_in_output": true,
+    "consequence": "The current closed v2.1 runner naturally stops on command close, but does not configure action close as a stop string; a legal done action can therefore continue until EOS or the generation cap. This is not changed retroactively."
+  },
+  "pinned_vllm_static_audit": {
+    "version": "0.9.2",
+    "sampling_params_accepts_list_of_strings": true,
+    "dual_stop_test": ["</command>", "</action>"],
+    "include_stop_str_in_output": true,
+    "sampling_params_construction_test": "PASS",
+    "source_semantics": "SamplingParams accepts stop as str or list[str]; with include_stop_str_in_output=true, vLLM's documented/source behavior retains the matched stop string in returned text.",
+    "engine_generation_not_started": true
+  },
+  "project_path_audit": {
+    "raw_output_path": "scripts/formal_v21_dev_integration_smoke.py:108-125",
+    "raw_output_handling": "engine_output['responses'][0] is passed directly to env.step(raw_output)",
+    "wrapper_stop_removal_found": false,
+    "canonical_parser": "src/terminal_rlsd/termigen_skyrl_env.py::extract_terminal_action",
+    "parser_command_synthetic_test": "PASS",
+    "parser_done_synthetic_test": "PASS"
+  },
+  "tokenizer_string_contract": {
+    "command_close_token_ids": [522, 5631, 29],
+    "command_close_token_ids_sha256": "9eccd3b935b185aa232f72536e2145cdfb6b6e2061f39cf18fa2dc0f0b19927a",
+    "action_close_token_ids": [522, 1311, 29],
+    "action_close_token_ids_sha256": "8dd59a6df9c2ca1f3f92cee63fc4b570fa52151f6027ded1d8c2ce7f68d62b9e",
+    "string_level_contract_test": "PASS"
+  },
+  "stage0a_contract": {
+    "required_stop_strings": ["</command>", "</action>"],
+    "required_include_stop_str_in_output": true,
+    "project_code_change_required": false,
+    "reason": "The pinned vLLM sampling interface and project wrapper already support the dual-stop configuration without post-processing changes; only the future Stage 0A sampling configuration must use the dual list. The historical v2.1 runner remains unchanged for auditability.",
+    "remaining_runtime_uncertainty": "Actual engine-side retention is statically supported but not empirically sampled in this preflight; Qwen/vLLM inference is explicitly forbidden until the freeze is reviewed."
+  },
+  "no_inference_assertion": true
+}

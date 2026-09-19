@@ -1,0 +1,43 @@
+{
+  "schema_version": "formal_v22_stage0a_dev_identity_preflight_v1",
+  "status": "BLOCKED_STAGE0A_DEV_IDENTITIES",
+  "source_manifest": {
+    "path": "docs/evidence/formal_v21/termigen_dev_freeze.json",
+    "sha256": "9094659a2a54a9c4cbb40236b6f0d6821438e215006f9a21248b0143ef1fcd3f",
+    "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "selection_rule": "first 12 metadata-complete task records in deterministic inventory order",
+    "permanent_exclusion": true
+  },
+  "identity_checks": {
+    "frozen_count": 12,
+    "unique_count": 12,
+    "overlap_with_formal_v21_screen": [],
+    "overlap_with_formal_v21_blind_set": [],
+    "replacements_used": false,
+    "target_model_reward_rollouts": 0,
+    "training_started": false,
+    "evaluation_started": false
+  },
+  "runtime_artifacts": {
+    "available_sif_count": 4,
+    "missing_sif_count": 8,
+    "available": [
+      {"task_id": "R_package_dependency_missing_medium", "runtime_status": "CANARY_PASS", "sif_path": "/mnt/data/ywj/formal_v21_runtime/import/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.sif", "bytes": 469966848, "sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa"},
+      {"task_id": "a_b_testing_models_medium", "runtime_status": "BREADTH_SMOKE_PASS", "sif_path": "/mnt/data/ywj/formal_v21_runtime/breadth_import_retry_ignore_subuid/termigen_a_b_testing_models_medium_03bddac_linux_amd64.sif", "bytes": 277618688, "sha256": "e3cd3032ca6497c0247da051105b2ff886435ab12768be01b89496d0cbe8c750"},
+      {"task_id": "aar_android_library_packaging_medium", "runtime_status": "BREADTH_SMOKE_PASS", "sif_path": "/mnt/data/ywj/formal_v21_runtime/breadth_import_retry_ignore_subuid/termigen_aar_android_library_packaging_medium_03bddac_linux_amd64.sif", "bytes": 774516736, "sha256": "2eb173c6258531af28fbfc593d06838cd403a06d126bd110a2cc58afa9aca404"},
+      {"task_id": "abc_synthesis_optimization_medium", "runtime_status": "BREADTH_SMOKE_PASS", "sif_path": "/mnt/data/ywj/formal_v21_runtime/breadth_import_retry_ignore_subuid/termigen_abc_synthesis_optimization_medium_03bddac_linux_amd64.sif", "bytes": 261328896, "sha256": "1c54dfbdee9e1643d96753562d1e90d173fb65b728ef0750b1636f07b51721b1"}
+    ],
+    "missing": [
+      "Rscript_segfault_debugging_hard",
+      "Rscript_segfault_debugging_medium",
+      "a_b_testing_models_hard",
+      "a_star_pathfinding_hard",
+      "a_star_pathfinding_medium",
+      "aar_android_library_packaging_hard",
+      "abc_synthesis_optimization_hard",
+      "abi_compliance_checker_tool_hard"
+    ],
+    "reason": "The existing server evidence stopped after the first runtime canary and later covered only the three breadth tasks. This preflight does not rebuild or replace the eight missing SIFs."
+  },
+  "decision": "Do not authorize Stage 0A rollout until the already-frozen 12-task DEV set has the required runtime artifacts, or an append-only approved recovery resolves this exact artifact gate."
+}

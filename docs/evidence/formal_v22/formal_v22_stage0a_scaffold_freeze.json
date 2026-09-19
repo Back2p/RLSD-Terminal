@@ -1,0 +1,97 @@
+{
+  "schema_version": "formal_v22_stage0a_scaffold_freeze_v1",
+  "status": "BLOCKED_STAGE0A_DEV_IDENTITIES",
+  "freeze_scope": "Preflight-only freeze; no Stage 0A rollout is authorized by this artifact.",
+  "model": {
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "context_limit": 40960,
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "safetensors_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "weight_shard_hashes_recorded_in": "docs/evidence/formal_v22/formal_v22_qwen_context_limit_audit.json"
+  },
+  "runtime": {
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "ray": "2.44.0",
+    "vllm": "0.9.2",
+    "transformers": "4.53.0",
+    "apptainer": "project-owned 1.5.3 --ignore-subuid --fakeroot",
+    "termigen_source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1"
+  },
+  "terminal_generation_contract": {
+    "legal_actions": ["<command>...</command>", "<action>done</action>"],
+    "stop_strings": ["</command>", "</action>"],
+    "include_stop_str_in_output": true,
+    "canonical_parser": "src/terminal_rlsd/termigen_skyrl_env.py::extract_terminal_action",
+    "canonical_parser_sha256": "1d6cff81aee36ab2b715d040cde30f4c0b6788ca6691ef5957b0832495faece9",
+    "wrapper_removes_stop_strings": false
+  },
+  "thinking_branches": {
+    "current_thinking": {"supported": true, "implementation": "omit enable_thinking in native Qwen chat-template rendering"},
+    "explicit_nonthinking": {"supported_in_transformers_template": true, "supported_in_current_pinned_skyrl_multiturn_path": false, "included_in_stage0a_cells": false, "must_not_be_faked": true}
+  },
+  "generation_and_context_ladder": {
+    "horizon_fixed": 4,
+    "generation_budgets": [256, 512, 1024, 2048],
+    "safety_margin": 256,
+    "formula": "max_input_length(G) = 40960 - G - 256",
+    "cells": [
+      {"thinking_mode": "current_thinking", "G": 256, "max_input_length": 40448, "context_feasible": true},
+      {"thinking_mode": "current_thinking", "G": 512, "max_input_length": 40192, "context_feasible": true},
+      {"thinking_mode": "current_thinking", "G": 1024, "max_input_length": 39680, "context_feasible": true},
+      {"thinking_mode": "current_thinking", "G": 2048, "max_input_length": 38656, "context_feasible": true}
+    ],
+    "legacy_2048_input_cap_reused": false
+  },
+  "dev_panel": {
+    "manifest": "docs/evidence/formal_v21/termigen_dev_freeze.json",
+    "task_count": 12,
+    "rollouts_per_task_per_cell": 4,
+    "seed_base": 42,
+    "seed_formula": "effective_seed = 42 + (((dev_index_zero_based * 4) + budget_index_zero_based) * 4) + (rollout_slot_one_based - 1)",
+    "task_identity_preflight_status": "BLOCKED_STAGE0A_DEV_IDENTITIES",
+    "task_identity_evidence": "docs/evidence/formal_v22/formal_v22_stage0a_dev_identity_preflight.json"
+  },
+  "timeouts": {
+    "agent_timeout_source": "task.toml [agent].timeout_sec",
+    "verifier_timeout_source": "task.toml [verifier].timeout_sec",
+    "build_timeout_source": "task.toml [environment].build_timeout_sec",
+    "outer_lifecycle_timeout": "must fail closed and be counted separately",
+    "command_timeout_rate_denominator": "rollouts"
+  },
+  "structured_stop_cause_schema": [
+    "model_eos",
+    "stop_string_command",
+    "stop_string_done",
+    "generation_max_tokens",
+    "conversation_context_limit",
+    "max_turns_without_done",
+    "environment_done",
+    "command_timeout",
+    "outer_lifecycle_timeout",
+    "parser_invalid"
+  ],
+  "pass_rule": {
+    "fully_parser_valid_rollout_fraction_min": 0.8,
+    "parser_invalid_turn_fraction_max": 0.2,
+    "turns_at_or_above_95_percent_of_configured_generation_cap_fraction_max": 0.2,
+    "command_timeout_rollout_fraction_max": 0.05,
+    "unexplained_lifecycle_or_teardown_failures_max": 0,
+    "reward_used_for_selection": false
+  },
+  "selection_rule": {
+    "primary": "select the smallest feasible generation budget whose cell passes the engineering gate",
+    "same_budget_thinking_tie_break": "not applicable while explicit_nonthinking is unsupported; if later natively exposed, choose higher valid-action fraction, then current_thinking",
+    "no_reward_tie_break": true
+  },
+  "integrity_assertions": {
+    "model_calls_before_freeze": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "training_started": false,
+    "evaluation_started": false,
+    "blind_tasks_touched": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "formal_v22_thinking_mode_audit_v1",
+  "status": "PARTIAL_NATIVE_AUDIT_EXPLICIT_NONTHINKING_NOT_EXPOSED_IN_CURRENT_SKYRL_PATH",
+  "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+  "native_mechanism": {
+    "current_thinking": "Omit enable_thinking from apply_chat_template. The Qwen3 template renders the assistant generation prompt as <|im_start|>assistant\\n and leaves native thinking behavior to the model.",
+    "explicit_nonthinking": "Call apply_chat_template(..., enable_thinking=False). The native template renders an empty <think>\\n\\n</think>\\n\\n scaffold; this is a tokenizer/template feature, not a system-prompt trick.",
+    "arbitrary_system_prompt_fake": false
+  },
+  "current_project_path": {
+    "direct_transformers_support": true,
+    "SkyRL_multiturn_chat_template_kwargs_exposed": false,
+    "project_search_found_native_enable_thinking_in_rollout_path": false,
+    "current_rollout_path": "scripts/formal_v21_dev_integration_smoke.py passes chat_history to the SkyRL inference client and does not pass enable_thinking/chat_template_kwargs.",
+    "explicit_nonthinking_stage0a_status": "UNSUPPORTED_IN_CURRENT_PINNED_SKYRL_PATH",
+    "policy": "Do not fake or silently emulate explicit nonthinking. Exclude this branch from the current Stage 0A freeze unless a separately audited project-owned adapter exposes the native parameter before any outcome."
+  },
+  "dummy_messages": [
+    {"role": "system", "content": "You are a terminal agent. Return one legal terminal action."},
+    {"role": "user", "content": "List the current directory."}
+  ],
+  "rendered_examples": {
+    "current_thinking": {
+      "rendered": "<|im_start|>system\nYou are a terminal agent. Return one legal terminal action.<|im_end|>\n<|im_start|>user\nList the current directory.<|im_end|>\n<|im_start|>assistant\n",
+      "rendered_sha256": "f85f6482b88f71aaac528686c2166032156ca5bd5b687267bcea48709e67e403",
+      "token_ids": [151644, 8948, 198, 2610, 525, 264, 15022, 8315, 13, 3411, 825, 5777, 15022, 1917, 13, 151645, 198, 151644, 872, 198, 852, 279, 1482, 6220, 13, 151645, 198, 151644, 77091, 198],
+      "token_ids_sha256": "91f84546786a9312a01bebfac0c7c0ab0d0aef48b2950bcae56189efe0086e8a",
+      "token_count": 30
+    },
+    "explicit_nonthinking": {
+      "rendered": "<|im_start|>system\nYou are a terminal agent. Return one legal terminal action.<|im_end|>\n<|im_start|>user\nList the current directory.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "rendered_sha256": "717661add679ece9a552d79db6dd5a07c303e70c036faa8dcaf9a9c90f0219c4",
+      "token_ids": [151644, 8948, 198, 2610, 525, 264, 15022, 8315, 13, 3411, 825, 5777, 15022, 1917, 13, 151645, 198, 151644, 872, 198, 852, 279, 1482, 6220, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271],
+      "token_ids_sha256": "ed2e48a8f9605d118158a152c1195a8573983c206d06c4e652564aede0aa3c82",
+      "token_count": 34
+    }
+  },
+  "no_inference_assertion": true
+}
