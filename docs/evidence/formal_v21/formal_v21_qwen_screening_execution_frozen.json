@@ -1,0 +1,99 @@
+{
+  "schema_version": "formal_v21_qwen_screening_execution_frozen_v1",
+  "status": "EXECUTION_PLAN_FROZEN_BEFORE_OUTCOMES",
+  "parent_window_freeze_commit": "7368c69450b2cd80e1e86c936ce0a37431355078",
+  "window_manifest": "docs/evidence/formal_v21/formal_v21_training_screen_window_frozen.json",
+  "window_manifest_sha256": "2f5fb4de5eb2fa6a5de01dbddc93a468e00aa31bee90065a5bb01b44ebc29418",
+  "structural_ledger": "docs/evidence/formal_v21/formal_v21_training_screen_structural_ledger_v2.jsonl",
+  "structural_ledger_sha256": "a160abc3fef453638ad758f20255c3c2b59e6e6cd4b676d137642e820da534dc",
+  "corrected_blind_manifest_sha256": "b35dbfd4d53a1b0f02af4b44a2bf5f302aad1822646d6e516e3129207e653716",
+  "candidate_order": {
+    "screen_ranks": [1, 48],
+    "ordered_indices": [14, 61],
+    "candidate_count": 48,
+    "processing_order": "strictly_increasing_screen_rank",
+    "all_candidates_required": true,
+    "early_stop_forbidden": true
+  },
+  "model": {
+    "name": "Qwen3-8B",
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "generation_config_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "safetensors_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "inference_only": true
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "ray": "2.44.0",
+    "torch": "2.7.0+cu128",
+    "vllm": "0.9.2",
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "termigen_source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+    "inference_engines": 1,
+    "tensor_parallel_size": 4,
+    "dtype": "bfloat16",
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 4,
+    "enforce_eager": true,
+    "gpu_memory_utilization": 0.4,
+    "prefix_caching": false,
+    "async_engine": true,
+    "batched": false,
+    "zero_reward_on_non_stop": false
+  },
+  "sampling": {
+    "screen_seed": 42,
+    "rollouts_per_candidate": 8,
+    "independence": "one frozen sampling seed per rank-slot; fresh episode/reset for every slot",
+    "effective_seed_derivation": "42 + (screen_rank - 1) * 8 + (rollout_slot - 1)",
+    "seed_domain": "derived only from screen_seed, frozen screen rank, and rollout slot; never task name or outcome",
+    "max_input_length": 2048,
+    "max_turns": 4,
+    "max_generated_length_per_turn": 256,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "top_k": -1,
+    "stop": ["</command>"],
+    "include_stop_str_in_output": true,
+    "conversation_multi_turn": true
+  },
+  "success_contract": {
+    "success": "numeric verifier reward == 1.0",
+    "failure": "numeric verifier reward == 0.0",
+    "invalid_or_missing_verifier_output": "engineering_failure_not_coerced",
+    "valid_outcomes_required": 384
+  },
+  "selection": {
+    "qualifier_success_count_range_inclusive": [2, 6],
+    "selection": "first six qualifiers in frozen screen-rank order after all 48 candidates are processed",
+    "second_window_forbidden": true,
+    "adaptive_threshold_forbidden": true
+  },
+  "failure_policy": {
+    "before_model_output": "retry_same_frozen_rank_slot_seed_only",
+    "after_model_output": "recover_same_preserved_trajectory_or_stop",
+    "reward_conditioned_resampling": false,
+    "ninth_rollout_substitution": false,
+    "silent_candidate_restart": false
+  },
+  "forbidden_components": [
+    "optimizer",
+    "backward",
+    "GRPO_training",
+    "Hindsight_critic",
+    "RLSD_teacher",
+    "privileged_guideline",
+    "blind_evaluation"
+  ],
+  "counters_at_freeze": {
+    "screening_outcomes_observed": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_calls": 0,
+    "formal_evaluation_trajectories": 0
+  }
+}
