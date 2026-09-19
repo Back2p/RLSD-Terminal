@@ -1,226 +1,235 @@
-# CURRENT TASK — Formal v2.2 Stage 0A DEV Scaffold / Token-Budget Calibration
+# CURRENT TASK — Formal v2.2 Stage 0A Preflight Audit ONLY
 
-> Supervisor decision:
-> - Formal v2.1 remains CLOSED as `BLOCKED_TRAIN_POOL`.
-> - Corrected post-hoc diagnosis commit:
->   `a4833a067b7207726a02f14634bb550cb4a78ab1`.
-> - Stage 0A ONLY is approved.
+> Supervisor authorization scope:
+> **PRE-FLIGHT ONLY. NO NEW QWEN MODEL CALLS.**
 >
-> Do NOT start Stage 0B, DEV-B, a new formal train-pool screen, guideline generation, teacher, critic, optimizer training, or blind evaluation.
+> Formal v2.1 remains CLOSED:
+> `BLOCKED_TRAIN_POOL`
+>
+> Formal v2.2 Stage 0A design parent:
+> `5414408da19d91219bb6cc210f4b9d5c8ab21d98`
+>
+> Project-level constraint:
+>
+> **Agent 场景中，token cap 首先是正确性约束，其次才是成本约束。**
+>
+> This task must finish and be reviewed before any Stage 0A DEV rollout is authorized.
 
 ---
 
-## 1. Non-negotiable token-budget principle
+## 1. Sync and cleanliness
 
-Do NOT choose a small generation/input token cap merely to save compute.
-
-For this project, token limits are engineering safety bounds, not arbitrary truncation targets.
-
-Required principles:
-
-1. **Separate per-turn generation budget from conversation/context budget.**
-   - `max_generate_length` controls one assistant turn.
-   - `max_input_length` / model context controls accumulated conversation state.
-   - Do not use one as a hidden substitute for the other.
-
-2. **Read the actual frozen Qwen3-8B model/tokenizer configuration first.**
-   Record the native/model-supported context limit and any relevant RoPE/context settings.
-   Do not guess the ceiling.
-
-3. **Prefer natural stopping over truncation.**
-   The terminal protocol has two legal completion forms:
-   - `</command>`
-   - `</action>`
-   Audit the current stop-sequence behavior before DEV calls.
-   A legal `<action>done</action>` must not be forced to continue until a max-token cap merely because only `</command>` is configured as a generation stop.
-
-4. **A cap is acceptable only after DEV evidence shows it rarely binds.**
-   If outputs are repeatedly ending at the cap, that cap has failed the scaffold gate even if runtime cost is convenient.
-
-5. **Formal experiments may freeze a finite budget only AFTER Stage 0A selects it.**
-   Do not carry the old 256-token value forward by inertia.
+1. `git pull origin main`.
+2. Confirm HEAD contains `5414408...`.
+3. Do not commit `.DS_Store`.
+4. Do not start Ray/vLLM/Qwen inference.
+5. Do not start screening/training/evaluation.
 
 ---
 
-## 2. Stage 0A purpose
+## 2. Audit the actual Qwen3-8B context limit
 
-Answer:
+Inspect the frozen model at:
 
-> Can Qwen3-8B under a correct terminal-generation contract reliably finish a parser-valid command/done action without being truncated?
+`/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`
 
-The v2.1 evidence motivating this stage is frozen:
+Read, do not guess:
 
-- total turns: 1527
-- valid command: 319
-- valid done: 1
-- parser-invalid: 1207
-- invalid outputs reconstructed at >=256 tokens: 1206/1207
-- unclosed-think invalid outputs: 1116/1207
+- `config.json`
+- `generation_config.json`
+- tokenizer config/chat template
+- any RoPE scaling/context-related fields
 
-Do not use task reward to select a Stage-0A configuration.
+Record:
+- model-declared max position/context length;
+- tokenizer/model max length if separately defined;
+- RoPE scaling configuration;
+- whether any runtime currently overrides/truncates this;
+- the effective maximum supported context for the pinned vLLM 0.9.2 stack;
+- any uncertainty between model-declared and runtime-effective limits.
+
+Create:
+
+`docs/evidence/formal_v22/formal_v22_qwen_context_limit_audit.json`
+
+No inference is required.
 
 ---
 
-## 3. DEV identities
+## 3. Audit terminal stop semantics
 
-Reuse the permanently frozen 12-task TermiGen DEV-only set from:
+Current legal action forms are:
+
+- `<command>...</command>`
+- `<action>done</action>`
+
+Audit the complete path:
+
+Qwen chat template
+→ SkyRL sampling params
+→ vLLM stop strings
+→ returned raw assistant text
+→ `include_stop_str_in_output`
+→ `extract_terminal_action()`
+
+Required questions:
+
+1. Current frozen Stage 0A baseline:
+   - what stop strings are passed to vLLM?
+   - does `</command>` naturally terminate?
+   - does `</action>` naturally terminate?
+2. Can vLLM 0.9.2 safely accept both:
+   `["</command>", "</action>"]`
+   under this generator path?
+3. With `include_stop_str_in_output=true`, is the complete closing tag retained so the canonical parser can parse it?
+4. Does SkyRL or any project wrapper post-process/remove the stop string?
+5. Could a legal done action currently continue generating until max tokens?
+
+No model call.
+
+Use source inspection and, where useful, tokenizer/string-level unit tests only.
+
+Create:
+
+`docs/evidence/formal_v22/formal_v22_stop_semantics_audit.json`
+
+If a code change is necessary to support both legal stops:
+- implement only the smallest project-owned change;
+- do not edit pinned SkyRL;
+- add unit tests;
+- do not run Qwen yet.
+
+---
+
+## 4. Audit Qwen thinking/nonthinking implementation
+
+Do not implement nonthinking by adding an arbitrary system prompt.
+
+Inspect the frozen Qwen tokenizer/chat template and Transformers interface.
+
+Determine exactly how this model supports:
+- normal/current thinking;
+- explicit nonthinking.
+
+Check, where applicable:
+- `enable_thinking` behavior in `apply_chat_template`;
+- generation prompt rendering;
+- whether SkyRL's current chat-template path exposes this option;
+- whether the resulting prompt differs deterministically;
+- whether the model's generation config has any related switches.
+
+Produce two rendered example prompt templates from a DEV dummy message using tokenizer/template rendering ONLY:
+- current_thinking
+- explicit_nonthinking
+
+Do not call the model.
+
+Hash and record the rendered prompt/token IDs.
+
+If explicit nonthinking cannot be implemented natively and audibly through the pinned stack:
+- mark it unsupported;
+- do NOT fake it;
+- Stage 0A will use only supported branches.
+
+Create:
+
+`docs/evidence/formal_v22/formal_v22_thinking_mode_audit.json`
+
+---
+
+## 5. Define the conversation/context-budget formula
+
+The old `max_input_length=2048` must NOT be carried forward by inertia.
+
+Using the audited effective context limit `C`, define a deterministic formula for every Stage 0A generation budget `G`.
+
+Required properties:
+
+- reserve `G` tokens for the next assistant generation;
+- reserve a fixed safety margin `M`;
+- keep accumulated system + task + action + observation history intact whenever it fits;
+- do not silently left/right truncate history;
+- if required history exceeds the allowed input budget, record an explicit `conversation_context_limit` stop cause;
+- no hidden reuse of 2048.
+
+Propose and freeze a simple formula, for example:
+
+`max_input_length(G) = C - G - M`
+
+but Codex must validate that this matches how the pinned SkyRL/vLLM path interprets `max_input_length` and generation length.
+
+Choose `M` from a clearly stated engineering rationale, not from observed reward.
+
+For the Stage 0A ladder:
+
+- G=256
+- G=512
+- G=1024
+- G=2048
+
+compute the resulting input budgets.
+
+If any budget is infeasible under the effective model context, mark that ladder cell unavailable before any outcome.
+
+Create:
+
+`docs/evidence/formal_v22/formal_v22_context_budget_formula.json`
+
+---
+
+## 6. Audit Stage 0A DEV identity source
+
+Verify:
 
 `docs/evidence/formal_v21/termigen_dev_freeze.json`
 
-Before any new model call verify:
+Record:
+- 12 unique DEV-only identities;
+- exclusion from v2.1 screen;
+- exclusion from frozen blind set;
+- structural/runtime availability of their SIFs;
+- any missing SIFs or stale hashes.
 
-- exactly 12 unique DEV identities;
-- all remain excluded from any future formal train/blind set;
-- no identity overlaps the completed v2.1 48-task screen or frozen blind set;
-- all required SIF/runtime artifacts are available and structurally valid.
+Do not replace identities.
 
-Do not hand-pick easier replacements.
+Create:
+
+`docs/evidence/formal_v22/formal_v22_stage0a_dev_identity_preflight.json`
 
 ---
 
-## 4. Pre-model-call scaffold audit
+## 7. Freeze the exact future Stage 0A configuration WITHOUT running it
 
-Before running any DEV Qwen generation, create:
+Update/create:
 
 `docs/evidence/formal_v22/formal_v22_stage0a_scaffold_freeze.json`
 
-and commit/push it.
+It must include:
 
-It must freeze:
+- exact model + tokenizer hashes;
+- effective context limit;
+- dual-stop contract;
+- thinking-mode branches actually supported;
+- generation ladder:
+  `256 → 512 → 1024 → 2048`
+  filtered only by context feasibility;
+- context-budget formula;
+- horizon fixed = 4;
+- 12 frozen DEV identities;
+- 4 rollout seeds per task/cell;
+- deterministic seed formula;
+- timeouts;
+- canonical parser hash;
+- action taxonomy;
+- explicit structured stop-cause schema;
+- Stage 0A pass rule;
+- deterministic branch/budget tie-break;
+- assertion:
+  `model_calls_before_freeze = 0`.
 
-### 4.1 Model/runtime
-- exact Qwen3-8B path + config/tokenizer hashes;
-- model-native context limit read from config;
-- SkyRL commit;
-- vLLM/Ray/PyTorch versions;
-- parser implementation/hash;
-- timeout/recovery semantics;
-- 4-GPU placement.
+### Stage 0A pass rule
 
-### 4.2 Terminal generation contract
-Audit and freeze the correct stop behavior for BOTH legal action forms.
-
-The Stage-0A candidate scaffold must ensure:
-- a completed `</command>` can naturally terminate generation;
-- a completed `</action>` can naturally terminate generation;
-- parser semantics remain the canonical project parser;
-- stop strings do not remove required closing-tag text from the recorded raw output when `include_stop_str_in_output=true`.
-
-If current SkyRL/vLLM cannot safely support both stop strings with unchanged parsing, document the exact limitation and implement the smallest project-owned DEV-only scaffold fix before Stage 0A.
-
-### 4.3 Thinking-mode implementation
-Do not simulate “nonthinking” by an ad-hoc system-prompt sentence.
-
-Inspect the frozen tokenizer/chat-template/model-supported mechanism.
-Freeze the exact implementation for:
-- `current_thinking`
-- `explicit_nonthinking`
-
-If explicit nonthinking is not natively/auditably supported in this stack, remove that comparison BEFORE any DEV outcome and record why; do not invent a fake equivalent after seeing results.
-
----
-
-## 5. Token-budget calibration design
-
-Horizon stays fixed at 4 for all Stage-0A cells.
-
-### 5.1 Generation budget ladder
-
-Do NOT freeze only [256, 512, 1024] as an arbitrary final range.
-
-Use a predeclared geometric engineering ladder:
-
-`256 → 512 → 1024 → 2048`
-
-subject to the model-native context limit and memory feasibility.
-
-The ladder is evaluated by action-format/cap metrics, never by task reward.
-
-For each thinking-mode branch:
-
-1. run 256;
-2. if the generation-cap bind rate / parser-format gate fails, proceed to 512;
-3. continue similarly to 1024 and then 2048;
-4. stop escalating that branch once the FIRST budget passes the frozen engineering gate;
-5. do not run larger budgets after a branch has passed;
-6. if 2048 still fails because outputs remain cap-bound, STOP that branch as
-   `TOKEN_BUDGET_NOT_CALIBRATED` rather than silently choosing 2048.
-
-This is deterministic sequential calibration, not reward-adaptive task selection.
-
-### 5.2 Conversation/context budget
-
-For each generation budget, set conversation/input capacity from the actual model context budget using a frozen formula that leaves sufficient room for the next generation.
-
-The formula must be committed before DEV calls.
-
-It must:
-- reserve the full configured generation budget;
-- reserve a documented safety margin;
-- never silently truncate conversation history merely to preserve the old `max_input_length=2048`;
-- stop/fail explicitly if the required history cannot fit.
-
-Do not automatically retain the old 2048 input limit.
-
----
-
-## 6. Rollouts and seeds
-
-For every actually evaluated Stage-0A cell:
-
-- 12 DEV tasks;
-- 4 frozen independent rollout seeds per task;
-- fresh episode per rollout;
-- same Qwen checkpoint;
-- same parser;
-- same horizon=4;
-- same task instruction;
-- same environment/verifier isolation;
-- same timeout semantics.
-
-Freeze the seed formula before the first model call.
-
-Do not run extra replacement rollouts based on reward or format outcome.
-
----
-
-## 7. Primary engineering endpoints
-
-For each evaluated cell report:
-
-### Turn-level
-- canonical `valid_command`;
-- canonical `valid_done`;
-- `parser_invalid`;
-- parser-valid action fraction =
-  `(valid_command + valid_done) / all model turns`;
-- reconstructed output-token distribution;
-- fraction at >=95% of configured generation cap;
-- fraction exactly/at configured cap;
-- unclosed-think count;
-- partial/unclosed-command count.
-
-### Rollout-level
-Define **fully parser-valid rollout** strictly as:
-
-> every model turn in that rollout canonically parses as either valid command or valid done.
-
-Report:
-- fully parser-valid rollout fraction;
-- rollout with >=1 parser-invalid turn fraction;
-- command-timeout fraction;
-- unexplained lifecycle-failure fraction;
-- explicit structured stop-cause counts.
-
-Do not define rollout validity as merely “at least one valid action”.
-
-Task success reward may be logged for completeness but MUST NOT participate in selecting the Stage-0A scaffold.
-
----
-
-## 8. Frozen Stage-0A pass gate
-
-A cell passes only if ALL are true:
+A future cell passes only if ALL are true:
 
 - fully parser-valid rollout fraction >= 80%;
 - parser-invalid turn fraction <= 20%;
@@ -228,71 +237,63 @@ A cell passes only if ALL are true:
 - command-timeout rollout fraction <= 5%;
 - unexplained lifecycle/teardown failure count = 0.
 
-Selection:
+Fully parser-valid rollout means:
 
-1. For each thinking mode, keep the FIRST generation budget in the ladder that passes.
-2. Among passing branches, choose the one with the SMALLER passing generation budget.
-3. If budgets tie, choose the branch with higher fully parser-valid rollout fraction.
-4. If still tied, prefer `current_thinking`.
-5. Task success reward is forbidden as a tie-break.
-6. If no branch passes by 2048, stop:
-   `BLOCKED_ACTION_FORMAT_GATE`.
+> every model turn in the rollout is either a canonical valid command or canonical valid done.
 
-This selected Stage-0A scaffold is provisional and must be frozen before any Stage-0B execution.
+Task reward MUST NOT select/tie-break the scaffold.
 
 ---
 
-## 9. Instrumentation fix required
+## 8. Unit/integration tests allowed
 
-Add an explicit structured episode-stop field for DEV Stage 0A. Do not reuse the old mixed `termination_reason`.
+Allowed without model inference:
 
-At minimum distinguish:
-- environment_done;
-- max_turns_reached;
-- conversation_context_limit;
-- per_turn_generation_cap;
-- command_timeout_observed;
-- lifecycle_failure;
-- verifier/finalize boundary.
+- tokenizer/chat-template rendering;
+- parser unit tests;
+- stop-string preservation tests;
+- config resolution tests;
+- context-budget arithmetic tests;
+- synthetic generator-output tests;
+- structured stop-cause tests.
 
-Keep raw vLLM stop reason separately.
+Do not start vLLM inference merely to test a string contract.
 
-No hidden verifier/test content may enter model-visible observations.
+Run the existing project test suite after any code change.
 
 ---
 
-## 10. Deliverables
+## 9. Report
 
 Create:
 
-- `docs/74_FORMAL_V22_STAGE0A_ACTION_FORMAT_CALIBRATION.md`
-- `docs/evidence/formal_v22/formal_v22_stage0a_scaffold_freeze.json`
-- `docs/evidence/formal_v22/formal_v22_stage0a_rollouts.jsonl`
-- `docs/evidence/formal_v22/formal_v22_stage0a_summary.json`
-- `docs/evidence/formal_v22/formal_v22_stage0a_selected_scaffold.json`
+`docs/74_FORMAL_V22_STAGE0A_PREFLIGHT_AUDIT.md`
 
-Before the first model call, commit/push:
-- scaffold freeze;
-- DEV identities;
-- seed formula;
-- context-budget formula;
-- ladder;
-- pass/tie-break rules.
-
-After completion, commit/push all results.
+Report:
+- actual effective context limit;
+- old vs new input/generation budget semantics;
+- stop-contract finding;
+- whether dual stop needed a project code change;
+- exact thinking/nonthinking mechanism;
+- supported Stage 0A branches;
+- context budgets for 256/512/1024/2048;
+- DEV identity readiness;
+- tests;
+- zero-model-call assertion.
 
 ---
 
-## 11. Final statuses
+## 10. Final status
 
 Allowed:
 
-- `STAGE0A_SCAFFOLD_SELECTED`
-- `BLOCKED_ACTION_FORMAT_GATE`
-- `BLOCKED_STAGE0A_CONTEXT_BUDGET`
-- `BLOCKED_STAGE0A_INFRA`
-- `BLOCKED_STAGE0A_INTEGRITY`
+- `STAGE0A_PREFLIGHT_READY_FOR_SUPERVISOR`
+- `BLOCKED_STAGE0A_CONTEXT_LIMIT`
+- `BLOCKED_STAGE0A_STOP_CONTRACT`
+- `BLOCKED_STAGE0A_THINKING_MODE`
+- `BLOCKED_STAGE0A_DEV_IDENTITIES`
+- `BLOCKED_STAGE0A_PREFLIGHT_INTEGRITY`
 
-STOP after Stage 0A regardless of result.
+STOP after preflight.
 
-Do NOT automatically continue to Stage 0B.
+Do NOT execute a single Stage 0A Qwen rollout until Supervisor reviews the committed evidence.
