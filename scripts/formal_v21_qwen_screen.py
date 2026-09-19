@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import tomllib
 from typing import Any
 from uuid import uuid4
 
@@ -63,6 +64,41 @@ def load_rows(path: Path) -> dict[tuple[int, int], dict[str, Any]]:
             raise RuntimeError(f"non-valid row cannot be resumed: {key}")
         rows[key] = row
     return rows
+
+
+def load_task_timeouts(task_root: Path) -> tuple[float, float]:
+    task_toml = task_root / "task.toml"
+    if not task_toml.is_file():
+        raise RuntimeError(f"frozen task metadata missing: {task_toml}")
+    data = tomllib.loads(task_toml.read_text(encoding="utf-8"))
+    try:
+        agent_timeout = float(data["agent"]["timeout_sec"])
+        verifier_timeout = float(data["verifier"]["timeout_sec"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"malformed frozen timeout metadata: {task_toml}") from exc
+    if not math.isfinite(agent_timeout) or agent_timeout <= 0:
+        raise RuntimeError(f"invalid frozen agent timeout: {task_toml}")
+    if not math.isfinite(verifier_timeout) or verifier_timeout <= 0:
+        raise RuntimeError(f"invalid frozen verifier timeout: {task_toml}")
+    return agent_timeout, verifier_timeout
+
+
+def assert_sealed_232_checkpoint(rows: dict[tuple[int, int], dict[str, Any]]) -> None:
+    if len(rows) != 232:
+        return
+    expected = {(rank, slot) for rank in range(1, 30) for slot in range(1, 9)}
+    if set(rows) != expected:
+        raise RuntimeError("232-row checkpoint is not exactly ranks 1..29 x slots 1..8")
+    for (rank, slot), row in rows.items():
+        expected_seed = effective_seed(rank, slot)
+        if int(row.get("effective_seed", -1)) != expected_seed:
+            raise RuntimeError(f"checkpoint seed mismatch at rank={rank} slot={slot}")
+        if row.get("valid_outcome") is not True or row.get("verifier_reward") not in (0.0, 1.0):
+            raise RuntimeError(f"checkpoint outcome mismatch at rank={rank} slot={slot}")
+        if any(row.get(field) not in (0, False, None) for field in ("model_updates", "critic_calls", "teacher_calls")):
+            raise RuntimeError(f"checkpoint scientific counter mismatch at rank={rank} slot={slot}")
+        if row.get("guideline_used") is not False:
+            raise RuntimeError(f"checkpoint guideline counter mismatch at rank={rank} slot={slot}")
 
 
 def write_summary(path: Path, manifest: dict[str, Any], rows: dict[tuple[int, int], dict[str, Any]]) -> None:
@@ -185,6 +221,7 @@ def main() -> int:
     summary_path = args.output_root / "formal_v21_qwen_screening_summary.json"
     events_path = args.output_root / "formal_v21_qwen_screening_events.jsonl"
     rows = load_rows(ledger_path)
+    assert_sealed_232_checkpoint(rows)
     write_summary(summary_path, manifest, rows)
 
     if not (1 <= args.start_rank <= args.end_rank <= 48):
@@ -268,6 +305,7 @@ def main() -> int:
             if not instruction_path.is_file() or not tests_path.is_dir():
                 raise RuntimeError(f"task input missing for rank={rank}: {task_root}")
             instruction = instruction_path.read_text(encoding="utf-8").strip()
+            agent_timeout_s, verifier_timeout_s = load_task_timeouts(task_root)
             for slot in range(1, ROLLOUTS_PER_CANDIDATE + 1):
                 key = (rank, slot)
                 if key in rows:
@@ -275,6 +313,22 @@ def main() -> int:
                 seed = effective_seed(rank, slot)
                 rollout_id = f"formal-v21-r{rank:02d}-s{slot:02d}-{uuid4().hex}"
                 runtime_root = args.output_root / "runtime" / f"rank_{rank:02d}_slot_{slot:02d}"
+                journal_path = runtime_root / "turn_journal.jsonl"
+                same_slot_replay = rank == 30 and slot == 1
+                if same_slot_replay and events_path.exists():
+                    for line in events_path.read_text(encoding="utf-8").splitlines():
+                        if not line.strip():
+                            continue
+                        event = json.loads(line)
+                        if (
+                            event.get("event") == "same_slot_same_seed_replay_started"
+                            and int(event.get("screen_rank", -1)) == rank
+                            and int(event.get("rollout_slot", -1)) == slot
+                        ):
+                            raise RuntimeError(
+                                "same-slot rank30/slot1 replay was already started without a valid row; "
+                                "stop for Supervisor review"
+                            )
                 prompt = [
                     {"role": "system", "content": ENDLESS_SYSTEM_MESSAGE},
                     {"role": "user", "content": instruction},
@@ -290,9 +344,31 @@ def main() -> int:
                         "apptainer_path": str(args.apptainer),
                         "source_commit": SOURCE_COMMIT,
                         "sif_sha256": candidate["sif"]["sha256"],
+                        "agent_timeout_sec": agent_timeout_s,
+                        "verifier_timeout_sec": verifier_timeout_s,
+                        "journal_path": str(journal_path),
+                        "screen_rank": rank,
+                        "rollout_slot": slot,
+                        "effective_seed": seed,
+                        "same_slot_same_seed_infra_replay": same_slot_replay,
                     },
                     "max_turns": MAX_TURNS,
                 }
+                if same_slot_replay:
+                    append_jsonl(
+                        events_path,
+                        {
+                            "schema_version": "formal_v21_qwen_screening_event_v1",
+                            "event": "same_slot_same_seed_replay_started",
+                            "status": "INFRASTRUCTURE_RECOVERY_REPLAY",
+                            "screen_rank": rank,
+                            "rollout_slot": slot,
+                            "effective_seed": seed,
+                            "task_id": candidate["task_id"],
+                            "reason": "rank30/slot1 Apptainer command/lifecycle hang; exact raw output unavailable",
+                            "same_slot_same_seed_infra_replay": True,
+                        },
+                    )
                 started = time.time()
                 try:
                     generated = asyncio.run(
@@ -349,6 +425,9 @@ def main() -> int:
                     "task_tree_sha256": candidate["task_tree_sha256"],
                     "dockerfile_sha256": candidate["dockerfile_sha256"],
                     "sif_sha256": candidate["sif"]["sha256"],
+                    "agent_timeout_sec": agent_timeout_s,
+                    "verifier_timeout_sec": verifier_timeout_s,
+                    "same_slot_same_seed_infra_replay": same_slot_replay,
                     "model_path": str(args.model),
                     "runtime_versions": runtime_versions,
                     "sampling_config_id": sampling_config_id,

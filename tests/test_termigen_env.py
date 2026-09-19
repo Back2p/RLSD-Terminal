@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from terminal_rlsd import TermiGenSifEnv
+from terminal_rlsd import OuterLifecycleTimeoutError, TermiGenSifEnv, VerifierContractError
 
 
 @dataclass
@@ -24,7 +24,14 @@ class FakeRunner:
         return response
 
 
-def make_env(tmp_path: Path, runner: FakeRunner) -> TermiGenSifEnv:
+def make_env(
+    tmp_path: Path,
+    runner: FakeRunner,
+    *,
+    agent_timeout_s: float | None = None,
+    verifier_timeout_s: float | None = None,
+    journal_path: Path | None = None,
+) -> TermiGenSifEnv:
     return TermiGenSifEnv(
         sif_path=tmp_path / "task.sif",
         task_id="task smoke",
@@ -35,6 +42,9 @@ def make_env(tmp_path: Path, runner: FakeRunner) -> TermiGenSifEnv:
         sif_sha256="sif-sha",
         runner=runner,
         validate_paths=False,
+        agent_timeout_s=agent_timeout_s,
+        verifier_timeout_s=verifier_timeout_s,
+        journal_path=journal_path,
     )
 
 
@@ -90,6 +100,91 @@ def test_timeout_is_explicit_and_bounded(tmp_path):
     assert result.timed_out is True
     assert result.returncode == 124
     assert "timed out" in result.stderr
+
+
+def test_inner_timeout_preserves_episode_for_next_command(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 124, "partial", "[TERMINAL_RLSD_COMMAND_TIMEOUT]"),
+            subprocess.CompletedProcess([], 0, "alive", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+        ],
+    )
+    env = make_env(tmp_path, runner, agent_timeout_s=0.01)
+    env.reset()
+    timed = env.step("sleep 100")
+    assert timed.timed_out is True
+    assert timed.returncode == 124
+    assert "TERMINAL_RLSD_COMMAND_TIMEOUT" in timed.observation
+    alive = env.step("printf alive")
+    assert alive.timed_out is False
+    assert alive.stdout == "alive"
+    env.close()
+
+
+def test_outer_watchdog_fails_closed_and_force_cleans_owned_instance(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.TimeoutExpired(cmd="apptainer", timeout=30),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+        ],
+    )
+    env = make_env(tmp_path, runner, agent_timeout_s=0.01)
+    env.reset()
+    with pytest.raises(OuterLifecycleTimeoutError):
+        env.step("hang")
+    assert env.active is False
+    assert any("--force" in args for args, _ in runner.calls)
+
+
+def test_verifier_missing_reward_fails_closed(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 1, "", "failed"),
+            subprocess.CompletedProcess([], 1, "", "missing"),
+        ],
+    )
+    env = make_env(tmp_path, runner, verifier_timeout_s=0.01)
+    env.reset()
+    with pytest.raises(VerifierContractError):
+        env.verify()
+    env.close()
+
+
+def test_pre_step_journal_is_written_before_adapter_step(tmp_path):
+    runner = FakeRunner(
+        calls=[],
+        responses=[
+            subprocess.CompletedProcess([], 0, "", ""),
+            subprocess.CompletedProcess([], 0, "ok", ""),
+            subprocess.CompletedProcess([], 0, "", ""),
+        ],
+    )
+    journal = tmp_path / "runtime" / "turn_journal.jsonl"
+    env = make_env(tmp_path, runner, journal_path=journal)
+    env.reset()
+    env.journal_pre_step(
+        turn_index=0,
+        raw_assistant_text="<command>echo ok</command>",
+        action_type="command",
+        command="echo ok",
+    )
+    record = journal.read_text(encoding="utf-8").strip()
+    assert '"command": "echo ok"' in record
+    assert '"tests_exposed_to_student": false' in record
+    env.step("echo ok")
+    env.close()
 
 
 def test_cleanup_is_idempotent_and_invalid_lifecycle_is_clear(tmp_path):

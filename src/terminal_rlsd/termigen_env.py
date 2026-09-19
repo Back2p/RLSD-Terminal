@@ -11,6 +11,8 @@ from __future__ import annotations
 import base64
 from dataclasses import dataclass
 import hashlib
+import json
+import math
 import os
 from pathlib import Path
 import re
@@ -22,6 +24,14 @@ import uuid
 
 
 CommandRunner = Callable[..., subprocess.CompletedProcess[str]]
+
+
+class OuterLifecycleTimeoutError(RuntimeError):
+    """The host-side Apptainer lifecycle watchdog fired."""
+
+
+class VerifierContractError(RuntimeError):
+    """The verifier did not complete with a trustworthy numeric reward."""
 
 
 def _default_runner(args: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
@@ -46,6 +56,15 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _positive_timeout(name: str, value: float | None) -> float | None:
+    if value is None:
+        return None
+    value = float(value)
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be a finite positive number")
+    return value
 
 
 @dataclass(frozen=True)
@@ -143,6 +162,11 @@ class TermiGenSifEnv:
         max_output_chars: int = 16_000,
         runner: CommandRunner | None = None,
         validate_paths: bool = True,
+        agent_timeout_s: float | None = None,
+        verifier_timeout_s: float | None = None,
+        journal_path: str | os.PathLike[str] | None = None,
+        journal_context: Mapping[str, Any] | None = None,
+        outer_watchdog_grace_s: float = 30.0,
     ) -> None:
         self.sif_path = Path(sif_path)
         self.task_id = str(task_id)
@@ -164,6 +188,14 @@ class TermiGenSifEnv:
                 raise FileNotFoundError(f"Apptainer binary not executable: {self.apptainer_path}")
         if self.sif_sha256 is None and self.sif_path.is_file():
             self.sif_sha256 = _sha256(self.sif_path)
+        self.agent_timeout_s = _positive_timeout("agent_timeout_s", agent_timeout_s)
+        self.verifier_timeout_s = _positive_timeout("verifier_timeout_s", verifier_timeout_s)
+        self.journal_path = Path(journal_path) if journal_path is not None else None
+        self.journal_context = dict(journal_context or {})
+        self.outer_watchdog_grace_s = _positive_timeout(
+            "outer_watchdog_grace_s", outer_watchdog_grace_s
+        )
+        assert self.outer_watchdog_grace_s is not None
         self._instance_name: str | None = None
         self._episode_id: str | None = None
         self._episode_root: Path | None = None
@@ -208,6 +240,44 @@ class TermiGenSifEnv:
         if timeout_s is not None:
             kwargs["timeout"] = timeout_s
         return self._runner(args, **kwargs)
+
+    def _append_event(self, event_type: str, payload: Mapping[str, Any]) -> None:
+        if self._episode_root is None:
+            return
+        path = self._episode_root / "recovery_events.jsonl"
+        record = {"event": event_type, "timestamp": time.time(), **dict(payload)}
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+
+    def journal_pre_step(
+        self,
+        *,
+        turn_index: int,
+        raw_assistant_text: str,
+        action_type: str,
+        command: str | None,
+    ) -> None:
+        """Persist a model action before any project-owned command starts."""
+
+        if self.journal_path is None:
+            return
+        self.journal_path.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            **self.journal_context,
+            "episode_id": self._episode_id,
+            "turn_index": int(turn_index),
+            "raw_assistant_text": raw_assistant_text,
+            "action_type": action_type,
+            "command": command,
+            "timestamp": time.time(),
+            "tests_exposed_to_student": False,
+        }
+        with self.journal_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
 
     def reset(self) -> str:
         """Start a new clean episode and return its unique episode ID."""
@@ -263,7 +333,9 @@ class TermiGenSifEnv:
     def _execute_in_instance(
         self,
         command: str,
-        timeout_s: float | None,
+        *,
+        inner_timeout_s: float | None = None,
+        outer_timeout_s: float | None = None,
     ) -> tuple[subprocess.CompletedProcess[str], bool, float, float]:
         instance_name = self._require_active()
         started_at = time.time()
@@ -274,27 +346,52 @@ class TermiGenSifEnv:
                 "--cleanenv",
                 "--containall",
             ]
+            effective_command = command
+            if inner_timeout_s is not None:
+                seconds = f"{inner_timeout_s:.3f}".rstrip("0").rstrip(".")
+                effective_command = (
+                    f"timeout --signal=TERM --kill-after=5s {seconds} "
+                    f"/bin/bash -lc {shlex.quote(command)}; "
+                    "rc=$?; "
+                    "if [ \"$rc\" -eq 124 ]; then "
+                    "printf '%s\\n' '[TERMINAL_RLSD_COMMAND_TIMEOUT]' >&2; "
+                    "fi; exit \"$rc\""
+                )
             exec_command.extend(
                 [
                     f"instance://{instance_name}",
                     "/bin/bash",
                     "-lc",
-                    command,
+                    effective_command,
                 ]
             )
             result = self._run(
                 exec_command,
-                timeout_s=timeout_s,
+                timeout_s=outer_timeout_s,
             )
-            timed_out = False
+            timed_out = bool(
+                inner_timeout_s is not None
+                and result.returncode == 124
+                and "[TERMINAL_RLSD_COMMAND_TIMEOUT]" in (result.stderr or "")
+            )
         except subprocess.TimeoutExpired as exc:
-            result = subprocess.CompletedProcess(
-                args=[],
-                returncode=124,
-                stdout=exc.stdout or "",
-                stderr=(exc.stderr or "") + "\ncommand timed out",
+            self._append_event(
+                "outer_lifecycle_timeout",
+                {
+                    "command": command,
+                    "inner_timeout_s": inner_timeout_s,
+                    "outer_timeout_s": outer_timeout_s,
+                },
             )
-            timed_out = True
+            try:
+                self._force_close_owned_instance()
+            except Exception as force_error:
+                raise OuterLifecycleTimeoutError(
+                    f"outer Apptainer watchdog fired and force cleanup failed: {force_error}"
+                ) from force_error
+            raise OuterLifecycleTimeoutError(
+                f"outer Apptainer watchdog fired for command: {command!r}"
+            ) from exc
         finished_at = time.time()
         return result, timed_out, started_at, finished_at
 
@@ -313,7 +410,11 @@ class TermiGenSifEnv:
         if not files:
             raise FileNotFoundError(f"no verifier files found under {self.tests_path}")
         reset_command = "rm -rf /tests /logs && mkdir -p /tests /logs/verifier"
-        result, timed_out, _, _ = self._execute_in_instance(reset_command, timeout_s)
+        result, timed_out, _, _ = self._execute_in_instance(
+            reset_command,
+            inner_timeout_s=timeout_s,
+            outer_timeout_s=self._outer_timeout(timeout_s),
+        )
         if timed_out or result.returncode != 0:
             raise RuntimeError("failed to create late verifier staging directories")
         for path in files:
@@ -324,7 +425,11 @@ class TermiGenSifEnv:
                 f"mkdir -p {shlex.quote(str(target.parent))} && "
                 f"printf %s {shlex.quote(encoded)} | base64 -d > {shlex.quote(str(target))}"
             )
-            result, timed_out, _, _ = self._execute_in_instance(command, timeout_s)
+            result, timed_out, _, _ = self._execute_in_instance(
+                command,
+                inner_timeout_s=timeout_s,
+                outer_timeout_s=self._outer_timeout(timeout_s),
+            )
             if timed_out or result.returncode != 0:
                 raise RuntimeError(f"failed to stage verifier file: {relative}")
 
@@ -338,7 +443,14 @@ class TermiGenSifEnv:
             raise ValueError("command must be a non-empty string")
         if timeout_s is not None and timeout_s <= 0:
             raise ValueError("timeout_s must be positive")
-        result, timed_out, started_at, finished_at = self._execute_in_instance(command, timeout_s)
+        effective_timeout = _positive_timeout(
+            "command timeout", timeout_s if timeout_s is not None else self.agent_timeout_s
+        )
+        result, timed_out, started_at, finished_at = self._execute_in_instance(
+            command,
+            inner_timeout_s=effective_timeout,
+            outer_timeout_s=self._outer_timeout(effective_timeout),
+        )
         stdout = _bounded(result.stdout or "", self.max_output_chars)
         stderr = _bounded(result.stderr or "", self.max_output_chars)
         observation_parts = []
@@ -369,11 +481,17 @@ class TermiGenSifEnv:
         if self._verification is not None:
             raise RuntimeError("verify() may only be called once per episode")
         assert self._episode_root is not None
-        self._stage_verifier_material(timeout_s)
+        effective_timeout = _positive_timeout(
+            "verifier timeout", timeout_s if timeout_s is not None else self.verifier_timeout_s
+        )
+        self._stage_verifier_material(effective_timeout)
         result, timed_out, started_at, finished_at = self._execute_in_instance(
             "/bin/bash /tests/test.sh",
-            timeout_s,
+            inner_timeout_s=effective_timeout,
+            outer_timeout_s=self._outer_timeout(effective_timeout),
         )
+        if timed_out:
+            raise VerifierContractError("verifier command timed out")
         stdout = _bounded(result.stdout or "", self.max_output_chars)
         stderr = _bounded(result.stderr or "", self.max_output_chars)
         observation_parts = []
@@ -386,7 +504,8 @@ class TermiGenSifEnv:
         reward: float | None = None
         reward_read, reward_timed_out, _, _ = self._execute_in_instance(
             "cat /logs/verifier/reward.txt",
-            timeout_s,
+            inner_timeout_s=effective_timeout,
+            outer_timeout_s=self._outer_timeout(effective_timeout),
         )
         if not reward_timed_out and reward_read.returncode == 0:
             reward_text = (reward_read.stdout or "").strip()
@@ -397,6 +516,19 @@ class TermiGenSifEnv:
             if reward_text:
                 reward_path.parent.mkdir(parents=True, exist_ok=True)
                 reward_path.write_text(reward_text + "\n", encoding="utf-8")
+        if reward_timed_out or reward_read.returncode != 0 or reward is None:
+            self._append_event(
+                "verifier_contract_failure",
+                {
+                    "command_returncode": int(result.returncode),
+                    "reward_read_returncode": int(reward_read.returncode),
+                    "reward_timed_out": reward_timed_out,
+                    "reward_text": reward_text,
+                },
+            )
+            raise VerifierContractError(
+                "verifier did not produce a readable finite numeric reward"
+            )
         verification = VerifyResult(
             command="/bin/bash /tests/test.sh",
             stdout=stdout,
@@ -483,6 +615,7 @@ class TermiGenSifEnv:
             return
         assert self._instance_name is not None
         instance_name = self._instance_name
+        graceful_error: Exception | None = None
         try:
             result = self._run(
                 [str(self.apptainer_path), "instance", "stop", instance_name],
@@ -490,7 +623,42 @@ class TermiGenSifEnv:
             )
             if result.returncode != 0:
                 details = _bounded((result.stdout or "") + (result.stderr or ""), self.max_output_chars)
-                raise RuntimeError(f"failed to stop Apptainer instance ({result.returncode}): {details}")
+                graceful_error = RuntimeError(
+                    f"failed to stop Apptainer instance ({result.returncode}): {details}"
+                )
+        except Exception as exc:
+            graceful_error = exc
+        if graceful_error is not None:
+            self._force_close_owned_instance()
+        self._instance_name = None
+
+    def _outer_timeout(self, inner_timeout_s: float | None) -> float | None:
+        if inner_timeout_s is None:
+            return None
+        assert self.outer_watchdog_grace_s is not None
+        return inner_timeout_s + self.outer_watchdog_grace_s
+
+    def _force_close_owned_instance(self) -> None:
+        """Force-stop and verify only this adapter-owned instance."""
+
+        instance_name = self._instance_name
+        if instance_name is None:
+            return
+        try:
+            result = self._run(
+                [str(self.apptainer_path), "instance", "stop", "--force", instance_name],
+                timeout_s=30,
+            )
+            if result.returncode != 0:
+                details = _bounded((result.stdout or "") + (result.stderr or ""), self.max_output_chars)
+                raise RuntimeError(f"force stop failed for owned instance: {details}")
+            listed = self._run(
+                [str(self.apptainer_path), "instance", "list"],
+                timeout_s=30,
+            )
+            output = (listed.stdout or "") + "\n" + (listed.stderr or "")
+            if any(instance_name == token for line in output.splitlines() for token in line.split()):
+                raise RuntimeError(f"owned Apptainer instance remains after force stop: {instance_name}")
         finally:
             self._instance_name = None
 

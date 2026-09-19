@@ -100,6 +100,15 @@ class TermiGenSkyRLEnv(BaseTextEnv):
             "apptainer_path": info["apptainer_path"],
             "source_commit": info["source_commit"],
             "sif_sha256": info.get("sif_sha256"),
+            "agent_timeout_s": info.get("agent_timeout_sec"),
+            "verifier_timeout_s": info.get("verifier_timeout_sec"),
+            "journal_path": info.get("journal_path"),
+            "journal_context": {
+                "screen_rank": info.get("screen_rank"),
+                "rollout_slot": info.get("rollout_slot"),
+                "effective_seed": info.get("effective_seed"),
+                "task_id": self.task_id,
+            },
         }
         self.adapter: TermiGenSifEnv | None = None
         self.turn_records: list[dict[str, Any]] = []
@@ -128,11 +137,23 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         if self._verification_called:
             raise RuntimeError("TermiGen verifier may only run once")
         adapter = self._ensure_adapter()
-        verification = adapter.verify()
+        try:
+            verifier_timeout = getattr(adapter, "verifier_timeout_s", None)
+            verification = adapter.verify(timeout_s=verifier_timeout)
+        except Exception:
+            self._verification_called = True
+            self._done = True
+            try:
+                adapter.close()
+            finally:
+                raise
         self._verification_called = True
         self._done = True
         if verification.reward is None:
-            raise RuntimeError(f"TermiGen verifier did not produce numeric reward: {verification.to_dict()}")
+            try:
+                adapter.close()
+            finally:
+                raise RuntimeError(f"TermiGen verifier did not produce numeric reward: {verification.to_dict()}")
         return float(verification.reward), verification.observation
 
     def step(self, model_output: str) -> BaseTextEnvStepOutput:
@@ -202,7 +223,15 @@ class TermiGenSkyRLEnv(BaseTextEnv):
 
         command = action["command"] or ""
         adapter = self._ensure_adapter()
-        result = adapter.step(command)
+        if hasattr(adapter, "journal_pre_step"):
+            adapter.journal_pre_step(
+                turn_index=turn_index,
+                raw_assistant_text=model_output,
+                action_type="command",
+                command=command,
+            )
+        agent_timeout = getattr(adapter, "agent_timeout_s", None)
+        result = adapter.step(command, timeout_s=agent_timeout)
         observation = result.observation or "(no output)"
         self.turn_records.append(
             {
@@ -211,6 +240,7 @@ class TermiGenSkyRLEnv(BaseTextEnv):
                 "postprocessed_action": command,
                 "observation": observation,
                 "returncode": result.returncode,
+                "timed_out": bool(getattr(result, "timed_out", False)),
                 "terminal": False,
             }
         )

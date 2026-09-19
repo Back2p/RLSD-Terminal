@@ -23,7 +23,13 @@ from .hindsight_credit import (
     estimate_hindsight_turn_credit,
     parse_hindsight_credit,
 )
-from .termigen_env import StepResult, TermiGenSifEnv, VerifyResult
+from .termigen_env import (
+    OuterLifecycleTimeoutError,
+    StepResult,
+    TermiGenSifEnv,
+    VerifierContractError,
+    VerifyResult,
+)
 from .termigen_skyrl_env import TermiGenSkyRLEnv, extract_terminal_action
 
 
@@ -73,6 +79,8 @@ __all__ = [
     "build_hierarchical_terminal_rlsd_advantages",
     "StepResult",
     "TermiGenSifEnv",
+    "OuterLifecycleTimeoutError",
+    "VerifierContractError",
     "VerifyResult",
     "TermiGenSkyRLEnv",
     "extract_terminal_action",

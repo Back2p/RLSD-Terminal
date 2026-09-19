@@ -1,0 +1,68 @@
+{
+  "schema_version": "formal_v21_screening_timeout_recovery_amendment_v1",
+  "status": "APPROVED_ENGINEERING_RECOVERY_BEFORE_RESUMED_FORMAL_MODEL_CALL",
+  "amendment_type": "POST_OUTCOME_ENGINEERING_RECOVERY",
+  "parent_execution_freeze_commit": "0eb4b3458e8a551464b6d3fe98589baae747a09e",
+  "screening_runner_parent_commit": "2a3488b252159e112adb3593c5c798db6bc5e8b4",
+  "checkpoint": {
+    "completed_rows": 232,
+    "immutable_completed_key_range": "screen_rank 1..29 x rollout_slot 1..8",
+    "ledger_sha256": "8db5a846ec47713d89494bfc1c39c3cf59ee0a547fedd3489057692479d1634a",
+    "ledger_bytes": 4746855,
+    "first_missing": {
+      "screen_rank": 30,
+      "rollout_slot": 1,
+      "effective_seed": 274,
+      "task_id": "sqlmap_injection_exploit_hard",
+      "ordered_index": 43
+    }
+  },
+  "interrupted_slot": {
+    "original_model_output_recoverable": false,
+    "verifier_reward_observed": false,
+    "recovery_reason": "Apptainer command/lifecycle hang before a valid ledger row; no retained raw assistant output or reward",
+    "same_slot_same_seed_infra_replay": true,
+    "replay_count_allowed": 1,
+    "replay_is_not_a_ninth_rollout": true,
+    "reward_conditioned_retry": false
+  },
+  "frozen_scientific_inputs_unchanged": {
+    "model_checkpoint": "Qwen3-8B frozen screening checkpoint",
+    "screen_seed_semantics": "42 + (screen_rank - 1) * 8 + (rollout_slot - 1)",
+    "rank30_slot1_effective_seed": 274,
+    "sampling_parameters_unchanged": true,
+    "max_turns_unchanged": 4,
+    "qualifier_threshold_unchanged": "2/8 through 6/8",
+    "screen_window_unchanged": "48 candidates; all 48 required; first six qualifiers by frozen rank",
+    "task_order_unchanged": true,
+    "no_training_critic_teacher_guideline_or_evaluation": true
+  },
+  "timeout_metadata_source": {
+    "source": "frozen candidate task.toml files only",
+    "server_source_root": "/mnt/data/ywj/formal_v21_source/termigen_terminal_bench_env_from_local",
+    "candidate_count_verified": 48,
+    "unique_task_toml_sha256": [
+      "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6"
+    ],
+    "unique_agent_timeout_sec": [900.0],
+    "unique_verifier_timeout_sec": [240.0],
+    "rank30_task": {
+      "task_id": "sqlmap_injection_exploit_hard",
+      "ordered_index": 43,
+      "source_relative_task_path": "environments_harbor/sqlmap_injection_exploit_hard",
+      "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+      "agent_timeout_sec": 900.0,
+      "verifier_timeout_sec": 240.0
+    }
+  },
+  "recovery_contract": {
+    "inner_command_timeout": "task-declared agent.timeout_sec; timeout becomes an observation and preserves the episode",
+    "outer_lifecycle_watchdog": "inner timeout plus project-owned grace period; fail closed and stop only the owned instance",
+    "verifier_timeout": "task-declared verifier.timeout_sec; missing/unreadable reward is a contract failure, never reward zero",
+    "pre_step_journal": "fsync raw assistant text and parsed command before adapter.step",
+    "same_slot_replay_requires_dev_deterministic_gate": true,
+    "completed_rows_may_be_rewritten": false,
+    "formal_screening_may_resample_other_than_rank30_slot1": false
+  },
+  "created_before_resumed_formal_model_call": true
+}

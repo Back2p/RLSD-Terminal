@@ -33,15 +33,17 @@ class FakeAdapter:
         self.kwargs = kwargs
         self.active = False
         self.commands = []
+        self.agent_timeout_s = None
+        self.verifier_timeout_s = None
 
     def reset(self):
         self.active = True
 
-    def step(self, command):
+    def step(self, command, timeout_s=None):
         self.commands.append(command)
         return type("Step", (), {"observation": f"ran:{command}", "returncode": 0})()
 
-    def verify(self):
+    def verify(self, timeout_s=None):
         return FakeVerification()
 
     def close(self):
