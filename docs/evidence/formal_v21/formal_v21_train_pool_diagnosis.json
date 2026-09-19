@@ -1,0 +1,105 @@
+{
+  "schema_version": "formal_v21_train_pool_diagnosis_v1",
+  "status": "BLOCKED_TRAIN_POOL_POST_HOC_DIAGNOSIS",
+  "source": {
+    "ledger": "docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl",
+    "ledger_sha256": "234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb",
+    "candidate_count": 48,
+    "trajectory_count": 384,
+    "model_calls_after_screening": 0,
+    "training_started": false
+  },
+  "task_success_count_distribution": {
+    "0/8": 45,
+    "1/8": 2,
+    "2/8": 0,
+    "3/8": 1,
+    "4/8": 0,
+    "5/8": 0,
+    "6/8": 0,
+    "7/8": 0,
+    "8/8": 0
+  },
+  "overall": {
+    "successes": 5,
+    "failures": 379,
+    "success_rate": 0.013020833333333334,
+    "wilson_95_percent_interval": [0.005574118046011553, 0.03011467861736855],
+    "qualifier_rule": "2..6 successes out of 8",
+    "qualifier_count": 1,
+    "qualifier_rate": 0.020833333333333332
+  },
+  "tasks_with_at_least_one_success": [
+    {
+      "task_id": "distributed_lock_redlock_medium",
+      "successes": 3,
+      "rewards": [0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0]
+    },
+    {
+      "task_id": "ios_jailbreak_tweak_development_hard",
+      "successes": 1,
+      "rewards": [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+    },
+    {
+      "task_id": "opengl_multisampled_texture_sampling_hard",
+      "successes": 1,
+      "rewards": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+    }
+  ],
+  "trajectory_failure_taxonomy": {
+    "total_turns": 1527,
+    "turn_count_distribution": {"3": 9, "4": 375},
+    "invalid_action_rollouts": 384,
+    "invalid_action_rollout_fraction": 1.0,
+    "invalid_action_turns": 1207,
+    "invalid_action_turn_fraction": 0.7904396856588081,
+    "command_turns": 319,
+    "command_timeout_rollouts": 8,
+    "command_timeout_events": 8,
+    "command_timeout_fraction_of_rollouts": 0.020833333333333332,
+    "command_timeout_task": "sqlmap_injection_exploit_hard",
+    "explicit_done_rollouts": 299,
+    "explicit_done_fraction": 0.7786458333333334,
+    "inferred_max_turn_terminal_rollouts": 77,
+    "inferred_max_turn_terminal_note": "turn_count=4, terminal verifier on last recorded turn, and no explicit done; inferred from existing metadata, not a new label",
+    "input_length_finalize_rollouts": 8,
+    "input_length_finalize_note": "termination_reason=length and last recorded environment turn was nonterminal; the existing ledger does not split input-cap from response-length subcauses",
+    "termination_reason_field": {"length": 382, "stop": 2},
+    "verifier_zero_terminal_rows": 371,
+    "verifier_zero_terminal_rows_excluding_command_timeout": 363,
+    "strict_clean_normal_completion_zero_reward_rows": 0,
+    "strict_clean_definition": "terminal verifier, no invalid action in the rollout, and no command timeout",
+    "command_returncodes": {
+      "0": 165,
+      "1": 82,
+      "2": 26,
+      "7": 2,
+      "100": 1,
+      "123": 1,
+      "124": 8,
+      "127": 32,
+      "128": 1,
+      "254": 1
+    }
+  },
+  "public_task_metadata": {
+    "source_family": {"environments_harbor": 48},
+    "task_id_suffix": {"medium": 26, "hard": 22},
+    "runtime_family_labels_present": false,
+    "diagnosis_does_not_inspect_hidden_verifier_or_test_content": true
+  },
+  "exploratory_sanity": {
+    "empirical_task_rate_mixture": {"0/8": 45, "1/8": 2, "3/8": 1},
+    "estimated_qualifier_probability_under_mixture": 0.02889034400383631,
+    "estimated_probability_of_at_least_6_qualifiers_in_48": 0.0025199231170007774,
+    "interpretation": "Exploratory only: treats the observed task-count mix as stationary and independent; it is not a confirmatory probability statement and does not alter v2.1.",
+    "aggregate_success_interval_method": "Wilson 95% interval"
+  },
+  "diagnostic_conclusion": {
+    "strongest_observed_signal": "parser/scaffold mismatch or action-format failure: every rollout contains at least one invalid action",
+    "secondary_signal": "short interaction boundary: 375/384 use four recorded turns; 77 are consistent with a four-turn terminal boundary and 8 require length finalization",
+    "timeout_signal": "real but localized: 8 command timeouts, all on sqlmap_injection_exploit_hard, not sufficient to explain the global floor-heavy result",
+    "verifier_harshness": "not identifiable from these logs without hidden verifier inspection; no near-miss semantic labels are available",
+    "algorithm_claim_permitted": false
+  }
+}
