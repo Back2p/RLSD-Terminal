@@ -1,300 +1,304 @@
-# CURRENT TASK — Close Formal v2.1 as BLOCKED_TRAIN_POOL and Diagnose Train-Pool Difficulty
+# CURRENT TASK — Audit v2.1 Action Taxonomy and Refine v2.2 Scaffold Calibration
 
-> Formal v2.1 Qwen screening has completed according to the Supervisor/user completion receipt:
-> - 384 / 384 valid screening trajectories;
-> - 48 / 48 frozen candidates processed;
-> - reward totals: 379 × 0, 5 × 1;
-> - exactly 1 qualifier under the preregistered [2,6]/8 rule;
-> - unique qualifier:
->   - screen rank 46
->   - ordered index 59
->   - task `distributed_lock_redlock_medium`
->   - 3 / 8 successes;
-> - reported final rollout ledger SHA256:
->   `234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb`;
-> - training / critic / teacher / privileged guideline / blind evaluation all remain 0.
-
-This means Formal v2.1 MUST close as:
-
-`BLOCKED_TRAIN_POOL`
-
-Do NOT enter formal training.
-
-This task is now a scientific closeout + post-hoc diagnosis + NEXT-PROTOCOL design task.
-It is NOT permission to modify the completed v2.1 screening or adaptively extend its candidate window.
+> Formal v2.1 remains scientifically CLOSED:
+> `BLOCKED_TRAIN_POOL`
+>
+> Accepted closeout:
+> - `a2116cb11185849e05f559822bfd2f1de06426f3`
+>
+> Existing post-hoc diagnosis / v2.2 proposal:
+> - `1465ca5073f2cd9d143137da6f15a210d1e6464e`
+>
+> DO NOT run new model calls in this task.
+> DO NOT execute v2.2 yet.
+>
+> This task audits a likely classification error in docs/72 and rewrites the v2.2 DEV calibration design accordingly.
 
 ---
 
-## 1. Final audit and freeze of Formal v2.1 screening
+## 1. Why this audit is mandatory
 
-Before any further model call, verify the final server artifacts under:
+The current diagnosis reports:
 
-`/mnt/data/ywj/formal_v21_qwen_screening_v21`
+- total recorded turns = 1527
+- command turns = 319
+- invalid-action turns = 1207
+- explicit-done rollouts = 299
 
-Required checks:
+These numbers are not semantically compatible if “invalid action” means parser-invalid output.
 
-1. rollout ledger:
-   - exactly 384 rows;
-   - unique Cartesian key = ranks 1..48 × slots 1..8;
-   - no duplicates / gaps;
-   - all effective seeds match the frozen formula;
-   - rewards all binary;
-   - SHA256 exactly:
-     `234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb`.
+In the formal adapter:
+- a valid `<command>...</command>` has a non-null postprocessed command;
+- a valid `<action>done</action>` has `postprocessed_action=None` but is VALID and terminal;
+- once done is parsed, the episode terminates, so one rollout cannot have multiple executed done turns.
 
-2. summary:
-   - exactly 48 candidates;
-   - all have 8 valid outcomes;
-   - qualifier iff successes in [2,6];
-   - exactly one qualifier;
-   - rank46 / ordered59 / `distributed_lock_redlock_medium` = 3/8.
+Therefore at least 299 of the non-command turns are valid done turns, giving:
 
-3. timeout recovery:
-   - rank30/slot1 is the single approved same-slot/same-seed infra replay;
-   - no extra/ninth rollout exists;
-   - no other reward-conditioned resampling occurred.
+`1527 - 319 - 299 = 909`
 
-4. scientific counters:
-   - optimizer updates = 0;
-   - critic calls = 0;
-   - teacher calls = 0;
-   - privileged guidelines generated/used = 0;
-   - blind primary/alternate rollout/evaluation = 0.
+as the maximum possible parser-invalid turn count if those three categories are exhaustive.
 
-5. resources:
-   - formal screening process stopped;
-   - owned Ray/vLLM/Apptainer resources released;
-   - record final server free space.
+The reported 1207 invalid turns is therefore likely using an incorrect proxy such as
+`environment_action is None`.
 
-If any final claim differs from the completion receipt, STOP and report the discrepancy.
+Do not preserve the 79.04% figure without re-derivation.
 
 ---
 
-## 2. Seal BLOCKED_TRAIN_POOL closeout
+## 2. Recompute turn action taxonomy from the immutable 384-row ledger
 
-Create:
+Use ONLY:
 
-`docs/70_FORMAL_V21_QWEN_TRAINING_SCREEN.md`
+`docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl`
 
-Update/create final evidence:
+SHA256 must remain:
 
-- `docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl`
-- `docs/evidence/formal_v21/formal_v21_qwen_screening_summary.json`
-- `docs/evidence/formal_v21/formal_v21_train_pool_gate.json`
+`234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb`
 
-The gate JSON must include:
+Do not modify the ledger.
 
-- status = `BLOCKED_TRAIN_POOL`;
-- 48 candidates;
-- 384 valid trajectories;
-- success total = 5;
-- failure total = 379;
-- qualifier rule = 2..6 / 8;
-- qualifier count = 1;
-- required qualifier count = 6;
-- unique qualifier identity/result;
-- no selected formal six-task training set;
-- explicit assertion:
-  `formal_v21_training_must_not_start=true`.
+For every recorded turn, use the SAME canonical parser:
 
-Do NOT create a six-task selected-training manifest.
+`terminal_rlsd.termigen_skyrl_env.extract_terminal_action(raw_assistant_text)`
 
-Commit/push the full closeout before any diagnostic work that could involve new model calls.
+Classify each turn into exactly one:
+
+1. `valid_command`
+2. `valid_done`
+3. `parser_invalid`
+
+Cross-check against recorded metadata:
+- `environment_action`
+- `metadata.invalid_action`
+- `metadata.terminal_verifier`
+
+Required invariants:
+- three categories are mutually exclusive;
+- their counts sum exactly to 1527;
+- valid_done turn count must equal the actual number of executed done turns;
+- parser_invalid must not include valid done;
+- report any mismatch between canonical parser and stored metadata.
+
+Also recompute at rollout level:
+- rollouts with >=1 parser-invalid turn;
+- rollouts with zero parser-invalid turns;
+- rollouts ending by valid done;
+- rollouts ending after max-turn exhaustion with no done;
+- rollouts finalized by input/response length boundary where supported.
+
+Do not infer “invalid” from `postprocessed_action is None`.
 
 ---
 
-## 3. Post-hoc difficulty diagnosis — completed Formal v2.1 data only
+## 3. Audit the meaning of `termination_reason=length`
 
-This is diagnostic only. Do not use it to reinterpret the v2.1 primary protocol.
+Current report says 382/384 rollouts have `termination_reason=length`.
 
-Create:
+Read the frozen instrumentation implementation in:
+- `scripts/formal_v21_dev_integration_smoke.py::make_instrumented_generator`
+- screening runner provenance.
 
-`docs/72_FORMAL_V21_TRAIN_POOL_DIAGNOSIS.md`
+Document precisely:
 
-and:
+- whether this field is the final vLLM generation stop reason, an episode-level termination reason, or can be overwritten by input-cap logic;
+- whether explicit-done episodes may still carry `termination_reason=length`;
+- whether it can be used to infer max-turn exhaustion;
+- whether it can distinguish:
+  - per-turn generation max-token exhaustion;
+  - conversation input-cap overflow;
+  - environment terminal completion.
 
-`docs/evidence/formal_v21/formal_v21_train_pool_diagnosis.json`
+Do not use this field as an episode-terminal taxonomy unless the code semantics support it.
 
-Analyze the 48 completed tasks from the frozen outcome ledger.
+---
 
-### Required descriptive distribution
+## 4. Reconstruct generation-budget evidence from existing raw outputs
 
-Report exactly:
+No new Qwen calls.
 
-- count of tasks with 0/8 success;
-- 1/8;
-- 2/8;
-- 3/8;
-- ... through 8/8;
-- overall success rate;
-- qualifier rate;
-- task IDs for all tasks with >=1 success.
+For every recorded turn:
+- take `raw_assistant_text`;
+- tokenize it with the frozen Qwen3-8B tokenizer using a clearly documented reconstruction method;
+- record reconstructed output token length;
+- do not claim it is byte-for-byte identical to vLLM internal token count unless provable.
 
-Given the completion receipt, expected distribution should be consistent with:
-- one 3/8 task;
-- the remaining two successes cannot form another qualifier, so likely two separate 1/8 tasks;
-but derive the actual distribution from the ledger, not from inference.
+For each action class (valid_command / valid_done / parser_invalid), report:
+- count;
+- median reconstructed tokens;
+- p90/p95;
+- fraction at or near the frozen 256-token generation cap (define and state thresholds, e.g. >=250 and >=256 reconstructed tokens);
+- whether raw output contains:
+  - opening `<think>`;
+  - closing `</think>`;
+  - opening/closing `<command>`;
+  - opening/closing `<action>`.
 
-### Required trajectory-level failure taxonomy
+For parser-invalid outputs, classify observable syntax failure:
+- thought-only / no action tag;
+- unclosed think;
+- partial/unclosed command tag;
+- plain text without valid action;
+- malformed action tag;
+- other.
 
-Use only already-recorded trajectories/observations/actions.
-
-For each candidate, summarize counts of:
-
-- invalid parser/action;
-- explicit command timeout;
-- max-turn termination;
-- max-input-length/finalize termination;
-- agent emitted done;
-- verifier reward 0 after apparently normal completion;
-- infrastructure/recovery annotations;
-- other observable terminal reasons.
-
-Do NOT inspect hidden verifier/test content for the purpose of helping the model.
-Do NOT make semantic “how to solve the task” labels from verifier internals.
-
-### Required capability diagnostics
-
-Quantify, where supported by existing logs:
-
-- turns used per rollout;
-- command count;
-- timeout frequency;
-- fraction ending because max_turns was exhausted;
-- fraction ending by explicit done;
-- fraction ending by input-length cap;
-- command return-code patterns;
-- task families / runtime categories if those labels are present in frozen public task metadata.
+Do not use hidden verifier/test content.
 
 Goal:
-distinguish among:
-1. task set intrinsically too hard for Qwen3-8B;
-2. 4-turn horizon too restrictive;
-3. parser/scaffold mismatch;
-4. environment command latency/timeout issue;
-5. verifier harshness with near-miss behavior.
-
-Do not change the completed outcomes.
+determine whether the dominant scaffold failure is:
+- parser contract itself;
+- output truncation / insufficient 256-token generation budget;
+- thinking-mode verbosity;
+- turn horizon;
+- or a combination.
 
 ---
 
-## 4. Decision rule: Formal v2.1 is scientifically CLOSED
+## 5. Correct docs/72 evidence
 
-Regardless of diagnostic findings:
+Update:
 
-- do NOT lower the 2/8 threshold;
-- do NOT take rank46 plus five 1/8 or 0/8 tasks;
-- do NOT extend the same 48-window;
-- do NOT search farther in the same frozen order and call it Formal v2.1;
-- do NOT increase max_turns within Formal v2.1;
-- do NOT switch model within Formal v2.1;
-- do NOT generate guidelines;
-- do NOT start either training arm.
+- `docs/72_FORMAL_V21_TRAIN_POOL_DIAGNOSIS.md`
+- `docs/evidence/formal_v21/formal_v21_train_pool_diagnosis.json`
 
-Formal v2.1 is a valid negative feasibility/data-gate result:
+Preserve:
+- all reward counts;
+- qualifier result;
+- BLOCKED_TRAIN_POOL conclusion;
+- no algorithm-failure claim.
 
-> The preregistered fixed 48-task TermiGen screening window did not yield the required six medium-difficulty training tasks for read-only Qwen3-8B under the frozen 4-turn Agent scaffold.
+Correct:
+- invalid-action turn count/fraction;
+- invalid-action rollout count if needed;
+- termination-reason interpretation;
+- strongest observed scaffold signal.
 
-That statement is allowed.
-Do not claim the hierarchical RL algorithm failed; it was never trained/tested in this confirmatory phase.
+Add a short “metric correction” section explaining why the previous post-hoc classification was wrong if confirmed.
+
+This correction does NOT alter any Formal v2.1 outcome.
 
 ---
 
-## 5. Design a NEW protocol: Formal v2.2 train-pool capability calibration
+## 6. Refine v2.2 proposal — generation-format gate BEFORE horizon gate
 
-After the v2.1 closeout commit is pushed, draft — but do NOT execute — a new preregistration proposal:
+Update:
 
 `docs/73_FORMAL_V22_TRAIN_POOL_CALIBRATION_PROPOSAL.md`
 
-This is a NEW protocol, not an amendment to v2.1.
+Do NOT authorize execution.
 
-It must compare at least three scientifically defensible options:
+The new recommended Stage 0 must separate two questions:
 
-### Option A — larger fixed model-screened candidate window
+### Stage 0A — DEV generation/action-format calibration
 
-- draw a NEW untouched candidate window from the remaining TermiGen universe;
-- freeze identities before outcomes;
-- use the same target model/scaffold;
-- screen all candidates;
-- choose medium-difficulty tasks under a prespecified rule.
+Use permanently DEV-only tasks.
 
-Discuss:
-- candidate count required;
-- expected screening cost;
-- contamination/selection risk;
-- whether previous v2.1 outcomes may be used only to set the new sample-size design.
+Before any DEV calls in the eventual execution protocol, freeze a SMALL candidate set of generation/scaffold configurations.
 
-### Option B — capability-calibrated task generation / environment curriculum
+At minimum compare the CURRENT baseline against prespecified larger per-turn generation budgets while holding horizon fixed.
 
-Use the broader research idea:
-Adaptive Environment / Learning-Value-Aware Task Generation.
+Recommended design to evaluate in the proposal:
 
-Design a model-free or pre-registered generator/sampler that deliberately targets tasks near the model's competence boundary.
+- horizon fixed = 4
+- max_generate_length candidates = [256, 512, 1024]
+- same Qwen3-8B checkpoint
+- same parser
+- same task prompts
+- same sampling policy/seeds
+- same timeout behavior
+- same student-visible environment
+- no success-reward criterion for choosing the config
 
-Must preserve:
-- held-out confirmatory tasks;
-- no reward cherry-picking in the final evaluation set;
-- no blind-set leakage.
+Primary Stage-0A engineering endpoints:
+- canonical parser valid-action fraction
+  (valid command OR valid done);
+- parser-invalid turn fraction;
+- near-generation-cap fraction;
+- lifecycle/timeout failure rate.
 
-### Option C — scaffold-horizon calibration before task screening
+Choose the smallest generation budget satisfying a preregistered action-format gate.
 
-Because the current scaffold caps at 4 turns, evaluate whether a NEW protocol should first freeze/validate a longer horizon or different interaction budget on DEV-only tasks before screening a new formal train pool.
+If existing evidence shows that `enable_thinking` / chat-template thinking behavior is itself the dominant issue, the proposal may include a separately frozen thinking-mode comparison, but it must:
+- be explicit;
+- be DEV-only;
+- not be chosen adaptively after seeing task success rewards;
+- preserve a minimal number of configurations.
 
-This must be a separate protocol version.
-Do not retrospectively reinterpret v2.1.
+### Stage 0B — DEV horizon calibration
 
-### Required recommendation
+ONLY after a generation/action-format configuration passes Stage 0A:
 
-The proposal should recommend ONE next protocol for Supervisor review, with:
-- exact scientific question;
-- what is frozen before outcomes;
-- what data is DEV/calibration vs train vs blind;
-- stopping rule;
-- computational cost;
-- risk of researcher degrees of freedom;
-- how it preserves the original Hierarchical-vs-Hindsight estimand.
+- compare horizons [4, 6, 8];
+- hold the selected generation/scaffold configuration fixed;
+- use engineering/interaction endpoints, not reward maximization, to choose horizon;
+- predeclare the smallest-horizon pass rule.
 
-Do not execute the recommendation until Supervisor approval.
-
----
-
-## 6. Optional statistical sanity analysis — no new model calls
-
-Using only the completed 48×8 screen:
-
-- report a simple uncertainty interval for the aggregate rollout success rate;
-- report task-level success-count distribution;
-- estimate, clearly labeled as exploratory, how implausible it would be to obtain six 2..6/8 qualifiers under the observed empirical difficulty mix.
-
-Do not use this to alter v2.1.
+This prevents “4 vs 6 vs 8” from being confounded by outputs that never form valid actions.
 
 ---
 
-## 7. Deliverables
+## 7. Do not freeze 288 as final Stage-1 N yet
 
-Required:
+The current proposal derives 288 from the v2.1 empirical qualifier rate under a scaffold now known to require calibration.
 
-- `docs/70_FORMAL_V21_QWEN_TRAINING_SCREEN.md`
-- `docs/evidence/formal_v21/formal_v21_train_pool_gate.json`
-- `docs/72_FORMAL_V21_TRAIN_POOL_DIAGNOSIS.md`
-- `docs/evidence/formal_v21/formal_v21_train_pool_diagnosis.json`
-- `docs/73_FORMAL_V22_TRAIN_POOL_CALIBRATION_PROPOSAL.md`
+After the scaffold changes, that 2.889% qualifier-rate estimate may no longer be relevant.
 
-Commit/push all completed closeout/diagnosis/proposal artifacts.
+Therefore revise the proposal so that:
+
+- 288 may remain a COST REFERENCE / conservative cap;
+- it is NOT yet the final confirmatory window size.
+
+Design a preregistered sample-size rule for the future protocol that uses a SEPARATE DEV-only capability-validation panel after Stage 0.
+
+One scientifically acceptable structure:
+
+1. Stage 0A/0B tune scaffold on DEV-A tasks.
+2. Freeze the selected scaffold.
+3. Run a separate fixed DEV-B capability panel, excluded forever from train/blind.
+4. Estimate task-level 2..6/8 qualifier rate on DEV-B.
+5. Apply a PREDECLARED formula to choose fixed Stage-1 window size N, subject to a predeclared maximum such as 288.
+6. Freeze the fresh blind set and Stage-1 candidate identities BEFORE any target-model reward on those identities.
+7. If the formula requires N above the cap, stop as a train-pool feasibility failure rather than adaptively expanding.
+
+The proposal should specify candidate DEV-A / DEV-B panel sizes and a concrete sample-size formula, but this task must not execute them.
 
 ---
 
-## 8. Final status
+## 8. Keep the original scientific estimand unchanged
 
-Expected current Formal v2.1 final status:
+Formal v2.2 must still ultimately ask:
 
-`BLOCKED_TRAIN_POOL`
+`Hierarchical − Hindsight`
 
-This is a protocol gate result, NOT:
-- `TRAIN_TASKS_FROZEN`;
-- algorithm failure;
-- RLSD failure;
-- Hindsight failure;
-- hierarchical-credit failure.
+The DEV scaffold calibration is engineering feasibility work only.
 
-No formal training is authorized.
+Do not:
+- use DEV success rewards to claim algorithm improvement;
+- reuse DEV-A or DEV-B as formal train/blind tasks;
+- alter Hierarchical/Hindsight credit formulas;
+- alter the final qualifier threshold without a separately justified protocol change;
+- touch the frozen v2.1 blind set.
+
+---
+
+## 9. Deliverable
+
+Commit/push the corrected diagnosis and revised proposal.
+
+Create additionally:
+
+`docs/evidence/formal_v21/formal_v21_action_taxonomy_audit.json`
+
+It must include:
+- source ledger SHA;
+- canonical-parser action counts;
+- rollout-level parser validity counts;
+- generation-token reconstruction methodology;
+- token-length/cap statistics by action class;
+- termination_reason semantic audit;
+- assertion that no new model calls occurred.
+
+Final status for this task:
+
+`V22_PROTOCOL_REFINED_PENDING_SUPERVISOR_APPROVAL`
+
+No model execution is authorized.
