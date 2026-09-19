@@ -96,10 +96,9 @@ def test_timeout_is_explicit_and_bounded(tmp_path):
     )
     env = make_env(tmp_path, runner)
     env.reset()
-    result = env.step("sleep 1", timeout_s=0.01)
-    assert result.timed_out is True
-    assert result.returncode == 124
-    assert "timed out" in result.stderr
+    with pytest.raises(OuterLifecycleTimeoutError):
+        env.step("sleep 1", timeout_s=0.01)
+    assert env.active is False
 
 
 def test_inner_timeout_preserves_episode_for_next_command(tmp_path):
