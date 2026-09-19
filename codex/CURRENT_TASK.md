@@ -1,475 +1,305 @@
-# CURRENT TASK — Execute Formal v2.2 Stage 0A DEV Action-Format Calibration
+# CURRENT TASK — Stage 0A Integrity Amendment 001: Async Instrumentation Regression + One Same-Slot Replay
 
-> Supervisor approval: **STAGE 0A ONLY**
+> Supervisor decision:
+> **APPROVE ONE NARROW DEV-ONLY INTEGRITY RECOVERY**
 >
-> Parent runtime gate:
-> `60b19cdba6cb43e656d2ba2cb8de1ebfad5e5bee`
+> Incident commit:
+> `6f8864cb8d76b0ed3bf3c205c5a45a8a7cc52e2f`
 >
-> Parent scaffold/preflight:
-> `55600a458635a788c26f10a307d911172cc96673`
+> Parent execution freeze:
+> `538765acf86b01762c804b3a028499fad1fbbaf1`
 >
-> Formal v2.1 remains:
-> `BLOCKED_TRAIN_POOL`
+> Affected canonical slot:
+> - G = 256
+> - DEV index = 0
+> - task = `R_package_dependency_missing_medium`
+> - rollout slot = 1
+> - effective seed = 42
 >
-> This task MAY start Qwen3-8B DEV inference for Stage 0A only.
+> The interrupted request produced NO valid Stage 0A outcome:
+> - model requests started = 1
+> - completed rollouts = 0
+> - raw assistant output fsynced = false
+> - environment actions executed = 0
+> - reward outcome accepted = 0
+> - training/critic/teacher/blind evaluation = 0
 >
-> It MUST NOT start:
-> - Stage 0B;
-> - DEV-B;
-> - a new formal training-screen window;
-> - RLSD teacher calls;
-> - hindsight critic;
-> - optimizer/training;
-> - guideline generation;
-> - blind evaluation.
+> Stage 0A remains DEV-only engineering calibration.
+>
+> This amendment authorizes exactly ONE same-slot / same-seed infrastructure
+> replay, but ONLY AFTER the regression tests below pass and are committed.
 
 ---
 
-## 1. Scientific purpose
+## 1. Why this replay is scientifically acceptable
 
-Stage 0A answers one engineering question:
+The first seed-42 request is classified as an **aborted engineering request**,
+not a completed rollout, because the runner failed before the evidence boundary:
 
-> Under the frozen Terminal/ReAct-style scaffold, what is the smallest per-turn
-> generation budget that lets Qwen3-8B reliably finish parser-valid terminal
-> actions without token-cap truncation?
+`model response → exact token metadata → raw-output fsync → parser classification → env.step`
 
-This is NOT a reward-optimization experiment.
+The failure occurred before:
+- raw output was sealed;
+- parser action was accepted;
+- any environment action;
+- any verifier reward.
 
-Project-level rule:
+Therefore the Stage 0A canonical outcome set still has zero completed keys.
 
-> **Agent 场景中，token cap 首先是正确性约束，其次才是成本约束。**
+The recovery policy is:
 
-Task success reward may be recorded but MUST NOT determine:
-- whether a budget passes;
-- whether to escalate;
-- which scaffold is selected.
+- preserve the incident permanently;
+- never pretend the first request did not happen;
+- replay the SAME canonical slot with SAME seed exactly once;
+- the replay occupies the original canonical rollout key;
+- the aborted request remains separately counted as an infrastructure request;
+- do not add a ninth/fifth/replacement scientific rollout.
 
----
+If Stage 0A G=256 eventually completes 48 canonical rollouts, the total Qwen
+request count will be at least 49 because the aborted request must remain
+visible.
 
-## 2. Frozen model / runtime / DEV panel
-
-Use exactly the frozen artifacts from the parent evidence.
-
-### Model
-`/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`
-
-Effective context limit:
-
-`C = 40960`
-
-### Runtime
-- SkyRL commit: `fc591709e31e215c0147db748cb03208bb1c9e8b`
-- Ray: `2.44.0`
-- vLLM: `0.9.2`
-- Transformers: `4.53.0`
-- Apptainer: project-owned 1.5.3
-
-### DEV panel
-Use the exact frozen 12-task runtime manifest:
-
-`docs/evidence/formal_v22/formal_v22_stage0a_dev_12task_runtime_manifest.json`
-
-Requirements:
-- 12/12 identities;
-- no substitutions;
-- no reordering;
-- no task cherry-picking;
-- use the recorded SIF for each task.
+This is permitted because Stage 0A is an engineering calibration, not a
+confirmatory algorithm endpoint.
 
 ---
 
-## 3. Supported thinking branch
+## 2. FIRST: add regression tests before any model call
 
-For this Stage 0A execution:
+Current tests do NOT yet directly cover the incident.
 
-`thinking_mode = current_thinking`
+Update:
 
-ONLY.
+`tests/test_formal_v22_stage0a.py`
 
-Do not implement or simulate explicit nonthinking during this task.
+or add a dedicated test file.
 
-Reason:
-- Qwen tokenizer natively supports `enable_thinking=False`;
-- pinned SkyRL multi-turn path does not currently expose that mechanism;
-- the preflight explicitly froze nonthinking as unsupported.
+Before replay, tests MUST cover all of the following.
 
-No ad-hoc system-prompt workaround is allowed.
+### A. Async vLLM exact-token instrumentation
 
----
+Using a synthetic/fake `AsyncVLLMInferenceEngine` output compatible with the
+pinned interface, verify that the Stage 0A instrumentation exports:
 
-## 4. Generation / context ladder
+- `generated_token_counts`
+- count derived from exact `CompletionOutput.token_ids`
+- `finish_reason`
+- `stop_reason`
 
-Horizon is fixed:
+Verify the same contract for both:
+- synchronous `VLLMInferenceEngine`;
+- asynchronous `AsyncVLLMInferenceEngine`.
 
-`max_turns = 4`
+The regression test must FAIL against the pre-fix runner semantics and PASS
+against the repaired runner.
 
-Evaluate generation budgets sequentially:
+### B. Missing exact token count fails closed
 
-`256 → 512 → 1024 → 2048`
+Synthetic output with missing/unavailable `token_ids` MUST raise/stop before:
 
-Context formula is frozen:
+- raw outcome acceptance;
+- parser-result ledger acceptance;
+- `env.step()`.
 
-`max_input_length(G) = 40960 - G - 256`
+No reconstructed tokenizer length may silently replace the exact engine count
+for the Stage 0A primary near-cap gate.
 
-Therefore:
+### C. fsync-before-env-step ordering
 
-- G=256 → max_input_length=40448
-- G=512 → 40192
-- G=1024 → 39680
-- G=2048 → 38656
+Create a synthetic/fake env and journal writer.
 
-Do not use the old 2048 input cap.
+Assert call ordering is strictly:
 
-Do not silently truncate conversation history.
-If the accumulated history cannot fit the frozen input boundary, emit the
-structured stop cause:
+1. receive raw assistant output + exact engine token metadata;
+2. append journal record;
+3. flush;
+4. `os.fsync()`;
+5. only then call `env.step(parsed_command)`.
 
-`conversation_context_limit`
+For parser-invalid output, raw output/metadata must still be fsynced before the
+turn is recorded/continued.
 
-and fail that rollout explicitly.
+A test must fail if `env.step` can happen before fsync.
 
----
+### D. dual-stop retention contract at runner boundary
 
-## 5. Dual-stop contract
+Without Qwen inference, verify the runner preserves complete raw strings for:
 
-Every Stage 0A generation call must use exactly:
-
-`stop = ["</command>", "</action>"]`
-
-and:
-
-`include_stop_str_in_output = true`
-
-Canonical legal actions:
-
-- `<command>...</command>`
+- `<command>echo ok</command>`
 - `<action>done</action>`
 
-Canonical parser:
+and canonical parsing sees valid closing tags.
 
-`src/terminal_rlsd/termigen_skyrl_env.py::extract_terminal_action`
+### E. replay guard
 
-Before formal Stage 0A output is accepted, the runner must record the engine
-stop reason so that the first actual inference empirically verifies that:
+Add a persistent replay marker/event check so that:
 
-- `</command>` is retained in raw assistant text;
-- `</action>` is retained if encountered;
-- no project wrapper strips the matched closing tag.
-
-If actual runtime contradicts the static preflight, STOP:
-`BLOCKED_STAGE0A_STOP_CONTRACT`.
-
-Do not repair after seeing Stage 0A outcomes without Supervisor review.
+- affected key G256/dev0/slot1 may start exactly one approved replay;
+- if that approved replay is started and fails before producing a canonical
+  valid row, the runner MUST STOP for Supervisor review;
+- it must NOT automatically start a second model replay for this key.
 
 ---
 
-## 6. Runner must be frozen BEFORE the first DEV outcome
+## 3. Commit the regression gate BEFORE replay
 
-Implement a dedicated Stage 0A runner, e.g.:
+Before any new Qwen request:
 
-`scripts/formal_v22_stage0a_action_format.py`
+1. run targeted Stage 0A tests;
+2. run existing adapter/project tests relevant to TermiGen;
+3. update:
+   `docs/evidence/formal_v22/formal_v22_stage0a_engineering_amendment_001.json`
+4. set its status to:
+   `SUPERVISOR_APPROVED_PENDING_REPLAY`
+5. record:
+   - incident commit;
+   - repaired runner SHA;
+   - regression test SHA;
+   - test results;
+   - this Supervisor-authorization commit;
+   - replay_count_allowed = 1;
+   - same_slot = true;
+   - same_seed = 42;
+   - scientific_outcome_replaced = false;
+   - prior_valid_outcome_exists = false.
 
-Before any Qwen inference:
+Commit/push this pre-resume gate.
 
-1. add/update tests;
-2. run the project tests;
-3. create/update the execution-freeze evidence;
-4. commit and push the runner + tests + freeze;
-5. only then start Stage 0A.
-
-The pre-inference freeze must include:
-- runner SHA / commit;
-- exact model hashes;
-- exact 12-task manifest hash;
-- budget ladder;
-- context formula;
-- horizon=4;
-- dual stops;
-- sampling parameters;
-- seed formula;
-- pass rule;
-- stop-cause schema;
-- output ledger schema;
-- assertion `stage0a_model_calls_before_execution_freeze = 0`.
-
-Do not run the model from uncommitted experimental code.
+NO Qwen request before that commit.
 
 ---
 
-## 7. Sampling policy
+## 4. Approved replay
 
-Unless an already-frozen Stage 0A artifact states otherwise, preserve the
-v2.1 screening sampling semantics:
+After the regression-gate commit is pushed:
 
-- temperature = 0.7
-- top_p = 0.95
-- min_p = 0
-- top_k = -1
-- one response per rollout
-- multi-turn conversation = true
+Replay exactly:
 
-Do not change sampling by budget.
+- generation budget: 256
+- DEV index: 0
+- task: `R_package_dependency_missing_medium`
+- rollout slot: 1
+- effective seed: 42
 
-Record all effective sampling parameters in every row or via a frozen
-sampling-config ID.
+Required event metadata:
 
----
+- `same_slot_same_seed_infra_replay = true`
+- `replay_ordinal = 1`
+- `original_request_aborted_before_evidence_boundary = true`
+- parent incident commit
+- repaired runner SHA
 
-## 8. Seeds and rollout count
+This replay is the canonical Stage 0A slot1 outcome if and only if:
 
-For each ACTUALLY evaluated budget:
+- exact engine token count is present;
+- raw output is fsynced;
+- canonical parser classification is recorded;
+- environment processing follows the frozen protocol;
+- final rollout row is valid.
 
-- 12 DEV tasks;
-- exactly 4 independent rollouts per task;
-- total = 48 rollouts per budget.
-
-Use the already frozen seed formula from:
-
-`formal_v22_stage0a_scaffold_freeze.json`
-
-and verify seed uniqueness before execution.
-
-Do not add replacement rollouts.
-
-Do not rerun a completed valid key because reward/action format was poor.
-
-A retry is allowed only for a clearly classified infrastructure failure under
-the existing exact-recovery policy; preserve original model output if already
-generated and fail closed if exact recovery is impossible.
+Do NOT compare reward to the lost first request; it is unavailable.
 
 ---
 
-## 9. Sequential budget escalation rule
+## 5. Replay failure rule
 
-This is crucial.
+If this one approved replay fails BEFORE a valid canonical rollout row:
 
-### Budget G=256
-Run ALL 48 frozen rollouts.
-Then calculate the engineering gate.
+- do not make another model call for G256/dev0/slot1;
+- preserve all evidence;
+- stop:
+  `BLOCKED_STAGE0A_INTEGRITY_REPLAY_FAILED`.
 
-- If PASS → select G=256 and STOP Stage 0A.
-- If FAIL → freeze its complete result, then proceed to G=512.
+If raw assistant output and exact token metadata HAVE already been fsynced,
+but a later environment/verifier/lifecycle issue occurs:
 
-### G=512
-Only run if 256 failed.
-Run ALL 48.
-Then calculate gate.
-
-- PASS → select G=512 and STOP.
-- FAIL → proceed to 1024.
-
-Repeat identically for 1024 and 2048.
-
-Do NOT:
-- stop a budget halfway because early numbers look good/bad;
-- choose budget based on task reward;
-- skip directly to a larger budget;
-- continue to a larger budget after a smaller one passes.
-
-If 2048 also fails:
-
-`BLOCKED_ACTION_FORMAT_GATE`
+- do not resample the model;
+- recover/continue from the sealed raw trajectory if the frozen recovery
+  mechanism permits exact continuation;
+- otherwise stop for Supervisor review.
 
 ---
 
-## 10. Canonical action taxonomy
+## 6. If replay succeeds, resume Stage 0A normally
 
-For every model turn, save raw assistant text first, then classify using the
-canonical parser as exactly one:
+After the one replay produces a valid canonical slot1 row:
 
-1. `valid_command`
-2. `valid_done`
-3. `parser_invalid`
+Continue the frozen Stage 0A G=256 cell in exact canonical order through the
+remaining 47 slots.
 
-Before any environment command executes, fsync:
-- rollout identity;
-- task identity;
-- budget G;
-- effective seed;
-- turn index;
-- raw assistant output;
-- raw output hash;
-- engine stop reason;
-- canonical action class;
-- parsed command if present.
+Rules from the parent task remain unchanged:
 
-This preserves exact recovery capability.
+- all 48 canonical outcomes required before gate calculation;
+- no reward-based stopping;
+- parser-invalid is data, not retry;
+- no replacement rollouts;
+- dual stops unchanged;
+- max turns = 4;
+- G=256 and max_input_length=40448;
+- exact engine-token count is the primary cap metric;
+- raw-output fsync before every env action;
+- training / RLSD teacher / critic / guideline / blind eval remain zero.
 
----
+After all 48 G=256 canonical rollouts:
 
-## 11. Structured stop-cause instrumentation
+- compute the frozen engineering gate;
+- PASS → select G=256 and STOP Stage 0A;
+- FAIL → seal G=256 and then proceed to G=512 under the already-frozen ladder.
 
-Do not reuse the ambiguous v2.1 `termination_reason` as the primary episode
-taxonomy.
-
-Record raw engine stop reason separately.
-
-Record explicit structured episode/turn causes as applicable:
-
-- `model_eos`
-- `stop_string_command`
-- `stop_string_done`
-- `generation_max_tokens`
-- `conversation_context_limit`
-- `max_turns_without_done`
-- `environment_done`
-- `command_timeout`
-- `outer_lifecycle_timeout`
-- `parser_invalid`
-- `verifier_finalize_boundary`
-
-The schema must distinguish:
-- the model-generation reason;
-- parser validity;
-- environment/episode termination.
-
-Do not collapse these into one field.
+Do not change this based on observed rewards.
 
 ---
 
-## 12. Token-cap metrics
+## 7. Required accounting
 
-For each raw assistant output, record the actual returned token count from the
-generation engine when available.
+From now on keep separate counters:
 
-Also optionally record tokenizer-reconstructed count for audit.
+### Model request counters
+- total Qwen requests started;
+- aborted infrastructure requests;
+- approved same-slot recovery requests.
 
-For gate calculation define:
+### Scientific/engineering outcome counters
+- canonical Stage 0A rollout rows;
+- unique canonical keys;
+- valid completed outcomes.
 
-`near_cap = actual_generated_tokens >= ceil(0.95 * G)`
+The aborted first request MUST NOT be counted as:
+- a completed rollout;
+- a failure reward;
+- a parser-invalid turn;
+- a near-cap turn.
 
-If an exact engine-generated-token count is unavailable, STOP before formal
-Stage 0A execution and fix instrumentation; do not silently substitute a
-reconstructed proxy for the primary gate.
-
-This is necessary because token-cap behavior is the primary scientific
-diagnostic.
-
----
-
-## 13. Frozen engineering gate
-
-For a completed budget cell, compute:
-
-### A. Fully parser-valid rollout fraction
-
-A rollout is fully parser-valid iff:
-
-> every model turn in that rollout is canonical `valid_command` or
-> `valid_done`.
-
-PASS requires:
-
-`>= 0.80`
-
-### B. Parser-invalid turn fraction
-
-`parser_invalid_turns / all_model_turns <= 0.20`
-
-### C. Near-generation-cap turn fraction
-
-`near_cap_turns / all_model_turns <= 0.20`
-
-### D. Command-timeout rollout fraction
-
-`rollouts_with_command_timeout / 48 <= 0.05`
-
-### E. Lifecycle integrity
-
-`unexplained_lifecycle_or_teardown_failures == 0`
-
-A budget passes only if ALL five pass.
-
-Reward is not part of this gate.
+It MUST remain in the engineering incident accounting.
 
 ---
 
-## 14. Environment/verifier behavior
+## 8. Evidence updates
 
-These remain real Terminal DEV episodes.
-
-- fresh persistent episode per rollout;
-- student cannot see verifier/tests;
-- command timeout from frozen task.toml;
-- verifier material appears only at terminal boundary;
-- final reward may be recorded descriptively.
-
-Important:
-
-A parser-invalid model output is an Agent turn, not an infrastructure error.
-Preserve it as data and continue according to the frozen environment/max-turn
-logic.
-
-Do not resample it.
-
----
-
-## 15. Scientific counters that MUST remain zero
-
-Throughout Stage 0A:
-
-- optimizer updates = 0
-- training trajectories = 0
-- RLSD teacher forwards = 0
-- hindsight critic calls = 0
-- privileged guideline generation/use = 0
-- blind primary/alternate calls = 0
-- formal evaluation trajectories = 0
-
-Only DEV Qwen action-format rollouts are authorized.
-
----
-
-## 16. Output / evidence
-
-Use a dedicated output root under:
-
-`/mnt/data/ywj/formal_v22_stage0a_action_format/`
-
-Append-only ledger.
-
-Create in GitHub:
+Update/create as execution proceeds:
 
 - `docs/76_FORMAL_V22_STAGE0A_ACTION_FORMAT_RESULTS.md`
-- `docs/evidence/formal_v22/formal_v22_stage0a_execution_freeze.json`
+- `docs/evidence/formal_v22/formal_v22_stage0a_engineering_amendment_001.json`
 - `docs/evidence/formal_v22/formal_v22_stage0a_rollouts.jsonl`
 - `docs/evidence/formal_v22/formal_v22_stage0a_budget_summary.json`
-- `docs/evidence/formal_v22/formal_v22_stage0a_selected_scaffold.json`
+- selected scaffold only if a complete budget passes.
 
-The selected-scaffold artifact must be created only after a budget passes.
-
-If all budgets fail, selected scaffold must be null.
+Do not rewrite the incident file to hide the original failure.
 
 ---
 
-## 17. Resource / recovery safeguards
+## 9. Final statuses
 
-- all mutable writes under `/mnt/data/ywj`;
-- server emergency free-space floor = 60 GB;
-- no sudo/global changes;
-- no broad kill/prune;
-- clean only exact project-owned Ray/vLLM/Apptainer resources;
-- preserve append-only completed rows on interruption;
-- raw model output must be fsync'd before command execution;
-- fail closed on verifier/recovery ambiguity.
-
-GPU: use the same 4-GPU inference topology already validated for Qwen3-8B.
-
----
-
-## 18. Stop after Stage 0A
-
-Allowed final statuses:
+Allowed:
 
 - `STAGE0A_SCAFFOLD_SELECTED`
 - `BLOCKED_ACTION_FORMAT_GATE`
+- `BLOCKED_STAGE0A_INTEGRITY_REPLAY_FAILED`
 - `BLOCKED_STAGE0A_STOP_CONTRACT`
 - `BLOCKED_STAGE0A_CONTEXT_BUDGET`
 - `BLOCKED_STAGE0A_INFRA`
 - `BLOCKED_STAGE0A_INTEGRITY`
 
-Even if a budget passes:
+STOP after Stage 0A.
 
-**STOP FOR SUPERVISOR REVIEW.**
-
-Do not automatically start Stage 0B.
+No Stage 0B is authorized.
