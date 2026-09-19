@@ -1,6 +1,6 @@
 {
   "schema_version": "formal_v22_stage0a_scaffold_freeze_v1",
-  "status": "BLOCKED_STAGE0A_DEV_IDENTITIES",
+  "status": "STAGE0A_DEV_RUNTIME_READY_FOR_SUPERVISOR",
   "freeze_scope": "Preflight-only freeze; no Stage 0A rollout is authorized by this artifact.",
   "model": {
     "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
@@ -50,7 +50,7 @@
     "rollouts_per_task_per_cell": 4,
     "seed_base": 42,
     "seed_formula": "effective_seed = 42 + (((dev_index_zero_based * 4) + budget_index_zero_based) * 4) + (rollout_slot_one_based - 1)",
-    "task_identity_preflight_status": "BLOCKED_STAGE0A_DEV_IDENTITIES",
+    "task_identity_preflight_status": "STAGE0A_DEV_RUNTIME_READY_FOR_SUPERVISOR",
     "task_identity_evidence": "docs/evidence/formal_v22/formal_v22_stage0a_dev_identity_preflight.json"
   },
   "timeouts": {

@@ -1,0 +1,590 @@
+{
+  "schema_version": "formal_v22_stage0a_dev_sif_materialization_v1",
+  "status": "PASS",
+  "scope": "Eight missing frozen DEV SIFs plus read-only recheck of four existing SIFs",
+  "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+  "output_root": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization",
+  "server_emergency_floor_bytes": 60000000000,
+  "final_server_free_bytes": 491752464384,
+  "new_tasks": [
+    {
+      "task_id": "Rscript_segfault_debugging_hard",
+      "freeze_index_zero_based": 1,
+      "ordered_index_one_based": 2,
+      "source_relative_path": "environments_harbor/Rscript_segfault_debugging_hard",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "18b4de9460dcb3bfde9559a5605ea3350345454f676f7528c4870cdbdeebfcf0",
+        "instruction_sha256": "5f0526bb8b8df97a5278a1111cf6ac6e8aae005b95d49287085f8b644ad87091",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "b9d50ef6e61d2bceb856a1a9210c5f7282016282afa4abfa8b13031c34d6f663",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 469966848,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/01_Rscript_segfault_debugging_hard.sif",
+        "sha256": "ba4d6e90da31db07405c8f36a8e122f85c9a3a070ac717c2f590957607410b0d"
+      },
+      "archive": {
+        "bytes": 502017536,
+        "sha256": "8a33fcf8cc44eab98a44a7c03fc22e8c546530d030e2e8e4be394d43e5b09ef2"
+      },
+      "tests_tree_sha256": "52bf1ab03716d2fdc72a0868208e122d8a95173a9f72cdd316c5bd40a261eaf3",
+      "server_free_bytes_before": 494872498176,
+      "server_free_bytes_after": 494402473984,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "Rscript_segfault_debugging_medium",
+      "freeze_index_zero_based": 2,
+      "ordered_index_one_based": 3,
+      "source_relative_path": "environments_harbor/Rscript_segfault_debugging_medium",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "3b680ac8f0a1bd63204ea6fde75c384e4a8f5963fb691bf3d8a35af25c0ac479",
+        "instruction_sha256": "4392a5bfbf563848edcc09b7bb4075b4b142cca033785ab3ea8cd8d3dcd935d9",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "af93f0bae37ae13496a2f4d3d30fc1acbb7e8018668c662969094f037fb69259",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 339095552,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/02_Rscript_segfault_debugging_medium.sif",
+        "sha256": "21254e2496f1e14501a221b8dcc6a0d998f89a7222dda5696de19a855c7f8ce9"
+      },
+      "archive": {
+        "bytes": 367789056,
+        "sha256": "5c646b8d866f3c9b228cb408d9cee07d9831415a19cb90e2fbe1bddcef9bdcad"
+      },
+      "tests_tree_sha256": "adea59a50f71ee4b3d6a5f2cb080850a3f1b31bfd6d6d988da356defbddc5e03",
+      "server_free_bytes_before": 494536683520,
+      "server_free_bytes_after": 494197530624,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "a_b_testing_models_hard",
+      "freeze_index_zero_based": 3,
+      "ordered_index_one_based": 4,
+      "source_relative_path": "environments_harbor/a_b_testing_models_hard",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "fe0a8233fc8ca515486cb6e4408122384bef9282aa5b3c02ca20a9e6a83d5559",
+        "instruction_sha256": "58353d4c74fd98d35b22e8b418b8d890a2e5ff784090722ee7277b4ef4d0b92b",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "7bc92275cce4daec6d0f934b6d1378eca8c6b3a2bee86f1a2b5ef3b8b1cc0a03",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 281686016,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/03_a_b_testing_models_hard.sif",
+        "sha256": "f1dcc6f50c7b0f047e06024c17fcb8246ed21871cb50d7ccd1241ee6fcb088b0"
+      },
+      "archive": {
+        "bytes": 308877312,
+        "sha256": "c274be6b586c0e000d12848e024a15bb088c46b49c560569eff36b215a8e040e"
+      },
+      "tests_tree_sha256": "064646d3b53571e48a72e6b952f30ffc59cd54c8da1057e9bc60f8400020c8e8",
+      "server_free_bytes_before": 494256435200,
+      "server_free_bytes_after": 493974687744,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "a_star_pathfinding_hard",
+      "freeze_index_zero_based": 5,
+      "ordered_index_one_based": 6,
+      "source_relative_path": "environments_harbor/a_star_pathfinding_hard",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "46dd35ee5f45f1b0a26506aba38fd8c00effed929f2b9ed46ce99efa0af45097",
+        "instruction_sha256": "4af94b4917330dd69644fa66acd9e8b19de26b9b7006dce83f214d4329700f69",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "c46bb63d37259118500317feb08a8b5094c94d6cbc79e9e54be2ae968c81972a",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 265785344,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/05_a_star_pathfinding_hard.sif",
+        "sha256": "8c4b2ae75293329a4de6e3f7941591a421b3bb629a493c33af384a544d98dd81"
+      },
+      "archive": {
+        "bytes": 292867584,
+        "sha256": "6e52bff32981422d0e79f2b8eb49ae38a435b23fe39eba7fe8fff492538c38fd"
+      },
+      "tests_tree_sha256": "36f9a1c106cdb707096d302391464a612afb698e1b4611100040532d3d9fafba",
+      "server_free_bytes_before": 493990690816,
+      "server_free_bytes_after": 493724844032,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "a_star_pathfinding_medium",
+      "freeze_index_zero_based": 6,
+      "ordered_index_one_based": 7,
+      "source_relative_path": "environments_harbor/a_star_pathfinding_medium",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "f02f002281ddb98785893feafc598181d5c5e96aa5420aeb220c590c1d2deda8",
+        "instruction_sha256": "8ae1d71be7ed9e8ac8d878d58ae7653713d41288113fd49eddad8cd46e711d17",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "feb7bc03d5d3e4e4c7141152cded4f9071dfb75de5a5ef5ccdeb74ad519a5490",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 261328896,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/06_a_star_pathfinding_medium.sif",
+        "sha256": "d1729caef6fbcbee4c981797a088edc446cb7833edad38a7f7968bf2e10b39fe"
+      },
+      "archive": {
+        "bytes": 288389120,
+        "sha256": "6da095dcd7a9b5e9914a97c5f33476241aa1ac456e73659df15db617de2ed9d9"
+      },
+      "tests_tree_sha256": "6c8f0c9e7fca2967025bdae5cf8e4c5a7451d6711b67195264097cd5b18b6ada",
+      "server_free_bytes_before": 493729312768,
+      "server_free_bytes_after": 493467918336,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "aar_android_library_packaging_hard",
+      "freeze_index_zero_based": 7,
+      "ordered_index_one_based": 8,
+      "source_relative_path": "environments_harbor/aar_android_library_packaging_hard",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "b4002d36347c9df1ff08ca04069d02c4da0cab7eb9972d048b5f0de38ebf9837",
+        "instruction_sha256": "d2ad9326cd33bd5713027f4750a21358f8c9bbcc4953bc46a2aaf9541d0f786d",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "6d70547b19f31c76af1e1721862ed28751c554a5f25252b188362da02d96fc6b",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 1192579072,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/07_aar_android_library_packaging_hard.sif",
+        "sha256": "6afd850cc28ae0a6c07403cc67e60450d676a4354f1e1785354392536ce9ab4a"
+      },
+      "archive": {
+        "bytes": 1229651456,
+        "sha256": "3e0201f4b5fe6d39c6beedc3a4ff9ac58d4067922b59ff85c63c4ba115145ee5"
+      },
+      "tests_tree_sha256": "7f5cacd4112d423bb253c0baae1bbb19d9ec238e2099f26b2afde15c32753794",
+      "server_free_bytes_before": 492526645248,
+      "server_free_bytes_after": 491334004736,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "abc_synthesis_optimization_hard",
+      "freeze_index_zero_based": 9,
+      "ordered_index_one_based": 10,
+      "source_relative_path": "environments_harbor/abc_synthesis_optimization_hard",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "4e55f7b1a2c9a9d675b9654bc5af46e09f0331eb65ccf96401d86ab1bb8ee8b7",
+        "instruction_sha256": "880c47dad63101cbb05eeb0e3e3d621ccd5f7b4437106b2da5b1fe319c311c53",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "20c75b5ee732d48df2b8fdd8aca7793566fb7ef4a72839949f9974cc89ddb3cf",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 261328896,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/09_abc_synthesis_optimization_hard.sif",
+        "sha256": "87a4b6c0509c7612e329478d19ab261f6576e2208010afece8b82534393a0e9a"
+      },
+      "archive": {
+        "bytes": 288397312,
+        "sha256": "c30f6c7b9393b1ddf8f2666598e12841972b28c76076ce18bf7b9fade7ff1a37"
+      },
+      "tests_tree_sha256": "3d095adde28ba20ac853b1a5d509ac49ffe36664d9673df854e8f44f607ad016",
+      "server_free_bytes_before": 492275249152,
+      "server_free_bytes_after": 492013862912,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    },
+    {
+      "task_id": "abi_compliance_checker_tool_hard",
+      "freeze_index_zero_based": 11,
+      "ordered_index_one_based": 12,
+      "source_relative_path": "environments_harbor/abi_compliance_checker_tool_hard",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "5a5b9f1806683ac7b7b10cb95e3f2fb3bb926553fe7a02b06390724d55d1b0e7",
+        "instruction_sha256": "e715cb63c27bdb4fe1a3c6b9df46f32dd38382f2a33cf8ed9c917f5aee33a9a5",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "5119a743daef90fc7cfd64be3908adc37149045f0a93dd772c9f6770c6b42a95",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "NEW_MATERIALIZED",
+      "sif": {
+        "bytes": 261328896,
+        "path": "/mnt/data/ywj/formal_v22_stage0a_dev_materialization/sif/11_abi_compliance_checker_tool_hard.sif",
+        "sha256": "38ed538fe11646b6041fc141c8fe136534a36e47444587600f78e7005fa81b1e"
+      },
+      "archive": {
+        "bytes": 288392704,
+        "sha256": "69fdc9327787a1d9acab0a70b3d9b80fb5959886b3c043122122206f52c23054"
+      },
+      "tests_tree_sha256": "d687903fce6301b014ec21a779c2f3bbaa0ed8e561ba7bb83eb48f087528760a",
+      "server_free_bytes_before": 492013854720,
+      "server_free_bytes_after": 491752464384,
+      "cleanup": {
+        "local_archive_deleted": true,
+        "local_image_deleted": true,
+        "server_relay_deleted": true,
+        "buildkit_cache_pruned": false
+      }
+    }
+  ],
+  "existing_tasks": [
+    {
+      "task_id": "R_package_dependency_missing_medium",
+      "freeze_index_zero_based": 0,
+      "ordered_index_one_based": 1,
+      "source_relative_path": "environments_harbor/R_package_dependency_missing_medium",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "897131244ce48a76210f534dc5ed54bcab838e7cfb9bc645c638628bc4a7c1c6",
+        "instruction_sha256": "5b441fd05b73ff573ba2a489c81f852bfed27279f91510c50339dfc708068457",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "ba8e8352d2ba69e330bb496daa0d0bb0b07b0901641d6633d50bf3a654d6e58b",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "EXISTING_RECHECKED",
+      "sif": {
+        "path": "/mnt/data/ywj/formal_v21_runtime/import/termigen_R_package_dependency_missing_medium_03bddac_linux_amd64.sif",
+        "bytes": 469966848,
+        "sha256": "3ada442106af3eeffd0003b0544a81214d0c852a6b8722a54f748e4bc9df0bfa"
+      },
+      "recheck_method": "read-only SIF bytes/SHA256 plus fresh reset, hidden-test isolation, persistent marker, pristine verifier, close"
+    },
+    {
+      "task_id": "a_b_testing_models_medium",
+      "freeze_index_zero_based": 4,
+      "ordered_index_one_based": 5,
+      "source_relative_path": "environments_harbor/a_b_testing_models_medium",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "813196179b0cda68cd9745b41f86ae1f46fe2f32b3152123c8aec73976765917",
+        "instruction_sha256": "66bad200d48e49d580082c9b30481f382a7b8b4a7b140e347f21d2d10ddb309e",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "aab7b92376907f486e251436f14f352f7fad6b7677449867f99cf803b8064e0f",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "EXISTING_RECHECKED",
+      "sif": {
+        "path": "/mnt/data/ywj/formal_v21_runtime/breadth_import_retry_ignore_subuid/termigen_a_b_testing_models_medium_03bddac_linux_amd64.sif",
+        "bytes": 277618688,
+        "sha256": "e3cd3032ca6497c0247da051105b2ff886435ab12768be01b89496d0cbe8c750"
+      },
+      "recheck_method": "read-only SIF bytes/SHA256 plus fresh reset, hidden-test isolation, persistent marker, pristine verifier, close"
+    },
+    {
+      "task_id": "aar_android_library_packaging_medium",
+      "freeze_index_zero_based": 8,
+      "ordered_index_one_based": 9,
+      "source_relative_path": "environments_harbor/aar_android_library_packaging_medium",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "e0489d169d9519fd6e7826860cdb873478f111514857bb679d556611ae9139fa",
+        "instruction_sha256": "6095f7111152dec6bf605801c931db095242eb41c350d5e1e189fe54c149d528",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "ce95893e7c68ead196dac5e17de12541c82fdf1723ee805a4c3c9f9871c5dae9",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "EXISTING_RECHECKED",
+      "sif": {
+        "path": "/mnt/data/ywj/formal_v21_runtime/breadth_import_retry_ignore_subuid/termigen_aar_android_library_packaging_medium_03bddac_linux_amd64.sif",
+        "bytes": 774516736,
+        "sha256": "2eb173c6258531af28fbfc593d06838cd403a06d126bd110a2cc58afa9aca404"
+      },
+      "recheck_method": "read-only SIF bytes/SHA256 plus fresh reset, hidden-test isolation, persistent marker, pristine verifier, close"
+    },
+    {
+      "task_id": "abc_synthesis_optimization_medium",
+      "freeze_index_zero_based": 10,
+      "ordered_index_one_based": 11,
+      "source_relative_path": "environments_harbor/abc_synthesis_optimization_medium",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "source_hashes": {
+        "tree_sha256": "b7c5849fd3c118d97c12480929a68eaf31c3a20c2abb3388a7048ecd1fdb6432",
+        "instruction_sha256": "474af640877e77ae630c104a62f8b4982be2a818a459e7255839245a90dce798",
+        "task_toml_sha256": "4233b08ebbdd923f63ab32264a16edb24c2acfdd45a8101da8f5eb9f6700e3f6",
+        "dockerfile_sha256": "404527158eb300ffd66ccd907434747d6a08af39bed210df4de3e76473fc8e5c",
+        "test_sh_sha256": "7b59d3fb5796cc2610fe0336f9abb49f9552323d07b7610cb6a8b8168c7385ba"
+      },
+      "status": "PASS",
+      "checks": {
+        "fresh_reset": "PASS",
+        "persistent_episode": "PASS",
+        "student_phase_isolation": "PASS",
+        "pristine_verifier": "PASS",
+        "teardown": "PASS"
+      },
+      "scientific_counters": {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "training_trajectories": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "privileged_guideline_uses": 0,
+        "blind_evaluation_trajectories": 0
+      },
+      "artifact_kind": "EXISTING_RECHECKED",
+      "sif": {
+        "path": "/mnt/data/ywj/formal_v21_runtime/breadth_import_retry_ignore_subuid/termigen_abc_synthesis_optimization_medium_03bddac_linux_amd64.sif",
+        "bytes": 261328896,
+        "sha256": "1c54dfbdee9e1643d96753562d1e90d173fb65b728ef0750b1636f07b51721b1"
+      },
+      "recheck_method": "read-only SIF bytes/SHA256 plus fresh reset, hidden-test isolation, persistent marker, pristine verifier, close"
+    }
+  ],
+  "test_gate": {
+    "server_pytest_result": "18 passed in 14.44s",
+    "qwen_started": false,
+    "ray_started": false,
+    "vllm_started": false
+  },
+  "integrity": {
+    "frozen_identities": 12,
+    "unique_ids": 12,
+    "all_sif_checks_pass": true,
+    "all_runtime_checks_pass": true,
+    "no_confirmatory_identity_consumed": true
+  }
+}
