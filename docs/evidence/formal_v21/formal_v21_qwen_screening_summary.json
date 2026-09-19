@@ -1,0 +1,866 @@
+[
+  {
+    "ordered_index": 14,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 1,
+    "successes": 0,
+    "task_id": "tcpdump_permission_denied_interface_hard"
+  },
+  {
+    "ordered_index": 15,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 2,
+    "successes": 0,
+    "task_id": "gcc_stack_usage_analysis_medium"
+  },
+  {
+    "ordered_index": 16,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 3,
+    "successes": 1,
+    "task_id": "ios_jailbreak_tweak_development_hard"
+  },
+  {
+    "ordered_index": 17,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 4,
+    "successes": 0,
+    "task_id": "great_expectations_validation_medium"
+  },
+  {
+    "ordered_index": 18,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 5,
+    "successes": 0,
+    "task_id": "datetime_timezone_normalization_medium"
+  },
+  {
+    "ordered_index": 19,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 6,
+    "successes": 0,
+    "task_id": "continual_learning_ewc_hard"
+  },
+  {
+    "ordered_index": 20,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 7,
+    "successes": 0,
+    "task_id": "tsne_visualization_medium"
+  },
+  {
+    "ordered_index": 21,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 8,
+    "successes": 0,
+    "task_id": "gzip_compression_middleware_medium"
+  },
+  {
+    "ordered_index": 22,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 9,
+    "successes": 0,
+    "task_id": "angr_symbolic_execution_medium"
+  },
+  {
+    "ordered_index": 23,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 10,
+    "successes": 0,
+    "task_id": "terraform_provider_version_constraint_medium"
+  },
+  {
+    "ordered_index": 24,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 11,
+    "successes": 0,
+    "task_id": "dvc_large_file_tracking_medium"
+  },
+  {
+    "ordered_index": 25,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 12,
+    "successes": 0,
+    "task_id": "xcuitest_ios_automation_medium"
+  },
+  {
+    "ordered_index": 26,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 13,
+    "successes": 0,
+    "task_id": "vulkan_shader_object_ext_hard"
+  },
+  {
+    "ordered_index": 27,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 14,
+    "successes": 0,
+    "task_id": "websocket_reconnection_exponential_backoff_hard"
+  },
+  {
+    "ordered_index": 28,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 15,
+    "successes": 0,
+    "task_id": "oauth2_token_refresh_failure_medium"
+  },
+  {
+    "ordered_index": 29,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 16,
+    "successes": 0,
+    "task_id": "loop_unrolling_optimization_medium"
+  },
+  {
+    "ordered_index": 30,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 17,
+    "successes": 1,
+    "task_id": "opengl_multisampled_texture_sampling_hard"
+  },
+  {
+    "ordered_index": 31,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 18,
+    "successes": 0,
+    "task_id": "gatk_vqsr_training_sets_medium"
+  },
+  {
+    "ordered_index": 32,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 19,
+    "successes": 0,
+    "task_id": "memory_leak_training_medium"
+  },
+  {
+    "ordered_index": 33,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 20,
+    "successes": 0,
+    "task_id": "label_smoothing_implementation_medium"
+  },
+  {
+    "ordered_index": 34,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 21,
+    "successes": 0,
+    "task_id": "opposition_king_endgame_medium"
+  },
+  {
+    "ordered_index": 35,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 22,
+    "successes": 0,
+    "task_id": "postgresql_jsonb_indexing_hard"
+  },
+  {
+    "ordered_index": 36,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 23,
+    "successes": 0,
+    "task_id": "glucose_syrup_parallel_portfolio_hard"
+  },
+  {
+    "ordered_index": 37,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 24,
+    "successes": 0,
+    "task_id": "luks_encrypted_volume_cracking_hard"
+  },
+  {
+    "ordered_index": 38,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 25,
+    "successes": 0,
+    "task_id": "out_of_tree_build_cmake_medium"
+  },
+  {
+    "ordered_index": 39,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 26,
+    "successes": 0,
+    "task_id": "arrow_flight_data_transfer_hard"
+  },
+  {
+    "ordered_index": 40,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 27,
+    "successes": 0,
+    "task_id": "ldd_shared_library_dependencies_hard"
+  },
+  {
+    "ordered_index": 41,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 28,
+    "successes": 0,
+    "task_id": "rabbitmq_queue_overflow_medium"
+  },
+  {
+    "ordered_index": 42,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 29,
+    "successes": 0,
+    "task_id": "openmp_barrier_sync_overhead_hard"
+  },
+  {
+    "ordered_index": 43,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 30,
+    "successes": 0,
+    "task_id": "sqlmap_injection_exploit_hard"
+  },
+  {
+    "ordered_index": 44,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 31,
+    "successes": 0,
+    "task_id": "ss_recv_q_send_q_analysis_medium"
+  },
+  {
+    "ordered_index": 45,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 32,
+    "successes": 0,
+    "task_id": "convex_hull_graham_scan_medium"
+  },
+  {
+    "ordered_index": 46,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 33,
+    "successes": 0,
+    "task_id": "steghide_steganography_detection_hard"
+  },
+  {
+    "ordered_index": 47,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 34,
+    "successes": 0,
+    "task_id": "cmake_export_compile_commands_medium"
+  },
+  {
+    "ordered_index": 48,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 35,
+    "successes": 0,
+    "task_id": "picosat_incremental_assumptions_hard"
+  },
+  {
+    "ordered_index": 49,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 36,
+    "successes": 0,
+    "task_id": "gunicorn_worker_timeout_killing_medium"
+  },
+  {
+    "ordered_index": 50,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 37,
+    "successes": 0,
+    "task_id": "dask_array_chunk_alignment_medium"
+  },
+  {
+    "ordered_index": 51,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 38,
+    "successes": 0,
+    "task_id": "ray_actor_died_unexpectedly_medium"
+  },
+  {
+    "ordered_index": 52,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 39,
+    "successes": 0,
+    "task_id": "trinity_assembly_memory_requirements_hard"
+  },
+  {
+    "ordered_index": 53,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 40,
+    "successes": 0,
+    "task_id": "hibernate_lazy_initialization_exception_hard"
+  },
+  {
+    "ordered_index": 54,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 41,
+    "successes": 0,
+    "task_id": "grpc_reflection_enumeration_hard"
+  },
+  {
+    "ordered_index": 55,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 42,
+    "successes": 0,
+    "task_id": "jwt_asymmetric_key_validation_medium"
+  },
+  {
+    "ordered_index": 56,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 43,
+    "successes": 0,
+    "task_id": "aircrack_wifi_analysis_hard"
+  },
+  {
+    "ordered_index": 57,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 44,
+    "successes": 0,
+    "task_id": "spark_structured_streaming_checkpoint_hard"
+  },
+  {
+    "ordered_index": 58,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 45,
+    "successes": 0,
+    "task_id": "msgpack_serialization_performance_hard"
+  },
+  {
+    "ordered_index": 59,
+    "qualifier": true,
+    "rewards": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 46,
+    "successes": 3,
+    "task_id": "distributed_lock_redlock_medium"
+  },
+  {
+    "ordered_index": 60,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 47,
+    "successes": 0,
+    "task_id": "hydra_brute_force_medium"
+  },
+  {
+    "ordered_index": 61,
+    "qualifier": false,
+    "rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rollouts_completed": 8,
+    "screen_rank": 48,
+    "successes": 0,
+    "task_id": "jest_async_test_timeout_hard"
+  }
+]

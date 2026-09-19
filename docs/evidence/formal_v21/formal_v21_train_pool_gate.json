@@ -1,0 +1,48 @@
+{
+  "schema_version": "formal_v21_train_pool_gate_v1",
+  "status": "BLOCKED_TRAIN_POOL",
+  "screening": {
+    "candidate_count": 48,
+    "valid_trajectory_count": 384,
+    "ledger_sha256": "234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb",
+    "reward_success_total": 5,
+    "reward_failure_total": 379,
+    "aggregate_success_rate": 0.013020833333333334,
+    "qualifier_rule": "successes in [2, 6] out of 8",
+    "qualifier_count": 1,
+    "required_qualifier_count": 6,
+    "qualifiers": [
+      {
+        "screen_rank": 46,
+        "ordered_index": 59,
+        "task_id": "distributed_lock_redlock_medium",
+        "successes": 3,
+        "rollouts": 8,
+        "rewards": [0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0]
+      }
+    ]
+  },
+  "integrity": {
+    "unique_rank_slot_keys": 384,
+    "expected_rank_slot_keys": 384,
+    "duplicate_keys": 0,
+    "missing_keys": 0,
+    "effective_seed_formula_verified": true,
+    "all_rewards_binary": true,
+    "rank30_slot1_same_slot_same_seed_replay_only": true,
+    "extra_ninth_rollout": false
+  },
+  "scientific_counters": {
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_calls": 0,
+    "privileged_guidelines_generated": 0,
+    "privileged_guidelines_used": 0,
+    "blind_primary_rollouts": 0,
+    "blind_alternate_rollouts": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "formal_v21_training_must_not_start": true,
+  "selected_formal_six_task_training_set": null,
+  "interpretation": "A preregistered train-pool feasibility/data-gate failure, not an RLSD, Hindsight, or Hierarchical algorithm result."
+}
