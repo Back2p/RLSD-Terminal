@@ -124,7 +124,11 @@ def build_config(model_path: str):
                     "seed": SCREEN_SEED,
                 },
             },
-            "trainer": {"seed": SCREEN_SEED, "policy": {"model": {"path": model_path}}},
+            "trainer": {
+                "seed": SCREEN_SEED,
+                "policy": {"model": {"path": model_path}},
+                "placement": {"colocate_all": False},
+            },
             "environment": {"skyrl_gym": {"max_env_workers": 1}},
         }
     )
