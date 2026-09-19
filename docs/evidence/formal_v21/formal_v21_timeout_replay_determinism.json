@@ -1,0 +1,20 @@
+{
+  "schema_version": "formal_v21_timeout_replay_determinism_v1",
+  "status": "DEV_DETERMINISTIC_REPLAY_PASS",
+  "task_id": "R_package_dependency_missing_medium",
+  "effective_seed": 274,
+  "fresh_inference_engine_lifecycles": 2,
+  "first_assistant_output_byte_for_byte_equal": true,
+  "first_assistant_output_bytes": [1200, 1200],
+  "first_assistant_output_sha256": [
+    "b9be6adc9463fb41577abbbed80a2716699b9bc05e7da5cb379474fb021bd6cd",
+    "b9be6adc9463fb41577abbbed80a2716699b9bc05e7da5cb379474fb021bd6cd"
+  ],
+  "formal_screening_identity_touched": 0,
+  "verifier_called": false,
+  "training_started": false,
+  "runtime_notes": [
+    "vLLM 0.9.2/SkyRL inference-only teardown emitted the existing _model_update_group AttributeError warning; client teardown was caught and Ray actors/shutdown cleanup completed.",
+    "post-check showed zero GPU memory and no owned TermiGen instance."
+  ]
+}
