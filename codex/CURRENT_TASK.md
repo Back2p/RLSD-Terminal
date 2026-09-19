@@ -1,304 +1,298 @@
-# CURRENT TASK — Audit v2.1 Action Taxonomy and Refine v2.2 Scaffold Calibration
+# CURRENT TASK — Formal v2.2 Stage 0A DEV Scaffold / Token-Budget Calibration
 
-> Formal v2.1 remains scientifically CLOSED:
-> `BLOCKED_TRAIN_POOL`
+> Supervisor decision:
+> - Formal v2.1 remains CLOSED as `BLOCKED_TRAIN_POOL`.
+> - Corrected post-hoc diagnosis commit:
+>   `a4833a067b7207726a02f14634bb550cb4a78ab1`.
+> - Stage 0A ONLY is approved.
 >
-> Accepted closeout:
-> - `a2116cb11185849e05f559822bfd2f1de06426f3`
->
-> Existing post-hoc diagnosis / v2.2 proposal:
-> - `1465ca5073f2cd9d143137da6f15a210d1e6464e`
->
-> DO NOT run new model calls in this task.
-> DO NOT execute v2.2 yet.
->
-> This task audits a likely classification error in docs/72 and rewrites the v2.2 DEV calibration design accordingly.
+> Do NOT start Stage 0B, DEV-B, a new formal train-pool screen, guideline generation, teacher, critic, optimizer training, or blind evaluation.
 
 ---
 
-## 1. Why this audit is mandatory
+## 1. Non-negotiable token-budget principle
 
-The current diagnosis reports:
+Do NOT choose a small generation/input token cap merely to save compute.
 
-- total recorded turns = 1527
-- command turns = 319
-- invalid-action turns = 1207
-- explicit-done rollouts = 299
+For this project, token limits are engineering safety bounds, not arbitrary truncation targets.
 
-These numbers are not semantically compatible if “invalid action” means parser-invalid output.
+Required principles:
 
-In the formal adapter:
-- a valid `<command>...</command>` has a non-null postprocessed command;
-- a valid `<action>done</action>` has `postprocessed_action=None` but is VALID and terminal;
-- once done is parsed, the episode terminates, so one rollout cannot have multiple executed done turns.
+1. **Separate per-turn generation budget from conversation/context budget.**
+   - `max_generate_length` controls one assistant turn.
+   - `max_input_length` / model context controls accumulated conversation state.
+   - Do not use one as a hidden substitute for the other.
 
-Therefore at least 299 of the non-command turns are valid done turns, giving:
+2. **Read the actual frozen Qwen3-8B model/tokenizer configuration first.**
+   Record the native/model-supported context limit and any relevant RoPE/context settings.
+   Do not guess the ceiling.
 
-`1527 - 319 - 299 = 909`
+3. **Prefer natural stopping over truncation.**
+   The terminal protocol has two legal completion forms:
+   - `</command>`
+   - `</action>`
+   Audit the current stop-sequence behavior before DEV calls.
+   A legal `<action>done</action>` must not be forced to continue until a max-token cap merely because only `</command>` is configured as a generation stop.
 
-as the maximum possible parser-invalid turn count if those three categories are exhaustive.
+4. **A cap is acceptable only after DEV evidence shows it rarely binds.**
+   If outputs are repeatedly ending at the cap, that cap has failed the scaffold gate even if runtime cost is convenient.
 
-The reported 1207 invalid turns is therefore likely using an incorrect proxy such as
-`environment_action is None`.
-
-Do not preserve the 79.04% figure without re-derivation.
-
----
-
-## 2. Recompute turn action taxonomy from the immutable 384-row ledger
-
-Use ONLY:
-
-`docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl`
-
-SHA256 must remain:
-
-`234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb`
-
-Do not modify the ledger.
-
-For every recorded turn, use the SAME canonical parser:
-
-`terminal_rlsd.termigen_skyrl_env.extract_terminal_action(raw_assistant_text)`
-
-Classify each turn into exactly one:
-
-1. `valid_command`
-2. `valid_done`
-3. `parser_invalid`
-
-Cross-check against recorded metadata:
-- `environment_action`
-- `metadata.invalid_action`
-- `metadata.terminal_verifier`
-
-Required invariants:
-- three categories are mutually exclusive;
-- their counts sum exactly to 1527;
-- valid_done turn count must equal the actual number of executed done turns;
-- parser_invalid must not include valid done;
-- report any mismatch between canonical parser and stored metadata.
-
-Also recompute at rollout level:
-- rollouts with >=1 parser-invalid turn;
-- rollouts with zero parser-invalid turns;
-- rollouts ending by valid done;
-- rollouts ending after max-turn exhaustion with no done;
-- rollouts finalized by input/response length boundary where supported.
-
-Do not infer “invalid” from `postprocessed_action is None`.
+5. **Formal experiments may freeze a finite budget only AFTER Stage 0A selects it.**
+   Do not carry the old 256-token value forward by inertia.
 
 ---
 
-## 3. Audit the meaning of `termination_reason=length`
+## 2. Stage 0A purpose
 
-Current report says 382/384 rollouts have `termination_reason=length`.
+Answer:
 
-Read the frozen instrumentation implementation in:
-- `scripts/formal_v21_dev_integration_smoke.py::make_instrumented_generator`
-- screening runner provenance.
+> Can Qwen3-8B under a correct terminal-generation contract reliably finish a parser-valid command/done action without being truncated?
 
-Document precisely:
+The v2.1 evidence motivating this stage is frozen:
 
-- whether this field is the final vLLM generation stop reason, an episode-level termination reason, or can be overwritten by input-cap logic;
-- whether explicit-done episodes may still carry `termination_reason=length`;
-- whether it can be used to infer max-turn exhaustion;
-- whether it can distinguish:
-  - per-turn generation max-token exhaustion;
-  - conversation input-cap overflow;
-  - environment terminal completion.
+- total turns: 1527
+- valid command: 319
+- valid done: 1
+- parser-invalid: 1207
+- invalid outputs reconstructed at >=256 tokens: 1206/1207
+- unclosed-think invalid outputs: 1116/1207
 
-Do not use this field as an episode-terminal taxonomy unless the code semantics support it.
+Do not use task reward to select a Stage-0A configuration.
 
 ---
 
-## 4. Reconstruct generation-budget evidence from existing raw outputs
+## 3. DEV identities
 
-No new Qwen calls.
+Reuse the permanently frozen 12-task TermiGen DEV-only set from:
 
-For every recorded turn:
-- take `raw_assistant_text`;
-- tokenize it with the frozen Qwen3-8B tokenizer using a clearly documented reconstruction method;
-- record reconstructed output token length;
-- do not claim it is byte-for-byte identical to vLLM internal token count unless provable.
+`docs/evidence/formal_v21/termigen_dev_freeze.json`
 
-For each action class (valid_command / valid_done / parser_invalid), report:
-- count;
-- median reconstructed tokens;
-- p90/p95;
-- fraction at or near the frozen 256-token generation cap (define and state thresholds, e.g. >=250 and >=256 reconstructed tokens);
-- whether raw output contains:
-  - opening `<think>`;
-  - closing `</think>`;
-  - opening/closing `<command>`;
-  - opening/closing `<action>`.
+Before any new model call verify:
 
-For parser-invalid outputs, classify observable syntax failure:
-- thought-only / no action tag;
-- unclosed think;
-- partial/unclosed command tag;
-- plain text without valid action;
-- malformed action tag;
-- other.
+- exactly 12 unique DEV identities;
+- all remain excluded from any future formal train/blind set;
+- no identity overlaps the completed v2.1 48-task screen or frozen blind set;
+- all required SIF/runtime artifacts are available and structurally valid.
 
-Do not use hidden verifier/test content.
-
-Goal:
-determine whether the dominant scaffold failure is:
-- parser contract itself;
-- output truncation / insufficient 256-token generation budget;
-- thinking-mode verbosity;
-- turn horizon;
-- or a combination.
+Do not hand-pick easier replacements.
 
 ---
 
-## 5. Correct docs/72 evidence
+## 4. Pre-model-call scaffold audit
 
-Update:
+Before running any DEV Qwen generation, create:
 
-- `docs/72_FORMAL_V21_TRAIN_POOL_DIAGNOSIS.md`
-- `docs/evidence/formal_v21/formal_v21_train_pool_diagnosis.json`
+`docs/evidence/formal_v22/formal_v22_stage0a_scaffold_freeze.json`
 
-Preserve:
-- all reward counts;
-- qualifier result;
-- BLOCKED_TRAIN_POOL conclusion;
-- no algorithm-failure claim.
+and commit/push it.
 
-Correct:
-- invalid-action turn count/fraction;
-- invalid-action rollout count if needed;
-- termination-reason interpretation;
-- strongest observed scaffold signal.
+It must freeze:
 
-Add a short “metric correction” section explaining why the previous post-hoc classification was wrong if confirmed.
+### 4.1 Model/runtime
+- exact Qwen3-8B path + config/tokenizer hashes;
+- model-native context limit read from config;
+- SkyRL commit;
+- vLLM/Ray/PyTorch versions;
+- parser implementation/hash;
+- timeout/recovery semantics;
+- 4-GPU placement.
 
-This correction does NOT alter any Formal v2.1 outcome.
+### 4.2 Terminal generation contract
+Audit and freeze the correct stop behavior for BOTH legal action forms.
 
----
+The Stage-0A candidate scaffold must ensure:
+- a completed `</command>` can naturally terminate generation;
+- a completed `</action>` can naturally terminate generation;
+- parser semantics remain the canonical project parser;
+- stop strings do not remove required closing-tag text from the recorded raw output when `include_stop_str_in_output=true`.
 
-## 6. Refine v2.2 proposal — generation-format gate BEFORE horizon gate
+If current SkyRL/vLLM cannot safely support both stop strings with unchanged parsing, document the exact limitation and implement the smallest project-owned DEV-only scaffold fix before Stage 0A.
 
-Update:
+### 4.3 Thinking-mode implementation
+Do not simulate “nonthinking” by an ad-hoc system-prompt sentence.
 
-`docs/73_FORMAL_V22_TRAIN_POOL_CALIBRATION_PROPOSAL.md`
+Inspect the frozen tokenizer/chat-template/model-supported mechanism.
+Freeze the exact implementation for:
+- `current_thinking`
+- `explicit_nonthinking`
 
-Do NOT authorize execution.
-
-The new recommended Stage 0 must separate two questions:
-
-### Stage 0A — DEV generation/action-format calibration
-
-Use permanently DEV-only tasks.
-
-Before any DEV calls in the eventual execution protocol, freeze a SMALL candidate set of generation/scaffold configurations.
-
-At minimum compare the CURRENT baseline against prespecified larger per-turn generation budgets while holding horizon fixed.
-
-Recommended design to evaluate in the proposal:
-
-- horizon fixed = 4
-- max_generate_length candidates = [256, 512, 1024]
-- same Qwen3-8B checkpoint
-- same parser
-- same task prompts
-- same sampling policy/seeds
-- same timeout behavior
-- same student-visible environment
-- no success-reward criterion for choosing the config
-
-Primary Stage-0A engineering endpoints:
-- canonical parser valid-action fraction
-  (valid command OR valid done);
-- parser-invalid turn fraction;
-- near-generation-cap fraction;
-- lifecycle/timeout failure rate.
-
-Choose the smallest generation budget satisfying a preregistered action-format gate.
-
-If existing evidence shows that `enable_thinking` / chat-template thinking behavior is itself the dominant issue, the proposal may include a separately frozen thinking-mode comparison, but it must:
-- be explicit;
-- be DEV-only;
-- not be chosen adaptively after seeing task success rewards;
-- preserve a minimal number of configurations.
-
-### Stage 0B — DEV horizon calibration
-
-ONLY after a generation/action-format configuration passes Stage 0A:
-
-- compare horizons [4, 6, 8];
-- hold the selected generation/scaffold configuration fixed;
-- use engineering/interaction endpoints, not reward maximization, to choose horizon;
-- predeclare the smallest-horizon pass rule.
-
-This prevents “4 vs 6 vs 8” from being confounded by outputs that never form valid actions.
+If explicit nonthinking is not natively/auditably supported in this stack, remove that comparison BEFORE any DEV outcome and record why; do not invent a fake equivalent after seeing results.
 
 ---
 
-## 7. Do not freeze 288 as final Stage-1 N yet
+## 5. Token-budget calibration design
 
-The current proposal derives 288 from the v2.1 empirical qualifier rate under a scaffold now known to require calibration.
+Horizon stays fixed at 4 for all Stage-0A cells.
 
-After the scaffold changes, that 2.889% qualifier-rate estimate may no longer be relevant.
+### 5.1 Generation budget ladder
 
-Therefore revise the proposal so that:
+Do NOT freeze only [256, 512, 1024] as an arbitrary final range.
 
-- 288 may remain a COST REFERENCE / conservative cap;
-- it is NOT yet the final confirmatory window size.
+Use a predeclared geometric engineering ladder:
 
-Design a preregistered sample-size rule for the future protocol that uses a SEPARATE DEV-only capability-validation panel after Stage 0.
+`256 → 512 → 1024 → 2048`
 
-One scientifically acceptable structure:
+subject to the model-native context limit and memory feasibility.
 
-1. Stage 0A/0B tune scaffold on DEV-A tasks.
-2. Freeze the selected scaffold.
-3. Run a separate fixed DEV-B capability panel, excluded forever from train/blind.
-4. Estimate task-level 2..6/8 qualifier rate on DEV-B.
-5. Apply a PREDECLARED formula to choose fixed Stage-1 window size N, subject to a predeclared maximum such as 288.
-6. Freeze the fresh blind set and Stage-1 candidate identities BEFORE any target-model reward on those identities.
-7. If the formula requires N above the cap, stop as a train-pool feasibility failure rather than adaptively expanding.
+The ladder is evaluated by action-format/cap metrics, never by task reward.
 
-The proposal should specify candidate DEV-A / DEV-B panel sizes and a concrete sample-size formula, but this task must not execute them.
+For each thinking-mode branch:
+
+1. run 256;
+2. if the generation-cap bind rate / parser-format gate fails, proceed to 512;
+3. continue similarly to 1024 and then 2048;
+4. stop escalating that branch once the FIRST budget passes the frozen engineering gate;
+5. do not run larger budgets after a branch has passed;
+6. if 2048 still fails because outputs remain cap-bound, STOP that branch as
+   `TOKEN_BUDGET_NOT_CALIBRATED` rather than silently choosing 2048.
+
+This is deterministic sequential calibration, not reward-adaptive task selection.
+
+### 5.2 Conversation/context budget
+
+For each generation budget, set conversation/input capacity from the actual model context budget using a frozen formula that leaves sufficient room for the next generation.
+
+The formula must be committed before DEV calls.
+
+It must:
+- reserve the full configured generation budget;
+- reserve a documented safety margin;
+- never silently truncate conversation history merely to preserve the old `max_input_length=2048`;
+- stop/fail explicitly if the required history cannot fit.
+
+Do not automatically retain the old 2048 input limit.
 
 ---
 
-## 8. Keep the original scientific estimand unchanged
+## 6. Rollouts and seeds
 
-Formal v2.2 must still ultimately ask:
+For every actually evaluated Stage-0A cell:
 
-`Hierarchical − Hindsight`
+- 12 DEV tasks;
+- 4 frozen independent rollout seeds per task;
+- fresh episode per rollout;
+- same Qwen checkpoint;
+- same parser;
+- same horizon=4;
+- same task instruction;
+- same environment/verifier isolation;
+- same timeout semantics.
 
-The DEV scaffold calibration is engineering feasibility work only.
+Freeze the seed formula before the first model call.
 
-Do not:
-- use DEV success rewards to claim algorithm improvement;
-- reuse DEV-A or DEV-B as formal train/blind tasks;
-- alter Hierarchical/Hindsight credit formulas;
-- alter the final qualifier threshold without a separately justified protocol change;
-- touch the frozen v2.1 blind set.
+Do not run extra replacement rollouts based on reward or format outcome.
 
 ---
 
-## 9. Deliverable
+## 7. Primary engineering endpoints
 
-Commit/push the corrected diagnosis and revised proposal.
+For each evaluated cell report:
 
-Create additionally:
+### Turn-level
+- canonical `valid_command`;
+- canonical `valid_done`;
+- `parser_invalid`;
+- parser-valid action fraction =
+  `(valid_command + valid_done) / all model turns`;
+- reconstructed output-token distribution;
+- fraction at >=95% of configured generation cap;
+- fraction exactly/at configured cap;
+- unclosed-think count;
+- partial/unclosed-command count.
 
-`docs/evidence/formal_v21/formal_v21_action_taxonomy_audit.json`
+### Rollout-level
+Define **fully parser-valid rollout** strictly as:
 
-It must include:
-- source ledger SHA;
-- canonical-parser action counts;
-- rollout-level parser validity counts;
-- generation-token reconstruction methodology;
-- token-length/cap statistics by action class;
-- termination_reason semantic audit;
-- assertion that no new model calls occurred.
+> every model turn in that rollout canonically parses as either valid command or valid done.
 
-Final status for this task:
+Report:
+- fully parser-valid rollout fraction;
+- rollout with >=1 parser-invalid turn fraction;
+- command-timeout fraction;
+- unexplained lifecycle-failure fraction;
+- explicit structured stop-cause counts.
 
-`V22_PROTOCOL_REFINED_PENDING_SUPERVISOR_APPROVAL`
+Do not define rollout validity as merely “at least one valid action”.
 
-No model execution is authorized.
+Task success reward may be logged for completeness but MUST NOT participate in selecting the Stage-0A scaffold.
+
+---
+
+## 8. Frozen Stage-0A pass gate
+
+A cell passes only if ALL are true:
+
+- fully parser-valid rollout fraction >= 80%;
+- parser-invalid turn fraction <= 20%;
+- turns at >=95% of configured generation cap <= 20%;
+- command-timeout rollout fraction <= 5%;
+- unexplained lifecycle/teardown failure count = 0.
+
+Selection:
+
+1. For each thinking mode, keep the FIRST generation budget in the ladder that passes.
+2. Among passing branches, choose the one with the SMALLER passing generation budget.
+3. If budgets tie, choose the branch with higher fully parser-valid rollout fraction.
+4. If still tied, prefer `current_thinking`.
+5. Task success reward is forbidden as a tie-break.
+6. If no branch passes by 2048, stop:
+   `BLOCKED_ACTION_FORMAT_GATE`.
+
+This selected Stage-0A scaffold is provisional and must be frozen before any Stage-0B execution.
+
+---
+
+## 9. Instrumentation fix required
+
+Add an explicit structured episode-stop field for DEV Stage 0A. Do not reuse the old mixed `termination_reason`.
+
+At minimum distinguish:
+- environment_done;
+- max_turns_reached;
+- conversation_context_limit;
+- per_turn_generation_cap;
+- command_timeout_observed;
+- lifecycle_failure;
+- verifier/finalize boundary.
+
+Keep raw vLLM stop reason separately.
+
+No hidden verifier/test content may enter model-visible observations.
+
+---
+
+## 10. Deliverables
+
+Create:
+
+- `docs/74_FORMAL_V22_STAGE0A_ACTION_FORMAT_CALIBRATION.md`
+- `docs/evidence/formal_v22/formal_v22_stage0a_scaffold_freeze.json`
+- `docs/evidence/formal_v22/formal_v22_stage0a_rollouts.jsonl`
+- `docs/evidence/formal_v22/formal_v22_stage0a_summary.json`
+- `docs/evidence/formal_v22/formal_v22_stage0a_selected_scaffold.json`
+
+Before the first model call, commit/push:
+- scaffold freeze;
+- DEV identities;
+- seed formula;
+- context-budget formula;
+- ladder;
+- pass/tie-break rules.
+
+After completion, commit/push all results.
+
+---
+
+## 11. Final statuses
+
+Allowed:
+
+- `STAGE0A_SCAFFOLD_SELECTED`
+- `BLOCKED_ACTION_FORMAT_GATE`
+- `BLOCKED_STAGE0A_CONTEXT_BUDGET`
+- `BLOCKED_STAGE0A_INFRA`
+- `BLOCKED_STAGE0A_INTEGRITY`
+
+STOP after Stage 0A regardless of result.
+
+Do NOT automatically continue to Stage 0B.
