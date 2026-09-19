@@ -5,7 +5,7 @@
   "source_parent_commit_before_freeze": "4399077efcf74c1094415c261cb12b0983aa565",
   "runner": {
     "path": "scripts/formal_v22_stage0a_action_format.py",
-    "sha256": "a190e6e6209976cb2a80f5383d2ce4312e458cbf40f91739778bb7c51bd2e8fd"
+    "sha256": "41accf7a6052a0ee46fc5039fe5c684f491c0c2d4c314920a9340ec4bf279e58"
   },
   "tests": {
     "path": "tests/test_formal_v22_stage0a.py",

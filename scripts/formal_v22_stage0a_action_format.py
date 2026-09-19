@@ -22,6 +22,7 @@ import math
 import os
 from pathlib import Path
 import sys
+import tomllib
 from typing import Any, Iterable
 from uuid import uuid4
 
@@ -166,6 +167,23 @@ def load_blocked_keys(path: Path) -> set[tuple[int, int, int]]:
             continue
         blocked.add((int(event["generation_budget"]), int(event["dev_index"]), int(event["rollout_slot"])))
     return blocked
+
+
+def load_task_timeouts(task_root: Path) -> tuple[float, float]:
+    task_toml = task_root / "task.toml"
+    if not task_toml.is_file():
+        raise RuntimeError(f"frozen task metadata missing: {task_toml}")
+    data = tomllib.loads(task_toml.read_text(encoding="utf-8"))
+    try:
+        agent_timeout = float(data["agent"]["timeout_sec"])
+        verifier_timeout = float(data["verifier"]["timeout_sec"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"malformed frozen timeout metadata: {task_toml}") from exc
+    if not math.isfinite(agent_timeout) or agent_timeout <= 0:
+        raise RuntimeError(f"invalid frozen agent timeout: {task_toml}")
+    if not math.isfinite(verifier_timeout) or verifier_timeout <= 0:
+        raise RuntimeError(f"invalid frozen verifier timeout: {task_toml}")
+    return agent_timeout, verifier_timeout
 
 
 def _all_complete(rows: dict[tuple[int, int, int], dict[str, Any]], generation_budget: int) -> bool:
@@ -586,6 +604,7 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
         if not instruction_path.is_file():
             raise RuntimeError(f"frozen instruction missing: {instruction_path}")
         instruction = instruction_path.read_text(encoding="utf-8").strip()
+        agent_timeout_s, verifier_timeout_s = load_task_timeouts(task_root)
         for slot in range(1, ROLLOUTS_PER_TASK + 1):
             key = (generation_budget, dev_index, slot)
             if key in rows:
@@ -604,8 +623,8 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
                     "apptainer_path": str(args.apptainer),
                     "source_commit": SOURCE_COMMIT,
                     "sif_sha256": task["sif"]["sha256"],
-                    "agent_timeout_sec": task.get("agent_timeout_sec"),
-                    "verifier_timeout_sec": task.get("verifier_timeout_sec"),
+                    "agent_timeout_sec": agent_timeout_s,
+                    "verifier_timeout_sec": verifier_timeout_s,
                     "generation_budget": generation_budget,
                     "dev_index": dev_index,
                     "rollout_slot": slot,
