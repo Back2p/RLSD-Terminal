@@ -1,11 +1,23 @@
 {
   "schema_version": "formal_v22_stage0a_engineering_amendment_v1",
   "amendment_id": "PRE_STAGE0A_ASYNC_ENGINE_TOKEN_COUNT_INSTRUMENTATION",
-  "status": "PRE_RESUME_ONLY_NOT_AUTHORIZED_TO_RESAMPLE",
+  "status": "SUPERVISOR_APPROVED_PENDING_REPLAY",
   "parent_execution_freeze_commit": "538765acf86b01762c804b3a028499fad1fbbaf1",
+  "supervisor_authorization_commit": "660153bbebd43bb353e22e95b00abb28a75d1c98",
+  "incident_commit": "6f8864cb8d76b0ed3bf3c205c5a45a8a7cc52e2f",
   "trigger": "AsyncVLLMInferenceEngine output did not expose exact generated token counts through the first runner instrumentation path.",
   "scope": "Instrumentation only: instrument both pinned synchronous and asynchronous vLLM actor classes; preserve token IDs count and finish metadata; no task, seed, sampling, parser, budget, or gate change.",
-  "runner_sha256_after_fix": "48d9b2f9a80493e30b4bc835526a030963c6793cbc42ca50dd804292bc9dcec6",
+  "runner_sha256_after_fix": "e75ee07ed43be19d86f45f9c9746e41de210d5da3dc735535467f8450cdc3b64",
+  "regression_test_path": "tests/test_formal_v22_stage0a.py",
+  "regression_test_sha256": "2677c5805031f072de3ed0051e0373421523c32ddd0b3334f21610b5d8352912",
+  "regression_test_results": {
+    "stage0a_regression_tests": "PASS",
+    "stage0a_regression_test_count": 9,
+    "termigen_adapter_and_project_tests": "PASS",
+    "combined_server_test_count": 21,
+    "runner_py_compile": "PASS",
+    "qwen_requests_during_gate": 0
+  },
   "affected_slot": {
     "generation_budget": 256,
     "dev_index": 0,
@@ -13,8 +25,13 @@
     "rollout_slot": 1,
     "effective_seed": 42
   },
-  "resampling_authorized": false,
-  "requires_supervisor_integrity_decision": true,
+  "replay_count_allowed": 1,
+  "same_slot": true,
+  "same_seed": 42,
+  "scientific_outcome_replaced": false,
+  "prior_valid_outcome_exists": false,
+  "resampling_authorized": true,
+  "requires_supervisor_integrity_decision": false,
   "counters": {
     "model_requests_started": 1,
     "completed_rollouts": 0,

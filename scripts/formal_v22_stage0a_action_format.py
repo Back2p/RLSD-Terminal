@@ -130,6 +130,35 @@ def append_jsonl(path: Path, value: dict[str, Any]) -> None:
         os.fsync(handle.fileno())
 
 
+def exact_engine_metadata(outputs: Iterable[Any]) -> tuple[list[int], list[dict[str, Any]]]:
+    """Extract exact vLLM token counts and stop metadata, fail-closed."""
+
+    counts: list[int] = []
+    details: list[dict[str, Any]] = []
+    for output in outputs:
+        if not getattr(output, "outputs", None):
+            raise RuntimeError("Stage 0A vLLM output has no completion")
+        completion = output.outputs[0]
+        token_ids = getattr(completion, "token_ids", None)
+        if token_ids is None:
+            raise RuntimeError("Stage 0A exact engine token count unavailable")
+        counts.append(len(token_ids))
+        details.append(
+            {
+                "finish_reason": getattr(completion, "finish_reason", None),
+                "stop_reason": getattr(completion, "stop_reason", None),
+            }
+        )
+    return counts, details
+
+
+def append_raw_before_env_step(journal_path: Path, raw_record: dict[str, Any], env_step):
+    """Seal one raw turn with append/flush/fsync before invoking env.step."""
+
+    append_jsonl(journal_path, raw_record)
+    return env_step()
+
+
 def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
@@ -168,6 +197,46 @@ def load_blocked_keys(path: Path) -> set[tuple[int, int, int]]:
             continue
         blocked.add((int(event["generation_budget"]), int(event["dev_index"]), int(event["rollout_slot"])))
     return blocked
+
+
+def replay_started_count(path: Path, key: tuple[int, int, int]) -> int:
+    if not path.exists():
+        return 0
+    count = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        event = json.loads(line)
+        event_key = (
+            int(event.get("generation_budget", -1)),
+            int(event.get("dev_index", -1)),
+            int(event.get("rollout_slot", -1)),
+        )
+        if event_key == key and event.get("event") == "approved_replay_started":
+            count += 1
+    return count
+
+
+def approve_replay_start(
+    events_path: Path,
+    key: tuple[int, int, int],
+    *,
+    allow_approved_replay: bool,
+    affected_key: tuple[int, int, int] = (256, 0, 1),
+) -> bool:
+    """Return whether the one Supervisor-approved replay may start."""
+
+    blocked_keys = load_blocked_keys(events_path)
+    if key not in blocked_keys:
+        return False
+    if key != affected_key:
+        raise RuntimeError(f"only the approved affected key may be replayed: {key}")
+    count = replay_started_count(events_path, key)
+    if count >= 1:
+        raise RuntimeError(f"approved replay already started for {key}; second replay forbidden")
+    if not allow_approved_replay:
+        raise RuntimeError(f"blocked key requires Supervisor-approved replay flag: {key}")
+    return True
 
 
 def load_task_timeouts(task_root: Path) -> tuple[float, float]:
@@ -315,22 +384,7 @@ def install_instrumented_vllm_actor():
     class Stage0AVLLMInferenceEngine(base_class):
         def _postprocess_outputs(self, outputs):
             result = super()._postprocess_outputs(outputs)
-            counts: list[int] = []
-            details: list[dict[str, Any]] = []
-            for output in outputs:
-                if not getattr(output, "outputs", None):
-                    raise RuntimeError("Stage 0A vLLM output has no completion")
-                completion = output.outputs[0]
-                token_ids = getattr(completion, "token_ids", None)
-                if token_ids is None:
-                    raise RuntimeError("Stage 0A exact engine token count unavailable")
-                counts.append(len(token_ids))
-                details.append(
-                    {
-                        "finish_reason": getattr(completion, "finish_reason", None),
-                        "stop_reason": getattr(completion, "stop_reason", None),
-                    }
-                )
+            counts, details = exact_engine_metadata(outputs)
             result["generated_token_counts"] = counts
             result["engine_stop_details"] = details
             return result
@@ -340,22 +394,7 @@ def install_instrumented_vllm_actor():
     class Stage0AAsyncVLLMInferenceEngine(async_base_class):
         def _postprocess_outputs(self, outputs):
             result = super()._postprocess_outputs(outputs)
-            counts: list[int] = []
-            details: list[dict[str, Any]] = []
-            for output in outputs:
-                if not getattr(output, "outputs", None):
-                    raise RuntimeError("Stage 0A vLLM output has no completion")
-                completion = output.outputs[0]
-                token_ids = getattr(completion, "token_ids", None)
-                if token_ids is None:
-                    raise RuntimeError("Stage 0A exact engine token count unavailable")
-                counts.append(len(token_ids))
-                details.append(
-                    {
-                        "finish_reason": getattr(completion, "finish_reason", None),
-                        "stop_reason": getattr(completion, "stop_reason", None),
-                    }
-                )
+            counts, details = exact_engine_metadata(outputs)
             result["generated_token_counts"] = counts
             result["engine_stop_details"] = details
             return result
@@ -456,8 +495,7 @@ class Stage0AGenerator:
         done = False
 
         runtime_root = Path(env_extras["extra_info"]["runtime_root"])
-        raw_root = runtime_root / "raw_assistant_outputs"
-        raw_root.mkdir(parents=True, exist_ok=True)
+        raw_journal_path = runtime_root / "raw_assistant_outputs.jsonl"
 
         try:
             while not done and len(turns) < HORIZON:
@@ -485,15 +523,12 @@ class Stage0AGenerator:
                     "raw_engine_finish_reason": raw_finish_reason,
                     "engine_stop_details": engine_details,
                 }
-                raw_path = raw_root / f"turn_{turn_index:02d}.json"
-                write_fsync_json(raw_path, raw_record)
-
                 pclass = parser_class(raw_output)
                 gen_cause = structured_generation_stop_cause(raw_output, raw_finish_reason)
                 turn_info = {
                     "turn_index": turn_index,
                     "raw_assistant_sha256": raw_record["raw_assistant_sha256"],
-                    "raw_assistant_path": str(raw_path),
+                    "raw_assistant_path": str(raw_journal_path),
                     "actual_generated_tokens": actual_count,
                     "token_count_source": "vllm_completion_output.token_ids",
                     "configured_generation_budget": self.generation_budget,
@@ -504,11 +539,20 @@ class Stage0AGenerator:
                     "parser_class": pclass,
                 }
 
-                env_step_output = await asyncio.get_running_loop().run_in_executor(
-                    self.base.env_executor,
-                    env.step,
-                    raw_output,
-                ) if self.base.env_executor is not None else env.step(raw_output)
+                if self.base.env_executor is not None:
+                    env_step_output = await asyncio.get_running_loop().run_in_executor(
+                        self.base.env_executor,
+                        append_raw_before_env_step,
+                        raw_journal_path,
+                        raw_record,
+                        lambda: env.step(raw_output),
+                    )
+                else:
+                    env_step_output = append_raw_before_env_step(
+                        raw_journal_path,
+                        raw_record,
+                        lambda: env.step(raw_output),
+                    )
                 new_obs = env_step_output["observations"]
                 reward = float(env_step_output["reward"])
                 done = bool(env_step_output["done"])
@@ -621,7 +665,7 @@ def _runtime_versions() -> dict[str, str]:
     return versions
 
 
-async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, events):
+async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, events, allow_approved_replay):
     from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
 
     generation_budget = GENERATION_BUDGETS[budget_index]
@@ -636,9 +680,36 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
             key = (generation_budget, dev_index, slot)
             if key in rows:
                 continue
-            if key in events:
-                raise RuntimeError(f"blocked slot cannot be resampled without exact recovery review: {key}")
             seed = effective_seed(dev_index, budget_index, slot)
+            replay_this_slot = False
+            if key in events:
+                replay_this_slot = approve_replay_start(
+                    args.events_path,
+                    key,
+                    allow_approved_replay=allow_approved_replay,
+                )
+                if replay_this_slot:
+                    append_jsonl(
+                        args.events_path,
+                        {
+                            "schema_version": "formal_v22_stage0a_event_v1",
+                            "event": "approved_replay_started",
+                            "status": "SUPERVISOR_APPROVED_SAME_SLOT_REPLAY",
+                            "generation_budget": generation_budget,
+                            "budget_index": budget_index,
+                            "dev_index": dev_index,
+                            "rollout_slot": slot,
+                            "effective_seed": seed,
+                            "task_id": task["task_id"],
+                            "same_slot_same_seed_infra_replay": True,
+                            "replay_ordinal": 1,
+                            "original_request_aborted_before_evidence_boundary": True,
+                            "parent_incident_commit": "6f8864cb8d76b0ed3bf3c205c5a45a8a7cc52e2f",
+                            "repaired_runner_sha": file_sha256(Path(__file__).resolve()),
+                        },
+                    )
+                else:
+                    raise RuntimeError(f"blocked slot cannot be resampled: {key}")
             runtime_root = args.output_root / f"budget_{generation_budget}" / f"task_{dev_index:02d}" / f"slot_{slot:02d}"
             extra = {
                 "extra_info": {
@@ -656,6 +727,11 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
                     "dev_index": dev_index,
                     "rollout_slot": slot,
                     "effective_seed": seed,
+                    "same_slot_same_seed_infra_replay": replay_this_slot,
+                    "replay_ordinal": 1 if replay_this_slot else 0,
+                    "original_request_aborted_before_evidence_boundary": replay_this_slot,
+                    "parent_incident_commit": "6f8864cb8d76b0ed3bf3c205c5a45a8a7cc52e2f" if replay_this_slot else None,
+                    "repaired_runner_sha": file_sha256(Path(__file__).resolve()) if replay_this_slot else None,
                 },
                 "max_turns": HORIZON,
             }
@@ -712,6 +788,11 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
                 "critic_calls": 0,
                 "guideline_used": False,
                 "blind_evaluation_trajectories": 0,
+                "same_slot_same_seed_infra_replay": replay_this_slot,
+                "replay_ordinal": 1 if replay_this_slot else 0,
+                "original_request_aborted_before_evidence_boundary": replay_this_slot,
+                "parent_incident_commit": "6f8864cb8d76b0ed3bf3c205c5a45a8a7cc52e2f" if replay_this_slot else None,
+                "repaired_runner_sha": file_sha256(Path(__file__).resolve()) if replay_this_slot else None,
                 "started_at_utc": started_at,
                 "completed_at_utc": datetime.now(timezone.utc).isoformat(),
                 **result,
@@ -748,6 +829,18 @@ def run(args) -> int:
     args.summary_path = args.output_root / "formal_v22_stage0a_budget_summary.json"
     rows = load_ledger(args.ledger_path)
     blocked = load_blocked_keys(args.events_path)
+    affected_key = (256, 0, 1)
+    amendment_path = args.repo_root / "docs/evidence/formal_v22/formal_v22_stage0a_engineering_amendment_001.json"
+    amendment = json.loads(amendment_path.read_text(encoding="utf-8"))
+    if args.allow_approved_replay:
+        if amendment.get("status") != "SUPERVISOR_APPROVED_PENDING_REPLAY":
+            raise RuntimeError("approved replay flag requires the committed Supervisor pending-replay amendment")
+        if amendment.get("replay_count_allowed") != 1 or amendment.get("same_slot") is not True:
+            raise RuntimeError("replay amendment does not authorize exactly one same-slot replay")
+        if amendment.get("same_seed") != 42 or amendment.get("prior_valid_outcome_exists") is not False:
+            raise RuntimeError("replay amendment identity gate failed")
+    if affected_key in blocked and affected_key not in rows and not args.allow_approved_replay:
+        raise RuntimeError("blocked affected slot requires the explicit one-time approved replay flag")
     tasks = _load_tasks(args.manifest)
     summaries: list[dict[str, Any]] = []
     selected: dict[str, Any] | None = None
@@ -811,7 +904,9 @@ def run(args) -> int:
                 generation_budget,
                 generation_input_budget(generation_budget),
             )
-            gate = asyncio.run(_run_budget(args, cfg, generator, client, tasks, budget_index, rows, blocked))
+            gate = asyncio.run(
+                _run_budget(args, cfg, generator, client, tasks, budget_index, rows, blocked, args.allow_approved_replay)
+            )
         finally:
             if client is not None:
                 try:
@@ -866,6 +961,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, default=Path(APPTAINER_DEFAULT))
+    parser.add_argument("--allow-approved-replay", action="store_true")
     return parser
 
 
