@@ -4,7 +4,9 @@
 
 **Design-only proposal. Supervisor approval is required before any execution.**
 This is a new protocol version, not an amendment to Formal v2.1. The v2.1
-screening result remains closed and unchanged.
+screening result remains closed as `BLOCKED_TRAIN_POOL`.
+
+Current task status: `V22_PROTOCOL_REFINED_PENDING_SUPERVISOR_APPROVAL`.
 
 ## Scientific question
 
@@ -13,108 +15,151 @@ which Qwen3-8B under a validated terminal-agent scaffold produces enough
 mixed-signal tasks to test the fixed primary estimand:
 
 > `Hierarchical − Hindsight` after outcome-aware turn credit has been
-> established?
+> established.
 
-The calibration protocol must first separate scaffold capability from task
-difficulty. It must not use the calibration result to relabel v2.1 or to
-select a v2.2 blind set after seeing confirmatory rewards.
+Calibration first separates scaffold capability from task difficulty. It does
+not use a calibration result to relabel v2.1 or to select a v2.2 blind set
+after seeing confirmatory rewards.
 
-## Options considered
+## What v2.1 changed about the plan
 
-### Option A — larger fixed model-screened window
+The v2.1 ledger contains 1,527 recorded turns. Canonical reparsing gives 319
+valid commands, 1 valid done action, and 1,207 parser-invalid outputs. Of the
+invalid outputs, 1,206/1,207 reach at least the reconstructed 256-token
+per-turn cap; 1,116 are unclosed-think outputs. The stored
+`termination_reason=length` field is also a mixed stop/finalization signal,
+not a pure episode termination label.
 
-Freeze a new untouched candidate window before any Qwen reward. Use the same
-model, parser, sampling rule, timeout policy, and validated horizon; screen
-every candidate exactly eight times; select the first six 2–6/8 qualifiers.
+Therefore horizon-only calibration would confound two questions:
 
-The v2.1 empirical mixture gives an exploratory qualifier probability of about
-2.889%. At that rate, 48 candidates has only about a 0.25% chance of producing
-at least six qualifiers, while a fixed 288-candidate window is roughly an
-84.0% exploratory chance. The 288-candidate design would cost 2,304 Qwen
-rollouts, about six times v2.1, plus structural SIF and evidence storage.
+1. Can the model produce a parser-valid action before the generation budget
+   is exhausted?
+2. Once valid actions are available, is the interaction horizon sufficient?
 
-Advantages: simple, auditable, and preserves the original estimand.
+The protocol below answers them in that order.
 
-Risks: it spends substantial compute on a potentially broken scaffold, and
-screening-based task selection can still create a train-pool distribution
-shift. Previous v2.1 outcomes may be used for this sample-size planning only,
-not to pick individual v2.2 tasks.
+## Recommended protocol: Stage 0A, then Stage 0B, then one fixed screen
 
-### Option B — capability-aware task generation or curriculum
+### Stage 0A — DEV generation/action-format calibration
 
-Use a model-free, preregistered generator/sampler to target task attributes
-near a capability boundary. The generator is tuned only on a permanently
-DEV-only pool and then frozen. A fresh confirmatory pool is materialized
-deterministically; all candidates are processed under a fixed rule, and the
-first six qualifiers are chosen without adaptive extension.
+This is a permanently DEV-only engineering panel. No DEV task may later be a
+formal training or blind task.
 
-Advantages: directly addresses learning value and avoids spending almost all
-screening budget on floor tasks.
+Before the first DEV call, freeze:
 
-Risks: higher researcher degrees of freedom, generator-induced distribution
-shift, and a greater risk that task construction quietly encodes target-model
-knowledge. The generator must therefore be frozen before confirmatory reward,
-and the blind evaluation set must be identity-frozen before any target-model
-reward screening.
+- 12 DEV-only tasks, excluding every identity used in v1, Task 13, Task 14,
+  Task 15, Task 16, and v2.1;
+- horizon fixed at 4;
+- Qwen3-8B checkpoint, prompt, parser, observation format, sampling policy,
+  rollout seeds, command timeout, verifier isolation, and teardown;
+- the following six configuration cells:
+  `thinking_mode ∈ {current_thinking, explicit_nonthinking}` crossed with
+  `max_generate_length ∈ {256, 512, 1024}`;
+- four independent rollouts per task/configuration.
 
-### Option C — scaffold-horizon calibration first
+The explicit nonthinking cell is included because the v2.1 raw outputs show
+unclosed `<think>` as the dominant observable failure. It is an engineering
+comparison, not an algorithm arm, and is chosen only by the predeclared
+format gate below—not by task reward.
 
-Before any new confirmatory task screening, use only a fixed DEV-only panel to
-compare the current four-turn scaffold with predeclared longer interaction
-budgets, for example 4, 6, and 8 turns. Freeze parser, chat template,
-observation formatting, input-capacity policy, timeout behavior, and seeds
-before the DEV calls. Select the smallest horizon that passes a predeclared
-action-validity and lifecycle criterion; if none passes, stop.
+Stage 0A costs `12 × 6 × 4 = 288` DEV rollouts. For every cell report:
 
-Advantages: directly tests the strongest v2.1 failure signal (invalid action
-and horizon/scaffold behavior) before buying a larger screening window.
+- canonical valid-action fraction, where valid means command or done;
+- parser-invalid turn fraction;
+- fraction of reconstructed outputs at least 250 and at least 256 tokens;
+- unclosed-think and partial-command fractions;
+- command-timeout and lifecycle-failure rates;
+- explicit episode stop-cause counts from a new structured field, not from
+  `termination_reason`.
 
-Risks: it adds an engineering/calibration phase and cannot be used to claim
-that a longer horizon improves the RL algorithm. The DEV panel must never be
-used as the v2.2 blind set.
+The cell pass rule is fixed before execution:
 
-## Recommended next protocol: C-first, then one fixed A window
+- rollout-level valid-action coverage at least 80%;
+- parser-invalid turn fraction at most 20%;
+- at most 20% of turns at or above the configured generation cap;
+- zero unexplained lifecycle/teardown failures;
+- command-timeout rate at most 5%.
 
-I recommend a two-stage Formal v2.2 calibration protocol, with Option C as a
-mandatory gate before Option A. This is one new preregistered protocol, not an
-adaptive continuation of v2.1.
+Select the smallest generation budget among passing cells. If both thinking
+modes pass at that budget, select the cell with higher valid-action fraction;
+if still tied, prefer `current_thinking`. If no cell passes, stop as
+`BLOCKED_ACTION_FORMAT_GATE`. No success-reward metric participates in this
+choice.
 
-### Stage 0 — DEV scaffold gate
+### Stage 0B — DEV horizon calibration
 
-1. Freeze 12 permanently DEV-only tasks spanning the available public runtime
-   families and exclude every task used in v1, Task 13, Task 14, Task 15,
-   Task 16, and v2.1.
-2. Freeze horizons `[4, 6, 8]`, one fixed Qwen3-8B checkpoint, sampling
-   parameters, four rollout seeds per task/horizon, parser, chat template,
-   input cap, timeouts, and teardown rules before the first DEV call.
-3. Report action-validity fraction, invalid-action-turn fraction, turn usage,
-   timeout frequency, and lifecycle failures. Do not choose the horizon by
-   success reward.
-4. Select the smallest horizon satisfying a preregistered engineering gate,
-   proposed as: at least 80% rollout-level action validity, at most 20%
-   invalid action turns, zero unowned-instance leakage, and zero unexplained
-   lifecycle failures. If no horizon passes, stop as a scaffold gate failure.
+Only after Stage 0A selects one generation/action-format cell, hold that cell
+and every other scaffold setting fixed. On the same permanently DEV-only
+panel, compare horizons `[4, 6, 8]` with four independent rollouts per
+task/horizon, for `12 × 3 × 4 = 144` additional DEV rollouts.
 
-### Stage 1 — fresh confirmatory identities and training-screen window
+Use these predeclared engineering endpoints:
+
+- rollout-level valid-action coverage at least 80%;
+- parser-invalid turn fraction at most 20%;
+- command-timeout rate at most 5%;
+- zero unexplained lifecycle/teardown failures;
+- no more than 20% of rollouts reaching the explicit max-turn boundary
+  without a valid done action, measured by a dedicated structured stop-cause
+  field.
+
+Choose the smallest horizon that passes all criteria. If none passes, stop as
+`BLOCKED_HORIZON_GATE`. Do not choose a horizon by success reward or by
+looking for a favorable task subset.
+
+### DEV-B — independent capability-validation panel
+
+After Stage 0A/0B freeze the scaffold, materialize a separate fixed panel of
+48 structurally qualified DEV-B tasks, excluding all prior task identities
+and excluding the Stage-0 panel forever. Freeze their order and manifests
+before their target-model calls. Run exactly 8 Qwen3-8B screening rollouts per
+DEV-B task under the selected scaffold. DEV-B is not a formal train set or
+blind set.
+
+Let `K_B` be the number of DEV-B tasks with 2–6 successes out of 8. Compute a
+one-sided 95% Wilson lower bound `q_lower` for the task-level qualifier
+probability from `K_B / 48`. This estimate is used only by the formula below;
+it does not select individual future task identities.
+
+Define:
+
+```text
+n_star = the smallest integer n >= 1 such that
+         P[Binomial(n, q_lower) >= 6] >= 0.80
+```
+
+If `q_lower == 0`, or if no `n_star <= 288` exists, stop as
+`BLOCKED_TRAIN_POOL_CAP`. Otherwise set the fixed Stage-1 window size to:
+
+```text
+N = max(48, n_star)
+```
+
+The value 288 is therefore a preregistered cost cap, not a hard-coded final
+window size. The minimum of 48 preserves a meaningful fixed screen even when
+the DEV-B estimate is optimistic. The probability calculation is a planning
+rule, not a claim about future realized success.
+
+## Stage 1 — fresh confirmatory identities and training-screen window
 
 1. From the untouched TermiGen universe, first freeze 12 blind primary and 2
-   blind alternate identities by deterministic structural ordering. No Qwen
-   reward may be generated for those identities before this commit.
-2. After the blind freeze, freeze one fixed window of **288** structurally
-   qualified, non-blind candidates, excluding all prior project identities.
-   Process all 288 with the Stage-0-selected horizon and exactly eight
-   independent rollouts each.
-3. Keep the qualifier rule at 2–6/8 and require six qualifiers. Take the first
-   six by frozen rank. No adaptive extension, threshold change, task swap, or
-   reward-conditioned resampling is allowed.
-4. If fewer than six qualifiers are found, close v2.2 as
-   `BLOCKED_TRAIN_POOL` again; do not start training.
+   blind alternate identities by deterministic structural ordering. No target
+   Qwen reward may be generated for those identities before this commit.
+2. After the blind freeze, freeze exactly `N` structurally qualified,
+   non-blind candidates in the same deterministic order. Exclude every prior
+   project identity and every DEV-A/DEV-B identity.
+3. Process all `N` candidates exactly eight times with the Stage-0-selected
+   scaffold. Keep the qualifier rule at 2–6/8 and take the first six
+   qualifiers by frozen rank.
+4. Do not adaptively extend the window, change the threshold, swap tasks, or
+   resample a completed trajectory. If fewer than six qualifiers are found,
+   close v2.2 as `BLOCKED_TRAIN_POOL` and do not start training.
 
-### Stage 2 — eventual outcome-producing experiment
+## Stage 2 — eventual outcome-producing experiment
 
 Only after Stage 1 passes and a separate preflight approval:
 
-- freeze fresh train tasks, blind tasks, seeds, 20-update budget, analyzer,
+- freeze fresh training tasks, blind tasks, seeds, 20-update budget, analyzer,
   teacher guideline source, and checkpoint semantics;
 - run only `Hindsight` and `Hindsight + RLSD token refinement`;
 - preserve the primary estimand `Hierarchical − Hindsight`;
@@ -127,33 +172,34 @@ This proposal does not authorize Stage 2.
 The following must be committed before any target-model reward in Stage 1:
 
 - source revision, ordered universe, exclusion manifest, and task-tree hashes;
-- blind manifest and training-screen window;
-- Stage-0-selected horizon and all runtime/scaffold parameters;
+- blind manifest and the formula-resolved Stage-1 window;
+- Stage-0-selected thinking mode, generation budget, horizon, and all
+  runtime/scaffold parameters;
 - rollout seed formula and sampling config;
 - qualifier rule, stopping rule, and selection order;
 - analysis script and primary endpoint;
 - teacher-guideline provenance rules.
 
-The 12+2 blind identities must be frozen before Qwen reward screening. DEV
-tasks are permanently excluded. Formal v2.1 outcomes may inform only the
-sample-size rationale above, never individual task identity selection.
+The 12+2 blind identities must be frozen before Qwen reward screening. DEV-A
+and DEV-B tasks are permanently excluded. Formal v2.1 outcomes may inform
+only the diagnosis and the predeclared planning formula; they may not pick
+individual v2.2 task identities.
 
 ## Cost and risks
 
-Stage 0 costs 12 × 3 × 4 = 144 DEV rollouts. Stage 1 costs 288 × 8 = 2,304
-screening rollouts, approximately six times v2.1. The larger window also
-requires planning for roughly 288 task SIFs or an equivalent immutable
-environment cache. The benefit is a predeclared feasibility probability under
-the observed floor-heavy mixture; the cost is substantial and should be
-approved only after the scaffold gate is justified.
+Stage 0A costs 288 DEV rollouts and Stage 0B costs 144. DEV-B costs 384
+rollouts. Stage 1 costs `8N` screening rollouts, with `48 <= N <= 288`.
+The materialization plan must budget for the corresponding immutable
+environment evidence before any target-model calls.
 
 The main residual risk is that action validity improves while reward remains
 floor-heavy. That outcome would identify task difficulty as the remaining
 blocker without conflating it with parser failure. Conversely, if validity
-does not improve at horizon 8, no larger task window should be started.
+does not improve at any predeclared generation budget, no larger candidate
+window should be started.
 
 ## Decision requested
 
-Supervisor review is requested for the C-first protocol design only. No model
-call, task materialization, training, critic, teacher, guideline generation,
-or blind evaluation is authorized by this document.
+Supervisor review is requested for the C-first, generation-first calibration
+design only. No model call, task materialization, training, critic, teacher,
+guideline generation, or blind evaluation is authorized by this document.

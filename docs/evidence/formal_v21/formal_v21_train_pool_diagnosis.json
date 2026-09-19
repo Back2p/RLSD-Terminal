@@ -1,5 +1,5 @@
 {
-  "schema_version": "formal_v21_train_pool_diagnosis_v1",
+  "schema_version": "formal_v21_train_pool_diagnosis_v2",
   "status": "BLOCKED_TRAIN_POOL_POST_HOC_DIAGNOSIS",
   "source": {
     "ledger": "docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl",
@@ -7,7 +7,8 @@
     "candidate_count": 48,
     "trajectory_count": 384,
     "model_calls_after_screening": 0,
-    "training_started": false
+    "training_started": false,
+    "evaluation_started": false
   },
   "task_success_count_distribution": {
     "0/8": 45,
@@ -46,29 +47,50 @@
       "rewards": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
     }
   ],
-  "trajectory_failure_taxonomy": {
+  "action_taxonomy_audit": {
     "total_turns": 1527,
-    "turn_count_distribution": {"3": 9, "4": 375},
+    "valid_command_turns": 319,
+    "valid_done_turns": 1,
+    "parser_invalid_turns": 1207,
+    "parser_invalid_turn_fraction": 0.7904396856588081,
     "invalid_action_rollouts": 384,
     "invalid_action_rollout_fraction": 1.0,
-    "invalid_action_turns": 1207,
-    "invalid_action_turn_fraction": 0.7904396856588081,
-    "command_turns": 319,
+    "rollouts_ending_valid_done": 1,
+    "rollouts_without_valid_done": 383,
+    "stored_terminal_verifier_rows": 376,
+    "stored_terminal_verifier_rows_with_null_environment_action": 299,
+    "metric_correction": "The prior 299 explicit_done_rollouts value was a metadata interpretation error. terminal_verifier=true with environment_action=null is not proof of an emitted done action; canonical raw-output parsing finds one valid done turn. The 1207 parser-invalid count is retained only after canonical reparse and now has the correct semantics.",
+    "invalid_syntax_categories": {
+      "unclosed_think": 1116,
+      "partial_or_unclosed_command": 88,
+      "thought_only_no_action_tag": 3,
+      "malformed_action_tag": 0,
+      "plain_text_without_action_tag": 0,
+      "other": 0
+    },
+    "audit_artifact": "docs/evidence/formal_v21/formal_v21_action_taxonomy_audit.json"
+  },
+  "generation_budget_evidence": {
+    "tokenizer": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "method": "Offline tokenize each generated_action raw assistant string with add_special_tokens=False; no chat-template reconstruction and no generation.",
+    "near_cap_thresholds": [250, 256],
+    "by_class": {
+      "valid_command": {"n": 319, "median": 65, "p90": 217.4, "p95": 242.3, "max": 256, "ge_250": 7, "ge_256": 1},
+      "valid_done": {"n": 1, "median": 256, "p90": 256, "p95": 256, "max": 256, "ge_250": 1, "ge_256": 1},
+      "parser_invalid": {"n": 1207, "median": 256, "p90": 256, "p95": 256, "max": 257, "ge_250": 1207, "ge_256": 1206}
+    },
+    "all_turns": {"n": 1527, "median": 256, "p90": 256, "p95": 256, "max": 257, "ge_250": 1215, "ge_256": 1208}
+  },
+  "trajectory_failure_taxonomy": {
+    "turn_count_distribution": {"3": 9, "4": 375},
     "command_timeout_rollouts": 8,
     "command_timeout_events": 8,
     "command_timeout_fraction_of_rollouts": 0.020833333333333332,
     "command_timeout_task": "sqlmap_injection_exploit_hard",
-    "explicit_done_rollouts": 299,
-    "explicit_done_fraction": 0.7786458333333334,
-    "inferred_max_turn_terminal_rollouts": 77,
-    "inferred_max_turn_terminal_note": "turn_count=4, terminal verifier on last recorded turn, and no explicit done; inferred from existing metadata, not a new label",
-    "input_length_finalize_rollouts": 8,
-    "input_length_finalize_note": "termination_reason=length and last recorded environment turn was nonterminal; the existing ledger does not split input-cap from response-length subcauses",
     "termination_reason_field": {"length": 382, "stop": 2},
-    "verifier_zero_terminal_rows": 371,
-    "verifier_zero_terminal_rows_excluding_command_timeout": 363,
-    "strict_clean_normal_completion_zero_reward_rows": 0,
-    "strict_clean_definition": "terminal verifier, no invalid action in the rollout, and no command timeout",
+    "termination_reason_semantics": "The instrumentation field is derived from vLLM stop_reasons[0] and may be overwritten to length by input-cap finalization or response truncation. It is not a pure episode termination reason and cannot distinguish generation cap, input-cap overflow, max-turn exhaustion, or environment terminal completion.",
+    "rollouts_at_four_turn_boundary_without_done": 375,
+    "separate_input_cap_finalization_count": "not recoverable from termination_reason alone",
     "command_returncodes": {
       "0": 165,
       "1": 82,
@@ -96,10 +118,10 @@
     "aggregate_success_interval_method": "Wilson 95% interval"
   },
   "diagnostic_conclusion": {
-    "strongest_observed_signal": "parser/scaffold mismatch or action-format failure: every rollout contains at least one invalid action",
-    "secondary_signal": "short interaction boundary: 375/384 use four recorded turns; 77 are consistent with a four-turn terminal boundary and 8 require length finalization",
-    "timeout_signal": "real but localized: 8 command timeouts, all on sqlmap_injection_exploit_hard, not sufficient to explain the global floor-heavy result",
-    "verifier_harshness": "not identifiable from these logs without hidden verifier inspection; no near-miss semantic labels are available",
+    "strongest_observed_signal": "Action-format/truncation failure: every rollout contains a parser-invalid turn, and 1206 of 1207 parser-invalid turns reach at least the reconstructed 256-token cap; 1116 are unclosed-think outputs.",
+    "secondary_signal": "Short interaction boundary: 375/384 reach four recorded turns without a valid done action; the length field cannot by itself establish the episode termination cause.",
+    "timeout_signal": "Real but localized: 8 command timeouts, all on sqlmap_injection_exploit_hard, not sufficient to explain the global floor-heavy result.",
+    "verifier_harshness": "Not identifiable from these logs without hidden verifier inspection; no near-miss semantic labels are available.",
     "algorithm_claim_permitted": false
   }
 }

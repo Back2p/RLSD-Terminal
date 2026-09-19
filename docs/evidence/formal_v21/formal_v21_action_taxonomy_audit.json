@@ -1,0 +1,158 @@
+{
+  "schema_version": "formal_v21_action_taxonomy_audit_v1",
+  "status": "PASS_CANONICAL_RECLASSIFICATION",
+  "task_status": "V22_PROTOCOL_REFINED_PENDING_SUPERVISOR_APPROVAL",
+  "scope": "Read-only post-hoc audit; no new model calls, training, or evaluation.",
+  "source": {
+    "ledger": "docs/evidence/formal_v21/formal_v21_qwen_screening_rollouts.jsonl",
+    "ledger_sha256": "234d77b90af395b107f8c7feca061b25f88774df3be5708e8883c8af1c2ac4fb",
+    "ledger_rows": 384,
+    "unique_rollout_ids": 384,
+    "task_count": 48,
+    "canonical_parser": "src/terminal_rlsd/termigen_skyrl_env.py::extract_terminal_action",
+    "canonical_parser_file_sha256": "1d6cff81aee36ab2b715d040cde30f4c0b6788ca6691ef5957b0832495faece9",
+    "canonical_parser_commit": "f8790d980f4ba9caa5bd67df48ef9c3717fcf8a3",
+    "tokenizer": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "tokenizer_class": "Qwen2TokenizerFast",
+    "tokenizer_vocab_size": 151643,
+    "tokenization_method": "Each recorded generated_action raw assistant string was tokenized with the local Qwen3-8B AutoTokenizer, add_special_tokens=False. No chat-template reconstruction and no generation were performed; these are reconstructed raw-output lengths, not a claim about vLLM internal counters."
+  },
+  "turn_action_taxonomy": {
+    "total_turns": 1527,
+    "valid_command": 319,
+    "valid_done": 1,
+    "parser_invalid": 1207,
+    "sum_check": 1527,
+    "parser_invalid_fraction": 0.7904396856588081,
+    "stored_terminal_verifier_rows": 376,
+    "stored_terminal_verifier_rows_with_null_environment_action": 299,
+    "interpretation_correction": "The 299 terminal_verifier/null-environment rows are not 299 explicit done actions: their raw assistant outputs are parser-invalid under the canonical parser. terminal_verifier records final verifier/finalization metadata and is not an action taxonomy. The previous 1207 count is numerically unchanged after canonical reparsing, but its semantics are corrected: it is parser-invalid output, not environment_action=None minus assumed done rows."
+  },
+  "parser_storage_consistency": {
+    "valid_command_environment_action_mismatch": 0,
+    "valid_done_with_stored_environment_action": 0,
+    "parser_invalid_without_invalid_metadata": 0,
+    "canonical_valid_with_invalid_metadata": 0
+  },
+  "rollout_level": {
+    "rollouts": 384,
+    "rollouts_with_parser_invalid": 384,
+    "rollouts_without_parser_invalid": 0,
+    "rollouts_with_valid_done": 1,
+    "rollouts_ending_valid_done": 1,
+    "rollouts_without_valid_done": 383,
+    "rollouts_with_four_turns": 375,
+    "rollouts_with_three_turns": 9,
+    "no_done_at_four_turn_boundary": 375,
+    "no_done_before_four_turn_boundary": 8,
+    "stored_termination_reason": {
+      "length": 382,
+      "stop": 2
+    },
+    "last_canonical_action_by_stored_reason": {
+      "length_last_parser_invalid": 298,
+      "length_last_valid_command": 83,
+      "length_last_valid_done": 1,
+      "stop_last_valid_command": 2
+    },
+    "command_timeout_events": 8,
+    "command_timeout_rollouts": 8,
+    "command_timeout_task": "sqlmap_injection_exploit_hard"
+  },
+  "invalid_syntax_categories": {
+    "definition": "Mutually exclusive reporting labels with priority: unclosed_think, partial_or_unclosed_command, thought_only_no_action_tag, malformed_action_tag, plain_text_without_action_tag, other.",
+    "unclosed_think": 1116,
+    "partial_or_unclosed_command": 88,
+    "thought_only_no_action_tag": 3,
+    "malformed_action_tag": 0,
+    "plain_text_without_action_tag": 0,
+    "other": 0,
+    "sum": 1207
+  },
+  "reconstructed_token_lengths": {
+    "near_cap_definition": "near cap = >=250 reconstructed tokens; cap = >=256 reconstructed tokens.",
+    "all": {
+      "n": 1527,
+      "min": 11,
+      "median": 256,
+      "p90": 256,
+      "p95": 256,
+      "max": 257,
+      "ge_250": 1215,
+      "ge_256": 1208
+    },
+    "valid_command": {
+      "n": 319,
+      "min": 11,
+      "median": 65,
+      "p90": 217.4,
+      "p95": 242.3,
+      "max": 256,
+      "ge_250": 7,
+      "ge_256": 1
+    },
+    "valid_done": {
+      "n": 1,
+      "min": 256,
+      "median": 256,
+      "p90": 256,
+      "p95": 256,
+      "max": 256,
+      "ge_250": 1,
+      "ge_256": 1
+    },
+    "parser_invalid": {
+      "n": 1207,
+      "min": 255,
+      "median": 256,
+      "p90": 256,
+      "p95": 256,
+      "max": 257,
+      "ge_250": 1207,
+      "ge_256": 1206
+    },
+    "raw_tag_presence": {
+      "parser_invalid_think_open": 1207,
+      "parser_invalid_think_closed": 91,
+      "parser_invalid_command_open": 93,
+      "parser_invalid_command_closed": 0,
+      "valid_command_think_open": 319,
+      "valid_command_think_closed": 310,
+      "valid_command_command_open": 319,
+      "valid_command_command_closed": 319,
+      "valid_done_think_open": 1,
+      "valid_done_think_closed": 0,
+      "valid_done_action_open": 1,
+      "valid_done_action_closed": 1
+    }
+  },
+  "termination_reason_semantics": {
+    "instrumentation_source": "scripts/formal_v21_dev_integration_smoke.py::make_instrumented_generator",
+    "semantics": [
+      "stop_reason starts as stop and is overwritten by each vLLM engine_output stop_reasons[0].",
+      "If updated conversation input_ids exceed max_input_length, the instrumented generator calls env.finalize() when the episode is not done and overwrites stop_reason with length.",
+      "After the loop, if flattened response_ids exceed max_response_tokens, it also overwrites stop_reason with length.",
+      "The runner serializes this stop_reason as termination_reason; it is therefore not a pure episode-level termination taxonomy."
+    ],
+    "consequences": [
+      "length cannot by itself distinguish per-turn generation max-token exhaustion from conversation input-cap overflow.",
+      "length cannot by itself identify max-turn exhaustion.",
+      "length cannot by itself identify environment terminal completion.",
+      "The one canonical valid_done rollout also has stored termination_reason=length, demonstrating that the field must not be used as a done-action classifier.",
+      "A distinct input-cap-finalization count is not recoverable from termination_reason alone; the eight recorded command-timeout events are separate and localized to sqlmap_injection_exploit_hard."
+    ]
+  },
+  "reward_and_protocol_invariants": {
+    "reward_counts": {
+      "0.0": 379,
+      "1.0": 5
+    },
+    "qualifier_count": 1,
+    "qualifier_rule": "2..6 successes out of 8",
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "training_started": false,
+    "evaluation_started": false,
+    "formal_v21_outcome_changed": false
+  }
+}
