@@ -580,6 +580,8 @@ class Stage0AGenerator:
                     "turn_index": turn_index,
                     "raw_assistant_sha256": raw_record["raw_assistant_sha256"],
                     "raw_assistant_path": str(raw_journal_path),
+                    "think_open": "<think>" in raw_output.lower(),
+                    "think_closed": "</think>" in raw_output.lower(),
                     "actual_generated_tokens": actual_count,
                     "token_count_source": "vllm_completion_output.token_ids",
                     "configured_generation_budget": self.generation_budget,
