@@ -1,0 +1,25 @@
+{
+  "schema_version": "formal_v22_endless_index59_recovery_dispatch_preflight_v1",
+  "parent_recovery_protocol_commit": "fe0b347",
+  "ordered_index": 59,
+  "task_id": "task_000000_25668679",
+  "status": "DISPATCH_NOOP_PRECHECK",
+  "attempted_at": "2026-09-20",
+  "task_root_shape_check": {
+    "provided_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/staged/task_000000_25668679",
+    "expected_qualifier_root_contract": "a directory containing task_* child directories",
+    "tasks_discovered": 0
+  },
+  "scientific_effect": {
+    "verifier_calls": 0,
+    "environment_instances_started": 0,
+    "model_calls": 0,
+    "reward_screening": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "output_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/evidence/endless_v22_index59_recovery_01.json",
+  "note": "The empty payload is preserved as a dispatch preflight artifact and is not counted as the bounded recovery attempt. The one authorized actual retry uses the existing one_task wrapper and a separate output path."
+}
