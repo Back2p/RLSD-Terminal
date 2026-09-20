@@ -1,0 +1,22 @@
+{
+  "schema_version": "formal_v22_endless_index62_recovery_dispatch_preflight_v1",
+  "policy_commit": "b9f092bd644fc1d1cae6fc0238b3008faf156757",
+  "ordered_index": 62,
+  "task_id": "task_000000_84fd6e7f",
+  "status": "DISPATCH_NOOP_PRECHECK",
+  "attempted_at": "2026-09-21",
+  "failure": "dependency relay path typo detected before verifier startup",
+  "provided_relay_path": "/mnt/data/ywj/rlsd_reproduction_20260827/formal_v22_endless_fresh_canary/dependency_relay",
+  "frozen_relay_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/dependency_relay",
+  "scientific_effect": {
+    "verifier_calls": 0,
+    "environment_instances_started": 0,
+    "model_calls": 0,
+    "reward_screening": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "note": "This dispatch preflight is not counted as the bounded recovery attempt. The actual attempt uses the frozen relay path and the same task/SIF/verifier/runtime identity."
+}
