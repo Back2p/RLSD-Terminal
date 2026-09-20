@@ -4,6 +4,16 @@
 **Date:** 2026-09-20  
 **Scope:** infrastructure artifact transfer only; no model inference, training, evaluation, or task-pool change
 
+## 0. Historical parent and relationship
+
+This handoff supplements, but does not amend or overwrite, the historical readiness evidence sealed at commit [`ee1805d`](https://github.com/Back2p/RLSD-Terminal/commit/ee1805ddedeb794e38680d75206d54cc6ee6b8c4):
+
+- `docs/84_FORMAL_V22_ENDLESS_ENVIRONMENT_READINESS_RESULT.md`;
+- `docs/evidence/formal_v22/endless_environment_readiness_manifest.json`;
+- `docs/evidence/formal_v22/endless_readiness_runtime_incident.md`.
+
+That commit remains the authoritative record of `PARTIAL_READINESS`: the fresh canary passed its runtime checks, while the official `astral.sh/uv` download still timed out on the server. This document proposes a subsequent, append-only infrastructure recovery path; it does not relabel the historical timeout as a task failure or claim that the relay has already passed.
+
 ## 1. Decision under review
 
 When the shared server cannot reliably download an official dependency or environment artifact, the project may use the Mac as a temporary relay:
