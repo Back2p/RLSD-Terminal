@@ -1,150 +1,130 @@
-# CURRENT TASK — Formal v2.2 Stage 0A.1 Mode Propagation Audit
+# CURRENT TASK — Formal v2.2 Stage 0A.1 Thinking Ablation Inference
 
 > Supervisor authorization:
-> Design freeze completed at `348206c9c259ec9fb3897d5a8d1a63fe131e20e4`.
-> This task is PRE-INFERENCE ONLY.
+> Mode propagation audit PASSED at commit `ccd8533b857752a13ebdc14d997df63f40db61ba`.
+> This task authorizes PRIMARY inference only.
 >
-> DO NOT start Qwen inference, rollout, training, critic, teacher, or evaluation.
+> Do NOT start training, critic, teacher, guideline optimization, or evaluation.
 
 ## Objective
 
-Before executing the Stage 0A.1 Thinking ON/OFF ablation, verify that
-`enable_thinking` is propagated consistently through the complete Qwen3-8B
-Terminal Agent pipeline.
-
-The experiment question:
-
-> Is the previous action-format failure caused by Qwen thinking-mode behavior
-> conflicting with Terminal action contract?
-
-## Frozen future experiment (do not execute here)
+Measure whether Qwen3-8B Terminal Agent action-format failure is caused by
+thinking-mode behavior conflicting with the Terminal action contract.
 
 Primary comparison:
 
-| Mode | Generation |
-|---|---|
-| Thinking ON | G=4096 |
-| Thinking OFF | G=4096 |
+| Arm | Mode | Generation |
+|---|---|---|
+| A | Thinking ON | G=4096 |
+| B | Thinking OFF | G=4096 |
+
+## Frozen protocol
+
+Model:
+- Qwen3-8B
 
 Context:
+```
+max_input_length = 40960 - 4096 - 256 = 36608
+```
 
-`max_input_length = 40960 - 4096 - 256 = 36608`
-
-Fixed:
+Tasks:
 - 12 DEV tasks
+
+Seeds:
 - paired seeds `[42,43,44,45]`
-- 48 rollouts per mode
-- same task order
-- same parser
-- same stop strings
-- same horizon
 
-Metrics only:
-- valid_command
-- valid_done
-- parser_invalid
-- finish_reason
-- near-cap fraction
-- fully parser-valid rollout fraction
+Rollouts:
+- 4 per task per mode
+- 48 rollouts per arm
+- 96 total primary rollouts
 
-Reward MUST NOT select configuration.
-
-## Audit scope
-
-### 1. Initial chat-template propagation
-
-Verify both branches:
-
-Thinking ON:
-- `enable_thinking=True`
-- rendered prompt hash
-- token ids hash
-
-Thinking OFF:
-- `enable_thinking=False`
-- rendered prompt hash
-- token ids hash
-
-Confirm the two rendered templates are intentionally different.
-
-### 2. Multi-turn propagation
-
-Simulate at least two turns:
-
-user → assistant → observation → assistant
-
-Verify:
-
-Thinking ON remains ON for every generation.
-
-Thinking OFF remains OFF for every generation.
-
-No fallback to default template is allowed.
-
-### 3. Response/token mask audit
-
-Verify mode switching does not break:
-- assistant span extraction
-- response mask
-- generated token boundary
-- action parser input
-
-Check that OFF mode does not introduce unintended empty thinking spans that
-shift masks.
-
-### 4. Runner/config audit
-
-Freeze hashes for:
-- model config
-- tokenizer
-- chat template
-- runner
-- mode configuration
+Keep identical:
+- task ordering
+- seeds
+- horizon
+- parser
+- stop strings
 - sampling configuration
+- environment runtime
 
-## Required tests
+Only changed variable:
+- enable_thinking mode
 
-Before any inference:
+## Metrics
 
-- tokenizer rendering tests
-- multi-turn template tests
-- mask/boundary tests
-- config propagation tests
+Primary metrics only:
 
-## Deliverables
+- fully parser-valid rollout fraction
+- valid_command turns
+- valid_done turns
+- parser-invalid turns
+- finish_reason distribution
+- near-cap fraction
+- think closure rate
 
-Create:
+Reward:
+- record only
+- MUST NOT select arm
+- MUST NOT trigger adaptive changes
 
-- `docs/77_FORMAL_V22_STAGE0A1_MODE_PROPAGATION_AUDIT.md`
-- `docs/evidence/formal_v22/formal_v22_stage0a1_mode_propagation_audit.json`
+## Evidence requirements
 
-Record:
-- commit SHA
-- test results
-- hashes
-- supported mode status
-- whether inference is authorized
+Before first inference, record:
 
-## Pass criteria
+- runner commit SHA
+- config hash
+- tokenizer hash
+- chat-template hash
+- mode configuration hash
+- execution manifest
 
-Only pass when:
+During inference:
 
-Thinking ON:
-`config → template → prompt → generation → mask`
-all verified.
+For every rollout preserve:
 
-Thinking OFF:
-`config → template → prompt → generation → mask`
-all verified.
+- task identity
+- seed
+- mode
+- raw assistant output
+- exact generated token count
+- finish reason
+- parser result
+- environment trajectory
 
-If any layer is ambiguous:
+## Restrictions
 
-`BLOCKED_STAGE0A1_MODE_PROPAGATION`
+Forbidden:
 
-## Stop rule
+- changing prompt after start
+- changing parser
+- changing stop strings
+- changing horizon
+- retrying invalid trajectories
+- selecting based on reward
+- starting RLSD training
 
-After audit completion:
+Parser-invalid outputs are valid experimental observations, not failures to be resampled.
 
-STOP and wait for Supervisor review.
+## Secondary diagnostic
 
-Do not automatically start Stage 0A.1 rollouts.
+G=8192 Thinking ON remains pre-registered only.
+
+Do NOT execute unless:
+
+1. Primary comparison is complete;
+2. Results indicate unresolved length-bound thinking behavior;
+3. A new Supervisor authorization is issued.
+
+## Completion
+
+After 96 primary rollouts:
+
+STOP.
+
+Generate:
+- Stage 0A.1 result report
+- action-format comparison summary
+- evidence ledger
+
+Wait for Supervisor review before any scaffold modification or training.
