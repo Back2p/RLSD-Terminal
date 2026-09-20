@@ -423,6 +423,14 @@ def install_instrumented_vllm_actor():
     base_class = vllm_module.VLLMInferenceEngine
 
     class Stage0AVLLMInferenceEngine(base_class):
+        async def _destroy_weights_update_group(self):
+            # Stage 0A/0A.1 is inference-only and never creates a trainer
+            # weight-update process group.  Pinned SkyRL 2.44 unconditionally
+            # RPCs destroy_weights_update_group during teardown, while the
+            # injected WorkerWrap method assumes the attribute exists.  Keep
+            # inference-only teardown local and side-effect free.
+            return None
+
         def _postprocess_outputs(self, outputs):
             result = super()._postprocess_outputs(outputs)
             counts, details = exact_engine_metadata(outputs)
@@ -433,6 +441,11 @@ def install_instrumented_vllm_actor():
     async_base_class = vllm_module.AsyncVLLMInferenceEngine
 
     class Stage0AAsyncVLLMInferenceEngine(async_base_class):
+        async def _destroy_weights_update_group(self):
+            # See the synchronous inference-only actor above.  No optimizer
+            # or weight-update communicator exists in this runner.
+            return None
+
         def _postprocess_outputs(self, outputs):
             result = super()._postprocess_outputs(outputs)
             counts, details = exact_engine_metadata(outputs)

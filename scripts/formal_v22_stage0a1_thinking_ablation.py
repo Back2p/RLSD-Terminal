@@ -52,6 +52,8 @@ ROLLOUTS_PER_TASK = 4
 EXPECTED_ROLLOUTS_PER_CELL = TASKS_PER_CELL * ROLLOUTS_PER_TASK
 PAIRED_SEEDS = (42, 43, 44, 45)
 MODES = ("thinking_on", "thinking_off")
+ENV_ID = "termigen_stage0a1"
+ENV_ENTRY_POINT = "terminal_rlsd.termigen_skyrl_env:TermiGenSkyRLEnv"
 PROTOCOL_COMMIT = "4b857af3c5f2bd4b95b9e6b11b26a34813f52029"
 
 
@@ -88,6 +90,21 @@ def mode_config(mode: str) -> dict[str, Any]:
         "stop": ["</command>", "</action>"],
         "include_stop_str_in_output": True,
     }
+
+
+def register_stage0a1_environment(registry: dict[str, Any], register_fn) -> str:
+    """Register the frozen env once, or safely reuse the identical spec."""
+
+    existing = registry.get(ENV_ID)
+    if existing is None:
+        register_fn(id=ENV_ID, entry_point=ENV_ENTRY_POINT)
+        return "registered"
+    if getattr(existing, "entry_point", None) != ENV_ENTRY_POINT:
+        raise RuntimeError(
+            f"environment id {ENV_ID!r} is already bound to a different entry point: "
+            f"{getattr(existing, 'entry_point', None)!r}"
+        )
+    return "reused"
 
 
 def build_ablation_config(model_path: str, mode: str):
@@ -168,9 +185,11 @@ def _turn_metric_counts(cell_rows: list[dict[str, Any]]) -> dict[str, Any]:
         # Raw text is normally preserved in the per-rollout journal.  Keep the
         # ledger compact and use the explicit boolean fields when available.
         if "think_open" in turn:
-            think_open += int(bool(turn["think_open"]))
-            think_closed += int(bool(turn.get("think_closed")))
-            unfinished_think += int(bool(turn["think_open"]) and not bool(turn.get("think_closed")))
+            opened = bool(turn["think_open"])
+            closed = bool(turn.get("think_closed"))
+            think_open += int(opened)
+            think_closed += int(opened and closed)
+            unfinished_think += int(opened and not closed)
         elif isinstance(raw_text, str):
             opened = "<think>" in raw_text.lower()
             closed = "</think>" in raw_text.lower()
@@ -279,11 +298,9 @@ def _build_execution_manifest(args: argparse.Namespace, tasks: list[dict[str, An
 
 async def _run_cell(args: argparse.Namespace, mode: str, tasks: list[dict[str, Any]], rows: dict[tuple[str, int, int], dict[str, Any]]) -> None:
     import ray
-    from skyrl_gym.envs import register
     from skyrl_train.generators.skyrl_gym_generator import SkyRLGymGenerator
     from transformers import AutoTokenizer
 
-    register(id="termigen_stage0a1", entry_point="terminal_rlsd.termigen_skyrl_env:TermiGenSkyRLEnv")
     tokenizer = AutoTokenizer.from_pretrained(str(args.model), trust_remote_code=True, use_fast=True)
     tokenizer.padding_side = "left"
     if tokenizer.pad_token is None:
@@ -464,10 +481,17 @@ async def run_async(args: argparse.Namespace) -> dict[str, Any]:
     manifest = json.loads(args.manifest_path.read_text(encoding="utf-8"))
     if manifest.get("status") != "FROZEN_BEFORE_FIRST_INFERENCE":
         raise RuntimeError("execution manifest is not frozen")
-    for mode in MODES:
+    from skyrl_gym.envs import register, registry
+
+    registration_status = register_stage0a1_environment(registry, register)
+    modes = (args.only_mode,) if args.only_mode else MODES
+    for mode in modes:
         await _run_cell(args, mode, tasks, rows)
         _write_summary(args, rows, manifest)
-    return _write_summary(args, rows, manifest)
+    result = _write_summary(args, rows, manifest)
+    result["environment_registration"] = registration_status
+    write_fsync_json(args.summary_path, result)
+    return result
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -479,6 +503,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, required=True)
     parser.add_argument("--repo-commit", required=True)
+    parser.add_argument("--only-mode", choices=MODES, default=None)
     return parser
 
 

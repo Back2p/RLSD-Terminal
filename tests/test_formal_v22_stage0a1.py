@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -14,6 +15,7 @@ from formal_v22_stage0a1_thinking_ablation import (  # noqa: E402
     cell_gate,
     mode_config,
     paired_seed,
+    register_stage0a1_environment,
 )
 
 
@@ -85,3 +87,26 @@ def test_cell_gate_rejects_invalid_format_without_resampling():
     assert result["pass"] is False
     assert result["parser_invalid_turns"] == 12
     assert result["unfinished_thinking_turns"] == 12
+
+
+def test_environment_registration_is_idempotent_for_arm_transition():
+    registry = {}
+    calls = []
+
+    def fake_register(**kwargs):
+        calls.append(kwargs)
+        registry[kwargs["id"]] = SimpleNamespace(entry_point=kwargs["entry_point"])
+
+    assert register_stage0a1_environment(registry, fake_register) == "registered"
+    assert register_stage0a1_environment(registry, fake_register) == "reused"
+    assert len(calls) == 1
+
+
+def test_environment_registration_fails_closed_on_conflicting_binding():
+    registry = {"termigen_stage0a1": SimpleNamespace(entry_point="other:Env")}
+    try:
+        register_stage0a1_environment(registry, lambda **_: None)
+    except RuntimeError as exc:
+        assert "different entry point" in str(exc)
+    else:
+        raise AssertionError("conflicting environment binding must fail closed")
