@@ -1,0 +1,65 @@
+{
+  "schema_version": "formal_v22_stage0a1_prompt_rendering_preflight_v1",
+  "status": "PASS_OFFLINE_TOKENIZER_RENDERING_ONLY",
+  "inference_started": false,
+  "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+  "rendering_contract": {
+    "system_message_source": "src/terminal_rlsd/termigen_skyrl_env.py::ENDLESS_SYSTEM_MESSAGE",
+    "user_source": "instruction.md from the frozen 12-task runtime manifest",
+    "add_generation_prompt": true,
+    "thinking_on": "enable_thinking=True",
+    "thinking_off": "enable_thinking=False",
+    "history_and_response_mask_must_use_same_mode": true
+  },
+  "tasks": {
+    "R_package_dependency_missing_medium": {
+      "thinking_on": {"prompt_ids_sha256": "421ad8a20bdaf8e001613b940593b28b242ebc329c205b8d8d379b18436554f3", "rendered_prompt_sha256": "5c2aa1169772a2597a41cf137617cfe6bb590f33fbefe9437e3074d34f2a95c2", "prompt_token_count": 711},
+      "thinking_off": {"prompt_ids_sha256": "8148de35b0c519cbf42d848ded857044d1609a28730e5a09bfb89ff0be30fb61", "rendered_prompt_sha256": "27875c0d22437f88f68d1c1dedd589d6e6e19dc227622c57e9e0adb16325956a", "prompt_token_count": 715}
+    },
+    "Rscript_segfault_debugging_hard": {
+      "thinking_on": {"prompt_ids_sha256": "f75bc3532a88c6ad0c67290cd054fa8435d9e5b4664e3f9b99c46781b185179c", "rendered_prompt_sha256": "f83ee432a082326ede35b25f7ca82a02fb8ed23fe1c6d9a17e38cc4483f45b10", "prompt_token_count": 919},
+      "thinking_off": {"prompt_ids_sha256": "7a36729546db7c1a3b069111ba046968ed55aceebff459e9a4665b78ce664dec", "rendered_prompt_sha256": "8334bab79799ded8ed9727f6fb8def641c1d74f0f82caedc4e6379daee9f0d02", "prompt_token_count": 923}
+    },
+    "Rscript_segfault_debugging_medium": {
+      "thinking_on": {"prompt_ids_sha256": "5f7f5f7fee88b70d2be07931330ae325ac8f13dde57c2128f3ec7165f1503bf6", "rendered_prompt_sha256": "6dfc7756826a2e8497f173a826fca02b40a88caeea880d60043b500476bc3191", "prompt_token_count": 730},
+      "thinking_off": {"prompt_ids_sha256": "bff0820a6870457eda161be112687808f77a27eac08ddb88a639f880b49009f5", "rendered_prompt_sha256": "df37dbef2aebdfea26e8bab363e7f79e8ef8c5d6684bf7404654fc4443f2f568", "prompt_token_count": 734}
+    },
+    "a_b_testing_models_hard": {
+      "thinking_on": {"prompt_ids_sha256": "3261a4b1a7fd8e59c66be40c92e1415fe52c00b3f93f4aa33f66f9c98eea5329", "rendered_prompt_sha256": "f29854eeecc18d8c6279c5f83fdc52c756de467fd9a2faeea88cbbd84184c188", "prompt_token_count": 635},
+      "thinking_off": {"prompt_ids_sha256": "70bc41a378ee76f94cdbbeabff76fe17f129c34036631e0ee5c9ebf0da000dbd", "rendered_prompt_sha256": "22a6db1c14de2d368edfb9edfe25faedb65636287a5b17a55676992df3035c90", "prompt_token_count": 639}
+    },
+    "a_b_testing_models_medium": {
+      "thinking_on": {"prompt_ids_sha256": "764fc13d30dde66e10234382c9efbcc10c1b14b5a3fbf7a6988afe8250c3a3db", "rendered_prompt_sha256": "2cc6b4c8dc86aa0dfcef4827fe3c96ea8db6e5564f17ef1e906ed7eb3df43c90", "prompt_token_count": 782},
+      "thinking_off": {"prompt_ids_sha256": "af234b703bd4638333261ead587b7fdda48a6c1290dd51d5dc64f2ccd7b4b7b4", "rendered_prompt_sha256": "42655f16775f11d037c31177f14c02a1e76c9841194906f82eb5d5632d9398ed", "prompt_token_count": 786}
+    },
+    "a_star_pathfinding_hard": {
+      "thinking_on": {"prompt_ids_sha256": "72f82d44d95351746bcaa8b8bf9bf39138fd5ab7d55f712bd03a55baf39c4326", "rendered_prompt_sha256": "f1c4c8fdd3efe36667c3721d193e46ed11990efa87284e64fbc90ca145b13897", "prompt_token_count": 846},
+      "thinking_off": {"prompt_ids_sha256": "0f0f933ae8aa97c013c8c2939f0f05d601d03b75d16e157ca68e2f657349bbfc", "rendered_prompt_sha256": "3d41cb28bc435dfddbedadc842a12b345061dc6a3201c5de2afe04e454c10b3f", "prompt_token_count": 850}
+    },
+    "a_star_pathfinding_medium": {
+      "thinking_on": {"prompt_ids_sha256": "5b20a800a9e955dd87e8840c91dbe84c891526a0a120927001192d70d56eb9a5", "rendered_prompt_sha256": "5d37da1c4a495c4ab0ecf113a967a27fe3b5e4dc889fafdaff5875508def8756", "prompt_token_count": 730},
+      "thinking_off": {"prompt_ids_sha256": "131b93d862690d2dc38413b07a7d4b605b4bcc19366239e28352c072c72fabdc", "rendered_prompt_sha256": "f45d2810e1bbd5a8d6296ab69b7e123d5e3ccf77511cef7a03c1b72312a93293", "prompt_token_count": 734}
+    },
+    "aar_android_library_packaging_hard": {
+      "thinking_on": {"prompt_ids_sha256": "d9e9f14e71f884485c46a66c3a03a3000e0b081895cd4e762cdc6c7a118db686", "rendered_prompt_sha256": "0e8bce8fc45f27201c774eca237fe41efc995c1300f2927ec74ea64edf8b0cb5", "prompt_token_count": 827},
+      "thinking_off": {"prompt_ids_sha256": "c73b75eb03c209ee64d095b2d24f878e83c8616c3b08675f8fa32eb8128d20ad", "rendered_prompt_sha256": "70415ed9d48f217935bc0d342a866abf4219c74508e56ad9a81b6e2f7146cadd", "prompt_token_count": 831}
+    },
+    "aar_android_library_packaging_medium": {
+      "thinking_on": {"prompt_ids_sha256": "c008501dc87bc004a0aec1a61523aa1208e9221f0eae2995ca6a5a106702c707", "rendered_prompt_sha256": "c75513fa3212cc902b030be0b33219251d59a796838803b935cd2b92b25bd837", "prompt_token_count": 757},
+      "thinking_off": {"prompt_ids_sha256": "4ca5b9b52f4c1a0844ff95e72fcc39e202d82d9040c3122d49fcd2b29a3e5682", "rendered_prompt_sha256": "41bda936fbd384c832212cc2530796671269a79e2b0bde30d473b2d06cedc8e7", "prompt_token_count": 761}
+    },
+    "abc_synthesis_optimization_hard": {
+      "thinking_on": {"prompt_ids_sha256": "5ce2ba0c01f000a8ab62d6ce1db8874b22b182d8332a180a70adc0e4290e7114", "rendered_prompt_sha256": "5466c0bdf8e681f84a5e56a2f04fd72d66c5152d50f8e2aec81db6ded98186da", "prompt_token_count": 839},
+      "thinking_off": {"prompt_ids_sha256": "ece563bab7be64f5d8a5adbffbc1984577d481f5d1f33f7c74b4b7baf35bb987", "rendered_prompt_sha256": "1a8f26798af05ae11cd5a054146084aeeb12ea083972d559de43a3a9f2841a74", "prompt_token_count": 843}
+    },
+    "abc_synthesis_optimization_medium": {
+      "thinking_on": {"prompt_ids_sha256": "d5edb94dd9ee6a15e1e8a4fd88ab2408b968c3996cd9c3b69ca0056e74b6646d", "rendered_prompt_sha256": "9eb8d452a47aa846b8d76f5f6e9eb7f245bb076982ea8e59c24d83725c7ce428", "prompt_token_count": 711},
+      "thinking_off": {"prompt_ids_sha256": "eebfdb886a320aee2986eb19a56bdd6eaaaec7574cdd421eeeff007130a18e3e", "rendered_prompt_sha256": "be18d47f3c1fef9712e647b50bceca6b399d8b6e4c7ba16ccafb7f01717e356e", "prompt_token_count": 715}
+    },
+    "abi_compliance_checker_tool_hard": {
+      "thinking_on": {"prompt_ids_sha256": "30b8975e6badf81853385a1e65e973e32bc3b3d20bd8da9d05b5dc2a24cece34", "rendered_prompt_sha256": "5c51ad4834730904725b2572ab8ececc5e389f4251a865f42adea5276ebee132", "prompt_token_count": 859},
+      "thinking_off": {"prompt_ids_sha256": "96d33b13981a6f7da07ccf5796db256aa0774eccd5856160a55cc12c940504bf", "rendered_prompt_sha256": "737d7edfe4c4dd0f333bfaa21aa5520b753c77dd04628543da69c4dc50ee2115", "prompt_token_count": 863}
+    }
+  }
+}
