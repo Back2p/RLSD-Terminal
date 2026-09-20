@@ -152,7 +152,16 @@ def main() -> int:
         env.close()
     after = instance_list(args.apptainer)
     teardown_ok = task_id.lower() not in after.lower()
-    if verifier.get("status") == "PASS" and teardown_ok:
+    # This recovery is triggered by a blocked *pristine* final verifier.  A
+    # pristine verifier is expected to return reward=0; recovery success means
+    # the verifier ran to a normal, non-timeout result with a runnable test
+    # contract, not that the untouched task received reward=1.
+    verifier_ran_normally = (
+        verifier.get("runnable") is True
+        and verifier.get("returncode") == 0
+        and verifier.get("timed_out") is False
+    )
+    if verifier_ran_normally and teardown_ok:
         status = "RUNTIME_QUALIFIED"
     else:
         status = "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY"
