@@ -1,0 +1,17 @@
+{
+  "schema_version": "formal_v22_stage0a1_engineering_recovery_v1",
+  "status": "PRE_INFERENCE_IMPORT_RECOVERY",
+  "parent_recovery_commit": "2f35e8894f0360e1653193c27113ad128edf013b",
+  "recovery_commit": "fdf4e1adf9e838a0209aeb1de24391edd5660228",
+  "issue": "pinned skyrl_gym.envs does not re-export registry",
+  "failed_import": "from skyrl_gym.envs import register, registry",
+  "correct_import": "from skyrl_gym.envs.registration import registry",
+  "off_arm_model_requests_before_failure": 0,
+  "preserved_on_ledger": true,
+  "resampled": false,
+  "training_started": false,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluation_trajectories": 0,
+  "recovery_rule": "After tests pass, resume thinking_off/G4096 at 0/48 only."
+}
