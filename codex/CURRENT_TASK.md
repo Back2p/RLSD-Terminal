@@ -1,96 +1,72 @@
-# CURRENT TASK — Formal v2.2 Endless Fresh Pool Scale-Up + Difficulty Calibration
+# CURRENT TASK — Formal v2.2 Endless Boundary A Finalization
 
-> Supervisor protocol freeze:
+> Supervisor task document:
+> `docs/89_FORMAL_V22_ENDLESS_BOUNDARY_A_FINALIZATION.md`
+>
+> Task commit:
+> `ea9cea6a47b8272a6f0b54b18f16d17d2afdd174`
+>
+> Parent protocol:
 > `docs/87_FORMAL_V22_ENDLESS_SCALE_AND_DIFFICULTY_FREEZE.md`
 >
-> Recovery amendment:
+> Recovery policy:
 > `docs/88_FORMAL_V22_EXTERNAL_VERIFIER_RECOVERY_POLICY.md`
 >
-> Freeze commit:
-> `daba594dee3519d70cc8cfbfe2607d8537f191e8`
->
-> Recovery policy commit:
-> `b9f092bd644fc1d1cae6fc0238b3008faf156757`
+> Current runtime result:
+> - 120/120 fresh Endless tasks runtime-qualified;
+> - processing reached ordered index 128;
+> - no unresolved generic infrastructure blocker;
+> - Qwen/screening/training/critic/teacher/evaluation remain zero.
 >
 > Current authorization:
-> **Endless fresh-pool expansion and runtime qualification only.**
+> **Boundary A finalization only.**
 >
-> Do NOT start optimizer training, Hindsight critic, RLSD teacher, privileged
-> guideline generation, reward screening, or formal blind evaluation.
+> Do NOT start Qwen screening in this task.
 
 ## Objective
 
-Build a fresh, runtime-qualified Endless pool and determine whether it contains
-enough RL-friendly tasks to support the later formal comparison:
+Freeze and audit the exact fresh Endless experimental asset before any
+target-model difficulty screening.
 
-`Hierarchical - Hindsight`
+Read and execute exactly:
 
-## Known recovery handling
+`docs/89_FORMAL_V22_ENDLESS_BOUNDARY_A_FINALIZATION.md`
 
-Read and follow:
+## Required actions
 
-`docs/88_FORMAL_V22_EXTERNAL_VERIFIER_RECOVERY_POLICY.md`
+1. Freeze the exact 120 qualified identities in qualified-rank order.
+2. Reconcile all ordered indices 1..128, including failures and recoveries.
+3. Run the leakage gate against historical pilot, DEV, canary, prior-screened,
+   prior-evaluated, and explicitly excluded identities.
+4. If leakage is zero, freeze:
+   - ranks 1–16 = blind primary;
+   - ranks 17–24 = blind alternates;
+   - ranks 25–120 = 96-task training screen.
+5. Generate the complete 768-key Qwen screening execution manifest without
+   making any model call.
+6. Run model-free screening-runner/integrity tests.
+7. Record resource/topology preflight.
+8. Create the Boundary A report and commit/push all evidence.
+9. STOP for Supervisor review.
 
-When encountering:
+## Critical prohibition
 
-`BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY`
+Even if all Boundary A checks PASS:
 
-with unchanged task/source/SIF/runtime/verifier identity:
+- Qwen screening requests must remain 0;
+- reward screening rollouts must remain 0;
+- optimizer updates must remain 0;
+- Hindsight critic calls must remain 0;
+- RLSD teacher forwards must remain 0;
+- blind model calls must remain 0;
+- formal evaluation trajectories must remain 0.
 
-- automatically execute exactly one bounded recovery;
-- rerun only the final verifier stage;
-- preserve original timeout evidence;
-- append recovery evidence.
+Do not begin the 768-rollout screen until a new Supervisor authorization commit
+is issued.
 
-Recovery PASS:
-- transition to `RUNTIME_QUALIFIED`.
+## Allowed final status
 
-Recovery FAIL:
-- remain blocked and stop for Supervisor review.
-
-No task patching, verifier modification, dependency modification, or infinite retry.
-
-## Execute the frozen protocol exactly
-
-Read and follow:
-
-`docs/87_FORMAL_V22_ENDLESS_SCALE_AND_DIFFICULTY_FREEZE.md`
-
-Key frozen requirements:
-
-1. Use the pinned Endless source and HF revision.
-2. Exclude all historical/DEV/canary/previously screened identities.
-3. Build a deterministic source ordering before outcomes.
-4. Model-free runtime-qualify tasks until exactly 120 fresh qualified tasks are obtained.
-5. Freeze splits BEFORE any Qwen screening.
-6. No Qwen, reward screening, critic, teacher, training, or evaluation during runtime qualification.
-7. Preserve append-only evidence and exact recovery semantics.
-
-Continue until:
-
-`120/120 runtime-qualified`
-
-Then stop at Boundary A for Supervisor review.
-
-## Forbidden
-
-Do not:
-
-- start Qwen inference;
-- start reward screening;
-- start optimizer updates;
-- start Hindsight critic;
-- start RLSD teacher;
-- modify frozen thresholds;
-- skip blocked tasks without evidence.
-
-## Final statuses
-
-Allowed:
-
-- `ENDLESS_TRAIN_POOL_READY_FOR_SUPERVISOR`
-- `BLOCKED_ENDLESS_TRAIN_POOL`
-- `BLOCKED_ENDLESS_RUNTIME_SCALE`
-- `BLOCKED_ENDLESS_INFRA`
+- `BOUNDARY_A_FROZEN_AWAITING_SUPERVISOR`
 - `BLOCKED_ENDLESS_INTEGRITY`
+- `BLOCKED_ENDLESS_BOUNDARY_A`
 - `BLOCKED_ENDLESS_STORAGE`
