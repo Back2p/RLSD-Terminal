@@ -1,0 +1,125 @@
+{
+  "schema_version": "formal_v22_stage0a1_thinking_ablation_result_v1",
+  "status": "STAGE0A1_COMPLETE",
+  "protocol_commit": "4b857af3c5f2bd4b95b9e6b11b26a34813f52029",
+  "mode_propagation_audit_commit": "ccd8533",
+  "implementation_commits": [
+    "53b5c866c6d6d720f2b7b3ee08138f5b03e170aa",
+    "b69b896b0be799f8dc898d6e9c89cca0cf444016",
+    "fdf4e1adf9e838a0209aeb1de24391edd5660228",
+    "1ec9228ba09a01a73b63855b75338800bd6f5cff"
+  ],
+  "scope": {
+    "purpose": "DEV-only Terminal action-format scaffold diagnosis",
+    "task_count": 12,
+    "permanently_dev_only": true,
+    "new_formal_task_identities_touched": 0,
+    "model": "Qwen3-8B",
+    "context_limit": 40960,
+    "generation_budget": 4096,
+    "max_input_length": 36608,
+    "horizon": 4,
+    "paired_seeds": [42, 43, 44, 45],
+    "rollouts_expected": 96,
+    "rollouts_completed": 96,
+    "reward_used_for_selection": false,
+    "resampling_after_model_request": false
+  },
+  "cells": [
+    {
+      "cell_id": "thinking_on_g4096",
+      "native_template_argument": "enable_thinking=True",
+      "completed_rollouts": 48,
+      "all_model_turns": 189,
+      "fully_parser_valid_rollouts": 43,
+      "fully_parser_valid_fraction": 0.8958333333333334,
+      "parser_invalid_turns": 5,
+      "parser_invalid_turn_fraction": 0.026455026455026454,
+      "valid_command_turns": 179,
+      "valid_done_turns": 5,
+      "near_cap_turns": 2,
+      "near_cap_turn_fraction": 0.010582010582010581,
+      "finish_reason_counts": {"stop": 188, "length": 1},
+      "structured_stop_cause_counts": {
+        "stop_string_command": 179,
+        "stop_string_done": 5,
+        "model_eos": 4,
+        "generation_max_tokens": 1
+      },
+      "command_timeout_rollouts": 0,
+      "lifecycle_failures": 0,
+      "think_open_turns": 29,
+      "think_closed_turns": 29,
+      "think_closure_rate": 1.0,
+      "reward_nonzero_rollouts": 2,
+      "reward_sum": 2.0,
+      "reward_mean": 0.041666666666666664,
+      "mechanical_gate": "PASS"
+    },
+    {
+      "cell_id": "thinking_off_g4096",
+      "native_template_argument": "enable_thinking=False",
+      "completed_rollouts": 48,
+      "all_model_turns": 189,
+      "fully_parser_valid_rollouts": 42,
+      "fully_parser_valid_fraction": 0.875,
+      "parser_invalid_turns": 7,
+      "parser_invalid_turn_fraction": 0.037037037037037035,
+      "valid_command_turns": 177,
+      "valid_done_turns": 5,
+      "near_cap_turns": 2,
+      "near_cap_turn_fraction": 0.010582010582010581,
+      "finish_reason_counts": {"stop": 188, "length": 1},
+      "structured_stop_cause_counts": {
+        "stop_string_command": 177,
+        "stop_string_done": 5,
+        "model_eos": 6,
+        "generation_max_tokens": 1
+      },
+      "command_timeout_rollouts": 0,
+      "lifecycle_failures": 0,
+      "think_open_turns": 28,
+      "think_closed_turns": 28,
+      "think_closure_rate": 1.0,
+      "reward_nonzero_rollouts": 2,
+      "reward_sum": 2.0,
+      "reward_mean": 0.041666666666666664,
+      "mechanical_gate": "PASS"
+    }
+  ],
+  "untouched_counts": {
+    "optimizer_updates": 0,
+    "backward_calls": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_evaluation_trajectories": 0,
+    "secondary_g8192_rollouts": 0
+  },
+  "server_artifacts": {
+    "root": "/mnt/data/ywj/formal_v22_stage0a1_thinking_ablation",
+    "rollouts_ledger": {
+      "path": "/mnt/data/ywj/formal_v22_stage0a1_thinking_ablation/formal_v22_stage0a1_rollouts.jsonl",
+      "bytes": 497552,
+      "sha256": "5370060196d39fed20daf9eeba1e9b55bf10750aab04cc749e654bd8fc359eda",
+      "rows": 96
+    },
+    "summary": {
+      "path": "/mnt/data/ywj/formal_v22_stage0a1_thinking_ablation/formal_v22_stage0a1_summary.json",
+      "bytes": 3824,
+      "sha256": "506d2946fe00980c8b4e7302d957a00bd96ad8e3f030914b8ebe5316765ed960"
+    },
+    "execution_manifest": {
+      "path": "/mnt/data/ywj/formal_v22_stage0a1_thinking_ablation/formal_v22_stage0a1_execution_manifest.json",
+      "bytes": 3032,
+      "sha256": "cd489114c15b149c1e09d0cd4659c19163147400d1f3560bde31ead4bb7d8587"
+    },
+    "raw_rollout_journals_preserved_server_side": true
+  },
+  "conclusion": {
+    "primary_cells_pass": true,
+    "interpretation": "Both native thinking modes pass the G=4096 DEV action-format gate; this diagnostic does not establish an ON/OFF performance winner.",
+    "g4096_is_the_key_change_relative_to_prior_g2048_failure": true,
+    "g8192_run_authorized": false,
+    "next_step": "Supervisor review required before any further inference or training"
+  }
+}

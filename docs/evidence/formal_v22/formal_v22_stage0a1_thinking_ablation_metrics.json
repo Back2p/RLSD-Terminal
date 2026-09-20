@@ -1,0 +1,55 @@
+{
+  "schema_version": "formal_v22_stage0a1_thinking_ablation_metrics_v1",
+  "status": "STAGE0A1_COMPLETE",
+  "cells": {
+    "thinking_on_g4096": {
+      "rollouts": "48/48",
+      "fully_parser_valid": "43/48",
+      "fully_parser_valid_fraction": 0.8958333333333334,
+      "parser_invalid_turns": "5/189",
+      "parser_invalid_turn_fraction": 0.026455026455026454,
+      "near_cap_turns": "2/189",
+      "near_cap_turn_fraction": 0.010582010582010581,
+      "finish_reason": {"stop": 188, "length": 1},
+      "valid_command_turns": 179,
+      "valid_done_turns": 5,
+      "command_timeout_rollouts": 0,
+      "lifecycle_failures": 0,
+      "reward_nonzero_rollouts": 2,
+      "reward_mean": 0.041666666666666664,
+      "gate": "PASS"
+    },
+    "thinking_off_g4096": {
+      "rollouts": "48/48",
+      "fully_parser_valid": "42/48",
+      "fully_parser_valid_fraction": 0.875,
+      "parser_invalid_turns": "7/189",
+      "parser_invalid_turn_fraction": 0.037037037037037035,
+      "near_cap_turns": "2/189",
+      "near_cap_turn_fraction": 0.010582010582010581,
+      "finish_reason": {"stop": 188, "length": 1},
+      "valid_command_turns": 177,
+      "valid_done_turns": 5,
+      "command_timeout_rollouts": 0,
+      "lifecycle_failures": 0,
+      "reward_nonzero_rollouts": 2,
+      "reward_mean": 0.041666666666666664,
+      "gate": "PASS"
+    }
+  },
+  "comparison": {
+    "fully_parser_valid_rollout_delta_on_minus_off": 1,
+    "parser_invalid_turn_fraction_delta_on_minus_off": -0.010582010582010583,
+    "near_cap_turn_fraction_delta_on_minus_off": 0.0,
+    "reward_nonzero_rollout_delta_on_minus_off": 0,
+    "interpretation": "Descriptive DEV diagnostic only; no reward or learning claim."
+  },
+  "negative_scope": {
+    "training": false,
+    "critic": false,
+    "teacher": false,
+    "formal_evaluation": false,
+    "blind_evaluation": false,
+    "g8192": false
+  }
+}
