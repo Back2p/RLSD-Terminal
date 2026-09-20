@@ -11,15 +11,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from formal_v22_stage0a_action_format import (  # noqa: E402
     CONTEXT_LIMIT,
     GENERATION_BUDGETS,
+    ModeAwareTokenizer,
     budget_gate,
     approve_replay_start,
     effective_seed,
     exact_engine_metadata,
     generation_input_budget,
+    mode_aware_engine_input,
     near_generation_cap,
     parser_class,
     sampling_params,
     structured_generation_stop_cause,
+    thinking_mode_enabled,
 )
 import formal_v22_stage0a_action_format as stage0a  # noqa: E402
 
@@ -155,3 +158,43 @@ def test_replay_guard_allows_one_then_rejects_second(tmp_path):
         raise AssertionError("replay guard permitted a second replay")
     with pytest.raises(RuntimeError):
         approve_replay_start(events_path, key, allow_approved_replay=False)
+
+
+class _FakeTokenizer:
+    eos_token = "<eos>"
+
+    def __init__(self):
+        self.calls = []
+
+    def apply_chat_template(self, messages, **kwargs):
+        self.calls.append((messages, kwargs.copy()))
+        return [101, 102] if kwargs.get("tokenize") else "rendered"
+
+    def encode(self, value, **kwargs):
+        del value, kwargs
+        return [1]
+
+
+def test_thinking_mode_proxy_propagates_native_flag_on_every_template_call():
+    for mode, expected in (("thinking_on", True), ("thinking_off", False)):
+        tokenizer = _FakeTokenizer()
+        proxy = ModeAwareTokenizer(tokenizer, mode)
+        proxy.apply_chat_template([], tokenize=True)
+        proxy.apply_chat_template([], add_generation_prompt=False, tokenize=True)
+        proxy.apply_chat_template([], return_dict=True, return_assistant_tokens_mask=True, tokenize=True)
+        assert thinking_mode_enabled(mode) is expected
+        assert [kwargs["enable_thinking"] for _, kwargs in tokenizer.calls] == [expected, expected, expected]
+    with pytest.raises(ValueError, match="conflicting enable_thinking"):
+        ModeAwareTokenizer(_FakeTokenizer(), "thinking_off").apply_chat_template([], enable_thinking=True)
+
+
+def test_mode_aware_engine_input_uses_pre_rendered_ids_and_blocks_rerender():
+    request = mode_aware_engine_input([1, 2, 3], "trajectory", {"max_tokens": 4096})
+    assert request["prompts"] is None
+    assert request["prompt_token_ids"] == [[1, 2, 3]]
+    assert request["trajectory_ids"] == ["trajectory"]
+
+
+def test_mode_is_recorded_in_runner_config():
+    config = stage0a.build_config("/model", 2048, "thinking_off")
+    assert config.generator.thinking_mode == "thinking_off"

@@ -1,0 +1,70 @@
+{
+  "schema_version": "formal_v22_stage0a1_mode_propagation_audit_v1",
+  "status": "PASS_MODE_PROPAGATION_AUDIT",
+  "audit_task_commit": "6404888fadb2427168f26267d55a2561fb4782e0",
+  "inference_authorized": false,
+  "inference_requests_during_audit": 0,
+  "training_started": false,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "blind_evaluation_trajectories": 0,
+  "implementation": {
+    "runner_path": "scripts/formal_v22_stage0a_action_format.py",
+    "runner_sha256": "7d58d78a898e1e60958dab3d16b31f5d23cb1f7e467a4f9b0f7b1e27baabe140",
+    "test_path": "tests/test_formal_v22_stage0a.py",
+    "test_sha256": "d36534417e06c1bae3ed423900a21923d669bb1300df81c8680b22771ee97cdb",
+    "parser_path": "src/terminal_rlsd/termigen_skyrl_env.py::extract_terminal_action",
+    "parser_sha256": "1d6cff81aee36ab2b715d040cde30f4c0b6788ca6691ef5957b0832495faece9",
+    "mode_adapter": "ModeAwareTokenizer plus pre-rendered prompt_token_ids",
+    "skyrl_reason": "Pinned SkyRL 2.44 path re-renders prompts with tokenizer.apply_chat_template unless prompt_token_ids are supplied. The runner now supplies mode-rendered IDs on every generation request."
+  },
+  "model_and_template": {
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "context_limit": 40960,
+    "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "chat_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "prompt_preflight": "docs/evidence/formal_v22/formal_v22_stage0a1_prompt_rendering_preflight.json"
+  },
+  "mode_checks": {
+    "thinking_on": {
+      "native_argument": "enable_thinking=True",
+      "initial_template": "PASS",
+      "multi_turn_history": "PASS",
+      "generation_prompt": "PASS",
+      "response_mask_template": "PASS",
+      "parser_boundary": "PASS"
+    },
+    "thinking_off": {
+      "native_argument": "enable_thinking=False",
+      "initial_template": "PASS",
+      "multi_turn_history": "PASS",
+      "generation_prompt": "PASS",
+      "response_mask_template": "PASS",
+      "parser_boundary": "PASS"
+    },
+    "rendered_templates_intentionally_different": true,
+    "mode_mixing_possible_in_a_single_runner": false,
+    "empty_think_span_is_explicit_native_template_behavior": true
+  },
+  "config": {
+    "mode_configuration_sha256": "9caba85f365a5cdc3330ecb39011f1f44c66ef5d824b646fa11cf067e2cde999",
+    "generation_budget": 4096,
+    "max_input_length": 36608,
+    "formula": "40960 - 4096 - 256 = 36608",
+    "stop": ["</command>", "</action>"],
+    "horizon": 4,
+    "seed_values": [42, 43, 44, 45]
+  },
+  "tests": {
+    "server_pytest": "24 passed",
+    "runner_py_compile": "PASS",
+    "offline_real_tokenizer_12_tasks_x_2_modes": "PASS",
+    "offline_multi_turn_consistency": "PASS",
+    "offline_response_mask_call": "PASS",
+    "pinned_skyrl_prompt_token_ids_preprocess": "PASS",
+    "reward_used": false
+  },
+  "decision": "PASS_MODE_PROPAGATION_AUDIT; stop and wait for Supervisor review before Stage 0A.1 inference"
+}

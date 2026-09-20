@@ -38,6 +38,45 @@ EXPECTED_ROLLOUTS_PER_CELL = TASKS_PER_CELL * ROLLOUTS_PER_TASK
 SOURCE_COMMIT = "03bddac74ada2fa344df0e93b4a3ace2034294d1"
 APPTAINER_DEFAULT = "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer"
 RAY_TMPDIR = "/mnt/data/ywj/fv22rt"
+THINKING_MODES = {"current_thinking": None, "thinking_on": True, "thinking_off": False}
+
+
+def thinking_mode_enabled(thinking_mode: str) -> bool | None:
+    """Return the native Qwen template flag for a frozen mode."""
+
+    if thinking_mode not in THINKING_MODES:
+        raise ValueError(f"unsupported thinking mode: {thinking_mode}")
+    return THINKING_MODES[thinking_mode]
+
+
+class ModeAwareTokenizer:
+    """Proxy that applies one native Qwen thinking mode to every template call."""
+
+    def __init__(self, tokenizer: Any, thinking_mode: str):
+        self._tokenizer = tokenizer
+        self.thinking_mode = thinking_mode
+        self.enable_thinking = thinking_mode_enabled(thinking_mode)
+
+    def apply_chat_template(self, *args, **kwargs):
+        if self.enable_thinking is not None:
+            if "enable_thinking" in kwargs and kwargs["enable_thinking"] != self.enable_thinking:
+                raise ValueError("conflicting enable_thinking value for mode-aware tokenizer")
+            kwargs["enable_thinking"] = self.enable_thinking
+        return self._tokenizer.apply_chat_template(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._tokenizer, name)
+
+
+def mode_aware_engine_input(prompt_token_ids: list[int], trajectory_id: str, sampling: dict[str, Any]) -> dict[str, Any]:
+    """Build an input that prevents pinned SkyRL from silently re-rendering prompts."""
+
+    return {
+        "prompts": None,
+        "prompt_token_ids": [prompt_token_ids],
+        "trajectory_ids": [trajectory_id],
+        "sampling_params": sampling,
+    }
 
 
 def canonical_sha(value: Any) -> str:
@@ -325,9 +364,10 @@ def budget_gate(rows: Iterable[dict[str, Any]], generation_budget: int) -> dict[
     return gate
 
 
-def build_config(model_path: str, generation_budget: int):
+def build_config(model_path: str, generation_budget: int, thinking_mode: str = "current_thinking"):
     from omegaconf import OmegaConf
 
+    thinking_mode_enabled(thinking_mode)
     return OmegaConf.create(
         {
             "generator": {
@@ -347,6 +387,7 @@ def build_config(model_path: str, generation_budget: int):
                 "batched": False,
                 "max_turns": HORIZON,
                 "use_conversation_multi_turn": True,
+                "thinking_mode": thinking_mode,
                 "zero_reward_on_non_stop": False,
                 "sampling_params": {
                     "max_generate_length": generation_budget,
@@ -464,11 +505,23 @@ class InstrumentedInferenceEngineClient:
 class Stage0AGenerator:
     """SkyRL multi-turn generator with append-only Stage 0A instrumentation."""
 
-    def __init__(self, base_generator, inference_engine_client, generation_budget: int, max_input_length: int):
+    def __init__(
+        self,
+        base_generator,
+        inference_engine_client,
+        generation_budget: int,
+        max_input_length: int,
+        thinking_mode: str = "current_thinking",
+    ):
         self.base = base_generator
         self.inference_engine_client = inference_engine_client
         self.generation_budget = generation_budget
         self.max_input_length = max_input_length
+        self.thinking_mode = thinking_mode
+        # SkyRL's pinned engine re-renders chat messages unless prompt_token_ids
+        # are supplied.  This proxy also makes SkyRL's history/mask helper use
+        # the same native mode for every template call.
+        self.base.tokenizer = ModeAwareTokenizer(self.base.tokenizer, thinking_mode)
 
     async def agent_loop(self, prompt, env_class, env_extras, sampling):
         import skyrl_gym
@@ -499,11 +552,9 @@ class Stage0AGenerator:
 
         try:
             while not done and len(turns) < HORIZON:
-                engine_input = InferenceEngineInput(
-                    prompts=[chat_history],
-                    trajectory_ids=[trajectory_id],
-                    sampling_params=sampling,
-                )
+                # Pass already mode-rendered IDs so pinned SkyRL does not
+                # silently re-render with its default thinking mode.
+                engine_input = InferenceEngineInput(**mode_aware_engine_input(input_ids, trajectory_id, sampling))
                 engine_output = await self.inference_engine_client.generate(engine_input)
                 raw_output = str(engine_output["responses"][0])
                 raw_finish_reason = engine_output["stop_reasons"][0]
@@ -632,6 +683,7 @@ class Stage0AGenerator:
         parser_valid = all(turn["parser_class"] in {"valid_command", "valid_done"} for turn in turns)
         return {
             "rollout_id": trajectory_id,
+            "thinking_mode": self.thinking_mode,
             "reward": reward,
             "turns": turns,
             "fully_parser_valid": parser_valid,
@@ -727,6 +779,7 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
                     "dev_index": dev_index,
                     "rollout_slot": slot,
                     "effective_seed": seed,
+                    "thinking_mode": args.thinking_mode,
                     "same_slot_same_seed_infra_replay": replay_this_slot,
                     "replay_ordinal": 1 if replay_this_slot else 0,
                     "original_request_aborted_before_evidence_boundary": replay_this_slot,
@@ -774,6 +827,7 @@ async def _run_budget(args, cfg, generator, client, tasks, budget_index, rows, e
                 "generation_budget": generation_budget,
                 "budget_index": budget_index,
                 "max_input_length": generation_input_budget(generation_budget),
+                "thinking_mode": args.thinking_mode,
                 "dev_index": dev_index,
                 "task_id": task["task_id"],
                 "task_source_relative_path": task["source_relative_path"],
@@ -873,7 +927,7 @@ def run(args) -> int:
                 break
             continue
 
-        cfg = build_config(str(args.model), generation_budget)
+        cfg = build_config(str(args.model), generation_budget, args.thinking_mode)
         ray.init(
             runtime_env={
                 "env_vars": {
@@ -903,6 +957,7 @@ def run(args) -> int:
                 client,
                 generation_budget,
                 generation_input_budget(generation_budget),
+                args.thinking_mode,
             )
             gate = asyncio.run(
                 _run_budget(args, cfg, generator, client, tasks, budget_index, rows, blocked, args.allow_approved_replay)
@@ -962,6 +1017,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, default=Path(APPTAINER_DEFAULT))
     parser.add_argument("--allow-approved-replay", action="store_true")
+    parser.add_argument(
+        "--thinking-mode",
+        choices=tuple(THINKING_MODES),
+        default="current_thinking",
+        help="Native Qwen chat-template mode; Stage 0A.1 uses thinking_on/off.",
+    )
     return parser
 
 
