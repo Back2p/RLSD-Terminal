@@ -38,23 +38,25 @@ def main() -> int:
     parser.add_argument("--ordered-universe", type=Path, required=True)
     parser.add_argument("--raw-runtime-ledger", type=Path, required=True)
     parser.add_argument("--recovery-output", type=Path, required=True)
+    parser.add_argument("--ordered-index", type=int, required=True)
     parser.add_argument("--output-ledger", type=Path, required=True)
     parser.add_argument("--resolution-output", type=Path, required=True)
     args = parser.parse_args()
 
     ordered = json.loads(args.ordered_universe.read_text(encoding="utf-8"))
-    target = next(row for row in ordered["tasks"] if int(row["ordered_index"]) == 61)
+    ordered_index = args.ordered_index
+    target = next(row for row in ordered["tasks"] if int(row["ordered_index"]) == ordered_index)
     task_id = str(target["task_id"])
     raw_rows = read_jsonl(args.raw_runtime_ledger)
-    matches = [row for row in raw_rows if int(row.get("ordered_index", -1)) == 61]
+    matches = [row for row in raw_rows if int(row.get("ordered_index", -1)) == ordered_index]
     if len(matches) != 1:
-        raise SystemExit(f"expected one raw index61 row, found {len(matches)}")
+        raise SystemExit(f"expected one raw row for ordered index {ordered_index}, found {len(matches)}")
     raw = matches[0]
     if raw.get("task_id") != task_id or raw.get("status") != "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY":
-        raise SystemExit("raw row is not the frozen index61 blocked identity")
+        raise SystemExit(f"raw row is not the frozen index{ordered_index} blocked identity")
 
     recovery = json.loads(args.recovery_output.read_text(encoding="utf-8"))
-    if recovery.get("ordered_index") != 61 or recovery.get("task_id") != task_id:
+    if recovery.get("ordered_index") != ordered_index or recovery.get("task_id") != task_id:
         raise SystemExit("recovery identity mismatch")
     if recovery.get("recovery_attempt") != 1:
         raise SystemExit("unexpected recovery attempt number")
@@ -100,7 +102,7 @@ def main() -> int:
     resolved["teacher_forwards"] = 0
     resolved["formal_evaluation_trajectories"] = 0
 
-    canonical = [row for row in raw_rows if int(row.get("ordered_index", -1)) != 61]
+    canonical = [row for row in raw_rows if int(row.get("ordered_index", -1)) != ordered_index]
     canonical.append(resolved)
     canonical.sort(key=lambda row: int(row["ordered_index"]))
     ids = [row["task_id"] for row in canonical]
@@ -112,7 +114,7 @@ def main() -> int:
     )
     resolution = {
         "schema_version": "formal_v22_index61_recovery_resolution_v1",
-        "ordered_index": 61,
+        "ordered_index": ordered_index,
         "task_id": task_id,
         "raw_runtime_ledger": str(args.raw_runtime_ledger),
         "recovery_evidence": str(args.recovery_output),
