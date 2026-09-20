@@ -251,7 +251,7 @@ def _build_execution_manifest(args: argparse.Namespace, tasks: list[dict[str, An
         "status": "FROZEN_BEFORE_FIRST_INFERENCE",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "protocol_commit": PROTOCOL_COMMIT,
-        "repo_head": os.popen("git rev-parse HEAD").read().strip(),
+        "repo_head": args.repo_commit,
         "runner_path": str(runner_path.relative_to(REPO_ROOT)),
         "runner_sha256": file_sha256(runner_path),
         "audited_base_runner_path": str(base_runner.relative_to(REPO_ROOT)),
@@ -478,6 +478,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, required=True)
+    parser.add_argument("--repo-commit", required=True)
     return parser
 
 
