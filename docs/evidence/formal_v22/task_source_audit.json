@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "status": "BLOCKED_BY_FRESH_SOURCE_READINESS",
+  "supervisor_task_commit": "6fb080eb0579b1e74ef86adfc22dbc2a2ba45cd7",
+  "training_authorized": false,
+  "sources": {
+    "endless": {
+      "status": "HISTORICAL_ONLY",
+      "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+      "upstream_task_directories": 0,
+      "historical_preferred_tasks_1_to_6_of_8": 5,
+      "fresh_pool_ready": false
+    },
+    "termigen": {
+      "status": "CALIBRATION_REQUIRED",
+      "source_commit": "03bddac74ada2fa344df0e93b4a3ace2034294d1",
+      "audited_harbor_task_directories": 3566,
+      "offline_runtime_ready": true,
+      "shipped_reference_witness": false,
+      "fresh_pool_ready": false
+    },
+    "terminalworld": {
+      "status": "PUBLIC_SOURCE_ONLY",
+      "reported_validated_tasks": 1530,
+      "reported_verified_subset": 200,
+      "fresh_pool_ready": false
+    },
+    "cli_universe": {
+      "status": "PUBLIC_SOURCE_ONLY",
+      "reported_trajectory_dataset": 6000,
+      "fresh_pool_ready": false
+    },
+    "terminal_world": {
+      "status": "PUBLIC_SOURCE_ONLY",
+      "reported_training_environments": 5723,
+      "fresh_pool_ready": false
+    }
+  },
+  "calibration_protocol": {
+    "stage_a_rollouts_per_task": 4,
+    "stage_b_additional_rollouts_for_candidates": 4,
+    "preferred_total_success_min": 1,
+    "preferred_total_success_max": 6,
+    "model_calls_in_this_audit": 0,
+    "training_started": false,
+    "evaluation_started": false
+  },
+  "server": {
+    "ywj_root": "/mnt/data/ywj",
+    "free_bytes_observed": 491268096000,
+    "gpus_used": []
+  },
+  "recommendation": "Stage a fixed TerminalWorld snapshot if available; otherwise run a fresh action-format-aware TermiGen Stage A/B calibration. Do not train yet."
+}
