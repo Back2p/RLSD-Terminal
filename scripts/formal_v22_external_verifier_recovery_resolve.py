@@ -113,7 +113,7 @@ def main() -> int:
         "".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in canonical),
     )
     resolution = {
-        "schema_version": "formal_v22_index61_recovery_resolution_v1",
+        "schema_version": "formal_v22_external_verifier_recovery_resolution_v1",
         "ordered_index": ordered_index,
         "task_id": task_id,
         "raw_runtime_ledger": str(args.raw_runtime_ledger),
