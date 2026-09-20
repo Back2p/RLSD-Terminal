@@ -1,0 +1,25 @@
+{
+  "schema_version": "formal_v22_endless_index59_recovery_dispatch_preflight_v1",
+  "parent_recovery_protocol_commit": "fe0b347",
+  "ordered_index": 59,
+  "task_id": "task_000000_25668679",
+  "status": "DISPATCH_NOOP_PRECHECK",
+  "attempted_at": "2026-09-20",
+  "task_root_shape_check": {
+    "provided_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/one_task",
+    "expected_target_root": "a dedicated directory containing only task_000000_25668679",
+    "observed_first_entry": "task_000000_04523d0d",
+    "failure": "FileNotFoundError: tests directory not found before target task was visited"
+  },
+  "scientific_effect": {
+    "target_task_verifier_calls": 0,
+    "target_task_environment_instances_started": 0,
+    "model_calls": 0,
+    "reward_screening": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "note": "This dispatch is preserved as a second no-op preflight artifact. It is not a recovery outcome. The actual bounded retry uses a dedicated one-task wrapper."
+}
