@@ -1,0 +1,134 @@
+{
+  "schema_version": "formal_v22_endless_environment_readiness_v1",
+  "audit_date": "2026-09-20",
+  "status": "PARTIAL_READINESS_CONTINUE_WITH_RUNTIME_PRECONDITIONS",
+  "scope": {
+    "training": false,
+    "qwen_model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation": false,
+    "historical_evidence_modified": false
+  },
+  "sources": {
+    "official_repository": "https://github.com/kanishkg/endless-terminals",
+    "official_repository_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "public_dataset": "obiwan96/endless-terminals",
+    "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "dataset_revision_api_observed": "2026-09-20",
+    "server_github_access": "PASS",
+    "server_huggingface_access": "BLOCKED_TRANSPORT",
+    "local_huggingface_access": "PASS"
+  },
+  "candidate": {
+    "task_id": "task_000000_015c9641",
+    "source_status": "NOT_FOUND_IN_REPOSITORY_HISTORICAL_EXCLUSION_SCAN",
+    "use_status": "DEV_CANARY_CONSUMED_EXCLUDE_FROM_FUTURE_FORMAL_POOL",
+    "asset_count": 11,
+    "asset_bytes": 1630032,
+    "asset_manifest_sha256": "7bfeb517dbd9ba3e405760faa53aede361b08bd56bf25ef2108bdfb78cca55ab",
+    "files": {
+      "environment/Dockerfile": "5f95ee58c1039a8754c083a48044c52227a2f7c515ad0a5e8951253ec3cd50b",
+      "environment/container.def": "bf160b7f808734bf1373234e228cd26d7e2b7ad0f2c88870060aae9557170e7f",
+      "environment/task.json": "5f813435ef842659eefd2372c37a4370ea25fea48275a2a33e70b2794c5e0c9b",
+      "environment/test_initial_state.py": "443d9387a35ed6ad78460d6bdc19de01e32ef604936939499adcf8acd2ea3052",
+      "instruction.md": "c28ea368ea706e6dda6ef561cc2646741747f0ca6b876b2299b6112ad9bbdd98",
+      "solution/meta-llama_Llama-3.2-3B-Instruct_summary.json": "04245c79b6ef21c497f7bbad9e00501cd224a4cfba97d1b9c132c7637bca80ff",
+      "solution/o3_summary.json": "e3342a71cd28d5ee27412552962140a14f6c80d9cd3a04abb9cf011ef65dda92",
+      "solution/solve.sh": "ffc60436fd6f13c7f288e1ff4435f79a43f3ad0a08ed554a3677e8224268980d",
+      "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "tests/test.sh": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+      "tests/test_final_state.py": "51e33d6b131d7c6a6969e36a95e3c0055e4bfcdcfd72393987210c07abebb3be"
+    }
+  },
+  "server_artifacts": {
+    "root": "/mnt/data/ywj/formal_v22_endless_readiness",
+    "source_task": "/mnt/data/ywj/formal_v22_endless_readiness/task_000000_015c9641",
+    "staged_task": "/mnt/data/ywj/formal_v22_endless_readiness/staged/task_000000_015c9641",
+    "base_sif": {
+      "path": "/mnt/data/ywj/rlsd_terminal_baseimage_retry/images/ubuntu_22.04.sif",
+      "bytes": 30027776,
+      "sha256": "05ee501ee7f4e17e3d9403ceb0a5ee48a571fc65a70030317f2d49d828d427b1"
+    },
+    "task_sif": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/staged/task_000000_015c9641/container.sif",
+      "bytes": 51056640,
+      "sha256": "670163db01af101c6a4b2af7454f89668c7fe55fd087a9c81f6888db60ded74f"
+    },
+    "free_bytes_after_audit": 491215142912
+  },
+  "gates": {
+    "source_asset_completeness": "PASS",
+    "source_to_server_hash_relay": "PASS",
+    "offline_apptainer_build": "PASS",
+    "persistent_episode": "PASS",
+    "reset_isolation": "PASS",
+    "teardown": "PASS",
+    "pristine_final_verifier_expected_fail": "PASS",
+    "reference_solution_replay": "PASS_WITH_UMASK_022",
+    "final_verifier_after_reference": "PASS_WITH_UMASK_022",
+    "initial_verifier_local_checks": "PASS_2_OF_2",
+    "initial_verifier_external_network_check": "FLAKY_TRANSPORT",
+    "official_tests_test_sh": "BLOCKED_EXTERNAL_UV_TRANSPORT",
+    "formal_pool_readiness": "NOT_ESTABLISHED_FROM_ONE_CANARY"
+  },
+  "runtime_conditions": {
+    "apptainer": "1.5.3-3.el8",
+    "invocation": "--ignore-subuid --fakeroot --userns",
+    "umask_required_for_reference_contract": "0022",
+    "external_network_dependencies": [
+      "https://example.com/",
+      "http://archive.ubuntu.com/ubuntu",
+      "http://security.ubuntu.com/ubuntu",
+      "https://astral.sh/uv/0.9.5/install.sh"
+    ],
+    "student_phase_model_isolation": "not exercised; no Qwen/model call was run"
+  },
+  "evidence_logs": {
+    "build_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/task_000000_015c9641_build.log",
+      "bytes": 20360,
+      "sha256": "09a1465a8e590fb43bbb3238b1e85d1cba3089392cabec3ee1e92e4da4aae2fa"
+    },
+    "pristine_final_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/endless_readiness_015c9641_1789888138491_pristine_final.log",
+      "status": "expected_nonzero"
+    },
+    "reset_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/endless_readiness_015c9641_reset_1789888822503_reset.log",
+      "bytes": 22,
+      "sha256": "6da30e030aeada6e61f13228b91b2b590561ab5bcb6a3498b86a158f237a724e"
+    },
+    "solution_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/endless_readiness_015c9641_reset_1789888822503_solution.log",
+      "bytes": 80,
+      "sha256": "e6e69581e8ad545a40bf5f699492f79feb7ab8866b2cf53b840505a6b96a377e"
+    },
+    "final_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/endless_readiness_015c9641_reset_1789888822503_final.log",
+      "bytes": 98,
+      "sha256": "988344a7589dd35ded61b8e784dcd5bc43cb64ba0f19a2bda1a7ec44b380abcb"
+    },
+    "persistence_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/endless_readiness_015c9641_reset_1789888822503_persistence.log",
+      "bytes": 128,
+      "sha256": "600457ba66fd9a028f778cbbe8fa06e0c87b3e62c580395b83234eaa443ed3a9"
+    },
+    "official_wrapper_log": {
+      "path": "/mnt/data/ywj/formal_v22_endless_readiness/logs/endless_readiness_015c9641_verifier_1789888998105_official_test_sh.log",
+      "status": "timeout_at_uv_download"
+    }
+  },
+  "recommendation": {
+    "decision": "CONTINUE_ENDLESS_WITH_EXPLICIT_RUNTIME_PRECONDITIONS",
+    "not_ready_for_formal_v22": true,
+    "required_before_broad_materialization": [
+      "Resolve or explicitly freeze the server-side official verifier dependency path; tests/test.sh downloads uv from astral.sh.",
+      "Set and record umask 022 (or prove an equivalent task-preserving runtime default).",
+      "Repeat model-free structural qualification on a predeclared fresh sample before any Qwen reward screening.",
+      "Keep this canary permanently excluded from future blind/training pools."
+    ]
+  }
+}
