@@ -167,6 +167,8 @@ class TermiGenSifEnv:
         journal_path: str | os.PathLike[str] | None = None,
         journal_context: Mapping[str, Any] | None = None,
         outer_watchdog_grace_s: float = 30.0,
+        instance_binds: Sequence[str] = (),
+        instance_environment: Mapping[str, str] | None = None,
     ) -> None:
         self.sif_path = Path(sif_path)
         self.task_id = str(task_id)
@@ -196,6 +198,10 @@ class TermiGenSifEnv:
             "outer_watchdog_grace_s", outer_watchdog_grace_s
         )
         assert self.outer_watchdog_grace_s is not None
+        self.instance_binds = tuple(str(bind) for bind in instance_binds)
+        self.instance_environment = {
+            str(key): str(value) for key, value in (instance_environment or {}).items()
+        }
         self._instance_name: str | None = None
         self._episode_id: str | None = None
         self._episode_root: Path | None = None
@@ -298,15 +304,29 @@ class TermiGenSifEnv:
             str(self.apptainer_path),
             "instance",
             "start",
+            # The frozen Endless verifier wrapper may install a small runtime
+            # dependency (curl/uv) during verification.  Start the instance
+            # with the same project-owned root-mapped fakeroot mode used for
+            # SIF materialization so that package installation is possible
+            # without sudo or any system-level configuration change.  Do not
+            # repeat --fakeroot on instance exec: Apptainer cannot re-enter a
+            # live fakeroot instance that way, while plain exec still retains
+            # the instance's root-mapped uid.
+            "--ignore-subuid",
+            "--fakeroot",
             "--cleanenv",
             "--containall",
             "--writable-tmpfs",
+        ]
+        for bind in self.instance_binds:
+            start_command.extend(["--bind", bind])
+        start_command.extend([
             str(self.sif_path),
             instance_name,
             "/bin/sh",
             "-c",
             "while :; do sleep 3600; done",
-        ]
+        ])
         try:
             result = self._run(start_command)
         except Exception:
@@ -394,6 +414,19 @@ class TermiGenSifEnv:
             ) from exc
         finished_at = time.time()
         return result, timed_out, started_at, finished_at
+
+    def _with_instance_environment(self, command: str) -> str:
+        if not self.instance_environment:
+            return command
+        assignments = " ".join(
+            f"{shlex.quote(key)}={shlex.quote(value)}"
+            for key, value in sorted(self.instance_environment.items())
+        )
+        # ``-l`` would let /etc/profile replace the project-owned PATH before
+        # the frozen verifier executes its dependency wrapper.  A non-login
+        # shell preserves the explicit per-episode environment while leaving
+        # the verifier script itself byte-for-byte unchanged.
+        return f"/usr/bin/env {assignments} /bin/bash -c {shlex.quote(command)}"
 
     def _stage_verifier_material(self, timeout_s: float | None = None) -> None:
         """Copy tests into the live instance only immediately before verify.
@@ -486,7 +519,7 @@ class TermiGenSifEnv:
         )
         self._stage_verifier_material(effective_timeout)
         result, timed_out, started_at, finished_at = self._execute_in_instance(
-            "/bin/bash /tests/test.sh",
+            self._with_instance_environment("/bin/bash /tests/test.sh"),
             inner_timeout_s=effective_timeout,
             outer_timeout_s=self._outer_timeout(effective_timeout),
         )

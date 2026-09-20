@@ -1,0 +1,113 @@
+{
+  "schema_version": "formal_v22_endless_fresh_pool_materialization_manifest_v1",
+  "status": "PARTIAL_READINESS_CONTINUE_ENDLESS",
+  "source": {
+    "upstream_repository": "https://github.com/kanishkg/endless-terminals",
+    "upstream_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "hf_dataset": "obiwan96/endless-terminals",
+    "hf_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "inventory_task_count": 2492,
+    "relay_archive": {
+      "server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/incoming/endless_fresh_canary_v22.clean.tar.gz",
+      "bytes": 520772,
+      "sha256": "a4413255045369d199f3a447fe9d979cffe5e57ff9ca128b8b1cd812dbf6015f"
+    },
+    "clean_source_file_count": 110
+  },
+  "selection": {
+    "task_count": 10,
+    "rule": "First fixed fresh sample after repository-side historical and DEV exclusion inputs; no target-model reward screening.",
+    "task_ids": [
+      "task_000000_01ee6df4",
+      "task_000000_0228cd64",
+      "task_000000_02943f57",
+      "task_000000_0319faa5",
+      "task_000000_0326fa70",
+      "task_000000_03444611",
+      "task_000000_034899ca",
+      "task_000000_0363c096",
+      "task_000000_036e5aea",
+      "task_000000_03886675"
+    ],
+    "model_screening": false,
+    "formal_blind_selection": false
+  },
+  "base_image": {
+    "path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/images/ubuntu_22.04.sif",
+    "bytes": 30027776,
+    "sha256": "05ee501ee7f4e17e3d9403ceb0a5ee48a571fc65a70030317f2d49d828d427b1"
+  },
+  "materialization": {
+    "staged_root": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/staged",
+    "staging_manifest_sha256": "e889eb2583f7b8b5214267ab4a819710be506b78d6849ef3131691fcbf4548cd",
+    "staging_manifest_bytes": 30083,
+    "sif_count": 10,
+    "sif_total_bytes": 640548864,
+    "sif_root": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif",
+    "build_command_policy": "project-owned Apptainer 1.5.3, --ignore-subuid --fakeroot --disable-cache; task container.def unchanged"
+  },
+  "runtime_policy": {
+    "umask": "022",
+    "dependency_strategy": "project_owned_uv_relay_and_writable_apt_cache",
+    "official_tests_wrapper_modified": false,
+    "relay_files": {
+      "uv_sha256": "b59310db262709ee92baf7954ef30820f1442ffa48b263f7001a236fe9004047",
+      "uvx_real_sha256": "aa106f3652c36c4510c429ab62e9271a85ac124c3b70c0f5d7397e9a76a823c5",
+      "uvx_wrapper_sha256": "8c37903fb60e7463ec503ee6f23171971f907c2fd529874d7ffb0a456e29f99e",
+      "curl_wrapper_sha256": "ac5b899dd52c7556ca75325e68980f20817265b2d45a6705dba7278b1157a766",
+      "env_wrapper_sha256": "d585bfb9c2c97301ae4d56cb90458fb091596893b48f7ecb6dc87ba8566d4985"
+    },
+    "path_probe": "PASS: /root/.local/bin/curl, /root/.local/bin/env, and /root/.local/bin/uvx were selected inside the Apptainer instance.",
+    "server_project_root": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary"
+  },
+  "runtime_evidence": {
+    "qualification_evidence_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/evidence/formal_v22_endless_10task_runtime_final.json",
+    "qualification_evidence_sha256": "d5a2a576d5c674cf80cd277f1a1f15084ef1a85aee83d503d76d5764e5f998c4",
+    "qualification_evidence_bytes": 35992,
+    "initial_state_pass": "10/10",
+    "student_isolation_pass": "10/10",
+    "pristine_verifier_runnable_negative_pass": "10/10",
+    "persistent_episode_pass": "10/10",
+    "reference_solution_pass": "10/10",
+    "final_verifier_reward_one": "9/10",
+    "reset_isolation_pass": "10/10",
+    "post_verify_step_blocked": "10/10",
+    "teardown_pass": "10/10",
+    "counters": {
+      "model_calls": 0,
+      "target_model_reward_rollouts": 0,
+      "optimizer_updates": 0,
+      "critic_calls": 0,
+      "teacher_forwards": 0,
+      "formal_evaluation_trajectories": 0
+    }
+  },
+  "tasks": [
+    {"task_id": "task_000000_01ee6df4", "status": "RUNTIME_QUALIFIED", "sif_bytes": 49573888, "sif_sha256": "441859c578d161ce58b84fe57994a5cafe0ce8f3d1418319ff70cbba6c959c58"},
+    {"task_id": "task_000000_0228cd64", "status": "RUNTIME_QUALIFIED", "sif_bytes": 49569792, "sif_sha256": "d7a524cbde6877a40df3f40a806b615a438343e6a6d035d0c271e7518132ce4c"},
+    {"task_id": "task_000000_02943f57", "status": "RUNTIME_QUALIFIED", "sif_bytes": 53411840, "sif_sha256": "4624a4833c64117a270d67d98c43ca58d5dbc678787725cd35337033dae38eba"},
+    {"task_id": "task_000000_0319faa5", "status": "RUNTIME_QUALIFIED", "sif_bytes": 104902656, "sif_sha256": "60e4cddc00be31c7ced814f2395faa52a50db27aba0823d1d30fc32ea8911606"},
+    {"task_id": "task_000000_0326fa70", "status": "RUNTIME_QUALIFIED", "sif_bytes": 49569792, "sif_sha256": "c66ba205e9e569083dcddba1400c5e83db432e8bf6112a886f8e28ba22b010d8"},
+    {"task_id": "task_000000_03444611", "status": "RUNTIME_QUALIFIED", "sif_bytes": 76926976, "sif_sha256": "ceb780dc2d478f3df4b4c748c64d6cea0e658bc3ffaebdf610376b755ff4504f"},
+    {"task_id": "task_000000_034899ca", "status": "RUNTIME_QUALIFIED", "sif_bytes": 49569792, "sif_sha256": "b55ef25899e40d1fa5f45006a3fc324aa41aa050b389750a5d197cca4773d793"},
+    {"task_id": "task_000000_0363c096", "status": "RUNTIME_QUALIFICATION_FAILED", "sif_bytes": 52559872, "sif_sha256": "5210ecaa7077424eee661358a381557560263e7022b4421844bc7185374f0fe4"},
+    {"task_id": "task_000000_036e5aea", "status": "RUNTIME_QUALIFIED", "sif_bytes": 104898560, "sif_sha256": "63c1208259f650ed4a9ff464145a644ac2fe4fbca267d5dca9369be625c523dd"},
+    {"task_id": "task_000000_03886675", "status": "RUNTIME_QUALIFIED", "sif_bytes": 49565696, "sif_sha256": "37cfbf694b55e9f38bbceb4ebab24533d204a8a46cfb227c9976f519d83fac1c"}
+  ],
+  "failed_task_diagnosis": {
+    "task_id": "task_000000_0363c096",
+    "classification": "TASK_SPECIFIC_VERIFIER_CONTRACT_FAILURE",
+    "confirmed_behavior": "The frozen reference solution writes 11 package lines using base-environment pip; the frozen final verifier executes sys.executable -m pip list inside an uv-managed Python environment and observes 6 package lines.",
+    "pristine_verifier": "PASS with reward 0.0 and returncode 0",
+    "reference_solution": "PASS",
+    "final_verifier": "Runnable, returncode 0, reward 0.0; not a dependency transport timeout",
+    "action": "Do not patch the task, verifier, or reference solution in this audit; exclude this task from any future training pool unless a separately reviewed source correction is made."
+  },
+  "server_state": {
+    "free_bytes_after_final_qualification": 490482532352,
+    "apptainer_owned_instances_remaining": 0,
+    "files_deleted": false,
+    "training_started": false,
+    "evaluation_started": false
+  }
+}

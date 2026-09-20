@@ -1,0 +1,2 @@
+# Sourced by the frozen Endless tests/test.sh after its installer step.
+export PATH="$HOME/.local/bin:$PATH"

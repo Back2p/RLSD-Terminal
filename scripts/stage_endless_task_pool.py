@@ -17,17 +17,21 @@ import shutil
 from pathlib import Path
 
 
-FILE_MAP = {
-    "environment/container.def": "container.def",
-    "environment/task.json": "task.json",
-    "environment/test_initial_state.py": "test_initial_state.py",
-    "tests/test_final_state.py": "test_final_state.py",
-    "instruction.md": "instruction.md",
-    "task.toml": "task.toml",
-    "solution/solve.sh": "solution/solve.sh",
-    "tests/test.sh": "tests/test.sh",
-    "environment/Dockerfile": "Dockerfile",
-}
+# A tuple (rather than a dict) is intentional: the official final verifier is
+# preserved under ``tests/`` while the historical SkyRL layout also consumes a
+# root-level ``test_final_state.py`` compatibility copy.
+FILE_MAP = (
+    ("environment/container.def", "container.def"),
+    ("environment/task.json", "task.json"),
+    ("environment/test_initial_state.py", "test_initial_state.py"),
+    ("tests/test_final_state.py", "test_final_state.py"),
+    ("tests/test_final_state.py", "tests/test_final_state.py"),
+    ("instruction.md", "instruction.md"),
+    ("task.toml", "task.toml"),
+    ("solution/solve.sh", "solution/solve.sh"),
+    ("tests/test.sh", "tests/test.sh"),
+    ("environment/Dockerfile", "Dockerfile"),
+)
 
 
 def sha256(path: Path) -> str:
@@ -59,7 +63,7 @@ def stage_one(source_root: Path, output_root: Path, task_id: str, base_sif: Path
         raise FileNotFoundError(base_sif)
 
     files = {}
-    for relative_source, relative_destination in FILE_MAP.items():
+    for relative_source, relative_destination in FILE_MAP:
         files[relative_destination] = {
             "source": str(source / relative_source),
             "sha256": copy_verified(source / relative_source, output / relative_destination),
