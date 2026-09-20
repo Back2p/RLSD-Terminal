@@ -481,7 +481,8 @@ async def run_async(args: argparse.Namespace) -> dict[str, Any]:
     manifest = json.loads(args.manifest_path.read_text(encoding="utf-8"))
     if manifest.get("status") != "FROZEN_BEFORE_FIRST_INFERENCE":
         raise RuntimeError("execution manifest is not frozen")
-    from skyrl_gym.envs import register, registry
+    from skyrl_gym.envs import register
+    from skyrl_gym.envs.registration import registry
 
     registration_status = register_stage0a1_environment(registry, register)
     modes = (args.only_mode,) if args.only_mode else MODES
