@@ -1,0 +1,37 @@
+{
+  "schema_version": "formal_v22_stage0a1_engineering_recovery_v1",
+  "status": "APPEND_ONLY_INFRA_RECOVERY_BEFORE_OFF_ARM",
+  "parent_protocol_commit": "4b857af3c5f2bd4b95b9e6b11b26a34813f52029",
+  "failed_execution_commit": "53b5c866c6d6d720f2b7b3ee08138f5b03e170aa",
+  "recovery_commit": "b69b896b0be799f8dc898d6e9c89cca0cf444016",
+  "failure": {
+    "stage": "arm_transition_after_thinking_on",
+    "error": "skyrl_gym RegistrationError: termigen_stage0a1 already registered",
+    "vllm_teardown_observation": "pinned SkyRL destroy_weights_update_group assumed missing Worker._model_update_group",
+    "scientific_outcome_affected": false,
+    "off_arm_model_requests_before_failure": 0
+  },
+  "preserved_completed_cell": {
+    "cell_id": "thinking_on_g4096",
+    "completed_rollouts": 48,
+    "ledger_path": "/mnt/data/ywj/formal_v22_stage0a1_thinking_ablation/formal_v22_stage0a1_rollouts.jsonl",
+    "ledger_sha256_at_recovery": "5c7fb21e6e0f71edafda2197946984943e2e9d9b1897e7761fb42298d54e8d69",
+    "ledger_rows_at_recovery": 48,
+    "resampled": false
+  },
+  "fixes": [
+    "register the frozen TermiGen environment once and safely reuse an identical binding",
+    "fail closed if an existing environment id has a different entry point",
+    "make inference-only vLLM teardown skip nonexistent trainer weight-update RPC",
+    "support --only-mode thinking_off for same-ledger OFF-arm recovery"
+  ],
+  "regression_tests": {
+    "server_pytest": "30 passed",
+    "py_compile": "PASS",
+    "training_started": false,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "evaluation_trajectories": 0
+  },
+  "recovery_rule": "Resume thinking_off/G4096 at 0/48; do not rerun or alter thinking_on ledger; no resampling after a model request."
+}
