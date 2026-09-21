@@ -117,18 +117,23 @@ teacher_forwards: 0
 formal_evaluation_trajectories: 0
 ```
 
-## Storage audit limitation
+## Storage audit result
 
-The current desktop workspace has no `/mnt/data` mount and no configured SSH
-route to the historical server `lh4090-node031`. Therefore a fresh server-side
-`df`/`du`/process inventory could not be truthfully collected in this run.
-The storage deliverable is explicitly marked
-`REMOTE_SERVER_INVENTORY_PENDING`; it uses the 2026-09-17 committed snapshot
-only as a stale reference, not as current free-space evidence.
+A fresh read-only audit was subsequently completed on `lh4090-node031` via the
+provided SSH endpoint. Current `/mnt/data` availability is
+`478,979,964,928` bytes and `/mnt/data/ywj` occupies `2,902,331,686,912`
+bytes. All eight RTX 4090 GPUs were idle with zero compute processes, and no
+Qwen/vLLM/Ray/training/screening process was found.
+
+The audit did find 47 old Apptainer instance processes with multi-day uptimes,
+plus unrelated long-lived AgentWorld/old apt-build processes. They were not
+killed; they require a separate ownership/dependency review. The storage
+deliverable is therefore marked
+`READ_ONLY_SERVER_INVENTORY_PASS_WITH_PROCESS_REVIEW_REQUIRED`.
 
 No cleanup recommendation in the accompanying manifest is an authorization.
-Every deletion remains blocked until a server-side read-only refresh confirms
-path ownership, active-process dependencies, current bytes, and hashes.
+Deletion remains blocked until stale-process dependencies and exact cleanup
+targets are separately reviewed and approved.
 
 ## Unresolved Supervisor decisions
 

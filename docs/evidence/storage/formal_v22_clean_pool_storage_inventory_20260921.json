@@ -1,6 +1,6 @@
 {
   "schema_version": "formal_v22_clean_pool_storage_inventory_v1",
-  "status": "REMOTE_SERVER_INVENTORY_PENDING",
+  "status": "READ_ONLY_SERVER_INVENTORY_PASS_WITH_PROCESS_REVIEW_REQUIRED",
   "audit_date": "2026-09-21",
   "scope": "/mnt/data/ywj",
   "mutations": {
@@ -12,11 +12,48 @@
   "collection": {
     "current_workspace": "/Users/yaowenjia/Documents/读研/实习/RLSD-Terminal",
     "server_mount_present_in_current_workspace": false,
-    "server_ssh_route_configured": false,
-    "current_server_df_verified": false,
-    "current_server_du_verified": false,
-    "current_server_process_inventory_verified": false,
-    "reason": "This desktop workspace has no /mnt/data mount and no configured SSH route to lh4090-node031; the historical snapshot is not reused as current state."
+    "server_ssh_route_configured": true,
+    "ssh_endpoint": "ywj@120.221.130.26:56015",
+    "current_server_df_verified": true,
+    "current_server_du_verified": true,
+    "current_server_process_inventory_verified": true,
+    "current_server_gpu_inventory_verified": true,
+    "observed_at_utc": "2026-09-21T09:08:25+00:00",
+    "host": "lh4090-node031",
+    "uid_gid": "1002:1002",
+    "reason": "Read-only SSH inventory completed from the desktop using the user-provided endpoint."
+  },
+  "current_server_snapshot": {
+    "filesystem": {
+      "mount": "/mnt/data",
+      "total_bytes": 3927413760000,
+      "used_bytes": 3248855601152,
+      "available_bytes": 478979964928,
+      "use_percent": 88
+    },
+    "ywj_root_bytes": 2902331686912,
+    "formal_v22_roots_bytes": {
+      "/mnt/data/ywj/formal_v22_endless_scale_v22": 10999508992,
+      "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22": 12881920,
+      "/mnt/data/ywj/formal_v22_stage0a_dev_materialization": 3333812224,
+      "/mnt/data/ywj/formal_v22_endless_readiness": 52944896,
+      "/mnt/data/ywj/formal_v22_positive_control_root_cause": 11403264
+    },
+    "gpu": {
+      "count": 8,
+      "model": "NVIDIA GeForce RTX 4090",
+      "compute_process_count": 0,
+      "memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    "process_summary": {
+      "old_apptainer_instance_processes": 47,
+      "qwen_vllm_ray_training_screening_processes": 0,
+      "gpu_compute_processes": 0,
+      "unrelated_agentworld_tmux_services": 1,
+      "old_apt_or_build_processes_observed": true,
+      "process_mutation_performed": false
+    },
+    "free_bytes_delta_from_2026_09_17_reference": -62001389568
   },
   "historical_reference_only": {
     "source": "docs/evidence/storage/historical_storage_inventory.json",
