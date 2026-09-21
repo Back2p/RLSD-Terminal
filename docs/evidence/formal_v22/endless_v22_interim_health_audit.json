@@ -1,0 +1,863 @@
+{
+  "audit_a_integrity": {
+    "config_mismatch_count": 0,
+    "config_mismatches": [],
+    "duplicate_or_noncanonical_keys": [],
+    "event_count": 1,
+    "events": [
+      {
+        "detail": "KeyError('engine_stop_details')",
+        "effective_seed": 42000,
+        "event": "screening_request_or_lifecycle_failure",
+        "raw_journal_path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/runtime/rank_001/slot_01/raw_assistant_outputs.jsonl",
+        "rollout_slot": 1,
+        "schema_version": "formal_v22_endless_difficulty_event_v1",
+        "screen_rank": 1,
+        "status": "BLOCKED_ENDLESS_INTEGRITY",
+        "task_id": "task_000000_7f5e2ef2"
+      }
+    ],
+    "identity_mismatch_count": 0,
+    "identity_mismatches": [],
+    "raw_journal_hash_mismatch_count": 0,
+    "raw_journal_hash_mismatches": [],
+    "raw_journal_missing_count": 0,
+    "raw_record_hash_mismatch_rows": [],
+    "raw_sealed_action_records": 483,
+    "raw_tests_exposed_values": {
+      "False": 142
+    },
+    "screening_only_training_window": true,
+    "unique_key_count": 144
+  },
+  "audit_b_action_format": {
+    "command_timeout_fraction": 0.0,
+    "command_timeout_turns": 0,
+    "finish_reason_counts": {
+      "length": 22,
+      "stop": 531
+    },
+    "fully_parser_valid": 104,
+    "fully_parser_valid_fraction": 0.722222,
+    "generated_token_count": {
+      "count": 553,
+      "max": 4096,
+      "mean": 760.821,
+      "min": 11
+    },
+    "near_cap_turn_fraction": 0.0434,
+    "near_cap_turns": 24,
+    "parser_class_counts": {
+      "parser_invalid": 49,
+      "valid_command": 483,
+      "valid_done": 21
+    },
+    "parser_invalid_turn_fraction": 0.088608,
+    "parser_invalid_turns": 49,
+    "rollouts": 144,
+    "stage0a1_gate_thresholds": {
+      "command_timeout_turn_fraction_max": 0.05,
+      "fully_parser_valid_rollout_fraction_min": 0.8,
+      "near_cap_turn_fraction_max": 0.2,
+      "parser_invalid_turn_fraction_max": 0.2,
+      "unexplained_lifecycle_failures_max": 0
+    },
+    "structured_stop_cause_counts": {
+      "</action>": 21,
+      "</command>": 483,
+      "None": 49
+    },
+    "think_closed_turns": 520,
+    "think_open_turns": 217,
+    "total_turns": 553,
+    "unexplained_lifecycle_failures": 0,
+    "valid_command_fraction": 0.873418,
+    "valid_command_turns": 483,
+    "valid_done_fraction": 0.037975,
+    "valid_done_turns": 21
+  },
+  "audit_c_horizon": {
+    "command_count_distribution": {
+      "0": 2,
+      "1": 11,
+      "2": 4,
+      "3": 44,
+      "4": 83
+    },
+    "done_before_horizon_count": 13,
+    "horizon": 4,
+    "horizon_final_parser_class": {
+      "parser_invalid": 19,
+      "valid_command": 104,
+      "valid_done": 8
+    },
+    "horizon_hit_count": 131,
+    "horizon_hit_fraction": 0.909722,
+    "representative_slot1_ranks_1_to_16": [
+      {
+        "command_returncodes": [
+          0,
+          null
+        ],
+        "final_action": "valid_done",
+        "horizon_hit": false,
+        "ordered_index": 25,
+        "parser_classes": [
+          "valid_command",
+          "valid_done"
+        ],
+        "reward": 0.0,
+        "screen_rank": 1,
+        "task_id": "task_000000_7f5e2ef2",
+        "termination": "environment_done",
+        "turn_count": 2,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 26,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 2,
+        "task_id": "task_000000_f6529d5b",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          null,
+          126,
+          126,
+          126
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 28,
+        "parser_classes": [
+          "parser_invalid",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 3,
+        "task_id": "task_000000_cd25eca8",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          null,
+          1
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 29,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "parser_invalid",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 4,
+        "task_id": "task_000000_5b2cfec6",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 30,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 5,
+        "task_id": "task_000000_06790375",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 31,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 6,
+        "task_id": "task_000000_efb4f0f7",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          null
+        ],
+        "final_action": "valid_done",
+        "horizon_hit": false,
+        "ordered_index": 32,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_done"
+        ],
+        "reward": 0.0,
+        "screen_rank": 7,
+        "task_id": "task_000000_3a0df46d",
+        "termination": "environment_done",
+        "turn_count": 3,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 33,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 8,
+        "task_id": "task_000000_874846d3",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          null
+        ],
+        "final_action": "valid_done",
+        "horizon_hit": false,
+        "ordered_index": 34,
+        "parser_classes": [
+          "valid_command",
+          "valid_done"
+        ],
+        "reward": 0.0,
+        "screen_rank": 9,
+        "task_id": "task_000000_715d270b",
+        "termination": "environment_done",
+        "turn_count": 2,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 35,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 10,
+        "task_id": "task_000000_8863b346",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          1,
+          1,
+          1,
+          null
+        ],
+        "final_action": "parser_invalid",
+        "horizon_hit": true,
+        "ordered_index": 36,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "parser_invalid"
+        ],
+        "reward": 0.0,
+        "screen_rank": 11,
+        "task_id": "task_000000_20795c54",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          2,
+          2
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 37,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 12,
+        "task_id": "task_000000_630be072",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 38,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 13,
+        "task_id": "task_000000_d84baeb4",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          1,
+          null,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 39,
+        "parser_classes": [
+          "valid_command",
+          "parser_invalid",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 14,
+        "task_id": "task_000000_26d52230",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          null
+        ],
+        "final_action": "parser_invalid",
+        "horizon_hit": true,
+        "ordered_index": 40,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "parser_invalid"
+        ],
+        "reward": 0.0,
+        "screen_rank": 15,
+        "task_id": "task_000000_c7507c44",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      },
+      {
+        "command_returncodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "final_action": "valid_command",
+        "horizon_hit": true,
+        "ordered_index": 41,
+        "parser_classes": [
+          "valid_command",
+          "valid_command",
+          "valid_command",
+          "valid_command"
+        ],
+        "reward": 0.0,
+        "screen_rank": 16,
+        "task_id": "task_000000_880c0c6c",
+        "termination": "environment_done",
+        "turn_count": 4,
+        "verifier_runnable": true
+      }
+    ],
+    "reward_by_turn_count": {
+      "2": {
+        "0.0": 10
+      },
+      "3": {
+        "0.0": 3
+      },
+      "4": {
+        "0.0": 131
+      }
+    },
+    "turn_count_distribution": {
+      "2": 10,
+      "3": 3,
+      "4": 131
+    }
+  },
+  "audit_d_reward_path": {
+    "all_rows_have_terminal_reward_field": true,
+    "all_rows_valid_outcome": true,
+    "all_zero_reward": true,
+    "command_returncode_counts": {
+      "0": 365,
+      "1": 66,
+      "126": 5,
+      "127": 14,
+      "2": 33,
+      "None": 70
+    },
+    "nonzero_reward_rows": 0,
+    "reward_counts": {
+      "0.0": 144
+    },
+    "terminal_verifier_flag_counts": {
+      "False": 379,
+      "MISSING": 30,
+      "True": 144
+    }
+  },
+  "audit_e_positive_control": {
+    "critic_calls": 0,
+    "final_reward_one_count": 0,
+    "gate_pass": false,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "task_count": 4,
+    "tasks": [
+      {
+        "final_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "FAIL",
+          "timed_out": false
+        },
+        "ordered_index": 25,
+        "persistent_episode": {
+          "status": "PASS"
+        },
+        "post_verify_step_blocked": true,
+        "pristine_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reference_solution": {
+          "episode_id": "episode_0a833cbd178647a48324304489e2c62e",
+          "observation_sha256": "e6fec6dcc92b65387896196958280e5db2b1bcd5544c623b8d7fb0539e0bd05a",
+          "returncode": 0,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reset_isolation": {
+          "status": "PASS"
+        },
+        "screen_rank": 1,
+        "task_id": "task_000000_7f5e2ef2",
+        "teardown": {
+          "status": "PASS"
+        }
+      },
+      {
+        "final_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "FAIL",
+          "timed_out": false
+        },
+        "ordered_index": 26,
+        "persistent_episode": {
+          "status": "PASS"
+        },
+        "post_verify_step_blocked": true,
+        "pristine_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reference_solution": {
+          "episode_id": "episode_3a79e0e48dfd4e3e9344ab53e9faa945",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reset_isolation": {
+          "status": "PASS"
+        },
+        "screen_rank": 2,
+        "task_id": "task_000000_f6529d5b",
+        "teardown": {
+          "status": "PASS"
+        }
+      },
+      {
+        "final_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "FAIL",
+          "timed_out": false
+        },
+        "ordered_index": 28,
+        "persistent_episode": {
+          "status": "PASS"
+        },
+        "post_verify_step_blocked": true,
+        "pristine_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reference_solution": {
+          "episode_id": "episode_9ab75203fc2a469f88f8637c2cbdf0c3",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reset_isolation": {
+          "status": "PASS"
+        },
+        "screen_rank": 3,
+        "task_id": "task_000000_cd25eca8",
+        "teardown": {
+          "status": "PASS"
+        }
+      },
+      {
+        "final_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "FAIL",
+          "timed_out": false
+        },
+        "ordered_index": 29,
+        "persistent_episode": {
+          "status": "PASS"
+        },
+        "post_verify_step_blocked": true,
+        "pristine_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reference_solution": {
+          "episode_id": "episode_c14c84c867564a0992da2cd6457f4e43",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "reset_isolation": {
+          "status": "PASS"
+        },
+        "screen_rank": 4,
+        "task_id": "task_000000_5b2cfec6",
+        "teardown": {
+          "status": "PASS"
+        }
+      }
+    ],
+    "teacher_forwards": 0
+  },
+  "audit_g_per_task": [
+    {
+      "ordered_index": 25,
+      "rollouts": 8,
+      "screen_rank": 1,
+      "successes": 0,
+      "turns": 20
+    },
+    {
+      "ordered_index": 26,
+      "rollouts": 8,
+      "screen_rank": 2,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 28,
+      "rollouts": 8,
+      "screen_rank": 3,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 29,
+      "rollouts": 8,
+      "screen_rank": 4,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 30,
+      "rollouts": 8,
+      "screen_rank": 5,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 31,
+      "rollouts": 8,
+      "screen_rank": 6,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 32,
+      "rollouts": 8,
+      "screen_rank": 7,
+      "successes": 0,
+      "turns": 31
+    },
+    {
+      "ordered_index": 33,
+      "rollouts": 8,
+      "screen_rank": 8,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 34,
+      "rollouts": 8,
+      "screen_rank": 9,
+      "successes": 0,
+      "turns": 30
+    },
+    {
+      "ordered_index": 35,
+      "rollouts": 8,
+      "screen_rank": 10,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 36,
+      "rollouts": 8,
+      "screen_rank": 11,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 37,
+      "rollouts": 8,
+      "screen_rank": 12,
+      "successes": 0,
+      "turns": 29
+    },
+    {
+      "ordered_index": 38,
+      "rollouts": 8,
+      "screen_rank": 13,
+      "successes": 0,
+      "turns": 28
+    },
+    {
+      "ordered_index": 39,
+      "rollouts": 8,
+      "screen_rank": 14,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 40,
+      "rollouts": 8,
+      "screen_rank": 15,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 41,
+      "rollouts": 8,
+      "screen_rank": 16,
+      "successes": 0,
+      "turns": 32
+    },
+    {
+      "ordered_index": 42,
+      "rollouts": 8,
+      "screen_rank": 17,
+      "successes": 0,
+      "turns": 31
+    },
+    {
+      "ordered_index": 43,
+      "rollouts": 8,
+      "screen_rank": 18,
+      "successes": 0,
+      "turns": 32
+    }
+  ],
+  "inputs": {
+    "events": {
+      "bytes": 427,
+      "path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/endless_v22_difficulty_events.jsonl",
+      "sha256": "affb984f980e7c6066106e733c2ccfdc0c2dc43579239c55d74ea19de958ff1e"
+    },
+    "ledger": {
+      "bytes": 788409,
+      "path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/endless_v22_difficulty_rollouts.jsonl",
+      "sha256": "590518d182ffa6576e0fc670de8463f1bdb7fac9b26a2ceb7594d12198db271e"
+    },
+    "manifest": {
+      "bytes": 546669,
+      "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/evidence/formal_v22/endless_v22_difficulty_execution_manifest.json",
+      "sha256": "38b463edf73847fc859494ec9e76681bfbbbdb0109e22bf8e9b4c42d65496ba4"
+    },
+    "positive_control": {
+      "bytes": 14473,
+      "path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/interim_health_audit_positive_control/positive_control.json",
+      "sha256": "533cabb917c0e25cd20dac215aaa6cf02853b4c12ead8f3fb8efa8695e44c7c1"
+    },
+    "runtime_root": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/runtime",
+    "summary": {
+      "bytes": 22112,
+      "path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/endless_v22_difficulty_summary.json",
+      "sha256": "cf38a0f1f93e3dea93cdcea545455cfd0c854350b28aaab2a46c3c997f87c2a4"
+    }
+  },
+  "safe_pause": {
+    "all_rank_1_to_18_complete": true,
+    "completed_canonical_outcomes": 144,
+    "completed_screen_ranks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "completed_slots_per_rank": {
+      "1": 8,
+      "10": 8,
+      "11": 8,
+      "12": 8,
+      "13": 8,
+      "14": 8,
+      "15": 8,
+      "16": 8,
+      "17": 8,
+      "18": 8,
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8,
+      "6": 8,
+      "7": 8,
+      "8": 8,
+      "9": 8
+    },
+    "expected_total": 768,
+    "summary_status": "IN_PROGRESS"
+  },
+  "schema_version": "formal_v22_zero_reward_health_audit_v1",
+  "scientific_counters": {
+    "blind_alternate_model_calls": 0,
+    "blind_primary_model_calls": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "optimizer_updates": 0,
+    "privileged_guideline_uses": 0,
+    "rl_training_trajectories": 0,
+    "teacher_forwards": 0
+  }
+}
