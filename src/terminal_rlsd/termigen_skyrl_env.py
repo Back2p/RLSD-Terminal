@@ -103,6 +103,11 @@ class TermiGenSkyRLEnv(BaseTextEnv):
             "agent_timeout_s": info.get("agent_timeout_sec"),
             "verifier_timeout_s": info.get("verifier_timeout_sec"),
             "journal_path": info.get("journal_path"),
+            "instance_binds": tuple(str(value) for value in info.get("instance_binds", ())),
+            "instance_environment": {
+                str(key): str(value)
+                for key, value in (info.get("instance_environment") or {}).items()
+            },
             "journal_context": {
                 "screen_rank": info.get("screen_rank"),
                 "rollout_slot": info.get("rollout_slot"),

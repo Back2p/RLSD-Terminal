@@ -16,6 +16,7 @@ from formal_v22_endless_difficulty_screen import (
     RAY_TMPDIR,
     ROLLOUTS_PER_TASK,
     SEED_BASE,
+    build_dependency_relay_contract,
     build_instrumented_client,
     canonical_sha,
     effective_seed,
@@ -113,3 +114,21 @@ def test_screening_uses_instrumented_client_for_engine_metadata() -> None:
     client = build_instrumented_client(engines, FakeStage0A)
     assert isinstance(client, FakeClient)
     assert client.engines is engines
+
+
+def test_screening_reuses_project_owned_dependency_relay_contract(tmp_path: Path) -> None:
+    relay = tmp_path / "relay"
+    (relay / "root_local_bin").mkdir(parents=True)
+    (relay / "root_local_bin" / "uv").write_text("uv", encoding="utf-8")
+    (relay / "root_local_bin" / "uvx-real").write_text("uvx", encoding="utf-8")
+    (relay / "root_local_bin" / "curl").write_text("curl", encoding="utf-8")
+    (relay / "apt_archives").mkdir()
+    (relay / "uv_cache").mkdir()
+    contract = build_dependency_relay_contract(relay)
+    assert contract["dependency_strategy"] == "project_owned_uv_relay_and_writable_apt_cache"
+    assert contract["instance_binds"] == [
+        f"{relay / 'root_local_bin'}:/root/.local/bin:ro",
+        f"{relay / 'apt_archives'}:/var/cache/apt/archives",
+        f"{relay / 'uv_cache'}:/root/.cache/uv",
+    ]
+    assert contract["instance_environment"]["PATH"].startswith("/root/.local/bin:")

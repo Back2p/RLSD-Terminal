@@ -39,6 +39,7 @@ ROLLOUTS_PER_TASK = 8
 SEED_BASE = 42000
 EXPECTED_TASKS = 96
 ENV_ID = "termigen_formal_v22_screen"
+DEPENDENCY_STRATEGY = "project_owned_uv_relay_and_writable_apt_cache"
 # Keep Ray's Unix socket path below Linux's AF_UNIX limit while remaining in
 # the project owner's YWJ tree.  The longer historical project path makes
 # ``ray/session_.../sockets/plasma_store`` exceed 107 bytes.
@@ -71,6 +72,35 @@ def file_sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def build_dependency_relay_contract(relay: Path) -> dict[str, Any]:
+    """Return the frozen qualification-time dependency relay contract."""
+    if not relay.is_dir():
+        raise RuntimeError(f"dependency relay is not a directory: {relay}")
+    required = (
+        relay / "root_local_bin" / "uv",
+        relay / "root_local_bin" / "uvx-real",
+        relay / "root_local_bin" / "curl",
+        relay / "apt_archives",
+        relay / "uv_cache",
+    )
+    missing = [str(path) for path in required if not path.exists()]
+    if missing:
+        raise RuntimeError(f"dependency relay is incomplete: {missing}")
+    return {
+        "dependency_strategy": DEPENDENCY_STRATEGY,
+        "dependency_relay": str(relay),
+        "instance_binds": [
+            f"{relay / 'root_local_bin'}:/root/.local/bin:ro",
+            f"{relay / 'apt_archives'}:/var/cache/apt/archives",
+            f"{relay / 'uv_cache'}:/root/.cache/uv",
+        ],
+        "instance_environment": {
+            "HOME": "/root",
+            "PATH": "/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        },
+    }
 
 
 def append_jsonl(path: Path, row: dict[str, Any]) -> None:
@@ -261,6 +291,7 @@ async def run(args: argparse.Namespace) -> int:
 
     output = args.output_root.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    dependency_contract = build_dependency_relay_contract(args.dependency_relay)
     ledger_path = output / "endless_v22_difficulty_rollouts.jsonl"
     summary_path = output / "endless_v22_difficulty_summary.json"
     events_path = output / "endless_v22_difficulty_events.jsonl"
@@ -275,6 +306,8 @@ async def run(args: argparse.Namespace) -> int:
         "critic_calls": 0,
         "teacher_forwards": 0,
         "blind_evaluation_trajectories": 0,
+        "dependency_strategy": dependency_contract["dependency_strategy"],
+        "dependency_relay": dependency_contract["dependency_relay"],
     })
 
     os.environ.update(
@@ -333,6 +366,8 @@ async def run(args: argparse.Namespace) -> int:
         "critic_calls": 0,
         "teacher_forwards": 0,
         "blind_evaluation_trajectories": 0,
+        "dependency_strategy": dependency_contract["dependency_strategy"],
+        "dependency_relay": dependency_contract["dependency_relay"],
     }
     write_fsync_json(output / "resolved_screening_config.json", config_payload)
 
@@ -391,6 +426,10 @@ async def run(args: argparse.Namespace) -> int:
                         "effective_seed": seed,
                         "generation_budget": PROTOCOL_G,
                         "journal_path": str(journal),
+                        "dependency_strategy": dependency_contract["dependency_strategy"],
+                        "dependency_relay": dependency_contract["dependency_relay"],
+                        "instance_binds": dependency_contract["instance_binds"],
+                        "instance_environment": dependency_contract["instance_environment"],
                     },
                     "max_turns": HORIZON,
                 }
@@ -457,6 +496,8 @@ async def run(args: argparse.Namespace) -> int:
                     "critic_calls": 0,
                     "teacher_forwards": 0,
                     "blind_evaluation_trajectories": 0,
+                    "dependency_strategy": dependency_contract["dependency_strategy"],
+                    "dependency_relay": dependency_contract["dependency_relay"],
                     "started_at_utc": started,
                     "completed_at_utc": datetime.now(timezone.utc).isoformat(),
                     "elapsed_seconds": time.time() - time.mktime(datetime.fromisoformat(started).timetuple()),
@@ -506,6 +547,7 @@ def main() -> int:
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, required=True)
+    parser.add_argument("--dependency-relay", type=Path, required=True)
     args = parser.parse_args()
     return asyncio.run(run(args))
 

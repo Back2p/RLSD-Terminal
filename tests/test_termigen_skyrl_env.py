@@ -77,3 +77,27 @@ def test_wrapper_preserves_raw_and_postprocessed_action_and_terminal_lifecycle(t
     assert env.turn_records[0]["raw_assistant_text"].startswith("<think>")
     assert env.turn_records[0]["postprocessed_action"] == "echo one"
     assert env._verification_called is True
+
+
+def test_wrapper_propagates_frozen_dependency_relay_contract(tmp_path: Path):
+    binds = ("/project/relay/bin:/root/.local/bin:ro",)
+    environment = {"HOME": "/root", "PATH": "/project/relay/bin:/usr/bin"}
+    env = TermiGenSkyRLEnv(
+        extras={
+            "max_turns": 1,
+            "extra_info": {
+                "task_id": "dev",
+                "task_instruction": "do the task",
+                "sif_path": str(tmp_path / "task.sif"),
+                "tests_path": str(tmp_path / "tests"),
+                "runtime_root": str(tmp_path / "runtime"),
+                "apptainer_path": str(tmp_path / "apptainer"),
+                "source_commit": "source",
+                "instance_binds": list(binds),
+                "instance_environment": environment,
+            },
+        },
+        adapter_factory=FakeAdapter,
+    )
+    assert env._adapter_kwargs["instance_binds"] == binds
+    assert env._adapter_kwargs["instance_environment"] == environment

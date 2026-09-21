@@ -1,0 +1,569 @@
+{
+  "diagnosis": {
+    "causal_standard": {
+      "concrete_runtime_difference": "Path Q mounts the project-owned dependency relay and sets HOME/PATH; Path S does not.",
+      "identity_unchanged": true,
+      "isolated_repair_converts_reward": true,
+      "plausible_semantic_effect": "The verifier installs/uses curl, uv/uvx, and apt packages; without the relay it cannot write apt partial archives or find required executables."
+    },
+    "identity_match": {
+      "path_q_vs_path_s_first_four": true,
+      "path_q_vs_repaired_first_four": true,
+      "task_verifier_solution_bytes_changed": false
+    },
+    "path_q": {
+      "artifact": {
+        "bytes": 3290338,
+        "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/path_q.json",
+        "sha256": "10ebf0ea61f5c8dfdfb60935546b359e3bd8fa27b2f18296091529e737d123a4"
+      },
+      "dependency_strategy": "project_owned_uv_relay_and_writable_apt_cache",
+      "name": "qualification_relay",
+      "pristine_rewards": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reference_solution_returncodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rewards": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rows": [
+        {
+          "final_reward": 1.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 52203520,
+          "sif_sha256": "8369a5ba5be978578d373a29b662aa06eea51634935f9ce697be754d037d17bd",
+          "solution_solve_sh_sha256": "e0fca49f6a7cef9fa4aadb6a87bd35ae7bc6052d9497e9cf0d0e0554ad3fa5c7",
+          "task_id": "task_000000_7f5e2ef2",
+          "task_tree_sha256": "9b541d49cd14063cd36f441042913a042320870e08bad7edb32f8700f690a1a5",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "d6b25eaff80c727d687ae738b50d3a6dafe9cb46851a39b6c417ba2b0c669004",
+          "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+          "verifier_stdout_sha256": "0e837dbd16bf850f11b4c89769219f675e847e80359c73d9813836a1d904157c"
+        },
+        {
+          "final_reward": 1.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 49569792,
+          "sif_sha256": "e2833bff17a1e59a18a4cf00877fdb58dac5f511215d055ce009127583863ad2",
+          "solution_solve_sh_sha256": "bc339b8a64882e9a0a3a94ab3f6107cea8772e7bed2ddd9860c7d6ba8d1d02c4",
+          "task_id": "task_000000_f6529d5b",
+          "task_tree_sha256": "dbcb073671b0fe31aabf9d2d52d9546336a064ede1cbdda5df60d4a8bc4075c6",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "879cb91eabbf914875d8ce016b49bfb4fe395cc1ce1f9a943940fc236c44a8ba",
+          "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+          "verifier_stdout_sha256": "b34872aed8e7fa5733c620ae29b096d9719d5848057f80b5f968738cfb7d1132"
+        },
+        {
+          "final_reward": 1.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 161808384,
+          "sif_sha256": "5ad222a44f097d5bb2b086786200876bfc321fc38c611f80e8b58dc488ecbeab",
+          "solution_solve_sh_sha256": "b2200e4ff77ba5168fe06624d7a6f5574aa96df94525b26f9f070d76a00a7ca3",
+          "task_id": "task_000000_cd25eca8",
+          "task_tree_sha256": "52136251f6ec5154a0097d9d74f780a3ee5a0c6695e9c63239feb7f3fe789b05",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "884770b990d2148fca2078d1c2f94db5f0bfc98b00c267aea616eb567976420b",
+          "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+          "verifier_stdout_sha256": "181bda8b2ed0a860566dd1c4e76416273481021adc653137c0ab1894311a6e14"
+        },
+        {
+          "final_reward": 1.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 104898560,
+          "sif_sha256": "04e24ed632103002fc13f716be37f71fe5d0cb976c54699b48efa94d455f9e02",
+          "solution_solve_sh_sha256": "78622d9ffc357dc3b056aae88996277b3c75868047a544548d47cd9b813a13a9",
+          "task_id": "task_000000_5b2cfec6",
+          "task_tree_sha256": "6c8e573d7ab04c553e322d156b0159d22a388f0b7dbd46c87744814692e4de87",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "6d1406b3d82546622c0cbda78a2779e11460c72e3a7f81078d3250fa80d70732",
+          "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+          "verifier_stdout_sha256": "ad352e00674c9ef2f88bb51163a4d1a93a01b0a2057526cf9562e3818dff071a"
+        }
+      ]
+    },
+    "path_s": {
+      "artifact": {
+        "bytes": 337096,
+        "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/path_s.json",
+        "sha256": "463842b74f65d6bf563536b20d6c5953de88a23e9af8d7d97838145a58da9c8e"
+      },
+      "dependency_strategy": "official_tests_direct",
+      "name": "screening_direct",
+      "pristine_rewards": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reference_solution_returncodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "rewards": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rows": [
+        {
+          "final_reward": 0.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 52203520,
+          "sif_sha256": "8369a5ba5be978578d373a29b662aa06eea51634935f9ce697be754d037d17bd",
+          "solution_solve_sh_sha256": "e0fca49f6a7cef9fa4aadb6a87bd35ae7bc6052d9497e9cf0d0e0554ad3fa5c7",
+          "task_id": "task_000000_7f5e2ef2",
+          "task_tree_sha256": "9b541d49cd14063cd36f441042913a042320870e08bad7edb32f8700f690a1a5",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "d6b25eaff80c727d687ae738b50d3a6dafe9cb46851a39b6c417ba2b0c669004",
+          "verifier_stderr_sha256": "704a81aacfeb27dc5b0a6cc4f814443b1941372ac5d9077a09631ed7e87859c9",
+          "verifier_stdout_sha256": "9b44aad1d336c0c839b48d6e92f4c661a7796a4a216ef1cd3d53c06f36bc287b"
+        },
+        {
+          "final_reward": 0.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 49569792,
+          "sif_sha256": "e2833bff17a1e59a18a4cf00877fdb58dac5f511215d055ce009127583863ad2",
+          "solution_solve_sh_sha256": "bc339b8a64882e9a0a3a94ab3f6107cea8772e7bed2ddd9860c7d6ba8d1d02c4",
+          "task_id": "task_000000_f6529d5b",
+          "task_tree_sha256": "dbcb073671b0fe31aabf9d2d52d9546336a064ede1cbdda5df60d4a8bc4075c6",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "879cb91eabbf914875d8ce016b49bfb4fe395cc1ce1f9a943940fc236c44a8ba",
+          "verifier_stderr_sha256": "16bc269fe15dc15718c67942e80432ff902cb63fe0b93b9bdeb0b03f7224a1a7",
+          "verifier_stdout_sha256": "97ef2898cf70e50f08333a1d7c4224ba1c4493735e4a58cc64dca5996554dc73"
+        },
+        {
+          "final_reward": 0.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 161808384,
+          "sif_sha256": "5ad222a44f097d5bb2b086786200876bfc321fc38c611f80e8b58dc488ecbeab",
+          "solution_solve_sh_sha256": "b2200e4ff77ba5168fe06624d7a6f5574aa96df94525b26f9f070d76a00a7ca3",
+          "task_id": "task_000000_cd25eca8",
+          "task_tree_sha256": "52136251f6ec5154a0097d9d74f780a3ee5a0c6695e9c63239feb7f3fe789b05",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "884770b990d2148fca2078d1c2f94db5f0bfc98b00c267aea616eb567976420b",
+          "verifier_stderr_sha256": "1273fbc3f7fcd7dc92849372276f14ef65282ce9f6ac6877ef5fb0940c34d837",
+          "verifier_stdout_sha256": "eaaabda1860f967a751795f18325206f250179884c8c339ecaa38cf0a37ae0b5"
+        },
+        {
+          "final_reward": 0.0,
+          "final_verifier_returncode": 0,
+          "final_verifier_timed_out": false,
+          "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+          "pristine_reward": 0.0,
+          "reference_solution_returncode": 0,
+          "reference_solution_timed_out": false,
+          "sif_bytes": 104898560,
+          "sif_sha256": "04e24ed632103002fc13f716be37f71fe5d0cb976c54699b48efa94d455f9e02",
+          "solution_solve_sh_sha256": "78622d9ffc357dc3b056aae88996277b3c75868047a544548d47cd9b813a13a9",
+          "task_id": "task_000000_5b2cfec6",
+          "task_tree_sha256": "6c8e573d7ab04c553e322d156b0159d22a388f0b7dbd46c87744814692e4de87",
+          "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+          "tests_tree_sha256": "6d1406b3d82546622c0cbda78a2779e11460c72e3a7f81078d3250fa80d70732",
+          "verifier_stderr_sha256": "e79d5d0dc94c3ab1d8c5d7cec52e585e343f4e00625349da8dadee1d9c1e4e1e",
+          "verifier_stdout_sha256": "a1c93336af48d4d4c5d0f26c8c64f6987a695ec38116a938008b13b2d5d1fabe"
+        }
+      ],
+      "verifier_error_signals": [
+        "apt-get could not open /var/cache/apt/archives/partial/*.deb: Permission denied",
+        "/tests/test.sh: curl: command not found",
+        "/tests/test.sh: /root/.local/bin/env: No such file or directory",
+        "/tests/test.sh: uvx: command not found"
+      ]
+    },
+    "task_ids": [
+      "task_000000_7f5e2ef2",
+      "task_000000_f6529d5b",
+      "task_000000_cd25eca8",
+      "task_000000_5b2cfec6"
+    ]
+  },
+  "invalidated_screening": {
+    "completed_rollouts": 144,
+    "expected_rollouts": 768,
+    "positive_control_server_path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/interim_health_audit_positive_control/positive_control.json",
+    "positive_control_sha256": "533cabb917c0e25cd20dac215aaa6cf02853b4c12ead8f3fb8efa8695e44c7c1",
+    "remaining_rollouts_not_started": 624,
+    "screening_resume": false,
+    "status": "INVALIDATED_BY_POSITIVE_CONTROL_FAILURE",
+    "summary_server_path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22/endless_v22_difficulty_summary.json"
+  },
+  "minimal_repair": {
+    "binds": [
+      "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/dependency_relay/root_local_bin:/root/.local/bin:ro",
+      "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/dependency_relay/apt_archives:/var/cache/apt/archives",
+      "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/dependency_relay/uv_cache:/root/.cache/uv"
+    ],
+    "code_changes": {
+      "base_commit": "53e12d21c94406d21fc5c3bf241f5bc632136e3c",
+      "files": [
+        {
+          "after_sha256": "416ff8d7d1c72aeac8a856c4024c22533889a0ff845bfd3ef7890a52ff47d7ce",
+          "before_sha256": "1d6cff81aee36ab2b715d040cde30f4c0b6788ca6691ef5957b0832495faece9",
+          "change": "Propagate frozen instance_binds and instance_environment from screening extra_info to TermiGenSifEnv.",
+          "path": "src/terminal_rlsd/termigen_skyrl_env.py"
+        },
+        {
+          "after_sha256": "502c2c7bc774d1338d13bb14481309f343e93bc7b1e723a3fa172adf4ec2a4aa",
+          "before_sha256": "1f95abfb5260b7a26b68b484708317b8eb02224621181e70483db3145bf43e88",
+          "change": "Require and construct the historical project-owned dependency relay contract; pass it through frozen screening extra_info.",
+          "path": "scripts/formal_v22_endless_difficulty_screen.py"
+        },
+        {
+          "after_sha256": "f5a0b790b5c6ac25a75ac85b0b60cf3207d9fb12022c78b8bd21ae75b2ca1ce4",
+          "before_sha256": null,
+          "change": "Model-free Path Q/Path S differential and repaired ranks 1..8 evidence helper; robust relay inventory.",
+          "path": "scripts/formal_v22_positive_control_diagnose.py"
+        },
+        {
+          "after_sha256": "b8fc065609b6db19c92eab0fdd8da1b85461e5f1702fae6fc9c4b96af6c420dd",
+          "before_sha256": "a43b112a274e0635f6fe7fffc602c4d59b7fa02d54a459e588c5d1a6bd7a0489",
+          "change": "Regression coverage for relay propagation.",
+          "path": "tests/test_termigen_skyrl_env.py"
+        },
+        {
+          "after_sha256": "93db4de3241b8abcbecf7d9e88d006a9d6f201c4d624890a69046f9bd0bca9b8",
+          "before_sha256": "634712902f89fe746ce555436f850934d953ed0facc6b6ec7ff3dc0836d7e6c4",
+          "change": "Regression coverage for exact relay contract construction.",
+          "path": "tests/test_formal_v22_screening_manifest_compat.py"
+        }
+      ]
+    },
+    "dependency_strategy": "project_owned_uv_relay_and_writable_apt_cache",
+    "environment": {
+      "HOME": "/root",
+      "PATH": "/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    "relay_server_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/dependency_relay"
+  },
+  "next_state": {
+    "formal_training_started": false,
+    "horizon_4_vs_8_started": false,
+    "screening_restart_authorized": false,
+    "status": "STOP_FOR_SUPERVISOR_REVIEW"
+  },
+  "protocol": {
+    "current_task_commit": "53e12d21c94406d21fc5c3bf241f5bc632136e3c",
+    "frozen_manifest_canonical_sha256": "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180",
+    "frozen_manifest_file_sha256": "38b463edf73847fc859494ec9e76681bfbbbdb0109e22bf8e9b4c42d65496ba4",
+    "root_cause_protocol_commit": "c3f0819288e88e2b1194724303eb0ffe7d4f239f",
+    "screening_generation_budget_unchanged": 4096,
+    "screening_horizon_unchanged": 4,
+    "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb"
+  },
+  "raw_evidence": {
+    "path_q": {
+      "bytes": 3290338,
+      "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/path_q.json",
+      "sha256": "10ebf0ea61f5c8dfdfb60935546b359e3bd8fa27b2f18296091529e737d123a4"
+    },
+    "path_s": {
+      "bytes": 337096,
+      "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/path_s.json",
+      "sha256": "463842b74f65d6bf563536b20d6c5953de88a23e9af8d7d97838145a58da9c8e"
+    },
+    "path_s_repaired_ranks_1_8": {
+      "bytes": 6618874,
+      "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/path_s_repaired_ranks_1_8.json",
+      "sha256": "b73fcbe7ec26c5ac8e45a1c6900b8b9eda3caaf4e4458216006914398001921e"
+    },
+    "skyrl_wrapper_repair": {
+      "bytes": 3863,
+      "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/runtime_skyrl_wrapper/skyrl_wrapper_repair.json",
+      "sha256": "60df741275f464b3d08a030cc45da39a21a3fd67e36e1d12373f40cf52237a52"
+    }
+  },
+  "regression_and_runtime": {
+    "blind_tasks_touched": 0,
+    "critic_calls": 0,
+    "current_apptainer_instances": 0,
+    "files_deleted": 0,
+    "formal_evaluation_trajectories": 0,
+    "formal_processes_running": 0,
+    "free_bytes_at_final_check": 478980022272,
+    "git_diff_check": "PASS",
+    "gpu_state": "8x RTX 4090; 0 MiB used at final check; no formal v2.2 process",
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "other_processes_killed": 0,
+    "py_compile": "PASS",
+    "pytest": {
+      "command": "rlsd_terminal_runtime08/venv/bin/pytest -q tests/test_termigen_skyrl_env.py tests/test_formal_v22_screening_manifest_compat.py",
+      "result": "19 passed",
+      "status": "PASS"
+    },
+    "teacher_forwards": 0
+  },
+  "repair_validation": {
+    "all_final_rewards_one": true,
+    "artifact": {
+      "bytes": 6618874,
+      "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/path_s_repaired_ranks_1_8.json",
+      "sha256": "b73fcbe7ec26c5ac8e45a1c6900b8b9eda3caaf4e4458216006914398001921e"
+    },
+    "final_rewards": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "pristine_rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reference_solution_returncodes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rows": [
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 52203520,
+        "sif_sha256": "8369a5ba5be978578d373a29b662aa06eea51634935f9ce697be754d037d17bd",
+        "solution_solve_sh_sha256": "e0fca49f6a7cef9fa4aadb6a87bd35ae7bc6052d9497e9cf0d0e0554ad3fa5c7",
+        "task_id": "task_000000_7f5e2ef2",
+        "task_tree_sha256": "9b541d49cd14063cd36f441042913a042320870e08bad7edb32f8700f690a1a5",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "d6b25eaff80c727d687ae738b50d3a6dafe9cb46851a39b6c417ba2b0c669004",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "e72471b93828935299a0197ef6fd2aa634e7bc68ac5713cf17c8c263d1787512"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 49569792,
+        "sif_sha256": "e2833bff17a1e59a18a4cf00877fdb58dac5f511215d055ce009127583863ad2",
+        "solution_solve_sh_sha256": "bc339b8a64882e9a0a3a94ab3f6107cea8772e7bed2ddd9860c7d6ba8d1d02c4",
+        "task_id": "task_000000_f6529d5b",
+        "task_tree_sha256": "dbcb073671b0fe31aabf9d2d52d9546336a064ede1cbdda5df60d4a8bc4075c6",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "879cb91eabbf914875d8ce016b49bfb4fe395cc1ce1f9a943940fc236c44a8ba",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "16d16826837b27b42832ec4420f283649d2509b3b98e201c98f6dce4449c9efa"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 161808384,
+        "sif_sha256": "5ad222a44f097d5bb2b086786200876bfc321fc38c611f80e8b58dc488ecbeab",
+        "solution_solve_sh_sha256": "b2200e4ff77ba5168fe06624d7a6f5574aa96df94525b26f9f070d76a00a7ca3",
+        "task_id": "task_000000_cd25eca8",
+        "task_tree_sha256": "52136251f6ec5154a0097d9d74f780a3ee5a0c6695e9c63239feb7f3fe789b05",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "884770b990d2148fca2078d1c2f94db5f0bfc98b00c267aea616eb567976420b",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "0f21896b25aa1727770c629abdbbce514e64f9749ad9eab4ab0cb9dcc3e3c3bc"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 104898560,
+        "sif_sha256": "04e24ed632103002fc13f716be37f71fe5d0cb976c54699b48efa94d455f9e02",
+        "solution_solve_sh_sha256": "78622d9ffc357dc3b056aae88996277b3c75868047a544548d47cd9b813a13a9",
+        "task_id": "task_000000_5b2cfec6",
+        "task_tree_sha256": "6c8e573d7ab04c553e322d156b0159d22a388f0b7dbd46c87744814692e4de87",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "6d1406b3d82546622c0cbda78a2779e11460c72e3a7f81078d3250fa80d70732",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "e760b237d709671586794e93d74572b99b492fb8745c331d6ca70ede45a75b8c"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 49569792,
+        "sif_sha256": "0d7173fe58b77952723fa7f49e56a5360aac0d00e98d44dbaa3215f7323c0822",
+        "solution_solve_sh_sha256": "23fd19b7d51182e7af9b9fe80995843da060cb3ff87767a4260778001ecd1312",
+        "task_id": "task_000000_06790375",
+        "task_tree_sha256": "1b9ccb0d0760ad7339782e757c27dbb88747e270e631e9857ab8410be5ce3136",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "fb7475e8ba5b59462d84748184da2b175d8405d104a95bfc621e6346a27d5758",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "5b0e51a06c153b20bf79d6bcf80afe8c26b49352675acca7286e508654df5017"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 107536384,
+        "sif_sha256": "a64730b8a6a1abf8ba004baf74e717ac23950c412c2c7d1ffe2de43d8163bf0f",
+        "solution_solve_sh_sha256": "85e83e999fb64cf7fcc6a15168be78aad684415c7a870fc0229ea1c87a08c606",
+        "task_id": "task_000000_efb4f0f7",
+        "task_tree_sha256": "dc54755bea547c06b814ada91110f5ec16ea0644811f8d44a340d503aadc2a0e",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "4a64760b198f5694139034953e440aebd5182e3f3d59403379cc0d417d46ac7a",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "4624fe7742dd09af7a8e2121bcc8b95bccf58e08961bd5c03597eac10eb669fe"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 50425856,
+        "sif_sha256": "0720631614c5037ec6ed0a9616a5882becf1bbbee50f7731c4686c9f2af62134",
+        "solution_solve_sh_sha256": "3ccd537741206675dcaff6d0c018d7defa2017b7374a415ffa5c51f1d715281e",
+        "task_id": "task_000000_3a0df46d",
+        "task_tree_sha256": "b816ea7b15c855a0d88b4f7caa0e6c50786f9d50b596a47687d3ebeb42752a02",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "0ab27861785a7dcd39ec0661b9a299c0a692d3092b952ff9e81799d15cdea687",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "b21d105165f52bab0440845859c25b9d0798f0e5c8ca58261a3a817b40b247f7"
+      },
+      {
+        "final_reward": 1.0,
+        "final_verifier_returncode": 0,
+        "final_verifier_timed_out": false,
+        "instance_list_after": "INSTANCE NAME    PID    IP    IMAGE\n",
+        "pristine_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_timed_out": false,
+        "sif_bytes": 58331136,
+        "sif_sha256": "479cbcc1674c56fc43ad277e84de4ad9da65ab46fe5516618e5a2a73a30603c8",
+        "solution_solve_sh_sha256": "961d317fac99d894ffd54187290b405c136aa790397391e253ac633218310524",
+        "task_id": "task_000000_874846d3",
+        "task_tree_sha256": "3ccaf54699633d51e5f38471f92ea00c3a8e1b229a236c0efad3f54c413c532b",
+        "tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+        "tests_tree_sha256": "6c118e1d4da01e5753818be4f96d198a66726c1f013b84328f3f12d49d9ea0e6",
+        "verifier_stderr_sha256": "bbda7ab85aae76ca6478bbf9876393a875fc873c26d162290836de585c964ecd",
+        "verifier_stdout_sha256": "b3ff36983672a4d8ba98ab1e30747baf0c55b61440edbea4f3b919b3a6213541"
+      }
+    ],
+    "screen_ranks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "skyrl_wrapper_regression": {
+      "all_final_rewards_one": true,
+      "artifact": {
+        "bytes": 3863,
+        "server_path": "/mnt/data/ywj/formal_v22_positive_control_root_cause/runtime_skyrl_wrapper/skyrl_wrapper_repair.json",
+        "sha256": "60df741275f464b3d08a030cc45da39a21a3fd67e36e1d12373f40cf52237a52"
+      },
+      "final_rewards": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "task_ids": [
+      "task_000000_7f5e2ef2",
+      "task_000000_f6529d5b",
+      "task_000000_cd25eca8",
+      "task_000000_5b2cfec6",
+      "task_000000_06790375",
+      "task_000000_efb4f0f7",
+      "task_000000_3a0df46d",
+      "task_000000_874846d3"
+    ]
+  },
+  "schema_version": "formal_v22_positive_control_root_cause_v1",
+  "status": "POSITIVE_CONTROL_RUNTIME_REPAIRED_8_OF_8_PASS"
+}
