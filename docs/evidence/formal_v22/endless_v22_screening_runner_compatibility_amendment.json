@@ -7,7 +7,7 @@
   "frozen_manifest_canonical_sha256": "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180",
   "frozen_manifest_bytes_sha256": "38b463edf73847fc859494ec9e76681bfbbbdb0109e22bf8e9b4c42d65496ba4",
   "original_runner_sha256": "7ea0d6cf325d5ae3e3c1d74bca6770481022efb29226cdc70b4f58c966426b68",
-  "patched_runner_sha256": "9ba4d88ceb6c30d3748c43626b35df5e0e9277a6fa4accab9013350e78dd7689",
+  "patched_runner_sha256": "cc0ccb06cd43813095ed7f391d91bca803d7cbb60126370988151c4b97e11ae4",
   "changed_files": [
     "scripts/formal_v22_endless_difficulty_screen.py",
     "tests/test_formal_v22_screening_manifest_compat.py"
@@ -37,7 +37,8 @@
   "engineering_commits": [
     "8cfaa7a3e425291abc8bbf3a3bd84c020cc5f96b",
     "1f469fe5baab64bf96dac5dafe54b292d7933a2a",
-    "401444c691e1f7d567ee38696fb2d4f881456b04"
+    "401444c691e1f7d567ee38696fb2d4f881456b04",
+    "21866470d1a39abeb4e0cd1a6f882e3ca4249ab8"
   ],
   "pre_qwen_bootstrap_incidents": [
     {
@@ -46,13 +47,20 @@
       "recovery": "Runner-local config bridge used the existing 2048 template and explicitly restored max_input_length=36608 and max_generate_length=4096.",
       "canonical_outcomes_created": 0,
       "qwen_requests_created": 0
+    },
+    {
+      "status": "ABORTED_BEFORE_MODEL_REQUEST",
+      "detail": "Ray initialization rejected the historical long RAY_TMPDIR because the generated AF_UNIX plasma_store path exceeded 107 bytes.",
+      "recovery": "Runner-local project Ray temp root changed to /mnt/data/ywj/fv22screen_ray; frozen model/runtime configuration and task assets are unchanged.",
+      "canonical_outcomes_created": 0,
+      "qwen_requests_created": 0
     }
   ],
   "tests": [
     {
       "command": "python -m pytest -q tests/test_formal_v22_screening_manifest_compat.py tests/test_formal_v22_endless_scale.py",
       "environment": "server pinned rlsd_terminal_runtime08 venv",
-      "result": "16 passed in 0.12s"
+      "result": "17 passed in 0.12s"
     }
   ]
 }
