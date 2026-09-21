@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,12 @@ from formal_v22_endless_difficulty_screen import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATH = ROOT / "docs/evidence/formal_v22/endless_v22_difficulty_execution_manifest.json"
+MANIFEST_PATH = Path(
+    os.environ.get(
+        "FORMAL_V22_FROZEN_MANIFEST",
+        str(ROOT / "docs/evidence/formal_v22/endless_v22_difficulty_execution_manifest.json"),
+    )
+)
 
 
 def frozen_manifest() -> dict:
@@ -78,4 +84,3 @@ def test_old_training_screen_alias_is_not_required() -> None:
     assert "training_screen_tasks" not in manifest
     normalized, _ = normalize_and_validate_frozen_manifest(manifest)
     assert normalized["training_screen_tasks"] is manifest["screening_tasks"]
-
