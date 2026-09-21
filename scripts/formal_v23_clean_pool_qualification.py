@@ -106,24 +106,26 @@ def proposal_rows(path: Path) -> list[dict[str, Any]]:
     return sorted(payload["tasks"], key=lambda row: int(row["ordered_index"]))
 
 
-def validate_source(item: dict[str, Any], task_dir: Path) -> None:
+def validate_source(item: dict[str, Any], task_dir: Path, source_dir: Path) -> None:
     if not task_dir.is_dir():
         raise RuntimeError(f"missing staged task directory: {task_dir}")
+    if not source_dir.is_dir():
+        raise RuntimeError(f"missing canonical source task directory: {source_dir}")
     expected = str(item["task_tree_sha256"])
-    actual = tree_sha256(task_dir)
+    actual = tree_sha256(source_dir)
     if actual != expected:
-        raise RuntimeError(f"source tree hash mismatch for {item['task_id']}: {actual} != {expected}")
+        raise RuntimeError(f"canonical source tree hash mismatch for {item['task_id']}: {actual} != {expected}")
     required = (
-        "container.def",
-        "task.json",
-        "test_initial_state.py",
+        "environment/container.def",
+        "environment/task.json",
+        "environment/test_initial_state.py",
         "instruction.md",
         "task.toml",
         "solution/solve.sh",
         "tests/test.sh",
         "tests/test_final_state.py",
     )
-    missing = [relative for relative in required if not (task_dir / relative).is_file()]
+    missing = [relative for relative in required if not (source_dir / relative).is_file()]
     if missing:
         raise RuntimeError(f"required source files missing for {item['task_id']}: {missing}")
 
@@ -261,6 +263,7 @@ def main() -> int:
     ap.add_argument("--blind-proposal", type=Path, required=True)
     ap.add_argument("--training-proposal", type=Path, required=True)
     ap.add_argument("--staged-root", type=Path, required=True)
+    ap.add_argument("--source-base", type=Path, action="append", required=True)
     ap.add_argument("--qualifier", type=Path, required=True)
     ap.add_argument("--apptainer", type=Path, required=True)
     ap.add_argument("--python", dest="python_bin", type=Path, required=True)
@@ -299,7 +302,11 @@ def main() -> int:
             row["role_attempt"] = role
             return row
         task_dir = args.staged_root / task_id
-        validate_source(item, task_dir)
+        source_candidates = [base / task_id for base in args.source_base if (base / task_id).is_dir()]
+        if len(source_candidates) != 1:
+            raise RuntimeError(f"expected exactly one canonical source for {task_id}, found {source_candidates}")
+        source_dir = source_candidates[0]
+        validate_source(item, task_dir, source_dir)
         sif = root / "sif" / f"{task_id}.sif"
         build = builds.get(task_id)
         if build is None:
@@ -329,6 +336,8 @@ def main() -> int:
                 raise RuntimeError(f"SIF hash mismatch after qualification for {task_id}")
         row["source_relative_path"] = item.get("source_relative_path", task_id)
         row["source_task_tree_sha256"] = item["task_tree_sha256"]
+        row["canonical_source_path"] = str(source_dir)
+        row["staged_runtime_path"] = str(task_dir)
         row["role_attempt"] = role
         append_jsonl(raw_path, row)
         raw[task_id] = row
