@@ -1,29 +1,36 @@
-# CURRENT TASK — Formal v2.3 External Verifier Dependency Blocker Triage
+# CURRENT TASK — Formal v2.3 Shared Runtime Repair + Single-Runtime Requalification
 
 > Supervisor protocol:
-> `docs/100_FORMAL_V23_EXTERNAL_VERIFIER_BLOCKER_TRIAGE.md`
+> `docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_AND_REQUALIFICATION.md`
 >
 > Protocol commit:
-> `845a3650a971b840b2b6589540f82931308a6f04`
+> `d9d30d286ee8c4b78841a60e950e8ccb4ae1eb3a`
 >
-> Parent Phase-A/H8-H16 protocol:
+> Blocker triage:
+> `fa8c059f6d8efe9c95368cd28f100056896a7e2d`
+>
+> Parent clean-pool protocol:
 > `docs/99_FORMAL_V23_CLEAN_POOL_QUALIFICATION_H8_H16_PROTOCOL.md`
 
-## Trigger
+## Supervisor decision
 
-Phase A stopped correctly at:
+Accepted classification:
 
-- ordered_index: 218
-- task_id: `task_000000_cfe02312`
-- role: `TRAINING_SCREEN_PROPOSAL`
-- status: `BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY`
+`SHARED_RUNTIME_RELAY_OMISSION`
 
-Current partial counts:
+Index 218 is NOT a task-specific failure.
 
-- 86 raw qualification rows;
-- 82 `RUNTIME_QUALIFIED`;
-- 3 candidate-specific failures;
-- 1 external verifier dependency blocker;
+The shared qualification runtime must be repaired and the already-attempted
+panel replayed under one repaired runtime before the ordered stream continues.
+
+## State at authorization
+
+- ordered_index 218: blocked;
+- ordered_index 219+: untouched;
+- raw pre-repair rows: 86;
+- previously qualified: 82;
+- candidate-specific failures: 3;
+- shared-runtime blockers: 1;
 - model/Qwen calls: 0;
 - target-model reward rollouts: 0;
 - optimizer updates: 0;
@@ -31,45 +38,83 @@ Current partial counts:
 - teacher forwards: 0;
 - formal evaluation trajectories: 0.
 
-## Supervisor decision
-
-Do NOT continue to ordered_index 219+.
-
-Do NOT count index 218 as a task-specific failure yet.
+## Execute
 
 Read and execute exactly:
 
-`docs/100_FORMAL_V23_EXTERNAL_VERIFIER_BLOCKER_TRIAGE.md`
+`docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_AND_REQUALIFICATION.md`
 
-Classify the blocker as one of:
+### Step 1 — minimal shared-runtime repair
 
-- task-specific unreproducible external dependency;
-- shared runtime/relay omission;
-- task-specific declared dependency with safe localization;
-- unresolved.
+Repair only:
 
-## Forbidden
+- deterministic verifier APT/curl dependency transport through a project-owned,
+  local, fail-closed relay mechanism;
+- verifier timeout handling so canonical `task.toml verifier.timeout_sec`
+  overrides the shorter historical qualifier default.
 
-- Phase-A stream continuation;
-- H8/H16 Phase B;
-- Qwen/model inference;
-- formal screening;
-- training/optimizer;
+Do not change canonical task/verifier/reference/reward bytes.
+
+Freeze a repaired runtime ID and hashes.
+
+### Step 2 — four-task model-free preflight
+
+Use:
+
+- index 218;
+- lowest-ordered pre-repair qualified task;
+- lower-median pre-repair qualified task;
+- highest-ordered pre-repair qualified task.
+
+Require 4/4 pristine=0, reference final=1, reset/teardown PASS and no public
+network fallback.
+
+### Step 3 — replay all 86 attempted candidates
+
+Under one repaired runtime:
+
+- all 82 prior qualified must remain qualified;
+- index 218 must become qualified;
+- all 3 prior candidate-specific failures must reproduce the same failure
+  class/root-cause category.
+
+Any mismatch => STOP.
+
+### Step 4 — resume Phase A only after consistency gate
+
+If the 86-row gate passes, resume from ordered_index 219 using the exact same
+runtime and deterministic replacement rules until frozen model-free manifests
+contain:
+
+- 16 blind primary;
+- 8 blind alternates;
+- 96 training-screen candidates.
+
+### Step 5 — Phase B only if Phase A completes
+
+Then run the Protocol-99 10/10 DEV positive-control gate. Only if it passes may
+the frozen 160-trajectory H8-vs-H16 DEV calibration run.
+
+## Still forbidden
+
+- formal training-screen Qwen screening;
+- any blind-task Qwen call;
+- GRPO/Hindsight/Hierarchical training;
+- optimizer updates;
 - critic/teacher;
-- evaluation;
-- blind-task model calls;
-- killing existing processes;
-- deleting artifacts;
-- arbitrary internet dependency installation;
-- canonical task/verifier semantic modification.
+- privileged guideline;
+- formal evaluation;
+- live-network qualification dependency;
+- canonical task/verifier mutation;
+- artifact deletion;
+- killing unrelated/historical processes;
+- system/global package installation.
 
 ## Deliverables
 
-Create/commit/push the triage result and machine-readable evidence required by protocol 100.
+Create/commit/push all deliverables required by Protocol 101.
 
 Then STOP.
 
-The Supervisor will decide whether to:
-- exclude/replace this task,
-- repair the shared relay/runtime and requalify,
-- or authorize a task-local deterministic accommodation.
+Formal difficulty screening and all training remain unauthorized pending
+Supervisor review.
