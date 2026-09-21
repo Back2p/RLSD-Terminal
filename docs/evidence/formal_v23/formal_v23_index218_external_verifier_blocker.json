@@ -1,0 +1,106 @@
+{
+  "schema_version": "formal_v23_external_verifier_blocker_triage_v1",
+  "date": "2026-09-21",
+  "status": "TRIAGE_COMPLETE_STOP",
+  "classification": "SHARED_RUNTIME_RELAY_OMISSION",
+  "protocol_commit": "845a3650a971b840b2b6589540f82931308a6f04",
+  "phase_a": {
+    "ordered_index": 218,
+    "task_id": "task_000000_cfe02312",
+    "role": "TRAINING_SCREEN_PROPOSAL",
+    "raw_rows_at_stop": 86,
+    "runtime_qualified": 82,
+    "candidate_specific_failures": 3,
+    "external_dependency_blockers": 1,
+    "next_index_started": false
+  },
+  "counters": {
+    "model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "identity": {
+    "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_cfe02312",
+    "staged_runtime_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/staged/task_000000_cfe02312",
+    "canonical_source_tree_sha256": "bb87f4c53824dbb800ea381efa50ea14161495125f95ba013000dd81f41a74d9",
+    "staged_tree_sha256_phase_a_function": "180ca7b5b6c125acf339aac54fd3482aaa90109384f7de00dbace6628a542edd",
+    "sif": {
+      "path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_cfe02312.sif",
+      "bytes": 49569792,
+      "sha256": "daa12265794caf96e348f9da65978dffff99102648f5a7f0bb2a9bf46de65467"
+    },
+    "file_sha256": {
+      "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "tests/test.sh": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+      "tests/test_final_state.py": "291b8a6be84f26265ab433d686583faa698135abbd715ce38aebf5a86b972191",
+      "solution/solve.sh": "69d439c25c4e7c3a35ed3b25f3f7f5e296db896b38eb0975b56438ea04808ed5",
+      "environment/container.def": "09dd76ad0a9eb402a74f742b1892a836fce6fcf0d9c88de6f188c19e5b2be0a1",
+      "environment/Dockerfile": "487ae4b586660c46285ce88e38711ce9287470d9ba455bc272015c895ad4d207"
+    }
+  },
+  "failure_boundary": {
+    "build": "BUILD_PASS",
+    "initial_state": "PASS",
+    "student_isolation": "PASS",
+    "persistent_episode": "PASS",
+    "pristine_verifier": "PASS_REWARD_0",
+    "reference_solution": "PASS_RETURN_CODE_0",
+    "reset_isolation": "PASS",
+    "teardown": "PASS",
+    "final_verifier": {
+      "status": "DEPENDENCY_TRANSPORT_BLOCKED",
+      "error_type": "VerifierContractError",
+      "error": "verifier command timed out"
+    },
+    "qualifier_returncode": 2
+  },
+  "dependency_path": {
+    "strategy": "project_owned_uv_relay_and_writable_apt_cache",
+    "canonical_test_script_sequence": [
+      "apt-get update",
+      "apt-get install -y curl",
+      "curl -LsSf https://astral.sh/uv/0.9.5/install.sh | sh",
+      "source $HOME/.local/bin/env",
+      "uvx --python 3.12 --with pytest==8.4.1 pytest /tests/test_final_state.py -v"
+    ],
+    "task_declared_verifier_timeout_sec": 300.0,
+    "qualifier_default_verifier_timeout_sec": 240.0,
+    "sif_has_curl": false,
+    "sif_has_apt_get": true,
+    "relay_has_user_curl_wrapper": true,
+    "relay_has_uv": true,
+    "relay_has_uvx": true,
+    "relay_uv_cache_file_count": 2896,
+    "relay_apt_archives_files": [
+      {
+        "path": "lock",
+        "bytes": 0
+      }
+    ],
+    "relay_key_file_sha256": {
+      "root_local_bin/curl": "ac5b899dd52c7556ca75325e68980f20817265b2d45a6705dba7278b1157a766",
+      "root_local_bin/env": "d585bfb9c2c97301ae4d56cb90458fb091596893b48f7ecb6dc87ba8566d4985",
+      "root_local_bin/uv": "b59310db262709ee92baf7954ef30820f1442ffa48b263f7001a236fe9004047",
+      "root_local_bin/uvx": "8c37903fb60e7463ec503ee6f23171971f907c2fd529874d7ffb0a456e29f99e",
+      "root_local_bin/uvx-real": "aa106f3652c36c4510c429ab62e9271a85ac124c3b70c0f5d7397e9a76a823c5"
+    }
+  },
+  "sharedness": {
+    "prior_rows_with_same_test_sh_hash": 85,
+    "same_test_sh_hash_including_index_218": 86,
+    "same_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+    "all_rows_same_dependency_strategy": true,
+    "interpretation": "The failing verifier dependency path is shared, not unique to task 000000_cfe02312."
+  },
+  "existing_evidence": {
+    "prior_82_rows_remain_historically_valid": true,
+    "model_contamination": false,
+    "repair_requires_single_runtime_requalification_before_final_manifest": true
+  },
+  "next_action": "STOP_FOR_SUPERVISOR_REVIEW_SHARED_RELAY_REPAIR_AND_REQUALIFICATION"
+}
