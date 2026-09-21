@@ -1,79 +1,81 @@
-# CURRENT TASK — Formal v2.3 r1 Requalification Anomaly Triage
+# CURRENT TASK — Formal v2.3 r2 Fully-Offline Runtime Repair
 
 > Supervisor protocol:
-> `docs/102_FORMAL_V23_R1_REQUALIFICATION_ANOMALY_TRIAGE.md`
+> `docs/103_FORMAL_V23_R2_OFFLINE_RUNTIME_REPAIR.md`
 >
 > Protocol commit:
-> `f95b4b25065a508a4e93d0dc60d5a54cbf1ef291`
+> `caa048acef9735508f34c99a1f14fdf8a722b98e`
 >
-> Parent repair/requalification protocol:
-> `docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_REQUALIFICATION.md`
+> Accepted r1 anomaly result:
+> `e834838`
 
-## Trigger
+## Accepted diagnosis
 
-The repaired-runtime 86/86 replay completed with:
+`R1_RUNTIME_NONDETERMINISTIC_REPAIR_REQUIRED`
 
-- 81 `RUNTIME_QUALIFIED`
-- 3 `RUNTIME_QUALIFICATION_FAILED`
-- 2 `BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY`
+The r1 apt/curl/uv repair was useful, but diagnostics still showed verifier-time
+dynamic managed-Python acquisition:
 
-External-verifier blockers:
+`Downloading cpython-3.12.14-linux-x86_64-gnu (download) (32.6MiB)`
 
-- ordered_index 137 — `task_000000_bd9b4fcf` — original blind primary candidate
-- ordered_index 151 — `task_000000_ae44ef80` — original blind alternate candidate
-
-Index 218 now passes under r1, so the repair is useful, but r1 is not yet valid
-for final Phase-A freeze.
-
-## Current counters
-
-- model/Qwen calls: 0
-- target-model reward rollouts: 0
-- optimizer updates: 0
-- critic calls: 0
-- teacher forwards: 0
-- formal evaluation trajectories: 0
-- ordered_index 219+: NOT STARTED
+Therefore r1 did not fully remove external dependency transport.
 
 ## Execute
 
 Read and execute exactly:
 
-`docs/102_FORMAL_V23_R1_REQUALIFICATION_ANOMALY_TRIAGE.md`
+`docs/103_FORMAL_V23_R2_OFFLINE_RUNTIME_REPAIR.md`
 
-Required work:
+Required sequence:
 
-1. freeze/commit the stopped 86-row r1 replay evidence if not already committed;
-2. diagnose the two blind external-verifier blockers;
-3. run exactly 3 fresh identical r1 model-free qualifications for each blocker;
-4. identify and compare the three repaired-runtime failures against pre-repair evidence;
-5. emit one aggregate anomaly classification.
+1. build a fresh r2 dependency bundle without mutating r1;
+2. freeze a local CPython 3.12.14 managed-Python tree;
+3. freeze the pytest/uv offline cache seed;
+4. set qualification to offline/no-Python-download mode;
+5. give every qualification attempt a fresh private writable uv cache derived
+   from the same immutable seed;
+6. freeze r2 runtime/relay manifest hashes;
+7. pass the 18-attempt model-free r2 determinism gate;
+8. if the gate passes, replay all 86 historical candidates under r2;
+9. accept continuation only if:
+   - 83 are qualified,
+   - exactly indices 191/206/217 remain the same stable task-specific failures,
+   - no other blocker/failure appears;
+10. only then continue deterministic Phase A from ordered_index 219;
+11. complete/freeze 16 blind primary + 8 blind alternate + 96 training-screen
+    candidates under r2.
 
-## Important boundary
+## Critical invariants
 
-This task is triage only.
+- zero verifier-time `Downloading` events;
+- zero public-network dependency fetches during qualification;
+- `UV_OFFLINE=1`;
+- `UV_PYTHON_DOWNLOADS=never`;
+- frozen managed Python;
+- no shared writable uv cache across attempts;
+- task-declared timeout only;
+- model/Qwen counters remain zero.
 
-Do NOT:
+## Still forbidden
 
-- modify r1 runtime/relay;
-- continue to ordered_index 219+;
-- replace either blind blocker;
-- change blind membership;
-- start H8/H16;
-- call Qwen/model;
-- start difficulty screening;
-- train or update optimizer;
-- call critic/teacher;
-- evaluate;
-- delete artifacts;
-- kill existing processes;
-- install public-network dependencies.
+- H8/H16;
+- Qwen/model inference;
+- difficulty screening;
+- blind-task model calls;
+- GRPO/Hindsight/Hierarchical training;
+- optimizer updates;
+- critic/teacher;
+- formal evaluation;
+- task/verifier/reference semantic modification;
+- timeout inflation;
+- deletion/cleanup;
+- killing unrelated processes;
+- system/global package mutation.
 
 ## Deliverables
 
-Create/commit/push all deliverables required by protocol 102.
+Create/commit/push everything required by protocol 103.
 
 Then STOP.
 
-The Supervisor will decide whether r2 repair, task-specific exclusion/replacement,
-or further diagnosis is appropriate.
+Even if Phase A completes under r2, do NOT start H8/H16 until Supervisor review.
