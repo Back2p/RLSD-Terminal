@@ -26,6 +26,10 @@ from uuid import uuid4
 
 SOURCE_COMMIT = "99f4c74b75faacf21e53d3dc01df170902e924cb"
 DATASET_REVISION = "26ecf78458e7f756e4d06780d5fbf3dd78e91815"
+FROZEN_MANIFEST_SCHEMA = "formal_v22_endless_difficulty_execution_manifest_v1"
+FROZEN_MANIFEST_STATUS = "BOUNDARY_A_FROZEN_MODEL_FREE_768_KEYS"
+FROZEN_MANIFEST_CANONICAL_SHA256 = "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180"
+ORIGINAL_RUNNER_SHA256 = "7ea0d6cf325d5ae3e3c1d74bca6770481022efb29226cdc70b4f58c966426b68"
 PROTOCOL_G = 4096
 CONTEXT_LIMIT = 40960
 SAFETY_MARGIN = 256
@@ -77,6 +81,94 @@ def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
         handle.flush()
         os.fsync(handle.fileno())
     os.replace(temporary, path)
+
+
+def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate the immutable Boundary-A manifest and normalize only in memory.
+
+    The manifest on disk is never rewritten.  The returned payload adds the
+    old internal ``training_screen_tasks`` alias solely so the existing
+    summary code can consume the exact Boundary-A ``screening_tasks`` list.
+    """
+    if manifest.get("schema_version") != FROZEN_MANIFEST_SCHEMA:
+        raise RuntimeError("unsupported frozen screening manifest schema")
+    if manifest.get("status") != FROZEN_MANIFEST_STATUS:
+        raise RuntimeError("screening manifest is not Boundary-A frozen")
+    if canonical_sha(manifest) != FROZEN_MANIFEST_CANONICAL_SHA256:
+        raise RuntimeError("frozen screening manifest canonical hash mismatch")
+
+    tasks = manifest.get("screening_tasks")
+    if not isinstance(tasks, list) or len(tasks) != EXPECTED_TASKS:
+        raise RuntimeError("frozen screening manifest must contain exactly 96 screening tasks")
+    if [int(item.get("screen_rank", -1)) for item in tasks] != list(range(1, EXPECTED_TASKS + 1)):
+        raise RuntimeError("screen ranks are not exactly 1..96")
+
+    task_by_rank: dict[int, dict[str, Any]] = {}
+    task_ids: set[str] = set()
+    for item in tasks:
+        rank = int(item.get("screen_rank", -1))
+        if item.get("boundary_role") != "training_screen":
+            raise RuntimeError(f"non-training task entered model screening: rank {rank}")
+        if item.get("target_model_screening_allowed") is not True:
+            raise RuntimeError(f"target-model screening is not allowed for rank {rank}")
+        if int(item.get("ordered_index", -1)) < 25:
+            raise RuntimeError(f"blind/alternate identity entered model screening: rank {rank}")
+        task_id = item.get("task_id")
+        if not isinstance(task_id, str) or not task_id or task_id in task_ids:
+            raise RuntimeError(f"duplicate/invalid screening task identity at rank {rank}")
+        sif = item.get("sif")
+        if not isinstance(sif, dict) or not isinstance(sif.get("path"), str):
+            raise RuntimeError(f"frozen SIF path missing for rank {rank}")
+        for field in ("sha256", "bytes"):
+            if field not in sif:
+                raise RuntimeError(f"frozen SIF {field} missing for rank {rank}")
+        task_ids.add(task_id)
+        task_by_rank[rank] = item
+
+    rollout_keys = manifest.get("rollout_keys")
+    if not isinstance(rollout_keys, list) or len(rollout_keys) != EXPECTED_TASKS * ROLLOUTS_PER_TASK:
+        raise RuntimeError("frozen screening manifest must contain exactly 768 rollout keys")
+    expected_keys = {(rank, slot) for rank in range(1, EXPECTED_TASKS + 1) for slot in range(1, ROLLOUTS_PER_TASK + 1)}
+    observed_keys: set[tuple[int, int]] = set()
+    for key in rollout_keys:
+        rank = int(key.get("screen_rank", -1))
+        slot = int(key.get("rollout_slot", -1))
+        cell = (rank, slot)
+        if cell in observed_keys or cell not in expected_keys:
+            raise RuntimeError(f"duplicate/missing/invalid canonical rollout key: {cell}")
+        observed_keys.add(cell)
+        task = task_by_rank[rank]
+        expected = {
+            "canonical_key": f"screen_rank_{rank:03d}_slot_{slot:02d}",
+            "task_id": task["task_id"],
+            "ordered_index": int(task["ordered_index"]),
+            "qualified_rank": int(task["qualified_rank"]),
+            "task_tree_sha256": task["task_tree_sha256"],
+            "sif_sha256": task["sif"]["sha256"],
+            "sif_bytes": int(task["sif"]["bytes"]),
+            "sif_server_path": task["sif"]["path"],
+            "effective_seed": effective_seed(rank, slot),
+        }
+        for field, value in expected.items():
+            if key.get(field) != value:
+                raise RuntimeError(f"rollout-key cross-check failed for {cell}: {field}")
+    if observed_keys != expected_keys:
+        raise RuntimeError("rollout-key Cartesian set is incomplete")
+
+    normalized = dict(manifest)
+    normalized["training_screen_tasks"] = tasks
+    audit = {
+        "schema_version": FROZEN_MANIFEST_SCHEMA,
+        "status": FROZEN_MANIFEST_STATUS,
+        "task_count": len(tasks),
+        "rollout_key_count": len(rollout_keys),
+        "screen_rank_range": [1, EXPECTED_TASKS],
+        "seed_range": [effective_seed(1, 1), effective_seed(EXPECTED_TASKS, ROLLOUTS_PER_TASK)],
+        "blind_tasks_rejected": True,
+        "canonical_manifest_sha256": canonical_sha(manifest),
+        "normalized_in_memory_only": True,
+    }
+    return normalized, audit
 
 
 def load_rows(path: Path) -> dict[tuple[int, int], dict[str, Any]]:
@@ -135,22 +227,19 @@ def build_config(model_path: str):
 
 
 async def run(args: argparse.Namespace) -> int:
+    manifest_bytes_before = file_sha256(args.manifest)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    if manifest.get("status") != "FORMAL_V22_SCREENING_WINDOW_FROZEN":
-        raise RuntimeError("screening manifest is not Boundary-A frozen")
-    tasks = manifest.get("training_screen_tasks")
-    if not isinstance(tasks, list) or len(tasks) != EXPECTED_TASKS:
-        raise RuntimeError("screening manifest must contain exactly 96 training tasks")
-    if [int(item["screen_rank"]) for item in tasks] != list(range(1, EXPECTED_TASKS + 1)):
-        raise RuntimeError("screen ranks are not exactly 1..96")
+    manifest, manifest_audit = normalize_and_validate_frozen_manifest(manifest)
+    tasks = manifest["training_screen_tasks"]
     for item in tasks:
-        if int(item["ordered_index"]) < 25:
-            raise RuntimeError("blind/alternate identity entered model screening")
-        sif = Path(item["sif"]["server_path"])
+        sif = Path(item["sif"]["path"])
         if not sif.is_file() or sif.stat().st_size != int(item["sif"]["bytes"]):
             raise RuntimeError(f"SIF size gate failed for rank {item['screen_rank']}: {sif}")
         if file_sha256(sif) != item["sif"]["sha256"]:
             raise RuntimeError(f"SIF hash gate failed for rank {item['screen_rank']}: {sif}")
+    manifest_bytes_after = file_sha256(args.manifest)
+    if manifest_bytes_after != manifest_bytes_before:
+        raise RuntimeError("frozen screening manifest changed during preflight")
 
     output = args.output_root.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -272,7 +361,7 @@ async def run(args: argparse.Namespace) -> int:
                     "extra_info": {
                         "task_id": task["task_id"],
                         "task_instruction": instruction,
-                        "sif_path": task["sif"]["server_path"],
+                        "sif_path": task["sif"]["path"],
                         "tests_path": str(task_root / "tests"),
                         "runtime_root": str(runtime_root),
                         "apptainer_path": str(args.apptainer),
