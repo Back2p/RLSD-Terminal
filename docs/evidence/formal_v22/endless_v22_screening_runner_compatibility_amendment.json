@@ -1,0 +1,48 @@
+{
+  "schema_version": "formal_v22_endless_screening_runner_compatibility_amendment_v1",
+  "status": "PASS_MODEL_FREE_COMPATIBILITY_GATE",
+  "amendment": "docs/92_FORMAL_V22_SCREENING_RUNNER_MANIFEST_COMPATIBILITY_AMENDMENT.md",
+  "boundary_a_commit": "13eb0235300abe0e585fdd95314aa41435b6e563",
+  "frozen_manifest_path": "docs/evidence/formal_v22/endless_v22_difficulty_execution_manifest.json",
+  "frozen_manifest_canonical_sha256": "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180",
+  "frozen_manifest_bytes_sha256": "38b463edf73847fc859494ec9e76681bfbbbdb0109e22bf8e9b4c42d65496ba4",
+  "original_runner_sha256": "7ea0d6cf325d5ae3e3c1d74bca6770481022efb29226cdc70b4f58c966426b68",
+  "patched_runner_sha256": "b7c7ec9c8c0cc26e5580def9632d63f561a90c40d08e5bcc9e3b96f16db55f5d",
+  "changed_files": [
+    "scripts/formal_v22_endless_difficulty_screen.py",
+    "tests/test_formal_v22_screening_manifest_compat.py"
+  ],
+  "reason": "BOUNDARY_A_MANIFEST_RUNNER_SCHEMA_COMPATIBILITY",
+  "scientific_protocol_changed": false,
+  "frozen_manifest_changed": false,
+  "manifest_validation": {
+    "status": "BOUNDARY_A_FROZEN_MODEL_FREE_768_KEYS",
+    "screening_tasks": 96,
+    "rollout_keys": 768,
+    "seed_min": 42000,
+    "seed_max": 42767,
+    "blind_tasks_in_screening": 0,
+    "sif_identity_cross_check": "PASS"
+  },
+  "pre_qwen_counters": {
+    "qwen_screening_requests": 0,
+    "target_model_screening_rollouts": 0,
+    "optimizer_updates": 0,
+    "rl_training_trajectories": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_model_calls": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "engineering_commits": [
+    "8cfaa7a3e425291abc8bbf3a3bd84c020cc5f96b",
+    "1f469fe5baab64bf96dac5dafe54b292d7933a2a"
+  ],
+  "tests": [
+    {
+      "command": "python -m pytest -q tests/test_formal_v22_screening_manifest_compat.py tests/test_formal_v22_endless_scale.py",
+      "environment": "server pinned rlsd_terminal_runtime08 venv",
+      "result": "15 passed in 0.11s"
+    }
+  ]
+}
