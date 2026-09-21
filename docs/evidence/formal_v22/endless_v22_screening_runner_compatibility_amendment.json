@@ -7,7 +7,7 @@
   "frozen_manifest_canonical_sha256": "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180",
   "frozen_manifest_bytes_sha256": "38b463edf73847fc859494ec9e76681bfbbbdb0109e22bf8e9b4c42d65496ba4",
   "original_runner_sha256": "7ea0d6cf325d5ae3e3c1d74bca6770481022efb29226cdc70b4f58c966426b68",
-  "patched_runner_sha256": "cc0ccb06cd43813095ed7f391d91bca803d7cbb60126370988151c4b97e11ae4",
+  "patched_runner_sha256": "1f95abfb5260b7a26b68b484708317b8eb02224621181e70483db3145bf43e88",
   "changed_files": [
     "scripts/formal_v22_endless_difficulty_screen.py",
     "tests/test_formal_v22_screening_manifest_compat.py"
@@ -38,7 +38,8 @@
     "8cfaa7a3e425291abc8bbf3a3bd84c020cc5f96b",
     "1f469fe5baab64bf96dac5dafe54b292d7933a2a",
     "401444c691e1f7d567ee38696fb2d4f881456b04",
-    "21866470d1a39abeb4e0cd1a6f882e3ca4249ab8"
+    "21866470d1a39abeb4e0cd1a6f882e3ca4249ab8",
+    "f6aad8173c505273979eb279a53ec3f81d0f4f88"
   ],
   "pre_qwen_bootstrap_incidents": [
     {
@@ -47,6 +48,17 @@
       "recovery": "Runner-local config bridge used the existing 2048 template and explicitly restored max_input_length=36608 and max_generate_length=4096.",
       "canonical_outcomes_created": 0,
       "qwen_requests_created": 0
+    },
+    {
+      "status": "ABORTED_PRE_OUTPUT_REQUEST",
+      "canonical_key": "screen_rank_001_slot_01",
+      "effective_seed": 42000,
+      "detail": "The first authorized Qwen request reached the inference engine, but the ordinary SkyRL client dropped instrumented engine_stop_details before the raw output journal could be sealed.",
+      "recovery": "Use the instrumented client on the same frozen runner path; one identical-key recovery is allowed because raw_journal_exists=false and no canonical outcome was finalized.",
+      "raw_journal_exists": false,
+      "canonical_outcomes_created": 0,
+      "reward_recorded": false,
+      "replacement_sampling": false
     },
     {
       "status": "ABORTED_BEFORE_MODEL_REQUEST",
@@ -60,7 +72,7 @@
     {
       "command": "python -m pytest -q tests/test_formal_v22_screening_manifest_compat.py tests/test_formal_v22_endless_scale.py",
       "environment": "server pinned rlsd_terminal_runtime08 venv",
-      "result": "17 passed in 0.12s"
+      "result": "18 passed in 0.13s"
     }
   ]
 }
