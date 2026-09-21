@@ -1,72 +1,125 @@
-# CURRENT TASK — Formal v2.2 Endless Boundary A Finalization
+# CURRENT TASK — Formal v2.2 Endless 768-Key Difficulty Screening
 
-> Supervisor task document:
-> `docs/89_FORMAL_V22_ENDLESS_BOUNDARY_A_FINALIZATION.md`
+> Supervisor authorization:
+> `docs/90_FORMAL_V22_ENDLESS_DIFFICULTY_SCREENING_AUTHORIZATION.md`
 >
-> Task commit:
-> `ea9cea6a47b8272a6f0b54b18f16d17d2afdd174`
+> Authorization commit:
+> `bbdcb77bc8cd1334616c882a92cf64c9506b0071`
 >
-> Parent protocol:
-> `docs/87_FORMAL_V22_ENDLESS_SCALE_AND_DIFFICULTY_FREEZE.md`
->
-> Recovery policy:
-> `docs/88_FORMAL_V22_EXTERNAL_VERIFIER_RECOVERY_POLICY.md`
->
-> Current runtime result:
-> - 120/120 fresh Endless tasks runtime-qualified;
-> - processing reached ordered index 128;
-> - no unresolved generic infrastructure blocker;
-> - Qwen/screening/training/critic/teacher/evaluation remain zero.
+> Reviewed Boundary A commit:
+> `13eb0235300abe0e585fdd95314aa41435b6e563`
 >
 > Current authorization:
-> **Boundary A finalization only.**
+> **Execute the frozen 768-key Qwen3-8B training-screen difficulty calibration only.**
 >
-> Do NOT start Qwen screening in this task.
+> Do NOT start optimizer training, Hindsight critic, RLSD teacher, privileged
+> guideline generation, blind evaluation, or any formal Hindsight-vs-Hierarchical
+> method comparison.
 
 ## Objective
 
-Freeze and audit the exact fresh Endless experimental asset before any
-target-model difficulty screening.
+Determine whether the frozen 96-task fresh Endless training-screen window
+contains at least 16 RL-friendly tasks under the frozen Qwen3-8B scaffold.
 
 Read and execute exactly:
 
-`docs/89_FORMAL_V22_ENDLESS_BOUNDARY_A_FINALIZATION.md`
+`docs/90_FORMAL_V22_ENDLESS_DIFFICULTY_SCREENING_AUTHORIZATION.md`
 
-## Required actions
+## Frozen execution
 
-1. Freeze the exact 120 qualified identities in qualified-rank order.
-2. Reconcile all ordered indices 1..128, including failures and recoveries.
-3. Run the leakage gate against historical pilot, DEV, canary, prior-screened,
-   prior-evaluated, and explicitly excluded identities.
-4. If leakage is zero, freeze:
-   - ranks 1–16 = blind primary;
-   - ranks 17–24 = blind alternates;
-   - ranks 25–120 = 96-task training screen.
-5. Generate the complete 768-key Qwen screening execution manifest without
-   making any model call.
-6. Run model-free screening-runner/integrity tests.
-7. Record resource/topology preflight.
-8. Create the Boundary A report and commit/push all evidence.
-9. STOP for Supervisor review.
+- training-screen tasks: 96
+- slots per task: 8
+- canonical outcomes: 768
+- seeds: 42000..42767
+- Qwen3-8B
+- Thinking ON
+- G=4096
+- max_input_length=36608
+- horizon=4
+- temperature=0.7
+- top_p=0.95
+- min_p=0
+- top_k=-1
+- dual stops unchanged
+- parser unchanged
 
-## Critical prohibition
+Use only the committed Boundary A execution manifest.
 
-Even if all Boundary A checks PASS:
+## Critical integrity rules
 
-- Qwen screening requests must remain 0;
-- reward screening rollouts must remain 0;
-- optimizer updates must remain 0;
-- Hindsight critic calls must remain 0;
-- RLSD teacher forwards must remain 0;
-- blind model calls must remain 0;
-- formal evaluation trajectories must remain 0.
+Before environment execution, seal/fsync raw model output and exact token
+metadata.
 
-Do not begin the 768-rollout screen until a new Supervisor authorization commit
-is issued.
+Before output is sealed:
+- same canonical key may be retried after a pure inference-infrastructure
+  failure with identical seed/config;
+- log aborted request separately.
 
-## Allowed final status
+After output is sealed:
+- NEVER request another model sample for that canonical key;
+- recover only the same environment/verifier trajectory when exact recovery is
+  possible;
+- otherwise STOP for Supervisor review.
 
-- `BOUNDARY_A_FROZEN_AWAITING_SUPERVISOR`
-- `BLOCKED_ENDLESS_INTEGRITY`
-- `BLOCKED_ENDLESS_BOUNDARY_A`
-- `BLOCKED_ENDLESS_STORAGE`
+Known external verifier dependency timeout:
+- exactly one verifier-only bounded recovery is permitted for a sealed
+  trajectory under unchanged task/source/SIF/runtime/verifier identity;
+- no Qwen resample.
+
+Parser-invalid trajectories remain canonical observations and are not retried.
+
+## Resource policy
+
+Preferred frozen topology:
+
+- 8 × RTX 4090
+- 2 inference engines × TP=4
+
+Do not reduce resources merely to save cost.
+
+All mutable writes stay under `/mnt/data/ywj`.
+
+Maintain >60 GiB free-space emergency floor.
+
+## Completion gate
+
+Process all 768 canonical keys before difficulty classification.
+
+Then classify:
+
+- 0/8 = currently too hard
+- 1–6/8 = RL-friendly qualifier
+- 7–8/8 = near ceiling
+
+If >=16 qualifiers:
+- take first 16 by frozen screen rank;
+- final status `ENDLESS_TRAIN_POOL_READY_FOR_SUPERVISOR`.
+
+If <16:
+- final status `BLOCKED_ENDLESS_TRAIN_POOL`.
+
+No window extension, threshold relaxation, or historical-task reuse.
+
+## Must remain zero
+
+- optimizer updates
+- RL training trajectories
+- Hindsight critic calls
+- RLSD teacher forwards
+- privileged guideline uses
+- blind-primary model calls
+- blind-alternate model calls
+- formal evaluation trajectories
+
+## Deliverables
+
+Create/update exactly as authorized:
+
+- `docs/evidence/formal_v22/endless_v22_difficulty_rollouts.jsonl`
+- `docs/evidence/formal_v22/endless_v22_difficulty_summary.json`
+- `docs/evidence/formal_v22/endless_v22_training_pool.json` only if gate passes
+- `docs/90_FORMAL_V22_ENDLESS_DIFFICULTY_SCREENING_RESULT.md`
+
+After commit/push, STOP for Supervisor review.
+
+Do not start training automatically.
