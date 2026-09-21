@@ -1,90 +1,111 @@
-# CURRENT TASK — Pause Formal v2.2 Screening and Run Zero-Reward Health Audit
+# CURRENT TASK — Formal v2.2 Positive-Control Root Cause + Runtime Repair Gate
 
-> Supervisor diagnostic authorization:
-> `docs/93_FORMAL_V22_ZERO_REWARD_HEALTH_AUDIT.md`
+> Supervisor protocol:
+> `docs/94_FORMAL_V22_POSITIVE_CONTROL_ROOT_CAUSE_AND_REPAIR.md`
 >
 > Freeze commit:
-> `5e0b250fcb17db49869d7489e4d51e63522e87eb`
+> `c3f0819288e88e2b1194724303eb0ffe7d4f239f`
 >
-> Reason:
-> at least 128 finalized Formal v2.2 Endless screening trajectories have
-> produced zero positive reward. This is abnormal enough to justify an
-> integrity/scaffold health audit before spending the remaining screening
-> budget.
+> Parent audit commit:
+> `594e2dbd010b537aec3e0f180714d584d6c02992`
 >
-> This task TEMPORARILY SUPERSEDES the continue-to-768 instruction.
+> Current screening status:
+> TERMINATED AS VALID DIFFICULTY SCREEN.
 >
-> Do NOT resume screening automatically after the audit, even if the pipeline
-> appears healthy.
+> The 144 sealed zero-reward outcomes remain immutable evidence but are now
+> classified as `INVALIDATED_BY_POSITIVE_CONTROL_FAILURE`.
+>
+> Do NOT resume key 145 or any other Qwen key.
 
-## Immediate action
+## Objective
 
-PAUSE the current Qwen screen at the next safe canonical-key boundary.
+Determine why the same runtime-qualified Endless tasks that previously passed
+reference-solution final reward=1 now return reward=0 through the screening
+runtime path.
 
-- If a canonical key is already in progress, finish/finalize that exact key
-  under the existing sealed-output integrity rules.
-- Do not start another Qwen request after the pause point.
-- Preserve all existing ledgers/raw outputs/rewards byte-for-byte.
-- Do not resample any zero-reward trajectory.
-- Shut down screening vLLM cleanly after the safe pause if appropriate.
+The immediate problem is runtime/verifier plumbing, not task difficulty and not
+the Hierarchical Credit algorithm.
 
-Record the exact pause position N and use **all N finalized canonical outcomes**
-for the audit.
+## Required work
 
-## Execute
+Execute exactly:
 
-Read and execute exactly:
+`docs/94_FORMAL_V22_POSITIVE_CONTROL_ROOT_CAUSE_AND_REPAIR.md`
 
-`docs/93_FORMAL_V22_ZERO_REWARD_HEALTH_AUDIT.md`
+### First four tasks
 
-Required audit sections:
+Use screen ranks 1..4:
 
-1. canonical-key / identity integrity;
-2. Stage0A.1 action-format mechanical gates;
-3. horizon-pressure statistics;
-4. environment-state + reward-path validation;
-5. 4-task model-free positive control using official reference solutions through
-   the SAME screening verifier path;
-6. historical Task10/14/16 vs current scaffold differences;
-7. qualitative sanity review of slot-1 trajectories from screen ranks 1..16.
+- `task_000000_7f5e2ef2`
+- `task_000000_f6529d5b`
+- `task_000000_cd25eca8`
+- `task_000000_5b2cfec6`
 
-## Critical boundaries
+For each:
 
-No new scientific/model work is authorized beyond finishing the currently
-in-flight canonical key at the safe pause.
+1. locate and reconcile original runtime-qualification evidence;
+2. prove task/source/SIF identity matches current screening identity;
+3. reproduce original qualification contract (Path Q);
+4. reproduce current screening contract (Path S);
+5. capture exact runtime/verifier differential;
+6. identify a causal difference, not merely a correlation.
 
-During audit:
+## Minimal repair
 
-- Qwen/model calls = 0
-- optimizer updates = 0
-- RL training trajectories = 0
-- critic calls = 0
-- teacher forwards = 0
-- privileged-guideline uses = 0
-- blind-primary model calls = 0
-- blind-alternate model calls = 0
-- formal evaluation trajectories = 0
+Only if a concrete cause is demonstrated:
 
-The model-free reference-solution positive control is authorized only in fresh
-diagnostic episodes and must not alter the canonical screening ledger.
+- patch the minimum runtime plumbing needed to restore the original accepted
+  qualification contract;
+- do not modify task/verifier/reference solution;
+- do not change model/scaffold/horizon/parser/sampling.
+
+Then validate on screen ranks 1..8:
+
+- pristine reward=0;
+- official reference solution;
+- repaired screening verifier path reward=1;
+- require 8/8 PASS.
+
+If the repair gate fails, STOP. No repeated ad-hoc patch loop.
+
+## Important scientific boundary
+
+Do NOT address the horizon=4 problem in this task.
+
+The prior audit already found:
+- parser-valid rollout gate = 72.22% (<80%);
+- 90.97% of trajectories hit horizon=4;
+- most horizon-hit trajectories were still issuing commands;
+- historical Endless screening used max_turns=8.
+
+Those will be handled in a separate DEV-only scaffold calibration after the
+reward path is repaired.
+
+## Forbidden
+
+- new Qwen/model calls;
+- resampling the 144 invalidated trajectories;
+- resuming the remaining 624 keys;
+- changing frozen task order/split;
+- touching blind task difficulty;
+- optimizer/training;
+- critic;
+- teacher;
+- formal evaluation.
 
 ## Deliverables
 
-Create and commit/push:
+Create/commit/push:
 
-- `docs/93_FORMAL_V22_ZERO_REWARD_HEALTH_AUDIT_RESULT.md`
-- `docs/evidence/formal_v22/endless_v22_interim_health_audit.json`
-- deterministic helper analyzer under `scripts/` only if needed.
+- `docs/94_FORMAL_V22_POSITIVE_CONTROL_ROOT_CAUSE_RESULT.md`
+- `docs/evidence/formal_v22/endless_v22_positive_control_root_cause.json`
 
-Emit exactly one final status:
+Allowed final statuses:
 
-- `SCREENING_PIPELINE_HEALTHY_REWARD_STARVED`
-- `SCREENING_SCAFFOLD_MISMATCH_REVIEW_REQUIRED`
-- `SCREENING_HEALTH_FAIL_INTEGRITY_RESTART_REQUIRED`
-- `SCREENING_HEALTH_FAIL_ACTION_FORMAT_RESTART_REQUIRED`
-- `SCREENING_HEALTH_FAIL_REWARD_PATH_RESTART_REQUIRED`
-- `SCREENING_HEALTH_FAIL_POSITIVE_CONTROL_RESTART_REQUIRED`
+- `POSITIVE_CONTROL_RUNTIME_REPAIRED_8_OF_8_PASS`
+- `POSITIVE_CONTROL_ROOT_CAUSE_IDENTITY_DRIFT`
+- `POSITIVE_CONTROL_ROOT_CAUSE_UNRESOLVED`
+- `POSITIVE_CONTROL_REPAIR_VALIDATION_FAILED`
+- `POSITIVE_CONTROL_DIAGNOSTIC_INFRA_BLOCKED`
 
 Then STOP and wait for Supervisor review.
-
-Do NOT resume the remaining 768-key screening automatically.
