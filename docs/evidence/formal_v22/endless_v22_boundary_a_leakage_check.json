@@ -1,0 +1,36 @@
+{
+  "dataset": "obiwan96/endless-terminals",
+  "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "exclusion_set_counts": {
+    "dev_or_canary": 14,
+    "explicit_task_000000_0363c096": 1,
+    "fresh_materialization_manifest": 10,
+    "historical_or_formal": 84,
+    "materialization_audit": 10,
+    "prior_model_screen_or_evaluation": 51,
+    "source_exclusion_manifest": 97,
+    "stage0a_dev_manifest": 12,
+    "task15_manifest": 25
+  },
+  "formal_evaluation_read": "none during Boundary A",
+  "materialization_manifest_sha256": "d741d95c84df5ceb9dff04b07a917334700cd0f312c8c39205391600146f06e7",
+  "overlap_by_exclusion_set": {
+    "dev_or_canary": [],
+    "explicit_task_000000_0363c096": [],
+    "fresh_materialization_manifest": [],
+    "historical_or_formal": [],
+    "materialization_audit": [],
+    "prior_model_screen_or_evaluation": [],
+    "source_exclusion_manifest": [],
+    "stage0a_dev_manifest": [],
+    "task15_manifest": []
+  },
+  "qualified_count": 120,
+  "qualified_ids_sha256": "063b3b4fd88adabc3fe9da6ce330f95c9264bb7c1f33cdb893ec72af41ae90f0",
+  "schema_version": "formal_v22_endless_boundary_a_leakage_check_v1",
+  "source_exclusions_sha256": "35bb881cacbbb35f417a6f472e12635a86cd208cbeaae5bc501ba658be7e6bc1",
+  "stage0a_dev_manifest_sha256": "da65ccececa6f348b34f25ac46dad08a363d1970d3605b05fb6b24b36f07d251",
+  "status": "PASS_ZERO_OVERLAP",
+  "target_model_reward_screening_read": "none during Boundary A",
+  "task15_exclusion_manifest_sha256": "a15add3938165c499de43b4f437f1033549348f92c5b28507b3a99db2eead2bc"
+}

@@ -1,0 +1,34 @@
+{
+  "actual_gpu_use_during_preflight": "0 model memory allocated; no vLLM/Ray screening engine started",
+  "disk_total_bytes": 3927413760000,
+  "disk_used_bytes": 3248367611904,
+  "emergency_free_space_floor_bytes": 64424509440,
+  "estimated_screening_evidence_bytes": 53687091200,
+  "free_bytes": 479467954176,
+  "free_space_gate_pass": true,
+  "gpu_count": 8,
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "intended_topology": "2 inference engines x tensor_parallel_size=4; no engine started in Boundary A",
+  "mutable_paths": {
+    "logs_and_evidence": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/evidence",
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "repo": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/repo",
+    "runtime_root": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/runtime",
+    "screening_output_planned": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22",
+    "sif_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif"
+  },
+  "process_safety": {
+    "boundary_a_runner": "exited after 120 target reached",
+    "codex_readonly_diagnostic_scans": "Two recursive inventory wrappers that outlived their tool timeout were sent normal TERM; no screening, runner, vLLM, Ray, or other-user process was terminated.",
+    "experiment_processes_terminated": 0,
+    "other_user_processes_modified": false,
+    "system_configuration_modified": false
+  },
+  "qualified_sif_total_bytes": 10121871360,
+  "schema_version": "formal_v22_endless_boundary_a_resource_preflight_v1",
+  "screening_evidence_estimate_basis": "planning envelope: 768 canonical rollouts at 64 MiB each plus 2 GiB logs/index overhead; not yet consumed",
+  "screening_storage_estimate_bytes": 63808962560,
+  "server_host": "lh4090-node031",
+  "server_ywj_root": "/mnt/data/ywj",
+  "status": "PASS_MODEL_FREE_PRELIGHT"
+}

@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""Frozen, read-only Qwen difficulty screening for Formal v2.2 Endless.
+
+This runner is intentionally separate from training.  It accepts only the
+post-Boundary-A 96-task training-screen manifest, executes exactly eight
+seeded rollouts per task, fsyncs the raw turn journal before every environment
+step through the validated Stage 0A generator, and fsyncs one canonical JSONL
+outcome after each completed rollout.  Any inference/lifecycle exception stops
+without resampling the affected slot.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import copy
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+from typing import Any
+from uuid import uuid4
+
+
+SOURCE_COMMIT = "99f4c74b75faacf21e53d3dc01df170902e924cb"
+DATASET_REVISION = "26ecf78458e7f756e4d06780d5fbf3dd78e91815"
+PROTOCOL_G = 4096
+CONTEXT_LIMIT = 40960
+SAFETY_MARGIN = 256
+MAX_INPUT_LENGTH = CONTEXT_LIMIT - PROTOCOL_G - SAFETY_MARGIN  # 36608
+HORIZON = 4
+ROLLOUTS_PER_TASK = 8
+SEED_BASE = 42000
+EXPECTED_TASKS = 96
+ENV_ID = "termigen_formal_v22_screen"
+RAY_TMPDIR = "/mnt/data/ywj/formal_v22_endless_scale_v22/ray_tmp"
+
+
+def effective_seed(screen_rank: int, slot: int) -> int:
+    if not 1 <= screen_rank <= EXPECTED_TASKS:
+        raise ValueError("screen_rank must be in 1..96")
+    if not 1 <= slot <= ROLLOUTS_PER_TASK:
+        raise ValueError("slot must be in 1..8")
+    return SEED_BASE + (screen_rank - 1) * ROLLOUTS_PER_TASK + (slot - 1)
+
+
+def canonical_sha(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def append_jsonl(path: Path, row: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8") as handle:
+        json.dump(value, handle, indent=2, sort_keys=True, ensure_ascii=False)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def load_rows(path: Path) -> dict[tuple[int, int], dict[str, Any]]:
+    rows: dict[tuple[int, int], dict[str, Any]] = {}
+    if not path.exists():
+        return rows
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        key = (int(row["screen_rank"]), int(row["rollout_slot"]))
+        if key in rows:
+            raise RuntimeError(f"duplicate canonical screening row at line {line_number}: {key}")
+        if row.get("valid_outcome") is not True:
+            raise RuntimeError(f"incomplete/noncanonical row cannot be resumed: {key}")
+        if int(row.get("effective_seed", -1)) != effective_seed(*key):
+            raise RuntimeError(f"seed mismatch in existing row {key}")
+        rows[key] = row
+    return rows
+
+
+def task_summary(manifest: dict[str, Any], rows: dict[tuple[int, int], dict[str, Any]]) -> list[dict[str, Any]]:
+    result = []
+    for task in manifest["training_screen_tasks"]:
+        rank = int(task["screen_rank"])
+        current = [rows[(rank, slot)] for slot in range(1, 9) if (rank, slot) in rows]
+        rewards = [float(row["verifier_reward"]) for row in sorted(current, key=lambda x: x["rollout_slot"])]
+        successes = sum(value == 1.0 for value in rewards)
+        result.append(
+            {
+                "screen_rank": rank,
+                "ordered_index": int(task["ordered_index"]),
+                "task_id": task["task_id"],
+                "rollouts_completed": len(rewards),
+                "rewards": rewards,
+                "successes": successes if len(rewards) == 8 else None,
+                "qualifier": (1 <= successes <= 6) if len(rewards) == 8 else None,
+            }
+        )
+    return result
+
+
+def build_config(model_path: str):
+    from omegaconf import OmegaConf
+    from formal_v22_stage0a_action_format import build_config as build_stage0a_config
+
+    cfg = build_stage0a_config(model_path, PROTOCOL_G, "current_thinking")
+    # The pinned Stage 0A topology uses TP=4.  Two identical inference
+    # engines use all eight available 4090s without changing sampling,
+    # tokenizer, parser, or episode semantics.
+    cfg.generator.num_inference_engines = 2
+    cfg.trainer.seed = SEED_BASE
+    cfg.generator.max_input_length = MAX_INPUT_LENGTH
+    cfg.generator.sampling_params.max_generate_length = PROTOCOL_G
+    return cfg
+
+
+async def run(args: argparse.Namespace) -> int:
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    if manifest.get("status") != "FORMAL_V22_SCREENING_WINDOW_FROZEN":
+        raise RuntimeError("screening manifest is not Boundary-A frozen")
+    tasks = manifest.get("training_screen_tasks")
+    if not isinstance(tasks, list) or len(tasks) != EXPECTED_TASKS:
+        raise RuntimeError("screening manifest must contain exactly 96 training tasks")
+    if [int(item["screen_rank"]) for item in tasks] != list(range(1, EXPECTED_TASKS + 1)):
+        raise RuntimeError("screen ranks are not exactly 1..96")
+    for item in tasks:
+        if int(item["ordered_index"]) < 25:
+            raise RuntimeError("blind/alternate identity entered model screening")
+        sif = Path(item["sif"]["server_path"])
+        if not sif.is_file() or sif.stat().st_size != int(item["sif"]["bytes"]):
+            raise RuntimeError(f"SIF size gate failed for rank {item['screen_rank']}: {sif}")
+        if file_sha256(sif) != item["sif"]["sha256"]:
+            raise RuntimeError(f"SIF hash gate failed for rank {item['screen_rank']}: {sif}")
+
+    output = args.output_root.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    ledger_path = output / "endless_v22_difficulty_rollouts.jsonl"
+    summary_path = output / "endless_v22_difficulty_summary.json"
+    events_path = output / "endless_v22_difficulty_events.jsonl"
+    rows = load_rows(ledger_path)
+    write_fsync_json(summary_path, {
+        "schema_version": "formal_v22_endless_difficulty_summary_v1",
+        "status": "IN_PROGRESS",
+        "completed_rollouts": len(rows),
+        "expected_rollouts": EXPECTED_TASKS * ROLLOUTS_PER_TASK,
+        "tasks": task_summary(manifest, rows),
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "blind_evaluation_trajectories": 0,
+    })
+
+    os.environ.update(
+        {
+            "PYTHONHASHSEED": str(SEED_BASE),
+            "VLLM_USE_V1": "1",
+            "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+            "VLLM_ALLOW_INSECURE_SERIALIZATION": "1",
+            "VLLM_USE_RAY_SPMD_WORKER": "1",
+            "VLLM_USE_RAY_COMPILED_DAG": "0",
+            "VLLM_RAY_PER_WORKER_GPUS": "1",
+            "RAY_TMPDIR": RAY_TMPDIR,
+        }
+    )
+
+    import ray
+    import formal_v22_stage0a_action_format as stage0a
+    from skyrl_gym.envs import register
+    from skyrl_gym.envs.registration import registry
+    from skyrl_train.entrypoints.main_base import create_ray_wrapped_inference_engines_from_config
+    from skyrl_train.generators.skyrl_gym_generator import SkyRLGymGenerator
+    from skyrl_train.inference_engines.inference_engine_client import InferenceEngineClient
+    from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
+    from transformers import AutoTokenizer
+
+    existing = registry.get(ENV_ID)
+    if existing is None:
+        register(id=ENV_ID, entry_point="terminal_rlsd.termigen_skyrl_env:TermiGenSkyRLEnv")
+    elif getattr(existing, "entry_point", None) != "terminal_rlsd.termigen_skyrl_env:TermiGenSkyRLEnv":
+        raise RuntimeError(f"environment registry collision for {ENV_ID}")
+
+    tokenizer = AutoTokenizer.from_pretrained(str(args.model), trust_remote_code=True, use_fast=True)
+    tokenizer.padding_side = "left"
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+    cfg = build_config(str(args.model))
+    config_payload = {
+        "model": str(args.model),
+        "thinking_mode": "thinking_on",
+        "generation_budget": PROTOCOL_G,
+        "context_limit": CONTEXT_LIMIT,
+        "max_input_length": MAX_INPUT_LENGTH,
+        "context_formula": "40960 - 4096 - 256 = 36608",
+        "horizon": HORIZON,
+        "rollouts_per_task": ROLLOUTS_PER_TASK,
+        "seed_formula": "42000 + (screen_rank - 1) * 8 + (slot - 1)",
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "min_p": 0.0,
+        "top_k": -1,
+        "stop": ["</command>", "</action>"],
+        "include_stop_str_in_output": True,
+        "num_inference_engines": 2,
+        "inference_engine_tensor_parallel_size": 4,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "blind_evaluation_trajectories": 0,
+    }
+    write_fsync_json(output / "resolved_screening_config.json", config_payload)
+
+    ray.init(
+        runtime_env={
+            "env_vars": {
+                "VLLM_ALLOW_INSECURE_SERIALIZATION": "1",
+                "VLLM_USE_V1": "1",
+                "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+                "PYTHONPATH": str(args.repo_root / "src") + ":" + str(args.repo_root / "scripts"),
+                "RAY_TMPDIR": RAY_TMPDIR,
+            }
+        },
+        ignore_reinit_error=True,
+    )
+    engines = []
+    client = None
+    try:
+        stage0a.install_instrumented_vllm_actor()
+        engines = create_ray_wrapped_inference_engines_from_config(cfg, None, tokenizer)
+        client = InferenceEngineClient(engines)
+        base = SkyRLGymGenerator(
+            generator_cfg=cfg.generator,
+            skyrl_gym_cfg=cfg.environment.skyrl_gym,
+            inference_engine_client=client,
+            tokenizer=tokenizer,
+            model_name=str(args.model),
+        )
+        generator = stage0a.Stage0AGenerator(base, client, PROTOCOL_G, MAX_INPUT_LENGTH, "current_thinking")
+        for task in tasks:
+            rank = int(task["screen_rank"])
+            task_root = args.source_root / task["source_relative_task_path"]
+            instruction = (task_root / "instruction.md").read_text(encoding="utf-8").strip()
+            agent_timeout_s, verifier_timeout_s = stage0a.load_task_timeouts(task_root)
+            for slot in range(1, ROLLOUTS_PER_TASK + 1):
+                key = (rank, slot)
+                if key in rows:
+                    continue
+                seed = effective_seed(rank, slot)
+                runtime_root = output / "runtime" / f"rank_{rank:03d}" / f"slot_{slot:02d}"
+                journal = runtime_root / "raw_assistant_outputs.jsonl"
+                extra = {
+                    "extra_info": {
+                        "task_id": task["task_id"],
+                        "task_instruction": instruction,
+                        "sif_path": task["sif"]["server_path"],
+                        "tests_path": str(task_root / "tests"),
+                        "runtime_root": str(runtime_root),
+                        "apptainer_path": str(args.apptainer),
+                        "source_commit": SOURCE_COMMIT,
+                        "sif_sha256": task["sif"]["sha256"],
+                        "agent_timeout_sec": agent_timeout_s,
+                        "verifier_timeout_sec": verifier_timeout_s,
+                        "screen_rank": rank,
+                        "rollout_slot": slot,
+                        "effective_seed": seed,
+                        "generation_budget": PROTOCOL_G,
+                        "journal_path": str(journal),
+                    },
+                    "max_turns": HORIZON,
+                }
+                prompt = [
+                    {"role": "system", "content": ENDLESS_SYSTEM_MESSAGE},
+                    {"role": "user", "content": instruction},
+                ]
+                started = datetime.now(timezone.utc).isoformat()
+                try:
+                    result = await generator.agent_loop(
+                        copy.deepcopy(prompt),
+                        ENV_ID,
+                        extra,
+                        stage0a.sampling_params(seed, PROTOCOL_G),
+                    )
+                except Exception as exc:
+                    append_jsonl(events_path, {
+                        "schema_version": "formal_v22_endless_difficulty_event_v1",
+                        "event": "screening_request_or_lifecycle_failure",
+                        "status": "BLOCKED_ENDLESS_INTEGRITY",
+                        "screen_rank": rank,
+                        "rollout_slot": slot,
+                        "effective_seed": seed,
+                        "task_id": task["task_id"],
+                        "detail": repr(exc),
+                        "raw_journal_path": str(journal),
+                    })
+                    raise RuntimeError(f"screening stopped at rank={rank} slot={slot}; no resampling authorized") from exc
+                reward = float(result["reward"])
+                if reward not in (0.0, 1.0):
+                    raise RuntimeError(f"non-binary verifier reward at rank={rank} slot={slot}: {reward}")
+                row = {
+                    "schema_version": "formal_v22_endless_difficulty_rollout_v1",
+                    "valid_outcome": True,
+                    "screen_rank": rank,
+                    "ordered_index": int(task["ordered_index"]),
+                    "task_id": task["task_id"],
+                    "rollout_slot": slot,
+                    "effective_seed": seed,
+                    "seed_formula": "42000 + (screen_rank - 1) * 8 + (slot - 1)",
+                    "source_commit": SOURCE_COMMIT,
+                    "dataset_revision": DATASET_REVISION,
+                    "task_tree_sha256": task["task_tree_sha256"],
+                    "sif_sha256": task["sif"]["sha256"],
+                    "model_path": str(args.model),
+                    "generation_budget": PROTOCOL_G,
+                    "max_input_length": MAX_INPUT_LENGTH,
+                    "horizon": HORIZON,
+                    "sampling_params": stage0a.sampling_params(seed, PROTOCOL_G),
+                    "raw_journal_path": str(journal),
+                    "raw_journal_exists": journal.is_file(),
+                    "raw_journal_sha256": file_sha256(journal) if journal.is_file() else None,
+                    "response_ids_sha256": result.get("response_ids_sha256"),
+                    "loss_mask_sha256": result.get("loss_mask_sha256"),
+                    "prompt_ids_sha256": result.get("prompt_ids_sha256"),
+                    "turn_count": len(result.get("turns", [])),
+                    "turns": result.get("turns", []),
+                    "fully_parser_valid": bool(result.get("fully_parser_valid")),
+                    "episode_termination_cause": result.get("episode_termination_cause"),
+                    "verifier_reward": reward,
+                    "success": reward == 1.0,
+                    "model_calls": 1,
+                    "optimizer_updates": 0,
+                    "critic_calls": 0,
+                    "teacher_forwards": 0,
+                    "blind_evaluation_trajectories": 0,
+                    "started_at_utc": started,
+                    "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+                    "elapsed_seconds": time.time() - time.mktime(datetime.fromisoformat(started).timetuple()),
+                    "trajectory_sha256": canonical_sha({
+                        "task_id": task["task_id"],
+                        "screen_rank": rank,
+                        "slot": slot,
+                        "seed": seed,
+                        "reward": reward,
+                        "turns": result.get("turns", []),
+                        "response_ids_sha256": result.get("response_ids_sha256"),
+                        "loss_mask_sha256": result.get("loss_mask_sha256"),
+                    }),
+                }
+                append_jsonl(ledger_path, row)
+                rows[key] = row
+                write_fsync_json(summary_path, {
+                    "schema_version": "formal_v22_endless_difficulty_summary_v1",
+                    "status": "IN_PROGRESS",
+                    "completed_rollouts": len(rows),
+                    "expected_rollouts": EXPECTED_TASKS * ROLLOUTS_PER_TASK,
+                    "tasks": task_summary(manifest, rows),
+                    "optimizer_updates": 0,
+                    "critic_calls": 0,
+                    "teacher_forwards": 0,
+                    "blind_evaluation_trajectories": 0,
+                })
+                print(json.dumps({"screen_rank": rank, "slot": slot, "task_id": task["task_id"], "reward": reward, "completed": len(rows)}, sort_keys=True), flush=True)
+    finally:
+        if client is not None:
+            try:
+                await client.teardown()
+            except Exception:
+                pass
+        try:
+            ray.shutdown()
+        except Exception:
+            pass
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--output-root", type=Path, required=True)
+    parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--apptainer", type=Path, required=True)
+    args = parser.parse_args()
+    return asyncio.run(run(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,2723 @@
+{
+  "canonical_key_count": 768,
+  "counters": {
+    "blind_model_calls": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "optimizer_updates": 0,
+    "privileged_guideline_uses": 0,
+    "qwen_screening_requests": 0,
+    "rl_training_trajectories": 0,
+    "target_model_screening_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "execution_manifest_sha256": "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180",
+  "schema_version": "formal_v22_endless_training_screen_window_v1",
+  "screen_rank_range": [
+    1,
+    96
+  ],
+  "status": "BOUNDARY_A_FROZEN_AWAITING_SUPERVISOR",
+  "tasks": [
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_7f5e2ef2.build.log",
+        "sif_sha256": "8369a5ba5be978578d373a29b662aa06eea51634935f9ce697be754d037d17bd",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 25,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 25,
+      "recovery": {},
+      "runtime_evidence_sha256": "b22241c0d4aad74ea463d41108b77d42365ef23fd734b7bb19167f53d1d32be9",
+      "screen_rank": 1,
+      "sif": {
+        "bytes": 52203520,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_7f5e2ef2.sif",
+        "sha256": "8369a5ba5be978578d373a29b662aa06eea51634935f9ce697be754d037d17bd"
+      },
+      "source_relative_task_path": "task_000000_7f5e2ef2",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_7f5e2ef2",
+      "task_tree_sha256": "2bbb6f403f74bda294549c96e0c8eac07f1324318de7a9f9ba3d69f7464155c3",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_f6529d5b.build.log",
+        "sif_sha256": "e2833bff17a1e59a18a4cf00877fdb58dac5f511215d055ce009127583863ad2",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 26,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 26,
+      "recovery": {},
+      "runtime_evidence_sha256": "fd0c9196a2647ec2cb302889cfdffe581cf42db596844eb85d58e37eeee9cbd9",
+      "screen_rank": 2,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_f6529d5b.sif",
+        "sha256": "e2833bff17a1e59a18a4cf00877fdb58dac5f511215d055ce009127583863ad2"
+      },
+      "source_relative_task_path": "task_000000_f6529d5b",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_f6529d5b",
+      "task_tree_sha256": "d87e406a303c881034eeb346c54f6c9fc46dc874b58ecf6c03defc9625c3b8cd",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_cd25eca8.build.log",
+        "sif_sha256": "5ad222a44f097d5bb2b086786200876bfc321fc38c611f80e8b58dc488ecbeab",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 28,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 27,
+      "recovery": {},
+      "runtime_evidence_sha256": "bc3375597a89b0774323d4b6993a347e7cdf1daf379426cf918d33fb021e889a",
+      "screen_rank": 3,
+      "sif": {
+        "bytes": 161808384,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_cd25eca8.sif",
+        "sha256": "5ad222a44f097d5bb2b086786200876bfc321fc38c611f80e8b58dc488ecbeab"
+      },
+      "source_relative_task_path": "task_000000_cd25eca8",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_cd25eca8",
+      "task_tree_sha256": "6c70427cef7661975d6068864be10aec53fb1f528d405c0930f569e67c4b8bfa",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_5b2cfec6.build.log",
+        "sif_sha256": "04e24ed632103002fc13f716be37f71fe5d0cb976c54699b48efa94d455f9e02",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 29,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 28,
+      "recovery": {},
+      "runtime_evidence_sha256": "74a22ba68dec3b22d9cc778df07fc1a625df26d05f72d39da00a940eb1a5b9e0",
+      "screen_rank": 4,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_5b2cfec6.sif",
+        "sha256": "04e24ed632103002fc13f716be37f71fe5d0cb976c54699b48efa94d455f9e02"
+      },
+      "source_relative_task_path": "task_000000_5b2cfec6",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_5b2cfec6",
+      "task_tree_sha256": "3ede0156731e45a9b37e8dc0874ddbdbfe05a53c1c190ca9db00714fd5e6511d",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_06790375.build.log",
+        "sif_sha256": "0d7173fe58b77952723fa7f49e56a5360aac0d00e98d44dbaa3215f7323c0822",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 30,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 29,
+      "recovery": {},
+      "runtime_evidence_sha256": "068f18cbc52485208b0b73707da4e9424b6e468b3d18c25a6691bd08fb942e6e",
+      "screen_rank": 5,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_06790375.sif",
+        "sha256": "0d7173fe58b77952723fa7f49e56a5360aac0d00e98d44dbaa3215f7323c0822"
+      },
+      "source_relative_task_path": "task_000000_06790375",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_06790375",
+      "task_tree_sha256": "3d259f517c56bf241d46592bf38a11d62320cfcbccca97760363ff17d9d0b63f",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_efb4f0f7.build.log",
+        "sif_sha256": "a64730b8a6a1abf8ba004baf74e717ac23950c412c2c7d1ffe2de43d8163bf0f",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 31,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 30,
+      "recovery": {},
+      "runtime_evidence_sha256": "d199913b28e461d85f3e8df3b04aa3cf49fb1302e8beed5a894ca6df43c07f40",
+      "screen_rank": 6,
+      "sif": {
+        "bytes": 107536384,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_efb4f0f7.sif",
+        "sha256": "a64730b8a6a1abf8ba004baf74e717ac23950c412c2c7d1ffe2de43d8163bf0f"
+      },
+      "source_relative_task_path": "task_000000_efb4f0f7",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_efb4f0f7",
+      "task_tree_sha256": "8b2c1d04489ae879e951b374f646bfdc5ee80fb1284e2c0ccf59bf19de26f9b7",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_3a0df46d.build.log",
+        "sif_sha256": "0720631614c5037ec6ed0a9616a5882becf1bbbee50f7731c4686c9f2af62134",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 32,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 31,
+      "recovery": {},
+      "runtime_evidence_sha256": "07ef56fa87f7ca0f8a455244dc66d7e934667e519faa58f13966867e73575981",
+      "screen_rank": 7,
+      "sif": {
+        "bytes": 50425856,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_3a0df46d.sif",
+        "sha256": "0720631614c5037ec6ed0a9616a5882becf1bbbee50f7731c4686c9f2af62134"
+      },
+      "source_relative_task_path": "task_000000_3a0df46d",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_3a0df46d",
+      "task_tree_sha256": "193f1e2d568c5bd1e7420ffff6553992eb90455eaa60472526b79a9827bfa0c9",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_874846d3.build.log",
+        "sif_sha256": "479cbcc1674c56fc43ad277e84de4ad9da65ab46fe5516618e5a2a73a30603c8",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 33,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 32,
+      "recovery": {},
+      "runtime_evidence_sha256": "fd38c2ae1037e380333ad18da80526e877754fd148f1070ce85d28f48c2b9521",
+      "screen_rank": 8,
+      "sif": {
+        "bytes": 58331136,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_874846d3.sif",
+        "sha256": "479cbcc1674c56fc43ad277e84de4ad9da65ab46fe5516618e5a2a73a30603c8"
+      },
+      "source_relative_task_path": "task_000000_874846d3",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_874846d3",
+      "task_tree_sha256": "7b43530199bef4267fa31c4790a2b7368df16f24cfca40e9f6f3c195f59d2159",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_715d270b.build.log",
+        "sif_sha256": "4ecf5aeb9bf33f509e7739b9b784e4355565501622925966dbcd29037f91e906",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 34,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 33,
+      "recovery": {},
+      "runtime_evidence_sha256": "50e9d093bb5b9cb35b4b9dc4951bf5d56487af62cf2d7581688f4648474992ff",
+      "screen_rank": 9,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_715d270b.sif",
+        "sha256": "4ecf5aeb9bf33f509e7739b9b784e4355565501622925966dbcd29037f91e906"
+      },
+      "source_relative_task_path": "task_000000_715d270b",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_715d270b",
+      "task_tree_sha256": "36023d75b1da986185b303c3b4a814991423ea4965c44c6ab2742ec633cbed28",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_8863b346.build.log",
+        "sif_sha256": "0c9de35a3b6b6a9638c8fa3d99b3e6334d9888c1b5f2ff6c6020dc13eccfb66e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 35,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 34,
+      "recovery": {},
+      "runtime_evidence_sha256": "0b356eb6cefc335163e7590e6211e023ff4f5f4460aef38eb2544be2c143412e",
+      "screen_rank": 10,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_8863b346.sif",
+        "sha256": "0c9de35a3b6b6a9638c8fa3d99b3e6334d9888c1b5f2ff6c6020dc13eccfb66e"
+      },
+      "source_relative_task_path": "task_000000_8863b346",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_8863b346",
+      "task_tree_sha256": "d0c5cfbd91aa26c4b7aaa431786ca7b52a0e7c476e68ae80c6bc26018108ef58",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_20795c54.build.log",
+        "sif_sha256": "5a75aee09e2809d2ae63d84db7289ff45f72ffe20fde1dbf8a15ffc06216fe72",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 36,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 35,
+      "recovery": {},
+      "runtime_evidence_sha256": "2d907bb9f873cba3cf08aa751b212e4b5b02e05e63ac5cf7899ee8f0ac9eecef",
+      "screen_rank": 11,
+      "sif": {
+        "bytes": 211365888,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_20795c54.sif",
+        "sha256": "5a75aee09e2809d2ae63d84db7289ff45f72ffe20fde1dbf8a15ffc06216fe72"
+      },
+      "source_relative_task_path": "task_000000_20795c54",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_20795c54",
+      "task_tree_sha256": "b51da8b7972de9cd3c408321222b1706cd48eb81a70e156c271cb2a95dc46b8b",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_630be072.build.log",
+        "sif_sha256": "50da781f21e7c5baf36d230c43bba9891d8f3c35b5918892c6b91cc75629e4b7",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 37,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 36,
+      "recovery": {},
+      "runtime_evidence_sha256": "2f46d361ed0df4954472959e0bc833d8c72b675bd46c3d7337e2a0feee361818",
+      "screen_rank": 12,
+      "sif": {
+        "bytes": 52211712,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_630be072.sif",
+        "sha256": "50da781f21e7c5baf36d230c43bba9891d8f3c35b5918892c6b91cc75629e4b7"
+      },
+      "source_relative_task_path": "task_000000_630be072",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_630be072",
+      "task_tree_sha256": "3ec5642b9e9ec88bb1f462e1d97894ae43105765a9f467810ed8a6ff69642204",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_d84baeb4.build.log",
+        "sif_sha256": "43d49b2e651baa990f5a0da8d7159096a2643e2b209f97f3ddc46723b811beb7",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 38,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 37,
+      "recovery": {},
+      "runtime_evidence_sha256": "1e77dff826dd081bac84bee7881e7db467102060fb5e28f54aa71e3e292e3847",
+      "screen_rank": 13,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_d84baeb4.sif",
+        "sha256": "43d49b2e651baa990f5a0da8d7159096a2643e2b209f97f3ddc46723b811beb7"
+      },
+      "source_relative_task_path": "task_000000_d84baeb4",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_d84baeb4",
+      "task_tree_sha256": "e1f0fbb74f241fc134dbf28638a0b6eeea872cd9e94ea02483352c192a36a9a3",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_26d52230.build.log",
+        "sif_sha256": "d0d411a831d77f92ee7388985629d4683f6150c2f50f22a49fc082fd193d9a54",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 39,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 38,
+      "recovery": {},
+      "runtime_evidence_sha256": "d18838081b14fe871a1b30d3ba42a29982a5d36c34db26fb602069ea9e293667",
+      "screen_rank": 14,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_26d52230.sif",
+        "sha256": "d0d411a831d77f92ee7388985629d4683f6150c2f50f22a49fc082fd193d9a54"
+      },
+      "source_relative_task_path": "task_000000_26d52230",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_26d52230",
+      "task_tree_sha256": "38b1f03edc9fabfe031c1c43fdc165eb4e7a79796f90a3c6e4982de7775ae4ee",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_c7507c44.build.log",
+        "sif_sha256": "facbe4f1dcce865570170eada59ba0ea270d73cb5b52c09ed3af2c49de3bd2a3",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 40,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 39,
+      "recovery": {},
+      "runtime_evidence_sha256": "0cefa378dc3ec9cf54aee9716af5df50fa01bf4f9b89f239ee848b268c1c4e59",
+      "screen_rank": 15,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_c7507c44.sif",
+        "sha256": "facbe4f1dcce865570170eada59ba0ea270d73cb5b52c09ed3af2c49de3bd2a3"
+      },
+      "source_relative_task_path": "task_000000_c7507c44",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_c7507c44",
+      "task_tree_sha256": "3bd3ddb785744f699c3173e4996c9602f1ff7b5d24a07bbcc3602e285c420bb2",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_880c0c6c.build.log",
+        "sif_sha256": "e4e022b108e86caa77337e7b3f822aef0eb039db74c76d6cf4084927c36eba20",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 41,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 40,
+      "recovery": {},
+      "runtime_evidence_sha256": "7c4ebdb105dff3dc9731056d777c01ba04755466c53061359333c79ca6b92e3e",
+      "screen_rank": 16,
+      "sif": {
+        "bytes": 50335744,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_880c0c6c.sif",
+        "sha256": "e4e022b108e86caa77337e7b3f822aef0eb039db74c76d6cf4084927c36eba20"
+      },
+      "source_relative_task_path": "task_000000_880c0c6c",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_880c0c6c",
+      "task_tree_sha256": "0bd9fbc3457fc0cdab5b0ad62b05cc0cef4f5090513b661a28f0011e3fae7ba5",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_1b6c8c34.build.log",
+        "sif_sha256": "8d491ec8a8791b125f4f390ac9ca3ea79a81db8ef338c260730682f79d7d2367",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 42,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 41,
+      "recovery": {},
+      "runtime_evidence_sha256": "1df179a8bfac30a7d05ac6fb8cdac3b4b3b229760c14bf0eec7d138c7f27107f",
+      "screen_rank": 17,
+      "sif": {
+        "bytes": 105750528,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_1b6c8c34.sif",
+        "sha256": "8d491ec8a8791b125f4f390ac9ca3ea79a81db8ef338c260730682f79d7d2367"
+      },
+      "source_relative_task_path": "task_000000_1b6c8c34",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_1b6c8c34",
+      "task_tree_sha256": "f046e9ac159ed7f805f582f9f7d5335bb2461865e7d16b65641dc97eeb816511",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_631d58e0.build.log",
+        "sif_sha256": "f899139d1e2af1c74cf573176688e220cd1f8faee9eeae44e03bf0dfc81433cf",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 43,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 42,
+      "recovery": {},
+      "runtime_evidence_sha256": "c1f37e3a18db3226caf75737be38a5d807f7b27fa98df82fa4d6bc6f1725a858",
+      "screen_rank": 18,
+      "sif": {
+        "bytes": 52207616,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_631d58e0.sif",
+        "sha256": "f899139d1e2af1c74cf573176688e220cd1f8faee9eeae44e03bf0dfc81433cf"
+      },
+      "source_relative_task_path": "task_000000_631d58e0",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_631d58e0",
+      "task_tree_sha256": "c72532e646dea1cf657d37cd27af284b03ef513c82c19aaea5945c7065660a9e",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_e0aafacb.build.log",
+        "sif_sha256": "47658385ed56234623602ab29c049332fd92507d04cbea9544a3f41a9a2edd08",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 44,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 43,
+      "recovery": {},
+      "runtime_evidence_sha256": "30e9ae6d6cd97abdc401c7f3e1880a46096735a3bd383c43331fc936712c8461",
+      "screen_rank": 19,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_e0aafacb.sif",
+        "sha256": "47658385ed56234623602ab29c049332fd92507d04cbea9544a3f41a9a2edd08"
+      },
+      "source_relative_task_path": "task_000000_e0aafacb",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_e0aafacb",
+      "task_tree_sha256": "4c996e56471c9fdfea193b7aed125abbb284118793c28fd13feee019ff3df08b",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_c501578d.build.log",
+        "sif_sha256": "93d3154f01167f034ec9d0179962bdd1b4f7c9f48df9c814a4805480a5ade3a8",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 45,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 44,
+      "recovery": {},
+      "runtime_evidence_sha256": "61342e4edae1653d99ff94765216d360262e922cca7cd3372393ed3373998df0",
+      "screen_rank": 20,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_c501578d.sif",
+        "sha256": "93d3154f01167f034ec9d0179962bdd1b4f7c9f48df9c814a4805480a5ade3a8"
+      },
+      "source_relative_task_path": "task_000000_c501578d",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_c501578d",
+      "task_tree_sha256": "4c0594ad0066a06c963bb5b858e11b2778db4c2170f6c96c3f1082c7a05979c3",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_66fce1cc.build.log",
+        "sif_sha256": "52f7badfc555e0aecf0a521be0048f4910fde7bed374ad058bc67a4a28d2cc94",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 46,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 45,
+      "recovery": {},
+      "runtime_evidence_sha256": "c4b1f1b14563a7d630d30b403127a75f4efb6415e43840f65ac31bdcfbb3081a",
+      "screen_rank": 21,
+      "sif": {
+        "bytes": 55107584,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_66fce1cc.sif",
+        "sha256": "52f7badfc555e0aecf0a521be0048f4910fde7bed374ad058bc67a4a28d2cc94"
+      },
+      "source_relative_task_path": "task_000000_66fce1cc",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_66fce1cc",
+      "task_tree_sha256": "dde1c6513e510142ed1cf82f1290fa677ee18ab4d49278909541ad5d86b1ff5e",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_596d560c.build.log",
+        "sif_sha256": "43d73c5f366adc46751469f8eeba2a7b250bbd5bba87e23b8692b5ed5ee92fd8",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 48,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 46,
+      "recovery": {},
+      "runtime_evidence_sha256": "dda50d9a4fae2799ebfbadc52a40bc11553cc3d3708d184b93b5b18541263dc4",
+      "screen_rank": 22,
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_596d560c.sif",
+        "sha256": "43d73c5f366adc46751469f8eeba2a7b250bbd5bba87e23b8692b5ed5ee92fd8"
+      },
+      "source_relative_task_path": "task_000000_596d560c",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_596d560c",
+      "task_tree_sha256": "7306e016d0667683d91baf159f22e95d840a2b16224d10c7b34005c8d31ab0d5",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_c78637fe.build.log",
+        "sif_sha256": "eea07b3a18c2c9345fd9e37820ff4f1160b90a54d46f1aac6737f900a4a1e1ee",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 49,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 47,
+      "recovery": {},
+      "runtime_evidence_sha256": "f7817e4dcb4e6ae2c64eb0506b8f84520ada68313bf85c130e7ffa699e956d2e",
+      "screen_rank": 23,
+      "sif": {
+        "bytes": 64102400,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_c78637fe.sif",
+        "sha256": "eea07b3a18c2c9345fd9e37820ff4f1160b90a54d46f1aac6737f900a4a1e1ee"
+      },
+      "source_relative_task_path": "task_000000_c78637fe",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_c78637fe",
+      "task_tree_sha256": "b1a60025af3f0567219c6fc164f9ad6a46d3efb450b08d696840924710647d65",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_53f35475.build.log",
+        "sif_sha256": "0b716659fddb6e8c39a653fb11f7597f54122fc9b4df7972bc455fddf3f90c40",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 50,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 48,
+      "recovery": {},
+      "runtime_evidence_sha256": "5bf60cdc892ef633ba9245afb00975d59d4d1bd5de689ad1a2a9b176f66fe0b6",
+      "screen_rank": 24,
+      "sif": {
+        "bytes": 156033024,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_53f35475.sif",
+        "sha256": "0b716659fddb6e8c39a653fb11f7597f54122fc9b4df7972bc455fddf3f90c40"
+      },
+      "source_relative_task_path": "task_000000_53f35475",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_53f35475",
+      "task_tree_sha256": "34f0c5b76253ab3d9d534d1845532e07003a662dcf13319d200c524883ee9675",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_3fceff12.build.log",
+        "sif_sha256": "da56611dc4399ac8f88319251a0a0e656de361371c74245db3406525087bc56c",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 51,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 49,
+      "recovery": {},
+      "runtime_evidence_sha256": "09208530762d5c33a62322a116c8fa5973677a66b5d23a6974ed7397aea68abb",
+      "screen_rank": 25,
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_3fceff12.sif",
+        "sha256": "da56611dc4399ac8f88319251a0a0e656de361371c74245db3406525087bc56c"
+      },
+      "source_relative_task_path": "task_000000_3fceff12",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_3fceff12",
+      "task_tree_sha256": "358243c95670ad8894e13a5ea043e00cb2f9895b8425374aaa9920b1b1bef53e",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_4ec83e54.build.log",
+        "sif_sha256": "3ceae5e2f3831632f3823e7a1e415cf4685e0fbfc73c12c02312caf13dd14107",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 52,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 50,
+      "recovery": {},
+      "runtime_evidence_sha256": "d8b8d3aad2e81befa39a46e37bbee08534d066fc264621206b52f8baf3ab409b",
+      "screen_rank": 26,
+      "sif": {
+        "bytes": 49897472,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_4ec83e54.sif",
+        "sha256": "3ceae5e2f3831632f3823e7a1e415cf4685e0fbfc73c12c02312caf13dd14107"
+      },
+      "source_relative_task_path": "task_000000_4ec83e54",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_4ec83e54",
+      "task_tree_sha256": "6280acb2c585a8067a659bb57a920fe0a137ab0abd26c74d9cdc8eb2db4aec30",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_fdc3fda5.build.log",
+        "sif_sha256": "a1b948a7ebcec31bbbf36c1cc7a426e3c41e40d4442a59d662721d0bb19c7f14",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 53,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 51,
+      "recovery": {},
+      "runtime_evidence_sha256": "788df1133c4fa1792e2731d5f94b09116b06f5ac5fdf18989458567fd1a637f3",
+      "screen_rank": 27,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_fdc3fda5.sif",
+        "sha256": "a1b948a7ebcec31bbbf36c1cc7a426e3c41e40d4442a59d662721d0bb19c7f14"
+      },
+      "source_relative_task_path": "task_000000_fdc3fda5",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_fdc3fda5",
+      "task_tree_sha256": "937abbcc05e581f9b0a06aa23fced51798b27a49565e028533319f6995a9f9c5",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_a4a596fe.build.log",
+        "sif_sha256": "bdef46098eb35b15245ae889fd425badca431b3f51633d365e59ac26fd219fc1",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 55,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 52,
+      "recovery": {},
+      "runtime_evidence_sha256": "33cb191875b1861278f35b90d2db4b28ad982fd02335683074201219a8f94ff0",
+      "screen_rank": 28,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_a4a596fe.sif",
+        "sha256": "bdef46098eb35b15245ae889fd425badca431b3f51633d365e59ac26fd219fc1"
+      },
+      "source_relative_task_path": "task_000000_a4a596fe",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_a4a596fe",
+      "task_tree_sha256": "0f75aecdc6b0e3960f76b0d602292837f30b1399449ebbb304d20b9cdb92468b",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_28da0145.build.log",
+        "sif_sha256": "2f56b4b34246b201d80b587d9a86ad0baa73063bf3f0f04955d3f2c11be7a819",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 56,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 53,
+      "recovery": {},
+      "runtime_evidence_sha256": "30190acd4b7081b59db0d121652ee25ad64b5ff6737740a7583cbf9fb796b9b3",
+      "screen_rank": 29,
+      "sif": {
+        "bytes": 109375488,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_28da0145.sif",
+        "sha256": "2f56b4b34246b201d80b587d9a86ad0baa73063bf3f0f04955d3f2c11be7a819"
+      },
+      "source_relative_task_path": "task_000000_28da0145",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_28da0145",
+      "task_tree_sha256": "66acf1d51bb30bed03a92833033759e9f3c04aacfb8a99bbca074f0b137843e7",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_82621d45.build.log",
+        "sif_sha256": "3092b5f2873b409e494f97311ed44cb3b60a506afd872efc27a071a4e4168247",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 57,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 54,
+      "recovery": {},
+      "runtime_evidence_sha256": "48dd2241a3b0357e30df970dddeb7e85fa9e1c21fff1a6527348eab07465f983",
+      "screen_rank": 30,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_82621d45.sif",
+        "sha256": "3092b5f2873b409e494f97311ed44cb3b60a506afd872efc27a071a4e4168247"
+      },
+      "source_relative_task_path": "task_000000_82621d45",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_82621d45",
+      "task_tree_sha256": "b7c514fde0ad122dc8bb2ce7e67cb6be8d006709a2874885711643b5095e8c9d",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_9b211de0.build.log",
+        "sif_sha256": "4b6f2766c928a1b0a12abd2477eb9c26eb7b14422d3d8003bece6d8544808d9b",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 58,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 55,
+      "recovery": {},
+      "runtime_evidence_sha256": "d532c0eb3aa0e8a229960a6c6eb93f7f9d325574e7873eaf59a60b05855b4cca",
+      "screen_rank": 31,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_9b211de0.sif",
+        "sha256": "4b6f2766c928a1b0a12abd2477eb9c26eb7b14422d3d8003bece6d8544808d9b"
+      },
+      "source_relative_task_path": "task_000000_9b211de0",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_9b211de0",
+      "task_tree_sha256": "f31305844d130b675de6dd21a8eb3e3ef66bebf40cf07072b6de4721d9801c45",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/logs/task_000000_25668679.build.log",
+        "sif_sha256": "949143402a8295e2924d6957e8e268e655f1a432c1d0b6f5ab39646ae1e6af39",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 59,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 56,
+      "recovery": {
+        "raw_recovery_evidence_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/evidence/endless_v22_index59_recovery_actual_01_corrected.json",
+        "recovery_attempt": 1,
+        "recovery_resolution": "EXTERNAL_VERIFIER_TIMEOUT_RECOVERED"
+      },
+      "runtime_evidence_sha256": "6dba8c2c8102f679de8c67bc1946ee7939e4480ac0454a26c21671e045d68c18",
+      "screen_rank": 32,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_25668679.sif",
+        "sha256": "949143402a8295e2924d6957e8e268e655f1a432c1d0b6f5ab39646ae1e6af39"
+      },
+      "source_relative_task_path": "task_000000_25668679",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_25668679",
+      "task_tree_sha256": "b56931056b771f92247c014f55bd665f2e55722ac1f8bcf6e34730d6c2cca171",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation/logs/task_000000_57d821bb.build.log",
+        "sif_sha256": "165f7c12a6cefb6ef5a79c5096b1086be1dd90761b1aad93eaf1a2538791554a",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 60,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 57,
+      "recovery": {},
+      "runtime_evidence_sha256": "e45bfb8c5c27dd1de509b812427669efb0020866e3653638f9e6b76eec54b1dd",
+      "screen_rank": 33,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_57d821bb.sif",
+        "sha256": "165f7c12a6cefb6ef5a79c5096b1086be1dd90761b1aad93eaf1a2538791554a"
+      },
+      "source_relative_task_path": "task_000000_57d821bb",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_57d821bb",
+      "task_tree_sha256": "a0ba8fd9f46c96940b23d5c287c5cd636485ac824eb0f94ea634be0d477888ff",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation/logs/task_000000_dd6d4371.build.log",
+        "sif_sha256": "3711f7a785f4ab30bd5917f5048c4b773cee1f607679145729a3ee09afe7e587",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 61,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 58,
+      "recovery": {
+        "recovery_attempt": 1,
+        "recovery_evidence_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation/evidence/endless_v22_index61_recovery_01.json",
+        "recovery_resolution": "EXTERNAL_VERIFIER_TIMEOUT_RECOVERED"
+      },
+      "runtime_evidence_sha256": "96599b31f1cb3767dc45fea31b5132d886f3b45ed9cf76d32d8a1824c8663cc6",
+      "screen_rank": 34,
+      "sif": {
+        "bytes": 211374080,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_dd6d4371.sif",
+        "sha256": "3711f7a785f4ab30bd5917f5048c4b773cee1f607679145729a3ee09afe7e587"
+      },
+      "source_relative_task_path": "task_000000_dd6d4371",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_dd6d4371",
+      "task_tree_sha256": "9091b95f7f20e7f947a49166f61956c1965e8964049f78c12a1099b25902c5d0",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index61/logs/task_000000_84fd6e7f.build.log",
+        "sif_sha256": "ac896234671b79ee4b4ff01dc4e9abd6a22a36d799413f8daff6a9edcc5c16d6",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 62,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 59,
+      "recovery": {
+        "recovery_attempt": 1,
+        "recovery_evidence_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index61/evidence/endless_v22_index62_recovery_actual_01_corrected.json",
+        "recovery_resolution": "EXTERNAL_VERIFIER_TIMEOUT_RECOVERED"
+      },
+      "runtime_evidence_sha256": "9128688d0b035be859369d28c70d6fcc15de56f2e11d285de125300ed4437b8b",
+      "screen_rank": 35,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_84fd6e7f.sif",
+        "sha256": "ac896234671b79ee4b4ff01dc4e9abd6a22a36d799413f8daff6a9edcc5c16d6"
+      },
+      "source_relative_task_path": "task_000000_84fd6e7f",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_84fd6e7f",
+      "task_tree_sha256": "572b67e8477e1529271ef564e9a7b48826da887738470c856b764abe52306ce0",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_e0b1b4b9.build.log",
+        "sif_sha256": "74dcf8183f55a7a399e09712fa31ecc8c71cefad923b90cbdb2ebf0acb594734",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 63,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 60,
+      "recovery": {},
+      "runtime_evidence_sha256": "19bf5b6c66e97499b00b5e750da696e1d8309b8208e4160d8249731657087d8e",
+      "screen_rank": 36,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_e0b1b4b9.sif",
+        "sha256": "74dcf8183f55a7a399e09712fa31ecc8c71cefad923b90cbdb2ebf0acb594734"
+      },
+      "source_relative_task_path": "task_000000_e0b1b4b9",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_e0b1b4b9",
+      "task_tree_sha256": "d5f4760b51741d5631e4981e2784a61b653ae080cfa4b298ff52fa3d324f0477",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_a01b8718.build.log",
+        "sif_sha256": "a2689b394e53eb0cec062909cbf27a5d63f3d1393c8a211b695fb9ae9d27136c",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 64,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 61,
+      "recovery": {},
+      "runtime_evidence_sha256": "aef0c040f1365f7ddc3b196f57d8420119bc03bd01d9a3e7f11722a00c4d5d27",
+      "screen_rank": 37,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_a01b8718.sif",
+        "sha256": "a2689b394e53eb0cec062909cbf27a5d63f3d1393c8a211b695fb9ae9d27136c"
+      },
+      "source_relative_task_path": "task_000000_a01b8718",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_a01b8718",
+      "task_tree_sha256": "6bb450b54b2a027526d2b910b3d866933d2bfeeba7d07f4db99b63587df816bc",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_e4b8a6a4.build.log",
+        "sif_sha256": "e01a89a53cf0895ebab298c36a996a023755f19929e1c771ac1075acfeeced89",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 65,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 62,
+      "recovery": {},
+      "runtime_evidence_sha256": "ca5f221fe106ff1f78583c0b10367ae7fa60d709d9d9e1c2e3c0cd04e46ad253",
+      "screen_rank": 38,
+      "sif": {
+        "bytes": 49696768,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_e4b8a6a4.sif",
+        "sha256": "e01a89a53cf0895ebab298c36a996a023755f19929e1c771ac1075acfeeced89"
+      },
+      "source_relative_task_path": "task_000000_e4b8a6a4",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_e4b8a6a4",
+      "task_tree_sha256": "61b42c19778919920acf68ed8e7d92263c420c498603b37ee244a70c1a1f299f",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_e750087d.build.log",
+        "sif_sha256": "01b53851e96f8021a026d8ba4bcfa47fcdd844931c83073517dd32b03d230022",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 67,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 63,
+      "recovery": {},
+      "runtime_evidence_sha256": "39b2950f79c8d461c24cc863d860286c63bf32617cd7cf7bbbc80bd52d475c24",
+      "screen_rank": 39,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_e750087d.sif",
+        "sha256": "01b53851e96f8021a026d8ba4bcfa47fcdd844931c83073517dd32b03d230022"
+      },
+      "source_relative_task_path": "task_000000_e750087d",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_e750087d",
+      "task_tree_sha256": "8d8c173be730747462fb645765a9241360dafca5291d4308597de94382ea4c6c",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_788a7cf5.build.log",
+        "sif_sha256": "ef81b88f462e0f76b8b8cdb3c764269076f84a47fa2fe1331cb2cd7b6af1a589",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 68,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 64,
+      "recovery": {},
+      "runtime_evidence_sha256": "52174e19dd9fe7bd01a597e1f194fa10efd968c2b641db620c6abc4e7958a0f4",
+      "screen_rank": 40,
+      "sif": {
+        "bytes": 50409472,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_788a7cf5.sif",
+        "sha256": "ef81b88f462e0f76b8b8cdb3c764269076f84a47fa2fe1331cb2cd7b6af1a589"
+      },
+      "source_relative_task_path": "task_000000_788a7cf5",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_788a7cf5",
+      "task_tree_sha256": "7613cdf06fbb069f75911455abaf4e2d3118491cbec01fc50c0a08a83b23859b",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_97a645fb.build.log",
+        "sif_sha256": "0236c6c851f4ef3652f77b973f070ed08cec7af7d55f93f0f94e82f2684bf9f3",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 69,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 65,
+      "recovery": {},
+      "runtime_evidence_sha256": "ae94b98da3b3f4544809136d2c782c49b053d1eea85940f20dc3e58db230d72a",
+      "screen_rank": 41,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_97a645fb.sif",
+        "sha256": "0236c6c851f4ef3652f77b973f070ed08cec7af7d55f93f0f94e82f2684bf9f3"
+      },
+      "source_relative_task_path": "task_000000_97a645fb",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_97a645fb",
+      "task_tree_sha256": "f9455afcf6d46fcf24b9edd5eb4b973f3652251096c8168109f6abeb65d9fe0e",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_eadcbd42.build.log",
+        "sif_sha256": "6da1cd947fa7d7b51deac6aac8d094271f071cfc04d5078da0096bf078131cd1",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 70,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 66,
+      "recovery": {},
+      "runtime_evidence_sha256": "c076a140d584837adc7a7b21009c900d11b0825f8c63e6f3dfcd4aea28a71eda",
+      "screen_rank": 42,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_eadcbd42.sif",
+        "sha256": "6da1cd947fa7d7b51deac6aac8d094271f071cfc04d5078da0096bf078131cd1"
+      },
+      "source_relative_task_path": "task_000000_eadcbd42",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_eadcbd42",
+      "task_tree_sha256": "4b77a1c1e0a4ab54377220b1e9a544ecfb0c3949b743089c48e4ad8e86e46b48",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_9cfe99c4.build.log",
+        "sif_sha256": "8b3e6ddd61e0fb93480a40a4d33040311e6cb2b8486f0d5a0b86b73dbf88bbaa",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 71,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 67,
+      "recovery": {},
+      "runtime_evidence_sha256": "2641e7a014a9fb2ffb569a65118c943a31e3ca1c1f770fefa23a4a518b3a2b38",
+      "screen_rank": 43,
+      "sif": {
+        "bytes": 52891648,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_9cfe99c4.sif",
+        "sha256": "8b3e6ddd61e0fb93480a40a4d33040311e6cb2b8486f0d5a0b86b73dbf88bbaa"
+      },
+      "source_relative_task_path": "task_000000_9cfe99c4",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_9cfe99c4",
+      "task_tree_sha256": "2bb093830833364e08e049fa675629b1e9edffa8c596c12eebd2156971c9557c",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_c5077a7e.build.log",
+        "sif_sha256": "0b808ea988aee65fa67cc716b79b84f5f3d59aa90304b29353feefe4f61600ca",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 72,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 68,
+      "recovery": {},
+      "runtime_evidence_sha256": "8e73f22b468d00f88d8e56d179da9b245a0c2335ed86a9c37e16f482e8abed22",
+      "screen_rank": 44,
+      "sif": {
+        "bytes": 49565696,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_c5077a7e.sif",
+        "sha256": "0b808ea988aee65fa67cc716b79b84f5f3d59aa90304b29353feefe4f61600ca"
+      },
+      "source_relative_task_path": "task_000000_c5077a7e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_c5077a7e",
+      "task_tree_sha256": "fd6081b685f6fb05beab7585ca9dd5c9b7c5fe6e9e3f22de4a3261908df08018",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_4a3a0acc.build.log",
+        "sif_sha256": "40acff13a82db346a4b293e17b3602fe3b63de5991419ccfb4395e0842a72f98",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 73,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 69,
+      "recovery": {},
+      "runtime_evidence_sha256": "84c5470cfa2bfd3b3392126954c41c69ddbfc85b88afac2482d52550e39e666a",
+      "screen_rank": 45,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_4a3a0acc.sif",
+        "sha256": "40acff13a82db346a4b293e17b3602fe3b63de5991419ccfb4395e0842a72f98"
+      },
+      "source_relative_task_path": "task_000000_4a3a0acc",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_4a3a0acc",
+      "task_tree_sha256": "b42b8f29ce75fc4639a4a54b87fe3d737887580f1a954a835d5538dde54f4200",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_945c928e.build.log",
+        "sif_sha256": "892969bfb2533033550abc1373d9bec7e62d7730174cadd7db537d7b24a9d393",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 74,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 70,
+      "recovery": {},
+      "runtime_evidence_sha256": "af28f787f3fcf3dfe1c0faf1a64db6d9aa79376232d05c0146b5259f07f47c72",
+      "screen_rank": 46,
+      "sif": {
+        "bytes": 50999296,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_945c928e.sif",
+        "sha256": "892969bfb2533033550abc1373d9bec7e62d7730174cadd7db537d7b24a9d393"
+      },
+      "source_relative_task_path": "task_000000_945c928e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_945c928e",
+      "task_tree_sha256": "ac9ab37cc10a5c1244fe2eea25719234bb92cd21394de3d08ddfe318ea60dc34",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_345b47b9.build.log",
+        "sif_sha256": "1a87e080fdd7f4117807095dc2bc24132c6ca971dd721f1f3d699c41d87a659e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 75,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 71,
+      "recovery": {},
+      "runtime_evidence_sha256": "17957aa8b31267a07faaaeb53e668cce99bb4f3ede4e3a60f071f85e6f276532",
+      "screen_rank": 47,
+      "sif": {
+        "bytes": 106385408,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_345b47b9.sif",
+        "sha256": "1a87e080fdd7f4117807095dc2bc24132c6ca971dd721f1f3d699c41d87a659e"
+      },
+      "source_relative_task_path": "task_000000_345b47b9",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_345b47b9",
+      "task_tree_sha256": "c406ba543d657d9269eea7c8ba8a88e1791abd2d75943101c950c623b8e21f53",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_3d339274.build.log",
+        "sif_sha256": "21846fe52434fbabd8e6fe611dbe68df39bc2a8a7e97ce25ab7f38003aa928f1",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 76,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 72,
+      "recovery": {},
+      "runtime_evidence_sha256": "409fbb9b25e38cc94d1284843b3309302e43c725432dfb8d6b5ba134dbd0b0cb",
+      "screen_rank": 48,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_3d339274.sif",
+        "sha256": "21846fe52434fbabd8e6fe611dbe68df39bc2a8a7e97ce25ab7f38003aa928f1"
+      },
+      "source_relative_task_path": "task_000000_3d339274",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_3d339274",
+      "task_tree_sha256": "8e50fa8aa8a083b3539bf9712b1398ddd81537dfc856685b279b2a4c706c2437",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_13519d76.build.log",
+        "sif_sha256": "6c44f2a9c6801a51dc2ef8bfedd10b2fef1dd5637bda896bcb26983b4d3942d0",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 77,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 73,
+      "recovery": {},
+      "runtime_evidence_sha256": "8a24c1676b5e0dd3fedcf643883627727e432d40e7cca453a6d4b3b9b231665c",
+      "screen_rank": 49,
+      "sif": {
+        "bytes": 211648512,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_13519d76.sif",
+        "sha256": "6c44f2a9c6801a51dc2ef8bfedd10b2fef1dd5637bda896bcb26983b4d3942d0"
+      },
+      "source_relative_task_path": "task_000000_13519d76",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_13519d76",
+      "task_tree_sha256": "43bdb5e81032e73373220c47ed5cb996e3cc5af2c569aa8489f0e65c0d20c03a",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_61d190b6.build.log",
+        "sif_sha256": "9baa6bc6664499d21e3d4b13656ff9f716fe7c2503c75ff7f2b5e22b36ac66c7",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 78,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 74,
+      "recovery": {},
+      "runtime_evidence_sha256": "846bad6e1150be6c9ad1382278bc95f47c9883169c67122af11e20d9e48ed1fa",
+      "screen_rank": 50,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_61d190b6.sif",
+        "sha256": "9baa6bc6664499d21e3d4b13656ff9f716fe7c2503c75ff7f2b5e22b36ac66c7"
+      },
+      "source_relative_task_path": "task_000000_61d190b6",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_61d190b6",
+      "task_tree_sha256": "2e2ab78a57628bfbf1914558d61fa2904c1f804561878cc778f5547d58450944",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_2717c7ea.build.log",
+        "sif_sha256": "b19c1d54848ef1c4dbbb10fa6ede0e0cdbd6eaf323f0464654bc72f07d74d96a",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 79,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 75,
+      "recovery": {},
+      "runtime_evidence_sha256": "095a6502b97efa53c14ff500e233ffabd5a3154f2340e88008df8e66b66539e4",
+      "screen_rank": 51,
+      "sif": {
+        "bytes": 107888640,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_2717c7ea.sif",
+        "sha256": "b19c1d54848ef1c4dbbb10fa6ede0e0cdbd6eaf323f0464654bc72f07d74d96a"
+      },
+      "source_relative_task_path": "task_000000_2717c7ea",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_2717c7ea",
+      "task_tree_sha256": "c8b886dc7a1481d2106579a8cfd143923fb2755f4188b11ad98ec9f63da29f6f",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_162f7c8d.build.log",
+        "sif_sha256": "85bbd56f768704074ee78efddc2cfc7f1e5db7205d129a97e4f06b2f860b70e4",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 80,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 76,
+      "recovery": {},
+      "runtime_evidence_sha256": "e5ade482ccbcbc5badbacec488c79809c9b9ad24cefbfc7feba7bbbeb7446525",
+      "screen_rank": 52,
+      "sif": {
+        "bytes": 50688000,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_162f7c8d.sif",
+        "sha256": "85bbd56f768704074ee78efddc2cfc7f1e5db7205d129a97e4f06b2f860b70e4"
+      },
+      "source_relative_task_path": "task_000000_162f7c8d",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_162f7c8d",
+      "task_tree_sha256": "2bfeb3a24b7b8602f2d69d47e00584427b2e4918d0a314cded0237d4603c7cf2",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_330a4edb.build.log",
+        "sif_sha256": "6cef2cd72d34253a1bb063c70c491fc14b336787cc3a65a838ce184f48174007",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 81,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 77,
+      "recovery": {},
+      "runtime_evidence_sha256": "a8eb261bc8d28a6e66d5cc2b4d925b37a3b0b2bb0ee0f6056443849ec4b5e7b4",
+      "screen_rank": 53,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_330a4edb.sif",
+        "sha256": "6cef2cd72d34253a1bb063c70c491fc14b336787cc3a65a838ce184f48174007"
+      },
+      "source_relative_task_path": "task_000000_330a4edb",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_330a4edb",
+      "task_tree_sha256": "12e217e9723fb2ad7f74c5d9e9ec7139b8bce7452f449326c5c6e7ca18d56fc6",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_77f5267e.build.log",
+        "sif_sha256": "a98e1c4196c29e9456e8a149d5ff50c9e3d4a39d35925d992ad36f3101b5372d",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 82,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 78,
+      "recovery": {},
+      "runtime_evidence_sha256": "601b562a2be059115cb4345f5090d2ba9064d9e3110155634549639ccc3cacbb",
+      "screen_rank": 54,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_77f5267e.sif",
+        "sha256": "a98e1c4196c29e9456e8a149d5ff50c9e3d4a39d35925d992ad36f3101b5372d"
+      },
+      "source_relative_task_path": "task_000000_77f5267e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_77f5267e",
+      "task_tree_sha256": "2581fa57ffc01afbe0d4b04e6918567210ffcac06c5f290fea3106405eff3997",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_49159749.build.log",
+        "sif_sha256": "f7b86c996c4516c7c88b3acecbd3911d05d8365a7c382e2b483e3307a3085721",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 83,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 79,
+      "recovery": {},
+      "runtime_evidence_sha256": "a03cc7b49e341394cccaea0db79876c9b6b402e8f5678c573b3e28ae58482bd7",
+      "screen_rank": 55,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_49159749.sif",
+        "sha256": "f7b86c996c4516c7c88b3acecbd3911d05d8365a7c382e2b483e3307a3085721"
+      },
+      "source_relative_task_path": "task_000000_49159749",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_49159749",
+      "task_tree_sha256": "b6717d47f4b75bda298f20b28c29c11b2d63fbe92d458bbb075b72d3127f1f75",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_83263bef.build.log",
+        "sif_sha256": "f85e9f8b69defccb9857855cd993b300a06627a7d7dbb1d5ad09342b09afc05d",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 84,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 80,
+      "recovery": {},
+      "runtime_evidence_sha256": "8e3deb6d76a38a59d0ae6532b081d462d6be190dcbcea2e2737444b24bbbf82b",
+      "screen_rank": 56,
+      "sif": {
+        "bytes": 53321728,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_83263bef.sif",
+        "sha256": "f85e9f8b69defccb9857855cd993b300a06627a7d7dbb1d5ad09342b09afc05d"
+      },
+      "source_relative_task_path": "task_000000_83263bef",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_83263bef",
+      "task_tree_sha256": "9d8af2bd8045f59d7b9de3bf0e8162c08cfdaa96a7aaf799e53038e115e00965",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_78f27620.build.log",
+        "sif_sha256": "7bead4d69732821110c75ddb191928ee020b1a70af779d0490cc23edd9e9c9f2",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 85,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 81,
+      "recovery": {},
+      "runtime_evidence_sha256": "6a11605b65484039585d29094366d24b34c1b0598f86768c26f50cea43af4c0a",
+      "screen_rank": 57,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_78f27620.sif",
+        "sha256": "7bead4d69732821110c75ddb191928ee020b1a70af779d0490cc23edd9e9c9f2"
+      },
+      "source_relative_task_path": "task_000000_78f27620",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_78f27620",
+      "task_tree_sha256": "ac37332baba304c5adacaaaa9a9bc4c2c451f6aa19e2722724ad8e83fae6645d",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_f7dae8f7.build.log",
+        "sif_sha256": "7afa75eb3a42398b26ae0c25d82ebaa4837f9a83c85344bfad619f2bc170ffa7",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 86,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 82,
+      "recovery": {},
+      "runtime_evidence_sha256": "81fd8c7b5a57ed27992374c696469a2a1e48b6cde74379506f6d0644b5d6d9fb",
+      "screen_rank": 58,
+      "sif": {
+        "bytes": 66887680,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_f7dae8f7.sif",
+        "sha256": "7afa75eb3a42398b26ae0c25d82ebaa4837f9a83c85344bfad619f2bc170ffa7"
+      },
+      "source_relative_task_path": "task_000000_f7dae8f7",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_f7dae8f7",
+      "task_tree_sha256": "ab9caca481b2b98c3f9554f98454d805e690a38d27ee43580b9c484a7700b233",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_a4488933.build.log",
+        "sif_sha256": "dd7440f68b13050d8a0419c0abd050fdfcff1cbd68d9675b0d5093b83456fd24",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 88,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 83,
+      "recovery": {},
+      "runtime_evidence_sha256": "77e284e402a5b89047cebc9ca8c92c51f39b2058a04896520b31074cc5d21015",
+      "screen_rank": 59,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_a4488933.sif",
+        "sha256": "dd7440f68b13050d8a0419c0abd050fdfcff1cbd68d9675b0d5093b83456fd24"
+      },
+      "source_relative_task_path": "task_000000_a4488933",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_a4488933",
+      "task_tree_sha256": "79fe6adcef0a765317b06f450751a97748f78b0953476ae96faa874fc9386dbc",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_1f4d6145.build.log",
+        "sif_sha256": "e199c85b08325c9c5c2729fb4066e54443daa333bcf31166608244b4a7748e70",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 89,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 84,
+      "recovery": {},
+      "runtime_evidence_sha256": "983915c2ada14d506efca53262f91e63b5853eb038d4d2e3d2e5c2952d399f0e",
+      "screen_rank": 60,
+      "sif": {
+        "bytes": 110669824,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_1f4d6145.sif",
+        "sha256": "e199c85b08325c9c5c2729fb4066e54443daa333bcf31166608244b4a7748e70"
+      },
+      "source_relative_task_path": "task_000000_1f4d6145",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_1f4d6145",
+      "task_tree_sha256": "ff5a0dc90d17604b67bb72c2b6a889b97a51f1278d2a16a84b710db3967cda37",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_b473365e.build.log",
+        "sif_sha256": "6df8a492f91140dc2e10d7398557d49277161839e44cd63489149ae6060725b4",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 90,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 85,
+      "recovery": {},
+      "runtime_evidence_sha256": "76968f1e07e215f138a210e757920d5d69a3b406e3c903932b748ba4e324df27",
+      "screen_rank": 61,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_b473365e.sif",
+        "sha256": "6df8a492f91140dc2e10d7398557d49277161839e44cd63489149ae6060725b4"
+      },
+      "source_relative_task_path": "task_000000_b473365e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_b473365e",
+      "task_tree_sha256": "bea9d0af9d696c08ecd3d20a45c8dba9f94fa72205fa81c6cc702e736871b792",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_fe5e0721.build.log",
+        "sif_sha256": "06a477aac737fded078a268ff294a6db5f089a47bffb4a354d50ce358c3aff22",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 91,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 86,
+      "recovery": {},
+      "runtime_evidence_sha256": "ab4705a18a041e5ecd13aacce2107ac353378403ecb92c534d74bfbb4826b1c9",
+      "screen_rank": 62,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_fe5e0721.sif",
+        "sha256": "06a477aac737fded078a268ff294a6db5f089a47bffb4a354d50ce358c3aff22"
+      },
+      "source_relative_task_path": "task_000000_fe5e0721",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_fe5e0721",
+      "task_tree_sha256": "7fe231e2ba5dcb2b807850e0b0b713f5ebf159240ef466555701127bd9da5767",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_5ec4569d.build.log",
+        "sif_sha256": "0664ade25757a0b145dd12c86b6db7fa21d60eb5fedac8bd01716a732d346511",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 92,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 87,
+      "recovery": {},
+      "runtime_evidence_sha256": "7680d8877d5303ad0bc233f3fa46f22791c80a5fd015c34eb1188e40b7f01296",
+      "screen_rank": 63,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_5ec4569d.sif",
+        "sha256": "0664ade25757a0b145dd12c86b6db7fa21d60eb5fedac8bd01716a732d346511"
+      },
+      "source_relative_task_path": "task_000000_5ec4569d",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_5ec4569d",
+      "task_tree_sha256": "3f2bfe197563b8e0be01a6cc53831c207bb3eeebc4336acb4fe325c81b5c8eda",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_65c86027.build.log",
+        "sif_sha256": "be9b9c4da6aafdbdaeea9acc68b32c1e04971a67b5c7b18b1c115e657e050650",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 93,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 88,
+      "recovery": {},
+      "runtime_evidence_sha256": "b660e9ac4a7b9fb37d2a4d00e730f1a16bc58a1cf6fa820207afe29491ac9209",
+      "screen_rank": 64,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_65c86027.sif",
+        "sha256": "be9b9c4da6aafdbdaeea9acc68b32c1e04971a67b5c7b18b1c115e657e050650"
+      },
+      "source_relative_task_path": "task_000000_65c86027",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_65c86027",
+      "task_tree_sha256": "6e1063c2f0a442f590ab8875fcdbde4a0fccdcc14b0c1f919140ad6375e0a37f",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_7b9e5385.build.log",
+        "sif_sha256": "e4ff814042f0caf334fbc685db8b8f9b6d960ab17e49698b64664deb13b3fcc8",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 95,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 89,
+      "recovery": {},
+      "runtime_evidence_sha256": "638a26e32de766804fbe73ff50010dd42ec9c6688e232488fb7627b40729f80f",
+      "screen_rank": 65,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_7b9e5385.sif",
+        "sha256": "e4ff814042f0caf334fbc685db8b8f9b6d960ab17e49698b64664deb13b3fcc8"
+      },
+      "source_relative_task_path": "task_000000_7b9e5385",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_7b9e5385",
+      "task_tree_sha256": "ed8345ed1daa3a78bf8e94a35bdb3d1255cf6ee3032a59c9d09500458d05df17",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_a8d1c79a.build.log",
+        "sif_sha256": "bce922e8c7b4c1ccf4907312e7da1288e29f3d522c4499262deec9197c74969a",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 96,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 90,
+      "recovery": {},
+      "runtime_evidence_sha256": "adb24f49a43f19c96e8b4cacfa893d04e2393bfca5ab2521b9e658908d5a5c23",
+      "screen_rank": 66,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_a8d1c79a.sif",
+        "sha256": "bce922e8c7b4c1ccf4907312e7da1288e29f3d522c4499262deec9197c74969a"
+      },
+      "source_relative_task_path": "task_000000_a8d1c79a",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_a8d1c79a",
+      "task_tree_sha256": "30e4dbefee24c057f33dbf831e52ae500937d117ac2ede600eec5838de4d767e",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_6f94b757.build.log",
+        "sif_sha256": "1a75f3a958bdffe28163ffcb43821dd38fa7136f92f5c82b73f9e182b412ab38",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 97,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 91,
+      "recovery": {},
+      "runtime_evidence_sha256": "5849f4cc77efc4219ee4f3086b2b88a86cca8abc474057759b032cd741aeabec",
+      "screen_rank": 67,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_6f94b757.sif",
+        "sha256": "1a75f3a958bdffe28163ffcb43821dd38fa7136f92f5c82b73f9e182b412ab38"
+      },
+      "source_relative_task_path": "task_000000_6f94b757",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_6f94b757",
+      "task_tree_sha256": "2a85825b38a3937b43da2e64585cc9b31786734f3cfa0f3e9399802064b355d9",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_0d4bef35.build.log",
+        "sif_sha256": "0d65a056c3f647874400ff5e7ba47d01a1ac81a7a664615616191fa9e84352bc",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 98,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 92,
+      "recovery": {},
+      "runtime_evidence_sha256": "b46bcd5a1d000a351a0f8846b0e4409fa7f6bfd149da7325a50b26fe77c25b18",
+      "screen_rank": 68,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_0d4bef35.sif",
+        "sha256": "0d65a056c3f647874400ff5e7ba47d01a1ac81a7a664615616191fa9e84352bc"
+      },
+      "source_relative_task_path": "task_000000_0d4bef35",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_0d4bef35",
+      "task_tree_sha256": "c2b199cec9f38aea466a10eb63a1ed539119821df96ca293094a558335b5b0f6",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_5fcdf9f9.build.log",
+        "sif_sha256": "ba10cf28375f834ee024911dc0b4e7454e51e5fde93ba874dcc0c9d49bea683f",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 99,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 93,
+      "recovery": {},
+      "runtime_evidence_sha256": "0399e4bf5a444a7f03fe93c82d272533d16a3115e2c91713d2447a0ebfedefc6",
+      "screen_rank": 69,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_5fcdf9f9.sif",
+        "sha256": "ba10cf28375f834ee024911dc0b4e7454e51e5fde93ba874dcc0c9d49bea683f"
+      },
+      "source_relative_task_path": "task_000000_5fcdf9f9",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_5fcdf9f9",
+      "task_tree_sha256": "91942c585e03108bb5aa24d8ab02b1e7647d3ad031001b8215ba02ceb742c903",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_23f7cf37.build.log",
+        "sif_sha256": "0bff19f215ec6298da85ed01dedfeb416f80780cc17dc6a92da2ec10415b1803",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 100,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 94,
+      "recovery": {},
+      "runtime_evidence_sha256": "ebb850d9eba3c7720fa5f846e0e228e8740d5666787b3cc33da4cba461b3428b",
+      "screen_rank": 70,
+      "sif": {
+        "bytes": 211800064,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_23f7cf37.sif",
+        "sha256": "0bff19f215ec6298da85ed01dedfeb416f80780cc17dc6a92da2ec10415b1803"
+      },
+      "source_relative_task_path": "task_000000_23f7cf37",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_23f7cf37",
+      "task_tree_sha256": "674540d3ab9b8b96620107d02ac8fb7531000492db455c3bb8894541e9b1b8da",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_aa1d2f7e.build.log",
+        "sif_sha256": "d79937745471bfeb195728dba565bd8d9a3416c56a9d47437ae8359356af724e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 101,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 95,
+      "recovery": {},
+      "runtime_evidence_sha256": "e3ac638e3fa5ad4cbfac720d1011a100c3a884dcc41d9cbe2f65f83dcbe83d91",
+      "screen_rank": 71,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_aa1d2f7e.sif",
+        "sha256": "d79937745471bfeb195728dba565bd8d9a3416c56a9d47437ae8359356af724e"
+      },
+      "source_relative_task_path": "task_000000_aa1d2f7e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_aa1d2f7e",
+      "task_tree_sha256": "f764d6cd81a71321b2dd6a678bd2a1129d2421607eab6c2f3c92be6a4aa2ee76",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_5cc7a2b8.build.log",
+        "sif_sha256": "d37fc5be454edf39d903b758dd4527d632823d35886938f560e3d52f570f1a64",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 102,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 96,
+      "recovery": {},
+      "runtime_evidence_sha256": "36f2f912f4d9f13532ad02b9cd66a4a0927a2714352e3ccab54582a2db195362",
+      "screen_rank": 72,
+      "sif": {
+        "bytes": 49614848,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_5cc7a2b8.sif",
+        "sha256": "d37fc5be454edf39d903b758dd4527d632823d35886938f560e3d52f570f1a64"
+      },
+      "source_relative_task_path": "task_000000_5cc7a2b8",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_5cc7a2b8",
+      "task_tree_sha256": "02a620056bb5d65a3392943b28f3fcdec64eab243eca83ef78772ea2627621d0",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_3b508773.build.log",
+        "sif_sha256": "c9197174d3f7dd69725bd0c94cb0f5af9cd868ec2043dabc15e5758099b2a510",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 103,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 97,
+      "recovery": {},
+      "runtime_evidence_sha256": "4c457e495a265e5ebd9db38bbd913e90294ca8023cbd060416c428187464cabb",
+      "screen_rank": 73,
+      "sif": {
+        "bytes": 106385408,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_3b508773.sif",
+        "sha256": "c9197174d3f7dd69725bd0c94cb0f5af9cd868ec2043dabc15e5758099b2a510"
+      },
+      "source_relative_task_path": "task_000000_3b508773",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_3b508773",
+      "task_tree_sha256": "86ed7e351643fae35e30f08adae116ed035edff7fa356f54c884507162e3c355",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_0f9c3b9a.build.log",
+        "sif_sha256": "2c1b138825c76287f1097f18b5507105af8904bf27f89705b2405da0369e97ec",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 104,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 98,
+      "recovery": {},
+      "runtime_evidence_sha256": "f262fca08921c2812a84df7b502038882d14c789e14aaf687094b8f1559284fd",
+      "screen_rank": 74,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_0f9c3b9a.sif",
+        "sha256": "2c1b138825c76287f1097f18b5507105af8904bf27f89705b2405da0369e97ec"
+      },
+      "source_relative_task_path": "task_000000_0f9c3b9a",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_0f9c3b9a",
+      "task_tree_sha256": "f47290fec1373b8043d26fa7401217d0afc30d13f069af10ab3c3f87df3fc3e6",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_c476e345.build.log",
+        "sif_sha256": "b5afcca9f4ada2fb065e7db8b150b0f3e602c02937d166c96b39c6329bac0099",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 105,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 99,
+      "recovery": {},
+      "runtime_evidence_sha256": "b5e66557d63978df1af7d6a776f4f2c117dc43ff5b4fb80b4930325a8fbff354",
+      "screen_rank": 75,
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_c476e345.sif",
+        "sha256": "b5afcca9f4ada2fb065e7db8b150b0f3e602c02937d166c96b39c6329bac0099"
+      },
+      "source_relative_task_path": "task_000000_c476e345",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_c476e345",
+      "task_tree_sha256": "e1e43f3d0a143c7773db459c4242d36011c8dae9da49f42f56948ea7712ce85a",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_445ffa88.build.log",
+        "sif_sha256": "0baae615ceeeca43c2e4defe96cbe675e07a3aeb7d13da92f192b8dc7fbd1a1c",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 106,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 100,
+      "recovery": {},
+      "runtime_evidence_sha256": "42a17fe6b76811a367656be6351928c0c264f3927c05ef9ebfde0566d5f7b0a9",
+      "screen_rank": 76,
+      "sif": {
+        "bytes": 54669312,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_445ffa88.sif",
+        "sha256": "0baae615ceeeca43c2e4defe96cbe675e07a3aeb7d13da92f192b8dc7fbd1a1c"
+      },
+      "source_relative_task_path": "task_000000_445ffa88",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_445ffa88",
+      "task_tree_sha256": "35863f53db3c64314ce0055d3c3bd2378ad39af1f1c9a08a131b0bfad65ef612",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_310b1f30.build.log",
+        "sif_sha256": "730c24d196c7fb3605e122d60589b3dd47618587b69cf3f74844879954f205a8",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 107,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 101,
+      "recovery": {},
+      "runtime_evidence_sha256": "f52902cc753afb154464cce8a0f28ca4f9e4209c291fae4eec201ccf97baac18",
+      "screen_rank": 77,
+      "sif": {
+        "bytes": 58417152,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_310b1f30.sif",
+        "sha256": "730c24d196c7fb3605e122d60589b3dd47618587b69cf3f74844879954f205a8"
+      },
+      "source_relative_task_path": "task_000000_310b1f30",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_310b1f30",
+      "task_tree_sha256": "eb332ff6d3c175d6aacdff27054cf06b019e63d32a84a7c8218bc3a94521c4b7",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_045ffb73.build.log",
+        "sif_sha256": "f3274ae06c6d9007df471b6f6edb3b0a0e3f5815d05361af33f37747f69a22cd",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 108,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 102,
+      "recovery": {},
+      "runtime_evidence_sha256": "ff58704279402f2c0beafe0f1f8bcfeea470410ea34e621e805855f13e86930b",
+      "screen_rank": 78,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_045ffb73.sif",
+        "sha256": "f3274ae06c6d9007df471b6f6edb3b0a0e3f5815d05361af33f37747f69a22cd"
+      },
+      "source_relative_task_path": "task_000000_045ffb73",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_045ffb73",
+      "task_tree_sha256": "c88a94b74bf5c1f8628cc956fbcc5da8c06acfa017071fab8d2f7892d6ca2293",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_f73fa2e8.build.log",
+        "sif_sha256": "0dee1f05c0faa0d32c814e0448ead406fb86b41aec6014158cde169903109876",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 109,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 103,
+      "recovery": {},
+      "runtime_evidence_sha256": "f9c65b9d1559a78855deee524d4f8cec814cd055f97413906d7124704f79d029",
+      "screen_rank": 79,
+      "sif": {
+        "bytes": 50417664,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_f73fa2e8.sif",
+        "sha256": "0dee1f05c0faa0d32c814e0448ead406fb86b41aec6014158cde169903109876"
+      },
+      "source_relative_task_path": "task_000000_f73fa2e8",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_f73fa2e8",
+      "task_tree_sha256": "8d5652e4ece77b5dd35880c3a65fa43984db9ad648aab907f9d660f1518cef45",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_37971f34.build.log",
+        "sif_sha256": "6e4eba4a9a54bf96b3bb194a9947f6cc3b6789cf6ca781fc02312c4c057e9799",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 110,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 104,
+      "recovery": {},
+      "runtime_evidence_sha256": "90107f1748665e2ce25940b6cc31de55b3a1caed03d17251d98d313f8e19dfd5",
+      "screen_rank": 80,
+      "sif": {
+        "bytes": 49565696,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_37971f34.sif",
+        "sha256": "6e4eba4a9a54bf96b3bb194a9947f6cc3b6789cf6ca781fc02312c4c057e9799"
+      },
+      "source_relative_task_path": "task_000000_37971f34",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_37971f34",
+      "task_tree_sha256": "023370b4a68c1400515423b4901f15d687fdd0d25358347ee2f77ede7363fbee",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_989491a4.build.log",
+        "sif_sha256": "cea87eb55ea296b4240b5bf9aa81cf817047033ae1973d96e45b76bb1e904777",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 111,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 105,
+      "recovery": {},
+      "runtime_evidence_sha256": "34e04a41dd67fc1e0036088c9012955282781601ed7eda5a91d39ded25fcb3bd",
+      "screen_rank": 81,
+      "sif": {
+        "bytes": 105750528,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_989491a4.sif",
+        "sha256": "cea87eb55ea296b4240b5bf9aa81cf817047033ae1973d96e45b76bb1e904777"
+      },
+      "source_relative_task_path": "task_000000_989491a4",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_989491a4",
+      "task_tree_sha256": "6d0ec0d4150f401fae94822784fbc28617167e7e8fa62a46a5a32e6696e3b3e4",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_42cfbe70.build.log",
+        "sif_sha256": "ab8d68197dd320b0528b328df6417cc505722330605d19114d6d09cbc633e078",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 112,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 106,
+      "recovery": {},
+      "runtime_evidence_sha256": "0ccc1245463c077c8c31ae2705e219c40eef97b12f3aea4ed88a02d33ddd875f",
+      "screen_rank": 82,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_42cfbe70.sif",
+        "sha256": "ab8d68197dd320b0528b328df6417cc505722330605d19114d6d09cbc633e078"
+      },
+      "source_relative_task_path": "task_000000_42cfbe70",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_42cfbe70",
+      "task_tree_sha256": "bab3edba3e411315a02b705f61d1e0e673ee7b097a5f1f9fa1e51435c683ec87",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_3cc4f258.build.log",
+        "sif_sha256": "f4aabed0c14b6a175c552a9189c3a40c2420d85120e1b9c01de842f398d23ad3",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 113,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 107,
+      "recovery": {},
+      "runtime_evidence_sha256": "616ec09660d662f535c930e301aaf6faa2b051c991b1bca1b6aef364454f1edc",
+      "screen_rank": 83,
+      "sif": {
+        "bytes": 50688000,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_3cc4f258.sif",
+        "sha256": "f4aabed0c14b6a175c552a9189c3a40c2420d85120e1b9c01de842f398d23ad3"
+      },
+      "source_relative_task_path": "task_000000_3cc4f258",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_3cc4f258",
+      "task_tree_sha256": "9814d03e8251649e89e13cfbe0529ccae6f79782003cfe95a12bb5597af9eb6b",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_4cd2c445.build.log",
+        "sif_sha256": "ef067a030769e7c845f1f9e8e0736e991acf3455418889921ac6983b645b1d5e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 114,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 108,
+      "recovery": {},
+      "runtime_evidence_sha256": "1273ffb9fb12201a2c2b91e421a645b9d87187100073fc05202065dfc7cc93fa",
+      "screen_rank": 84,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_4cd2c445.sif",
+        "sha256": "ef067a030769e7c845f1f9e8e0736e991acf3455418889921ac6983b645b1d5e"
+      },
+      "source_relative_task_path": "task_000000_4cd2c445",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_4cd2c445",
+      "task_tree_sha256": "77a09e2c46f658795ac96162d66a6997f0d88521c46467257982f7983b75e8c6",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_f1576947.build.log",
+        "sif_sha256": "1a84fe4316658c763084fb04320d542aadd9072b64785ec13eb979ab7ba15d62",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 115,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 109,
+      "recovery": {},
+      "runtime_evidence_sha256": "754d5e93022d3f2a4c937aea856da13afdbdcb5e7b3dbfc6434cb87ffafbb24a",
+      "screen_rank": 85,
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_f1576947.sif",
+        "sha256": "1a84fe4316658c763084fb04320d542aadd9072b64785ec13eb979ab7ba15d62"
+      },
+      "source_relative_task_path": "task_000000_f1576947",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_f1576947",
+      "task_tree_sha256": "2100915ac7091cce399abc2a14b1228abf70611b7a2f4a902ff57026b53600ac",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_3144d75e.build.log",
+        "sif_sha256": "425c291b87a06832fc1c09ec64d0ee9b8229ab27ce5c1cf51b57abd80b64370e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 116,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 110,
+      "recovery": {},
+      "runtime_evidence_sha256": "662761df26cc50f4b5ba6af9fef1cc16b9779b7f04efcc120502a56958982711",
+      "screen_rank": 86,
+      "sif": {
+        "bytes": 156037120,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_3144d75e.sif",
+        "sha256": "425c291b87a06832fc1c09ec64d0ee9b8229ab27ce5c1cf51b57abd80b64370e"
+      },
+      "source_relative_task_path": "task_000000_3144d75e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_3144d75e",
+      "task_tree_sha256": "e43f7d03799de10c2f104d692129973e297b05bc056f87592b9ad9fefaac2591",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_108d9864.build.log",
+        "sif_sha256": "f65532f68e3623ad42e17a7c811869f7c73bfb2294b7d1dbaab5590396562e00",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 117,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 111,
+      "recovery": {},
+      "runtime_evidence_sha256": "0b05c050bc08d21dab46d017c029f659ffe80f7aeebf12e7f2597d87701faee5",
+      "screen_rank": 87,
+      "sif": {
+        "bytes": 69824512,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_108d9864.sif",
+        "sha256": "f65532f68e3623ad42e17a7c811869f7c73bfb2294b7d1dbaab5590396562e00"
+      },
+      "source_relative_task_path": "task_000000_108d9864",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_108d9864",
+      "task_tree_sha256": "ba65646727bf2c0c12d59fafd98ebd985a15430243047e7a0d0cbe79d9e5bd44",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_4bbe50c3.build.log",
+        "sif_sha256": "f8cd10aef657192e1a97a637bfa6502314c84145ef370a554c5e0d4659f0055e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 119,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 112,
+      "recovery": {},
+      "runtime_evidence_sha256": "d27911b2ff516763589e05f28682b102fcf04bd25894014bbb8b471f18ca5945",
+      "screen_rank": 88,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_4bbe50c3.sif",
+        "sha256": "f8cd10aef657192e1a97a637bfa6502314c84145ef370a554c5e0d4659f0055e"
+      },
+      "source_relative_task_path": "task_000000_4bbe50c3",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_4bbe50c3",
+      "task_tree_sha256": "da96d2aa91e7375ba9012b0532afee4e0f0200851576eb479f442cbfc769fa3b",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_2596ecee.build.log",
+        "sif_sha256": "057f56dfd3a97f3262d67a21c4521021452d12984b49112a654ebe75e84cf1b6",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 120,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 113,
+      "recovery": {},
+      "runtime_evidence_sha256": "3bf0462e62adbcd16783b5b19b62e2eceb55d3b4bc4ca8a4aaf239f51fef59b8",
+      "screen_rank": 89,
+      "sif": {
+        "bytes": 105025536,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_2596ecee.sif",
+        "sha256": "057f56dfd3a97f3262d67a21c4521021452d12984b49112a654ebe75e84cf1b6"
+      },
+      "source_relative_task_path": "task_000000_2596ecee",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_2596ecee",
+      "task_tree_sha256": "901b41738644ae2e38fb9b73f0d3f944ef7a3c7cf7129c833d7971007d1e8753",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_d9461ed6.build.log",
+        "sif_sha256": "08da5013d0a5a3aecd2787ca06e54428c3cafe53e3b0b75cdb9339fda1720089",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 121,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 114,
+      "recovery": {},
+      "runtime_evidence_sha256": "adf8d43790f513c1cd5dc162fed8806a877b56a6007b2c540254207cc47cc54c",
+      "screen_rank": 90,
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_d9461ed6.sif",
+        "sha256": "08da5013d0a5a3aecd2787ca06e54428c3cafe53e3b0b75cdb9339fda1720089"
+      },
+      "source_relative_task_path": "task_000000_d9461ed6",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_d9461ed6",
+      "task_tree_sha256": "7d366bcb60a41feb33e0db5768a25758151a2e81fb50d330b0fcbec70fc65189",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_39a13013.build.log",
+        "sif_sha256": "e147c029eea4b6e3432673baa93321b76510bc19c9f34f03772e3d1cffeaaf5f",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 122,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 115,
+      "recovery": {},
+      "runtime_evidence_sha256": "a8ccfeac4bdf7564eb20a7e545075762b2fd289ff858fd6a028409ddcd15fcbe",
+      "screen_rank": 91,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_39a13013.sif",
+        "sha256": "e147c029eea4b6e3432673baa93321b76510bc19c9f34f03772e3d1cffeaaf5f"
+      },
+      "source_relative_task_path": "task_000000_39a13013",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_39a13013",
+      "task_tree_sha256": "391f67a6117324d4193e538a7dcd25c792fe06d1640df176a72fedc309ce4bd8",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_193ec7f9.build.log",
+        "sif_sha256": "4cd401df1c4953c6a1047cfb470dcf70b3328a2f9cd81e61105d0d78e296f0b3",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 124,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 116,
+      "recovery": {},
+      "runtime_evidence_sha256": "7e16fa5be7c8545cb0508cbd267b074b14c5d43fa169894c64268941a281cce4",
+      "screen_rank": 92,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_193ec7f9.sif",
+        "sha256": "4cd401df1c4953c6a1047cfb470dcf70b3328a2f9cd81e61105d0d78e296f0b3"
+      },
+      "source_relative_task_path": "task_000000_193ec7f9",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_193ec7f9",
+      "task_tree_sha256": "d96030ad21e7561487cad3b4a00d4577d199671420edd067a2b50a47336be5a2",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_daff85a7.build.log",
+        "sif_sha256": "0ea6599b07da03a63fd8f054d0f9ef7ad1984f6f8dea81973f9a0a8d5c437f3e",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 125,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 117,
+      "recovery": {},
+      "runtime_evidence_sha256": "a6176a13af047bbd8e51e31ea89d0077ac710e13712fd4af9aae2a20aa5d1296",
+      "screen_rank": 93,
+      "sif": {
+        "bytes": 143097856,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_daff85a7.sif",
+        "sha256": "0ea6599b07da03a63fd8f054d0f9ef7ad1984f6f8dea81973f9a0a8d5c437f3e"
+      },
+      "source_relative_task_path": "task_000000_daff85a7",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_daff85a7",
+      "task_tree_sha256": "37f782ddb0d050d0e387e466c6d0674e9c65eb2214d4c2e937a20323c12e270a",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_920da72e.build.log",
+        "sif_sha256": "f50e5ee71cf6ddde407da0f360a7415a026727295925aa494577f9de58eb78c1",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 126,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 118,
+      "recovery": {},
+      "runtime_evidence_sha256": "33f2c928cea80fb00ab89cf9bd7cb0ac0f454125425f437626917f28f2a051f7",
+      "screen_rank": 94,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_920da72e.sif",
+        "sha256": "f50e5ee71cf6ddde407da0f360a7415a026727295925aa494577f9de58eb78c1"
+      },
+      "source_relative_task_path": "task_000000_920da72e",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_920da72e",
+      "task_tree_sha256": "47b4d8e77d5e539a9ddca47c5ab4ded8bf40a016282310793331f7f411b01af5",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_b0aa0d87.build.log",
+        "sif_sha256": "3cdcfe5b4669c4a8088dec436242f6feb7f0f0fed8206dd7503093332856d54f",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 127,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 119,
+      "recovery": {},
+      "runtime_evidence_sha256": "3f16d51e0105e0f0c0b8e287bc64c06034998753a64b6e890d117a47b0e8f7e9",
+      "screen_rank": 95,
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_b0aa0d87.sif",
+        "sha256": "3cdcfe5b4669c4a8088dec436242f6feb7f0f0fed8206dd7503093332856d54f"
+      },
+      "source_relative_task_path": "task_000000_b0aa0d87",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_b0aa0d87",
+      "task_tree_sha256": "4362336f249a70756d376c011971238da5f7379fc5199e823b00dfc5f6a33989",
+      "teacher_allowed": false,
+      "training_allowed": false
+    },
+    {
+      "boundary_role": "training_screen",
+      "build_evidence": {
+        "build_log_path": "/mnt/data/ywj/formal_v22_endless_scale_v22_recovery_continuation_after_index62/logs/task_000000_6bac929f.build.log",
+        "sif_sha256": "56b0c01880da87a4fc5ac95329ed36f2b2b4dadb1e2016e2091a7540a51132dd",
+        "source": "build_ledger",
+        "status": "BUILD_PASS"
+      },
+      "critic_allowed": false,
+      "formal_evaluation_status": "NOT_STARTED",
+      "ordered_index": 128,
+      "qualification_status": "RUNTIME_QUALIFIED",
+      "qualified_rank": 120,
+      "recovery": {},
+      "runtime_evidence_sha256": "67b9f147d034cfe84bc0a9748938bea673d5aaac0be04dd529995316672f5b3a",
+      "screen_rank": 96,
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/sif/task_000000_6bac929f.sif",
+        "sha256": "56b0c01880da87a4fc5ac95329ed36f2b2b4dadb1e2016e2091a7540a51132dd"
+      },
+      "source_relative_task_path": "task_000000_6bac929f",
+      "target_model_screening_allowed": true,
+      "task_id": "task_000000_6bac929f",
+      "task_tree_sha256": "579d9e68be76b9245f7bf8becec8a463099c9fff6ff8ca971aab466be141c931",
+      "teacher_allowed": false,
+      "training_allowed": false
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "append_only_resume_behavior": true,
+    "deterministic_seed_formula": true,
+    "engine_token_instrumentation": true,
+    "exact_96_x_8_key_generation": true,
+    "external_recovery_does_not_authorize_new_model_sample": true,
+    "no_blind_task_in_screening_manifest": true,
+    "no_duplicate_canonical_key": true,
+    "parser_invalid_retained_not_resampled": true,
+    "raw_output_flush_fsync_before_env_action": true,
+    "sealed_trajectory_recovery_or_stop": true
+  },
+  "counters": {
+    "blind_model_calls": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "optimizer_updates": 0,
+    "privileged_guideline_uses": 0,
+    "qwen_screening_requests": 0,
+    "rl_training_trajectories": 0,
+    "target_model_screening_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "execution_manifest_sha256": "0dabbc0a9ad86ec5c4471a1258510caca685fff45b84d1115188c8c812b39180",
+  "schema_version": "formal_v22_endless_boundary_a_runner_integrity_v1",
+  "screen_runner_sha256": "7ea0d6cf325d5ae3e3c1d74bca6770481022efb29226cdc70b4f58c966426b68",
+  "status": "PASS_MODEL_FREE",
+  "tests_to_run": [
+    "tests/test_formal_v22_boundary_a.py",
+    "tests/test_formal_v22_scale.py",
+    "tests/test_formal_v22_stage0a.py",
+    "tests/test_formal_v22_stage0a1.py"
+  ]
+}

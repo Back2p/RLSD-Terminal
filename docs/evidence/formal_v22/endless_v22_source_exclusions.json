@@ -1,0 +1,1025 @@
+{
+  "critic_calls": 0,
+  "dataset": "obiwan96/endless-terminals",
+  "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "excluded_task_count": 97,
+  "excluded_tasks": [
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md",
+        "docs/34_TASK15_HIERARCHICAL_DESIGN_AND_PREFLIGHT_REPORT.md",
+        "docs/evidence/task15/task_exclusion_manifest.json",
+        "docs/evidence/task15/zero_update_smoke_summary.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0033979a"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_003d339f"
+    },
+    {
+      "reasons": [
+        "data/formal_oracle_guidelines.jsonl",
+        "data/formal_train_tasks.jsonl",
+        "data/formal_training_schedule.json",
+        "data/task09_oracle_specs.jsonl",
+        "data/task09_repro_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0063591c"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0090c771"
+    },
+    {
+      "reasons": [
+        "data/formal_oracle_guidelines.jsonl",
+        "data/formal_train_tasks.jsonl",
+        "data/formal_training_schedule.json",
+        "data/task09_oracle_specs.jsonl",
+        "data/task09_repro_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_009a1afa"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_00ac916d"
+    },
+    {
+      "reasons": [
+        "data/task09_oracle_specs.jsonl",
+        "data/task09_repro_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_00b7d96d"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_00e67104"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_010b99da"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_010d25ed"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_010fa6d9"
+    },
+    {
+      "reasons": [
+        "data/task09_repro_manifest.jsonl",
+        "docs/18_TASK_SCREENING_AND_SHORT_POC_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0119f5d7"
+    },
+    {
+      "reasons": [
+        "previous Endless DEV canary/runtime readiness audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_015c9641"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_01ee6df4"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0228cd64"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_02943f57"
+    },
+    {
+      "reasons": [
+        "data/formal_oracle_guidelines.jsonl",
+        "data/formal_train_tasks.jsonl",
+        "data/formal_training_schedule.json",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_02c27199"
+    },
+    {
+      "reasons": [
+        "codex/04_USERSPACE_SERVER_UNBLOCK.md",
+        "codex/05_ROOTMAPPED_APPTAINER_RETRY.md",
+        "codex/06_BASE_IMAGE_STAGING_AND_REAL_CONTAINER.md",
+        "codex/07_FINAL_USERSPACE_FAKEROOT_HELPER_RETRY.md",
+        "docs/09_USERSPACE_SERVER_UNBLOCK_REPORT.md",
+        "docs/11_APPTAINER_ROOTMAPPED_RETRY_REPORT.md",
+        "docs/13_BASE_IMAGE_AND_REAL_CONTAINER_REPORT.md",
+        "docs/15_FINAL_USERSPACE_FAKEROOT_RETRY_REPORT.md",
+        "docs/17_RUNTIME_ROLLOUT_GRPO_ONE_STEP_REPORT.md",
+        "docs/28_TURN_CREDIT_INSTRUMENTATION_AND_ESTIMATOR_REPORT.md",
+        "docs/evidence/task15/task_exclusion_manifest.json",
+        "docs/evidence/turn_credit/real_smoke_summary.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_02c76919"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0319faa5"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0326fa70"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_03444611"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_034899ca"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit; verifier contract failure"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0363c096"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_036e5aea"
+    },
+    {
+      "reasons": [
+        "previous Endless fresh materialization audit"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_03886675"
+    },
+    {
+      "reasons": [
+        "codex/04_USERSPACE_SERVER_UNBLOCK.md",
+        "docs/09_USERSPACE_SERVER_UNBLOCK_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_03ff931e"
+    },
+    {
+      "reasons": [
+        "data/formal_oracle_guidelines.jsonl",
+        "data/formal_train_tasks.jsonl",
+        "data/formal_training_schedule.json",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_06845958"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_08e0db8d"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_09214935"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "reasons": [
+        "codex/04_USERSPACE_SERVER_UNBLOCK.md",
+        "docs/09_USERSPACE_SERVER_UNBLOCK_REPORT.md"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_0b8658d4"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_13902a76"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_1658b88a"
+    },
+    {
+      "reasons": [
+        "data/turn_credit_pilot_schedule.json",
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_16b932f9"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_18a6477f"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_19ea1bec"
+    },
+    {
+      "reasons": [
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_211ac7bf"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_2129b0c0"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_22baf5ef"
+    },
+    {
+      "reasons": [
+        "docs/38_SUPERVISOR_TASK16_PRETRAINING_FREEZE_REVIEW.md",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_extension_provenance.json",
+        "docs/evidence/task16/task16_teacher_guidelines.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json",
+        "docs/task15_amendments/002_task16_pilot_freeze.md"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_23614fef"
+    },
+    {
+      "reasons": [
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_23852d09"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_24830b59"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/task16_extension_provenance.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_29715681"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_31d042f8"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/blind_task_stage_manifest.server.json",
+        "docs/evidence/task16/final/evaluation_manifest.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed41.json",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_analyzer_output.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_3486180d"
+    },
+    {
+      "reasons": [
+        "data/turn_credit_pilot_schedule.json",
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_376ab767"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_38b63098"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_38dc0b5a"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_3965e1a2"
+    },
+    {
+      "reasons": [
+        "data/turn_credit_pilot_schedule.json",
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_3a4762bc"
+    },
+    {
+      "reasons": [
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_3b9d29c0"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_3bb3b916"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "reasons": [
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_3caa6434"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/blind_task_stage_manifest.server.json",
+        "docs/evidence/task16/final/evaluation_manifest.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed41.json",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_analyzer_output.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_3edeb64e"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_412c7af0"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_437d97ee"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_48955954"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_48af075c"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_4ab479be"
+    },
+    {
+      "reasons": [
+        "data/formal_oracle_guidelines.jsonl",
+        "data/formal_train_tasks.jsonl",
+        "data/formal_training_schedule.json",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_4b6539fe"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_4de29b94"
+    },
+    {
+      "reasons": [
+        "docs/38_SUPERVISOR_TASK16_PRETRAINING_FREEZE_REVIEW.md",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json",
+        "docs/evidence/task16/task16_teacher_guidelines.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json",
+        "docs/task15_amendments/002_task16_pilot_freeze.md"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_4f4cab71"
+    },
+    {
+      "reasons": [
+        "data/formal_heldout_tasks.jsonl",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/25_SUPERVISOR_TASK11_RESULT_REVIEW.md",
+        "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+        "docs/evidence/formal_poc_v1/formal_results_aggregate.json",
+        "docs/evidence/formal_poc_v1/formal_results_analysis.json",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_52ce3578"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_52e18e5e"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_530a8b56"
+    },
+    {
+      "reasons": [
+        "data/formal_oracle_guidelines.jsonl",
+        "data/formal_train_tasks.jsonl",
+        "data/formal_training_schedule.json",
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl",
+        "docs/20_FORMAL_POC_V1_PREREGISTRATION.md",
+        "docs/21_TASK10_PROTOCOL_FREEZE_REPORT.md",
+        "docs/evidence/formal_poc_v1/posthoc/posthoc_diagnosis.json",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_56187cec"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_594653ec"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_5bc210dd"
+    },
+    {
+      "reasons": [
+        "data/turn_credit_pilot_schedule.json",
+        "docs/30_TURN_CREDIT_PILOT_PROTOCOL.md",
+        "docs/evidence/task15/task_exclusion_manifest.json"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_5bd12beb"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_5c24b67b"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/blind_task_stage_manifest.server.json",
+        "docs/evidence/task16/final/evaluation_manifest.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed41.json",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_analyzer_output.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_5e17151b"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_5f3f1f43"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/task16_extension_provenance.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_60a4edc2"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_612612d6"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_632baa52"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_686e28d2"
+    },
+    {
+      "reasons": [
+        "data/task10_candidate_manifest.jsonl",
+        "data/task10_screen_results.jsonl"
+      ],
+      "source_present": true,
+      "task_id": "task_000000_68e116cf"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_868720a8"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_89e3f2d2"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/blind_task_stage_manifest.server.json",
+        "docs/evidence/task16/final/evaluation_manifest.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed41.json",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_analyzer_output.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_8e562345"
+    },
+    {
+      "reasons": [
+        "docs/38_SUPERVISOR_TASK16_PRETRAINING_FREEZE_REVIEW.md",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json",
+        "docs/evidence/task16/task16_teacher_guidelines.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json",
+        "docs/task15_amendments/002_task16_pilot_freeze.md"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_8f0f80f8"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/blind_task_stage_manifest.server.json",
+        "docs/evidence/task16/final/evaluation_manifest.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed41.json",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_analyzer_output.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_9fdb2890"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/task16_extension_provenance.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_a3a27398"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_b07a5ac0"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_be8d077d"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_beb73e6a"
+    },
+    {
+      "reasons": [
+        "docs/38_SUPERVISOR_TASK16_PRETRAINING_FREEZE_REVIEW.md",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_screening_gate_report.json",
+        "docs/evidence/task16/task16_teacher_guidelines.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json",
+        "docs/task15_amendments/002_task16_pilot_freeze.md"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_c29fe900"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_d1714eda"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/final/blind_task_stage_manifest.server.json",
+        "docs/evidence/task16/final/evaluation_manifest.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/baseline_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hierarchical_seed41.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed17.json",
+        "docs/evidence/task16/final/evaluation_results/hindsight_seed41.json",
+        "docs/evidence/task16/final/identity_manifest.server.json",
+        "docs/evidence/task16/final/task16_analyzer_output.json",
+        "docs/evidence/task16/final/task16_final_summary.json",
+        "docs/evidence/task16/final/task16_training_pool_manifest.server.json",
+        "docs/evidence/task16/final/task_and_protocol_manifest.json",
+        "docs/evidence/task16/identity_manifest.json",
+        "docs/evidence/task16/task16_training_pool_manifest.json",
+        "docs/evidence/task16/task16_training_schedule.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_d7c3f57d"
+    },
+    {
+      "reasons": [
+        "docs/evidence/task16/task16_extension_provenance.json"
+      ],
+      "source_present": false,
+      "task_id": "task_000000_f79db048"
+    }
+  ],
+  "formal_evaluation_trajectories": 0,
+  "historical_manifest": "docs/evidence/formal_v2/formal_v2_task_exclusion_manifest.json",
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "schema_version": "formal_v22_endless_source_exclusions_v1",
+  "source_task_count": 2492,
+  "status": "FROZEN_MODEL_FREE_EXCLUSIONS",
+  "target_model_reward_rollouts": 0,
+  "teacher_forwards": 0
+}
