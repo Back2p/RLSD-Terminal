@@ -1,107 +1,106 @@
-# CURRENT TASK — Meeting 108/109 Clean Training Pool Protocol Rebuild
+# CURRENT TASK — Formal v2.3 Clean-Pool Qualification + DEV H8/H16 Calibration
 
 > Supervisor protocol:
-> `docs/96_MEETING_108_109_CLEAN_POOL_PROTOCOL_REBUILD.md`
+> `docs/99_FORMAL_V23_CLEAN_POOL_QUALIFICATION_H8_H16_PROTOCOL.md`
 >
 > Protocol commit:
-> `2569046d03c5e2d0dc60e53fee41616a10c396cb`
+> `81f53c992022cb944bb4c7a20b7f1564de2122dc`
+>
+> Clean-pool rebuild:
+> `336df6a77f432f04fa8a4bec27a04c653ff90dc4`
+>
+> Live read-only storage audit:
+> `20cd21b108ceadb3a7dc73ee58d1d4cbe7c5db48`
 >
 > Parent runtime repair:
 > `e0d67d24a43fc3ea01de5da78ba77996a1038c68`
->
-> Positive-control status:
-> `POSITIVE_CONTROL_RUNTIME_REPAIRED_8_OF_8_PASS`
 
-## Supersession
+## Supervisor review
 
-This task supersedes the execution authorization in:
+Protocol-96 rebuild is accepted:
 
-`docs/95_FORMAL_V22_HORIZON_4_VS_8_DEV_CALIBRATION.md`
+`CLEAN_POOL_REBUILD_PROTOCOL_GATE_PASS`
 
-Protocol 95 remains historical evidence and MUST NOT be deleted.
-
-Do NOT run H4-vs-H8.
-
-The meeting decision is to rebuild a clean, auditable train/eval protocol before any new model screening or training.
+The old H4/H8 protocol remains historical evidence only and is not authorized.
 
 ## Current state
 
-- Endless runtime pool: 120/120 qualified.
-- Repaired model-free positive control: 8/8 reward=1.
-- Previous 144 Formal-v2.2 Qwen screening outcomes: `INVALIDATED_BY_POSITIVE_CONTROL_FAILURE`.
-- Remaining 624 old screening rows: NOT RESUMED.
-- Formal training: NOT STARTED.
-- Critic: 0.
-- Teacher: 0.
-- Formal evaluation: 0.
+- ordered Endless universe: 2,434 tasks;
+- clean-boundary candidates after conservative exclusions: 2,298;
+- DEV-only already-exposed qualified tasks: 10;
+- proposed clean blind: 16 primary + 8 alternates;
+- proposed training-screen candidates: 96;
+- previous 144 Formal-v2.2 outcomes: INVALIDATED;
+- remaining old 624 screening rows: NOT RESUMED;
+- formal screening: 0 new calls;
+- formal training: 0;
+- critic: 0;
+- teacher: 0;
+- formal evaluation: 0.
+
+Current server audit:
+
+- GPUs: 8 x RTX 4090, idle at audit time;
+- current Qwen/vLLM/Ray/training/screening workloads: 0;
+- storage is sufficient for this bounded gate;
+- 47 old Apptainer processes exist and MUST NOT be killed in this task.
 
 ## Execute
 
 Read and execute exactly:
 
-`docs/96_MEETING_108_109_CLEAN_POOL_PROTOCOL_REBUILD.md`
+`docs/99_FORMAL_V23_CLEAN_POOL_QUALIFICATION_H8_H16_PROTOCOL.md`
 
-This is a protocol/inventory task only.
+The task has two bounded phases.
 
-Required work:
+### Phase A — model-free clean-pool qualification
 
-1. build the complete task provenance / contamination ledger;
-2. propose a deterministic DEV-only task manifest;
-3. freeze/propose clean blind-eval candidates before any future Qwen difficulty screening;
-4. propose the remaining training-screen candidate manifest;
-5. draft the paired H8-vs-H16 DEV calibration protocol;
-6. draft the same-task/same-init/same-budget controlled-training manifest;
-7. perform a READ-ONLY current storage inventory and propose retain/delete classifications;
-8. list unresolved Supervisor decisions.
+- qualify/freeze clean blind primary 16 + alternates 8;
+- qualify/freeze exactly 96 training-screen candidates;
+- use only the deterministic replacement rule defined in protocol 99;
+- no Qwen calls on blind or training candidates.
 
-## Research direction
+### Phase B — DEV-only H8 vs H16 calibration
 
-The method hierarchy under consideration is:
+Use exactly the 10 already-exposed DEV identities.
 
-`trajectory outcome -> turn credit -> token refinement`
+Pre-model gate:
 
-Candidate later arms:
+- 10/10 pristine reward=0;
+- reference solution succeeds;
+- final reward=1;
+- reset/teardown PASS.
 
-- GRPO / trajectory-level outcome credit;
-- Hindsight / turn-level credit;
-- Hierarchical / turn-level credit + RLSD action-token refinement.
+If the gate passes:
 
-These arms and their primary/secondary comparisons are NOT frozen by this task.
+- H8 vs H16;
+- 8 paired rollout slots/task;
+- exactly 160 Qwen3-8B DEV trajectories;
+- paired seeds 62000..62079;
+- same Formal-v2.2 generation/runtime contract except horizon;
+- no adaptive resampling.
 
-## Key contamination rules
+## Still forbidden
 
-- Never revive the old 144 invalidated rewards.
-- Never resume the old 624 screening rows.
-- Previously exposed task identities may not enter the new clean blind set.
-- Blind identities must be frozen before any new model-based difficulty screening.
-- Do not choose a formal task based on its invalidated historical reward.
-
-## Horizon rule
-
-- H=4 is no longer a candidate formal screening horizon.
-- H=16 is the candidate Endless interaction envelope from the meeting handoff.
-- H8-vs-H16 may be prepared as a DEV-only paired calibration.
-- NO H8/H16 model rollout is authorized yet.
-
-## Forbidden
-
-- H4/H8 rollout;
-- H8/H16 rollout;
-- any new Qwen formal screening;
-- any blind-task model call;
+- old 624 screening resume;
+- reviving old 144 rewards;
+- formal Qwen difficulty screening;
+- any blind-task Qwen call;
 - GRPO/Hindsight/Hierarchical training;
 - optimizer updates;
 - critic;
 - teacher;
 - privileged guideline;
 - formal evaluation;
-- deletion of any file/checkpoint/model/cache/SIF/trajectory;
+- deleting files/checkpoints/models/SIFs/caches/trajectories;
+- killing existing Apptainer or unrelated processes;
 - system/global runtime modification.
 
 ## Deliverables
 
-Create/commit/push all deliverables required by protocol 96.
+Create/commit/push all deliverables required by protocol 99.
 
 Then STOP.
 
-No model rollout, screening, training, evaluation, or deletion is authorized until Supervisor review and a new CURRENT_TASK.
+Even if H16 is clearly supported, do NOT start formal difficulty screening.
+The Supervisor must first freeze the formal horizon and difficulty-selection rule.
