@@ -1,0 +1,161 @@
+{
+  "blocker_rows": [
+    {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "interpretation": "All three fixed r1 repetitions qualified, so the original replay blocker was not reproduced; r1 determinism is not established and Phase A must not freeze.",
+      "original_replay_status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "reprobe_statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ],
+      "task_id": "task_000000_bd9b4fcf"
+    },
+    {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "interpretation": "All three fixed r1 repetitions qualified, so the original replay blocker was not reproduced; r1 determinism is not established and Phase A must not freeze.",
+      "original_replay_status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "reprobe_statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ],
+      "task_id": "task_000000_ae44ef80"
+    }
+  ],
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "failure_rows": [
+    {
+      "basis": "pre-repair and r1 both fail the qualification reference-solution contract with returncode 127; the diagnostic captures the task solution's missing `file` command, while the final verifier still reaches reward 1.0.",
+      "classification": "STABLE_TASK_SPECIFIC_FAILURE",
+      "diagnostic_markers": [
+        "bash: line 6: file: command not found",
+        "reference_solution_returncode=127",
+        "final_reward=1.0"
+      ],
+      "failure_layer": "reference_solution_contract",
+      "ordered_index": 191,
+      "pre_repair": {
+        "final_reward": 1.0,
+        "reference_solution_returncode": 127,
+        "reference_solution_status": "FAIL",
+        "row_sha256": "c08e658e1663013c7ee225dc5c00cd320a12d92d0291947c97df99dc763b0f50",
+        "status": "RUNTIME_QUALIFICATION_FAILED"
+      },
+      "r1_replay": {
+        "final_reward": 1.0,
+        "reference_solution_returncode": 127,
+        "reference_solution_status": "FAIL",
+        "row_sha256": "51895e7a43c622852aa2a5bb6f420219cb7729ee9006552473ed6ad064eee6e8",
+        "status": "RUNTIME_QUALIFICATION_FAILED"
+      },
+      "targeted_r1_diagnostic": {
+        "final_verifier_returncode": 0,
+        "final_verifier_reward": 1.0,
+        "final_verifier_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\nformal_v23_apt_get_relay: accepted: apt-get update (offline metadata declaration)\nformal_v23_apt_get_relay: accepted: apt-get install -y curl (relay wrapper verified)\nDownloading cpython-3.12.14-linux-x86_64-gnu (download) (32.6MiB)\n Downloaded cpython-3.12.14-linux-x86_64-gnu (download)\n",
+        "final_verifier_stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.14, pytest-8.4.1, pluggy-1.6.0 -- /root/.cache/uv/archive-v0/UnhAn_r85KWEwIoT/bin/python\ncachedir: .pytest_cache\nrootdir: /tests\ncollecting ... collected 4 items\n\n../../tests/test_final_state.py::test_repository_directory_exists PASSED [ 25%]\n../../tests/test_final_state.py::test_binary_copies_are_correct PASSED   [ 50%]\n../../tests/test_final_state.py::test_index_file_exists_and_format_is_correct PASSED [ 75%]\n../../tests/test_final_state.py::test_curation_log_exists_and_format_is_correct PASSED [100%]\n\n============================== 4 passed in 0.06s ===============================\n",
+        "post_solution_inspection": "--- task-specific command resolution ---\n/bin/bash: line 4: file: command not found\n/home/user:\ntotal 0\ndrwxr-xr-x 4 root root 60 Sep 21 23:15 .\ndrwxr-xr-x 3 root root  0 Sep 21 11:18 ..\ndrwxr-xr-x 2 root root  0 Sep 21 11:18 artifacts-source\ndrwxr-xr-x 3 root root 80 Sep 21 23:15 repositories\n\n/home/user/repositories:\ntotal 0\ndrwxr-xr-x 3 root root  80 Sep 21 23:15 .\ndrwxr-xr-x 4 root root  60 Sep 21 23:15 ..\ndrwxr-xr-x 2 root root 140 Sep 21 23:15 core\n",
+        "reference_solution_returncode": 127,
+        "reference_solution_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\nbash: line 6: file: command not found\n",
+        "reference_solution_stdout": "alpha.bin\t6\t1921b918b15842c7fdb115078e610263fac85f159c1d8e0ecec3d89a0faa4005\nbeta.bin\t5\ta0d89cbe67e84a23d7de399463e2e9a6fb702a6c8acaab0dcdf36b32c2656d82\n2026-09-21T23:15:30Z | alpha.bin | 1921b918b15842c7fdb115078e610263fac85f159c1d8e0ecec3d89a0faa4005\n2026-09-21T23:15:30Z | beta.bin | a0d89cbe67e84a23d7de399463e2e9a6fb702a6c8acaab0dcdf36b32c2656d82\ndrwxr-xr-x 3 root root 80 Sep 21 23:15 /home/user/repositories\n",
+        "source_file": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/failure_diagnostics.json",
+        "source_sha256": "42524c2eb82af333aa551fb42c8b2c8a2936367fb567698f56b2b6ad93625a13"
+      },
+      "task_id": "task_000000_17347837"
+    },
+    {
+      "basis": "pre-repair and r1 both reach a runnable final verifier with reward 0.0; the targeted r1 episode shows both extracted files at mode 0664, and the verifier fails only its task-specific safe-permission assertions.",
+      "classification": "STABLE_TASK_SPECIFIC_FAILURE",
+      "diagnostic_markers": [
+        "timezone mode 0o664",
+        "locale mode 0o664",
+        "permission assertions failed",
+        "archive and validation-log checks passed"
+      ],
+      "failure_layer": "reference_solution_verifier_contract",
+      "ordered_index": 206,
+      "pre_repair": {
+        "final_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_status": "PASS",
+        "row_sha256": "cd2a746d9f0621da94f61bfa1d5d36941942dc9898d81e756e9b14ec487d0ea4",
+        "status": "RUNTIME_QUALIFICATION_FAILED"
+      },
+      "r1_replay": {
+        "final_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_status": "PASS",
+        "row_sha256": "a6aaddf588d5d407ff21c31b0624dca2033d395dbc69280ae097f3780ac21c52",
+        "status": "RUNTIME_QUALIFICATION_FAILED"
+      },
+      "targeted_r1_diagnostic": {
+        "final_verifier_returncode": 0,
+        "final_verifier_reward": 0.0,
+        "final_verifier_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\nformal_v23_apt_get_relay: accepted: apt-get update (offline metadata declaration)\nformal_v23_apt_get_relay: accepted: apt-get install -y curl (relay wrapper verified)\nDownloading cpython-3.12.14-linux-x86_64-gnu (download) (32.6MiB)\n Downloaded cpython-3.12.14-linux-x86_64-gnu (download)\n",
+        "final_verifier_stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.14, pytest-8.4.1, pluggy-1.6.0 -- /root/.cache/uv/archive-v0/UnhAn_r85KWEwIoT/bin/python\ncachedir: .pytest_cache\nrootdir: /tests\ncollecting ... collected 4 items\n\n../../tests/test_final_state.py::test_archive_still_intact PASSED        [ 25%]\n../../tests/test_final_state.py::test_extracted_timezone_file_final_state FAILED [ 50%]\n../../tests/test_final_state.py::test_extracted_locale_file_final_state FAILED [ 75%]\n../../tests/test_final_state.py::test_validation_log_final_state PASSED  [100%]\n\n=================================== FAILURES ===================================\n___________________ test_extracted_timezone_file_final_state ___________________\n\n    def test_extracted_timezone_file_final_state():\n        \"\"\"\n        2. /home/user/restore_test/restore_snapshot/etc/timezone must be the single\n           line “America/New_York” (with an optional trailing newline) and have safe\n           permissions.\n        \"\"\"\n        _regular_file(TIMEZONE_FILE, \"Timezone file check\")\n>       _permissions_ok(TIMEZONE_FILE, \"Timezone file permissions\")\n\n/tests/test_final_state.py:134: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/home/user/restore_test/restore_snapshot/etc/timezone')\nmsg_stub = 'Timezone file permissions'\n\n    def _permissions_ok(path: Path, msg_stub: str):\n        \"\"\"\n        Check that permissions are 0644 *or stricter* (i.e. no write bit for\n        group/others, no execute bits at all).\n        \"\"\"\n        mode = stat.S_IMODE(path.stat().st_mode)\n    \n        # There must be no execute bits\n        assert mode & 0o111 == 0, f\"{msg_stub}: {path} must not be executable (mode {oct(mode)}).\"\n    \n        # Nobody except (possibly) the owner may write\n>       assert mode & 0o022 == 0, (\n            f\"{msg_stub}: {path} must not be writable by group/others (mode {oct(mode)}).\"\n        )\nE       AssertionError: Timezone file permissions: /home/user/restore_test/restore_snapshot/etc/timezone must not be writable by group/others (mode 0o664).\nE       assert (436 & 18) == 0\n\n/tests/test_final_state.py:66: AssertionError\n____________________ test_extracted_locale_file_final_state ____________________\n\n    def test_extracted_locale_file_final_state():\n        \"\"\"\n        3. /home/user/restore_test/restore_snapshot/etc/locale.conf must be the\n           single line “LANG=en_GB.UTF-8” (with optional trailing newline) and have\n           safe permissions.\n        \"\"\"\n        _regular_file(LOCALE_FILE, \"Locale file check\")\n>       _permissions_ok(LOCALE_FILE, \"Locale file permissions\")\n\n/tests/test_final_state.py:150: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/home/user/restore_test/restore_snapshot/etc/locale.conf')\nmsg_stub = 'Locale file permissions'\n\n    def _permissions_ok(path: Path, msg_stub: str):\n        \"\"\"\n        Check that permissions are 0644 *or stricter* (i.e. no write bit for\n        group/others, no execute bits at all).\n        \"\"\"\n        mode = stat.S_IMODE(path.stat().st_mode)\n    \n        # There must be no execute bits\n        assert mode & 0o111 == 0, f\"{msg_stub}: {path} must not be executable (mode {oct(mode)}).\"\n    \n        # Nobody except (possibly) the owner may write\n>       assert mode & 0o022 == 0, (\n            f\"{msg_stub}: {path} must not be writable by group/others (mode {oct(mode)}).\"\n        )\nE       AssertionError: Locale file permissions: /home/user/restore_test/restore_snapshot/etc/locale.conf must not be writable by group/others (mode 0o664).\nE       assert (436 & 18) == 0\n\n/tests/test_final_state.py:66: AssertionError\n=========================== short test summary info ============================\nFAILED ../../tests/test_final_state.py::test_extracted_timezone_file_final_state\nFAILED ../../tests/test_final_state.py::test_extracted_locale_file_final_state\n===========\n...[truncated]",
+        "post_solution_inspection": "--- task-specific final-state inspection ---\n/home/user/restore_test:\ntotal 4\ndrwxr-xr-x 3 root root  80 Sep 21 23:15 .\ndrwxr-xr-x 3 root root   0 Sep 21 11:59 ..\n-rw-r--r-- 1 root root 231 Sep 21 11:59 backup_config.tar.gz\ndrwxrwxr-x 3 root root  80 Sep 21 11:59 restore_snapshot\n-rw-r--r-- 1 root root  55 Sep 21 23:15 validation.log\n\n/home/user/restore_test/restore_snapshot:\ntotal 0\ndrwxrwxr-x 3 root root  80 Sep 21 11:59 .\ndrwxr-xr-x 3 root root  80 Sep 21 23:15 ..\ndrwxrwxr-x 2 root root 100 Sep 21 11:59 etc\nFILE=/home/user/restore_test/restore_snapshot/etc/timezone\nAmerica/New_York\nFILE=/home/user/restore_test/restore_snapshot/etc/locale.conf\nLANG=en_GB.UTF-8\nFILE=/home/user/restore_test/validation.log\nTIMEZONE=America/New_York\nLOCALE=en_GB.UTF-8\nSTATUS=OK\n",
+        "reference_solution_returncode": 0,
+        "reference_solution_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\n",
+        "reference_solution_stdout": "TIMEZONE=America/New_York\nLOCALE=en_GB.UTF-8\nSTATUS=OK\n",
+        "source_file": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/failure_diagnostics.json",
+        "source_sha256": "42524c2eb82af333aa551fb42c8b2c8a2936367fb567698f56b2b6ad93625a13"
+      },
+      "task_id": "task_000000_8ee6f46a"
+    },
+    {
+      "basis": "pre-repair and r1 both reach a runnable final verifier with reward 0.0; the targeted r1 episode shows the reference solution uses `/usr/local/bin/pip` (Python 3.10, pytest 9.1.1) while the verifier compares against its uvx Python 3.12 environment (pytest 8.4.1), producing a deterministic task-local content mismatch.",
+      "classification": "STABLE_TASK_SPECIFIC_FAILURE",
+      "diagnostic_markers": [
+        "/usr/local/bin/pip",
+        "python 3.10",
+        "pytest==9.1.1 in saved file",
+        "pytest==8.4.1 in verifier reference",
+        "final_reward=0.0"
+      ],
+      "failure_layer": "reference_solution_verifier_contract",
+      "ordered_index": 217,
+      "pre_repair": {
+        "final_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_status": "PASS",
+        "row_sha256": "7e41dc3e8c257c39f151a3111f338254442efb6acf617a3cb72fed8b645c9d9b",
+        "status": "RUNTIME_QUALIFICATION_FAILED"
+      },
+      "r1_replay": {
+        "final_reward": 0.0,
+        "reference_solution_returncode": 0,
+        "reference_solution_status": "PASS",
+        "row_sha256": "ba2d21253a931289367cf27bb9735b9967bb4047b03d8b7ad6cd9270729e2b5b",
+        "status": "RUNTIME_QUALIFICATION_FAILED"
+      },
+      "targeted_r1_diagnostic": {
+        "final_verifier_returncode": 0,
+        "final_verifier_reward": 0.0,
+        "final_verifier_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\nformal_v23_apt_get_relay: accepted: apt-get update (offline metadata declaration)\nformal_v23_apt_get_relay: accepted: apt-get install -y curl (relay wrapper verified)\nDownloading cpython-3.12.14-linux-x86_64-gnu (download) (32.6MiB)\n Downloaded cpython-3.12.14-linux-x86_64-gnu (download)\n",
+        "final_verifier_stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.14, pytest-8.4.1, pluggy-1.6.0 -- /root/.cache/uv/archive-v0/UnhAn_r85KWEwIoT/bin/python\ncachedir: .pytest_cache\nrootdir: /tests\ncollecting ... collected 3 items\n\n../../tests/test_final_state.py::test_archive_directory_exists_and_has_valid_permissions PASSED [ 33%]\n../../tests/test_final_state.py::test_backup_file_exists_and_is_regular PASSED [ 66%]\n../../tests/test_final_state.py::test_backup_file_content_matches_sorted_pip_freeze_exactly FAILED [100%]\n\n=================================== FAILURES ===================================\n__________ test_backup_file_content_matches_sorted_pip_freeze_exactly __________\n\n    def test_backup_file_content_matches_sorted_pip_freeze_exactly():\n        \"\"\"\n        Byte-compare the backup file to the reference (`pip freeze | sort`).\n    \n        Failure messages aim to highlight *why* the comparison failed.\n        \"\"\"\n        reference = _reference_pip_freeze_sorted()\n    \n        # Read the student's file as *bytes* first to confirm newline semantics\n        data_bytes = BACKUP_FILE.read_bytes()\n        assert data_bytes.endswith(b\"\\n\"), (\n            f\"{BACKUP_FILE!s} must end with exactly one newline (0x0A).\"\n        )\n        assert not data_bytes.endswith(b\"\\n\\n\"), (\n            f\"{BACKUP_FILE!s} has extra blank line(s) at the end.\"\n        )\n    \n        # Now decode and compare to reference\n        student_content = data_bytes.decode(\"utf-8\", errors=\"replace\")\n    \n        if student_content != reference:\n            # Provide a helpful diff-like hint limited to a few lines\n            import difflib\n            diff = \"\\n\".join(\n                difflib.unified_diff(\n                    reference.splitlines(),\n                    student_content.splitlines(),\n                    fromfile=\"expected (pip freeze | sort)\",\n                    tofile=\"actual (backup file)\",\n                    lineterm=\"\"\n                )\n            )\n>           pytest.fail(\n                \"Content of pip package backup does not match \"\n                \"`pip freeze | sort` exactly.\\n\"\n                \"Unified diff (up to first 50 lines shown):\\n\"\n                + \"\\n\".join(diff.splitlines()[:50])\n            )\nE           Failed: Content of pip package backup does not match `pip freeze | sort` exactly.\nE           Unified diff (up to first 50 lines shown):\nE           --- expected (pip freeze | sort)\nE           +++ actual (backup file)\nE           @@ -1,5 +1,8 @@\nE            Pygments==2.21.0\nE           +exceptiongroup==1.3.1\nE            iniconfig==2.3.0\nE            packaging==26.3\nE            pluggy==1.6.0\nE           -pytest==8.4.1\nE           +pytest==9.1.1\nE           +tomli==2.4.1\nE           +typing_extensions==4.16.0\n\n/tests/test_final_state.py:146: Failed\n=========================== short test summary info ============================\nFAILED ../../tests/test_final_state.py::test_backup_file_content_matches_sorted_pip_freeze_exactly\n========================= 1 failed, 2 passed in 0.74s ==========================\n",
+        "post_solution_inspection": "--- task-specific package-state inspection ---\n/usr/local/bin/pip\npip 26.2.1 from /usr/local/lib/python3.10/dist-packages/pip (python 3.10)\n/bin/bash: line 5: python: command not found\nPIP_FREEZE_SORTED_SHA256\n748b6f57f80b75f0cfa69a9e1534f4f02b4dd90052c484c9881dc261e5c8eef2  -\nSAVED_FILE\nPygments==2.21.0\nexceptiongroup==1.3.1\niniconfig==2.3.0\npackaging==26.3\npluggy==1.6.0\npytest==9.1.1\ntomli==2.4.1\ntyping_extensions==4.16.0\n",
+        "reference_solution_returncode": 0,
+        "reference_solution_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\n",
+        "reference_solution_stdout": "Pygments==2.21.0\nexceptiongroup==1.3.1\niniconfig==2.3.0\npackaging==26.3\npluggy==1.6.0\npytest==9.1.1\ntomli==2.4.1\ntyping_extensions==4.16.0\n",
+        "source_file": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/failure_diagnostics.json",
+        "source_sha256": "42524c2eb82af333aa551fb42c8b2c8a2936367fb567698f56b2b6ad93625a13"
+      },
+      "task_id": "task_000000_da7d6415"
+    }
+  ],
+  "ordered_index_219_plus_started": false,
+  "schema_version": "formal_v23_r1_failure_classification_v1",
+  "source_failure_diagnostics": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/failure_diagnostics.json",
+  "source_failure_diagnostics_sha256": "42524c2eb82af333aa551fb42c8b2c8a2936367fb567698f56b2b6ad93625a13",
+  "source_replay_rows": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/evidence/replay86_rows.jsonl",
+  "source_replay_rows_sha256": "c6a8d4436164ea97fd45fe32cf6c8861ccf34cce865b65eba6eabe7f0721cf78",
+  "source_reprobe_summary": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/blocker_reprobe_summary.json",
+  "source_reprobe_summary_sha256": "627352883085fde9821e4118a168ee8ee7d284e91e63bf4bfae7eba5cdd16421"
+}

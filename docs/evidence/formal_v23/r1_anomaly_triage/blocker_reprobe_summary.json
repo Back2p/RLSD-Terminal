@@ -1,0 +1,34 @@
+{
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "patterns": {
+    "task_000000_ae44ef80": {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ]
+    },
+    "task_000000_bd9b4fcf": {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ]
+    }
+  },
+  "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+  "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+  "repetitions_per_blocker": 3,
+  "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+  "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+  "schema_version": "formal_v23_r1_blocker_reprobe_summary_v1"
+}

@@ -1,0 +1,60 @@
+{
+  "aggregate_status_preliminary": "R1_RUNTIME_NONDETERMINISTIC_REPAIR_REQUIRED",
+  "blocker_reprobe_patterns": {
+    "task_000000_ae44ef80": {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ]
+    },
+    "task_000000_bd9b4fcf": {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ]
+    }
+  },
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "failure_rows": [
+    {
+      "classification": "UNRESOLVED_FAILURE",
+      "ordered_index": 191,
+      "pre_repair_status": "RUNTIME_QUALIFICATION_FAILED",
+      "r1_status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_17347837"
+    },
+    {
+      "classification": "UNRESOLVED_FAILURE",
+      "ordered_index": 206,
+      "pre_repair_status": "RUNTIME_QUALIFICATION_FAILED",
+      "r1_status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_8ee6f46a"
+    },
+    {
+      "classification": "UNRESOLVED_FAILURE",
+      "ordered_index": 217,
+      "pre_repair_status": "RUNTIME_QUALIFICATION_FAILED",
+      "r1_status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_da7d6415"
+    }
+  ],
+  "ordered_index_219_plus_started": false,
+  "replay_status": "FORMAL_V23_SINGLE_RUNTIME_REQUALIFICATION_BLOCKED",
+  "replay_status_counts": {
+    "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY": 2,
+    "RUNTIME_QUALIFICATION_FAILED": 3,
+    "RUNTIME_QUALIFIED": 81
+  },
+  "schema_version": "formal_v23_r1_anomaly_aggregate_v1"
+}

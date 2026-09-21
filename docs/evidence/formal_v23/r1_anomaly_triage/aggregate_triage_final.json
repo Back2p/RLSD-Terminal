@@ -1,0 +1,74 @@
+{
+  "aggregate_status": "R1_RUNTIME_NONDETERMINISTIC_REPAIR_REQUIRED",
+  "blocker_classifications": [
+    {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "interpretation": "All three fixed r1 repetitions qualified, so the original replay blocker was not reproduced; r1 determinism is not established and Phase A must not freeze.",
+      "original_replay_status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "reprobe_statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ],
+      "task_id": "task_000000_bd9b4fcf"
+    },
+    {
+      "classification": "3_OF_3_PASS_TRANSIENT_REPLAY_NOT_PROVEN",
+      "interpretation": "All three fixed r1 repetitions qualified, so the original replay blocker was not reproduced; r1 determinism is not established and Phase A must not freeze.",
+      "original_replay_status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "reprobe_statuses": [
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED",
+        "RUNTIME_QUALIFIED"
+      ],
+      "task_id": "task_000000_ae44ef80"
+    }
+  ],
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "decision": "STOP_PHASE_A_NO_219_PLUS",
+  "evidence": {
+    "blocker_diagnostics": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/blocker_diagnostics.json",
+    "blocker_reprobes": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/blocker_reprobes.jsonl",
+    "failure_classification": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/failure_classification.json",
+    "failure_diagnostics": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/failure_diagnostics.json",
+    "stopped_replay_snapshot": "/mnt/data/ywj/formal_v23_r1_anomaly_triage_20260922/evidence/stopped_replay_snapshot.json"
+  },
+  "failure_classifications": [
+    {
+      "classification": "STABLE_TASK_SPECIFIC_FAILURE",
+      "ordered_index": 191,
+      "task_id": "task_000000_17347837"
+    },
+    {
+      "classification": "STABLE_TASK_SPECIFIC_FAILURE",
+      "ordered_index": 206,
+      "task_id": "task_000000_8ee6f46a"
+    },
+    {
+      "classification": "STABLE_TASK_SPECIFIC_FAILURE",
+      "ordered_index": 217,
+      "task_id": "task_000000_da7d6415"
+    }
+  ],
+  "ordered_index_219_plus_started": false,
+  "reason": "Both original external-verifier blockers qualified in all three fixed r1 repetitions; the stopped replay anomalies were not reproduced, so r1 determinism is not established even though the three non-blocker failures are stable task-specific exclusions.",
+  "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+  "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+  "replay_rows": 86,
+  "replay_status": "FORMAL_V23_SINGLE_RUNTIME_REQUALIFICATION_BLOCKED",
+  "replay_status_counts": {
+    "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY": 2,
+    "RUNTIME_QUALIFICATION_FAILED": 3,
+    "RUNTIME_QUALIFIED": 81
+  },
+  "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+  "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+  "schema_version": "formal_v23_r1_anomaly_aggregate_final_v1"
+}

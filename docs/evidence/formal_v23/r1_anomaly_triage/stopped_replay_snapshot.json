@@ -1,0 +1,2318 @@
+{
+  "all_rows_compact": [
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 133,
+      "row_sha256": "18bdf112b5d95e9ddd63a91a69098ec3465664f5f6805d525167aa9b7923b26b",
+      "sif_bytes": 52211712,
+      "sif_sha256": "3e583c1f12ebd020ba25154dde545a01d10e912a9ef592656b419d5ce2ec199b",
+      "source_task_tree_sha256": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b4502202",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 134,
+      "row_sha256": "621d6b5b60d492efbe32b9bdff5c807664c9bd6b90c9b578463d2a972e2e5c28",
+      "sif_bytes": 49569792,
+      "sif_sha256": "dfda1ec917a8f3af8eaee39f741eee46de14629ab8becc1ad28790a7273fc049",
+      "source_task_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_f592bd63",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 135,
+      "row_sha256": "11eb5df467a4df29adcd4bd8a8249750b2a1e4d89a5885673a678b0236ef3360",
+      "sif_bytes": 49569792,
+      "sif_sha256": "8551e41d4ba8f9d5787516c41424ab6d8ecd2b3bf676176470124a6665f33668",
+      "source_task_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_77c55706",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 136,
+      "row_sha256": "a9551a0ad610aceb99856341af23e2e8610a74626112e4567772165a5ccaba4f",
+      "sif_bytes": 49573888,
+      "sif_sha256": "e91ecc7d37e4b3d0011f062a32e72b6ecd038acfda8a0cf018d2f5b6cbf24494",
+      "source_task_tree_sha256": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_edfab650",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 137,
+      "row_sha256": "3486a5590b72d34c15a93a0a15ddb6008892cb61418bded0a14e6996693edbe2",
+      "sif_bytes": 156037120,
+      "sif_sha256": "3ed297b7bf4fd0b6c0b750eae2873efae527aecf56011c315bb3aaf187684d53",
+      "source_task_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+      "status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "task_id": "task_000000_bd9b4fcf",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 138,
+      "row_sha256": "a028d75c0a41ab4cd54228f804513b83e39aaaebf8084a8a28c8d8c458d7100c",
+      "sif_bytes": 49569792,
+      "sif_sha256": "907daa62fc32ea438db4b4d4efdff0fdaa870399134aa55a777832dd9497706e",
+      "source_task_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_164fd07b",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 139,
+      "row_sha256": "baf02bd9df4ea2d4422755fdf1e46270bc0af7b5c7259ae73a0f9ac1449ed405",
+      "sif_bytes": 211365888,
+      "sif_sha256": "7ae560f0d1e7b5e1e6359831172f5639ca546319f25467b1b4f868830fc89237",
+      "source_task_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8113449f",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 140,
+      "row_sha256": "b12db000d496c8739494f860ee7f098657d862b93280b4db2b417201e059f8f2",
+      "sif_bytes": 104894464,
+      "sif_sha256": "1b76f8a3a023634725970f95ea98e8542dc79dfb9fb0807e544b3b3f0ee7d14b",
+      "source_task_tree_sha256": "c67659bf8672dfb703cea6a07e84cb905f4a8f0b67d503144b3d2ea79402358c",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_c9374b3c",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 141,
+      "row_sha256": "9fa2391b1089485ea44407d064fd9d11ef569d01d628526725c30d5dd930f995",
+      "sif_bytes": 49569792,
+      "sif_sha256": "5ee127fd34d3dd410f7f7085f7d2b6ebca4c4077fa2f634ab95df96cb514acef",
+      "source_task_tree_sha256": "979eeb407d020a3ff6c2f5ba0dae1154c195eff285e061fc14866103da59fc3a",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_9435cb15",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 142,
+      "row_sha256": "61203cbb333ee15416d939f3ad95a993fe756ad1eaeec177ba5831086161a57a",
+      "sif_bytes": 159027200,
+      "sif_sha256": "eba294b90664d12f91ee2853e39badef561ee024101746c2bc48247d93633694",
+      "source_task_tree_sha256": "6df6295afb5cfcf2441d5ecc949dc8b7d04622e815bcb933bd6afe5e32e084d8",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8b2995db",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 143,
+      "row_sha256": "9215763246b45f661b3b29c7149c35d8a39bfbc815a068bae8cb22837bf071a2",
+      "sif_bytes": 104898560,
+      "sif_sha256": "75d2d451d6cab07c7670fef0a332466d75f169b295fc7398dc55000be81749cf",
+      "source_task_tree_sha256": "7695d8675a49a8e690c4af3f167b6a1f8d793e592d4e6eb568949509f2676e54",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b6d23170",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 144,
+      "row_sha256": "f627cd1b40946980d5840f6d7c9dac7b8c37689d5bdaf3926cc1349b01bab399",
+      "sif_bytes": 49573888,
+      "sif_sha256": "2d99e896e7c6ddd59ee30f9aaff419da98eb6ed3a67e602c6dababd7c6744269",
+      "source_task_tree_sha256": "fd5ba272ca5ad351ba654b5ff08abce027e772c3abded1cb0c09a17a58e094d0",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_7c1151c2",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 145,
+      "row_sha256": "f04d3caa3975de5fab1eacd806d22ccc88587c7f8cb104496ad594293556787b",
+      "sif_bytes": 109629440,
+      "sif_sha256": "2b5ce6a1492b07000e0046aa0d7d2628e94a61bee6d5f92717cf0fc6273c15c3",
+      "source_task_tree_sha256": "6efc9ef9fd019ba6f2688584af2542f6e121e059232ed6371c6bd325c0d895d8",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8c253e57",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 146,
+      "row_sha256": "09692c51d8fd746134bb7d8d78c2ee9151f1705a57076522513d6215060a74cc",
+      "sif_bytes": 111521792,
+      "sif_sha256": "f96a795499009ba613bb8fb254b406f9ab8954f13a57b18bd052ddc6bd0f44f2",
+      "source_task_tree_sha256": "937adee0256a424bb4a25a9d5b0d466823b97517ec27b590b934f88a713726ba",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_11d81a33",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 147,
+      "row_sha256": "f8f33a7ae42e7f733d23173120f625972ea6df3d246c47735e73e5f6d4ececf7",
+      "sif_bytes": 66478080,
+      "sif_sha256": "c45b36fabcc827e5ed509ee8273b088ac87fca0b5734ef9919923fdb1bf7bc54",
+      "source_task_tree_sha256": "e191e495b338d11100df37df9f7e734f704c2e7acb768294e1f5ac8657060dfc",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b505a6c1",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 148,
+      "row_sha256": "6e22fdb25fff048f7772ce4ef00a38d66b1a65fbcf8d203f37607d56683e0478",
+      "sif_bytes": 104902656,
+      "sif_sha256": "dd16e97807706fb905d6beb8efd0e8c9cfbe6144849f0fc19d75446006d2ea1e",
+      "source_task_tree_sha256": "02dd8a5b961da49b4ea8509d898ad0eb2dea59b3a3b9a384a3d9450c0c5c97a5",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_2cc4e981",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 149,
+      "row_sha256": "4dd931b2de38ac86e6dbfce97adc9549a57b200d75faf7a1850e279f41d4de3d",
+      "sif_bytes": 49934336,
+      "sif_sha256": "d442dc5ab43cbf053c789ad43f04bb3256f4c8e6ac9281b00de4e6ce33d28f6b",
+      "source_task_tree_sha256": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_d1b8653e",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 150,
+      "row_sha256": "c14f1c53d80faee4f073ffe627ff23c9a1804b9e026ecdcf5843178bec5355c9",
+      "sif_bytes": 104898560,
+      "sif_sha256": "fdb7fd5552a36c0ca7a8718002a1c163d66f01826ed4212d0c0aef384f041601",
+      "source_task_tree_sha256": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_6c29145d",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 151,
+      "row_sha256": "401d69c3881f6985dfbcaafcb4992608dc4a86dcd2e44ab146ee695aff007820",
+      "sif_bytes": 49569792,
+      "sif_sha256": "7c059d3a322702fdbaa51aa1271c3455127debc0f445ce3cb99421ca8cbbb469",
+      "source_task_tree_sha256": "95a3417dba426388be10d67ba38855d3394d3755a05561c16789a3acfc34237f",
+      "status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "task_id": "task_000000_ae44ef80",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 152,
+      "row_sha256": "b69bc31dc2d0655542d14eb1bb6eb0b3a4162fa0b635d80a0871e6b55d4b2d6f",
+      "sif_bytes": 49569792,
+      "sif_sha256": "140b413f22db236d4fa281a1fc8a1102f640ae740b58f9664d043723e4ec583a",
+      "source_task_tree_sha256": "fd76909be6648d9efabe26f4603321b926ddc594d8163d826bc950c621bd61e4",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_94e9a126",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 153,
+      "row_sha256": "a0558a28082db8009b37be89ec95ee38ce45026a6e3ec07b4320f83dc8ba96e5",
+      "sif_bytes": 49565696,
+      "sif_sha256": "bad7e666e1ee11b2a34d6aa9ef2e043da609f593ff923fa6928c483f92af402e",
+      "source_task_tree_sha256": "8ae8304665960960cb048725e3d6c4a33e8591944a47b5be09be6f2d20a830e3",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_eb9c4db3",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 154,
+      "row_sha256": "2a3f5eb07cb03c2aa8d8dcd942a0c27a4908df8b7e2bc0b0d2279cf2cbccf6bf",
+      "sif_bytes": 49569792,
+      "sif_sha256": "5bac791fd1c69d67870f00c864736ff0d8b10f6f0d1c0d9c9ccbec9f62621f08",
+      "source_task_tree_sha256": "96dd2e5bfa935e8dd0da5762f5fed93f32ac5dd5d92593b6a365bfd7ebcd662c",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_25f37b29",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 155,
+      "row_sha256": "642116223a9a9ac639189a07a88a86e2b7bb49884b630f41fe4e93de882fb9f1",
+      "sif_bytes": 104898560,
+      "sif_sha256": "003f527798f76d7ec39fbc28dc9c0d2e31044434ba23fbcba4e639e02d19c382",
+      "source_task_tree_sha256": "de42f887049d7bc947c3e01439f87ac742f0069ccb47da27cda5b9e993fd96cc",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_cb554308",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 156,
+      "row_sha256": "171e1dfdaabae59d9e52f81d2cb24c1ca9fd6ec84f589a7b10f4e997254aa4c8",
+      "sif_bytes": 49569792,
+      "sif_sha256": "9b3b0c05d384ae8cdb25a2e4d0590d3a6f4b79b7655aafaa72a972fbd34b8097",
+      "source_task_tree_sha256": "664fd722b7a4673e863f31cc75b8c555112499d561cf247e697b1cb9456a5ea1",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_5b37fd81",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 157,
+      "row_sha256": "a34e0ed4ead30f2b3968053ce8c13d3615e0f50259d3af75ed286f3955da6aa4",
+      "sif_bytes": 110669824,
+      "sif_sha256": "33599abea92806b1d08059174f102f48c803ec4ce7cbea04922864465a1c251d",
+      "source_task_tree_sha256": "178e82300acfd0f0b9a16d6d152f8fc6706d6a3fdc70ba27bfb2c58c5da2703a",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_c2722f4e",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 158,
+      "row_sha256": "0a4628b54b8ae8d1f59bccf869baecdcaa12f8888f9f18f0897e5ea200d5e96a",
+      "sif_bytes": 211365888,
+      "sif_sha256": "75b172140ef37c05f9cf87f5d4f56e5a55b3e6e89592e237ade95f8ada59bab2",
+      "source_task_tree_sha256": "8e83787fac1b873e1d2e4f4978a27505cdf1e5527b2269714d66c252560f0d3e",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_d16b7d78",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 159,
+      "row_sha256": "8d302618647769b095b8ec3fbc212e7bf0be0e8e19dc568ffbbc1a9768fad88a",
+      "sif_bytes": 211365888,
+      "sif_sha256": "f68c46b1c293f8bbad5f0de5f9e81bae9a9815aa61cf5a0f316659ec32d0d719",
+      "source_task_tree_sha256": "0cfdf8aaa0b043142f8fa49937c17f54f4fc649913eeb23e0c64fcbd90b7b11c",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_fe03a68f",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 160,
+      "row_sha256": "4e31be7db0195a08485ec4d290b55befc450b776fca536ddde0e6e0412de6bf4",
+      "sif_bytes": 51056640,
+      "sif_sha256": "4c07a633d055cf55ffd14064d6e7987ad2b6486f789220f5a8ace6b9f559bd96",
+      "source_task_tree_sha256": "31c3bf830deaed6b914ab896f431b13be8749c2a7e2fcf1fcbfaa6b7cfb60308",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_c07ea718",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 161,
+      "row_sha256": "1c8aaf966875c16450a5ff94671a0459fb3bc02a502b94b57ad90cfa552ac819",
+      "sif_bytes": 49569792,
+      "sif_sha256": "b057ae2cf37ae96ce9748562708f8943ce5560600f7acf02406f82060bbcda2d",
+      "source_task_tree_sha256": "0d33ecede06f4fb86db3f0661b922e06a11be9d2280219cb3295c6566f6ec4ff",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_93f20797",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 162,
+      "row_sha256": "f9620ecccc1278d45b6787c0ba8f5bcd5064d6ae1f7b587cf83b41a53170dc9d",
+      "sif_bytes": 49569792,
+      "sif_sha256": "443c807d0cfa636cd99025d82c08cd0e92ebc15f0a4d3ac51d3ef631582eac6e",
+      "source_task_tree_sha256": "5c2a3af010395cd7f08e0a99548b46ed3d5698df9c4cc55ded70da6abdc73b27",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8aa6e143",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 163,
+      "row_sha256": "c65a5a6a49509cdd587c8a94ed27c9c5c7b7ece9b9d6425031636d39a00b67ff",
+      "sif_bytes": 139407360,
+      "sif_sha256": "5d7adeaf9f9e48335de8ead7b1aa49b404d2a0731d1ccb1c9c475f7d8a3f233f",
+      "source_task_tree_sha256": "6071b5c77b2f551674857da1ad09bb6c3031bcd613f60c0c4975ae264aa08bab",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_fc83dfaf",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 164,
+      "row_sha256": "ef9d603460fcb4209e064c59308ff143c3529c6379c9c611c3df789120a3b45e",
+      "sif_bytes": 57655296,
+      "sif_sha256": "70845b3e65c70cb41b19036e38ec7504cc0bf5fe98674e50c123cede1ae52b7b",
+      "source_task_tree_sha256": "c479138b55cf3500ec96fe2d1eccc626512bdcca607e5ed4823928e9f4a3008d",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b34bde0f",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 165,
+      "row_sha256": "0ff0a62b925ea45d246295e341bee1425956b93ef9311b4ba9f80f5d4c74a642",
+      "sif_bytes": 104894464,
+      "sif_sha256": "f5272ea5e227eb1dd247c61dba6c0cf36261b9fef554c08467d9d1fd6a063b7f",
+      "source_task_tree_sha256": "b48bb77a3c7ce4262ea9537cff98386b404e1339efad01a02f7809055ae58997",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_a31a3cdf",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 166,
+      "row_sha256": "7e5c041f42daa23fb0254cc1d7e5567252bab936a096393d18c712d48f4a8480",
+      "sif_bytes": 111104000,
+      "sif_sha256": "58b0212715647c0da9a731a727d6e5eca0b3143c50f114665658570ceaa20715",
+      "source_task_tree_sha256": "15e4e4f953f04fa787d77db97e8c52b9be03baa167e5a2da5d03ac44e23fccad",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_89a8f291",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 167,
+      "row_sha256": "764029c0af14ac610da3186d41cfd5f3e2e3cfe681b35e0439acb59108b9afa4",
+      "sif_bytes": 55197696,
+      "sif_sha256": "704f6a1a4c387133942463c139db334b4434dd4cde009a92b568650ae2e44b71",
+      "source_task_tree_sha256": "e79b85c55130eb8e6d0446e7042f050c28536f969534ae25eded7379453989f5",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_2fe597e0",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 168,
+      "row_sha256": "9afaa48131ac6ac11ea7e61f5a61b7a275aec0a25f96a419bf3eace69eed2097",
+      "sif_bytes": 104902656,
+      "sif_sha256": "6b91ccd1cf36a050035de972f09f2a9fee1fe684de45ccba7a6b39cfbc724ce0",
+      "source_task_tree_sha256": "877e4b2e2fd4dd606920bd542fa1af66811309f77446ab607fd5015ff0cdda04",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_77789dff",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 169,
+      "row_sha256": "39ea4e2e4bad8dd57c8e4995b785d39a6501905c9f1f01b3fea283b61af7de31",
+      "sif_bytes": 49569792,
+      "sif_sha256": "ce47e2969284adc75034f75b73cc57c8068eded9972c62b9e025e05d65913126",
+      "source_task_tree_sha256": "ca93018c2c36ef102efd7fec931ac4678e88bd8e116344ff9795eee4835b0c54",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_a5ac3423",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 170,
+      "row_sha256": "e665e85e2c4fae659a42c3386738a21f25971dae1e0a87159850dd7754739f17",
+      "sif_bytes": 104898560,
+      "sif_sha256": "aeb8be2528de3daf6e819c99a8f46ff501ec8ae23fb1ac0de62c66c28e58d8a2",
+      "source_task_tree_sha256": "033985cf74e7e62296f0f46e316abfb27b434069e53306364a6e43090a8341c5",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_6da1f55e",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 171,
+      "row_sha256": "cba08a40e347440c305a16ade1884a8b2f34757017ee5f25bb997acaf1014470",
+      "sif_bytes": 49934336,
+      "sif_sha256": "d22866428333830d78552af2648f94a0c206765daeb3b253b182af81c07a2acd",
+      "source_task_tree_sha256": "0ef85e83990149d7fd8e2d244a694190b6d388036f9dc5dd6fbe0bd2c604b7ca",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_93d5d513",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 172,
+      "row_sha256": "bc35635ae66373f8a70ee6bd4c7962a96d3b7abd54bdff4ef0a60a9260312b6a",
+      "sif_bytes": 50425856,
+      "sif_sha256": "9a6e8563fa7d553189407a26e7accbae03adb6fa4ff89343b60db9d5441b0034",
+      "source_task_tree_sha256": "c35a232eafa2a0f270330d387c30ee419d2204c938ce26e25ee2cbf0c62cbb7e",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_715a8e99",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 173,
+      "row_sha256": "3d3fd2475b1d117fab7d64cbeb40d7cbd5361b9310843b321546686a7821011f",
+      "sif_bytes": 54669312,
+      "sif_sha256": "57e81d86dfe2b1927455392dfc58dc313614c5495ea3cb520ff94df37a3337d7",
+      "source_task_tree_sha256": "83ba207b96e041890aab8387f13846e209d2d8d516da012c0c251baeff741f77",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8fd511d2",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 174,
+      "row_sha256": "584d7040300647a4e8596e0a46cc98e4b1b60329da8efe776f0cf145dc1ba6f4",
+      "sif_bytes": 49594368,
+      "sif_sha256": "7099805862470c4fb1b0021e81296957ff183a73a87af5c417b0d0685feec0ab",
+      "source_task_tree_sha256": "836c84c34becab15678502bf049caba050fb420b79b158ee3eb600162b3746f7",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_a68f7aad",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 175,
+      "row_sha256": "4d162182deaac6c1c2bd67b0390e5cbc890f0be204448e5dc677a31b58f70fec",
+      "sif_bytes": 158674944,
+      "sif_sha256": "d8966364f11f62df10ad077fd029e5e9eb7ccb14ad198249727b6172db35b5ea",
+      "source_task_tree_sha256": "f052a10b60f69d17518b579f66ebbadab26e492367aed64d0cb27b553e6d8e13",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_4ade8e9f",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 176,
+      "row_sha256": "776de8da3e4ec94a0a851089e08d00cf6a67caafd1ddc67ea508490c5faa1ae4",
+      "sif_bytes": 211369984,
+      "sif_sha256": "246ef0259a81d6d90087ca7dec5020e34efb7157aa55b939a5d51f10391efed3",
+      "source_task_tree_sha256": "1e21db1617d7c190340a500f46e4a2321cf1477667c5dc27511ad408e5fe0654",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8309d13d",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 177,
+      "row_sha256": "50dae62eecf44485dde03b2dfe52feef7acb5e940b5732014e341d8e18ae3df8",
+      "sif_bytes": 214855680,
+      "sif_sha256": "40d72a96c83e8cdcbbdf0e11c4cc1ab14ba2bcbdcdb72038c96365c073cc11f9",
+      "source_task_tree_sha256": "a38db3782438d7b45c8e09123243bdc2623ee3b3c8885c10fcd890fea001d675",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_812b5469",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 178,
+      "row_sha256": "227ca61b6de80562801a9c6c69a5e1dd740bd6a586351bd6d56e2188832199a4",
+      "sif_bytes": 113704960,
+      "sif_sha256": "5ec5effa89fd4dae4b99e14f6ccdeaf0b71d6cf6e69729836bff35753f7639fb",
+      "source_task_tree_sha256": "8725be97f199ba36311b36fd4102c5bf63a948858e9be286866616213b464095",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_5099beb6",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 179,
+      "row_sha256": "f87dfb1520ff14276be4574de4e7edb85e9aa8fa81d3582511c821ca05d1c39a",
+      "sif_bytes": 211406848,
+      "sif_sha256": "b0b0843a8eaf1b627afaad2333673b55635070dd7455500ef452ff381a62258f",
+      "source_task_tree_sha256": "7a0423927ac2fdb719084745450b862973fd1a2226540f0dad2e2ee9b11289e6",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_1f9ea7e7",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 180,
+      "row_sha256": "a3e6571004602ee0b5c4ba43c2d8c4c6c404b7680bc0f1a72312ea9139861c44",
+      "sif_bytes": 49569792,
+      "sif_sha256": "61d626808f477157c1d502c17ca8c440c079a8834ce85376cba583dc6e0e8718",
+      "source_task_tree_sha256": "8428d62dc5046784c6ff3d1d6cfa4bc03835cff17bd952ff4429f74358f3a5d8",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_d9d2aa71",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 181,
+      "row_sha256": "d3845503416646db022e37a81e006086cd3850be43dac37847902babb1e8e33c",
+      "sif_bytes": 211410944,
+      "sif_sha256": "0b1678f95a4cf0d6c7dcc099dc12dbfbe81ada64dc7755bfd3b51ffdf273bf2b",
+      "source_task_tree_sha256": "8789439b3f710ea87e4fa899eced78118af8d640f1ce20c24f780a9b5c9dac59",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_7674ac16",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 182,
+      "row_sha256": "3aa190557ace1480c20a0fbaac06bf341d704d0f010d5e346abd5f38f77be109",
+      "sif_bytes": 49934336,
+      "sif_sha256": "b438adc9c3b4d583790b09dda8b696e57d35308460e1c30aa1df88d551fddf7e",
+      "source_task_tree_sha256": "5e262e918573ca6aba1306044b589f0a708f232cf0177568acb283079662596d",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_72541cd2",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 183,
+      "row_sha256": "2af88d386894a5e84718d73425b1a05dda1660c10d1dd550d9d4db7534d3a0b8",
+      "sif_bytes": 49569792,
+      "sif_sha256": "a3c68c9d04b4133f589d2695b2cc62b6f90a61b2e1aa4bafb1e393a25aa4aa81",
+      "source_task_tree_sha256": "2f4f556c8830379319ecbf4a1aae44d70336372dcfeacc3510a60b812dbbddaa",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_7d2d02ae",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 184,
+      "row_sha256": "4901050652206224e5660141f92d6255d688c99d4b46a9140d00a6382cb0ad87",
+      "sif_bytes": 49569792,
+      "sif_sha256": "3705e8f62866d8b71ac377890273bd1d0c147cf7be9835c4200079b0f60d984a",
+      "source_task_tree_sha256": "5320d2e2de255351834329a8946777fecadbe2998bd9589caa5d974f42567976",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_6d141838",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 185,
+      "row_sha256": "dbb503ff406513efaf9cce0a07385e68485df12268d21e1df17de9de38f3ffcc",
+      "sif_bytes": 104943616,
+      "sif_sha256": "f136ad88a9df66527737ad770eaae76a48c84fe0ea79fb7e6d3ae195e4ac7094",
+      "source_task_tree_sha256": "5510f1aa1450ba88368d4d04f8d7c371f0161dfc3eba2ca3e37565e5775a7ad9",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_c93ba862",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 186,
+      "row_sha256": "614a28b42a8bd7e223476ad4b9420abc4a4a3194436b3c963e23e11bc573f9d3",
+      "sif_bytes": 107933696,
+      "sif_sha256": "e4d5152120d38e75f1f063551b50cae762c15aad337d1a978aa90828cd7f0b7f",
+      "source_task_tree_sha256": "edbb138cd139de157b3eed7aea8de241c14030f34f0c5287f3450db8628445bf",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_5549dc69",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 187,
+      "row_sha256": "31212574aa11535b7d368de8ffa5edb6252e1e20083e838135a9189d59229e41",
+      "sif_bytes": 148402176,
+      "sif_sha256": "0ae17972dfed91b93a6832fcfb163c848a20ccd93f83ccc9ea0d3631d446c354",
+      "source_task_tree_sha256": "64be028817333076ec80dde4666535f52d41f383f24b21cd4df7afee1fe77e47",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_55d66a27",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 188,
+      "row_sha256": "04f158995c4cf6fc232b8df033caf5b9eb808c832a4e33499a906ec18bd19d70",
+      "sif_bytes": 107933696,
+      "sif_sha256": "266a95414078b2129b5069afb0e62862f87df7e4c92447ec2147f0bb1569cb03",
+      "source_task_tree_sha256": "bf086f6f7d59f2aa6c53bc04dd117fb4e1672821d19f2c500de71e479167dd59",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_ac0980f0",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 189,
+      "row_sha256": "db75627746c1dd7ff3a987529f5cc0b8286ea53a9ebde11cca1f1c6367a4c92e",
+      "sif_bytes": 49569792,
+      "sif_sha256": "fd0dd8b2b0c74080e96ec1312d209632c90b9d570c6067b85b0aa4631a2cfa4e",
+      "source_task_tree_sha256": "23503eba953bf4a38fc825b13980777d11be4a621d778cd1cf01d7fc520fefef",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_bacd32a8",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 190,
+      "row_sha256": "760559c9d5e6988a5fe0238608a1d7d37abe520164813d177a552a3a71ab392c",
+      "sif_bytes": 49569792,
+      "sif_sha256": "68cfe05f2d6cf049b9aca5b8dc4a80b9c631a98203ab0e3375272adebb9e1417",
+      "source_task_tree_sha256": "df52fa5cb711c72b6bf8c9b85b6ab0c498f1421dd920bb78259e2bf58a137cdc",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_92dc12e1",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFICATION_FAILED",
+      "ordered_index": 191,
+      "row_sha256": "51895e7a43c622852aa2a5bb6f420219cb7729ee9006552473ed6ad064eee6e8",
+      "sif_bytes": 49569792,
+      "sif_sha256": "9c6546b8d7b292c948faede3fd4bb63da714ecdd7638c8ba4c89aca27c4ab432",
+      "source_task_tree_sha256": "9f7814cbff49561c5b2b9152148d00f20f1b3c167ceb6546c395238b3156baae",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_17347837",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 192,
+      "row_sha256": "03554b930fbb240619a694f12afc03974c4f8142c9cb891a3f6e73a2176b66db",
+      "sif_bytes": 49623040,
+      "sif_sha256": "08d323c530e53637684d00e1131aa154c4e5ff6000008651e202c49a47b2fefb",
+      "source_task_tree_sha256": "abb8a3c82e980799686de1c2a69bbe8fe957920e1cad13122955dfbee3826f0b",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_6e1f2f09",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 193,
+      "row_sha256": "17386c5a9037d03f7546d8b06e5d1358aa23b4a184726af74eafee21219378b4",
+      "sif_bytes": 104943616,
+      "sif_sha256": "fb90888a1a59c803ae133edaf55874fdf3e27be47c576f22084ff28ef299fafa",
+      "source_task_tree_sha256": "3f723b077a611b05e5f050e84d046822dec9757138249d1b85787408a983147c",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_49f5ab89",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 194,
+      "row_sha256": "0fbc49298a43b08bd2c02b925dce8e34be0d7d71e25057033091a9bd43cab853",
+      "sif_bytes": 141889536,
+      "sif_sha256": "a634df3dd71c03159b63520c901df092bc2ae56d2e6bfe5ad39bcf08f3d5c278",
+      "source_task_tree_sha256": "acfa7275cd4f25df024ed2abe18187589b32e2987045d3b58e15ce311ecfcc45",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_7ccc8c43",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 195,
+      "row_sha256": "730a5c6ab035211c1fbe323e06ee4225762c99ffdb85bb381579be7438b30811",
+      "sif_bytes": 49569792,
+      "sif_sha256": "66709642b8982853872dcacad25352fa4b187173b30fb6668051bb238d357a47",
+      "source_task_tree_sha256": "e7958fee31b2d5e155b3ce5f1604ae4a12770ccf482f320001fb288ddf438e2a",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_9ed95fe4",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 196,
+      "row_sha256": "804baa04e234054ad89e79fc9c03570f210577cac738021079bc512941f238cf",
+      "sif_bytes": 49569792,
+      "sif_sha256": "47c5716538cb556cf36d88c3a9a593552828afac36da980f859c1e4f3c057534",
+      "source_task_tree_sha256": "4dd66ab9f552811e14d640964ce9f7ace566ea6c84ba3b3b495d022dfe57d865",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_2a2916a5",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 197,
+      "row_sha256": "89987c390b733e76fd37df1b9e40b98e471cf432fc3febe21af7a05350a073f3",
+      "sif_bytes": 52686848,
+      "sif_sha256": "b97d86a930dab5e5fc2b5e9a72e8636bccad8d5c2c09f743eb2058898b7d9767",
+      "source_task_tree_sha256": "8e83de1da55d4d3aa9bef739ec6cb8ba30c6080c707b1b4914342f46e735b33b",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_6c914471",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 198,
+      "row_sha256": "26e7fff5437eb8d1d4ccc58ac7738f8fa9d12db16dd4d02d29c65fae13afc32d",
+      "sif_bytes": 49569792,
+      "sif_sha256": "5155d4539c1e00d99fa8ee80098b76d3732d8d5460238419a1a8ab41b74642f8",
+      "source_task_tree_sha256": "525fdf32a5f065cf5db8f003e441dd16cbc39cbbd10d8738064cd2706df38d07",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_fb7cd4f2",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 199,
+      "row_sha256": "a4f5b88460f34debe7b25427d6840ce34ec5d67cc4fa3b575d346536ff08e7ca",
+      "sif_bytes": 104947712,
+      "sif_sha256": "9b263ed4c6e910e3226eeb5fceffefbdf5e7ba0c55bb06a6023efd52ee52b883",
+      "source_task_tree_sha256": "7b0d22eedf14c0cf658f5ae49e972ce545401527d2dada4549240a4b85939acc",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_3341b098",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 200,
+      "row_sha256": "fd34f50448464fe079f11b055419ff19f5267b0962dbe3c91fad950614f11dfd",
+      "sif_bytes": 49569792,
+      "sif_sha256": "7022792d088c5af5f3a2a8621fae861f75917cd432e42d5690f871ef23819cd1",
+      "source_task_tree_sha256": "499e6b7c46ea70bcf9d20cd6bed804fcf82d820a0b0dca15372430d0f1bc43d2",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_86d3721a",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 201,
+      "row_sha256": "b229f020ec5bdc224bef356ab3296e0ab0a4d5a30445ab723688e09bd9470a6a",
+      "sif_bytes": 49569792,
+      "sif_sha256": "27b3619cf9592340c0b9912f51744dc1e05a58ffca5cf0506feb11af5059dbfd",
+      "source_task_tree_sha256": "9a40d59b0d8de99f2bad489198ab0ed4cebf110f875d9d15cccb59692421f6ce",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_789a0093",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 202,
+      "row_sha256": "e5dcb8397fe0df57bed31b11cf524e726a8e5a685658ed07c02b8cabb3ea3946",
+      "sif_bytes": 49569792,
+      "sif_sha256": "17699aa94d2a76caabfc555ccfd619a18ef37c550781b45b7135851a864819c9",
+      "source_task_tree_sha256": "b639eee5bff6298888ff808cb2f78324cef2ad26301d168526d55f37977e58a8",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_0726316c",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 203,
+      "row_sha256": "4e51693ec73137ef15d8a71bdef8554d180f23d787f336d7726d0c063979864a",
+      "sif_bytes": 55341056,
+      "sif_sha256": "09f52b8b60330e27a54bbf7a45bfc4c14c5528897d188e409adf6fae23dfc66f",
+      "source_task_tree_sha256": "08d9cbc68709ac4341b68273f332eb97b4159831106621bbdb2d03bce58041e2",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_bacc0d95",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 204,
+      "row_sha256": "e09e2be73dcc34558865292db1e8f89bfe0e793d9e013a2d68156479a8c9f889",
+      "sif_bytes": 49569792,
+      "sif_sha256": "9e6d391603a7514c8f64e8c2e5cc355160b0f7f590ed3ecbff6898a56c541751",
+      "source_task_tree_sha256": "858b8e5b9d442e7c17706e01b308f3771a85fbd388e0f719c391acb6e423e770",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_9f7626fe",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 205,
+      "row_sha256": "f49709eb789d02a09effec92b5d705d6ba9de2ef4252cd47bd5c57997d96f0ae",
+      "sif_bytes": 49569792,
+      "sif_sha256": "0d0b9c86a7df0e01b1c64885884cc733648ae8f7da1b6426560ac47201256b30",
+      "source_task_tree_sha256": "17cce013fce87da1b28197e03f4d7d316a8ee0907fc69ff6998ce0d78fecda30",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_72d0904b",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFICATION_FAILED",
+      "ordered_index": 206,
+      "row_sha256": "a6aaddf588d5d407ff21c31b0624dca2033d395dbc69280ae097f3780ac21c52",
+      "sif_bytes": 49569792,
+      "sif_sha256": "e4597d1142864ebea04308c2b18e0ebb5e729d0b0f3019385bd62669cd2a084c",
+      "source_task_tree_sha256": "b545a970434682d32bd41aeff0edfc0ba793e6849bfbbdc277ccbc52b8c14ef7",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_8ee6f46a",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 207,
+      "row_sha256": "3d413581b077e7bb305251a6b0f9a17bf70742df09e62359068f7710e966ae84",
+      "sif_bytes": 107143168,
+      "sif_sha256": "3408feff22dd0af1ef37bd77fd30ae854e67d978e562051cb381be0d495b6771",
+      "source_task_tree_sha256": "382841a5903f7f76f8c2300f65e5a1e9155c9b977c8824e6e84ca02ad91aff91",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b125ee17",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 208,
+      "row_sha256": "e847be9f2020e7731437336dc32660deea922134d520fc3ba081e7e293506552",
+      "sif_bytes": 49565696,
+      "sif_sha256": "68f4fdc20bcffc90fff4dc5c2a6061ccd912f55857b54da327fdfd5a981de95c",
+      "source_task_tree_sha256": "8b2e552d696969abde7897c89fe251aaf205053f4a89d7d6dea7c4393463b7d4",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_54d91f57",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 209,
+      "row_sha256": "0dbb74d5298ccac4401267c7b44f27b85c27eddbf4ba163e0f7d6550cbd04a17",
+      "sif_bytes": 49565696,
+      "sif_sha256": "d2e7bd79845691f38eafc3530a290d5ebed378cea68b0b29445db7dfe2d66fad",
+      "source_task_tree_sha256": "0ff19b6abaf186d31b2d795a707c290d219cd7f8a8c57d1d5e74f306d49d6b25",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_ba64c6a0",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 210,
+      "row_sha256": "fde33008558d6008d73993759e8587cc29a381bf2425873f845eb0a6fcb55e87",
+      "sif_bytes": 50425856,
+      "sif_sha256": "e39151e525ec22afc30e2749bb5acaeb0c08e47d96c8ccf3fd89de9042ff930f",
+      "source_task_tree_sha256": "134d1f0bb04bde39abe812df08b4dece3cc1e3c29d3c88399856b7d18ff2ae20",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_84d4748a",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 211,
+      "row_sha256": "0cc8bb61f7c092f1560775b51f1de78a881780ceeccc13fd7333d2595cd42d5b",
+      "sif_bytes": 54964224,
+      "sif_sha256": "2b265e868aebca4be883711bf67c7519fcc5065ce826334d84dfb590fffdc0b7",
+      "source_task_tree_sha256": "4c0355499bd9276d83da8430a3f78de0ffed60c1f5b35c4ae40f613609221c81",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_d5a93e07",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 212,
+      "row_sha256": "f3818a24f40ce9eb251e58f2f0821a1965654407b0e79a97e7e17cb97e33c68e",
+      "sif_bytes": 104943616,
+      "sif_sha256": "2cba004ae70385fae6da383ec21b4f28649b8ac3ef69802647d506b9eedb5068",
+      "source_task_tree_sha256": "f22007ed080a3ad2253dc04f8be5f93cd3a10ed773dd24fa2557f0a533f5bf8a",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_5664908c",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 213,
+      "row_sha256": "64d4d99e34cb8cf8f6bbc1a3592473783b54caa1a9a57d0b911ada46bb42ff96",
+      "sif_bytes": 49565696,
+      "sif_sha256": "49924de6989a8a290f1ae160043cebed34e6eac42b55c223e89e00b50a53dc31",
+      "source_task_tree_sha256": "c4522812d182a1706f2501807f309058994c15ae0bc09beb4774449ed7fea956",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_ab99bfd9",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 214,
+      "row_sha256": "5db905fb7624b5bab36274520973ba001efc893103f1464564db33c1bd15dc60",
+      "sif_bytes": 51101696,
+      "sif_sha256": "0cb86d5d1276a22ca8178b707ff338e085c7e7b3db404f2f4086ac5fbd5d1df6",
+      "source_task_tree_sha256": "eb9ecde7e0d316e1c897477ccdafe9a89198590a4a36a5759f7109c906f11d7c",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_44ceb612",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 215,
+      "row_sha256": "904e27b19561971bfe45c8670d559f5bd0a66ced1267f314f35a70ef38219600",
+      "sif_bytes": 104947712,
+      "sif_sha256": "f51b6d4db7d8f3e07654e1b67d78a3b467608fc74b5d6f64c53456c817f2dc14",
+      "source_task_tree_sha256": "0151fcaaf454b42da60c8e28bab5375510ff64884aeb5e956d570b7e8b5a7a91",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_ce8edbb1",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 216,
+      "row_sha256": "45982396c40176073924228756c68581d6edfd016e97afa018a8155a971d945d",
+      "sif_bytes": 211410944,
+      "sif_sha256": "2ed95a803b12e15ad78e42592cca31ba85e2ed23e8059d824612e0fe36121053",
+      "source_task_tree_sha256": "9d267e265d989b02191267dad532d682f10072437a2e5d7a61161afd4c0d3057",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_fafa1b94",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "RUNTIME_QUALIFICATION_FAILED",
+      "ordered_index": 217,
+      "row_sha256": "ba2d21253a931289367cf27bb9735b9967bb4047b03d8b7ad6cd9270729e2b5b",
+      "sif_bytes": 52559872,
+      "sif_sha256": "843c9e21b87687b67a5d9032e5a5d6fc27a6a878b9dad3968e872a9932e50880",
+      "source_task_tree_sha256": "eb7f3f44121cc69a2b41949e3a06c3181bd4831e6a2686b0c3485cd10e49ef83",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_da7d6415",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "old_status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "ordered_index": 218,
+      "row_sha256": "b1861d4f4b18f4da2fdd2aa8044ece1135bdce1f287118cc254a7b354a72acba",
+      "sif_bytes": 49569792,
+      "sif_sha256": "daa12265794caf96e348f9da65978dffff99102648f5a7f0bb2a9bf46de65467",
+      "source_task_tree_sha256": "bb87f4c53824dbb800ea381efa50ea14161495125f95ba013000dd81f41a74d9",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_cfe02312",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    }
+  ],
+  "anomalies": [
+    {
+      "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf",
+      "final_verifier": {
+        "error": "verifier command timed out",
+        "error_type": "VerifierContractError",
+        "status": "DEPENDENCY_TRANSPORT_BLOCKED"
+      },
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 137,
+      "pre_repair_final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_reference_solution": {
+        "episode_id": "episode_9f55ba366846450b927cd540d16c00c5",
+        "observation_sha256": "f1626a421e1ffbd17b99a8c2d066f76d3a7c499daff245a9f2f38fce4c6e9652",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_row_sha256": "d2113caba587cd0cddfb5a34c40ad3eabec9486f713fb0472e61b74cfa7bec5d",
+      "pre_repair_status": "RUNTIME_QUALIFIED",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log": {
+        "bytes": 1490,
+        "exists": true,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0137_task_000000_bd9b4fcf.qualification.log",
+        "sha256": "a0cdcc52b6eec67a751614515e2b4c4c2c5e449999e1ec34d9e7cd887e752765",
+        "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0137_task_000000_bd9b4fcf --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_bd9b4fcf --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0137_task_000000_bd9b4fcf.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_bd9b4fcf\n{\"status\": \"BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY\", \"task_id\": \"task_000000_bd9b4fcf\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0137_task_000000_bd9b4fcf.json\", \"statuses\": {\"BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY\": 1}, \"tasks\": 1}"
+      },
+      "qualifier_returncode": 2,
+      "reference_solution": {
+        "episode_id": "episode_60fdd271ad1a4cdaa9f8c1e182f90e43",
+        "observation_sha256": "f1626a421e1ffbd17b99a8c2d066f76d3a7c499daff245a9f2f38fce4c6e9652",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "row_sha256": "3486a5590b72d34c15a93a0a15ddb6008892cb61418bded0a14e6996693edbe2",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 156037120,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_bd9b4fcf.sif",
+        "sha256": "3ed297b7bf4fd0b6c0b750eae2873efae527aecf56011c315bb3aaf187684d53"
+      },
+      "source_files": {
+        "environment/container.def": {
+          "bytes": 1134,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf/environment/container.def",
+          "sha256": "7987ba4a3b5fdafaa8e68928283e52ba6ff91cdab2ebeb11671da77f24286427"
+        },
+        "solution/solve.sh": {
+          "bytes": 290,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf/solution/solve.sh",
+          "sha256": "123c0bc3878c1e5357e18656a833b1f8f1487aed5587897f68107b182897e162"
+        },
+        "task.toml": {
+          "bytes": 313,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf/task.toml",
+          "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+        },
+        "tests/test.sh": {
+          "bytes": 388,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf/tests/test.sh",
+          "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+        },
+        "tests/test_final_state.py": {
+          "bytes": 4479,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf/tests/test_final_state.py",
+          "sha256": "69855577ef9a78e5ac8da9a0fc5879c093a5fcb689ffa0540ce1bb5a7ecc7b54"
+        }
+      },
+      "source_task_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+      "status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "task_id": "task_000000_bd9b4fcf",
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80",
+      "final_verifier": null,
+      "old_status": "RUNTIME_QUALIFIED",
+      "ordered_index": 151,
+      "pre_repair_final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_reference_solution": {
+        "episode_id": "episode_0aaca81437cd4971b53c51b497430ff9",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_row_sha256": "2c23ec27d155783e6e7bdc4a9a3a66c6d4d90613656b778a6877aca89ad0bea1",
+      "pre_repair_status": "RUNTIME_QUALIFIED",
+      "pristine_verifier": {
+        "error": "verifier command timed out",
+        "error_type": "VerifierContractError",
+        "status": "DEPENDENCY_TRANSPORT_BLOCKED"
+      },
+      "qualifier_log": {
+        "bytes": 1490,
+        "exists": true,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0151_task_000000_ae44ef80.qualification.log",
+        "sha256": "a0cd0674ce17147c04300820e2a497dd412f01e1bcdb3441e71f9a66c39ca0c4",
+        "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0151_task_000000_ae44ef80 --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_ae44ef80 --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0151_task_000000_ae44ef80.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_ae44ef80\n{\"status\": \"BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY\", \"task_id\": \"task_000000_ae44ef80\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0151_task_000000_ae44ef80.json\", \"statuses\": {\"BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY\": 1}, \"tasks\": 1}"
+      },
+      "qualifier_returncode": 2,
+      "reference_solution": null,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": null,
+      "row_sha256": "401d69c3881f6985dfbcaafcb4992608dc4a86dcd2e44ab146ee695aff007820",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_ae44ef80.sif",
+        "sha256": "7c059d3a322702fdbaa51aa1271c3455127debc0f445ce3cb99421ca8cbbb469"
+      },
+      "source_files": {
+        "environment/container.def": {
+          "bytes": 1628,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80/environment/container.def",
+          "sha256": "bf8855814d1612d74d37fb26c423bef3c4d1aa7b36122b24b4c901ded310f058"
+        },
+        "solution/solve.sh": {
+          "bytes": 823,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80/solution/solve.sh",
+          "sha256": "418c776f57f173bb9ac63f6924594e486536e47fb15b09b030767b39b9d2b6b1"
+        },
+        "task.toml": {
+          "bytes": 313,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80/task.toml",
+          "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+        },
+        "tests/test.sh": {
+          "bytes": 388,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80/tests/test.sh",
+          "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+        },
+        "tests/test_final_state.py": {
+          "bytes": 7497,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80/tests/test_final_state.py",
+          "sha256": "58e5c2909f4c8897f81203120fdbf277d4c3cd0ed540d354f43534593422a7a5"
+        }
+      },
+      "source_task_tree_sha256": "95a3417dba426388be10d67ba38855d3394d3755a05561c16789a3acfc34237f",
+      "status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+      "task_id": "task_000000_ae44ef80",
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_17347837",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "old_status": "RUNTIME_QUALIFICATION_FAILED",
+      "ordered_index": 191,
+      "pre_repair_final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_reference_solution": {
+        "episode_id": "episode_e0523b89462343cba3a1c13d023de3f4",
+        "observation_sha256": "7a9957906d31e67fdf329dbe4c49911f43e58560ef6d0ab002962c0ef65190b1",
+        "returncode": 127,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "pre_repair_row_sha256": "c08e658e1663013c7ee225dc5c00cd320a12d92d0291947c97df99dc763b0f50",
+      "pre_repair_status": "RUNTIME_QUALIFICATION_FAILED",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log": {
+        "bytes": 1474,
+        "exists": true,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0191_task_000000_17347837.qualification.log",
+        "sha256": "a83a63da1fb526dca0d4d79397fdb240461e10e74c48a2b29812bb4326e4ac91",
+        "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0191_task_000000_17347837 --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_17347837 --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0191_task_000000_17347837.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_17347837\n{\"status\": \"RUNTIME_QUALIFICATION_FAILED\", \"task_id\": \"task_000000_17347837\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0191_task_000000_17347837.json\", \"statuses\": {\"RUNTIME_QUALIFICATION_FAILED\": 1}, \"tasks\": 1}"
+      },
+      "qualifier_returncode": 2,
+      "reference_solution": {
+        "episode_id": "episode_446ff77183414bc38e8a4fd188692d95",
+        "observation_sha256": "0f22cb9b83f0551f9b9d67c85ebe01120844076918a9ee9767b9d0ac31478f42",
+        "returncode": 127,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "row_sha256": "51895e7a43c622852aa2a5bb6f420219cb7729ee9006552473ed6ad064eee6e8",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_17347837.sif",
+        "sha256": "9c6546b8d7b292c948faede3fd4bb63da714ecdd7638c8ba4c89aca27c4ab432"
+      },
+      "source_files": {
+        "environment/container.def": {
+          "bytes": 1239,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_17347837/environment/container.def",
+          "sha256": "76f46e97015b567d9bc4ca484d0c3b3de871bf10d10ded4489167844d7914069"
+        },
+        "solution/solve.sh": {
+          "bytes": 1846,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_17347837/solution/solve.sh",
+          "sha256": "cdee83ac8bbc1a302e3c059507db06156fd969bf810ce1e6e13221d1bb8d0fe2"
+        },
+        "task.toml": {
+          "bytes": 313,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_17347837/task.toml",
+          "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+        },
+        "tests/test.sh": {
+          "bytes": 388,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_17347837/tests/test.sh",
+          "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+        },
+        "tests/test_final_state.py": {
+          "bytes": 9154,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_17347837/tests/test_final_state.py",
+          "sha256": "509fa4368a8c42a6974de75181907bb0a5aad6859952b38b0b2d14ee3867ce75"
+        }
+      },
+      "source_task_tree_sha256": "9f7814cbff49561c5b2b9152148d00f20f1b3c167ceb6546c395238b3156baae",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_17347837",
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_8ee6f46a",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "old_status": "RUNTIME_QUALIFICATION_FAILED",
+      "ordered_index": 206,
+      "pre_repair_final_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "pre_repair_reference_solution": {
+        "episode_id": "episode_b3fa3787de7f4464bec412645b739880",
+        "observation_sha256": "08c915b39c8d53b01f3038990ce9390600350f9c21857a177a06532cd11a5ded",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_row_sha256": "cd2a746d9f0621da94f61bfa1d5d36941942dc9898d81e756e9b14ec487d0ea4",
+      "pre_repair_status": "RUNTIME_QUALIFICATION_FAILED",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log": {
+        "bytes": 1474,
+        "exists": true,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0206_task_000000_8ee6f46a.qualification.log",
+        "sha256": "2fd59fd1427baf3a2bfa6eb46ca2e512632701f9ccfec6c7e4af584d22994846",
+        "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0206_task_000000_8ee6f46a --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_8ee6f46a --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0206_task_000000_8ee6f46a.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_8ee6f46a\n{\"status\": \"RUNTIME_QUALIFICATION_FAILED\", \"task_id\": \"task_000000_8ee6f46a\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0206_task_000000_8ee6f46a.json\", \"statuses\": {\"RUNTIME_QUALIFICATION_FAILED\": 1}, \"tasks\": 1}"
+      },
+      "qualifier_returncode": 2,
+      "reference_solution": {
+        "episode_id": "episode_58f759213a6c4f188e811f3371e29bdb",
+        "observation_sha256": "08c915b39c8d53b01f3038990ce9390600350f9c21857a177a06532cd11a5ded",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "row_sha256": "a6aaddf588d5d407ff21c31b0624dca2033d395dbc69280ae097f3780ac21c52",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8ee6f46a.sif",
+        "sha256": "e4597d1142864ebea04308c2b18e0ebb5e729d0b0f3019385bd62669cd2a084c"
+      },
+      "source_files": {
+        "environment/container.def": {
+          "bytes": 1336,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_8ee6f46a/environment/container.def",
+          "sha256": "c79982a326ad3c7dbc178a3024604aaae3f20ff94cba334ffa1af5bd118f1764"
+        },
+        "solution/solve.sh": {
+          "bytes": 333,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_8ee6f46a/solution/solve.sh",
+          "sha256": "b8b9ad92d8816bfe8e8ca3e8856fd9502466b61c21ac055b58e5d58421d1fae1"
+        },
+        "task.toml": {
+          "bytes": 313,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_8ee6f46a/task.toml",
+          "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+        },
+        "tests/test.sh": {
+          "bytes": 388,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_8ee6f46a/tests/test.sh",
+          "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+        },
+        "tests/test_final_state.py": {
+          "bytes": 6881,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_8ee6f46a/tests/test_final_state.py",
+          "sha256": "62066800d154ca8f98c2ff41ed8cd5a483d41dc78dfbff63733ac82d45bbe7bb"
+        }
+      },
+      "source_task_tree_sha256": "b545a970434682d32bd41aeff0edfc0ba793e6849bfbbdc277ccbc52b8c14ef7",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_8ee6f46a",
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_da7d6415",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "old_status": "RUNTIME_QUALIFICATION_FAILED",
+      "ordered_index": 217,
+      "pre_repair_final_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "pre_repair_reference_solution": {
+        "episode_id": "episode_d8a980278322477eaa89feee79030f2e",
+        "observation_sha256": "d6c948c5616c65b09996c19ba9d03e7f2f874df6c65a9ded5ef8d5c1e212eb68",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "pre_repair_row_sha256": "7e41dc3e8c257c39f151a3111f338254442efb6acf617a3cb72fed8b645c9d9b",
+      "pre_repair_status": "RUNTIME_QUALIFICATION_FAILED",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log": {
+        "bytes": 1474,
+        "exists": true,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0217_task_000000_da7d6415.qualification.log",
+        "sha256": "226b872a12a11c98156e10c8bbd35adb6cd8d13370f2982e3d2e80e32d243e2b",
+        "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0217_task_000000_da7d6415 --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_da7d6415 --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0217_task_000000_da7d6415.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_da7d6415\n{\"status\": \"RUNTIME_QUALIFICATION_FAILED\", \"task_id\": \"task_000000_da7d6415\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0217_task_000000_da7d6415.json\", \"statuses\": {\"RUNTIME_QUALIFICATION_FAILED\": 1}, \"tasks\": 1}"
+      },
+      "qualifier_returncode": 2,
+      "reference_solution": {
+        "episode_id": "episode_7b713d6c13fd40d7bd1a5fa57af2fb6c",
+        "observation_sha256": "d6c948c5616c65b09996c19ba9d03e7f2f874df6c65a9ded5ef8d5c1e212eb68",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "row_sha256": "ba2d21253a931289367cf27bb9735b9967bb4047b03d8b7ad6cd9270729e2b5b",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 52559872,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_da7d6415.sif",
+        "sha256": "843c9e21b87687b67a5d9032e5a5d6fc27a6a878b9dad3968e872a9932e50880"
+      },
+      "source_files": {
+        "environment/container.def": {
+          "bytes": 1327,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_da7d6415/environment/container.def",
+          "sha256": "686bf0b2058db23f8b30e7dafdbe1c0d27ef2ae9ec3197f3da01c5f6284f8da0"
+        },
+        "solution/solve.sh": {
+          "bytes": 185,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_da7d6415/solution/solve.sh",
+          "sha256": "f55eaa30b392a195d1154f84751c6079cbb60023c3b873ce485b318215aa7885"
+        },
+        "task.toml": {
+          "bytes": 313,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_da7d6415/task.toml",
+          "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+        },
+        "tests/test.sh": {
+          "bytes": 388,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_da7d6415/tests/test.sh",
+          "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+        },
+        "tests/test_final_state.py": {
+          "bytes": 4776,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_da7d6415/tests/test_final_state.py",
+          "sha256": "18663483e421b373e7d0a8242ca1ee288218b8ef789e62dd7caea930d8079d62"
+        }
+      },
+      "source_task_tree_sha256": "eb7f3f44121cc69a2b41949e3a06c3181bd4831e6a2686b0c3485cd10e49ef83",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "task_id": "task_000000_da7d6415",
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    }
+  ],
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "ordered_index_219_plus_started": false,
+  "relay_manifest": {
+    "manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+    "relay_version": "formal-v23-shared-runtime-repair-20260921-r1"
+  },
+  "replay_ledger_file": {
+    "bytes": 360113,
+    "exists": true,
+    "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/evidence/replay86_rows.jsonl",
+    "sha256": "c6a8d4436164ea97fd45fe32cf6c8861ccf34cce865b65eba6eabe7f0721cf78"
+  },
+  "replay_summary": {
+    "blocker_task_ids": [
+      "task_000000_bd9b4fcf",
+      "task_000000_ae44ef80"
+    ],
+    "counters_zero": true,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+    "rows": 86,
+    "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+    "schema_version": "formal_v23_single_runtime_requalification_v1",
+    "status": "FORMAL_V23_SINGLE_RUNTIME_REQUALIFICATION_BLOCKED",
+    "status_counts": {
+      "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY": 2,
+      "RUNTIME_QUALIFICATION_FAILED": 3,
+      "RUNTIME_QUALIFIED": 81
+    },
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "replay_summary_file": {
+    "bytes": 759,
+    "exists": true,
+    "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/evidence/replay86_summary.json",
+    "sha256": "65103bb04521ca9a9a8bc9dbbb94bb1e6fd7374a6fefdb287b15a8d6e02d5aa0"
+  },
+  "row_count": 86,
+  "row_status_counts": {
+    "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY": 2,
+    "RUNTIME_QUALIFICATION_FAILED": 3,
+    "RUNTIME_QUALIFIED": 81
+  },
+  "runtime_manifest": {
+    "manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+    "runtime_version": "formal-v23-qualification-runtime-20260921-r1"
+  },
+  "same_verifier_comparisons": [
+    {
+      "blocker_ordered_index": 137,
+      "blocker_task_id": "task_000000_bd9b4fcf",
+      "canonical_tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+      "passing_comparison": {
+        "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202",
+        "final_verifier": {
+          "returncode": 0,
+          "reward": 1.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "old_status": "RUNTIME_QUALIFIED",
+        "ordered_index": 133,
+        "pristine_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "qualifier_log": {
+          "bytes": 1452,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0133_task_000000_b4502202.qualification.log",
+          "sha256": "f0f8fb38cfc0e25d252ed71502d1c4ee48fa499d0a0333feb7d49e940bee03d2",
+          "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0133_task_000000_b4502202 --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_b4502202 --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0133_task_000000_b4502202.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_b4502202\n{\"status\": \"RUNTIME_QUALIFIED\", \"task_id\": \"task_000000_b4502202\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0133_task_000000_b4502202.json\", \"statuses\": {\"RUNTIME_QUALIFIED\": 1}, \"tasks\": 1}"
+        },
+        "qualifier_returncode": 0,
+        "reference_solution": {
+          "episode_id": "episode_f69ec4ec854843fdb30ea57d5e0e6fe7",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+        "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+        "reset_isolation": {
+          "status": "PASS",
+          "step": {
+            "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+            "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          }
+        },
+        "row_sha256": "18bdf112b5d95e9ddd63a91a69098ec3465664f5f6805d525167aa9b7923b26b",
+        "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+        "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+        "sif": {
+          "bytes": 52211712,
+          "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b4502202.sif",
+          "sha256": "3e583c1f12ebd020ba25154dde545a01d10e912a9ef592656b419d5ce2ec199b"
+        },
+        "source_files": {
+          "environment/container.def": {
+            "bytes": 576,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/environment/container.def",
+            "sha256": "f9d75e54076226ccdc706e7dfa0c8967b4f55f9c0ed5c3a82dbd3088812c134c"
+          },
+          "solution/solve.sh": {
+            "bytes": 125,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/solution/solve.sh",
+            "sha256": "68e16435dae68dce9b89412c996904d4ffbacf6fb1265ca01bc254b34619851f"
+          },
+          "task.toml": {
+            "bytes": 313,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/task.toml",
+            "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+          },
+          "tests/test.sh": {
+            "bytes": 388,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/tests/test.sh",
+            "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+          },
+          "tests/test_final_state.py": {
+            "bytes": 4711,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/tests/test_final_state.py",
+            "sha256": "eb0e25ac3b88a853685a9f0d19628888625a9ffe2fef4a3340bcf516d06a0d1c"
+          }
+        },
+        "source_task_tree_sha256": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+        "status": "RUNTIME_QUALIFIED",
+        "task_id": "task_000000_b4502202",
+        "teardown": {
+          "instance_list_sha256": [
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+          ],
+          "status": "PASS"
+        },
+        "timeout_contract": {
+          "declared_verifier_timeout_sec": 300.0,
+          "effective_verifier_timeout_sec": 300.0,
+          "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+          "timeout_source": "task.toml:[verifier].timeout_sec"
+        }
+      },
+      "passing_comparison_candidates": [
+        {
+          "ordered_index": 133,
+          "task_id": "task_000000_b4502202"
+        },
+        {
+          "ordered_index": 134,
+          "task_id": "task_000000_f592bd63"
+        },
+        {
+          "ordered_index": 135,
+          "task_id": "task_000000_77c55706"
+        },
+        {
+          "ordered_index": 136,
+          "task_id": "task_000000_edfab650"
+        },
+        {
+          "ordered_index": 138,
+          "task_id": "task_000000_164fd07b"
+        },
+        {
+          "ordered_index": 139,
+          "task_id": "task_000000_8113449f"
+        },
+        {
+          "ordered_index": 140,
+          "task_id": "task_000000_c9374b3c"
+        },
+        {
+          "ordered_index": 141,
+          "task_id": "task_000000_9435cb15"
+        },
+        {
+          "ordered_index": 142,
+          "task_id": "task_000000_8b2995db"
+        },
+        {
+          "ordered_index": 143,
+          "task_id": "task_000000_b6d23170"
+        }
+      ]
+    },
+    {
+      "blocker_ordered_index": 151,
+      "blocker_task_id": "task_000000_ae44ef80",
+      "canonical_tests_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+      "passing_comparison": {
+        "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202",
+        "final_verifier": {
+          "returncode": 0,
+          "reward": 1.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "old_status": "RUNTIME_QUALIFIED",
+        "ordered_index": 133,
+        "pristine_verifier": {
+          "returncode": 0,
+          "reward": 0.0,
+          "runnable": true,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "qualifier_log": {
+          "bytes": 1452,
+          "exists": true,
+          "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/logs/0133_task_000000_b4502202.qualification.log",
+          "sha256": "f0f8fb38cfc0e25d252ed71502d1c4ee48fa499d0a0333feb7d49e940bee03d2",
+          "tail": "$ /mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12 /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/scripts/formal_v22_endless_fresh_runtime_qualify.py --task-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/task_runs/0133_task_000000_b4502202 --sif-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif --runtime-root /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/runtime/task_000000_b4502202 --apptainer /mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer --source-commit 99f4c74b75faacf21e53d3dc01df170902e924cb --dependency-relay /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/relay --output /mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0133_task_000000_b4502202.json --runtime-version formal-v23-qualification-runtime-20260921-r1 --runtime-manifest-sha256 5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce --relay-version formal-v23-shared-runtime-repair-20260921-r1 --relay-manifest-sha256 7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436\nQUALIFY task_000000_b4502202\n{\"status\": \"RUNTIME_QUALIFIED\", \"task_id\": \"task_000000_b4502202\"}\n{\"output\": \"/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/evidence/per_task/0133_task_000000_b4502202.json\", \"statuses\": {\"RUNTIME_QUALIFIED\": 1}, \"tasks\": 1}"
+        },
+        "qualifier_returncode": 0,
+        "reference_solution": {
+          "episode_id": "episode_f69ec4ec854843fdb30ea57d5e0e6fe7",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "status": "PASS",
+          "timed_out": false
+        },
+        "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+        "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+        "reset_isolation": {
+          "status": "PASS",
+          "step": {
+            "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+            "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          }
+        },
+        "row_sha256": "18bdf112b5d95e9ddd63a91a69098ec3465664f5f6805d525167aa9b7923b26b",
+        "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+        "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+        "sif": {
+          "bytes": 52211712,
+          "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b4502202.sif",
+          "sha256": "3e583c1f12ebd020ba25154dde545a01d10e912a9ef592656b419d5ce2ec199b"
+        },
+        "source_files": {
+          "environment/container.def": {
+            "bytes": 576,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/environment/container.def",
+            "sha256": "f9d75e54076226ccdc706e7dfa0c8967b4f55f9c0ed5c3a82dbd3088812c134c"
+          },
+          "solution/solve.sh": {
+            "bytes": 125,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/solution/solve.sh",
+            "sha256": "68e16435dae68dce9b89412c996904d4ffbacf6fb1265ca01bc254b34619851f"
+          },
+          "task.toml": {
+            "bytes": 313,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/task.toml",
+            "sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+          },
+          "tests/test.sh": {
+            "bytes": 388,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/tests/test.sh",
+            "sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298"
+          },
+          "tests/test_final_state.py": {
+            "bytes": 4711,
+            "exists": true,
+            "path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202/tests/test_final_state.py",
+            "sha256": "eb0e25ac3b88a853685a9f0d19628888625a9ffe2fef4a3340bcf516d06a0d1c"
+          }
+        },
+        "source_task_tree_sha256": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+        "status": "RUNTIME_QUALIFIED",
+        "task_id": "task_000000_b4502202",
+        "teardown": {
+          "instance_list_sha256": [
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+            "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+          ],
+          "status": "PASS"
+        },
+        "timeout_contract": {
+          "declared_verifier_timeout_sec": 300.0,
+          "effective_verifier_timeout_sec": 300.0,
+          "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+          "timeout_source": "task.toml:[verifier].timeout_sec"
+        }
+      },
+      "passing_comparison_candidates": [
+        {
+          "ordered_index": 133,
+          "task_id": "task_000000_b4502202"
+        },
+        {
+          "ordered_index": 134,
+          "task_id": "task_000000_f592bd63"
+        },
+        {
+          "ordered_index": 135,
+          "task_id": "task_000000_77c55706"
+        },
+        {
+          "ordered_index": 136,
+          "task_id": "task_000000_edfab650"
+        },
+        {
+          "ordered_index": 138,
+          "task_id": "task_000000_164fd07b"
+        },
+        {
+          "ordered_index": 139,
+          "task_id": "task_000000_8113449f"
+        },
+        {
+          "ordered_index": 140,
+          "task_id": "task_000000_c9374b3c"
+        },
+        {
+          "ordered_index": 141,
+          "task_id": "task_000000_9435cb15"
+        },
+        {
+          "ordered_index": 142,
+          "task_id": "task_000000_8b2995db"
+        },
+        {
+          "ordered_index": 143,
+          "task_id": "task_000000_b6d23170"
+        }
+      ]
+    }
+  ],
+  "schema_version": "formal_v23_r1_stopped_replay_snapshot_v1"
+}
