@@ -13,6 +13,7 @@ from formal_v22_endless_difficulty_screen import (
     FROZEN_MANIFEST_SCHEMA,
     FROZEN_MANIFEST_STATUS,
     EXPECTED_TASKS,
+    RAY_TMPDIR,
     ROLLOUTS_PER_TASK,
     SEED_BASE,
     canonical_sha,
@@ -92,3 +93,8 @@ def test_screening_config_explicitly_restores_frozen_4096_budget() -> None:
     cfg = build_config("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
     assert int(cfg.generator.max_input_length) == 36608
     assert int(cfg.generator.sampling_params.max_generate_length) == 4096
+
+
+def test_project_ray_tmpdir_keeps_ray_unix_socket_under_limit() -> None:
+    representative = RAY_TMPDIR + "/ray/session_2026-09-21_010000_123456_12345/sockets/plasma_store"
+    assert len(representative) < 107

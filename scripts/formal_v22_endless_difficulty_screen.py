@@ -39,7 +39,10 @@ ROLLOUTS_PER_TASK = 8
 SEED_BASE = 42000
 EXPECTED_TASKS = 96
 ENV_ID = "termigen_formal_v22_screen"
-RAY_TMPDIR = "/mnt/data/ywj/formal_v22_endless_scale_v22/ray_tmp"
+# Keep Ray's Unix socket path below Linux's AF_UNIX limit while remaining in
+# the project owner's YWJ tree.  The longer historical project path makes
+# ``ray/session_.../sockets/plasma_store`` exceed 107 bytes.
+RAY_TMPDIR = "/mnt/data/ywj/fv22screen_ray"
 # The reusable Stage 0A config helper predates this frozen screening protocol
 # and only accepts its 256/512/1024/2048 calibration cells.  Use its highest
 # cell as a structural template, then set the independently frozen screening
