@@ -299,8 +299,10 @@ def run_probe(
         task_link.symlink_to(staged_root / task_id, target_is_directory=True)
     sif_root = rep_root / "sif"
     sif_root.mkdir(parents=True, exist_ok=True)
-    source_sif = replay_root / "sif" / f"{task_id}.sif"
+    source_sif = replay_root / "replay86" / "sif" / f"{task_id}.sif"
     target_sif = sif_root / f"{task_id}.sif"
+    if target_sif.is_symlink() and not target_sif.exists():
+        target_sif.unlink()
     if not target_sif.exists():
         target_sif.symlink_to(source_sif)
     output = rep_root / "evidence" / "qualifier.json"
@@ -591,7 +593,7 @@ def main() -> int:
     for blocker_id in BLOCKER_IDS:
         row = next(item for item in replay_rows if item["task_id"] == blocker_id)
         source = source_dir(source_bases, blocker_id)
-        sif = replay_root / "sif" / f"{blocker_id}.sif"
+        sif = replay_root / "replay86" / "sif" / f"{blocker_id}.sif"
         diagnostics[blocker_id] = run_diagnostic(
             task_id=blocker_id,
             row=row,
