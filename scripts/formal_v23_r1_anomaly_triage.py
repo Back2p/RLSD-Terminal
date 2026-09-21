@@ -289,6 +289,9 @@ def run_probe(
     task_id = str(row["task_id"])
     ordered_index = int(row["ordered_index"])
     rep_root.mkdir(parents=True, exist_ok=True)
+    repo_link = rep_root / "repo"
+    if not repo_link.exists() and not repo_link.is_symlink():
+        repo_link.symlink_to(qualifier.resolve().parents[1], target_is_directory=True)
     task_root = rep_root / "task_root"
     task_root.mkdir(parents=True, exist_ok=True)
     task_link = task_root / task_id
@@ -659,4 +662,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
