@@ -16,6 +16,7 @@ from formal_v22_endless_difficulty_screen import (
     RAY_TMPDIR,
     ROLLOUTS_PER_TASK,
     SEED_BASE,
+    build_instrumented_client,
     canonical_sha,
     effective_seed,
     normalize_and_validate_frozen_manifest,
@@ -98,3 +99,17 @@ def test_screening_config_explicitly_restores_frozen_4096_budget() -> None:
 def test_project_ray_tmpdir_keeps_ray_unix_socket_under_limit() -> None:
     representative = RAY_TMPDIR + "/ray/session_2026-09-21_010000_123456_12345/sockets/plasma_store"
     assert len(representative) < 107
+
+
+def test_screening_uses_instrumented_client_for_engine_metadata() -> None:
+    class FakeClient:
+        def __init__(self, engines):
+            self.engines = engines
+
+    class FakeStage0A:
+        InstrumentedInferenceEngineClient = FakeClient
+
+    engines = object()
+    client = build_instrumented_client(engines, FakeStage0A)
+    assert isinstance(client, FakeClient)
+    assert client.engines is engines

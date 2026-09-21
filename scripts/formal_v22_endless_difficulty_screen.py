@@ -239,6 +239,11 @@ def build_config(model_path: str):
     return cfg
 
 
+def build_instrumented_client(engines, stage0a_module):
+    """Keep exact token/stop metadata on the path into Stage0AGenerator."""
+    return stage0a_module.InstrumentedInferenceEngineClient(engines)
+
+
 async def run(args: argparse.Namespace) -> int:
     manifest_bytes_before = file_sha256(args.manifest)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
@@ -291,7 +296,6 @@ async def run(args: argparse.Namespace) -> int:
     from skyrl_gym.envs.registration import registry
     from skyrl_train.entrypoints.main_base import create_ray_wrapped_inference_engines_from_config
     from skyrl_train.generators.skyrl_gym_generator import SkyRLGymGenerator
-    from skyrl_train.inference_engines.inference_engine_client import InferenceEngineClient
     from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
     from transformers import AutoTokenizer
 
@@ -349,7 +353,7 @@ async def run(args: argparse.Namespace) -> int:
     try:
         stage0a.install_instrumented_vllm_actor()
         engines = create_ray_wrapped_inference_engines_from_config(cfg, None, tokenizer)
-        client = InferenceEngineClient(engines)
+        client = build_instrumented_client(engines, stage0a)
         base = SkyRLGymGenerator(
             generator_cfg=cfg.generator,
             skyrl_gym_cfg=cfg.environment.skyrl_gym,
