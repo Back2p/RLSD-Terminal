@@ -1,120 +1,86 @@
 # CURRENT TASK — Formal v2.3 Shared Runtime Repair + Single-Runtime Requalification
 
 > Supervisor protocol:
-> `docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_AND_REQUALIFICATION.md`
+> `docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_REQUALIFICATION_PROTOCOL.md`
 >
 > Protocol commit:
-> `d9d30d286ee8c4b78841a60e950e8ccb4ae1eb3a`
+> `9034bcbecf8e5704818d08742dc578598f3b7181`
 >
-> Blocker triage:
+> Accepted triage:
 > `fa8c059f6d8efe9c95368cd28f100056896a7e2d`
 >
-> Parent clean-pool protocol:
+> Parent Phase-A protocol:
 > `docs/99_FORMAL_V23_CLEAN_POOL_QUALIFICATION_H8_H16_PROTOCOL.md`
 
-## Supervisor decision
+## Accepted diagnosis
 
-Accepted classification:
+Index 218 is classified:
 
 `SHARED_RUNTIME_RELAY_OMISSION`
 
-Index 218 is NOT a task-specific failure.
+Do NOT exclude it as a task-specific failure.
 
-The shared qualification runtime must be repaired and the already-attempted
-panel replayed under one repaired runtime before the ordered stream continues.
+Accepted shared defects:
 
-## State at authorization
+1. canonical verifier runs APT install of curl before the existing user-space
+   Astral/uv relay can help;
+2. qualifier fixed verifier timeout = 240 s while canonical task declares 300 s.
 
-- ordered_index 218: blocked;
-- ordered_index 219+: untouched;
-- raw pre-repair rows: 86;
-- previously qualified: 82;
-- candidate-specific failures: 3;
-- shared-runtime blockers: 1;
-- model/Qwen calls: 0;
-- target-model reward rollouts: 0;
-- optimizer updates: 0;
-- critic calls: 0;
-- teacher forwards: 0;
-- formal evaluation trajectories: 0.
+The previous 86 rows remain historical evidence only if the shared runtime is
+changed. Final manifests must use one repaired runtime version.
 
 ## Execute
 
 Read and execute exactly:
 
-`docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_AND_REQUALIFICATION.md`
+`docs/101_FORMAL_V23_SHARED_RUNTIME_REPAIR_REQUALIFICATION_PROTOCOL.md`
 
-### Step 1 — minimal shared-runtime repair
+### Required sequence
 
-Repair only:
+1. implement a deterministic project-owned shared dependency-path repair;
+2. honor task-declared verifier timeout (300 s here);
+3. freeze/hash one repaired-runtime fingerprint;
+4. positive-control task 218 plus at least one previously qualified task;
+5. if controls pass, replay all 86 already-attempted identities under that
+   exact repaired runtime;
+6. if the repaired panel is healthy, resume deterministic Phase A from the next
+   unattempted ordered candidate;
+7. fill/freeze exactly:
+   - 16 clean blind primary;
+   - 8 clean blind alternates;
+   - 96 clean training-screen candidates;
+8. STOP for Supervisor review.
 
-- deterministic verifier APT/curl dependency transport through a project-owned,
-  local, fail-closed relay mechanism;
-- verifier timeout handling so canonical `task.toml verifier.timeout_sec`
-  overrides the shorter historical qualifier default.
+## Important
 
-Do not change canonical task/verifier/reference/reward bytes.
+Replay the 3 previous candidate-specific failures too. Do not assume their
+classification survives a shared runtime change.
 
-Freeze a repaired runtime ID and hashes.
+Do not overwrite the pre-repair ledger.
 
-### Step 2 — four-task model-free preflight
-
-Use:
-
-- index 218;
-- lowest-ordered pre-repair qualified task;
-- lower-median pre-repair qualified task;
-- highest-ordered pre-repair qualified task.
-
-Require 4/4 pristine=0, reference final=1, reset/teardown PASS and no public
-network fallback.
-
-### Step 3 — replay all 86 attempted candidates
-
-Under one repaired runtime:
-
-- all 82 prior qualified must remain qualified;
-- index 218 must become qualified;
-- all 3 prior candidate-specific failures must reproduce the same failure
-  class/root-cause category.
-
-Any mismatch => STOP.
-
-### Step 4 — resume Phase A only after consistency gate
-
-If the 86-row gate passes, resume from ordered_index 219 using the exact same
-runtime and deterministic replacement rules until frozen model-free manifests
-contain:
-
-- 16 blind primary;
-- 8 blind alternates;
-- 96 training-screen candidates.
-
-### Step 5 — Phase B only if Phase A completes
-
-Then run the Protocol-99 10/10 DEV positive-control gate. Only if it passes may
-the frozen 160-trajectory H8-vs-H16 DEV calibration run.
+All final membership evidence must come from the new repaired-runtime ledger.
 
 ## Still forbidden
 
-- formal training-screen Qwen screening;
-- any blind-task Qwen call;
-- GRPO/Hindsight/Hierarchical training;
-- optimizer updates;
+- Qwen/model inference;
+- H8/H16 model rollout;
+- formal difficulty screening;
+- training/optimizer;
 - critic/teacher;
-- privileged guideline;
 - formal evaluation;
-- live-network qualification dependency;
-- canonical task/verifier mutation;
-- artifact deletion;
-- killing unrelated/historical processes;
-- system/global package installation.
+- blind-task model calls;
+- canonical task/verifier/reward edits;
+- deletion of historical evidence;
+- killing unrelated processes;
+- uncontrolled system/global package installation.
+
+Required counters remain zero for all model/training/evaluation activity.
 
 ## Deliverables
 
-Create/commit/push all deliverables required by Protocol 101.
+Create/commit/push all artifacts required by Protocol 101.
 
 Then STOP.
 
-Formal difficulty screening and all training remain unauthorized pending
-Supervisor review.
+Even after Phase A completes, do NOT start H8/H16 until the Supervisor reviews
+the repaired single-runtime evidence.
