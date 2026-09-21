@@ -239,7 +239,10 @@ def run_diagnostic(
         episode: dict[str, Any] = {"label": label}
         try:
             episode["episode_id"] = env.reset()
-            introspection = env.step(diagnostic_command(), timeout_s=timeout)
+            introspection = env.step(
+                env._with_instance_environment(diagnostic_command()),  # type: ignore[attr-defined]
+                timeout_s=timeout,
+            )
             episode["introspection"] = introspection.to_dict()
             if run_solution_first:
                 solution = (source / "solution" / "solve.sh").read_text(encoding="utf-8")
