@@ -1,0 +1,99 @@
+{
+  "schema_version": "formal_v22_clean_pool_storage_inventory_v1",
+  "status": "REMOTE_SERVER_INVENTORY_PENDING",
+  "audit_date": "2026-09-21",
+  "scope": "/mnt/data/ywj",
+  "mutations": {
+    "files_deleted": [],
+    "processes_killed": [],
+    "training_started": false,
+    "evaluation_started": false
+  },
+  "collection": {
+    "current_workspace": "/Users/yaowenjia/Documents/读研/实习/RLSD-Terminal",
+    "server_mount_present_in_current_workspace": false,
+    "server_ssh_route_configured": false,
+    "current_server_df_verified": false,
+    "current_server_du_verified": false,
+    "current_server_process_inventory_verified": false,
+    "reason": "This desktop workspace has no /mnt/data mount and no configured SSH route to lh4090-node031; the historical snapshot is not reused as current state."
+  },
+  "historical_reference_only": {
+    "source": "docs/evidence/storage/historical_storage_inventory.json",
+    "source_sha256": "d3a53de13dc8f03c076d3c4ec3305e4b9ae063c500295bb8e9c8d94b2e3617a0",
+    "audit_date": "2026-09-17",
+    "host": "lh4090-node031",
+    "mount_total_bytes": 3927413760000,
+    "mount_free_bytes": 540981354496,
+    "ywj_bytes": 2971453886464,
+    "note": "These values are stale reference evidence, not a 2026-09-21 current inventory."
+  },
+  "known_protected_assets_from_historical_evidence": [
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+      "category": "canonical_task16_result",
+      "known_bytes": 208537944064,
+      "classification": "MUST_KEEP",
+      "current_verification": "PENDING_SERVER_REFRESH"
+    },
+    {
+      "path": "/mnt/data/ywj/formal_poc_v1",
+      "category": "canonical_formal_v1_result",
+      "known_bytes": 329491017728,
+      "classification": "MUST_KEEP",
+      "current_verification": "PENDING_SERVER_REFRESH"
+    },
+    {
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "category": "original_model_input",
+      "known_bytes": 16397615104,
+      "classification": "MUST_KEEP",
+      "current_verification": "PENDING_SERVER_REFRESH"
+    },
+    {
+      "path": "/mnt/data/ywj/formal_v22_endless_scale_v22",
+      "category": "runtime_pool_and_sif_evidence",
+      "known_bytes": null,
+      "classification": "KEEP_UNTIL_NEW_EXPERIMENT_COMPLETE",
+      "current_verification": "PENDING_SERVER_REFRESH"
+    },
+    {
+      "path": "/mnt/data/ywj/formal_v22_endless_difficulty_screening_v22",
+      "category": "invalidated_screening_evidence",
+      "known_bytes": null,
+      "classification": "KEEP_UNTIL_NEW_EXPERIMENT_COMPLETE",
+      "current_verification": "PENDING_SERVER_REFRESH"
+    }
+  ],
+  "later_cleanup_candidates_from_historical_evidence_only": [
+    {
+      "path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs",
+      "known_regular_file_bytes": 316563264806,
+      "classification": "CANDIDATE_FOR_LATER_CLEANUP",
+      "deletion_gate": "complete material-checkpoint hash gate plus separate Supervisor approval",
+      "do_not_delete_now": true
+    },
+    {
+      "path": "/mnt/data/ywj/rlsd_reproduction_20260907/runs/<metadata-only-approved-set>",
+      "known_bytes": 15665816,
+      "classification": "CANDIDATE_FOR_LATER_CLEANUP",
+      "deletion_gate": "fresh process/ownership check plus separate Supervisor approval",
+      "do_not_delete_now": true
+    },
+    {
+      "path": "/mnt/data/ywj/.cache",
+      "known_bytes": 8135421952,
+      "classification": "CANDIDATE_FOR_LATER_CLEANUP",
+      "deletion_gate": "current process dependency check; never global-prune without exact scope",
+      "do_not_delete_now": true
+    }
+  ],
+  "required_server_refresh": [
+    "df -B1 /mnt/data",
+    "du -x -B1 -d 2 /mnt/data/ywj",
+    "owner/path/hash inventory for formal_v22 outputs",
+    "active process and open-file dependency check",
+    "current SIF/tar/checkpoint duplicate check"
+  ],
+  "proposed_deletion_authorization": "NONE"
+}

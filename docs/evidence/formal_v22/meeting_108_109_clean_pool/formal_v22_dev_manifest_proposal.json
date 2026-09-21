@@ -1,0 +1,141 @@
+{
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "qwen_screening_requests": 0,
+    "teacher_forwards": 0
+  },
+  "excluded_dev_failures": [
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFICATION_FAILED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 52559872,
+      "sif_sha256": "5210ecaa7077424eee661358a381557560263e7022b4421844bc7185374f0fe4",
+      "task_id": "task_000000_0363c096"
+    }
+  ],
+  "purpose": "H8-vs-H16 design-only calibration; identities cannot enter clean formal train/eval",
+  "schema_version": "formal_v22_dev_only_manifest_proposal_v1",
+  "selection_rule": "readiness canary plus all previously materialized fresh-pool tasks with RUNTIME_QUALIFIED status; exclude candidate-specific verifier failures",
+  "source_evidence": [
+    {
+      "bytes": 6549,
+      "path": "docs/evidence/formal_v22/endless_environment_readiness_manifest.json",
+      "sha256": "18e8d6ee5f1e59f12e019b916acd756975eb25a0496e8092650e0b884f21a98b"
+    },
+    {
+      "bytes": 6703,
+      "path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "sha256": "d741d95c84df5ceb9dff04b07a917334700cd0f312c8c39205391600146f06e7"
+    }
+  ],
+  "status": "PROPOSED_DEV_ONLY_ALREADY_EXPOSED_SUPERVISOR_REVIEW_REQUIRED",
+  "task_count": 10,
+  "tasks": [
+    {
+      "asset_manifest_sha256": "7bfeb517dbd9ba3e405760faa53aede361b08bd56bf25ef2108bdfb78cca55ab",
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_CANARY",
+      "evidence_path": "docs/evidence/formal_v22/endless_environment_readiness_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV canary; permanently excluded from future formal pool",
+      "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+      "task_id": "task_000000_015c9641"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 49573888,
+      "sif_sha256": "441859c578d161ce58b84fe57994a5cafe0ce8f3d1418319ff70cbba6c959c58",
+      "task_id": "task_000000_01ee6df4"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 49569792,
+      "sif_sha256": "d7a524cbde6877a40df3f40a806b615a438343e6a6d035d0c271e7518132ce4c",
+      "task_id": "task_000000_0228cd64"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 53411840,
+      "sif_sha256": "4624a4833c64117a270d67d98c43ca58d5dbc678787725cd35337033dae38eba",
+      "task_id": "task_000000_02943f57"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 104902656,
+      "sif_sha256": "60e4cddc00be31c7ced814f2395faa52a50db27aba0823d1d30fc32ea8911606",
+      "task_id": "task_000000_0319faa5"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 49569792,
+      "sif_sha256": "c66ba205e9e569083dcddba1400c5e83db432e8bf6112a886f8e28ba22b010d8",
+      "task_id": "task_000000_0326fa70"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 76926976,
+      "sif_sha256": "ceb780dc2d478f3df4b4c748c64d6cea0e658bc3ffaebdf610376b755ff4504f",
+      "task_id": "task_000000_03444611"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 49569792,
+      "sif_sha256": "b55ef25899e40d1fa5f45006a3fc324aa41aa050b389750a5d197cca4773d793",
+      "task_id": "task_000000_034899ca"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 104898560,
+      "sif_sha256": "63c1208259f650ed4a9ff464145a644ac2fe4fbca267d5dca9369be625c523dd",
+      "task_id": "task_000000_036e5aea"
+    },
+    {
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "dev_role": "DEV_RUNTIME_CALIBRATION",
+      "evidence_path": "docs/evidence/formal_v22/endless_fresh_pool_materialization_manifest.json",
+      "runtime_status": "RUNTIME_QUALIFIED",
+      "selection_reason": "previously consumed DEV-only fresh-pool materialization task",
+      "sif_bytes": 49565696,
+      "sif_sha256": "37cfbf694b55e9f38bbceb4ebab24533d204a8a46cfb227c9976f519d83fac1c",
+      "task_id": "task_000000_03886675"
+    }
+  ]
+}

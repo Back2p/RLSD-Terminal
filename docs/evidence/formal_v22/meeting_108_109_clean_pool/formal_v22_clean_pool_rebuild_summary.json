@@ -1,0 +1,27 @@
+{
+  "actual_invalidated_screened_tasks": 18,
+  "clean_boundary_candidates": 2298,
+  "conservative_excluded": 144,
+  "current_runtime_qualified": 120,
+  "known_historical_overlap": {
+    "formal_poc_v1": 0,
+    "formal_v21": 16,
+    "task14": 0,
+    "task15": 0,
+    "task16": 0
+  },
+  "old_formal_split_tasks": 120,
+  "old_unresumed_task_id_count": 78,
+  "ordered_candidates": 2434,
+  "output_sha256": {
+    "blind_manifest": "648ad93ead27bd846792441ca7c784faacb22e3a853d7aa1ac65df320a469c2a",
+    "dev_manifest": "4b5a2af0bf5a5802b549624b985d38a1568944d364b868ae983d5dfdda051933",
+    "ledger": "754dd9d039b4e49c8dea57eff91ecef8c9942c9369b4c7ae40a7a3d8d912ac28",
+    "training_manifest": "24962d2f6a036d3acb88a37b7a9fa3cc867e8ff72ab8af0ec4c801f9dfe6932d"
+  },
+  "proposal_counts": {
+    "blind_manifest": 24,
+    "dev_manifest": 10,
+    "training_manifest": 96
+  }
+}
