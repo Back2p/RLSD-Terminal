@@ -186,6 +186,7 @@ def main() -> int:
     atomic_json(evidence / "failure_classification.json", classification_payload)
 
     replay_summary = json.loads((replay_root / "evidence" / "replay86_summary.json").read_text(encoding="utf-8"))
+    reference_row = replay_rows[FAILURE_IDS[0]]
     aggregate = {
         "schema_version": "formal_v23_r1_anomaly_aggregate_final_v1",
         "aggregate_status": "R1_RUNTIME_NONDETERMINISTIC_REPAIR_REQUIRED",
@@ -203,10 +204,10 @@ def main() -> int:
             }
             for item in failures
         ],
-        "runtime_version": replay_summary.get("runtime_version"),
-        "runtime_manifest_sha256": replay_summary.get("runtime_manifest_sha256"),
-        "relay_version": replay_summary.get("relay_version"),
-        "relay_manifest_sha256": replay_summary.get("relay_manifest_sha256"),
+        "runtime_version": reference_row.get("runtime_version"),
+        "runtime_manifest_sha256": reference_row.get("runtime_manifest_sha256"),
+        "relay_version": reference_row.get("relay_version"),
+        "relay_manifest_sha256": reference_row.get("relay_manifest_sha256"),
         "counters": classification_payload["counters"],
         "ordered_index_219_plus_started": False,
         "evidence": {
