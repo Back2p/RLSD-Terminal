@@ -13,11 +13,17 @@ import argparse
 import base64
 import hashlib
 import json
+import math
 import os
 import shlex
 import subprocess
 import time
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - only for Python 3.10 hosts
+    import tomli as tomllib
 
 from terminal_rlsd import OuterLifecycleTimeoutError, TermiGenSifEnv, VerifierContractError
 
@@ -28,6 +34,36 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def load_timeout_contract(task_dir: Path, fallback_verifier_timeout: float | None) -> dict[str, object]:
+    """Load the canonical verifier timeout; never silently invent one."""
+
+    task_toml = task_dir / "task.toml"
+    if not task_toml.is_file():
+        raise RuntimeError(f"canonical task metadata missing: {task_toml}")
+    payload = tomllib.loads(task_toml.read_text(encoding="utf-8"))
+    declared = payload.get("verifier", {}).get("timeout_sec")
+    if declared is None:
+        if fallback_verifier_timeout is None:
+            raise RuntimeError(
+                f"task has no declared verifier.timeout_sec and no explicit fallback: {task_toml}"
+            )
+        effective = float(fallback_verifier_timeout)
+        source = "explicit_cli_fallback"
+        declared_value: float | None = None
+    else:
+        declared_value = float(declared)
+        effective = declared_value
+        source = "task.toml:[verifier].timeout_sec"
+    if not math.isfinite(effective) or effective <= 0:
+        raise RuntimeError(f"invalid verifier timeout in {task_toml}: {effective}")
+    return {
+        "task_toml_sha256": sha256(task_toml),
+        "declared_verifier_timeout_sec": declared_value,
+        "effective_verifier_timeout_sec": effective,
+        "timeout_source": source,
+    }
 
 
 def step_summary(step: object) -> dict[str, object]:
@@ -133,6 +169,8 @@ def run_verifier(
 def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str, object]:
     task_id = task_dir.name
     tests = task_dir / "tests"
+    timeout_contract = load_timeout_contract(task_dir, args.verifier_timeout)
+    effective_verifier_timeout = float(timeout_contract["effective_verifier_timeout_sec"])
     result: dict[str, object] = {
         "task_id": task_id,
         "sif": {"path": str(sif), "bytes": sif.stat().st_size, "sha256": sha256(sif)},
@@ -143,6 +181,11 @@ def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str
         "teacher_forwards": 0,
         "formal_evaluation_trajectories": 0,
         "dependency_strategy": args.dependency_strategy,
+        "runtime_version": args.runtime_version,
+        "runtime_manifest_sha256": args.runtime_manifest_sha256,
+        "relay_version": args.relay_version,
+        "relay_manifest_sha256": args.relay_manifest_sha256,
+        "timeout_contract": timeout_contract,
         "status": "BLOCKED",
     }
     remaining: list[str] = []
@@ -160,7 +203,7 @@ def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str
         source_commit=args.source_commit,
         sif_sha256=result["sif"]["sha256"],
         agent_timeout_s=args.command_timeout,
-        verifier_timeout_s=args.verifier_timeout,
+        verifier_timeout_s=effective_verifier_timeout,
         **runtime_kwargs,
     )
     try:
@@ -189,7 +232,7 @@ def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str
         runtime_root=args.runtime_root / task_id / "pristine",
         apptainer=args.apptainer,
         source_commit=args.source_commit,
-        timeout_s=args.verifier_timeout,
+        timeout_s=effective_verifier_timeout,
         **runtime_kwargs,
     )
     result["pristine_verifier"] = pristine
@@ -213,7 +256,7 @@ def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str
         source_commit=args.source_commit,
         sif_sha256=result["sif"]["sha256"],
         agent_timeout_s=args.command_timeout,
-        verifier_timeout_s=args.verifier_timeout,
+        verifier_timeout_s=effective_verifier_timeout,
         **runtime_kwargs,
     )
     try:
@@ -229,7 +272,7 @@ def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str
         solution = run_solution(positive_env, task_dir / "solution" / "solve.sh", args.command_timeout)
         result["reference_solution"] = {"episode_id": episode_id, **solution}
         try:
-            verification = positive_env.verify(timeout_s=args.verifier_timeout)
+            verification = positive_env.verify(timeout_s=effective_verifier_timeout)
             result["final_verifier"] = {
                 "status": "PASS" if verification.runnable and verification.reward == 1.0 else "FAIL",
                 "runnable": verification.runnable,
@@ -264,7 +307,7 @@ def qualify_one(args: argparse.Namespace, task_dir: Path, sif: Path) -> dict[str
         source_commit=args.source_commit,
         sif_sha256=result["sif"]["sha256"],
         agent_timeout_s=args.command_timeout,
-        verifier_timeout_s=args.verifier_timeout,
+        verifier_timeout_s=effective_verifier_timeout,
         **runtime_kwargs,
     )
     try:
@@ -310,7 +353,16 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--dependency-relay", type=Path)
     parser.add_argument("--command-timeout", type=float, default=180.0)
-    parser.add_argument("--verifier-timeout", type=float, default=240.0)
+    parser.add_argument(
+        "--verifier-timeout",
+        type=float,
+        default=None,
+        help="explicit fallback only when a task omits verifier.timeout_sec",
+    )
+    parser.add_argument("--runtime-version", required=True)
+    parser.add_argument("--runtime-manifest-sha256", required=True)
+    parser.add_argument("--relay-version", required=True)
+    parser.add_argument("--relay-manifest-sha256", required=True)
     args = parser.parse_args()
     args.instance_binds = ()
     args.instance_environment = None
@@ -322,6 +374,7 @@ def main() -> int:
             relay / "root_local_bin" / "uv",
             relay / "root_local_bin" / "uvx",
             relay / "root_local_bin" / "curl",
+            relay / "root_local_bin" / "apt-get",
             relay / "apt_archives",
             relay / "uv_cache",
         ]
@@ -336,8 +389,9 @@ def main() -> int:
         args.instance_environment = {
             "HOME": "/root",
             "PATH": "/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "FORMAL_V23_RELAY_BIN": "/root/.local/bin",
         }
-        args.dependency_strategy = "project_owned_uv_relay_and_writable_apt_cache"
+        args.dependency_strategy = "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay"
     rows = []
     for task_dir in sorted(p for p in args.task_root.iterdir() if p.is_dir() and p.name.startswith("task_")):
         sif = args.sif_root / f"{task_dir.name}.sif"
@@ -350,6 +404,10 @@ def main() -> int:
         "source_commit": args.source_commit,
         "dependency_strategy": args.dependency_strategy,
         "dependency_relay": str(args.dependency_relay.resolve()) if args.dependency_relay else None,
+        "runtime_version": args.runtime_version,
+        "runtime_manifest_sha256": args.runtime_manifest_sha256,
+        "relay_version": args.relay_version,
+        "relay_manifest_sha256": args.relay_manifest_sha256,
         "model_calls": 0,
         "target_model_reward_rollouts": 0,
         "optimizer_updates": 0,

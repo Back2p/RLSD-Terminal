@@ -185,6 +185,8 @@ def qualify_one(
     *, root: Path, task_id: str, ordered_index: int, task_dir: Path, sif_root: Path,
     runtime_root: Path, qualifier: Path, apptainer: Path, python_bin: Path,
     dependency_relay: Path, source_tree_sha256: str, qualifier_timeout_s: float,
+    runtime_version: str, runtime_manifest_sha256: str, relay_version: str,
+    relay_manifest_sha256: str,
 ) -> dict[str, Any]:
     task_run = root / "task_runs" / f"{ordered_index:04d}_{task_id}"
     task_run.mkdir(parents=True, exist_ok=True)
@@ -198,6 +200,10 @@ def qualify_one(
         "--sif-root", str(sif_root), "--runtime-root", str(runtime_root / task_id),
         "--apptainer", str(apptainer), "--source-commit", SOURCE_COMMIT,
         "--dependency-relay", str(dependency_relay), "--output", str(output),
+        "--runtime-version", runtime_version,
+        "--runtime-manifest-sha256", runtime_manifest_sha256,
+        "--relay-version", relay_version,
+        "--relay-manifest-sha256", relay_manifest_sha256,
     ]
     log.parent.mkdir(parents=True, exist_ok=True)
     started = time.time()
@@ -268,6 +274,10 @@ def main() -> int:
     ap.add_argument("--apptainer", type=Path, required=True)
     ap.add_argument("--python", dest="python_bin", type=Path, required=True)
     ap.add_argument("--dependency-relay", type=Path, required=True)
+    ap.add_argument("--runtime-version", required=True)
+    ap.add_argument("--runtime-manifest-sha256", required=True)
+    ap.add_argument("--relay-version", required=True)
+    ap.add_argument("--relay-manifest-sha256", required=True)
     ap.add_argument("--build-timeout-s", type=float, default=1800.0)
     ap.add_argument("--qualifier-timeout-s", type=float, default=2400.0)
     args = ap.parse_args()
@@ -331,6 +341,10 @@ def main() -> int:
                 apptainer=args.apptainer, python_bin=args.python_bin,
                 dependency_relay=args.dependency_relay, source_tree_sha256=item["task_tree_sha256"],
                 qualifier_timeout_s=args.qualifier_timeout_s,
+                runtime_version=args.runtime_version,
+                runtime_manifest_sha256=args.runtime_manifest_sha256,
+                relay_version=args.relay_version,
+                relay_manifest_sha256=args.relay_manifest_sha256,
             )
             if row.get("sif", {}).get("sha256") and build.get("sif_sha256") != row["sif"]["sha256"]:
                 raise RuntimeError(f"SIF hash mismatch after qualification for {task_id}")
@@ -410,6 +424,11 @@ def main() -> int:
                 "task_tree_sha256": item["task_tree_sha256"], "sif": row.get("sif"),
                 "status": row.get("status"), "qualification_row_sha256": hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
                 "role": role, "replacement": int(row["ordered_index"]) > 252,
+                "runtime_version": row.get("runtime_version"),
+                "runtime_manifest_sha256": row.get("runtime_manifest_sha256"),
+                "relay_version": row.get("relay_version"),
+                "relay_manifest_sha256": row.get("relay_manifest_sha256"),
+                "timeout_contract": row.get("timeout_contract"),
             })
         return {
             "schema_version": "formal_v23_clean_pool_manifest_v1", "status": "FROZEN_MODEL_FREE",
