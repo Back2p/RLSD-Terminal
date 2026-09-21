@@ -1,188 +1,90 @@
-# CURRENT TASK — Formal v2.2 Screening Runner Compatibility Gate + 768-Key Screen
+# CURRENT TASK — Pause Formal v2.2 Screening and Run Zero-Reward Health Audit
 
-> Supervisor screening authorization:
-> `docs/90_FORMAL_V22_ENDLESS_DIFFICULTY_SCREENING_AUTHORIZATION.md`
+> Supervisor diagnostic authorization:
+> `docs/93_FORMAL_V22_ZERO_REWARD_HEALTH_AUDIT.md`
 >
-> Training-pool amendment:
-> `docs/91_FORMAL_V22_ENDLESS_TRAINING_POOL_SELECTION_AMENDMENT.md`
+> Freeze commit:
+> `5e0b250fcb17db49869d7489e4d51e63522e87eb`
 >
-> Engineering compatibility amendment:
-> `docs/92_FORMAL_V22_SCREENING_RUNNER_MANIFEST_COMPATIBILITY_AMENDMENT.md`
+> Reason:
+> at least 128 finalized Formal v2.2 Endless screening trajectories have
+> produced zero positive reward. This is abnormal enough to justify an
+> integrity/scaffold health audit before spending the remaining screening
+> budget.
 >
-> Compatibility-amendment commit:
-> `57e86df49ef6ae359f9e4594efb56c3f7e1b6b85`
+> This task TEMPORARILY SUPERSEDES the continue-to-768 instruction.
 >
-> Reviewed Boundary A commit:
-> `13eb0235300abe0e585fdd95314aa41435b6e563`
->
-> Current authorization:
-> 1. first patch/test/commit the screening-runner compatibility layer while
->    Qwen counters remain zero;
-> 2. after that engineering commit passes all gates, automatically continue the
->    already-authorized frozen 768-key Qwen screen.
->
-> Do NOT ask for another Supervisor round-trip after a successful compatibility
-> commit.
->
-> Do NOT modify the frozen Boundary A manifest.
+> Do NOT resume screening automatically after the audit, even if the pipeline
+> appears healthy.
 
-## Immediate blocker
+## Immediate action
 
-The frozen execution manifest actually uses:
+PAUSE the current Qwen screen at the next safe canonical-key boundary.
 
-- `status = BOUNDARY_A_FROZEN_MODEL_FREE_768_KEYS`
-- `screening_tasks`
-- `task["sif"]["path"]`
+- If a canonical key is already in progress, finish/finalize that exact key
+  under the existing sealed-output integrity rules.
+- Do not start another Qwen request after the pause point.
+- Preserve all existing ledgers/raw outputs/rewards byte-for-byte.
+- Do not resample any zero-reward trajectory.
+- Shut down screening vLLM cleanly after the safe pause if appropriate.
 
-while the current runner expects:
+Record the exact pause position N and use **all N finalized canonical outcomes**
+for the audit.
 
-- `FORMAL_V22_SCREENING_WINDOW_FROZEN`
-- `training_screen_tasks`
-- `task["sif"]["server_path"]`
-
-Direct execution would fail before inference.
-
-This is an engineering schema/interface mismatch, not a scientific protocol
-change.
-
-## Phase E — mandatory model-free engineering compatibility gate
+## Execute
 
 Read and execute exactly:
 
-`docs/92_FORMAL_V22_SCREENING_RUNNER_MANIFEST_COMPATIBILITY_AMENDMENT.md`
+`docs/93_FORMAL_V22_ZERO_REWARD_HEALTH_AUDIT.md`
 
-Patch only the runner/tests/evidence required to consume the exact frozen
-Boundary A manifest.
+Required audit sections:
 
-### Required behavior
+1. canonical-key / identity integrity;
+2. Stage0A.1 action-format mechanical gates;
+3. horizon-pressure statistics;
+4. environment-state + reward-path validation;
+5. 4-task model-free positive control using official reference solutions through
+   the SAME screening verifier path;
+6. historical Task10/14/16 vs current scaffold differences;
+7. qualitative sanity review of slot-1 trajectories from screen ranks 1..16.
 
-Implement a strict runner-ingress normalization/validation layer for the exact
-Boundary A manifest:
+## Critical boundaries
 
-- schema version must match the frozen execution-manifest schema;
-- status must be `BOUNDARY_A_FROZEN_MODEL_FREE_768_KEYS`;
-- tasks come from `screening_tasks`;
-- SIF server path comes from `sif.path`.
+No new scientific/model work is authorized beyond finishing the currently
+in-flight canonical key at the safe pause.
 
-Do NOT rewrite or regenerate the frozen manifest.
+During audit:
 
-Cross-validate `screening_tasks` against all 768 `rollout_keys`, including:
+- Qwen/model calls = 0
+- optimizer updates = 0
+- RL training trajectories = 0
+- critic calls = 0
+- teacher forwards = 0
+- privileged-guideline uses = 0
+- blind-primary model calls = 0
+- blind-alternate model calls = 0
+- formal evaluation trajectories = 0
 
-- task identity;
-- screen rank;
-- ordered index;
-- qualified rank;
-- task-tree hash;
-- SIF path/bytes/hash;
-- slot;
-- exact seed formula.
+The model-free reference-solution positive control is authorized only in fresh
+diagnostic episodes and must not alter the canonical screening ledger.
 
-Any mismatch must fail before model startup.
+## Deliverables
 
-### Required evidence
+Create and commit/push:
 
-Create:
+- `docs/93_FORMAL_V22_ZERO_REWARD_HEALTH_AUDIT_RESULT.md`
+- `docs/evidence/formal_v22/endless_v22_interim_health_audit.json`
+- deterministic helper analyzer under `scripts/` only if needed.
 
-`docs/evidence/formal_v22/endless_v22_screening_runner_compatibility_amendment.json`
+Emit exactly one final status:
 
-Record:
+- `SCREENING_PIPELINE_HEALTHY_REWARD_STARVED`
+- `SCREENING_SCAFFOLD_MISMATCH_REVIEW_REQUIRED`
+- `SCREENING_HEALTH_FAIL_INTEGRITY_RESTART_REQUIRED`
+- `SCREENING_HEALTH_FAIL_ACTION_FORMAT_RESTART_REQUIRED`
+- `SCREENING_HEALTH_FAIL_REWARD_PATH_RESTART_REQUIRED`
+- `SCREENING_HEALTH_FAIL_POSITIVE_CONTROL_RESTART_REQUIRED`
 
-- frozen manifest SHA256;
-- original runner SHA256
-  `7ea0d6cf325d5ae3e3c1d74bca6770481022efb29226cdc70b4f58c966426b68`;
-- patched runner SHA256;
-- changed files;
-- tests/results;
-- `scientific_protocol_changed = false`;
-- `frozen_manifest_changed = false`;
-- all scientific/model counters still zero.
+Then STOP and wait for Supervisor review.
 
-Run the newly added compatibility tests plus existing relevant Formal v2.2
-regression tests.
-
-### Engineering commit boundary
-
-Before FIRST Qwen request:
-
-- compatibility patch committed and pushed;
-- compatibility evidence committed and pushed;
-- all model-free tests PASS;
-- frozen manifest remains byte-for-byte unchanged;
-- Qwen/screening outcomes remain zero.
-
-If this gate fails: STOP.
-
-If this gate passes: continue automatically to Phase S below.
-
-## Phase S — execute the already-authorized screen
-
-After the compatibility commit is pushed, execute the exact frozen screening
-defined by docs 90 + 91:
-
-- 96 frozen training-screen tasks;
-- 8 slots each;
-- 768 canonical outcomes;
-- seeds 42000..42767;
-- Qwen3-8B;
-- Thinking ON;
-- G=4096;
-- max_input_length=36608;
-- horizon=4;
-- sampling/parser/stops unchanged.
-
-All 96 tasks must be fully screened.
-
-After all 768 outcomes:
-
-- 0/8 = currently too hard;
-- 1–6/8 = eligible training-pool task;
-- 7–8/8 = near ceiling.
-
-The eligible pool is ALL 1–6/8 tasks.
-
-Do NOT truncate to 16 or choose final training task count.
-
-## Critical integrity rules
-
-Before environment execution, seal/fsync raw model output and exact token
-metadata.
-
-Before output is sealed:
-- identical-key retry is allowed only for pure pre-output inference
-  infrastructure failure with identical seed/config and separately logged
-  aborted request.
-
-After output is sealed:
-- NEVER generate another model sample for that canonical key;
-- only exact same-trajectory environment/verifier recovery is permitted;
-- otherwise STOP.
-
-Parser-invalid trajectories are canonical outcomes and are not resampled.
-
-## Must remain zero throughout screening
-
-- optimizer updates
-- RL training trajectories
-- Hindsight critic calls
-- RLSD teacher forwards
-- privileged guideline uses
-- blind-primary model calls
-- blind-alternate model calls
-- formal evaluation trajectories
-
-## Final deliverables
-
-Update/create:
-
-- `docs/evidence/formal_v22/endless_v22_difficulty_rollouts.jsonl`
-- `docs/evidence/formal_v22/endless_v22_difficulty_summary.json`
-- `docs/evidence/formal_v22/endless_v22_training_pool.json`
-- `docs/90_FORMAL_V22_ENDLESS_DIFFICULTY_SCREENING_RESULT.md`
-
-Final successful status:
-
-`ENDLESS_TRAIN_POOL_CHARACTERIZED_AWAITING_SUPERVISOR`
-
-Commit/push and STOP.
-
-Do not start training automatically.
+Do NOT resume the remaining 768-key screening automatically.
