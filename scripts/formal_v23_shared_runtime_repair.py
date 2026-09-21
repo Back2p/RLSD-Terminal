@@ -32,22 +32,40 @@ def sha256_file(path: Path) -> str:
 
 
 def tree_summary(path: Path) -> dict[str, Any]:
-    files: list[tuple[str, int, str]] = []
+    files: list[tuple[str, int, str, str]] = []
+    unreadable: list[str] = []
     if path.is_dir():
-        for item in sorted(p for p in path.rglob("*") if p.is_file()):
-            files.append((item.relative_to(path).as_posix(), item.stat().st_size, sha256_file(item)))
+        for item in sorted(path.rglob("*")):
+            relative = item.relative_to(path).as_posix()
+            try:
+                if item.is_symlink():
+                    target = os.readlink(item)
+                    target_bytes = target.encode("utf-8")
+                    files.append((relative, len(target_bytes), hashlib.sha256(target_bytes).hexdigest(), "symlink"))
+                elif item.is_file():
+                    files.append((relative, item.stat().st_size, sha256_file(item), "file"))
+            except OSError:
+                # A uv virtualenv cache can contain links into /root that are
+                # intentionally not readable by the project user.  Record the
+                # path as part of the identity instead of following it or
+                # silently dropping the cache from the manifest.
+                unreadable.append(relative)
     digest = hashlib.sha256()
-    for relative, size, file_hash in files:
+    for relative, size, file_hash, kind in files:
         encoded = relative.encode("utf-8")
         digest.update(len(encoded).to_bytes(8, "big"))
         digest.update(encoded)
         digest.update(size.to_bytes(8, "big"))
+        digest.update(kind.encode("ascii"))
         digest.update(bytes.fromhex(file_hash))
     return {
         "exists": path.is_dir(),
         "file_count": len(files),
-        "total_bytes": sum(size for _, size, _ in files),
+        "total_bytes": sum(size for _, size, _, _ in files),
         "tree_sha256": digest.hexdigest(),
+        "symlink_count": sum(kind == "symlink" for _, _, _, kind in files),
+        "unreadable_paths": unreadable,
+        "complete_file_hash": not unreadable,
     }
 
 
