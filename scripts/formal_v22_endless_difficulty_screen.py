@@ -40,6 +40,12 @@ SEED_BASE = 42000
 EXPECTED_TASKS = 96
 ENV_ID = "termigen_formal_v22_screen"
 RAY_TMPDIR = "/mnt/data/ywj/formal_v22_endless_scale_v22/ray_tmp"
+# The reusable Stage 0A config helper predates this frozen screening protocol
+# and only accepts its 256/512/1024/2048 calibration cells.  Use its highest
+# cell as a structural template, then set the independently frozen screening
+# budget fields explicitly below.  No Stage 0A source or scientific setting
+# is changed by this compatibility bridge.
+STAGE0A_CONFIG_TEMPLATE_BUDGET = 2048
 
 
 def effective_seed(screen_rank: int, slot: int) -> int:
@@ -215,7 +221,7 @@ def build_config(model_path: str):
     from omegaconf import OmegaConf
     from formal_v22_stage0a_action_format import build_config as build_stage0a_config
 
-    cfg = build_stage0a_config(model_path, PROTOCOL_G, "current_thinking")
+    cfg = build_stage0a_config(model_path, STAGE0A_CONFIG_TEMPLATE_BUDGET, "current_thinking")
     # The pinned Stage 0A topology uses TP=4.  Two identical inference
     # engines use all eight available 4090s without changing sampling,
     # tokenizer, parser, or episode semantics.
@@ -223,6 +229,10 @@ def build_config(model_path: str):
     cfg.trainer.seed = SEED_BASE
     cfg.generator.max_input_length = MAX_INPUT_LENGTH
     cfg.generator.sampling_params.max_generate_length = PROTOCOL_G
+    if int(cfg.generator.max_input_length) != MAX_INPUT_LENGTH:
+        raise RuntimeError("screening max_input_length compatibility override failed")
+    if int(cfg.generator.sampling_params.max_generate_length) != PROTOCOL_G:
+        raise RuntimeError("screening generation budget compatibility override failed")
     return cfg
 
 

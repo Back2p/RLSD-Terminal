@@ -84,3 +84,11 @@ def test_old_training_screen_alias_is_not_required() -> None:
     assert "training_screen_tasks" not in manifest
     normalized, _ = normalize_and_validate_frozen_manifest(manifest)
     assert normalized["training_screen_tasks"] is manifest["screening_tasks"]
+
+
+def test_screening_config_explicitly_restores_frozen_4096_budget() -> None:
+    from formal_v22_endless_difficulty_screen import build_config
+
+    cfg = build_config("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
+    assert int(cfg.generator.max_input_length) == 36608
+    assert int(cfg.generator.sampling_params.max_generate_length) == 4096
