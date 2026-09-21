@@ -1,111 +1,126 @@
-# CURRENT TASK — Formal v2.2 Positive-Control Root Cause + Runtime Repair Gate
+# CURRENT TASK — DEV-Only Horizon 4 vs 8 Scaffold Calibration
 
 > Supervisor protocol:
-> `docs/94_FORMAL_V22_POSITIVE_CONTROL_ROOT_CAUSE_AND_REPAIR.md`
+> `docs/95_FORMAL_V22_HORIZON_4_VS_8_DEV_CALIBRATION.md`
 >
 > Freeze commit:
-> `c3f0819288e88e2b1194724303eb0ffe7d4f239f`
+> `0b66a84d4126fa317001f01698b941f5baf997b9`
 >
-> Parent audit commit:
-> `594e2dbd010b537aec3e0f180714d584d6c02992`
+> Parent repair result:
+> `e0d67d24a43fc3ea01de5da78ba77996a1038c68`
 >
-> Current screening status:
-> TERMINATED AS VALID DIFFICULTY SCREEN.
->
-> The 144 sealed zero-reward outcomes remain immutable evidence but are now
-> classified as `INVALIDATED_BY_POSITIVE_CONTROL_FAILURE`.
->
-> Do NOT resume key 145 or any other Qwen key.
+> Positive-control status:
+> `POSITIVE_CONTROL_RUNTIME_REPAIRED_8_OF_8_PASS`
 
-## Objective
+## Current state
 
-Determine why the same runtime-qualified Endless tasks that previously passed
-reference-solution final reward=1 now return reward=0 through the screening
-runtime path.
+The verifier/runtime path is repaired.
 
-The immediate problem is runtime/verifier plumbing, not task difficulty and not
-the Hierarchical Credit algorithm.
+The previous 144 Formal-v2.2 screening outcomes remain permanently labeled:
 
-## Required work
+`INVALIDATED_BY_POSITIVE_CONTROL_FAILURE`
 
-Execute exactly:
+Do NOT resume the remaining 624 old screening keys.
 
-`docs/94_FORMAL_V22_POSITIVE_CONTROL_ROOT_CAUSE_AND_REPAIR.md`
+The next unresolved question is whether the Formal-v2.2 interaction scaffold is
+too short at horizon=4.
 
-### First four tasks
+## Execute
 
-Use screen ranks 1..4:
+Read and execute exactly:
 
-- `task_000000_7f5e2ef2`
-- `task_000000_f6529d5b`
-- `task_000000_cd25eca8`
-- `task_000000_5b2cfec6`
+`docs/95_FORMAL_V22_HORIZON_4_VS_8_DEV_CALIBRATION.md`
 
-For each:
+Use only these six already-exposed historical Task-10 DEV tasks:
 
-1. locate and reconcile original runtime-qualification evidence;
-2. prove task/source/SIF identity matches current screening identity;
-3. reproduce original qualification contract (Path Q);
-4. reproduce current screening contract (Path S);
-5. capture exact runtime/verifier differential;
-6. identify a causal difference, not merely a correlation.
+- `task_000000_4b6539fe`
+- `task_000000_283f8836`
+- `task_000000_06845958`
+- `task_000000_56187cec`
+- `task_000000_02c27199`
+- `task_000000_511e8746`
 
-## Minimal repair
+No Formal-v2.2 blind or training-screen identities may be used.
 
-Only if a concrete cause is demonstrated:
+## Pre-model gate
 
-- patch the minimum runtime plumbing needed to restore the original accepted
-  qualification contract;
-- do not modify task/verifier/reference solution;
-- do not change model/scaffold/horizon/parser/sampling.
+Run model-free repaired-runtime reference positive controls on all six DEV
+tasks.
 
-Then validate on screen ranks 1..8:
+Require:
 
 - pristine reward=0;
-- official reference solution;
-- repaired screening verifier path reward=1;
-- require 8/8 PASS.
+- official reference solution final reward=1;
+- reset/teardown PASS;
+- 6/6 overall.
 
-If the repair gate fails, STOP. No repeated ad-hoc patch loop.
+If <6/6, STOP with:
 
-## Important scientific boundary
+`DEV_HORIZON_DIAGNOSTIC_POSITIVE_CONTROL_FAILED`
 
-Do NOT address the horizon=4 problem in this task.
+and make zero Qwen calls.
 
-The prior audit already found:
-- parser-valid rollout gate = 72.22% (<80%);
-- 90.97% of trajectories hit horizon=4;
-- most horizon-hit trajectories were still issuing commands;
-- historical Endless screening used max_turns=8.
+## Paired diagnostic
 
-Those will be handled in a separate DEV-only scaffold calibration after the
-reward path is repaired.
+If the positive-control gate passes:
+
+- H4: max_turns=4
+- H8: max_turns=8
+- 6 tasks × 8 slots × 2 conditions = exactly 96 model trajectories
+- paired seeds 61000..61047
+- Qwen3-8B
+- Thinking ON
+- G=4096
+- max input=36608
+- context=40960
+- temperature=.7
+- top_p=.95
+- min_p=0
+- top_k=-1
+- stops `</command>`, `</action>`
+- same repaired dependency relay/verifier/runtime
+- no adaptive resampling
+
+Only horizon may differ.
+
+## Required analyses
+
+Report:
+
+1. task-level H4 vs H8 successes/8;
+2. total successes /48;
+3. number of 1..6/8 mixed tasks;
+4. paired 0->1 / 1->0 success transitions;
+5. horizon-hit and done-before-horizon rates;
+6. final action type at horizon;
+7. full-rollout parser validity;
+8. parser-invalid turn rate;
+9. near-cap and timeout rates;
+10. input/context truncation where measurable;
+11. paired first-four-turn prefix diagnostic.
 
 ## Forbidden
 
-- new Qwen/model calls;
-- resampling the 144 invalidated trajectories;
-- resuming the remaining 624 keys;
-- changing frozen task order/split;
-- touching blind task difficulty;
+- Formal-v2.2 screening resume;
+- any blind-task model call;
 - optimizer/training;
 - critic;
 - teacher;
-- formal evaluation.
+- privileged guideline;
+- formal evaluation;
+- changing model/parser/prompt/generation settings other than horizon;
+- changing DEV task membership after seeing outcomes.
 
 ## Deliverables
 
 Create/commit/push:
 
-- `docs/94_FORMAL_V22_POSITIVE_CONTROL_ROOT_CAUSE_RESULT.md`
-- `docs/evidence/formal_v22/endless_v22_positive_control_root_cause.json`
+- `docs/95_FORMAL_V22_HORIZON_4_VS_8_DEV_RESULT.md`
+- `docs/evidence/formal_v22/endless_v22_horizon_4_vs_8_dev.json`
 
-Allowed final statuses:
+Allowed final statuses are defined in the protocol.
 
-- `POSITIVE_CONTROL_RUNTIME_REPAIRED_8_OF_8_PASS`
-- `POSITIVE_CONTROL_ROOT_CAUSE_IDENTITY_DRIFT`
-- `POSITIVE_CONTROL_ROOT_CAUSE_UNRESOLVED`
-- `POSITIVE_CONTROL_REPAIR_VALIDATION_FAILED`
-- `POSITIVE_CONTROL_DIAGNOSTIC_INFRA_BLOCKED`
+Then STOP.
 
-Then STOP and wait for Supervisor review.
+Even if H8 is clearly supported, do NOT restart formal screening automatically.
+Wait for Supervisor review.
