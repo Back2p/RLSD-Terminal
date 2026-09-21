@@ -219,7 +219,14 @@ def main() -> int:
     root = args.root.resolve()
     replay_root = args.replay_root.resolve()
     source_bases = [path.resolve() for path in args.source_base]
-    rows = {row["task_id"]: row for row in read_jsonl(replay_root / "replay86" / "evidence" / "replay86_rows.jsonl")}
+    ledger_candidates = (
+        replay_root / "evidence" / "replay86_rows.jsonl",
+        replay_root / "replay86" / "evidence" / "replay86_rows.jsonl",
+    )
+    ledger = next((candidate for candidate in ledger_candidates if candidate.is_file()), None)
+    if ledger is None:
+        raise FileNotFoundError(f"replay86 ledger not found in {ledger_candidates}")
+    rows = {row["task_id"]: row for row in read_jsonl(ledger)}
     relay_manifest = json.loads(args.relay_manifest.resolve().read_text(encoding="utf-8"))
     outputs = []
     for task_id in FAILURE_IDS:
