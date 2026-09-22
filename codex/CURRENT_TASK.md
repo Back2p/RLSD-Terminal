@@ -1,92 +1,86 @@
-# CURRENT TASK — Formal v2.3 H8 Difficulty Screening
+# CURRENT TASK — Formal v2.3 Diversity-Aware H8 Screening
 
 > Supervisor protocol:
-> `docs/108_FORMAL_V23_H8_DIFFICULTY_SCREEN_PROTOCOL.md`
+> `docs/109_FORMAL_V23_DIVERSITY_AWARE_SCREEN_PROTOCOL.md`
 >
 > Protocol commit:
-> `20fa59d014f6ce4df0f6aef8fd92b6076a0d8b49`
+> `935b9bfa5797275241726c5c4d96d32cecd76d97`
 >
-> Accepted DEV result:
-> `6780ec0660e2e3e1b910e3d1752472aefabdfffb`
+> Parent H8 freeze:
+> `20fa59d014f6ce4df0f6aef8fd92b6076a0d8b49`
 
-## Supervisor decision
+## Supervisor correction
 
-The DEV scientific diagnostic remains:
+Task count alone is not sufficient. Formal screening must now satisfy both:
 
-`DEV_HORIZON_INCONCLUSIVE`
+- enough CORE_MIXED tasks;
+- enough semantic task-family diversity.
 
-The formal experimental-design horizon is now frozen as:
+The frozen horizon and difficulty bands do not change:
 
-`FORMAL_HORIZON_FROZEN_H8`
+- H8
+- 0/8 FLOOR
+- 1/8 HARD_RESERVE
+- 2..6/8 CORE_MIXED
+- 7..8/8 NEAR_CEILING
 
-This is not a relabeling of the DEV result.
+## Precondition
 
-Reasons:
+Before any screening work, check whether any canonical formal H8 training-screen
+model trajectories were already sealed before this protocol commit.
 
-- H16 gained only +2/80 successes;
-- 0/5 H8 floor tasks became non-floor under H16;
-- H8 horizon-hit fraction was already 0;
-- H16 had slightly worse parser-invalid / timeout rates;
-- H16 produced one context-limit event;
-- no predeclared H16 clear-support criterion was met.
+If yes:
+
+`DIVERSITY_RULE_FREEZE_AFTER_SCREENING_STARTED`
+
+STOP and report. Do not delete/rerun.
+
+If zero, continue.
 
 ## Execute
 
 Read and execute exactly:
 
-`docs/108_FORMAL_V23_H8_DIFFICULTY_SCREEN_PROTOCOL.md`
+`docs/109_FORMAL_V23_DIVERSITY_AWARE_SCREEN_PROTOCOL.md`
 
-Use only the frozen 96-task training-screen manifest.
+Required high-level flow:
 
-Run:
+1. freeze deterministic, model-free type labels;
+2. screen initial 96 tasks under the existing H8 × 8 contract;
+3. require BOTH:
+   - >=32 CORE_MIXED tasks;
+   - >=6 native task families with >=3 CORE_MIXED tasks each;
+4. if not met, expand in deterministic +32 candidate batches;
+5. stop when targets are met or 256 total candidates have been screened;
+6. if successful, freeze:
+   - all CORE_MIXED tasks,
+   - HARD_RESERVE separately,
+   - a deterministic 32-task type-balanced training subset;
+7. STOP.
 
-- horizon: H8 only
-- 8 rollouts/task
-- 96 tasks
-- total canonical trajectories: 768
-- seeds: 70000..70767 using the frozen formula
+## Important
 
-Difficulty bands are frozen before model outcomes:
+Do NOT selectively add candidates from underrepresented categories. Expansion
+must remain ascending ordered-index deterministic.
 
-- 0/8 = FLOOR
-- 1/8 = HARD_RESERVE
-- 2..6/8 = CORE_MIXED
-- 7..8/8 = NEAR_CEILING
-
-Frozen train-pool rule:
-
-- include all CORE_MIXED tasks;
-- if fewer than 16 CORE_MIXED, append HARD_RESERVE tasks by ascending manifest
-  rank until 16;
-- if still fewer than 16, STOP;
-- never fill with FLOOR or NEAR_CEILING.
-
-## Formal-pool isolation
-
-Do NOT touch:
-
-- blind primary 16
-- blind alternate 8
-
-Blind model calls must remain zero.
+Do NOT relax difficulty thresholds for diversity.
 
 ## Still forbidden
 
+- blind model calls
 - H16 formal screening
-- changing horizon after seeing results
-- changing difficulty thresholds
-- task replacement after model exposure
-- GRPO/Hindsight/Hierarchical training
-- optimizer updates
+- changing horizon
+- changing difficulty bands
+- outcome-driven type relabeling
+- training/optimizer
 - critic/teacher
-- privileged guideline
 - formal evaluation
 - reward-based resampling
 - cleanup/deletion
 
 ## Deliverables
 
-Create/commit/push everything required by Protocol 108.
+Create/commit/push everything required by Protocol 109.
 
 Then STOP.
 
