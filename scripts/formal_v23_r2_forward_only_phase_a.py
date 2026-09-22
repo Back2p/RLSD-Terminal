@@ -597,7 +597,7 @@ def run(args: argparse.Namespace) -> int:
         return run_qualification(
             root=root / "forward",
             task=item,
-            task_dir=source_dir,
+            task_dir=task_dir,
             sif=sif_path,
             bundle=bundle,
             apptainer=args.apptainer,
