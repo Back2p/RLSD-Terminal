@@ -473,7 +473,7 @@ async def run_horizon(args: argparse.Namespace, horizon: int, tasks: list[dict[s
     ray.init(
         address=None,
         _temp_dir=str(ray_tmp),
-        runtime_env={"env_vars": {"VLLM_ALLOW_INSECURE_SERIALIZATION": "1", "VLLM_USE_V1": "1", "VLLM_ENABLE_V1_MULTIPROCESSING": "0", "PYTHONPATH": str(REPO_ROOT / "src") + ":" + str(REPO_ROOT / "scripts")}},
+        runtime_env={"env_vars": {"VLLM_ALLOW_INSECURE_SERIALIZATION": "1", "VLLM_USE_V1": "1", "VLLM_ENABLE_V1_MULTIPROCESSING": "0", "PYTHONPATH": os.environ.get("PYTHONPATH", str(REPO_ROOT / "src") + ":" + str(REPO_ROOT / "scripts"))}},
         ignore_reinit_error=False,
     )
     engines = []

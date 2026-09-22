@@ -3,7 +3,9 @@ set -euo pipefail
 
 run_root=${1:?usage: launch_formal_v23_dev_h8_h16.sh OUTPUT_ROOT}
 repo=/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo
-python=/mnt/data/ywj/rlsd_reproduction_20260907/venv/bin/python
+python=/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+skyrl_root=/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream
+pythonpath="$repo/src:$repo/scripts:$skyrl_root/skyrl-train:$skyrl_root/skyrl-gym"
 log_path="${run_root}.log"
 
 if [[ -e "$run_root" || -e "$log_path" ]]; then
@@ -11,7 +13,7 @@ if [[ -e "$run_root" || -e "$log_path" ]]; then
   exit 2
 fi
 
-nohup env PYTHONPATH="$repo/src:$repo/scripts" "$python" \
+nohup env PYTHONPATH="$pythonpath" "$python" \
   "$repo/scripts/formal_v23_dev_h8_h16.py" \
   --model /mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B \
   --source-root /mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source \
