@@ -1,78 +1,56 @@
-# CURRENT TASK — Formal v2.3 DEV-Only H8 vs H16 Calibration
+# CURRENT TASK — Formal v2.3 DEV H8/H16 Result Seal Only
 
 > Supervisor protocol:
-> `docs/106_FORMAL_V23_DEV_H8_H16_PROTOCOL.md`
+> `docs/107_FORMAL_V23_DEV_H8_H16_RESULT_SEAL.md`
 >
 > Protocol commit:
-> `6846b8668e3a2714cd74ccac8d269a932e15cba2`
->
-> Accepted Phase-A seal:
-> `4d5d4720573160751cb14a664badfdeec5b81a4e`
+> `b685a45dd2f8d67461cd974c4ed0dd555908a630`
 
-## Supervisor review
+## Reported completed calibration
 
-Phase A is accepted:
+- canonical DEV rollouts: 160/160
+- H8: 27/80 success
+- H16: 29/80 success
+- current diagnostic status: `DEV_HORIZON_INCONCLUSIVE`
+- positive control: 10/10 PASS
+- one H16 conversation-context-limit record
+- formal 120-task pool untouched
+- training-screen untouched
+- optimizer/critic/teacher/formal evaluation = 0
+- runner stopped / GPU released
 
-`PHASE_A_CLEAN_POOL_COMPLETE_FORWARD_ONLY`
+## Supervisor decision
 
-Frozen formal pools:
+Do NOT rerun or restart H8/H16.
 
-- blind primary: 16
-- blind alternate: 8
-- training-screen: 96
-- total unique formal identities: 120
-
-Do not modify these manifests.
-
-## Execute
+The completed result artifacts are not yet visible on GitHub main. The only
+authorized action is to seal and push the existing evidence.
 
 Read and execute exactly:
 
-`docs/106_FORMAL_V23_DEV_H8_H16_PROTOCOL.md`
+`docs/107_FORMAL_V23_DEV_H8_H16_RESULT_SEAL.md`
 
-Required sequence:
+## Forbidden
 
-1. resolve and hash the exact historical Qwen3-8B artifact;
-2. reject any Qwen3-1.7B or substituted checkpoint;
-3. perform read-only process/runtime preflight;
-4. run 10/10 model-free DEV positive controls under r2 offline verifier runtime;
-5. if 10/10 pass, execute exactly:
-   - H8: 10 tasks × 8 slots = 80 trajectories
-   - H16: 10 tasks × 8 slots = 80 trajectories
-   - total = 160 DEV target-model trajectories
-6. use paired seeds 62000..62079;
-7. hold all settings fixed except max_turns;
-8. analyze with the predeclared diagnostic rules;
-9. commit/push result and evidence;
-10. STOP.
-
-## Formal-pool isolation
-
-During this task:
-
-- blind Qwen/model calls = 0
-- training-screen Qwen/model calls = 0
-- optimizer updates = 0
-- critic calls = 0
-- teacher forwards = 0
-- formal evaluation = 0
-
-## Still forbidden
-
+- new model rollouts
+- H8/H16 reruns
 - formal difficulty screening
-- GRPO/Hindsight/Hierarchical training
-- blind evaluation
-- changing Phase-A task membership
-- cleanup/deletion
-- killing unrelated processes
-- substituting model checkpoints
-- adaptive resampling based on reward
+- blind model calls
+- training/optimizer
+- critic/teacher
+- formal evaluation
+- changing sealed trajectory outcomes
+- reward-based retry
+- task membership changes
+- cleanup/deletion of evidence
 
 ## Deliverables
 
-Create/commit/push everything required by protocol 106.
+Commit/push the completed result report, 160-row rollout ledger, summary,
+positive-control evidence, model/config identity, preflight evidence, startup
+failure evidence, and the context-limit record details.
 
 Then STOP.
 
-The Supervisor will freeze the formal horizon and the training-screen
-difficulty-selection rule only after reviewing this DEV result.
+The Supervisor will freeze the formal horizon and difficulty-selection rule
+only after reviewing the sealed DEV result.
