@@ -1,0 +1,54 @@
+{
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "counts": {
+    "blind_alternate": 8,
+    "blind_primary": 16,
+    "training_screen": 96
+  },
+  "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "forward_attempt_count": 38,
+  "forward_excluded_count": 1,
+  "historical_preserved_qualified": 81,
+  "manifests": {
+    "blind_alternate_8.json": {
+      "path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/evidence/manifests/blind_alternate_8.json",
+      "sha256": "2d063ac4a6e70503d383777e92e5480d11ab7dbdc219b90b511561f4ad48447e"
+    },
+    "blind_primary_16.json": {
+      "path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/evidence/manifests/blind_primary_16.json",
+      "sha256": "46055d031490ecc727f39bdef630c549f8cc5f70141ab8bae85a9d610df5987b"
+    },
+    "training_screen_96.json": {
+      "path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/evidence/manifests/training_screen_96.json",
+      "sha256": "549919ed5666810c6f763b0e5de122e739d6952b7cd88741b1cbda4c02b823c3"
+    }
+  },
+  "r2_gate_indices": [
+    137,
+    151,
+    218,
+    133,
+    216
+  ],
+  "replacement_indices": [
+    253,
+    254,
+    255,
+    256
+  ],
+  "schema_version": "formal_v23_forward_only_phase_a_summary_v1",
+  "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+  "stable_exclusions": [
+    191,
+    206,
+    217
+  ],
+  "status": "PHASE_A_CLEAN_POOL_COMPLETE_FORWARD_ONLY"
+}

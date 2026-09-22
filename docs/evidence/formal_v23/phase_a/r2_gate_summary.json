@@ -1,0 +1,24 @@
+{
+  "counters": {
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "failures": [],
+  "indices": [
+    137,
+    151,
+    218,
+    133,
+    216
+  ],
+  "passed_rows": 5,
+  "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+  "required_rows": 5,
+  "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+  "schema_version": "formal_v23_r2_validation_gate_v1",
+  "status": "PASS"
+}

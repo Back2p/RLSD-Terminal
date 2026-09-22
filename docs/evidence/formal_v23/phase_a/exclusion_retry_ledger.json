@@ -1,0 +1,159 @@
+{
+  "critic_calls": 0,
+  "formal_evaluation_trajectories": 0,
+  "forward_excluded": [
+    {
+      "canonical_source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/staged/task_000000_e24cd12d",
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_r2_fully_offline_managed_cpython_uv_cache",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "FAIL",
+        "timed_out": false
+      },
+      "formal_evaluation_trajectories": 0,
+      "forward_attempt": 1,
+      "initial_state": {
+        "episode_id": "episode_9643265ed3ff4ff49e27cdad804a7757",
+        "observation_sha256": "63b77e79881c62a9575dd646377ec7567496ea4d05e3225a37b2d1a9f7a9fd73",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "optimizer_updates": 0,
+      "ordered_index": 241,
+      "persistent_episode": {
+        "episode_id": "episode_8f45f0e8a58f460190f420fedaa85802",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "post_verify_step_blocked": true,
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "r2_apt_relay_log": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/relay_logs/apt.log",
+      "r2_attempt_label": "forward_0241_task_000000_e24cd12d_attempt1",
+      "r2_attempt_root": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1",
+      "r2_runtime_output_scan": {
+        "captured_exec_files": [
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/episodes/episode_9643265ed3ff4ff49e27cdad804a7757/exec_0000.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/episodes/episode_9643265ed3ff4ff49e27cdad804a7757/exec_0001.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0000.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0001.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0002.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0003.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0004.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0005.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0006.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/positive/episodes/episode_8f45f0e8a58f460190f420fedaa85802/exec_0007.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/pristine/episodes/episode_8403b0ed78be47ee81196f051a558564/exec_0000.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/pristine/episodes/episode_8403b0ed78be47ee81196f051a558564/exec_0001.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/pristine/episodes/episode_8403b0ed78be47ee81196f051a558564/exec_0002.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/pristine/episodes/episode_8403b0ed78be47ee81196f051a558564/exec_0003.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/pristine/episodes/episode_8403b0ed78be47ee81196f051a558564/exec_0004.json",
+          "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/attempts/forward_0241_task_000000_e24cd12d_attempt1/runtime/task_000000_e24cd12d/reset/episodes/episode_a8a5f4e2044940a8a90af839e8a02cfa/exec_0000.json"
+        ],
+        "download_or_network_hits": [],
+        "status": "PASS",
+        "zero_verifier_time_download_output": true
+      },
+      "reference_solution": {
+        "episode_id": "episode_8f45f0e8a58f460190f420fedaa85802",
+        "observation_sha256": "d21e7e5d6a43045750048716cf05d1f9a556c883be1e10680cd4954b611ee105",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+      "relay_version": "formal-v23-forward-only-offline-relay-20260922-r2",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+      "runtime_version": "formal-v23-forward-only-offline-runtime-20260922-r2",
+      "sif": {
+        "bytes": 145874944,
+        "path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_e24cd12d.sif",
+        "sha256": "e26d6d919e4ab585e9839b7c0adf7bb4cfcfbbe5639e2d4569afb781219e2d5e"
+      },
+      "source_relative_path": "task_000000_e24cd12d",
+      "source_task_tree_sha256": "87e3509d33a0e782d3365f827e932b61be7a55f5a5772feb9245a9c3e16da3db",
+      "status": "RUNTIME_QUALIFICATION_FAILED",
+      "student_isolation": {
+        "episode_id": "episode_9643265ed3ff4ff49e27cdad804a7757",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_e24cd12d",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    }
+  ],
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "replacement_indices": [
+    253,
+    254,
+    255,
+    256
+  ],
+  "retry_counts": {},
+  "schema_version": "formal_v23_forward_only_exclusion_retry_ledger_v1",
+  "stable_historical_exclusions": [
+    191,
+    206,
+    217
+  ],
+  "target_model_reward_rollouts": 0,
+  "teacher_forwards": 0
+}

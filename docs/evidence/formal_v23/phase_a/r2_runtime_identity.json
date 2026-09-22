@@ -1,0 +1,8 @@
+{
+  "bundle_manifest_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/evidence/r2_offline_bundle_manifest.json",
+  "bundle_manifest_sha256": "d6bf0cbd4baf0e72c182f356c1629bc92463e11e7f92d98111f35a638933ba08",
+  "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+  "relay_version": "formal-v23-forward-only-offline-relay-20260922-r2",
+  "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+  "runtime_version": "formal-v23-forward-only-offline-runtime-20260922-r2"
+}

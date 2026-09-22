@@ -1,0 +1,495 @@
+{
+  "critic_calls": 0,
+  "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "formal_evaluation_trajectories": 0,
+  "manifest_name": "formal_v23_forward_only_blind_primary_16",
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "records": [
+    {
+      "ordered_index": 133,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": "gate_04_133_task_000000_b4502202",
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "5b09136f7e3137384ecf44bada346838a7861dcdc9a2d1f215f36002fb7dc22b",
+      "rank": 1,
+      "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+      "relay_version": "formal-v23-forward-only-offline-relay-20260922-r2",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+      "runtime_version": "formal-v23-forward-only-offline-runtime-20260922-r2",
+      "sif": {
+        "bytes": 52211712,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b4502202.sif",
+        "sha256": "3e583c1f12ebd020ba25154dde545a01d10e912a9ef592656b419d5ce2ec199b"
+      },
+      "source_relative_path": "task_000000_b4502202",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b4502202",
+      "task_tree_sha256": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 134,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "275a42cb5c94e672db0094f5d2c0ca260cf599d8391cecd305164aef14be8cec",
+      "rank": 2,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_f592bd63.sif",
+        "sha256": "dfda1ec917a8f3af8eaee39f741eee46de14629ab8becc1ad28790a7273fc049"
+      },
+      "source_relative_path": "task_000000_f592bd63",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_f592bd63",
+      "task_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 135,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "9ece8d27a099a36f62e2c8f13e03dd0205d39f9ccc614011ae0809b596fa6e81",
+      "rank": 3,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_77c55706.sif",
+        "sha256": "8551e41d4ba8f9d5787516c41424ab6d8ecd2b3bf676176470124a6665f33668"
+      },
+      "source_relative_path": "task_000000_77c55706",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_77c55706",
+      "task_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 136,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "185d5eaa85cb5d6c40bf6ca849736d55432d81d0a3bbb452f6948eaf1161333b",
+      "rank": 4,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_edfab650.sif",
+        "sha256": "e91ecc7d37e4b3d0011f062a32e72b6ecd038acfda8a0cf018d2f5b6cbf24494"
+      },
+      "source_relative_path": "task_000000_edfab650",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_edfab650",
+      "task_tree_sha256": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 137,
+      "qualification_provenance": {
+        "r1_status": "BLOCKED_EXTERNAL_VERIFIER_DEPENDENCY",
+        "r2_attempt_label": "gate_01_137_task_000000_bd9b4fcf",
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "2b00b100d5b6af0d6ad0b74f5bf9d463c5221dc31726e406a2878577325545a6",
+      "rank": 5,
+      "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+      "relay_version": "formal-v23-forward-only-offline-relay-20260922-r2",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+      "runtime_version": "formal-v23-forward-only-offline-runtime-20260922-r2",
+      "sif": {
+        "bytes": 156037120,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_bd9b4fcf.sif",
+        "sha256": "3ed297b7bf4fd0b6c0b750eae2873efae527aecf56011c315bb3aaf187684d53"
+      },
+      "source_relative_path": "task_000000_bd9b4fcf",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_bd9b4fcf",
+      "task_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 138,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "9bbdeb771ab37208c52dae96cf1923830ddc8282764c05146fabbe8fc51ff510",
+      "rank": 6,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_164fd07b.sif",
+        "sha256": "907daa62fc32ea438db4b4d4efdff0fdaa870399134aa55a777832dd9497706e"
+      },
+      "source_relative_path": "task_000000_164fd07b",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_164fd07b",
+      "task_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 139,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "c5cf031ed46c55eb211c0dfd2fc6808f9dbedd2a798452346eddae8fb976c7e8",
+      "rank": 7,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 211365888,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8113449f.sif",
+        "sha256": "7ae560f0d1e7b5e1e6359831172f5639ca546319f25467b1b4f868830fc89237"
+      },
+      "source_relative_path": "task_000000_8113449f",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8113449f",
+      "task_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 140,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "62313c167f8e1a1ae8b4840c2bbf3baf5977979e42e03dcfb374b1945d1bfbba",
+      "rank": 8,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 104894464,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_c9374b3c.sif",
+        "sha256": "1b76f8a3a023634725970f95ea98e8542dc79dfb9fb0807e544b3b3f0ee7d14b"
+      },
+      "source_relative_path": "task_000000_c9374b3c",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_c9374b3c",
+      "task_tree_sha256": "c67659bf8672dfb703cea6a07e84cb905f4a8f0b67d503144b3d2ea79402358c",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 141,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "ac91674cc09a33316a2f25d45d8813275e4a0eb97e5f688c7c9564bbbc068a83",
+      "rank": 9,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_9435cb15.sif",
+        "sha256": "5ee127fd34d3dd410f7f7085f7d2b6ebca4c4077fa2f634ab95df96cb514acef"
+      },
+      "source_relative_path": "task_000000_9435cb15",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_9435cb15",
+      "task_tree_sha256": "979eeb407d020a3ff6c2f5ba0dae1154c195eff285e061fc14866103da59fc3a",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 142,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "c2250b1205f97a28f70a47b256e783c4361ce4ee95ffa4e008c744e63649a8d9",
+      "rank": 10,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 159027200,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8b2995db.sif",
+        "sha256": "eba294b90664d12f91ee2853e39badef561ee024101746c2bc48247d93633694"
+      },
+      "source_relative_path": "task_000000_8b2995db",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8b2995db",
+      "task_tree_sha256": "6df6295afb5cfcf2441d5ecc949dc8b7d04622e815bcb933bd6afe5e32e084d8",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 143,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "a321597e2e3c6882b9f8d6f02f7875f0f785b52201ae87b5d1651abf8ce48b89",
+      "rank": 11,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b6d23170.sif",
+        "sha256": "75d2d451d6cab07c7670fef0a332466d75f169b295fc7398dc55000be81749cf"
+      },
+      "source_relative_path": "task_000000_b6d23170",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b6d23170",
+      "task_tree_sha256": "7695d8675a49a8e690c4af3f167b6a1f8d793e592d4e6eb568949509f2676e54",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 144,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "98f8e45092c74b922310db9e343e5dfc131e82a309375a48765763c858b183d9",
+      "rank": 12,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_7c1151c2.sif",
+        "sha256": "2d99e896e7c6ddd59ee30f9aaff419da98eb6ed3a67e602c6dababd7c6744269"
+      },
+      "source_relative_path": "task_000000_7c1151c2",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_7c1151c2",
+      "task_tree_sha256": "fd5ba272ca5ad351ba654b5ff08abce027e772c3abded1cb0c09a17a58e094d0",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 145,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "8611f6077cf2a97a83f483e6d82834fc8a6c487075ac7cf9cea390af38e3654d",
+      "rank": 13,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 109629440,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8c253e57.sif",
+        "sha256": "2b5ce6a1492b07000e0046aa0d7d2628e94a61bee6d5f92717cf0fc6273c15c3"
+      },
+      "source_relative_path": "task_000000_8c253e57",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_8c253e57",
+      "task_tree_sha256": "6efc9ef9fd019ba6f2688584af2542f6e121e059232ed6371c6bd325c0d895d8",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 146,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "e3ee143cd3beeacce7bd562b51e5f9b87aba0fc070a681f37ca46cb2eb14f9c4",
+      "rank": 14,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 111521792,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_11d81a33.sif",
+        "sha256": "f96a795499009ba613bb8fb254b406f9ab8954f13a57b18bd052ddc6bd0f44f2"
+      },
+      "source_relative_path": "task_000000_11d81a33",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_11d81a33",
+      "task_tree_sha256": "937adee0256a424bb4a25a9d5b0d466823b97517ec27b590b934f88a713726ba",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 147,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "123940667a8b88ee2e31f9d256077989acae61bc253015bdb90c37050ea5a3e8",
+      "rank": 15,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 66478080,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b505a6c1.sif",
+        "sha256": "c45b36fabcc827e5ed509ee8273b088ac87fca0b5734ef9919923fdb1bf7bc54"
+      },
+      "source_relative_path": "task_000000_b505a6c1",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_b505a6c1",
+      "task_tree_sha256": "e191e495b338d11100df37df9f7e734f704c2e7acb768294e1f5ac8657060dfc",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "ordered_index": 148,
+      "qualification_provenance": {
+        "r1_status": "RUNTIME_QUALIFIED",
+        "r2_attempt_label": null,
+        "status": "RUNTIME_QUALIFIED"
+      },
+      "qualification_row_sha256": "a7252492bde4a03abb5c8ddbc2252a7c3c48d3181250639b9b7239a80cbd8ae4",
+      "rank": 16,
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "role": "BLIND_PRIMARY",
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_2cc4e981.sif",
+        "sha256": "dd16e97807706fb905d6beb8efd0e8c9cfbe6144849f0fc19d75446006d2ea1e"
+      },
+      "source_relative_path": "task_000000_2cc4e981",
+      "status": "RUNTIME_QUALIFIED",
+      "task_id": "task_000000_2cc4e981",
+      "task_tree_sha256": "02dd8a5b961da49b4ea8509d898ad0eb2dea59b3a3b9a384a3d9450c0c5c97a5",
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    }
+  ],
+  "schema_version": "formal_v23_forward_only_clean_pool_manifest_v1",
+  "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+  "status": "FROZEN_MODEL_FREE",
+  "target_model_reward_rollouts": 0,
+  "teacher_forwards": 0
+}
