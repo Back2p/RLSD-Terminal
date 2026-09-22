@@ -217,7 +217,7 @@ def make_bundle_manifest(bundle: Path, output: Path) -> dict[str, Any]:
             "UV_PYTHON_DOWNLOADS": "never",
             "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
             "UV_CACHE_DIR": "/root/.cache/uv",
-            "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+            "UV_PYTHON": "/root/.local/share/uv/python/bin/python3.12",
         },
     }
     payload["manifest_sha256"] = canonical_sha(payload)
@@ -283,7 +283,7 @@ def configure_qualifier(
             "UV_PYTHON_DOWNLOADS": "never",
             "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
             "UV_CACHE_DIR": "/root/.cache/uv",
-            "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+            "UV_PYTHON": "/root/.local/share/uv/python/bin/python3.12",
             "PIP_NO_INDEX": "1",
     }
     return args
