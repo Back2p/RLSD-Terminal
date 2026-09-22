@@ -109,14 +109,16 @@ def atomic_json(path: Path, value: Any) -> None:
     os.replace(temporary, path)
 
 
-def resolve_paths(task_id: str, args: argparse.Namespace) -> tuple[Path, Path]:
+def resolve_paths(task_id: str, args: argparse.Namespace) -> tuple[Path, Path, Path]:
     if task_id == "task_000000_015c9641":
         source = args.readiness_root / task_id
+        staged = args.readiness_root / "staged" / task_id
         sif = args.readiness_root / "staged" / task_id / "container.sif"
     else:
         source = args.source_root / task_id
+        staged = args.staged_root / task_id
         sif = args.sif_root / f"{task_id}.sif"
-    return source, sif
+    return source, staged, sif
 
 
 def assert_bundle(bundle: Path, bundle_manifest: Path) -> dict[str, Any]:
@@ -149,6 +151,7 @@ def main() -> int:
     os.umask(0o022)
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--staged-root", type=Path, required=True)
     parser.add_argument("--sif-root", type=Path, required=True)
     parser.add_argument("--readiness-root", type=Path, required=True)
     parser.add_argument("--bundle", type=Path, required=True)
@@ -173,10 +176,12 @@ def main() -> int:
 
     rows: list[dict[str, Any]] = []
     for dev_index, task_id in enumerate(DEV_TASKS):
-        task_dir, sif = resolve_paths(task_id, args)
+        source_dir, task_dir, sif = resolve_paths(task_id, args)
         expected = EXPECTED_SIFS[task_id]
+        if not source_dir.is_dir():
+            raise RuntimeError(f"missing DEV canonical source: {source_dir}")
         if not task_dir.is_dir():
-            raise RuntimeError(f"missing DEV source: {task_dir}")
+            raise RuntimeError(f"missing DEV staged task: {task_dir}")
         if not sif.is_file():
             raise RuntimeError(f"missing DEV SIF: {sif}")
         actual_bytes = sif.stat().st_size
@@ -187,7 +192,7 @@ def main() -> int:
             "task_id": task_id,
             "ordered_index": dev_index,
             "source_relative_path": task_id,
-            "task_tree_sha256": tree_sha256(task_dir),
+            "task_tree_sha256": tree_sha256(source_dir),
             "dev_index": dev_index,
         }
         attempt_label = f"dev_positive_control_{dev_index:02d}_{task_id}"
