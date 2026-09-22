@@ -1,10 +1,10 @@
-# CURRENT TASK — Formal v2.3 Storage Audit and Cleanup Plan Only
+# CURRENT TASK — Formal v2.3 Approved Historical Storage Cleanup
 
 > Supervisor protocol:
-> `docs/111_FORMAL_V23_STORAGE_AUDIT_AND_CLEANUP_PLAN_PROTOCOL.md`
+> `docs/112_FORMAL_V23_STORAGE_CLEANUP_AUTHORIZATION.md`
 >
 > Protocol commit:
-> `90e46ca738db82788c1d2aeb86852281d2576f67`
+> `1f0e42dcba576a97f8f040e7ab4909d817a8da93`
 
 ## Status
 
@@ -12,45 +12,50 @@ Formal main training remains CLOSED.
 
 Do not start screening, benchmark, training, critic, teacher, or evaluation.
 
-## Execute only
+## First
 
-Perform the read-only storage audit and cleanup planning required by Protocol
-111.
+Seal/push the already-completed read-only Protocol-111 storage audit.
 
-Required outputs include:
+Then execute ONLY the bounded historical cleanup authorized by Protocol 112.
 
-- fresh /mnt/data free-space snapshot;
-- top storage consumers under /mnt/data/ywj;
-- current Formal-v2.3 preserve manifest;
-- exact deletion candidate paths;
-- historical-root canonicalization plan where current assets still depend on
-  old roots;
-- active-process/open-file dependency audit;
-- projected reclaimed bytes and projected post-cleanup free space.
+## Approved deletion roots
 
-## Important
+After all per-path dependency/ownership gates pass:
 
-No deletion is authorized in this task.
+1. `/mnt/data/ywj/formal_poc_v1`
+2. `/mnt/data/ywj/task16_hierarchical_gate_v1`
+3. `/mnt/data/ywj/turn_credit_pilot_v1`
+4. `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
 
-Do not:
+Record a compact irreversible-deletion ledger before deleting each root.
 
-- rm/unlink/rmdir;
-- prune caches;
-- stop the old AgentWorld tmux process;
-- kill any process;
-- move/copy scientific assets yet;
-- start H8 screening;
-- run DEV benchmark;
-- start formal training.
+## Explicitly forbidden
 
-## Final status
+Do NOT delete or modify:
 
-Return exactly one of:
+- `/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs`
+- current Qwen3-8B
+- current Formal-v2.3 SIF/source/runtime assets
+- r2 bundle/runtime
+- current Python/SkyRL runtime
+- /mnt/data/ywj/models
+- AgentWorld
+- other users/system paths
 
-- STORAGE_PLAN_READY_FOR_SUPERVISOR_REVIEW
-- STORAGE_AUDIT_BLOCKED
+Do not kill any unrelated process.
+
+## Target
+
+Expected post-cleanup free space is approximately 1.5 TB.
+
+Use actual df values.
+
+Final status:
+
+- FORMAL_V23_STORAGE_CLEANUP_PASS_1P5TB
+- FORMAL_V23_STORAGE_CLEANUP_PASS_1TB_NEEDS_REVIEW
+- FORMAL_V23_STORAGE_CLEANUP_INSUFFICIENT
 
 Then STOP.
 
-The Supervisor will explicitly approve deletion/canonicalization paths in the
-next protocol.
+Do not begin H8 screening automatically.
