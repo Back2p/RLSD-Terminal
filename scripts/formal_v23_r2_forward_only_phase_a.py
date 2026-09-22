@@ -44,8 +44,9 @@ TRAINING_COUNT = 96
 KNOWN_STABLE_FAILURES = {191, 206, 217}
 R2_GATE_INDICES = (137, 151, 218, 133, 216)
 DOWNLOAD_RE = re.compile(
-    r"(?i)(?:\bdownloading\b|\bdownloaded\b|\bdownload\b|"
-    r"connecting to|connection timed out|failed to fetch|network is unreachable)"
+    r"(?i)(?:\bdownloading\b|\bdownloaded\b|\bfetching\b|"
+    r"connecting to|connection timed out|failed to fetch|network is unreachable|"
+    r"no network access|network request)"
 )
 
 
@@ -216,6 +217,7 @@ def make_bundle_manifest(bundle: Path, output: Path) -> dict[str, Any]:
             "UV_PYTHON_DOWNLOADS": "never",
             "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
             "UV_CACHE_DIR": "/root/.cache/uv",
+            "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
         },
     }
     payload["manifest_sha256"] = canonical_sha(payload)
@@ -278,10 +280,11 @@ def configure_qualifier(
         "FORMAL_V23_RELAY_BIN": "/root/.local/bin",
         "FORMAL_V23_APT_RELAY_LOG": "/root/formal-v23-logs/apt.log",
         "UV_OFFLINE": "1",
-        "UV_PYTHON_DOWNLOADS": "never",
-        "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
-        "UV_CACHE_DIR": "/root/.cache/uv",
-        "PIP_NO_INDEX": "1",
+            "UV_PYTHON_DOWNLOADS": "never",
+            "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
+            "UV_CACHE_DIR": "/root/.cache/uv",
+            "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+            "PIP_NO_INDEX": "1",
     }
     return args
 
@@ -462,6 +465,7 @@ def run(args: argparse.Namespace) -> int:
     ordered_payload = json.loads(args.ordered_universe.read_text(encoding="utf-8"))
     ordered = {int(item["ordered_index"]): item for item in ordered_payload["tasks"]}
     source_bases = [path.resolve() for path in args.source_base]
+    staged_root = args.staged_root.resolve()
     for path in (root / "attempts", root / "evidence", root / "sif", root / "logs"):
         path.mkdir(parents=True, exist_ok=True)
 
@@ -487,7 +491,8 @@ def run(args: argparse.Namespace) -> int:
     for slot, idx in enumerate(R2_GATE_INDICES, 1):
         item = ordered[idx]
         source_dir = source_for(item["task_id"], source_bases)
-        clean_pool.validate_source(item, source_dir, source_dir)
+        task_dir = staged_root / item["task_id"]
+        clean_pool.validate_source(item, task_dir, source_dir)
         if idx in replay_rows:
             old_sif = replay_rows[idx].get("sif", {})
             sif = Path(str(old_sif["path"]))
@@ -498,7 +503,7 @@ def run(args: argparse.Namespace) -> int:
         row = run_qualification(
             root=root / "gate",
             task=item,
-            task_dir=source_dir,
+            task_dir=task_dir,
             sif=sif,
             bundle=bundle,
             apptainer=args.apptainer,
@@ -564,12 +569,13 @@ def run(args: argparse.Namespace) -> int:
         idx = int(item["ordered_index"])
         task_id = str(item["task_id"])
         source_dir = source_for(task_id, source_bases)
-        clean_pool.validate_source(item, source_dir, source_dir)
+        task_dir = staged_root / task_id
+        clean_pool.validate_source(item, task_dir, source_dir)
         sif_path = root / "forward" / "sif" / f"{task_id}.sif"
         build = clean_pool.build_sif(
             root=root / "forward",
             task_id=task_id,
-            task_dir=source_dir,
+            task_dir=task_dir,
             sif_path=sif_path,
             apptainer=args.apptainer,
             log_path=root / "forward" / "logs" / f"{idx:04d}_{task_id}_attempt{attempt_no}.build.log",
@@ -720,6 +726,7 @@ def main() -> int:
     parser.add_argument("--blind-proposal", type=Path, required=True)
     parser.add_argument("--training-proposal", type=Path, required=True)
     parser.add_argument("--source-base", type=Path, action="append", required=True)
+    parser.add_argument("--staged-root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, required=True)
     parser.add_argument("--build-timeout-s", type=float, default=1800.0)
     args = parser.parse_args()
