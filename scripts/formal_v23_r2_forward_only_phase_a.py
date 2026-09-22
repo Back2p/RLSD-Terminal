@@ -173,7 +173,11 @@ def make_bundle_manifest(bundle: Path, output: Path) -> dict[str, Any]:
     managed_python = bundle / "managed_python"
     required = [
         relay / "root_local_bin" / name for name in ("apt-get", "curl", "env", "uv", "uvx", "uvx-real")
-    ] + [relay / "apt_archives", relay / "uv_cache_seed", managed_python / "bin" / "python3.12"]
+    ] + [
+        relay / "apt_archives",
+        relay / "uv_cache_seed",
+        managed_python / "cpython-3.12.14-linux-x86_64-gnu" / "bin" / "python3.12",
+    ]
     missing = [str(path) for path in required if not path.exists()]
     if missing:
         raise RuntimeError("r2 bundle incomplete: " + ", ".join(missing))
@@ -217,7 +221,7 @@ def make_bundle_manifest(bundle: Path, output: Path) -> dict[str, Any]:
             "UV_PYTHON_DOWNLOADS": "never",
             "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
             "UV_CACHE_DIR": "/root/.cache/uv",
-            "UV_PYTHON": "/root/.local/share/uv/python/bin/python3.12",
+            "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
         },
     }
     payload["manifest_sha256"] = canonical_sha(payload)
@@ -283,7 +287,7 @@ def configure_qualifier(
             "UV_PYTHON_DOWNLOADS": "never",
             "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python",
             "UV_CACHE_DIR": "/root/.cache/uv",
-            "UV_PYTHON": "/root/.local/share/uv/python/bin/python3.12",
+            "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
             "PIP_NO_INDEX": "1",
     }
     return args
