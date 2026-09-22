@@ -1,87 +1,88 @@
-# CURRENT TASK — Formal v2.3 Diversity-Aware H8 Screening
+# CURRENT TASK — Formal v2.3 Pre-Training Readiness Gate
 
 > Supervisor protocol:
-> `docs/109_FORMAL_V23_DIVERSITY_AWARE_SCREEN_PROTOCOL.md`
+> `docs/110_FORMAL_V23_PRETRAINING_READINESS_PROTOCOL.md`
 >
 > Protocol commit:
-> `935b9bfa5797275241726c5c4d96d32cecd76d97`
->
-> Parent H8 freeze:
-> `20fa59d014f6ce4df0f6aef8fd92b6076a0d8b49`
+> `bf8bbce739f01635af068809ad566fe32c67accf`
 
-## Supervisor correction
+## Goal
 
-Task count alone is not sufficient. Formal screening must now satisfy both:
+Do not start the formal main training yet.
 
-- enough CORE_MIXED tasks;
-- enough semantic task-family diversity.
+Before training, establish:
 
-The frozen horizon and difficulty bands do not change:
+1. aggressively reclaimed project-local disk space;
+2. canonical current Formal-v2.3 assets independent of historical roots;
+3. final diversity-aware H8 screening result;
+4. actual CORE_MIXED count and family distribution;
+5. balanced candidate train pools for N=32/40/48/56/64 where available;
+6. measured per-method runtime and storage growth using DEV-only engineering
+   one-update benchmarks;
+7. the largest train-pool size that fits the user's 2–3 day preferred budget
+   and 4-day hard maximum;
+8. a frozen small Terminal-Bench external-validation plan.
 
-- H8
-- 0/8 FLOOR
-- 1/8 HARD_RESERVE
-- 2..6/8 CORE_MIXED
-- 7..8/8 NEAR_CEILING
+## Requested final experimental conditions
 
-## Precondition
+The future controlled main comparison must contain:
 
-Before any screening work, check whether any canonical formal H8 training-screen
-model trajectories were already sealed before this protocol commit.
+- BASE (original Qwen3-8B, no training)
+- GRPO
+- PURE_RLSD
+- HINDSIGHT
+- HINDSIGHT_RLSD
 
-If yes:
+on the same frozen task distribution.
 
-`DIVERSITY_RULE_FREEZE_AFTER_SCREENING_STARTED`
+Do not drop an arm or reduce the 3-seed planning target merely to fit time
+without Supervisor review.
 
-STOP and report. Do not delete/rerun.
+## Immediate precondition
 
-If zero, continue.
+Check read-only whether any formal H8 training-screen canonical rollout was
+already sealed before Protocol 110.
 
-## Execute
+If yes, STOP and report:
 
-Read and execute exactly:
+`PRETRAINING_READINESS_AFTER_SCREENING_STARTED`
 
-`docs/109_FORMAL_V23_DIVERSITY_AWARE_SCREEN_PROTOCOL.md`
+Do not delete/rerun it.
 
-Required high-level flow:
+If zero, execute Protocol 110.
 
-1. freeze deterministic, model-free type labels;
-2. screen initial 96 tasks under the existing H8 × 8 contract;
-3. require BOTH:
-   - >=32 CORE_MIXED tasks;
-   - >=6 native task families with >=3 CORE_MIXED tasks each;
-4. if not met, expand in deterministic +32 candidate batches;
-5. stop when targets are met or 256 total candidates have been screened;
-6. if successful, freeze:
-   - all CORE_MIXED tasks,
-   - HARD_RESERVE separately,
-   - a deterministic 32-task type-balanced training subset;
-7. STOP.
+## Storage cleanup
 
-## Important
+The user authorizes aggressive cleanup of old RLSD-Terminal project artifacts
+that are not needed by current Formal-v2.3, after:
 
-Do NOT selectively add candidates from underrepresented categories. Expansion
-must remain ascending ordered-index deterministic.
+- preserve/canonicalization manifest;
+- ownership check;
+- live-process dependency check;
+- GitHub evidence-seal check.
 
-Do NOT relax difficulty thresholds for diversity.
+Do not touch unrelated AgentWorld/other-user/system assets.
+
+Preferred free-space target: >=1.5 TB.
+Minimum main-training planning gate: >=1.0 TB.
 
 ## Still forbidden
 
+- formal main training
 - blind model calls
-- H16 formal screening
-- changing horizon
-- changing difficulty bands
-- outcome-driven type relabeling
-- training/optimizer
-- critic/teacher
 - formal evaluation
-- reward-based resampling
-- cleanup/deletion
+- changing H8
+- changing frozen difficulty bands
+- outcome-driven task admission
+- deleting current Qwen3-8B/current Formal-v2.3 assets
+- deleting other projects/users' data
 
 ## Deliverables
 
-Create/commit/push everything required by Protocol 109.
+Create/commit/push everything required by Protocol 110.
 
 Then STOP.
 
-Do not start training automatically.
+Supervisor will review the cleanup, final train-pool distribution, measured
+runtime/storage projection, and choose the largest feasible training-pool size
+before authorizing main training.
