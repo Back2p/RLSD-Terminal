@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "protocol_commit": "e60ff58c9f4dce1b16e7607e8ecf049fcb592137",
+  "current_task_commit": "bd6f53efbe79a99ecfe3603a2037b79785cce5b6",
+  "host": "lh4090-node031",
+  "pre_action_utc": "2026-09-22T14:35:28Z",
+  "authorization": "Only stale historical RLSD/Formal-PoC/Task14/Task16 trees may be terminated; no broad process action.",
+  "exclusions_checked": {
+    "current_formal_v23_processes": 0,
+    "fourway_processes": 0,
+    "agentworld_processes": "separate tmux process; not targeted",
+    "gpu_compute_apps": 0
+  },
+  "targets": [
+    {
+      "path": "/mnt/data/ywj/formal_poc_v1",
+      "role": "historical Formal PoC v1",
+      "open_file_pids": 32,
+      "root_pids": [3581953,3582122,3582182,3582358,3583045,3583245,3583315,3583420,3583963,3584028,3584140,3584315,3584999,3585167,3585370,3585482],
+      "root_type": "Apptainer starter orphan trees",
+      "age": "approximately 7 days",
+      "cwd": "/",
+      "open_files": "Only formal_poc_v1/task*/container.sif files",
+      "classification": "STALE_HISTORICAL_RLSD_SAFE_TO_STOP"
+    },
+    {
+      "path": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+      "role": "historical Task16 Hierarchical Gating",
+      "open_file_pids": 2,
+      "root_pids": [1771687],
+      "root_type": "orphan apt install tree",
+      "age": "approximately 5 days 22 hours",
+      "cwd": "/ (deleted)",
+      "open_files": "Only Task16 build.log and ubuntu_22.04.sif",
+      "classification": "STALE_HISTORICAL_RLSD_SAFE_TO_STOP"
+    },
+    {
+      "path": "/mnt/data/ywj/turn_credit_pilot_v1",
+      "role": "historical Task14 Turn-Credit Pilot",
+      "open_file_pids": 62,
+      "root_pids": [1261247,1261248,1261249,1261505,1262138,1262247,1262422,1262617,1263226,1263361,1263552,1264130,1264264,1264402,1264513,1275806,1275971,1276032,1276125,1276672,1276835,1277081,1277098,1277784,1277922,1278122,1278259,1278781,1278947,1279118,1279259],
+      "root_type": "Apptainer starter orphan trees",
+      "age": "approximately 6 days",
+      "cwd": "/",
+      "open_files": "Only turn_credit_pilot_v1/tasks/*/container.sif files",
+      "classification": "STALE_HISTORICAL_RLSD_SAFE_TO_STOP"
+    }
+  ],
+  "termination_policy": "SIGTERM to exact root trees; wait at most 30 seconds; SIGKILL only to survivors in the same pre-audited trees; then recheck lsof/cwd/mounts before deletion.",
+  "fourway_policy": "No action on /mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs.",
+  "action_result": {
+    "post_action_utc": "2026-09-22T14:44:27Z",
+    "targets": [
+      {
+        "path": "/mnt/data/ywj/formal_poc_v1",
+        "pre_bytes": 329491017728,
+        "pre_tree_member_count": 64,
+        "sigterm_sent": 48,
+        "sigkill_sent": 0,
+        "survivors": [],
+        "open_file_pids_after": 0,
+        "owner_after": "ywj:ywj",
+        "submounts_after": "NONE",
+        "deletion_verified": true
+      },
+      {
+        "path": "/mnt/data/ywj/task16_hierarchical_gate_v1",
+        "pre_bytes": 208537944064,
+        "pre_tree_member_count": 2,
+        "sigterm_sent": 2,
+        "sigkill_sent": 0,
+        "survivors": [],
+        "open_file_pids_after": 0,
+        "owner_after": "ywj:ywj",
+        "submounts_after": "NONE",
+        "deletion_verified": true
+      },
+      {
+        "path": "/mnt/data/ywj/turn_credit_pilot_v1",
+        "pre_bytes": 198588493824,
+        "pre_tree_member_count": 124,
+        "sigterm_sent": 93,
+        "sigkill_sent": 0,
+        "survivors": [],
+        "open_file_pids_after": 0,
+        "owner_after": "ywj:ywj",
+        "submounts_after": "NONE",
+        "deletion_verified": true
+      }
+    ],
+    "post_free_bytes": 1515289047040,
+    "post_guards": {
+      "current_formal_v23_processes": 0,
+      "fourway_processes": 0,
+      "agentworld_processes": 1,
+      "fourway_runs_present": true
+    }
+  }
+}
