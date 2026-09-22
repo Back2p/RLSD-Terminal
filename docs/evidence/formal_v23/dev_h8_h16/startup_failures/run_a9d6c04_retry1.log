@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 660, in <module>
+    raise SystemExit(asyncio.run(main_async(cli)))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 637, in main_async
+    await run_horizon(args, horizon, tasks, rows, args.events_path, model, execution_manifest["generation_config_sha256"])
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 472, in run_horizon
+    cfg = build_config(args.model, horizon)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 265, in build_config
+    cfg = stage0a.build_config(str(model), GENERATION_BUDGET, "thinking_on")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v22_stage0a_action_format.py", line 385, in build_config
+    "max_input_length": generation_input_budget(generation_budget),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v22_stage0a_action_format.py", line 103, in generation_input_budget
+    raise ValueError(f"unsupported Stage 0A generation budget: {generation_budget}")
+ValueError: unsupported Stage 0A generation budget: 4096

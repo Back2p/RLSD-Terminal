@@ -1,0 +1,102 @@
+{
+  "blind_evaluation_trajectories": 0,
+  "completed_total_rollouts": 160,
+  "critic_calls": 0,
+  "execution_manifest_sha256": "43b16346559985fd8a9765d98d42d8270e4033214e48acc54e1eec030bbbde48",
+  "expected_total_rollouts": 160,
+  "formal_training_screen_rollouts": 0,
+  "optimizer_updates": 0,
+  "paired_slot_transitions": {
+    "0->0": 50,
+    "0->1": 3,
+    "1->0": 1,
+    "1->1": 26
+  },
+  "per_horizon": {
+    "8": {
+      "command_timeout_turn_fraction": 0.0018214936247723133,
+      "done_before_horizon_fraction": 0.3375,
+      "final_action_distribution": {
+        "parser_invalid": 7,
+        "valid_command": 39,
+        "valid_done": 34
+      },
+      "floor_tasks_0_of_8": 5,
+      "fully_parser_valid_fraction": 0.4875,
+      "generated_tokens_total": 463425,
+      "horizon": 8,
+      "horizon_hit_fraction": 0.0,
+      "lifecycle_failures": 0,
+      "mixed_tasks_1_to_6_of_8": 3,
+      "near_ceiling_tasks_7_to_8_of_8": 2,
+      "parser_invalid_turn_fraction": 0.15664845173041894,
+      "rollouts": 80,
+      "success_fraction": 0.3375,
+      "successes": 27,
+      "task_successes": {
+        "task_000000_015c9641": 0,
+        "task_000000_01ee6df4": 0,
+        "task_000000_0228cd64": 8,
+        "task_000000_02943f57": 2,
+        "task_000000_0319faa5": 4,
+        "task_000000_0326fa70": 5,
+        "task_000000_03444611": 0,
+        "task_000000_034899ca": 0,
+        "task_000000_036e5aea": 0,
+        "task_000000_03886675": 8
+      },
+      "termination_distribution": {
+        "environment_done": 80
+      },
+      "unfinished_at_limit_fraction": 0.0
+    },
+    "16": {
+      "command_timeout_turn_fraction": 0.010739856801909307,
+      "done_before_horizon_fraction": 0.6125,
+      "final_action_distribution": {
+        "parser_invalid": 16,
+        "valid_command": 13,
+        "valid_done": 51
+      },
+      "floor_tasks_0_of_8": 5,
+      "fully_parser_valid_fraction": 0.4625,
+      "generated_tokens_total": 530111,
+      "horizon": 16,
+      "horizon_hit_fraction": 0.0,
+      "lifecycle_failures": 0,
+      "mixed_tasks_1_to_6_of_8": 3,
+      "near_ceiling_tasks_7_to_8_of_8": 2,
+      "parser_invalid_turn_fraction": 0.18615751789976134,
+      "rollouts": 80,
+      "success_fraction": 0.3625,
+      "successes": 29,
+      "task_successes": {
+        "task_000000_015c9641": 0,
+        "task_000000_01ee6df4": 0,
+        "task_000000_0228cd64": 8,
+        "task_000000_02943f57": 3,
+        "task_000000_0319faa5": 6,
+        "task_000000_0326fa70": 4,
+        "task_000000_03444611": 0,
+        "task_000000_034899ca": 0,
+        "task_000000_036e5aea": 0,
+        "task_000000_03886675": 8
+      },
+      "termination_distribution": {
+        "conversation_context_limit": 1,
+        "environment_done": 79
+      },
+      "unfinished_at_limit_fraction": 0.0
+    }
+  },
+  "positive_control": {
+    "passed": 10,
+    "sha256": "9debf6d64cde832293518d2de728ab2b1306a52bc3f1408452d5912ba63f4ef7",
+    "status": "DEV_POSITIVE_CONTROL_PASS"
+  },
+  "privileged_guideline_uses": 0,
+  "reward_used_for_adaptive_selection": false,
+  "schema_version": "formal_v23_dev_h8_h16_summary_v1",
+  "status": "DEV_HORIZON_INCONCLUSIVE",
+  "teacher_forwards": 0
+}

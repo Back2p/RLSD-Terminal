@@ -1,0 +1,17 @@
+{
+  "context_limit": 40960,
+  "generation_budget": 4096,
+  "context_formula": "40960 - 4096 - 256 = 36608",
+  "max_input_length": 36608,
+  "thinking_mode": "thinking_on",
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": -1,
+  "min_p": 0.0,
+  "stop": ["</command>", "</action>"],
+  "include_stop_str_in_output": true,
+  "tensor_parallel_size": 4,
+  "inference_engines": 2,
+  "horizons": {"H8": 8, "H16": 16},
+  "paired_seed_formula": "62000 + task_index * 8 + (slot - 1)"
+}

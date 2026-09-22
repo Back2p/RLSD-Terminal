@@ -1,0 +1,247 @@
+{
+  "blind_evaluation_trajectories": 0,
+  "bundle_manifest_payload_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+  "bundle_manifest_sha256": "d6bf0cbd4baf0e72c182f356c1629bc92463e11e7f92d98111f35a638933ba08",
+  "critic_calls": 0,
+  "execution_order": [
+    "H8",
+    "H16"
+  ],
+  "formal_pool_model_calls_before_inference": 0,
+  "formal_training_screen_rollouts": 0,
+  "generation_config": {
+    "context_formula": "40960 - 4096 - 256 = 36608",
+    "context_limit": 40960,
+    "generation_budget": 4096,
+    "include_stop_str_in_output": true,
+    "inference_engines": 2,
+    "max_input_length": 36608,
+    "min_p": 0.0,
+    "model": {
+      "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "context_limit": 40960,
+      "generation_config_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+      "model_family": "Qwen3-8B",
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "safetensors_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+      "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+      "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "weight_shards": {
+        "model-00001-of-00005.safetensors": {
+          "bytes": 3996250744,
+          "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+        },
+        "model-00002-of-00005.safetensors": {
+          "bytes": 3993160032,
+          "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+        },
+        "model-00003-of-00005.safetensors": {
+          "bytes": 3959604768,
+          "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+        },
+        "model-00004-of-00005.safetensors": {
+          "bytes": 3187841392,
+          "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+        },
+        "model-00005-of-00005.safetensors": {
+          "bytes": 1244659840,
+          "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+        }
+      }
+    },
+    "stop": [
+      "</command>",
+      "</action>"
+    ],
+    "temperature": 0.7,
+    "tensor_parallel_size": 4,
+    "thinking_mode": "thinking_on",
+    "top_k": -1,
+    "top_p": 0.95
+  },
+  "generation_config_sha256": "841f520cbe4ebd5f313104a899b0fefffc93d05ef1df1631cb57632a5c28b8d5",
+  "horizons": [
+    {
+      "max_turns": 8,
+      "rollouts": 80
+    },
+    {
+      "max_turns": 16,
+      "rollouts": 80
+    }
+  ],
+  "manifest_sha256": "43b16346559985fd8a9765d98d42d8270e4033214e48acc54e1eec030bbbde48",
+  "model_identity": {
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "context_limit": 40960,
+    "generation_config_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model_family": "Qwen3-8B",
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "safetensors_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+    "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "weight_shards": {
+      "model-00001-of-00005.safetensors": {
+        "bytes": 3996250744,
+        "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+      },
+      "model-00002-of-00005.safetensors": {
+        "bytes": 3993160032,
+        "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+      },
+      "model-00003-of-00005.safetensors": {
+        "bytes": 3959604768,
+        "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+      },
+      "model-00004-of-00005.safetensors": {
+        "bytes": 3187841392,
+        "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+      },
+      "model-00005-of-00005.safetensors": {
+        "bytes": 1244659840,
+        "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+      }
+    }
+  },
+  "no_reward_resampling": true,
+  "optimizer_updates": 0,
+  "paired_seed_formula": "62000 + task_index * 8 + (slot - 1)",
+  "positive_control_path": "/mnt/data/ywj/formal_v23_dev_h8_h16_20260922/positive_control_68970b4/positive_control_summary.json",
+  "positive_control_sha256": "9debf6d64cde832293518d2de728ab2b1306a52bc3f1408452d5912ba63f4ef7",
+  "privileged_guideline_uses": 0,
+  "protocol_commit": "6846b8668e3a2714cd74ccac8d269a932e15cba2",
+  "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+  "relay_version": "formal-v23-forward-only-offline-relay-20260922-r2",
+  "reward_used_for_selection": false,
+  "runner_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py",
+  "runner_sha256": "0cfaed91578bcb540796a69ea7569b7ad0d6c65fa0ea8eebc0a099bd4ee4318e",
+  "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+  "runtime_version": "formal-v23-forward-only-offline-runtime-20260922-r2",
+  "schema_version": "formal_v23_dev_h8_h16_execution_manifest_v1",
+  "status": "FROZEN_BEFORE_FIRST_INFERENCE",
+  "task_order": [
+    "task_000000_015c9641",
+    "task_000000_01ee6df4",
+    "task_000000_0228cd64",
+    "task_000000_02943f57",
+    "task_000000_0319faa5",
+    "task_000000_0326fa70",
+    "task_000000_03444611",
+    "task_000000_034899ca",
+    "task_000000_036e5aea",
+    "task_000000_03886675"
+  ],
+  "tasks": [
+    {
+      "sif": {
+        "bytes": 51056640,
+        "path": "/mnt/data/ywj/formal_v22_endless_readiness/staged/task_000000_015c9641/container.sif",
+        "sha256": "670163db01af101c6a4b2af7454f89668c7fe55fd087a9c81f6888db60ded74f"
+      },
+      "source_path": "/mnt/data/ywj/formal_v22_endless_readiness/task_000000_015c9641",
+      "source_tree_sha256": "178224297bfcfbe4b33baa85e57ca9faf63b55d64b34a597899b053c7c33457b",
+      "task_id": "task_000000_015c9641",
+      "task_index": 0
+    },
+    {
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_01ee6df4.sif",
+        "sha256": "441859c578d161ce58b84fe57994a5cafe0ce8f3d1418319ff70cbba6c959c58"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_01ee6df4",
+      "source_tree_sha256": "ac105acd6ffc28052f3651403e2b7a36af3e202c29e2987dcc6bcf8e9f971c2a",
+      "task_id": "task_000000_01ee6df4",
+      "task_index": 1
+    },
+    {
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_0228cd64.sif",
+        "sha256": "d7a524cbde6877a40df3f40a806b615a438343e6a6d035d0c271e7518132ce4c"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_0228cd64",
+      "source_tree_sha256": "ce708bcc7ec15255e62fa7a4ba9eeeff73debc135892fc88a11f229c6e0aaf09",
+      "task_id": "task_000000_0228cd64",
+      "task_index": 2
+    },
+    {
+      "sif": {
+        "bytes": 53411840,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_02943f57.sif",
+        "sha256": "4624a4833c64117a270d67d98c43ca58d5dbc678787725cd35337033dae38eba"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_02943f57",
+      "source_tree_sha256": "75d57215b2f249cec1a431190bdb5effde27de21787cb1a24945dd150ef205bc",
+      "task_id": "task_000000_02943f57",
+      "task_index": 3
+    },
+    {
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_0319faa5.sif",
+        "sha256": "60e4cddc00be31c7ced814f2395faa52a50db27aba0823d1d30fc32ea8911606"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_0319faa5",
+      "source_tree_sha256": "9440d6dbc3c2ef8a16a9f4bb67a1b8b20f82aa1fe241356ab63c1ff1816a7b6d",
+      "task_id": "task_000000_0319faa5",
+      "task_index": 4
+    },
+    {
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_0326fa70.sif",
+        "sha256": "c66ba205e9e569083dcddba1400c5e83db432e8bf6112a886f8e28ba22b010d8"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_0326fa70",
+      "source_tree_sha256": "ea3f55760bf4298da14b31a34ad6fc8a5b894f015a46fdf8cca164e290e41f78",
+      "task_id": "task_000000_0326fa70",
+      "task_index": 5
+    },
+    {
+      "sif": {
+        "bytes": 76926976,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_03444611.sif",
+        "sha256": "ceb780dc2d478f3df4b4c748c64d6cea0e658bc3ffaebdf610376b755ff4504f"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_03444611",
+      "source_tree_sha256": "812aadd41fc91aedcd8c293e8c5a1f47bc207a00fc7cda9ef8ff5cb46d2d0c96",
+      "task_id": "task_000000_03444611",
+      "task_index": 6
+    },
+    {
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_034899ca.sif",
+        "sha256": "b55ef25899e40d1fa5f45006a3fc324aa41aa050b389750a5d197cca4773d793"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_034899ca",
+      "source_tree_sha256": "0a07a1a876eaf839cc73666dfa16cb3db47c90277314b15c247d9917a9160f70",
+      "task_id": "task_000000_034899ca",
+      "task_index": 7
+    },
+    {
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_036e5aea.sif",
+        "sha256": "63c1208259f650ed4a9ff464145a644ac2fe4fbca267d5dca9369be625c523dd"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_036e5aea",
+      "source_tree_sha256": "90892f08dc4856e51fbf1993d9247bf32231444a07fff17e108c03dfa822d7f2",
+      "task_id": "task_000000_036e5aea",
+      "task_index": 8
+    },
+    {
+      "sif": {
+        "bytes": 49565696,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_03886675.sif",
+        "sha256": "37cfbf694b55e9f38bbceb4ebab24533d204a8a46cfb227c9976f519d83fac1c"
+      },
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_03886675",
+      "source_tree_sha256": "7d617d7a833f05239c2bda73a740ea3de484d8369ef4314eeeb1ad25f4e0b1f6",
+      "task_id": "task_000000_03886675",
+      "task_index": 9
+    }
+  ],
+  "teacher_forwards": 0
+}

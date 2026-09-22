@@ -1,0 +1,14 @@
+{
+  "completed_rollouts": 160,
+  "critic_calls": 0,
+  "expected_rollouts": 160,
+  "formal_evaluation_trajectories": 0,
+  "last": {
+    "horizon": 16,
+    "slot": 8,
+    "task_id": "task_000000_03886675"
+  },
+  "model_calls": 160,
+  "optimizer_updates": 0,
+  "teacher_forwards": 0
+}

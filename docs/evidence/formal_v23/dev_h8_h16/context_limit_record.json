@@ -1,0 +1,22 @@
+{
+  "task_id": "task_000000_015c9641",
+  "task_index": 0,
+  "horizon": 16,
+  "slot": 8,
+  "effective_seed": 62007,
+  "turn_count": 9,
+  "generated_tokens_total": 36864,
+  "response_token_count": 37175,
+  "input_context_token_length": null,
+  "event_position": "after the rollout exceeded the available conversation context; before the configured max_turns=16",
+  "final_reward": 0.0,
+  "success": false,
+  "termination_reason": "conversation_context_limit",
+  "parser_invalid_turn_count": 9,
+  "parser_runtime_status": "valid_outcome_row; parser-invalid turns preserved",
+  "raw_engine_finish_reason": "length",
+  "structured_generation_stop_cause": "generation_max_tokens",
+  "near_cap": true,
+  "unfinished_at_limit": false,
+  "counted_as": "one H16 conversation-context-limit event in summary; not rerun or replaced"
+}

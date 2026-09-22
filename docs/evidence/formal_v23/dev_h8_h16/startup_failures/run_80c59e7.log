@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 660, in <module>
+    raise SystemExit(asyncio.run(main_async(cli)))
+  File "/usr/lib/python3.10/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "/usr/lib/python3.10/asyncio/base_events.py", line 649, in run_until_complete
+    return future.result()
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 637, in main_async
+    await run_horizon(args, horizon, tasks, rows, args.events_path, model, execution_manifest["generation_config_sha256"])
+  File "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/repo/scripts/formal_v23_dev_h8_h16.py", line 454, in run_horizon
+    from skyrl_gym.envs import register
+ModuleNotFoundError: No module named 'skyrl_gym'
