@@ -1,56 +1,93 @@
-# CURRENT TASK — Formal v2.3 DEV H8/H16 Result Seal Only
+# CURRENT TASK — Formal v2.3 H8 Difficulty Screening
 
 > Supervisor protocol:
-> `docs/107_FORMAL_V23_DEV_H8_H16_RESULT_SEAL.md`
+> `docs/108_FORMAL_V23_H8_DIFFICULTY_SCREEN_PROTOCOL.md`
 >
 > Protocol commit:
-> `b685a45dd2f8d67461cd974c4ed0dd555908a630`
-
-## Reported completed calibration
-
-- canonical DEV rollouts: 160/160
-- H8: 27/80 success
-- H16: 29/80 success
-- current diagnostic status: `DEV_HORIZON_INCONCLUSIVE`
-- positive control: 10/10 PASS
-- one H16 conversation-context-limit record
-- formal 120-task pool untouched
-- training-screen untouched
-- optimizer/critic/teacher/formal evaluation = 0
-- runner stopped / GPU released
+> `20fa59d014f6ce4df0f6aef8fd92b6076a0d8b49`
+>
+> Accepted DEV result:
+> `6780ec0660e2e3e1b910e3d1752472aefabdfffb`
 
 ## Supervisor decision
 
-Do NOT rerun or restart H8/H16.
+The DEV scientific diagnostic remains:
 
-The completed result artifacts are not yet visible on GitHub main. The only
-authorized action is to seal and push the existing evidence.
+`DEV_HORIZON_INCONCLUSIVE`
+
+The formal experimental-design horizon is now frozen as:
+
+`FORMAL_HORIZON_FROZEN_H8`
+
+This is not a relabeling of the DEV result.
+
+Reasons:
+
+- H16 gained only +2/80 successes;
+- 0/5 H8 floor tasks became non-floor under H16;
+- H8 horizon-hit fraction was already 0;
+- H16 had slightly worse parser-invalid / timeout rates;
+- H16 produced one context-limit event;
+- no predeclared H16 clear-support criterion was met.
+
+## Execute
 
 Read and execute exactly:
 
-`docs/107_FORMAL_V23_DEV_H8_H16_RESULT_SEAL.md`
+`docs/108_FORMAL_V23_H8_DIFFICULTY_SCREEN_PROTOCOL.md`
 
-## Forbidden
+Use only the frozen 96-task training-screen manifest.
 
-- new model rollouts
-- H8/H16 reruns
-- formal difficulty screening
-- blind model calls
-- training/optimizer
+Run:
+
+- horizon: H8 only
+- 8 rollouts/task
+- 96 tasks
+- total canonical trajectories: 768
+- seeds: 70000..70767 using the frozen formula
+
+Difficulty bands are frozen before model outcomes:
+
+- 0/8 = FLOOR
+- 1/8 = HARD_RESERVE
+- 2..6/8 = CORE_MIXED
+- 7..8/8 = NEAR_CEILING
+
+Frozen train-pool rule:
+
+- include all CORE_MIXED tasks;
+- if fewer than 16 CORE_MIXED, append HARD_RESERVE tasks by ascending manifest
+  rank until 16;
+- if still fewer than 16, STOP;
+- never fill with FLOOR or NEAR_CEILING.
+
+## Formal-pool isolation
+
+Do NOT touch:
+
+- blind primary 16
+- blind alternate 8
+
+Blind model calls must remain zero.
+
+## Still forbidden
+
+- H16 formal screening
+- changing horizon after seeing results
+- changing difficulty thresholds
+- task replacement after model exposure
+- GRPO/Hindsight/Hierarchical training
+- optimizer updates
 - critic/teacher
+- privileged guideline
 - formal evaluation
-- changing sealed trajectory outcomes
-- reward-based retry
-- task membership changes
-- cleanup/deletion of evidence
+- reward-based resampling
+- cleanup/deletion
 
 ## Deliverables
 
-Commit/push the completed result report, 160-row rollout ledger, summary,
-positive-control evidence, model/config identity, preflight evidence, startup
-failure evidence, and the context-limit record details.
+Create/commit/push everything required by Protocol 108.
 
 Then STOP.
 
-The Supervisor will freeze the formal horizon and difficulty-selection rule
-only after reviewing the sealed DEV result.
+Do not start training automatically.
