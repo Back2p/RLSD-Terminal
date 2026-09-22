@@ -261,15 +261,52 @@ def blocked_keys(path: Path) -> set[tuple[int, int, int]]:
 
 
 def build_config(model: Path, horizon: int):
+    from omegaconf import OmegaConf
+
     stage0a.HORIZON = horizon
-    cfg = stage0a.build_config(str(model), GENERATION_BUDGET, "thinking_on")
-    cfg.generator.num_inference_engines = 2
-    cfg.generator.inference_engine_tensor_parallel_size = 4
-    cfg.generator.max_input_length = MAX_INPUT_LENGTH
-    cfg.generator.max_turns = horizon
-    cfg.generator.sampling_params.max_generate_length = GENERATION_BUDGET
-    cfg.trainer.seed = DEV_SEED_BASE
-    return cfg
+    # Keep the legacy Stage 0A ladder helper unchanged.  Protocol 106 freezes
+    # a separate G=4096 contract, so construct that config explicitly here
+    # instead of smuggling 4096 through the old 256..2048 validator.
+    return OmegaConf.create(
+        {
+            "generator": {
+                "backend": "vllm",
+                "run_engines_locally": True,
+                "num_inference_engines": 2,
+                "inference_engine_tensor_parallel_size": 4,
+                "model_dtype": "bfloat16",
+                "vllm_v1_disable_multiproc": True,
+                "enable_prefix_caching": False,
+                "enforce_eager": True,
+                "max_input_length": MAX_INPUT_LENGTH,
+                "max_num_batched_tokens": 4096,
+                "max_num_seqs": 4,
+                "gpu_memory_utilization": 0.40,
+                "async_engine": True,
+                "batched": False,
+                "max_turns": horizon,
+                "use_conversation_multi_turn": True,
+                "thinking_mode": "thinking_on",
+                "zero_reward_on_non_stop": False,
+                "sampling_params": {
+                    "max_generate_length": GENERATION_BUDGET,
+                    "temperature": 0.7,
+                    "top_p": 0.95,
+                    "min_p": 0.0,
+                    "top_k": -1,
+                    "stop": ["</command>", "</action>"],
+                    "include_stop_str_in_output": True,
+                    "seed": DEV_SEED_BASE,
+                },
+            },
+            "trainer": {
+                "seed": DEV_SEED_BASE,
+                "policy": {"model": {"path": str(model)}},
+                "placement": {"colocate_all": False},
+            },
+            "environment": {"skyrl_gym": {"max_env_workers": 1}},
+        }
+    )
 
 
 def row_from_result(
