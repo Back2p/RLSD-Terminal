@@ -470,7 +470,13 @@ def run(args: argparse.Namespace) -> int:
     ordered = {int(item["ordered_index"]): item for item in ordered_payload["tasks"]}
     source_bases = [path.resolve() for path in args.source_base]
     staged_root = args.staged_root.resolve()
-    for path in (root / "attempts", root / "evidence", root / "sif", root / "logs"):
+    for path in (
+        root / "attempts",
+        root / "evidence",
+        root / "sif",
+        root / "logs",
+        root / "forward" / "tmp",
+    ):
         path.mkdir(parents=True, exist_ok=True)
 
     bundle_manifest_path = root / "evidence" / "r2_offline_bundle_manifest.json"
