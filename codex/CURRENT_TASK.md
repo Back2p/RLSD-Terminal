@@ -1,53 +1,87 @@
-# CURRENT TASK — Resolve Stale Historical Processes and Finish Cleanup
+# CURRENT TASK — Seal Storage PASS and Run Diversity-Aware H8 Screening
 
 > Supervisor protocol:
-> `docs/113_FORMAL_V23_PROCESS_RESOLUTION_CLEANUP_PROTOCOL.md`
+> `docs/114_FORMAL_V23_STORAGE_SEAL_AND_H8_SCREEN_PROTOCOL.md`
 >
 > Protocol commit:
-> `e60ff58c9f4dce1b16e7607e8ecf049fcb592137`
+> `19329f70ab2950cede0acb0c398e24d8bf7c1e1d`
 
 ## Status
 
-Formal-v2.3 training/screening remains CLOSED.
+Formal main training remains CLOSED.
 
-Current free space is approximately 778.6 GB.
+## Phase A — seal cleanup result
 
-## Execute only
+Verify and seal the completed cleanup result first.
 
-1. Seal the previous cleanup result/ledger.
-2. Audit every blocking process for:
-   - formal_poc_v1
-   - task16_hierarchical_gate_v1
-   - turn_credit_pilot_v1
-3. Classify each process tree as:
-   - STALE_HISTORICAL_RLSD_SAFE_TO_STOP
-   - ACTIVE_OR_AMBIGUOUS_DO_NOT_STOP
-4. Only for the first category, terminate exact project-owned stale process
-   trees using targeted SIGTERM then bounded SIGKILL if necessary.
-5. Re-run deletion gates.
-6. Delete only the three already-approved historical roots that become safe.
-7. Re-run Formal-v2.3 integrity checks.
-8. STOP.
+Expected server ledger:
 
-## Never touch
+`/mnt/data/ywj/formal_v23_process_resolution_ledger_20260922.json`
 
-- AgentWorld process tree
-- fourway_20260908/runs
-- current Qwen3-8B
-- current Formal-v2.3 SIF/source/runtime
-- /mnt/data/ywj/models
-- other users/system paths
+Expected SHA256:
 
-No broad pkill/killall/pattern kill.
+`5ec952bbd59c00ab26fb250e71bcd6728f8ee2d0b6a6e8fdb1f496f0f342481f`
 
-## Target
+Expected final available bytes:
 
-Expected final free space is roughly 1.5 TB.
+`1,515,289,047,040`
 
-Then return one of:
+If integrity passes, record:
 
-- FORMAL_V23_STORAGE_CLEANUP_PASS_1P5TB
-- FORMAL_V23_STORAGE_CLEANUP_PASS_1TB_NEEDS_REVIEW
-- FORMAL_V23_STORAGE_CLEANUP_INSUFFICIENT
+`FORMAL_V23_STORAGE_CLEANUP_PASS_1P5TB_SEALED`
 
-Do not begin screening automatically.
+If not, STOP.
+
+## Phase B — diversity-aware H8 screening
+
+Only after Phase A passes:
+
+- freeze model-free family labels;
+- screen initial 96 tasks;
+- H8 only;
+- 8 rollouts/task;
+- expand +32 deterministically if needed;
+- maximum 256 screened candidates.
+
+Difficulty bands remain:
+
+- 0/8 FLOOR
+- 1/8 HARD_RESERVE
+- 2..6/8 CORE_MIXED
+- 7..8/8 NEAR_CEILING
+
+Completion target:
+
+- >=32 CORE_MIXED;
+- >=6 native families;
+- >=3 CORE_MIXED per counted family;
+- deterministic type-balanced 32-task subset constructible.
+
+## Storage guard
+
+Record free space after each screening batch.
+
+If free space <1.1 TB, STOP before another batch.
+
+Do not touch fourway automatically.
+
+## Forbidden
+
+- formal training / optimizer updates
+- DEV training benchmark
+- blind model calls
+- formal evaluation
+- Terminal-Bench
+- H16 screening
+- task threshold changes
+- reward-based resampling
+- AgentWorld changes
+- fourway deletion
+
+## Deliverables
+
+Create/commit/push everything required by Protocol 114.
+
+Then STOP.
+
+Do not begin the DEV 1-update benchmark automatically.
