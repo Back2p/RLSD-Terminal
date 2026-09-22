@@ -1,61 +1,53 @@
-# CURRENT TASK — Formal v2.3 Approved Historical Storage Cleanup
+# CURRENT TASK — Resolve Stale Historical Processes and Finish Cleanup
 
 > Supervisor protocol:
-> `docs/112_FORMAL_V23_STORAGE_CLEANUP_AUTHORIZATION.md`
+> `docs/113_FORMAL_V23_PROCESS_RESOLUTION_CLEANUP_PROTOCOL.md`
 >
 > Protocol commit:
-> `1f0e42dcba576a97f8f040e7ab4909d817a8da93`
+> `e60ff58c9f4dce1b16e7607e8ecf049fcb592137`
 
 ## Status
 
-Formal main training remains CLOSED.
+Formal-v2.3 training/screening remains CLOSED.
 
-Do not start screening, benchmark, training, critic, teacher, or evaluation.
+Current free space is approximately 778.6 GB.
 
-## First
+## Execute only
 
-Seal/push the already-completed read-only Protocol-111 storage audit.
+1. Seal the previous cleanup result/ledger.
+2. Audit every blocking process for:
+   - formal_poc_v1
+   - task16_hierarchical_gate_v1
+   - turn_credit_pilot_v1
+3. Classify each process tree as:
+   - STALE_HISTORICAL_RLSD_SAFE_TO_STOP
+   - ACTIVE_OR_AMBIGUOUS_DO_NOT_STOP
+4. Only for the first category, terminate exact project-owned stale process
+   trees using targeted SIGTERM then bounded SIGKILL if necessary.
+5. Re-run deletion gates.
+6. Delete only the three already-approved historical roots that become safe.
+7. Re-run Formal-v2.3 integrity checks.
+8. STOP.
 
-Then execute ONLY the bounded historical cleanup authorized by Protocol 112.
+## Never touch
 
-## Approved deletion roots
-
-After all per-path dependency/ownership gates pass:
-
-1. `/mnt/data/ywj/formal_poc_v1`
-2. `/mnt/data/ywj/task16_hierarchical_gate_v1`
-3. `/mnt/data/ywj/turn_credit_pilot_v1`
-4. `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
-
-Record a compact irreversible-deletion ledger before deleting each root.
-
-## Explicitly forbidden
-
-Do NOT delete or modify:
-
-- `/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs`
+- AgentWorld process tree
+- fourway_20260908/runs
 - current Qwen3-8B
-- current Formal-v2.3 SIF/source/runtime assets
-- r2 bundle/runtime
-- current Python/SkyRL runtime
+- current Formal-v2.3 SIF/source/runtime
 - /mnt/data/ywj/models
-- AgentWorld
 - other users/system paths
 
-Do not kill any unrelated process.
+No broad pkill/killall/pattern kill.
 
 ## Target
 
-Expected post-cleanup free space is approximately 1.5 TB.
+Expected final free space is roughly 1.5 TB.
 
-Use actual df values.
-
-Final status:
+Then return one of:
 
 - FORMAL_V23_STORAGE_CLEANUP_PASS_1P5TB
 - FORMAL_V23_STORAGE_CLEANUP_PASS_1TB_NEEDS_REVIEW
 - FORMAL_V23_STORAGE_CLEANUP_INSUFFICIENT
 
-Then STOP.
-
-Do not begin H8 screening automatically.
+Do not begin screening automatically.
