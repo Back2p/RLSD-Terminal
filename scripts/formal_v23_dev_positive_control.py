@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 from typing import Any
 
@@ -121,6 +122,37 @@ def resolve_paths(task_id: str, args: argparse.Namespace) -> tuple[Path, Path, P
     return source, staged, sif
 
 
+def prepare_task_view(
+    *, task_id: str, source: Path, staged: Path, output_root: Path
+) -> tuple[Path, dict[str, Any]]:
+    """Return the existing staged view, repairing only a missing staging file.
+
+    The historical readiness canary was staged with ``test_final_state.py`` at
+    the task root, while the canonical ``tests/test.sh`` invokes
+    ``/tests/test_final_state.py``.  The source file is copied into a new,
+    output-local staging view so the canonical source and verifier remain
+    untouched.  All other DEV tasks use their already sealed staged view.
+    """
+
+    if task_id != "task_000000_015c9641":
+        return staged, {"status": "EXISTING_STAGED_VIEW", "path": str(staged)}
+    view = output_root / "staged_views" / task_id
+    view.mkdir(parents=True, exist_ok=False)
+    for relative in ("task.toml", "instruction.md", "test_initial_state.py"):
+        shutil.copy2(staged / relative, view / relative)
+    (view / "solution").mkdir()
+    shutil.copy2(staged / "solution" / "solve.sh", view / "solution" / "solve.sh")
+    (view / "tests").mkdir()
+    shutil.copy2(staged / "tests" / "test.sh", view / "tests" / "test.sh")
+    shutil.copy2(source / "tests" / "test_final_state.py", view / "tests" / "test_final_state.py")
+    return view, {
+        "status": "RECONSTRUCTED_MISSING_STAGED_TEST",
+        "path": str(view),
+        "copied_source_relative": "tests/test_final_state.py",
+        "copied_source_sha256": sha256_file(source / "tests" / "test_final_state.py"),
+    }
+
+
 def assert_bundle(bundle: Path, bundle_manifest: Path) -> dict[str, Any]:
     actual_manifest_sha = sha256_file(bundle_manifest)
     if actual_manifest_sha != BUNDLE_MANIFEST_SHA256:
@@ -176,12 +208,15 @@ def main() -> int:
 
     rows: list[dict[str, Any]] = []
     for dev_index, task_id in enumerate(DEV_TASKS):
-        source_dir, task_dir, sif = resolve_paths(task_id, args)
+        source_dir, staged_dir, sif = resolve_paths(task_id, args)
         expected = EXPECTED_SIFS[task_id]
         if not source_dir.is_dir():
             raise RuntimeError(f"missing DEV canonical source: {source_dir}")
-        if not task_dir.is_dir():
-            raise RuntimeError(f"missing DEV staged task: {task_dir}")
+        if not staged_dir.is_dir():
+            raise RuntimeError(f"missing DEV staged task: {staged_dir}")
+        task_dir, staged_view = prepare_task_view(
+            task_id=task_id, source=source_dir, staged=staged_dir, output_root=args.output_root
+        )
         if not sif.is_file():
             raise RuntimeError(f"missing DEV SIF: {sif}")
         actual_bytes = sif.stat().st_size
@@ -212,6 +247,8 @@ def main() -> int:
                 "dev_index": dev_index,
                 "dev_role": "DEV_CANARY" if dev_index == 0 else "DEV_RUNTIME_CALIBRATION",
                 "expected_sif": expected,
+                "canonical_source_path": str(source_dir),
+                "staged_view": staged_view,
                 "bundle_manifest_sha256": BUNDLE_MANIFEST_SHA256,
             }
         )
