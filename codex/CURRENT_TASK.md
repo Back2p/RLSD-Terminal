@@ -1,73 +1,59 @@
-# CURRENT TASK — Formal v2.3 Forward-Only Phase A Completion
+# CURRENT TASK — Formal v2.3 Phase A Result Seal Only
 
 > Supervisor protocol:
-> `docs/104_FORMAL_V23_FORWARD_ONLY_PHASE_A.md`
+> `docs/105_FORMAL_V23_PHASE_A_RESULT_SEAL.md`
 >
 > Protocol commit:
-> `9015aab78637c7e4a60faf59bd197cd469cfdd7f`
->
-> Accepted anomaly result:
-> `e834838`
+> `5209db2f07b299c7e05c289fd7e4fef1f488aacf`
 
-## Supervisor correction
+## Reported completed state
 
-Do NOT perform another full 86-row replay.
+Execution reports:
 
-Phase A is a task-filtering stage. The objective is to obtain enough clean,
-auditable, model-free-qualified tasks, not to repeatedly rescue every candidate.
+- `PHASE_A_CLEAN_POOL_COMPLETE_FORWARD_ONLY`
+- 38 forward-only model-free qualification rows
+- 81 historical qualified rows retained
+- replacements at ordered indices 253..256
+- one new task-specific exclusion at ordered_index 241
+- frozen counts:
+  - blind primary 16
+  - blind alternate 8
+  - training-screen 96
+- all model/Qwen/training/critic/teacher/evaluation counters = 0
+- runner stopped
 
-## Execute
+## Supervisor decision
+
+Do NOT rerun anything.
+
+The result artifacts are not yet visible on GitHub main, so the only authorized
+work is to seal and push the already-completed Phase-A evidence.
 
 Read and execute exactly:
 
-`docs/104_FORMAL_V23_FORWARD_ONLY_PHASE_A.md`
+`docs/105_FORMAL_V23_PHASE_A_RESULT_SEAL.md`
 
-Required sequence:
+## Forbidden
 
-1. finish the minimal r2 fully-offline verifier runtime;
-2. run the fixed 5-task r2 validation gate;
-3. if 5/5 pass:
-   - keep the existing 81 qualified candidates;
-   - permanently exclude indices 191/206/217;
-   - resolve indices 137/151 from the r2 gate;
-   - continue forward from ordered_index 219;
-4. for new candidates:
-   - first-attempt PASS -> accept immediately;
-   - deterministic task-specific failure -> exclude immediately;
-   - infra/runtime blocker -> at most 2 fresh retries;
-   - both retries PASS -> accept with transient-infra provenance;
-   - otherwise exclude and move on;
-   - integrity/hash mismatch -> STOP;
-5. continue deterministically until:
-   - 16 blind primary,
-   - 8 blind alternate,
-   - 96 training-screen candidates
-   are filled.
-
-## Important
-
-No more whole-panel replay is required by this task.
-
-Historical qualification runtime provenance must remain visible in the final
-manifests. Later formal model experiments will use one separately frozen
-runtime contract.
-
-## Still forbidden
-
-- Qwen/model inference;
-- H8/H16;
-- difficulty screening;
-- training/optimizer;
-- critic/teacher;
-- formal evaluation;
-- blind model calls;
-- unlimited retries;
-- task/verifier semantic modification;
-- deletion/cleanup;
-- killing unrelated processes.
+- qualification reruns
+- membership changes
+- replacement changes
+- runtime/relay changes
+- H8/H16
+- Qwen/model inference
+- screening
+- training/optimizer
+- critic/teacher
+- evaluation
+- deletion/cleanup
+- killing unrelated processes
 
 ## Deliverables
 
-Create/commit/push everything required by protocol 104.
+Commit/push the existing result report, final three manifests, qualification
+ledger, exclusion/retry ledger, r2 gate summary, hashes, and counters.
 
-Then STOP for Supervisor review.
+Then STOP.
+
+The Supervisor will review the sealed Phase-A result before authorizing any
+model execution.
