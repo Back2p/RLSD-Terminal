@@ -1,88 +1,56 @@
-# CURRENT TASK — Formal v2.3 Pre-Training Readiness Gate
+# CURRENT TASK — Formal v2.3 Storage Audit and Cleanup Plan Only
 
 > Supervisor protocol:
-> `docs/110_FORMAL_V23_PRETRAINING_READINESS_PROTOCOL.md`
+> `docs/111_FORMAL_V23_STORAGE_AUDIT_AND_CLEANUP_PLAN_PROTOCOL.md`
 >
 > Protocol commit:
-> `bf8bbce739f01635af068809ad566fe32c67accf`
+> `90e46ca738db82788c1d2aeb86852281d2576f67`
 
-## Goal
+## Status
 
-Do not start the formal main training yet.
+Formal main training remains CLOSED.
 
-Before training, establish:
+Do not start screening, benchmark, training, critic, teacher, or evaluation.
 
-1. aggressively reclaimed project-local disk space;
-2. canonical current Formal-v2.3 assets independent of historical roots;
-3. final diversity-aware H8 screening result;
-4. actual CORE_MIXED count and family distribution;
-5. balanced candidate train pools for N=32/40/48/56/64 where available;
-6. measured per-method runtime and storage growth using DEV-only engineering
-   one-update benchmarks;
-7. the largest train-pool size that fits the user's 2–3 day preferred budget
-   and 4-day hard maximum;
-8. a frozen small Terminal-Bench external-validation plan.
+## Execute only
 
-## Requested final experimental conditions
+Perform the read-only storage audit and cleanup planning required by Protocol
+111.
 
-The future controlled main comparison must contain:
+Required outputs include:
 
-- BASE (original Qwen3-8B, no training)
-- GRPO
-- PURE_RLSD
-- HINDSIGHT
-- HINDSIGHT_RLSD
+- fresh /mnt/data free-space snapshot;
+- top storage consumers under /mnt/data/ywj;
+- current Formal-v2.3 preserve manifest;
+- exact deletion candidate paths;
+- historical-root canonicalization plan where current assets still depend on
+  old roots;
+- active-process/open-file dependency audit;
+- projected reclaimed bytes and projected post-cleanup free space.
 
-on the same frozen task distribution.
+## Important
 
-Do not drop an arm or reduce the 3-seed planning target merely to fit time
-without Supervisor review.
+No deletion is authorized in this task.
 
-## Immediate precondition
+Do not:
 
-Check read-only whether any formal H8 training-screen canonical rollout was
-already sealed before Protocol 110.
+- rm/unlink/rmdir;
+- prune caches;
+- stop the old AgentWorld tmux process;
+- kill any process;
+- move/copy scientific assets yet;
+- start H8 screening;
+- run DEV benchmark;
+- start formal training.
 
-If yes, STOP and report:
+## Final status
 
-`PRETRAINING_READINESS_AFTER_SCREENING_STARTED`
+Return exactly one of:
 
-Do not delete/rerun it.
-
-If zero, execute Protocol 110.
-
-## Storage cleanup
-
-The user authorizes aggressive cleanup of old RLSD-Terminal project artifacts
-that are not needed by current Formal-v2.3, after:
-
-- preserve/canonicalization manifest;
-- ownership check;
-- live-process dependency check;
-- GitHub evidence-seal check.
-
-Do not touch unrelated AgentWorld/other-user/system assets.
-
-Preferred free-space target: >=1.5 TB.
-Minimum main-training planning gate: >=1.0 TB.
-
-## Still forbidden
-
-- formal main training
-- blind model calls
-- formal evaluation
-- changing H8
-- changing frozen difficulty bands
-- outcome-driven task admission
-- deleting current Qwen3-8B/current Formal-v2.3 assets
-- deleting other projects/users' data
-
-## Deliverables
-
-Create/commit/push everything required by Protocol 110.
+- STORAGE_PLAN_READY_FOR_SUPERVISOR_REVIEW
+- STORAGE_AUDIT_BLOCKED
 
 Then STOP.
 
-Supervisor will review the cleanup, final train-pool distribution, measured
-runtime/storage projection, and choose the largest feasible training-pool size
-before authorizing main training.
+The Supervisor will explicitly approve deletion/canonicalization paths in the
+next protocol.
