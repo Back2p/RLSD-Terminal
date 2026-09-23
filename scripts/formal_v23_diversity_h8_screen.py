@@ -20,6 +20,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import time
 from typing import Any
 from uuid import uuid4
@@ -134,6 +135,66 @@ def append_jsonl(path: Path, row: dict[str, Any]) -> None:
         handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
         handle.flush()
         os.fsync(handle.fileno())
+
+
+def load_events(path: Path) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    if not path.exists():
+        return events
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        value = json.loads(line)
+        if not isinstance(value, dict):
+            raise RuntimeError(f"screening event line {line_number} is not an object")
+        events.append(value)
+    return events
+
+
+def screening_counters(
+    rows: dict[tuple[int, int], dict[str, Any]],
+    events: list[dict[str, Any]],
+) -> dict[str, int]:
+    """Keep canonical outcomes and model-call attempts distinct.
+
+    The original rank-4/slot-1 lifecycle incident consumed a target-model
+    request but never produced a canonical outcome.  Failure events are
+    therefore counted as attempts, while canonical rows are counted as valid
+    outcomes.  Exact retry authorization is counted independently.
+    """
+
+    infrastructure_failed = sum(
+        1
+        for event in events
+        if event.get("event") == "screening_request_or_lifecycle_failure"
+        and event.get("status")
+        in {"BLOCKED_ENDLESS_INTEGRITY", "FORMAL_SCREEN_INFRA_BLOCKED"}
+    )
+    retries = sum(
+        1
+        for event in events
+        if event.get("event") == "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR"
+    )
+    return {
+        "canonical_valid_outcomes": len(rows),
+        "target_model_call_attempts": len(rows) + infrastructure_failed,
+        "infrastructure_failed_attempts": infrastructure_failed,
+        "infrastructure_retries": retries,
+    }
+
+
+def repository_head(repo_root: Path) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return "UNKNOWN"
+    head = (result.stdout or "").strip()
+    return head if result.returncode == 0 and head else "UNKNOWN"
 
 
 def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
@@ -348,6 +409,8 @@ async def run(args: argparse.Namespace) -> int:
     summary_path = output / "formal_v23_h8_screen_summary.json"
     events_path = output / "formal_v23_h8_screen_events.jsonl"
     rows = load_rows(ledger_path)
+    events = load_events(events_path)
+    counters = screening_counters(rows, events)
     write_fsync_json(summary_path, {
         "schema_version": "formal_v23_h8_diversity_screen_summary_v1",
         "status": "IN_PROGRESS",
@@ -360,7 +423,11 @@ async def run(args: argparse.Namespace) -> int:
         "critic_calls": 0,
         "teacher_forwards": 0,
         "blind_evaluation_trajectories": 0,
-        "model_calls": len(rows),
+        "model_calls": counters["target_model_call_attempts"],
+        "canonical_valid_outcomes": counters["canonical_valid_outcomes"],
+        "target_model_call_attempts": counters["target_model_call_attempts"],
+        "infrastructure_failed_attempts": counters["infrastructure_failed_attempts"],
+        "infrastructure_retries": counters["infrastructure_retries"],
         "target_model_reward_rollouts": len(rows),
         "dependency_strategy": dependency_contract["dependency_strategy"],
         "dependency_relay": dependency_contract["dependency_relay"],
@@ -472,6 +539,53 @@ async def run(args: argparse.Namespace) -> int:
                 key = (rank, slot)
                 if key in rows:
                     continue
+                retry_authorized = any(
+                    event.get("event") == "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR"
+                    and int(event.get("screen_rank", -1)) == rank
+                    and int(event.get("rollout_slot", -1)) == slot
+                    for event in events
+                )
+                retry_failed = any(
+                    event.get("event") == "screening_request_or_lifecycle_failure"
+                    and event.get("status") == "FORMAL_SCREEN_INFRA_BLOCKED"
+                    and int(event.get("screen_rank", -1)) == rank
+                    and int(event.get("rollout_slot", -1)) == slot
+                    for event in events
+                )
+                original_blocked = any(
+                    int(event.get("screen_rank", -1)) == rank
+                    and int(event.get("rollout_slot", -1)) == slot
+                    and event.get("status") == "BLOCKED_ENDLESS_INTEGRITY"
+                    for event in events
+                )
+                if key == (4, 1) and original_blocked and not retry_authorized:
+                    authorization = {
+                        "schema_version": "formal_v23_h8_diversity_screen_event_v1",
+                        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR",
+                        "status": "AUTHORIZED",
+                        "screen_rank": rank,
+                        "rollout_slot": slot,
+                        "effective_seed": effective_seed(rank, slot),
+                        "task_id": task["task_id"],
+                        "repair_commit": repository_head(args.repo_root),
+                        "repair_adapter_sha256": file_sha256(args.repo_root / "src" / "terminal_rlsd" / "termigen_env.py"),
+                        "original_failed_attempt_identity": {
+                            "screen_rank": rank,
+                            "rollout_slot": slot,
+                            "effective_seed": effective_seed(rank, slot),
+                            "task_id": task["task_id"],
+                        },
+                        "prior_valid_canonical_outcome_exists": False,
+                        "retry_count": 1,
+                        "adaptive_resampling": False,
+                    }
+                    append_jsonl(events_path, authorization)
+                    events.append(authorization)
+                    retry_authorized = True
+                if key == (4, 1) and retry_failed:
+                    raise RuntimeError(
+                        "FORMAL_SCREEN_INFRA_BLOCKED: rank=4 slot=1 already consumed its only exact retry"
+                    )
                 seed = effective_seed(rank, slot)
                 runtime_root = output / "runtime" / f"rank_{rank:03d}" / f"slot_{slot:02d}"
                 journal = runtime_root / "raw_assistant_outputs.jsonl"
@@ -512,17 +626,23 @@ async def run(args: argparse.Namespace) -> int:
                         stage0a.sampling_params(seed, PROTOCOL_G),
                     )
                 except Exception as exc:
-                    append_jsonl(events_path, {
+                    failure_event = {
                         "schema_version": "formal_v23_h8_diversity_screen_event_v1",
                         "event": "screening_request_or_lifecycle_failure",
-                        "status": "BLOCKED_ENDLESS_INTEGRITY",
+                        "status": "FORMAL_SCREEN_INFRA_BLOCKED" if retry_authorized else "BLOCKED_ENDLESS_INTEGRITY",
                         "screen_rank": rank,
                         "rollout_slot": slot,
                         "effective_seed": seed,
                         "task_id": task["task_id"],
                         "detail": repr(exc),
                         "raw_journal_path": str(journal),
-                    })
+                    }
+                    append_jsonl(events_path, failure_event)
+                    events.append(failure_event)
+                    if retry_authorized:
+                        raise RuntimeError(
+                            f"FORMAL_SCREEN_INFRA_BLOCKED at rank={rank} slot={slot}; no second retry authorized"
+                        ) from exc
                     raise RuntimeError(f"screening stopped at rank={rank} slot={slot}; no resampling authorized") from exc
                 reward = float(result["reward"])
                 if reward not in (0.0, 1.0):
@@ -586,6 +706,7 @@ async def run(args: argparse.Namespace) -> int:
                 }
                 append_jsonl(ledger_path, row)
                 rows[key] = row
+                counters = screening_counters(rows, load_events(events_path))
                 write_fsync_json(summary_path, {
                     "schema_version": "formal_v23_h8_diversity_screen_summary_v1",
                     "status": "IN_PROGRESS",
@@ -600,6 +721,12 @@ async def run(args: argparse.Namespace) -> int:
                     "critic_calls": 0,
                     "teacher_forwards": 0,
                     "blind_evaluation_trajectories": 0,
+                    "canonical_valid_outcomes": counters["canonical_valid_outcomes"],
+                    "target_model_call_attempts": counters["target_model_call_attempts"],
+                    "infrastructure_failed_attempts": counters["infrastructure_failed_attempts"],
+                    "infrastructure_retries": counters["infrastructure_retries"],
+                    "model_calls": counters["target_model_call_attempts"],
+                    "target_model_reward_rollouts": counters["canonical_valid_outcomes"],
                 })
                 print(json.dumps({"screen_rank": rank, "slot": slot, "task_id": task["task_id"], "reward": reward, "completed": len(rows)}, sort_keys=True), flush=True)
     finally:
@@ -613,9 +740,13 @@ async def run(args: argparse.Namespace) -> int:
         except Exception:
             pass
     final_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    counters = screening_counters(rows, load_events(events_path))
     final_summary["status"] = "COMPLETE"
     final_summary["completed_rollouts"] = len(rows)
     final_summary["screening_manifest_sha256"] = FROZEN_MANIFEST_CANONICAL_SHA256
+    final_summary.update(counters)
+    final_summary["model_calls"] = counters["target_model_call_attempts"]
+    final_summary["target_model_reward_rollouts"] = counters["canonical_valid_outcomes"]
     final_summary["task_counts_by_band"] = {
         band: sum(1 for item in final_summary["tasks"] if item.get("difficulty_band") == band)
         for band in ("FLOOR", "HARD_RESERVE", "CORE_MIXED", "NEAR_CEILING")

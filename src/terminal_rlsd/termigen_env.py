@@ -45,6 +45,16 @@ def _bounded(value: str, limit: int) -> str:
     return value[:limit] + f"\n...[truncated {omitted} characters]"
 
 
+def _as_text(value: Any) -> str:
+    """Normalize subprocess/test-double stream values to text."""
+
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return str(value)
+
+
 def _safe_component(value: str) -> str:
     component = re.sub(r"[^A-Za-z0-9_.-]+", "_", value).strip("._")
     return component or "termigen"
@@ -205,6 +215,7 @@ class TermiGenSifEnv:
         self._instance_name: str | None = None
         self._episode_id: str | None = None
         self._episode_root: Path | None = None
+        self._stdio_capture_index = 0
         self._steps: list[StepResult] = []
         self._verification: VerifyResult | None = None
         self._termination_reason: str | None = None
@@ -339,6 +350,7 @@ class TermiGenSifEnv:
         self._instance_name = instance_name
         self._episode_id = episode_id
         self._episode_root = episode_root
+        self._stdio_capture_index = 0
         self._steps = []
         self._verification = None
         self._termination_reason = None
@@ -385,7 +397,7 @@ class TermiGenSifEnv:
                     effective_command,
                 ]
             )
-            result = self._run(
+            result = self._run_exec_with_regular_capture(
                 exec_command,
                 timeout_s=outer_timeout_s,
             )
@@ -414,6 +426,80 @@ class TermiGenSifEnv:
             ) from exc
         finished_at = time.time()
         return result, timed_out, started_at, finished_at
+
+    def _run_exec_with_regular_capture(
+        self,
+        args: Sequence[str],
+        *,
+        timeout_s: float | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        """Run one instance exec without exposing a host pipe to descendants.
+
+        ``subprocess.run(capture_output=True)`` is unsafe for terminal-agent
+        commands that intentionally start a background process: the child
+        inherits the pipe and the host waits for EOF even after the foreground
+        shell has returned.  Redirecting the host-side descriptors to
+        episode-local regular files keeps the exact command and its process
+        group unchanged while making command completion independent of
+        descendant pipe ownership.
+
+        The files are deliberately host-side evidence files, not container
+        mounts.  Therefore this plumbing does not expose verifier material to
+        the student instance.  Test doubles that return stdout/stderr instead
+        of writing redirected descriptors remain supported as a compatibility
+        fallback for the model-free adapter tests.
+        """
+
+        if self._episode_root is None:
+            raise RuntimeError("episode root is not available for command capture")
+        capture_root = self._episode_root / "command_stdio"
+        capture_root.mkdir(parents=True, exist_ok=True)
+        command_index = self._stdio_capture_index
+        self._stdio_capture_index += 1
+        stdout_path = capture_root / f"command_{command_index:04d}.stdout"
+        stderr_path = capture_root / f"command_{command_index:04d}.stderr"
+        kwargs: dict[str, Any] = {
+            "stdout": None,
+            "stderr": None,
+            "text": True,
+            "check": False,
+        }
+        if timeout_s is not None:
+            kwargs["timeout"] = timeout_s
+
+        try:
+            with stdout_path.open("w+b") as stdout_handle, stderr_path.open("w+b") as stderr_handle:
+                kwargs["stdout"] = stdout_handle
+                kwargs["stderr"] = stderr_handle
+                result = self._runner(args, **kwargs)
+                stdout_handle.flush()
+                stderr_handle.flush()
+        except subprocess.TimeoutExpired:
+            # Preserve the existing fail-closed outer watchdog path.  The
+            # caller owns event recording and instance teardown.
+            raise
+
+        def read_capture(path: Path) -> str:
+            try:
+                return path.read_text(encoding="utf-8", errors="replace")
+            except FileNotFoundError:
+                return ""
+
+        captured_stdout = read_capture(stdout_path)
+        captured_stderr = read_capture(stderr_path)
+        # A fake runner may return strings rather than honoring stdout/stderr
+        # file descriptors.  Real subprocess.run returns None for redirected
+        # streams, so this fallback cannot duplicate real output.
+        if not captured_stdout:
+            captured_stdout = _as_text(getattr(result, "stdout", None))
+        if not captured_stderr:
+            captured_stderr = _as_text(getattr(result, "stderr", None))
+        return subprocess.CompletedProcess(
+            list(args),
+            int(result.returncode),
+            captured_stdout,
+            captured_stderr,
+        )
 
     def _with_instance_environment(self, command: str) -> str:
         if not self.instance_environment:
