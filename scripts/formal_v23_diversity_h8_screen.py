@@ -32,6 +32,8 @@ FROZEN_MANIFEST_SCHEMA = "formal_v23_h8_diversity_screen_execution_manifest_v1"
 FROZEN_MANIFEST_STATUS = "FORMAL_V23_H8_SCREEN_FROZEN_MODEL_FREE_768_KEYS"
 # Filled from the model-free manifest freeze commit before any model call.
 FROZEN_MANIFEST_CANONICAL_SHA256 = "7f803d7f70ac4151fc3bfbeb4d5c96563948053af0d27015548e7af4f7bf6ba4"
+SOURCE_RESOLUTION_SCHEMA = "formal_v23_h8_source_resolution_manifest_v1"
+SOURCE_RESOLUTION_STATUS = "FORMAL_V23_H8_SOURCE_RESOLUTION_MODEL_FREE_PASS"
 PROTOCOL_G = 4096
 CONTEXT_LIMIT = 40960
 SAFETY_MARGIN = 256
@@ -76,6 +78,20 @@ def file_sha256(path: Path) -> str:
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
+    return digest.hexdigest()
+
+
+def tree_sha256(root: Path) -> str:
+    """Match the Phase-A canonical task-tree hash exactly."""
+    digest = hashlib.sha256()
+    for path in sorted(item for item in root.rglob("*") if item.is_file()):
+        relative = path.relative_to(root).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(8, "big"))
+        digest.update(relative)
+        digest.update(path.stat().st_size.to_bytes(8, "big"))
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
     return digest.hexdigest()
 
 
@@ -304,6 +320,100 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
     return normalized, audit
 
 
+def load_source_resolution_manifest(
+    path: Path,
+    manifest: dict[str, Any],
+) -> dict[int, dict[str, Any]]:
+    """Validate the model-free per-task source map before importing Ray/Qwen."""
+    if not path.is_file():
+        raise RuntimeError(f"source-resolution manifest is missing: {path}")
+    bytes_before = file_sha256(path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != SOURCE_RESOLUTION_SCHEMA:
+        raise RuntimeError("unsupported source-resolution manifest schema")
+    if payload.get("status") != SOURCE_RESOLUTION_STATUS:
+        raise RuntimeError("source-resolution manifest is not model-free PASS")
+    declared = payload.get("canonical_manifest_sha256")
+    body = dict(payload)
+    body.pop("canonical_manifest_sha256", None)
+    if not isinstance(declared, str) or canonical_sha(body) != declared:
+        raise RuntimeError("source-resolution manifest canonical hash mismatch")
+    records = payload.get("records")
+    if not isinstance(records, list) or len(records) != EXPECTED_TASKS:
+        raise RuntimeError("source-resolution manifest must contain exactly 96 records")
+
+    tasks = manifest["training_screen_tasks"]
+    expected_by_rank = {int(task["screen_rank"]): task for task in tasks}
+    resolved: dict[int, dict[str, Any]] = {}
+    required_files = (
+        "environment/container.def",
+        "environment/task.json",
+        "environment/test_initial_state.py",
+        "instruction.md",
+        "task.toml",
+        "solution/solve.sh",
+        "tests/test.sh",
+        "tests/test_final_state.py",
+    )
+    for record in records:
+        rank = int(record.get("screen_rank", -1))
+        task = expected_by_rank.get(rank)
+        if task is None or rank in resolved:
+            raise RuntimeError(f"invalid/duplicate source-resolution rank: {rank}")
+        for field in ("ordered_index", "task_id", "task_tree_sha256", "resolved_canonical_source_path"):
+            if field not in record:
+                raise RuntimeError(f"source-resolution field missing for rank {rank}: {field}")
+        if record["task_id"] != task["task_id"]:
+            raise RuntimeError(f"source-resolution task mismatch at rank {rank}")
+        if int(record["ordered_index"]) != int(task["ordered_index"]):
+            raise RuntimeError(f"source-resolution ordered-index mismatch at rank {rank}")
+        if record["task_tree_sha256"] != task["task_tree_sha256"]:
+            raise RuntimeError(f"source-resolution tree identity mismatch at rank {rank}")
+        if record.get("frozen_type_record_sha256") != task.get("type_record_sha256"):
+            raise RuntimeError(f"source-resolution type identity mismatch at rank {rank}")
+
+        task_root = Path(record["resolved_canonical_source_path"])
+        if not task_root.is_dir():
+            raise RuntimeError(f"resolved source directory is missing at rank {rank}: {task_root}")
+        missing = [relative for relative in required_files if not (task_root / relative).is_file()]
+        if missing:
+            raise RuntimeError(f"resolved source files missing at rank {rank}: {missing}")
+        actual_tree = tree_sha256(task_root)
+        if actual_tree != task["task_tree_sha256"]:
+            raise RuntimeError(f"resolved source tree hash failed at rank {rank}: {actual_tree}")
+        if record.get("recomputed_task_tree_sha256") != actual_tree:
+            raise RuntimeError(f"source-resolution recomputed tree mismatch at rank {rank}")
+
+        for field, relative in (
+            ("instruction_sha256", "instruction.md"),
+            ("task_json_sha256", "environment/task.json"),
+            ("task_toml_sha256", "task.toml"),
+        ):
+            expected_hash = record.get(field)
+            actual_hash = file_sha256(task_root / relative)
+            if expected_hash != actual_hash:
+                raise RuntimeError(f"source-resolution {field} mismatch at rank {rank}")
+        tests_root = task_root / "tests"
+        if not tests_root.is_dir() or not any(tests_root.iterdir()):
+            raise RuntimeError(f"resolved tests subtree is missing/empty at rank {rank}")
+        if record.get("tests_tree_sha256") != tree_sha256(tests_root):
+            raise RuntimeError(f"source-resolution tests tree mismatch at rank {rank}")
+
+        sif = task["sif"]
+        sif_path = Path(sif["path"])
+        if not sif_path.is_file() or sif_path.stat().st_size != int(sif["bytes"]):
+            raise RuntimeError(f"source-resolution SIF size gate failed at rank {rank}: {sif_path}")
+        if file_sha256(sif_path) != sif["sha256"]:
+            raise RuntimeError(f"source-resolution SIF hash gate failed at rank {rank}: {sif_path}")
+        resolved[rank] = record
+
+    if set(resolved) != set(expected_by_rank):
+        raise RuntimeError("source-resolution manifest rank set is incomplete")
+    if file_sha256(path) != bytes_before:
+        raise RuntimeError("source-resolution manifest changed during validation")
+    return resolved
+
+
 def load_rows(path: Path) -> dict[tuple[int, int], dict[str, Any]]:
     rows: dict[tuple[int, int], dict[str, Any]] = {}
     if not path.exists():
@@ -382,12 +492,8 @@ async def run(args: argparse.Namespace) -> int:
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     manifest, manifest_audit = normalize_and_validate_frozen_manifest(manifest)
     tasks = manifest["training_screen_tasks"]
-    for item in tasks:
-        sif = Path(item["sif"]["path"])
-        if not sif.is_file() or sif.stat().st_size != int(item["sif"]["bytes"]):
-            raise RuntimeError(f"SIF size gate failed for rank {item['screen_rank']}: {sif}")
-        if file_sha256(sif) != item["sif"]["sha256"]:
-            raise RuntimeError(f"SIF hash gate failed for rank {item['screen_rank']}: {sif}")
+    source_map = load_source_resolution_manifest(args.source_resolution_manifest, manifest)
+    source_resolution_manifest_sha256 = file_sha256(args.source_resolution_manifest)
     manifest_bytes_after = file_sha256(args.manifest)
     if manifest_bytes_after != manifest_bytes_before:
         raise RuntimeError("frozen screening manifest changed during preflight")
@@ -421,6 +527,7 @@ async def run(args: argparse.Namespace) -> int:
         "expected_rollouts": EXPECTED_TASKS * ROLLOUTS_PER_TASK,
         "tasks": task_summary(manifest, rows),
         "screening_manifest_sha256": FROZEN_MANIFEST_CANONICAL_SHA256,
+        "source_resolution_manifest_sha256": source_resolution_manifest_sha256,
         "formal_horizon": "H8",
         "optimizer_updates": 0,
         "critic_calls": 0,
@@ -491,6 +598,7 @@ async def run(args: argparse.Namespace) -> int:
         "num_inference_engines": 2,
         "inference_engine_tensor_parallel_size": 4,
         "screening_manifest_sha256": FROZEN_MANIFEST_CANONICAL_SHA256,
+        "source_resolution_manifest_sha256": source_resolution_manifest_sha256,
         "runtime_manifest_sha256": R2_RUNTIME_MANIFEST_SHA256,
         "relay_manifest_sha256": R2_RELAY_MANIFEST_SHA256,
         "bundle_manifest_sha256": R2_BUNDLE_MANIFEST_SHA256,
@@ -535,7 +643,7 @@ async def run(args: argparse.Namespace) -> int:
         generator = stage0a.Stage0AGenerator(base, client, PROTOCOL_G, MAX_INPUT_LENGTH, "current_thinking")
         for task in tasks:
             rank = int(task["screen_rank"])
-            task_root = args.source_root / task["source_relative_task_path"]
+            task_root = Path(source_map[rank]["resolved_canonical_source_path"])
             instruction = (task_root / "instruction.md").read_text(encoding="utf-8").strip()
             agent_timeout_s, verifier_timeout_s = stage0a.load_task_timeouts(task_root)
             for slot in range(1, ROLLOUTS_PER_TASK + 1):
@@ -596,6 +704,7 @@ async def run(args: argparse.Namespace) -> int:
                     "extra_info": {
                         "task_id": task["task_id"],
                         "task_instruction": instruction,
+                        "source_path": str(task_root),
                         "sif_path": task["sif"]["path"],
                         "tests_path": str(task_root / "tests"),
                         "runtime_root": str(runtime_root),
@@ -747,6 +856,7 @@ async def run(args: argparse.Namespace) -> int:
     final_summary["status"] = "COMPLETE"
     final_summary["completed_rollouts"] = len(rows)
     final_summary["screening_manifest_sha256"] = FROZEN_MANIFEST_CANONICAL_SHA256
+    final_summary["source_resolution_manifest_sha256"] = source_resolution_manifest_sha256
     final_summary.update(counters)
     final_summary["model_calls"] = counters["target_model_call_attempts"]
     final_summary["target_model_reward_rollouts"] = counters["canonical_valid_outcomes"]
@@ -765,7 +875,7 @@ async def run(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--source-resolution-manifest", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, required=True)
