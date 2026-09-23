@@ -1,87 +1,86 @@
-# CURRENT TASK — Seal Storage PASS and Run Diversity-Aware H8 Screening
+# CURRENT TASK — Repair Screening Lifecycle Blocker and Resume Exact Key
 
 > Supervisor protocol:
-> `docs/114_FORMAL_V23_STORAGE_SEAL_AND_H8_SCREEN_PROTOCOL.md`
+> `docs/116_FORMAL_V23_STDIO_LIFECYCLE_REPAIR_PROTOCOL.md`
 >
 > Protocol commit:
-> `19329f70ab2950cede0acb0c398e24d8bf7c1e1d`
+> `9847c1aa99f700fc76fc3a7482bb59bbc48041fc`
 
 ## Status
 
 Formal main training remains CLOSED.
 
-## Phase A — seal cleanup result
+Screening is PAUSED after 24 canonical outcomes.
 
-Verify and seal the completed cleanup result first.
+Preserve:
 
-Expected server ledger:
+- rank 1: 2/8
+- rank 2: 0/8
+- rank 3: 0/8
+- all 24 canonical rows unchanged
 
-`/mnt/data/ywj/formal_v23_process_resolution_ledger_20260922.json`
+Blocked key:
 
-Expected SHA256:
+- rank 4
+- slot 1
+- same frozen task/seed only
 
-`5ec952bbd59c00ab26fb250e71bcd6728f8ee2d0b6a6e8fdb1f496f0f342481f`
+## Root cause
 
-Expected final available bytes:
+A background student process such as:
 
-`1,515,289,047,040`
+`python3 -m http.server ... &`
 
-If integrity passes, record:
+inherits the Apptainer exec stdout/stderr pipe. The foreground shell exits, but
+host-side capture never receives EOF and the 330-second outer lifecycle
+watchdog fires.
 
-`FORMAL_V23_STORAGE_CLEANUP_PASS_1P5TB_SEALED`
+This is an adapter lifecycle blocker, not reward=0 and not a task failure.
 
-If not, STOP.
+## Execute
 
-## Phase B — diversity-aware H8 screening
+1. Freeze incident evidence and exact counters.
+2. Repair project-owned adapter output/lifecycle plumbing only.
+3. Do NOT rewrite student commands.
+4. Add and pass model-free regression tests:
+   - foreground stdout/stderr/rc equivalence
+   - background HTTP service persists and next turn reaches it
+   - background writer cannot hold host pipe
+   - inner timeout preserved
+   - verifier isolation/persistence/teardown preserved
+5. Freeze the repair commit.
+6. Perform exactly ONE infra retry of rank4/slot1 with the SAME task and SAME
+   seed.
+7. If successful, resume from rank4/slot2 in the frozen order.
+8. Continue the initial 96-task H8 screening.
+9. STOP according to Protocol 114/116 gates.
 
-Only after Phase A passes:
+## Counter requirement
 
-- freeze model-free family labels;
-- screen initial 96 tasks;
-- H8 only;
-- 8 rollouts/task;
-- expand +32 deterministically if needed;
-- maximum 256 screened candidates.
+Track separately:
 
-Difficulty bands remain:
+- canonical_valid_outcomes
+- target_model_call_attempts
+- infrastructure_failed_attempts
+- infrastructure_retries
 
-- 0/8 FLOOR
-- 1/8 HARD_RESERVE
-- 2..6/8 CORE_MIXED
-- 7..8/8 NEAR_CEILING
-
-Completion target:
-
-- >=32 CORE_MIXED;
-- >=6 native families;
-- >=3 CORE_MIXED per counted family;
-- deterministic type-balanced 32-task subset constructible.
-
-## Storage guard
-
-Record free space after each screening batch.
-
-If free space <1.1 TB, STOP before another batch.
-
-Do not touch fourway automatically.
+Do not equate model-call attempts with canonical row count after this incident.
 
 ## Forbidden
 
-- formal training / optimizer updates
+- second retry of rank4/slot1
+- task/seed replacement
+- completed-key reruns
+- parser/reward/verifier/prompt/sampling changes
+- formal training
 - DEV training benchmark
 - blind model calls
-- formal evaluation
-- Terminal-Bench
 - H16 screening
-- task threshold changes
-- reward-based resampling
-- AgentWorld changes
 - fourway deletion
+- AgentWorld changes
 
-## Deliverables
+If exact retry fails again for infra:
 
-Create/commit/push everything required by Protocol 114.
+`FORMAL_SCREEN_INFRA_BLOCKED`
 
 Then STOP.
-
-Do not begin the DEV 1-update benchmark automatically.
