@@ -84,26 +84,47 @@ def fail(message: str) -> "NoReturn":
     raise SystemExit(f"FORMAL_SCREEN_SOURCE_ASSET_INTEGRITY_BLOCKED: {message}")
 
 
-def resolve_direct_historical_source(phase_row: dict[str, Any], source_root: Path) -> tuple[Path, str]:
-    historical = Path(str(phase_row.get("canonical_source_path", "")))
-    if historical.is_dir():
-        return historical, "phase_a_historical_canonical_source"
+def resolve_source(
+    phase_row: dict[str, Any],
+    source_roots: list[Path],
+    expected_tree_sha256: str,
+) -> tuple[Path, str, list[str]]:
+    """Resolve by frozen provenance and exact bytes, never by outcome."""
+    candidates: list[tuple[Path, str]] = []
+    historical_value = str(phase_row.get("canonical_source_path") or "").strip()
+    if historical_value:
+        candidates.append((Path(historical_value), "phase_a_historical_canonical_source"))
+    relative = str(phase_row.get("source_relative_path") or "").strip()
+    if not relative:
+        fail(f"missing frozen source-relative path for {phase_row.get('task_id')}")
+    for root in source_roots:
+        candidates.append((root / relative, f"pinned_source_root:{root}"))
 
-    # This fallback is only a deterministic lookup under the pinned source
-    # root.  It is accepted only if the bytes independently match the frozen
-    # tree hash; no reward or model outcome participates in the choice.
-    relative = str(phase_row.get("source_relative_path", ""))
-    candidate = source_root / relative
-    if candidate.is_dir():
-        return candidate, "pinned_source_root_exact_hash_match"
-    fail(f"no canonical source directory for {phase_row.get('task_id')}")
+    matching: list[tuple[Path, str]] = []
+    existing_candidates: list[str] = []
+    for candidate, provenance in candidates:
+        if not candidate.is_dir():
+            continue
+        existing_candidates.append(str(candidate))
+        try:
+            if tree_sha256(candidate) == expected_tree_sha256:
+                matching.append((candidate, provenance))
+        except OSError:
+            continue
+    if not matching:
+        fail(
+            f"no exact source tree for {phase_row.get('task_id')}; "
+            f"existing_candidates={existing_candidates}"
+        )
+    selected, provenance = matching[0]
+    return selected, provenance, [str(path) for path, _ in matching]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screen-manifest", type=Path, required=True)
     parser.add_argument("--phase-training-manifest", type=Path, required=True)
-    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--source-root", type=Path, action="append", required=True)
     parser.add_argument("--output-manifest", type=Path, required=True)
     parser.add_argument("--output-ledger", type=Path, required=True)
     parser.add_argument("--output-summary", type=Path, required=True)
@@ -144,7 +165,11 @@ def main() -> int:
         if int(phase_row.get("sif", {}).get("bytes", -1)) != int(task.get("sif", {}).get("bytes", -2)):
             fail(f"SIF byte-count mismatch for {task_id}")
 
-        source_path, provenance = resolve_direct_historical_source(phase_row, args.source_root)
+        source_path, provenance, matching_sources = resolve_source(
+            phase_row,
+            args.source_root,
+            str(task["task_tree_sha256"]),
+        )
         missing = [relative for relative in REQUIRED_FILES if not (source_path / relative).is_file()]
         if missing:
             fail(f"required source files missing for {task_id}: {missing}")
@@ -176,6 +201,7 @@ def main() -> int:
                 "frozen_type_record_sha256": task.get("type_record_sha256"),
                 "resolved_canonical_source_path": str(source_path),
                 "source_resolution_provenance": provenance,
+                "matching_exact_source_paths": matching_sources,
                 "phase_a_canonical_source_path": phase_row.get("canonical_source_path"),
                 "phase_a_qualification_row_sha256": phase_row.get("qualification_row_sha256"),
                 "source_relative_task_path": task["source_relative_task_path"],
@@ -209,7 +235,7 @@ def main() -> int:
         "status": STATUS,
         "screening_manifest_sha256": screen["canonical_manifest_sha256"],
         "phase_training_manifest_sha256": sha256_file(args.phase_training_manifest),
-        "source_root": str(args.source_root),
+        "source_roots": [str(root) for root in args.source_root],
         "record_count": len(records),
         "records": records,
         "replacement_ordered_indices_audited": [253, 254, 255, 256],
