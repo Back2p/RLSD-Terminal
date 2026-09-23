@@ -25,10 +25,10 @@ tests-subtree, and frozen SIF identity checks.
 
 | Asset | SHA256 |
 |---|---|
-| Source-resolution manifest canonical hash | `def2178b27dcc6191b4b82c783af2e1991afd650339b1a28d9355ff5573923b4` |
-| Source-resolution manifest file hash | `03f28acc421e1c68a269d5f68738f82426888afa63592b823469f8d30f45856f` |
+| Source-resolution manifest canonical hash | `832d6400a366bbace614ba7a12928bb8730afeba6232e491da48339bd3c5e93e` |
+| Source-resolution manifest file hash | `f4b80d35681b004c42795e3836ce4cdfb7c417c23439d029c56c1c4fdb28a98d` |
 | Source-resolution ledger | `58201c1f57cf4fca6b16ab1febb847c743b67f69cd1e75a072f622fff50388e7` |
-| Preflight summary | `e449e088bce5ada7b402e1013752f15523acd9fe0fbf42c7a112c394d5547cf8` |
+| Preflight summary | `92eadecebbf78f749cfc0f211cbcf911adf7416b2a3447e551b59a22b185c559` |
 
 The exact source-resolution split was 43 tasks from `source_batch_01` and 53
 tasks from `source_batch_02`. Resolution was selected by frozen task-tree hash,
@@ -59,7 +59,15 @@ and hashes are in the source-resolution manifest and ledger.
 Implementation commits:
 
 - protocol: `79d001063e0d0577d6344e145d4912e5fddd83f9`
-- source-resolution repair: `b48e910` and final multi-root fix `b97ce38`
+- source-resolution repair: `b48e910`, multi-root fix `b97ce38`, and runner-schema alias fix `02793ff`
+
+The first post-preflight runner launch stopped during source-manifest loading
+because the preflight output exposed only the protocol-facing
+`frozen_task_tree_sha256` name while the runner compatibility layer also
+required the equivalent `task_tree_sha256` alias. This occurred before Ray/
+vLLM import and before any target-model call; the 272-row ledger and all
+counters were unchanged. The alias was added in `02793ff`, the preflight was
+regenerated, and the PASS hashes above are the regenerated final artifacts.
 
 The preflight counters are all zero for model calls, target-model reward
 rollouts, optimizer updates, critic calls, teacher forwards, and formal

@@ -11,7 +11,7 @@
     256
   ],
   "schema_version": "formal_v23_h8_source_resolution_preflight_summary_v1",
-  "source_resolution_manifest_sha256": "def2178b27dcc6191b4b82c783af2e1991afd650339b1a28d9355ff5573923b4",
+  "source_resolution_manifest_sha256": "832d6400a366bbace614ba7a12928bb8730afeba6232e491da48339bd3c5e93e",
   "status": "FORMAL_SCREEN_SOURCE_RESOLUTION_REPAIR_PASS",
   "target_model_reward_rollouts": 0,
   "teacher_forwards": 0
