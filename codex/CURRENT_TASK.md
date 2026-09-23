@@ -1,82 +1,90 @@
-# CURRENT TASK — Repair Frozen Source Resolution and Resume H8 Screening
-
-> Supervisor protocol:
-> `docs/117_FORMAL_V23_SOURCE_RESOLUTION_REPAIR_PROTOCOL.md`
->
-> Protocol commit:
-> `79d001063e0d0577d6344e145d4912e5fddd83f9`
+# CURRENT TASK — Continue Frozen Formal v2.3 H8 Screening
 
 ## Status
 
-Formal main training remains CLOSED.
+Source-resolution repair has passed and screening has resumed.
 
-H8 screening is PAUSED at:
+Verified evidence commit:
 
-- canonical outcomes: 272 / 768
-- target-model attempts: 273
-- infrastructure failures/retries: 1 / 1
-- next key: rank35 / slot1
-- task: task_000000_8d632927
-- ordered index: 253
-- seed: 70272
+`7d26704a113c307c21ca3993b224b56aa25c44be`
 
-The missing `instruction.md` stop happened before a model call for rank35/slot1.
+Current scientific counters after the first successful rank35/slot1 call:
 
-Do not count it as reward=0, infrastructure retry, or model-call attempt.
-
-## Root cause
-
-The frozen screening pool includes Phase-A replacement tasks 253–256 from
-forward-only materialization paths.
-
-The runner's single global source-root assumption is insufficient.
-
-## Execute
-
-1. Seal the current 272 canonical outcomes/counters/events.
-2. Build a deterministic model-free source-resolution manifest for ALL 96
-   frozen tasks.
-3. Validate every resolved source tree against frozen task-tree/metadata hashes.
-4. Explicitly verify replacements 253, 254, 255, 256.
-5. If a historical path is missing, canonicalize ONLY an exact byte-identical
-   copy whose hashes match the frozen identity.
-6. Repair the runner to resolve source paths per task from the frozen source map.
-7. Do not mutate the frozen execution manifest or task identities.
-8. Resume rank35/slot1 for its FIRST target-model call using the same task/seed.
-9. Continue the frozen screening order if successful.
-
-## Expected successful counter transition
-
-Before rank35/slot1 call:
-
-- canonical_valid_outcomes = 272
-- target_model_call_attempts = 273
-- infrastructure_failed_attempts = 1
-- infrastructure_retries = 1
-
-After one successful rank35/slot1 call:
-
-- canonical_valid_outcomes = 273
+- canonical_valid_outcomes = 273 / 768
 - target_model_call_attempts = 274
 - infrastructure_failed_attempts = 1
 - infrastructure_retries = 1
+- optimizer_updates = 0
+- critic_calls = 0
+- teacher_forwards = 0
+- formal_evaluation_trajectories = 0
 
-## Forbidden
+Next canonical key:
 
-- task replacement
-- seed change
-- completed-key rerun
-- synthesizing/editing instruction.md
-- reward/parser/verifier/prompt/sampling changes
-- formal training
-- DEV training benchmark
+- screen_rank = 35
+- rollout_slot = 2
+
+## Continue
+
+Continue the already-frozen initial 96-task H8 diversity-aware screening under:
+
+- Protocol 114
+- Protocol 116 stdio lifecycle repair
+- Protocol 117 frozen source-resolution repair
+
+Preserve exactly:
+
+- Qwen3-8B identity
+- H8
+- generation budget 4096
+- frozen task order
+- frozen seeds
+- frozen family labels
+- frozen difficulty bands
+- current runtime08 + vLLM 0.9.2 execution environment
+- existing 273 canonical outcomes
+
+Skip every already-completed canonical key.
+
+Do not rerun or modify prior outcomes.
+
+## Counter discipline
+
+Continue tracking separately:
+
+- canonical_valid_outcomes
+- target_model_call_attempts
+- infrastructure_failed_attempts
+- infrastructure_retries
+
+Pre-model startup/preflight failures do not increment target-model call
+attempts.
+
+## Stop / escalation conditions
+
+Stop and report if:
+
+- a new infrastructure failure occurs that requires retry-policy review;
+- source/hash integrity fails;
+- storage falls below 1.1 TB before another batch;
+- any blind identity is encountered;
+- any scientific setting differs from the frozen protocol.
+
+## Still forbidden
+
+- formal training / optimizer updates
+- DEV 1-update training benchmark
 - blind model calls
+- formal evaluation
+- Terminal-Bench
 - H16 screening
+- task/seed replacement
+- reward-based resampling
+- family-label changes from outcomes
 - fourway deletion
 - AgentWorld changes
 
-If any frozen source cannot be resolved byte-identically:
+Complete the initial 96-task H8 screen, produce the Protocol-114 screening
+deliverables, and STOP.
 
-`FORMAL_SCREEN_SOURCE_ASSET_INTEGRITY_BLOCKED`
-
-Then STOP.
+Do not begin DEV benchmarking or formal training automatically.
