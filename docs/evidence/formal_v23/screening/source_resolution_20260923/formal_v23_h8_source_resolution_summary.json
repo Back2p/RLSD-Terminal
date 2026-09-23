@@ -1,0 +1,18 @@
+{
+  "critic_calls": 0,
+  "formal_evaluation_trajectories": 0,
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "records": 96,
+  "replacement_ordered_indices": [
+    253,
+    254,
+    255,
+    256
+  ],
+  "schema_version": "formal_v23_h8_source_resolution_preflight_summary_v1",
+  "source_resolution_manifest_sha256": "def2178b27dcc6191b4b82c783af2e1991afd650339b1a28d9355ff5573923b4",
+  "status": "FORMAL_SCREEN_SOURCE_RESOLUTION_REPAIR_PASS",
+  "target_model_reward_rollouts": 0,
+  "teacher_forwards": 0
+}

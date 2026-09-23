@@ -1,0 +1,41 @@
+{
+  "schema_version": "formal_v23_h8_pre_resume_baseline_v1",
+  "status": "SEALED_BEFORE_SOURCE_RESOLUTION_PREFLIGHT",
+  "batch_root": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_000_initial_96",
+  "canonical_rollout_ledger": {
+    "path": "formal_v23_h8_screen_rollouts.jsonl",
+    "rows": 272,
+    "sha256": "d8c9939f008d4e8bd67d3a92be99c196cb48397d843bffc7f3a05c292442e2fa"
+  },
+  "events_ledger": {
+    "path": "formal_v23_h8_screen_events.jsonl",
+    "rows": 2,
+    "sha256": "24f1b9911a5677b70a25440a342d93598b5ca435bbdfd0522e245ba9385e9390"
+  },
+  "summary": {
+    "path": "formal_v23_h8_screen_summary.json",
+    "bytes": 29402,
+    "sha256": "a497e337672dbfe847f515dd76c3dce287762fd2511cd3b031a2305a4502954d"
+  },
+  "counter_state": {
+    "canonical_valid_outcomes": 272,
+    "target_model_call_attempts": 273,
+    "infrastructure_failed_attempts": 1,
+    "infrastructure_retries": 1,
+    "next_key": {
+      "screen_rank": 35,
+      "slot": 1,
+      "seed": 70272,
+      "task_id": "task_000000_8d632927",
+      "ordered_index": 253
+    }
+  },
+  "source_resolution_preflight": {
+    "model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation_trajectories": 0
+  }
+}
