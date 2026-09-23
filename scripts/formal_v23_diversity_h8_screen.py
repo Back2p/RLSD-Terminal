@@ -184,6 +184,9 @@ def screening_counters(
 
 
 def repository_head(repo_root: Path) -> str:
+    configured = os.environ.get("FORMAL_V23_REPAIR_COMMIT", "").strip()
+    if configured:
+        return configured
     try:
         result = subprocess.run(
             ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
