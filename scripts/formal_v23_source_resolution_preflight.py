@@ -197,6 +197,10 @@ def main() -> int:
                 "task_id": task_id,
                 "qualified_rank": int(task["qualified_rank"]),
                 "primary_family": task.get("primary_family"),
+                # Keep the protocol-facing frozen name and the runner-facing
+                # compatibility alias. Both are copied from the frozen task
+                # manifest; neither is inferred from screening outcomes.
+                "task_tree_sha256": task["task_tree_sha256"],
                 "frozen_task_tree_sha256": task["task_tree_sha256"],
                 "frozen_type_record_sha256": task.get("type_record_sha256"),
                 "resolved_canonical_source_path": str(source_path),

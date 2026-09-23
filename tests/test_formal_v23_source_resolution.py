@@ -110,6 +110,8 @@ def test_preflight_builds_96_task_source_manifest(tmp_path: Path, monkeypatch):
     assert result["status"] == PREFLIGHT.STATUS
     assert len(result["records"]) == 96
     assert result["records"][34]["task_id"] == "task_00000035"
+    assert result["records"][34]["task_tree_sha256"] == tasks[34]["task_tree_sha256"]
+    assert result["records"][34]["frozen_task_tree_sha256"] == tasks[34]["task_tree_sha256"]
     assert result["model_calls"] == 0
 
 
