@@ -1,0 +1,69 @@
+{
+  "schema_version": "formal_v23_stdio_lifecycle_incident_v1",
+  "incident_class": "FORMAL_SCREEN_ADAPTER_STDIO_LIFECYCLE_BLOCKER",
+  "captured_before_repair": true,
+  "canonical_valid_outcomes": 24,
+  "target_model_call_attempts": 25,
+  "infrastructure_failed_attempts": 1,
+  "infrastructure_retries": 0,
+  "canonical_ledger_sha256": "2a68e703dd49d9428f486eca4cda53dd8afcd10aaeb3d1a414baa7b864649d1c",
+  "event_ledger_sha256": "e76ad44daccd2153d9ed108101d2eb79b6167f7274293350e183ca374e3ff771",
+  "blocked_raw_journal_sha256": "fcd2187909bafe2bf427fca7b7e9dfaceafd9b9c378f66c6cf6ed608d9f9f045",
+  "canonical_rows_evidence": "formal_v23_h8_screen_rollouts.jsonl",
+  "canonical_keys": {
+    "screen_ranks": [1, 2, 3],
+    "slots_per_rank": 8,
+    "rank_1_successes": 2,
+    "rank_2_successes": 0,
+    "rank_3_successes": 0,
+    "all_rows_immutable": true
+  },
+  "blocked_key": {
+    "screen_rank": 4,
+    "rollout_slot": 1,
+    "task_id": "task_000000_c07ea718",
+    "effective_seed": 70024,
+    "canonical_row_created": false,
+    "reward_recorded": false,
+    "retry_count_before_repair": 0
+  },
+  "triggering_student_command": "python3 -m http.server 9090 --directory /home/user/mock_api &",
+  "root_cause": "background descendant inherited Apptainer stdout/stderr pipe; host capture waited for EOF after foreground shell exit",
+  "outer_watchdog": {
+    "command_timeout_sec": 300,
+    "outer_watchdog_grace_sec": 30,
+    "observed_class": "OuterLifecycleTimeoutError"
+  },
+  "identity": {
+    "execution_manifest_sha256": "3b39b0ff450b0073bc664591484e95d720a3937e1ccf23ac3cb460532cf8e55d",
+    "execution_manifest_canonical_sha256": "7f803d7f70ac4151fc3bfbeb4d5c96563948053af0d27015548e7af4f7bf6ba4",
+    "runner_sha256": "1bac0abf8fc77af785cc64f16c832e5fc0e8364da00501a43e5e240a7cd93353",
+    "adapter_sha256": "88ab88f728084a34fab977a62cd6ca6c91a1de0e3c6856fb25910a3db290590a",
+    "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+    "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+    "bundle_manifest_sha256": "d6bf0cbd4baf0e72c182f356c1629bc92463e11e7f92d98111f35a638933ba08",
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model_generation_config_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+    "model_tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+    "model_tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "model_safetensors_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc"
+  },
+  "state_at_capture": {
+    "free_bytes": 1515062296576,
+    "formal_runner_alive": false,
+    "gpu_training_or_inference_alive": false,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "formal_evaluation_trajectories": 0,
+    "agentworld_process_touched": false
+  },
+  "repair_policy": {
+    "same_task": true,
+    "same_seed": true,
+    "exact_infrastructure_retry_limit": 1,
+    "student_command_rewrite": false,
+    "completed_key_reruns": false
+  }
+}
