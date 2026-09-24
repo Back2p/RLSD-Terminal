@@ -14,7 +14,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import sys
 import time
 from typing import Any
@@ -29,6 +28,7 @@ for candidate in (SCRIPT_DIR, PROJECT_ROOT / "src"):
 import formal_v22_endless_fresh_runtime_qualify as legacy_qualifier
 import formal_v23_clean_pool_qualification as clean_pool
 import formal_v23_r2_forward_only_phase_a as r2
+import stage_endless_task_pool as task_staging
 import formal_v23_task_family_classifier as family_classifier
 import terminal_rlsd.termigen_env as termigen_env_module
 
@@ -44,7 +44,18 @@ MAX_ATTEMPTS_PER_CANDIDATE = 3  # first attempt + two bounded infra retries
 EXPECTED_RUNTIME_SHA256 = "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032"
 EXPECTED_RELAY_SHA256 = "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1"
 EXPECTED_BUNDLE_FILE_SHA256 = "d6bf0cbd4baf0e72c182f356c1629bc92463e11e7f92d98111f35a638933ba08"
+EXPECTED_BASE_SIF_SHA256 = "05ee501ee7f4e17e3d9403ceb0a5ee48a571fc65a70030317f2d49d828d427b1"
 INTEGRITY_MARKERS = ("HASH", "INTEGRITY", "IDENTITY_MISMATCH", "OFFLINE_NETWORK_VIOLATION")
+BUILD_NETWORK_MARKERS = (
+    "temporary failure resolving", "could not resolve", "connection timed out",
+    "network is unreachable", "failed to fetch", "could not connect",
+    "tls handshake timeout", "connection reset by peer", "no route to host",
+)
+BUILD_DEFINITION_MARKERS = (
+    "invalid definition file", "error parsing definition file",
+    "while parsing definition file", "unknown section", "duplicate section",
+    "definition file syntax error",
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -92,6 +103,7 @@ def implementation_identity() -> dict[str, Any]:
         "r2_forward_only_runner": Path(r2.__file__).resolve(),
         "clean_pool_qualification": Path(clean_pool.__file__).resolve(),
         "canonical_runtime_qualifier": Path(legacy_qualifier.__file__).resolve(),
+        "task_staging_projection": Path(task_staging.__file__).resolve(),
         "family_classifier": Path(family_classifier.__file__).resolve(),
         "termigen_environment": Path(termigen_env_module.__file__).resolve(),
     }
@@ -214,15 +226,71 @@ def source_for(task_id: str, source_bases: list[Path]) -> Path:
     return candidates[0].resolve()
 
 
-def safe_copy_source(source: Path, destination: Path, expected_tree: str) -> None:
+def verify_staged_projection(
+    item: dict[str, Any], source: Path, destination: Path, base_sif: Path,
+    expected_base_sif_sha256: str,
+) -> dict[str, Any]:
+    """Verify raw identity plus the byte-preserving SkyRL staging projection.
+
+    Canonical Endless assets put container metadata under ``environment/``;
+    the established SkyRL build context uses root-level compatibility files.
+    The frozen staging script performs this fixed copy map. Its output tree is
+    therefore deliberately not byte-for-byte tree-identical to the raw source.
+    """
+    clean_pool.validate_source(item, source, source)
+    if clean_pool.tree_sha256(source) != str(item["task_tree_sha256"]):
+        raise RuntimeError(f"canonical source tree hash mismatch: {source}")
+    if not destination.is_dir():
+        raise RuntimeError(f"missing staged task directory: {destination}")
+    provenance_path = destination / "staging_provenance.json"
+    if not provenance_path.is_file():
+        raise RuntimeError(f"missing staging provenance: {provenance_path}")
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+    if provenance.get("task_id") != item["task_id"]:
+        raise RuntimeError(f"staging task identity mismatch: {destination}")
+    if Path(str(provenance.get("source_task", ""))).resolve() != source.resolve():
+        raise RuntimeError(f"staging source path mismatch: {destination}")
+    if Path(str(provenance.get("output_task", ""))).resolve() != destination.resolve():
+        raise RuntimeError(f"staging output path mismatch: {destination}")
+    if provenance.get("verifier_bytes_unchanged") is not True:
+        raise RuntimeError(f"staging provenance lacks byte-preservation assertion: {destination}")
+    if not base_sif.is_file() or sha256_file(base_sif) != expected_base_sif_sha256:
+        raise RuntimeError(f"base SIF identity mismatch: {base_sif}")
+    if Path(str(provenance.get("base_sif", ""))).resolve() != base_sif.resolve():
+        raise RuntimeError(f"staging base SIF path mismatch: {destination}")
+    if provenance.get("base_sif_sha256") != expected_base_sif_sha256:
+        raise RuntimeError(f"staging base SIF hash mismatch: {destination}")
+
+    expected_destinations = {relative_destination for _, relative_destination in task_staging.FILE_MAP}
+    if set(provenance.get("files", {})) != expected_destinations:
+        raise RuntimeError(f"staging file map is incomplete or unexpected: {destination}")
+    for relative_source, relative_destination in task_staging.FILE_MAP:
+        source_file = source / relative_source
+        staged_file = destination / relative_destination
+        record = provenance["files"][relative_destination]
+        if Path(str(record.get("source", ""))).resolve() != source_file.resolve():
+            raise RuntimeError(f"staging source-file mapping mismatch: {relative_source}")
+        source_hash = task_staging.sha256(source_file)
+        if record.get("sha256") != source_hash or task_staging.sha256(staged_file) != source_hash:
+            raise RuntimeError(f"staged bytes differ from frozen source: {relative_source}")
+
+    base_link = destination / "ubuntu_22.04.sif"
+    if not base_link.is_symlink() or base_link.resolve() != base_sif.resolve():
+        raise RuntimeError(f"staged base SIF link mismatch: {base_link}")
+    return provenance
+
+
+def stage_verified_source(
+    item: dict[str, Any], source: Path, destination: Path, base_sif: Path,
+    expected_base_sif_sha256: str = EXPECTED_BASE_SIF_SHA256,
+) -> dict[str, Any]:
+    """Create or validate one deterministic, hash-bound staging projection."""
+    clean_pool.validate_source(item, source, source)
     if destination.exists():
-        if not destination.is_dir() or clean_pool.tree_sha256(destination) != expected_tree:
-            raise RuntimeError(f"existing staged source integrity mismatch: {destination}")
-        return
+        return verify_staged_projection(item, source, destination, base_sif, expected_base_sif_sha256)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source, destination, symlinks=True)
-    if clean_pool.tree_sha256(destination) != expected_tree:
-        raise RuntimeError(f"staged source hash mismatch after copy: {destination}")
+    task_staging.stage_one(source.parent, destination.parent, str(item["task_id"]), base_sif)
+    return verify_staged_projection(item, source, destination, base_sif, expected_base_sif_sha256)
 
 
 def status_is_integrity(status: str) -> bool:
@@ -230,8 +298,24 @@ def status_is_integrity(status: str) -> bool:
     return any(marker in upper for marker in INTEGRITY_MARKERS)
 
 
+def classify_build_failure_text(output: str) -> str:
+    """Fail closed unless build output proves a known candidate or infra class."""
+    normalized = output.lower()
+    if "unable to open file container.def" in normalized or (
+        "container.def" in normalized and "no such file or directory" in normalized
+    ):
+        return "RUNNER_STAGING_CONTRACT_FAILURE"
+    if any(marker in normalized for marker in BUILD_NETWORK_MARKERS):
+        return "EXTERNAL_INFRASTRUCTURE_FAILURE"
+    if any(marker in normalized for marker in BUILD_DEFINITION_MARKERS):
+        return "TASK_SPECIFIC_CONTAINER_DEFINITION_FAILURE"
+    return "UNCLASSIFIED_BUILD_FAILURE"
+
+
 def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: dict[int, dict[str, Any]],
-                                staged_by_index: dict[int, Path], candidate_stream_sha256: str = "",
+                                staged_by_index: dict[int, Path], source_by_index: dict[int, Path],
+                                base_sif: Path, candidate_stream_sha256: str = "",
+                                expected_base_sif_sha256: str = EXPECTED_BASE_SIF_SHA256,
                                 code_identity: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     if len(rows) != QUALIFIED_COUNT:
         raise RuntimeError(f"expected {QUALIFIED_COUNT} qualified rows, got {len(rows)}")
@@ -250,13 +334,13 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         item = ordered_by_index[idx]
         task_id = str(item["task_id"])
         task_dir = staged_by_index[idx]
+        source_dir = source_by_index[idx]
         if row.get("status") != "RUNTIME_QUALIFIED" or not r2.gate_pass(
                 row, EXPECTED_RUNTIME_SHA256, EXPECTED_RELAY_SHA256):
             raise RuntimeError(f"non-qualified task entered Batch-1 freeze: {idx}/{task_id}")
         if row.get("task_id") != task_id or row.get("source_task_tree_sha256") != item["task_tree_sha256"]:
             raise RuntimeError(f"qualified-row identity mismatch at {idx}/{task_id}")
-        if clean_pool.tree_sha256(task_dir) != item["task_tree_sha256"]:
-            raise RuntimeError(f"staged source hash changed before freeze: {task_dir}")
+        verify_staged_projection(item, source_dir, task_dir, base_sif, expected_base_sif_sha256)
         instruction, metadata_hashes = family_classifier.load_text(task_dir)
         family, matched = family_classifier.classify(instruction)
         type_record = {
@@ -427,10 +511,13 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
 
 
 def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_index: dict[int, dict[str, Any]],
-                         staged_by_index: dict[int, Path], candidate_stream_sha256: str,
-                         code_identity: dict[str, Any]) -> dict[str, Any]:
+                         staged_by_index: dict[int, Path], source_by_index: dict[int, Path],
+                         base_sif: Path, candidate_stream_sha256: str,
+                         code_identity: dict[str, Any],
+                         expected_base_sif_sha256: str = EXPECTED_BASE_SIF_SHA256) -> dict[str, Any]:
     qualification, typed, source_resolution, screen_manifest = qualification_manifest_rows(
-        rows, ordered_by_index, staged_by_index, candidate_stream_sha256, code_identity
+        rows, ordered_by_index, staged_by_index, source_by_index, base_sif,
+        candidate_stream_sha256, expected_base_sif_sha256, code_identity
     )
     manifests = root / "evidence" / "manifests"
     manifests.mkdir(parents=True, exist_ok=True)
@@ -502,6 +589,9 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
 def run(args: argparse.Namespace) -> int:
     os.umask(0o022)
     root = args.root.resolve()
+    base_sif = args.base_sif.resolve()
+    if not base_sif.is_file() or sha256_file(base_sif) != EXPECTED_BASE_SIF_SHA256:
+        raise RuntimeError(f"Batch-1 base SIF failed frozen identity gate: {base_sif}")
     resumable_ledger = root / "evidence" / "qualification_attempts.jsonl"
     operational_roots = ("attempts", "build_attempts", "sif", "staged", "evidence", "logs", "cache", "tmp")
     nonempty_operational_roots = [
@@ -563,8 +653,16 @@ def run(args: argparse.Namespace) -> int:
     latest_build_by_id: dict[str, dict[str, Any]] = {}
     for row in existing_builds:
         latest_build_by_id[str(row["task_id"])] = row
+        if row.get("status") not in {"BUILD_PASS", "REUSED_EXISTING_SIF"} and row.get("failure_classification") not in {
+            "EXTERNAL_INFRASTRUCTURE_FAILURE", "TASK_SPECIFIC_CONTAINER_DEFINITION_FAILURE",
+        }:
+            raise RuntimeError(
+                "previous build failure has no frozen retry/exclusion classification; "
+                f"manual review required for {row.get('ordered_index')}/{row.get('task_id')}"
+            )
     accepted: list[dict[str, Any]] = []
     staged_by_index: dict[int, Path] = {}
+    source_by_index: dict[int, Path] = {}
     terminal_exclusions = [row for row in read_jsonl(root / "evidence" / "candidate_dispositions.jsonl")]
     dispositions_by_id = {str(row["task_id"]): row for row in terminal_exclusions}
 
@@ -579,9 +677,9 @@ def run(args: argparse.Namespace) -> int:
         source_dir = source_for(task_id, source_bases)
         staged_dir = root / "staged" / task_id
         clean_pool.validate_source(item, source_dir, source_dir)
-        safe_copy_source(source_dir, staged_dir, str(item["task_tree_sha256"]))
-        clean_pool.validate_source(item, staged_dir, source_dir)
+        stage_verified_source(item, source_dir, staged_dir, base_sif)
         staged_by_index[idx] = staged_dir
+        source_by_index[idx] = source_dir
 
         prior = attempts_by_id.get(task_id, [])
         qualified = next((row for row in prior if row.get("status") == "RUNTIME_QUALIFIED" and row.get("gate_pass") is True), None)
@@ -604,6 +702,7 @@ def run(args: argparse.Namespace) -> int:
                 raise RuntimeError(f"previous successful build SIF integrity mismatch: {task_id}")
         if sif_path is None:
             prior_build_count = sum(1 for row in existing_builds if row.get("task_id") == task_id)
+            task_specific_build_failure = False
             for build_no in range(prior_build_count + 1, MAX_ATTEMPTS_PER_CANDIDATE + 1):
                 attempt_sif = root / "build_attempts" / f"{idx:04d}_{task_id}_attempt{build_no}.sif"
                 build_log = root / "logs" / f"{idx:04d}_{task_id}_build_attempt{build_no}.log"
@@ -613,21 +712,82 @@ def run(args: argparse.Namespace) -> int:
                     root=root, task_id=task_id, task_dir=staged_dir, sif_path=attempt_sif,
                     apptainer=args.apptainer, log_path=build_log, timeout_s=args.build_timeout_s,
                 )
-                build_record = {"ordered_index": idx, "task_id": task_id, "attempt": build_no, **build}
+                if build.get("status") == "BUILD_TIMEOUT_INFRA_REVIEW":
+                    failure_class = "EXTERNAL_INFRASTRUCTURE_FAILURE"
+                elif build.get("status") != "BUILD_PASS":
+                    log_text = Path(str(build.get("log_path", build_log))).read_text(
+                        encoding="utf-8", errors="replace"
+                    ) if Path(str(build.get("log_path", build_log))).is_file() else ""
+                    failure_class = classify_build_failure_text(log_text)
+                else:
+                    failure_class = "NONE"
+                build_record = {
+                    "ordered_index": idx, "task_id": task_id, "attempt": build_no,
+                    "failure_classification": failure_class,
+                    "canonical_source_path": str(source_dir),
+                    "source_task_tree_sha256": item["task_tree_sha256"],
+                    "staging_provenance_sha256": sha256_file(staged_dir / "staging_provenance.json"),
+                    "base_sif_path": str(base_sif),
+                    "base_sif_sha256": EXPECTED_BASE_SIF_SHA256,
+                    **build,
+                }
                 append_jsonl(builds_path, build_record)
                 existing_builds.append(build_record)
                 latest_build_by_id[task_id] = build_record
-                append_jsonl(events_path, {"event": "sif_build_attempt", "ordered_index": idx, "task_id": task_id, "attempt": build_no, "status": build.get("status"), "timestamp_utc": time.time()})
+                append_jsonl(events_path, {
+                    "event": "sif_build_attempt", "ordered_index": idx,
+                    "task_id": task_id, "attempt": build_no,
+                    "status": build.get("status"),
+                    "failure_classification": failure_class,
+                    "timestamp_utc": time.time(),
+                })
                 if build.get("status") == "BUILD_PASS":
                     sif_path = attempt_sif
                     break
                 if status_is_integrity(str(build.get("status", ""))):
                     raise RuntimeError(f"build integrity failure at {idx}/{task_id}: {build.get('status')}")
+                if failure_class == "TASK_SPECIFIC_CONTAINER_DEFINITION_FAILURE":
+                    append_jsonl(root / "evidence" / "candidate_dispositions.jsonl", {
+                        "ordered_index": idx, "task_id": task_id,
+                        "status": failure_class, "terminal": True,
+                        "attempt_count": build_no,
+                        "failure_log_path": str(build_log),
+                        "failure_log_sha256": sha256_file(build_log),
+                        "model_calls": 0,
+                    })
+                    dispositions_by_id[task_id] = {"terminal": True}
+                    task_specific_build_failure = True
+                    break
+                if failure_class != "EXTERNAL_INFRASTRUCTURE_FAILURE":
+                    blocked_status = (
+                        "BATCH1_STAGING_CONTRACT_BLOCKED"
+                        if failure_class == "RUNNER_STAGING_CONTRACT_FAILURE"
+                        else "BATCH1_BUILD_FAILURE_UNCLASSIFIED_BLOCKED"
+                    )
+                    atomic_json(root / "evidence" / "state.json", {
+                        "status": blocked_status,
+                        "ordered_index": idx, "task_id": task_id,
+                        "build_status": build.get("status"),
+                        "failure_classification": failure_class,
+                        "failure_log_path": str(build_log),
+                        "failure_log_sha256": sha256_file(build_log),
+                        "counters": {
+                            "model_calls": 0, "target_model_reward_rollouts": 0,
+                            "optimizer_updates": 0, "critic_calls": 0,
+                            "teacher_forwards": 0, "formal_evaluation_trajectories": 0,
+                        },
+                    })
+                    raise RuntimeError(f"unclassified/non-infrastructure build failure at {idx}/{task_id}: {failure_class}")
             if sif_path is None:
+                if task_specific_build_failure:
+                    continue
+                if latest_build_by_id.get(task_id, {}).get("failure_classification") != "EXTERNAL_INFRASTRUCTURE_FAILURE":
+                    raise RuntimeError(f"candidate build ended without a qualified SIF: {idx}/{task_id}")
                 append_jsonl(root / "evidence" / "candidate_dispositions.jsonl", {
                     "ordered_index": idx, "task_id": task_id,
-                    "status": "EXCLUDED_UNSTABLE_BUILD_AFTER_BOUNDED_ATTEMPTS",
+                    "status": "EXCLUDED_UNSTABLE_BUILD_AFTER_BOUNDED_INFRA_ATTEMPTS",
                     "last_observed_status": latest_build_by_id.get(task_id, {}).get("status"),
+                    "last_failure_classification": latest_build_by_id.get(task_id, {}).get("failure_classification"),
                     "terminal": True,
                     "build_attempt_count": sum(1 for row in existing_builds if row.get("task_id") == task_id),
                     "model_calls": 0,
@@ -703,6 +863,7 @@ def run(args: argparse.Namespace) -> int:
     if len(selected) != QUALIFIED_COUNT:
         raise RuntimeError("selected candidate count mismatch")
     summary = seal_batch_manifests(root, selected, ordered_by_index, staged_by_index,
+                                   source_by_index, base_sif,
                                    stream["canonical_manifest_sha256"], code_identity)
     atomic_json(root / "evidence" / "state.json", summary)
     print(json.dumps(summary, sort_keys=True), flush=True)
@@ -720,6 +881,7 @@ def main() -> int:
     parser.add_argument("--source-base", type=Path, action="append", default=[])
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--apptainer", type=Path)
+    parser.add_argument("--base-sif", type=Path)
     parser.add_argument("--build-timeout-s", type=float, default=1800.0)
     args = parser.parse_args()
     if args.make_candidate_stream:
@@ -736,9 +898,9 @@ def main() -> int:
         atomic_json(args.output_candidate_stream, payload)
         print(json.dumps({"candidate_count": payload["eligible_candidate_count"], "stream_count": payload["stream_record_count"], "sha256": payload["canonical_manifest_sha256"]}, sort_keys=True))
         return 0
-    required = (args.candidate_stream, args.root, args.bundle, args.apptainer)
+    required = (args.candidate_stream, args.root, args.bundle, args.apptainer, args.base_sif)
     if any(value is None for value in required) or not args.source_base:
-        parser.error("run mode requires --candidate-stream, --root, --bundle, --apptainer, and at least one --source-base")
+        parser.error("run mode requires --candidate-stream, --root, --bundle, --apptainer, --base-sif, and at least one --source-base")
     return run(args)
 
 

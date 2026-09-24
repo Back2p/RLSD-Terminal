@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 QUAL = importlib.import_module("formal_v23_h8_batch_qualification")
 POOL = importlib.import_module("formal_v23_clean_pool_qualification")
+STAGING = importlib.import_module("stage_endless_task_pool")
 
 
 def sha(path: Path) -> str:
@@ -24,6 +25,7 @@ def make_source(root: Path, task_id: str, instruction: str = "Archive a file wit
         "environment/container.def": "Bootstrap: scratch\n",
         "environment/task.json": "{}\n",
         "environment/test_initial_state.py": "print('ok')\n",
+        "environment/Dockerfile": "FROM scratch\n",
         "instruction.md": instruction + "\n",
         "task.toml": "[verifier]\ntimeout_sec = 300\n",
         "solution/solve.sh": "#!/bin/sh\nexit 0\n",
@@ -92,9 +94,14 @@ def test_candidate_stream_rejects_universe_ledger_identity_mismatch() -> None:
 
 def test_freeze_emits_exact_global_ranks_seeds_and_hash_links(tmp_path: Path) -> None:
     source_root = tmp_path / "source"
+    staged_root = tmp_path / "staged"
     rows = []
     ordered = {}
     staged = {}
+    sources = {}
+    base_sif = tmp_path / "base.sif"
+    base_sif.write_bytes(b"frozen base image for unit test")
+    base_hash = sha(base_sif)
     for offset in range(QUAL.QUALIFIED_COUNT):
         idx = 257 + offset
         rank = QUAL.FIRST_SCREEN_RANK + offset
@@ -108,7 +115,10 @@ def test_freeze_emits_exact_global_ranks_seeds_and_hash_links(tmp_path: Path) ->
             "ordered_index": idx, "task_id": task_id,
             "source_relative_path": task_id, "task_tree_sha256": tree,
         }
-        staged[idx] = source
+        sources[idx] = source
+        stage_path = staged_root / task_id
+        QUAL.stage_verified_source(ordered[idx], source, stage_path, base_sif, base_hash)
+        staged[idx] = stage_path
         rows.append({
             "ordered_index": idx, "task_id": task_id, "status": "RUNTIME_QUALIFIED",
             "gate_pass": True, "attempt_count": 1, "source_task_tree_sha256": tree,
@@ -122,7 +132,9 @@ def test_freeze_emits_exact_global_ranks_seeds_and_hash_links(tmp_path: Path) ->
             "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0,
             "sif": {"path": str(sif), "bytes": sif.stat().st_size, "sha256": sha(sif)},
         })
-    qualification, typed, source_resolution, screen = QUAL.qualification_manifest_rows(rows, ordered, staged)
+    qualification, typed, source_resolution, screen = QUAL.qualification_manifest_rows(
+        rows, ordered, staged, sources, base_sif, "stream-sha", base_hash
+    )
     assert len(qualification["records"]) == 32
     assert [row["screen_rank"] for row in screen["screening_tasks"]] == list(range(97, 129))
     assert len(screen["rollout_keys"]) == 256
@@ -133,3 +145,65 @@ def test_freeze_emits_exact_global_ranks_seeds_and_hash_links(tmp_path: Path) ->
     assert screen["model_calls"] == 0
     assert screen["optimizer_updates"] == 0
     assert screen["critic_calls"] == 0
+
+
+def test_staging_projection_preserves_mapped_bytes_and_provenance(tmp_path: Path) -> None:
+    source = make_source(tmp_path / "source", "task_fixture")
+    item = {
+        "task_id": "task_fixture",
+        "task_tree_sha256": POOL.tree_sha256(source),
+    }
+    base_sif = tmp_path / "base.sif"
+    base_sif.write_bytes(b"fixture base image")
+    destination = tmp_path / "staged" / "task_fixture"
+
+    provenance = QUAL.stage_verified_source(
+        item, source, destination, base_sif, sha(base_sif)
+    )
+
+    assert (destination / "container.def").read_bytes() == (
+        source / "environment/container.def"
+    ).read_bytes()
+    assert (destination / "task.json").read_bytes() == (
+        source / "environment/task.json"
+    ).read_bytes()
+    assert (destination / "test_initial_state.py").read_bytes() == (
+        source / "environment/test_initial_state.py"
+    ).read_bytes()
+    assert (destination / "test_final_state.py").read_bytes() == (
+        source / "tests/test_final_state.py"
+    ).read_bytes()
+    assert provenance["verifier_bytes_unchanged"] is True
+    assert (destination / "ubuntu_22.04.sif").resolve() == base_sif.resolve()
+
+
+def test_staging_projection_fails_closed_on_mutated_verifier(tmp_path: Path) -> None:
+    source = make_source(tmp_path / "source", "task_fixture")
+    item = {"task_id": "task_fixture", "task_tree_sha256": POOL.tree_sha256(source)}
+    base_sif = tmp_path / "base.sif"
+    base_sif.write_bytes(b"fixture base image")
+    destination = tmp_path / "staged" / "task_fixture"
+    QUAL.stage_verified_source(item, source, destination, base_sif, sha(base_sif))
+    (destination / "tests/test_final_state.py").write_text("tampered\n", encoding="utf-8")
+
+    try:
+        QUAL.verify_staged_projection(item, source, destination, base_sif, sha(base_sif))
+    except RuntimeError as exc:
+        assert "staged bytes differ" in str(exc)
+    else:
+        raise AssertionError("mutated verifier was not rejected")
+
+
+def test_build_failures_are_classified_conservatively() -> None:
+    assert QUAL.classify_build_failure_text(
+        "apt-get: Temporary failure resolving 'archive.ubuntu.com'"
+    ) == "EXTERNAL_INFRASTRUCTURE_FAILURE"
+    assert QUAL.classify_build_failure_text(
+        "FATAL: unable to open file container.def: No such file or directory"
+    ) == "RUNNER_STAGING_CONTRACT_FAILURE"
+    assert QUAL.classify_build_failure_text(
+        "Apptainer: Invalid definition file while parsing definition file"
+    ) == "TASK_SPECIFIC_CONTAINER_DEFINITION_FAILURE"
+    assert QUAL.classify_build_failure_text(
+        "unexpected runtime failure without a recognized signature"
+    ) == "UNCLASSIFIED_BUILD_FAILURE"
