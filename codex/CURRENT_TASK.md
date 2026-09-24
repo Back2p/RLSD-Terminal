@@ -1,90 +1,78 @@
-# CURRENT TASK — Continue Frozen Formal v2.3 H8 Screening
+# CURRENT TASK — Seal Batch-0 and Continue Deterministic H8 Expansion
 
-## Status
+> Supervisor protocol:
+> `docs/118_FORMAL_V23_H8_EXPANSION_PROTOCOL.md`
+>
+> Protocol commit:
+> `197cea04f10942f81c9cf87191107ae141506f4a`
 
-Source-resolution repair has passed and screening has resumed.
+## Current Batch-0 result to seal
 
-Verified evidence commit:
+- 96 tasks
+- 768 / 768 canonical H8 outcomes
+- reward=1: 153
+- reward=0: 615
+- CORE_MIXED: 20
+- FLOOR: 60
+- HARD_RESERVE: 6
+- NEAR_CEILING: 10
+- target-model attempts: 769
+- infrastructure failures/retries: 1 / 1
+- optimizer/critic/teacher/formal eval: 0
 
-`7d26704a113c307c21ca3993b224b56aa25c44be`
+Expected CORE_MIXED family counts to verify from the canonical ledger:
 
-Current scientific counters after the first successful rank35/slot1 call:
+- DATA_PROCESSING = 3
+- TEXT_PROCESSING = 0
+- SCRIPTING_AUTOMATION = 4
+- ARCHIVE_COMPRESSION = 6
+- DATABASE_OPERATIONS = 1
+- FILE_OPERATIONS = 0
+- LOG_MANAGEMENT = 0
+- SYSTEM_TOOLING_OTHER = 6
 
-- canonical_valid_outcomes = 273 / 768
-- target_model_call_attempts = 274
-- infrastructure_failed_attempts = 1
-- infrastructure_retries = 1
-- optimizer_updates = 0
-- critic_calls = 0
-- teacher_forwards = 0
-- formal_evaluation_trajectories = 0
+The frozen quantity/diversity target is NOT met.
 
-Next canonical key:
+## Execute
 
-- screen_rank = 35
-- rollout_slot = 2
+1. Seal Batch-0 result in GitHub before any new Qwen call.
+2. Starting strictly after ordered_index 256, traverse the frozen clean
+   universe in ascending ordered_index.
+3. Model-free qualify candidates under the same r2 forward-only semantics.
+4. Skip only candidate-specific qualification failures; integrity mismatch is a
+   hard stop.
+5. Continue forward until exactly 32 newly RUNTIME_QUALIFIED tasks are
+   collected.
+6. Before Qwen:
+   - freeze per-task source identity/hash;
+   - run source-resolution preflight;
+   - assign family with the unchanged frozen classifier;
+   - commit/push the batch freeze.
+7. Screen the 32 tasks with H8 × 8 using global ranks 97..128 and seeds
+   70768..71023.
+8. Recompute cumulative quantity + diversity gates.
+9. If gates remain unmet and total screened <256, continue another deterministic
+   +32 batch automatically under the same rules.
+10. Stop immediately when both gates are met or at the 256-candidate cap.
 
-## Continue
+## Storage guard
 
-Continue the already-frozen initial 96-task H8 diversity-aware screening under:
-
-- Protocol 114
-- Protocol 116 stdio lifecycle repair
-- Protocol 117 frozen source-resolution repair
-
-Preserve exactly:
-
-- Qwen3-8B identity
-- H8
-- generation budget 4096
-- frozen task order
-- frozen seeds
-- frozen family labels
-- frozen difficulty bands
-- current runtime08 + vLLM 0.9.2 execution environment
-- existing 273 canonical outcomes
-
-Skip every already-completed canonical key.
-
-Do not rerun or modify prior outcomes.
-
-## Counter discipline
-
-Continue tracking separately:
-
-- canonical_valid_outcomes
-- target_model_call_attempts
-- infrastructure_failed_attempts
-- infrastructure_retries
-
-Pre-model startup/preflight failures do not increment target-model call
-attempts.
-
-## Stop / escalation conditions
-
-Stop and report if:
-
-- a new infrastructure failure occurs that requires retry-policy review;
-- source/hash integrity fails;
-- storage falls below 1.1 TB before another batch;
-- any blind identity is encountered;
-- any scientific setting differs from the frozen protocol.
+Stop before starting another batch if free space <1.1 TB.
 
 ## Still forbidden
 
-- formal training / optimizer updates
-- DEV 1-update training benchmark
+- formal training / optimizer
+- DEV 1-update benchmark
+- critic / teacher
 - blind model calls
 - formal evaluation
 - Terminal-Bench
 - H16 screening
-- task/seed replacement
-- reward-based resampling
-- family-label changes from outcomes
+- task-family classifier changes
+- difficulty-band changes
+- reward-driven candidate admission
 - fourway deletion
 - AgentWorld changes
 
-Complete the initial 96-task H8 screen, produce the Protocol-114 screening
-deliverables, and STOP.
-
-Do not begin DEV benchmarking or formal training automatically.
+When expansion stops, create/commit/push all Protocol-118 deliverables and
+STOP. Do not begin training automatically.
