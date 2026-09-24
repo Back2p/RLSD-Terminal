@@ -1,76 +1,60 @@
-# CURRENT TASK — Re-Seal Batch-0 With Corrected Family Counts, Then Expand
+# CURRENT TASK — Formal v2.3 Batch-1 Deterministic Expansion
 
-> Supervisor correction:
-> `docs/119_FORMAL_V23_BATCH0_FAMILY_COUNT_CORRECTION.md`
+> Completed prerequisite: Batch-0 corrected result seal, commit `39b417775001fe357273d39b74f1548b3c6d022f`.
 >
-> Correction commit:
-> `974fdfea839abca57cf671e67316407f0ec3800e`
->
-> Parent expansion protocol:
-> `docs/118_FORMAL_V23_H8_EXPANSION_PROTOCOL.md`
+> Governing documents:
+> - `docs/118_FORMAL_V23_H8_EXPANSION_PROTOCOL.md`
+> - `docs/119_FORMAL_V23_BATCH0_FAMILY_COUNT_CORRECTION.md`
+> - `docs/120_FORMAL_V23_H8_BATCH0_CORRECTED_SEAL.md`
 
-## Current status
+## Current state
 
-The prior Batch-0 seal STOP was caused by a Supervisor transcription error in
-the expected family aggregate, not by a scientific-data inconsistency.
+Batch-0 is sealed as `FORMAL_H8_BATCH0_SEALED_CORRECTED_COUNTS` from the
+existing canonical ledger. No Batch-0 rollout was rerun. Its corrected
+`CORE_MIXED` family counts are in Protocol 119 and the Batch-0 result seal;
+they supersede the stale family-count table in Protocol 118.
 
-Frozen identity verification confirms rank74 / ordered_index230 /
-`task_000000_86043975` is `TEXT_PROCESSING`.
+Batch-0 does not meet the training-pool quantity/diversity gate. Continue the
+deterministic expansion under Protocol 118 as amended by Protocol 119.
 
-Use the canonical 768-row server ledger as the authority for reward/success
-counts. Use the frozen family manifest as the authority for primary family.
+## Execute Batch-1
 
-## Correct expected CORE_MIXED family counts
+1. Before qualification, inspect the server for competing Formal-v2.3 model
+   work and record available bytes on `/mnt/data/ywj`. Do not proceed if the
+   existing Protocol-118 storage or integrity gate fails.
+2. Traverse the already-frozen clean ordered universe strictly in ascending
+   `ordered_index`, starting with indices `>256`. Exclude all previously
+   contaminated, blind, DEV, or target-model-exposed identities as specified
+   by Protocol 118. Never use family or outcome information to reorder or
+   admit candidates.
+3. Perform only model-free r2 runtime qualification until exactly 32 new
+   `RUNTIME_QUALIFIED` candidates have been collected. Preserve append-only
+   raw qualification, build, retry, and exclusion evidence. Apply Protocol
+   118's bounded infrastructure recovery; any unresolved integrity/hash
+   mismatch is a hard stop.
+4. Before any Qwen call, freeze those 32 task identities, global ranks 97–128,
+   ordered indices, family labels from the unchanged instruction-only
+   classifier, source/task-tree/metadata hashes, SIF path/bytes/hash, runtime
+   and relay identities, and the exact 256 rollout keys/seeds. Run the
+   source/hash cross-check and commit/push the complete qualification and
+   pre-screen manifest.
+5. Only after that commit is on `main` and every pre-Qwen gate passes, run the
+   already-authorized Batch-1 H8 screening: 32 tasks × 8 slots, ranks 97–128,
+   seeds 70768–71023, same Qwen3-8B and frozen H8 scaffold/config as Batch-0.
+   Do not resample valid outcomes. Keep attempt and canonical-outcome counts
+   distinct.
+6. Seal Batch-1 and recompute cumulative quantity, native-family diversity,
+   balanced-subset feasibility, storage, and zero forbidden-activity gates.
+   If gates remain unmet and Protocol 118 permits another +32 batch, continue
+   deterministically with the same qualification → freeze/commit → screening
+   sequence. Stop at a protocol-defined integrity, storage, infrastructure,
+   completion, or 256-candidate cap.
 
-- DATA_PROCESSING = 3
-- TEXT_PROCESSING = 1
-- SCRIPTING_AUTOMATION = 4
-- ARCHIVE_COMPRESSION = 5
-- DATABASE_OPERATIONS = 1
-- FILE_OPERATIONS = 0
-- LOG_MANAGEMENT = 0
-- SYSTEM_TOOLING_OTHER = 6
-- TOTAL CORE_MIXED = 20
+## Non-negotiable boundaries
 
-The scientific conclusion is unchanged:
-
-- quantity gate fails: 20 < 32
-- diversity gate fails: only 3 native families have >=3 CORE_MIXED, need 6
-
-## Execute
-
-1. Re-run only the Batch-0 seal/aggregation check from the already-complete
-   canonical ledger.
-2. Do NOT rerun any Batch-0 model call.
-3. Join ledger and family data strictly by task_id + screen_rank +
-   ordered_index.
-4. If all corrected checks pass, record:
-   `FORMAL_H8_BATCH0_SEALED_CORRECTED_COUNTS`
-5. Commit/push the Batch-0 seal artifacts.
-6. Continue Protocol 118 Batch-1 construction and screening:
-   - ordered_index >256
-   - deterministic ascending stream
-   - model-free r2 qualification
-   - collect exactly 32 RUNTIME_QUALIFIED candidates
-   - freeze source/hash/family before Qwen
-   - global ranks 97..128
-   - seeds 70768..71023
-   - H8 x8
-7. Continue later +32 batches automatically if gates remain unmet, up to the
-   256-candidate cap.
-
-## Still forbidden
-
-- any Batch-0 rerun
-- family relabeling
-- classifier changes
-- task/seed substitution
-- formal training
-- DEV training benchmark
-- blind model calls
-- H16 screening
-- formal evaluation
-- Terminal-Bench
-
-Stop only on the existing Protocol-118 integrity/storage/infra gates or when
-screening completes.
+- Do not rerun or alter Batch-0 canonical outcomes.
+- Do not screen a task before model-free qualification and source/family/hash
+  freeze are committed.
+- Do not alter task-family rules, select by family, or relabel after rewards.
+- Do not start GRPO/formal training, optimizer updates, DEV training benchmark,
+  critic, teacher, blind model calls, H16, formal evaluation, or Terminal-Bench.
