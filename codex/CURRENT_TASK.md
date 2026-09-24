@@ -1,94 +1,88 @@
-# CURRENT TASK — Batch-1 Runner Preflight, Screening, and End-to-End Run
+# CURRENT TASK — Diagnose and Repair Batch-1 Rank99 Lifecycle Blocker
 
-> Execution-safety handoff:
-> `docs/124_FORMAL_V23_BATCH1_SAFE_FREEZE_COMMIT_HANDOFF.md`
+> Incident protocol:
+> `docs/127_FORMAL_V23_BATCH1_RANK99_BACKGROUND_LIFECYCLE_INCIDENT.md`
 >
-> Safety commit:
-> `8fe3cc84f5a8b6d404059d662c9c5eabc14cbf75`
->
-> Batch-1 freeze result:
-> `docs/125_FORMAL_V23_BATCH1_PRE_QWEN_FREEZE_RESULT.md`
->
-> Freeze commit:
-> `793ab56c412b81ee61deaf5df6455846c7c39d95`
->
-> Runner compatibility amendment:
-> `docs/126_FORMAL_V23_BATCH1_SCREEN_RUNNER_COMPATIBILITY_AMENDMENT.md`
->
-> Master experiment protocol:
-> `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
+> Incident protocol commit:
+> `417b87d726bb56d18d025c8c1ae09ba1f5925547`
 
-## Immediate status
+## Current stop state
 
-Batch-1 qualification is complete:
+Batch-1 screening is STOPPED.
 
-- 32 RUNTIME_QUALIFIED
-- exclusions: ordered_index 264 and 272
-- Batch-1 screening = 0 / 256
-- Batch-1 target-model calls = 0
-- optimizer/critic/teacher/evaluation = 0
-- free space ~1.507 TB
+Authoritative local Batch-1 counters:
 
-The Batch-1 pre-Qwen freeze artifacts are committed and verified on GitHub
-main. Freeze status:
+- canonical_valid_outcomes = 16
+- target_model_call_attempts = 17
+- infrastructure_failed_attempts = 1
+- infrastructure_retries = 0
 
-`BATCH1_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`
+Current completed ranks:
 
-Batch-1 Qwen screening remains 0 / 256. A model-free runner compatibility
-patch now accepts the exact Batch-1 manifest without changing any frozen
-manifest or scientific setting; its focused tests pass. The remaining launch
-gate is a real server-side `--validate-only` pass against the frozen source,
-SIF, model, runtime08/vLLM 0.9.2, and r2 relay/bundle.
+- rank97 = 0/8 => FLOOR
+- rank98 = 5/8 => CORE_MIXED
 
-## Dirty checkout safety
+Blocked key:
 
-A local checkout is stale and contains untracked files.
+- rank99
+- slot1
+- ordered_index259
+- task_id `task_000000_f624c286`
+- seed70784
+- 26-token model output already consumed
+- command: `sudo python3 /home/user/repo_api.py &> /dev/null &`
+- failure: host-side OuterLifecycleTimeoutError
+- no canonical outcome
 
-DO NOT:
+Cumulative Formal-v2.3 counters:
 
-- pull/merge/rebase there
-- clean/delete untracked files
-- commit from that checkout
-- overwrite local user work
+- canonical = 784
+- attempts = 786
+- infra failures = 2
+- infra retries = 1
 
-Use a fresh isolated worktree or temporary clone from the latest origin/main.
+The existing derived summary is stale and must not be used as authoritative
+counter evidence.
 
-## Legacy Apptainer starter
+## Immediate action
 
-Read-only classify it.
+NO Qwen calls.
 
-Do not kill by PID alone.
+1. Preserve/hash the current failure event, model-output journal, canonical
+   ledger, and stale summary.
+2. Recompute a derived incident summary from ledger + events:
+   Batch-1 = 16 canonical / 17 attempts / 1 infra failure / 0 retries.
+3. Run the exact model-free real-Apptainer reproducer matrix from Protocol 127
+   on the frozen rank99 SIF/runtime.
+4. Classify:
+   - shared lifecycle gap;
+   - task-program lifecycle review;
+   - or nonreproducible.
+5. If shared lifecycle gap:
+   - implement host/runtime-only repair;
+   - do NOT rewrite student commands;
+   - add real-Apptainer server regressions;
+   - patch screening runner so any unresolved failed key hard-stops unless an
+     explicit per-key retry authorization exists.
+6. Commit/push incident evidence, root cause, repair, tests, and retry-safety
+   patch to GitHub main.
+7. Verify the repair from GitHub main.
+8. Only then append explicit
+   `APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR`
+   for rank99/slot1/seed70784.
+9. Execute exactly ONE same-task/same-seed retry.
+10. If retry succeeds, continue rank99/slot2 onward.
+11. If retry fails, STOP:
+    `FORMAL_SCREEN_INFRA_BLOCKED_RANK99_SLOT1`
 
-If non-conflicting, leave untouched and proceed.
-If it demonstrably conflicts with current Batch-1 execution, STOP.
+## Non-negotiable
 
-## Execute now
+Do not:
 
-1. Deploy the committed compatibility runner from a clean isolated checkout
-   rooted at the latest `origin/main`; do not modify the dirty/stale checkout
-   or the frozen Batch-1 evidence.
-2. Run `--validate-only` against the four committed Batch-1 manifests and the
-   existing server source/SIF/model/runtime assets. Require
-   `MODEL_FREE_PREFLIGHT_PASS`, 32 tasks, ranks 97..128, 256 keys, seeds
-   70768..71023, all source/SIF hashes verified, and zero model/training/
-   critic/teacher/evaluation calls.
-3. If preflight passes, run Batch-1 H8 screening exactly as Protocol 122/123:
-   32 frozen tasks, 8 slots/task, ranks 97..128, seeds 70768..71023, same
-   Qwen3-8B/H8/runtime08/vLLM-0.9.2 configuration. No task/seed replacement,
-   no valid-outcome resampling, and no blind calls.
-4. Continue the authorized Protocol-123 chain after the screening gate. Do not
-   launch a later phase until its frozen data, timing, budget, storage, and
-   scientific-integrity prerequisites are met.
+- mark this as reward=0;
+- exclude/replace rank99;
+- resample seed/task;
+- silently retry because key is absent from canonical ledger;
+- proceed to later screening keys before incident resolution;
+- start training/DEV/blind/Terminal-Bench.
 
-If the server preflight finds any source/SIF/runtime/model/manifest mismatch,
-stop before the first Qwen request and preserve the evidence. Do not edit a
-frozen manifest to make it pass.
-
-## End-to-end authorized chain after screening
-
-Continue the master Protocol-123 chain automatically through:
-
-screen expansion -> CORE_MIXED pool -> DEV benchmark -> automatic N selection
--> 12 formal training runs -> blind evaluation -> final figures/report.
-
-Only stop on the hard scientific/runtime/storage gates already frozen.
