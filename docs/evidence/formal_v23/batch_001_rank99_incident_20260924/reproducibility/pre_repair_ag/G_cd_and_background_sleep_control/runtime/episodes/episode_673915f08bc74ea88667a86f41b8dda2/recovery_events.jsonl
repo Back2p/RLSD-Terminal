@@ -1,0 +1,1 @@
+{"command": "cd /home/user && sleep 300 &> /dev/null &", "event": "outer_lifecycle_timeout", "inner_timeout_s": 300.0, "outer_timeout_s": 330.0, "timestamp": 1790266676.2261238}

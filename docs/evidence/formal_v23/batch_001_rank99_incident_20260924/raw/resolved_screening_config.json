@@ -1,0 +1,33 @@
+{
+  "blind_evaluation_trajectories": 0,
+  "bundle_manifest_sha256": "d6bf0cbd4baf0e72c182f356c1629bc92463e11e7f92d98111f35a638933ba08",
+  "context_formula": "40960 - 4096 - 256 = 36608",
+  "context_limit": 40960,
+  "critic_calls": 0,
+  "dependency_relay": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/bundle_nested_e687fa4/relay",
+  "dependency_strategy": "formal_v23_r2_fully_offline_managed_cpython_uv_cache",
+  "generation_budget": 4096,
+  "horizon": 8,
+  "include_stop_str_in_output": true,
+  "inference_engine_tensor_parallel_size": 4,
+  "max_input_length": 36608,
+  "min_p": 0.0,
+  "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "num_inference_engines": 2,
+  "optimizer_updates": 0,
+  "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+  "rollouts_per_task": 8,
+  "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+  "screening_manifest_sha256": "725eb2446aa48e5fd03f37e21ad28811f14b31f1c7a52b5c8be0e9e7d0509fd4",
+  "seed_formula": "70000 + (screen_rank - 1) * 8 + (rollout_slot - 1)",
+  "source_resolution_manifest_sha256": "9430bcf250e3e65f0b1e8e697dd553c92413873893c291a70865c3d2290b3b48",
+  "stop": [
+    "</command>",
+    "</action>"
+  ],
+  "teacher_forwards": 0,
+  "temperature": 0.7,
+  "thinking_mode": "thinking_on",
+  "top_k": -1,
+  "top_p": 0.95
+}

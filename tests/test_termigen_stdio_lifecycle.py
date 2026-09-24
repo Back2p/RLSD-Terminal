@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
-import re
 import shlex
 import signal
 import socket
@@ -18,13 +17,15 @@ class LocalApptainerRunner:
     """Small local process model for adapter stdio/lifecycle regression tests.
 
     It models the only behavior needed here: ``instance exec`` runs a shell
-    in a new process group, and ``instance stop`` tears down that group.  The
-    adapter still owns stdout/stderr capture, so this test exercises the real
-    regular-file path rather than a hand-written command rewrite.
+    in a new process group, Apptainer forwards its own stdout/stderr pipes, and
+    ``instance stop`` tears down that group. The adapter still owns host-side
+    stdout/stderr capture, so a background shell retaining Apptainer's pipe
+    exercises the nested capture boundary as well as the host regular files.
     """
 
     active_instance: str | None = None
     process_groups: list[int] = field(default_factory=list)
+    processes: list[subprocess.Popen] = field(default_factory=list)
     calls: list[tuple[list[str], dict]] = field(default_factory=list)
 
     def __call__(self, args, **kwargs):
@@ -42,49 +43,66 @@ class LocalApptainerRunner:
                     os.killpg(process_group, signal.SIGTERM)
                 except ProcessLookupError:
                     pass
+            for process in self.processes:
                 try:
-                    os.killpg(process_group, signal.SIGKILL)
+                    process.wait(timeout=0.2)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait()
                 except ProcessLookupError:
                     pass
             self.process_groups.clear()
+            self.processes.clear()
             self.active_instance = None
             return subprocess.CompletedProcess(args, 0, "", "")
         if len(args) >= 2 and args[1] == "exec":
             command = args[-1]
-            # The macOS test host does not ship GNU ``timeout``.  Emulate the
-            # already-frozen inner-timeout marker for this one regression
-            # command; the production SIF supplies the real utility.
-            if command.startswith("timeout --signal=TERM"):
-                if "sleep 1" in command:
-                    kwargs["stderr"].write(b"[TERMINAL_RLSD_COMMAND_TIMEOUT]\n")
-                    kwargs["stderr"].flush()
-                    return subprocess.CompletedProcess(args, 124, None, None)
-                inner_match = re.search(r"/bin/bash -lc (.+?); rc=\$\?;", command)
-                if inner_match is None:
-                    raise AssertionError(f"test runner could not parse timeout wrapper: {command}")
-                command = shlex.split(inner_match.group(1))[0]
+            # The macOS test host does not ship GNU ``timeout``. Model its
+            # normal exec path in a shell function and return 124 for the one
+            # explicit timeout-marker test below.
+            timeout_stub = r"""
+timeout() {
+  while [ "$#" -gt 0 ] && [[ "$1" == --* ]]; do shift; done
+  [ "$#" -gt 0 ] && shift
+  if [[ "$*" == *"sleep 1"* ]]; then return 124; fi
+  "$@"
+}
+"""
             process = subprocess.Popen(
-                ["/bin/bash", "-lc", command],
-                stdout=kwargs["stdout"],
-                stderr=kwargs["stderr"],
+                ["/bin/bash", "-c", timeout_stub + "\n" + command],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=False,
                 start_new_session=True,
             )
             process_group = os.getpgid(process.pid)
             self.process_groups.append(process_group)
+            self.processes.append(process)
             try:
-                returncode = process.wait(timeout=kwargs.get("timeout"))
+                stdout, stderr = process.communicate(timeout=kwargs.get("timeout"))
             except subprocess.TimeoutExpired:
-                try:
-                    os.killpg(process_group, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
+                # Match Apptainer's pipe-forwarder: the foreground process may
+                # have exited while a background compound-list child still
+                # owns the stream. The adapter's instance teardown owns cleanup.
                 raise
-            return subprocess.CompletedProcess(args, returncode, None, None)
+            if kwargs.get("stdout") is not None:
+                kwargs["stdout"].write(stdout)
+            if kwargs.get("stderr") is not None:
+                kwargs["stderr"].write(stderr)
+            return subprocess.CompletedProcess(args, process.returncode, None, None)
         return subprocess.CompletedProcess(args, 0, "", "")
 
 
-def make_env(tmp_path: Path, runner: LocalApptainerRunner, *, agent_timeout_s: float | None = None):
+def make_env(
+    tmp_path: Path,
+    runner: LocalApptainerRunner,
+    *,
+    agent_timeout_s: float | None = None,
+    outer_watchdog_grace_s: float = 30.0,
+):
     return TermiGenSifEnv(
         sif_path=tmp_path / "task.sif",
         task_id="stdio smoke",
@@ -96,6 +114,7 @@ def make_env(tmp_path: Path, runner: LocalApptainerRunner, *, agent_timeout_s: f
         runner=runner,
         validate_paths=False,
         agent_timeout_s=agent_timeout_s,
+        outer_watchdog_grace_s=outer_watchdog_grace_s,
     )
 
 
@@ -136,7 +155,10 @@ def test_background_http_server_returns_and_survives_next_turn(tmp_path):
         assert first.returncode == 0
         assert env.active
         exec_calls = [call for call in runner.calls if call[0][1] == "exec"]
-        assert exec_calls[0][0][-1] == command
+        effective_command = exec_calls[0][0][-1]
+        quoted_action = f"/bin/bash -lc {shlex.quote(command)}"
+        assert quoted_action in effective_command
+        assert f'{quoted_action} >"$stdout_file" 2>"$stderr_file"' in effective_command
         assert "capture_output" not in exec_calls[0][1]
         assert exec_calls[0][1]["stdout"] is not None
         assert exec_calls[0][1]["stderr"] is not None
@@ -196,6 +218,36 @@ def test_background_writer_does_not_hold_host_capture(tmp_path):
     assert runner.process_groups == []
 
 
+def test_background_compound_and_list_does_not_hold_apptainer_pipe(tmp_path):
+    runner = LocalApptainerRunner()
+    env = make_env(
+        tmp_path,
+        runner,
+        agent_timeout_s=0.05,
+        outer_watchdog_grace_s=0.3,
+    )
+    command = "cd /tmp && sleep 300 &> /dev/null &"
+    env.reset()
+    started = time.monotonic()
+    try:
+        result = env.step(command)
+        assert time.monotonic() - started < 2.0
+        assert result.command == command
+        assert result.returncode == 0
+        assert env.active
+        exec_calls = [call for call in runner.calls if call[0][1] == "exec"]
+        effective_command = exec_calls[0][0][-1]
+        quoted_action = f"/bin/bash -lc {shlex.quote(command)}"
+        assert quoted_action in effective_command
+        assert f'{quoted_action} >"$stdout_file" 2>"$stderr_file"' in effective_command
+        alive = env.step("printf alive")
+        assert alive.returncode == 0
+        assert alive.stdout == "alive"
+    finally:
+        env.close()
+    assert runner.process_groups == []
+
+
 def test_inner_timeout_marker_and_episode_survive_stdio_repair(tmp_path):
     runner = LocalApptainerRunner()
     env = make_env(tmp_path, runner, agent_timeout_s=0.05)
@@ -204,6 +256,11 @@ def test_inner_timeout_marker_and_episode_survive_stdio_repair(tmp_path):
     assert timed.timed_out is True
     assert timed.returncode == 124
     assert "TERMINAL_RLSD_COMMAND_TIMEOUT" in timed.stderr
+    effective_command = next(call[0][-1] for call in runner.calls if call[0][1] == "exec")
+    marker_append = ">>\"$stderr_file\""
+    stderr_relay = 'cat "$stderr_file" >&2'
+    assert marker_append in effective_command
+    assert effective_command.index(marker_append) < effective_command.index(stderr_relay)
     alive = env.step("printf alive")
     assert alive.returncode == 0
     assert alive.stdout == "alive"

@@ -1,0 +1,4 @@
+INFO:    User not listed in /etc/subuid, trying root-mapped namespace
+INFO:    Using fakeroot command combined with root-mapped namespace
+INFO:    Instance stats will not be available - rootless cgroups is not usable in fakeroot mode
+INFO:    instance started successfully

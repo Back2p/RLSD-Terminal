@@ -1,0 +1,122 @@
+{
+  "schema_version": "formal_v23_rank99_lifecycle_repair_evidence_manifest_v1",
+  "status": "MODEL_FREE_REPAIR_AND_APPTAINER_REGRESSION_PASS_PENDING_GITHUB_MAIN_VERIFICATION",
+  "protocol_commit": "417b87d726bb56d18d025c8c1ae09ba1f5925547",
+  "base_current_task_commit": "81aaf6fd3126974f317b235fd69a66a688a2e3df",
+  "server": "lh4090-node031",
+  "incident_task": {
+    "screen_rank": 99,
+    "rollout_slot": 1,
+    "ordered_index": 259,
+    "task_id": "task_000000_f624c286",
+    "effective_seed": 70784,
+    "canonical_outcome_exists_before_retry": false,
+    "reward": null,
+    "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "original_failure_event_sha256": "8b3307ffb0a3fc94cfada02bb7ff6af270591960dfd86fde7e1fe118147fe4e3",
+    "task_tree_sha256": "de0293437da797fe5a872b2a453a0999d3c8f46b1ed0765489a73a1d110c1c46",
+    "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+    "sif": {
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0259_task_000000_f624c286_attempt1.sif",
+      "bytes": 51068928,
+      "sha256": "9ead5951d911dcac8f66cd0508f6eabed832ca60ad305e7b4a71e4191b71ba02"
+    }
+  },
+  "authoritative_screening_counters_before_retry": {
+    "batch1": {
+      "canonical_valid_outcomes": 16,
+      "target_model_call_attempts": 17,
+      "infrastructure_failed_attempts": 1,
+      "infrastructure_retries": 0
+    },
+    "cumulative_formal_v23": {
+      "canonical_valid_outcomes": 784,
+      "target_model_call_attempts": 786,
+      "infrastructure_failed_attempts": 2,
+      "infrastructure_retries": 1
+    }
+  },
+  "runtime_repair": {
+    "classification": "SHARED_RUNTIME_APPTAINER_STREAM_LIFECYCLE_GAP",
+    "apptainer_version": "1.5.3-3.el8",
+    "adapter_path": "src/terminal_rlsd/termigen_env.py",
+    "adapter_sha256": "c4aaeb1670a2c8da37ce3cfbef7e7dcaa83c4a7dd50d265453b87f1b57a75b41",
+    "runner_path": "scripts/formal_v23_diversity_h8_screen.py",
+    "runner_sha256": "1b3c79621d626288e708dd5cf6236edf1c8cc2b32935ad89c2539a86642bc2d1",
+    "diagnostic_script_path": "scripts/diagnose_formal_v23_rank99_lifecycle.py",
+    "diagnostic_script_sha256": "f5c0925631824af0694393a7fb92bf33f8f1096e0f227fc09e84744014e7b13d",
+    "sudo_observation": "SUDO_NOT_FOUND in frozen SIF; no shim or command rewrite added"
+  },
+  "reproduction_sets": [
+    {
+      "name": "pre_repair_ae",
+      "local_path": "reproducibility/pre_repair_ae",
+      "server_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer",
+      "files": 36,
+      "tree_sha256": "d69825ede8ce81c918d876c6e1e79f2165e00dc9d8b33624fdb40c29af6af369",
+      "summary_sha256": "bf3927116fb096943a61472e9589e52123ede6cff5a0cd0ff475e4fa4a2fe42f"
+    },
+    {
+      "name": "pre_repair_ag",
+      "local_path": "reproducibility/pre_repair_ag",
+      "server_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1",
+      "files": 56,
+      "tree_sha256": "3b064513b4efd062166aa155cc45af4a7738caf0170514415b06df9356c38011",
+      "summary_sha256": "266dd97068eedd0fd8245f3567ab245c1045213e0fffef7f3bb66281c52bb4be"
+    },
+    {
+      "name": "post_repair_ag",
+      "local_path": "reproducibility/post_repair_ag",
+      "server_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_patched",
+      "files": 64,
+      "tree_sha256": "fb035c334aebdd023975ff3575378f8aacd35b8211877c368c915b703ae0ad0e",
+      "summary_sha256": "7e8cfad1eefc54d50e870bf6fae344b8a5ef15bba6636d28bb094169759e6b2e"
+    },
+    {
+      "name": "post_repair_full_ak_final",
+      "local_path": "reproducibility/post_repair_full_ak_final",
+      "server_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_full_regression_final",
+      "files": 118,
+      "bytes": 171849,
+      "tree_sha256": "dc137a08878d771d974a4202dd859913bc84267ffebbc86678d8cc1c4acb26be",
+      "summary_sha256": "a519b9df4d0febe0ce042630b75c51f4afb06616e67321168201eade7f9c394b",
+      "model_free_counters": {
+        "model_calls": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "blind_evaluation_trajectories": 0,
+        "formal_evaluation_trajectories": 0
+      }
+    }
+  ],
+  "local_verification": {
+    "pytest_command": "uv run --with pytest --python 3.12 pytest -q tests/test_termigen_env.py tests/test_termigen_stdio_lifecycle.py tests/test_formal_v23_batch1_screen_runner_compat.py",
+    "pytest_passed": 25,
+    "pytest_failed": 0,
+    "py_compile": "PASS",
+    "git_diff_check": "PASS",
+    "stdio_test_sha256": "fd00e0fe4c7794ab3e17c70099dd06ebb27a367a4d0190380cfec219cfac0b17",
+    "runner_test_sha256": "61c0c943100509f33809efd95f595cd20560f4fd9153d8fa857adad747b6aa7c"
+  },
+  "preserved_input_manifests": {
+    "incident_input_hashes_sha256": "2776a68362a8eba0dc11b8d03a406569dcd7f6ed97b85ce14c692c73d4a8c921",
+    "incident_derived_summary_sha256": "715c9ec0a5c1bb11dde5b919842b0090dd9a8d4474fdbd2d47facadd4b6e71be",
+    "raw_events_sha256": "80532aba1f71d81adbd8b91bce4a37697e1a295117e41222f893fa6d92585e63",
+    "raw_rollouts_sha256": "d7773c71ec8ffe8ec011d1f2c707ee043ee830138ee2676071efe5f5b9242c77",
+    "raw_assistant_outputs_sha256": "5051d08813432aa606cf44ac40d51aa63b5ff995c3e35934b7d7dee00b169db0",
+    "original_summary_sha256": "8054049ca2722ff2085959e54f58ff626c6799cf045242e34efac7978aa81a08"
+  },
+  "target_model_retry": {
+    "authorization_state": "NOT_AUTHORIZED_YET",
+    "retry_authorization_template": "retry_authorization_template.json",
+    "active_authorization_appended": false,
+    "target_model_retry_started": false
+  },
+  "environment_after_diagnostics": {
+    "apptainer_instances": 0,
+    "gpu_workload": "none attributable to this diagnostic",
+    "available_disk_bytes": 1506511523840
+  }
+}

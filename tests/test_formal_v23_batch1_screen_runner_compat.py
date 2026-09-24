@@ -72,3 +72,207 @@ def test_seed_formula_preserves_batch0_and_global_batch1_ranges() -> None:
     assert RUNNER.effective_seed(256, 8) == 72047
     with pytest.raises(ValueError):
         RUNNER.effective_seed(257, 1)
+
+
+def test_failed_noncanonical_key_requires_one_exact_retry_authorization() -> None:
+    key = (99, 1)
+    task = {"task_id": "task_000000_f624c286"}
+    failure = {
+        "event": "screening_request_or_lifecycle_failure",
+        "status": "BLOCKED_ENDLESS_INTEGRITY",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+        "effective_seed": 70784,
+        "task_id": task["task_id"],
+    }
+    rows: dict[tuple[int, int], dict] = {}
+    with pytest.raises(RuntimeError, match="no unique explicit retry authorization"):
+        RUNNER.retry_authorization_for_failed_key(
+            key=key,
+            task=task,
+            events=[failure],
+            canonical_rows=rows,
+        )
+
+    authorization = {
+        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR",
+        "status": "AUTHORIZED",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+        "task_id": task["task_id"],
+        "effective_seed": 70784,
+        "original_failure_event_sha256": RUNNER.canonical_sha(failure),
+        "repair_commit": "0123456789abcdef",
+        "repaired_adapter_sha256": "a" * 64,
+        "prior_valid_canonical_outcome_exists": False,
+        "retry_count": 1,
+        "adaptive_resampling": False,
+    }
+    events = [failure, authorization]
+    assert RUNNER.retry_authorization_for_failed_key(
+        key=key,
+        task=task,
+        events=events,
+        canonical_rows=rows,
+    ) == authorization
+
+    retry_started = {
+        "event": "EXACT_INFRA_RETRY_ATTEMPT_STARTED",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+    }
+    with pytest.raises(RuntimeError, match="already started"):
+        RUNNER.retry_authorization_for_failed_key(
+            key=key,
+            task=task,
+            events=[*events, retry_started],
+            canonical_rows=rows,
+        )
+
+    assert RUNNER.retry_authorization_for_failed_key(
+        key=key,
+        task=task,
+        events=[*events, retry_started],
+        canonical_rows={key: {"valid_outcome": True}},
+    ) == authorization
+
+
+def test_retry_authorization_rejects_wrong_failure_hash_and_retry_replay() -> None:
+    key = (99, 1)
+    task = {"task_id": "task_000000_f624c286"}
+    failure = {
+        "event": "screening_request_or_lifecycle_failure",
+        "status": "BLOCKED_ENDLESS_INTEGRITY",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+        "effective_seed": 70784,
+        "task_id": task["task_id"],
+    }
+    authorization = {
+        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR",
+        "status": "AUTHORIZED",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+        "task_id": task["task_id"],
+        "effective_seed": 70784,
+        "original_failure_event_sha256": "0" * 64,
+        "repair_commit": "0123456789abcdef",
+        "repaired_adapter_sha256": "a" * 64,
+        "prior_valid_canonical_outcome_exists": False,
+        "retry_count": 1,
+        "adaptive_resampling": False,
+    }
+    with pytest.raises(RuntimeError, match="malformed lifecycle retry authorization"):
+        RUNNER.retry_authorization_for_failed_key(
+            key=key,
+            task=task,
+            events=[failure, authorization],
+            canonical_rows={},
+        )
+
+    repeated_failure = {**failure, "status": "FORMAL_SCREEN_INFRA_BLOCKED"}
+    with pytest.raises(RuntimeError, match="multiple lifecycle failures"):
+        RUNNER.retry_authorization_for_failed_key(
+            key=key,
+            task=task,
+            events=[failure, {**authorization, "original_failure_event_sha256": RUNNER.canonical_sha(failure)}, repeated_failure],
+            canonical_rows={},
+        )
+
+
+def test_screening_counters_count_retry_once_and_keep_failure_provenance() -> None:
+    rows = {(rank, slot): {} for rank in range(1, 3) for slot in range(1, 9)}
+    failure = {
+        "event": "screening_request_or_lifecycle_failure",
+        "status": "BLOCKED_ENDLESS_INTEGRITY",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+    }
+    authorization = {
+        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+    }
+    started = {
+        "event": "EXACT_INFRA_RETRY_ATTEMPT_STARTED",
+        "screen_rank": 99,
+        "rollout_slot": 1,
+    }
+    base = RUNNER.screening_counters(rows, [failure])
+    assert base == {
+        "canonical_valid_outcomes": 16,
+        "target_model_call_attempts": 17,
+        "infrastructure_failed_attempts": 1,
+        "infrastructure_retries": 0,
+    }
+    assert RUNNER.screening_counters(rows, [failure, authorization])["infrastructure_retries"] == 0
+    started_counts = RUNNER.screening_counters(rows, [failure, authorization, started])
+    assert started_counts["target_model_call_attempts"] == 18
+    assert started_counts["infrastructure_retries"] == 1
+    recovered_rows = {**rows, (99, 1): {}}
+    recovered = RUNNER.screening_counters(recovered_rows, [failure, authorization, started])
+    assert recovered["target_model_call_attempts"] == 18
+    assert recovered["infrastructure_retries"] == 1
+
+
+def test_legacy_rank4_authorization_cannot_replay_without_canonical_outcome() -> None:
+    task = {"task_id": "task_legacy_rank4"}
+    failure = {
+        "event": "screening_request_or_lifecycle_failure",
+        "status": "BLOCKED_ENDLESS_INTEGRITY",
+        "screen_rank": 4,
+        "rollout_slot": 1,
+        "effective_seed": RUNNER.effective_seed(4, 1),
+        "task_id": task["task_id"],
+    }
+    authorization = {
+        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR",
+        "screen_rank": 4,
+        "rollout_slot": 1,
+        "task_id": task["task_id"],
+        "effective_seed": RUNNER.effective_seed(4, 1),
+        "retry_count": 1,
+        "prior_valid_canonical_outcome_exists": False,
+        "adaptive_resampling": False,
+        "original_failed_attempt_identity": {
+            "screen_rank": 4,
+            "rollout_slot": 1,
+            "task_id": task["task_id"],
+            "effective_seed": RUNNER.effective_seed(4, 1),
+        },
+    }
+    with pytest.raises(RuntimeError, match="no durable attempt-start evidence"):
+        RUNNER.retry_authorization_for_failed_key(
+            key=(4, 1),
+            task=task,
+            events=[failure, authorization],
+            canonical_rows={},
+        )
+
+
+def test_lifecycle_retry_authorization_must_match_loaded_commit_and_adapter(
+    tmp_path, monkeypatch
+) -> None:
+    repo_root = tmp_path / "verified-runtime"
+    adapter = repo_root / "src" / "terminal_rlsd" / "termigen_env.py"
+    adapter.parent.mkdir(parents=True)
+    adapter.write_text("committed adapter bytes\n", encoding="utf-8")
+    commit = "a" * 40
+    monkeypatch.setenv("FORMAL_V23_REPAIR_COMMIT", commit)
+    authorization = {
+        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR",
+        "repair_commit": commit,
+        "repaired_adapter_sha256": RUNNER.file_sha256(adapter),
+    }
+
+    RUNNER.validate_retry_repair_identity(authorization, repo_root=repo_root)
+
+    with pytest.raises(RuntimeError, match="verified repair commit"):
+        RUNNER.validate_retry_repair_identity(
+            {**authorization, "repair_commit": "b" * 40},
+            repo_root=repo_root,
+        )
+
+    adapter.write_text("modified adapter bytes\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="loaded code"):
+        RUNNER.validate_retry_repair_identity(authorization, repo_root=repo_root)

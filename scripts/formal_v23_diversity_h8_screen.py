@@ -43,6 +43,9 @@ BATCH1_TYPE_MANIFEST_STATUS = "FROZEN_MODEL_FREE_BEFORE_BATCH1_QWEN"
 BATCH1_QUALIFICATION_MANIFEST_SCHEMA = "formal_v23_h8_batch1_runtime_qualification_manifest_v1"
 BATCH1_QUALIFICATION_MANIFEST_STATUS = "BATCH1_32_RUNTIME_QUALIFIED_MODEL_FREE"
 BATCH1_CANDIDATE_STREAM_SHA256 = "e278433d3b2e96d328f919b99e26ff37ee5fffd0ae5b413122f54ebdaaf495f3"
+LEGACY_STDIO_RETRY_AUTH_EVENT = "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR"
+LIFECYCLE_RETRY_AUTH_EVENT = "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR"
+LIFECYCLE_RETRY_STARTED_EVENT = "EXACT_INFRA_RETRY_ATTEMPT_STARTED"
 PROTOCOL_G = 4096
 CONTEXT_LIMIT = 40960
 SAFETY_MARGIN = 256
@@ -186,7 +189,8 @@ def screening_counters(
     The original rank-4/slot-1 lifecycle incident consumed a target-model
     request but never produced a canonical outcome.  Failure events are
     therefore counted as attempts, while canonical rows are counted as valid
-    outcomes.  Exact retry authorization is counted independently.
+    outcomes. An authorized retry start with neither a canonical row nor a
+    later failure is conservatively counted as an in-flight attempt.
     """
 
     infrastructure_failed = sum(
@@ -196,17 +200,169 @@ def screening_counters(
         and event.get("status")
         in {"BLOCKED_ENDLESS_INTEGRITY", "FORMAL_SCREEN_INFRA_BLOCKED"}
     )
-    retries = sum(
-        1
+    retry_keys = {
+        (int(event["screen_rank"]), int(event["rollout_slot"]))
         for event in events
-        if event.get("event") == "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR"
-    )
+        if event.get("event") in {
+            LEGACY_STDIO_RETRY_AUTH_EVENT,
+            LIFECYCLE_RETRY_STARTED_EVENT,
+        }
+        and "screen_rank" in event
+        and "rollout_slot" in event
+    }
+    retries = len(retry_keys)
+    pending_retry_keys: set[tuple[int, int]] = set()
+    for start_index, event in enumerate(events):
+        if event.get("event") != LIFECYCLE_RETRY_STARTED_EVENT:
+            continue
+        key = _event_screening_key(event)
+        if key is None or key in rows:
+            continue
+        later_failure = any(
+            later.get("event") == "screening_request_or_lifecycle_failure"
+            and _event_screening_key(later) == key
+            for later in events[start_index + 1 :]
+        )
+        if not later_failure:
+            pending_retry_keys.add(key)
     return {
         "canonical_valid_outcomes": len(rows),
-        "target_model_call_attempts": len(rows) + infrastructure_failed,
+        "target_model_call_attempts": len(rows) + infrastructure_failed + len(pending_retry_keys),
         "infrastructure_failed_attempts": infrastructure_failed,
         "infrastructure_retries": retries,
     }
+
+
+def _event_screening_key(event: dict[str, Any]) -> tuple[int, int] | None:
+    if "screen_rank" not in event or "rollout_slot" not in event:
+        return None
+    return int(event["screen_rank"]), int(event["rollout_slot"])
+
+
+def retry_authorization_for_failed_key(
+    *,
+    key: tuple[int, int],
+    task: dict[str, Any],
+    events: list[dict[str, Any]],
+    canonical_rows: dict[tuple[int, int], dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Fail closed on every failed, noncanonical key without one exact auth.
+
+    A durable retry-start event consumes the authorization before inference.
+    Therefore a runner restart cannot repeat a key after an ambiguous crash.
+    The old rank4 event schema is accepted only for that historical key.
+    """
+
+    rank, slot = key
+    seed = effective_seed(rank, slot)
+    failures = [
+        (index, event)
+        for index, event in enumerate(events)
+        if event.get("event") == "screening_request_or_lifecycle_failure"
+        and _event_screening_key(event) == key
+    ]
+    if not failures:
+        return None
+
+    for _, failure in failures:
+        if failure.get("task_id") != task.get("task_id") or int(failure.get("effective_seed", -1)) != seed:
+            raise RuntimeError(
+                f"FORMAL_SCREEN_INFRA_BLOCKED: prior failed key identity mismatch at rank={rank} slot={slot}"
+            )
+    if len(failures) != 1:
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: multiple lifecycle failures already exist at rank={rank} slot={slot}"
+        )
+
+    authorization_events = [
+        (index, event)
+        for index, event in enumerate(events)
+        if event.get("event") in {LEGACY_STDIO_RETRY_AUTH_EVENT, LIFECYCLE_RETRY_AUTH_EVENT}
+        and _event_screening_key(event) == key
+    ]
+    if len(authorization_events) != 1:
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: failed key rank={rank} slot={slot} has no unique explicit retry authorization"
+        )
+
+    failure_index, failure = failures[0]
+    authorization_index, authorization = authorization_events[0]
+    if authorization_index <= failure_index:
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: retry authorization does not follow original failure at rank={rank} slot={slot}"
+        )
+    if authorization.get("task_id") != task.get("task_id") or int(authorization.get("effective_seed", -1)) != seed:
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: retry authorization identity mismatch at rank={rank} slot={slot}"
+        )
+
+    event_type = authorization.get("event")
+    if event_type == LIFECYCLE_RETRY_AUTH_EVENT:
+        adapter_hash = authorization.get("repaired_adapter_sha256")
+        if (
+            authorization.get("status") != "AUTHORIZED"
+            or authorization.get("original_failure_event_sha256") != canonical_sha(failure)
+            or not isinstance(authorization.get("repair_commit"), str)
+            or not authorization["repair_commit"]
+            or authorization.get("prior_valid_canonical_outcome_exists") is not False
+            or authorization.get("retry_count") != 1
+            or authorization.get("adaptive_resampling") is not False
+            or not isinstance(adapter_hash, str)
+            or len(adapter_hash) != 64
+            or any(character not in "0123456789abcdef" for character in adapter_hash.lower())
+        ):
+            raise RuntimeError(
+                f"FORMAL_SCREEN_INFRA_BLOCKED: malformed lifecycle retry authorization at rank={rank} slot={slot}"
+            )
+    elif event_type == LEGACY_STDIO_RETRY_AUTH_EVENT and key == (4, 1):
+        identity = authorization.get("original_failed_attempt_identity", {})
+        if (
+            authorization.get("prior_valid_canonical_outcome_exists") is not False
+            or authorization.get("retry_count") != 1
+            or authorization.get("adaptive_resampling") is not False
+            or identity.get("screen_rank") != rank
+            or identity.get("rollout_slot") != slot
+            or identity.get("task_id") != task.get("task_id")
+            or int(identity.get("effective_seed", -1)) != seed
+        ):
+            raise RuntimeError(
+                f"FORMAL_SCREEN_INFRA_BLOCKED: malformed legacy retry authorization at rank={rank} slot={slot}"
+            )
+        if key not in canonical_rows:
+            raise RuntimeError(
+                f"FORMAL_SCREEN_INFRA_BLOCKED: legacy retry authorization has no durable attempt-start evidence at rank={rank} slot={slot}"
+            )
+    else:
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: retry authorization type is not valid for rank={rank} slot={slot}"
+        )
+
+    retry_started = any(
+        event.get("event") == LIFECYCLE_RETRY_STARTED_EVENT
+        and _event_screening_key(event) == key
+        and index > authorization_index
+        for index, event in enumerate(events)
+    )
+    if retry_started and key not in canonical_rows:
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: exact retry was already started at rank={rank} slot={slot}"
+        )
+    if any(
+        event.get("event") == "screening_request_or_lifecycle_failure"
+        and _event_screening_key(event) == key
+        and index > authorization_index
+        for index, event in enumerate(events)
+    ):
+        raise RuntimeError(
+            f"FORMAL_SCREEN_INFRA_BLOCKED: exact retry already failed at rank={rank} slot={slot}"
+        )
+    if key in canonical_rows:
+        if event_type == LIFECYCLE_RETRY_AUTH_EVENT and not retry_started:
+            raise RuntimeError(
+                f"FORMAL_SCREEN_INFRA_BLOCKED: canonical retry outcome lacks its durable retry-start event at rank={rank} slot={slot}"
+            )
+        return authorization
+    return authorization
 
 
 def repository_head(repo_root: Path) -> str:
@@ -224,6 +380,34 @@ def repository_head(repo_root: Path) -> str:
         return "UNKNOWN"
     head = (result.stdout or "").strip()
     return head if result.returncode == 0 and head else "UNKNOWN"
+
+
+def validate_retry_repair_identity(
+    authorization: dict[str, Any], *, repo_root: Path
+) -> None:
+    """Bind an exact lifecycle retry to the committed adapter actually loaded."""
+
+    if authorization.get("event") != LIFECYCLE_RETRY_AUTH_EVENT:
+        return
+    expected_commit = repository_head(repo_root)
+    repair_commit = authorization.get("repair_commit")
+    if (
+        not isinstance(repair_commit, str)
+        or len(repair_commit) != 40
+        or any(character not in "0123456789abcdef" for character in repair_commit.lower())
+        or repair_commit != expected_commit
+    ):
+        raise RuntimeError(
+            "FORMAL_SCREEN_INFRA_BLOCKED: lifecycle retry authorization does not match the verified repair commit"
+        )
+    adapter_path = repo_root / "src" / "terminal_rlsd" / "termigen_env.py"
+    if (
+        not adapter_path.is_file()
+        or authorization.get("repaired_adapter_sha256") != file_sha256(adapter_path)
+    ):
+        raise RuntimeError(
+            "FORMAL_SCREEN_INFRA_BLOCKED: lifecycle retry authorization adapter hash does not match loaded code"
+        )
 
 
 def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
@@ -835,6 +1019,16 @@ async def run(args: argparse.Namespace) -> int:
         for event in events
     ):
         raise RuntimeError("existing event ledger contains ranks outside the frozen manifest")
+    for rank, task in expected_by_rank.items():
+        for slot in range(1, ROLLOUTS_PER_TASK + 1):
+            authorization = retry_authorization_for_failed_key(
+                key=(rank, slot),
+                task=task,
+                events=events,
+                canonical_rows=rows,
+            )
+            if authorization is not None:
+                validate_retry_repair_identity(authorization, repo_root=args.repo_root)
     counters = screening_counters(rows, events)
     write_fsync_json(summary_path, {
         "schema_version": "formal_v23_h8_diversity_screen_summary_v1",
@@ -966,53 +1160,13 @@ async def run(args: argparse.Namespace) -> int:
                 key = (rank, slot)
                 if key in rows:
                     continue
-                retry_authorized = any(
-                    event.get("event") == "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR"
-                    and int(event.get("screen_rank", -1)) == rank
-                    and int(event.get("rollout_slot", -1)) == slot
-                    for event in events
+                retry_authorization = retry_authorization_for_failed_key(
+                    key=key,
+                    task=task,
+                    events=events,
+                    canonical_rows=rows,
                 )
-                retry_failed = any(
-                    event.get("event") == "screening_request_or_lifecycle_failure"
-                    and event.get("status") == "FORMAL_SCREEN_INFRA_BLOCKED"
-                    and int(event.get("screen_rank", -1)) == rank
-                    and int(event.get("rollout_slot", -1)) == slot
-                    for event in events
-                )
-                original_blocked = any(
-                    int(event.get("screen_rank", -1)) == rank
-                    and int(event.get("rollout_slot", -1)) == slot
-                    and event.get("status") == "BLOCKED_ENDLESS_INTEGRITY"
-                    for event in events
-                )
-                if key == (4, 1) and original_blocked and not retry_authorized:
-                    authorization = {
-                        "schema_version": "formal_v23_h8_diversity_screen_event_v1",
-                        "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR",
-                        "status": "AUTHORIZED",
-                        "screen_rank": rank,
-                        "rollout_slot": slot,
-                        "effective_seed": effective_seed(rank, slot),
-                        "task_id": task["task_id"],
-                        "repair_commit": repository_head(args.repo_root),
-                        "repair_adapter_sha256": file_sha256(args.repo_root / "src" / "terminal_rlsd" / "termigen_env.py"),
-                        "original_failed_attempt_identity": {
-                            "screen_rank": rank,
-                            "rollout_slot": slot,
-                            "effective_seed": effective_seed(rank, slot),
-                            "task_id": task["task_id"],
-                        },
-                        "prior_valid_canonical_outcome_exists": False,
-                        "retry_count": 1,
-                        "adaptive_resampling": False,
-                    }
-                    append_jsonl(events_path, authorization)
-                    events.append(authorization)
-                    retry_authorized = True
-                if key == (4, 1) and retry_failed:
-                    raise RuntimeError(
-                        "FORMAL_SCREEN_INFRA_BLOCKED: rank=4 slot=1 already consumed its only exact retry"
-                    )
+                retry_authorized = retry_authorization is not None
                 seed = effective_seed(rank, slot)
                 runtime_root = output / "runtime" / f"rank_{rank:03d}" / f"slot_{slot:02d}"
                 journal = runtime_root / "raw_assistant_outputs.jsonl"
@@ -1046,6 +1200,22 @@ async def run(args: argparse.Namespace) -> int:
                     {"role": "user", "content": instruction},
                 ]
                 started = datetime.now(timezone.utc).isoformat()
+                if retry_authorization is not None:
+                    retry_started = {
+                        "schema_version": "formal_v23_h8_diversity_screen_event_v1",
+                        "event": LIFECYCLE_RETRY_STARTED_EVENT,
+                        "status": "STARTED",
+                        "screen_rank": rank,
+                        "rollout_slot": slot,
+                        "effective_seed": seed,
+                        "task_id": task["task_id"],
+                        "authorization_event_sha256": canonical_sha(retry_authorization),
+                        "retry_count": 1,
+                        "adaptive_resampling": False,
+                        "started_at": started,
+                    }
+                    append_jsonl(events_path, retry_started)
+                    events.append(retry_started)
                 try:
                     result = await generator.agent_loop(
                         copy.deepcopy(prompt),

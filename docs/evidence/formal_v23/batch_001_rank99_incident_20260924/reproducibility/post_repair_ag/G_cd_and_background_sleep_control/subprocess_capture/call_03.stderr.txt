@@ -1,0 +1,1 @@
+INFO:    Stopping termigen_task_000000_f624c286_864f2bd47bbd instance of /mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0259_task_000000_f624c286_attempt1.sif (PID=514797)

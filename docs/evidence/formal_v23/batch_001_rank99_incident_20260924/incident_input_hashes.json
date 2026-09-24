@@ -1,0 +1,65 @@
+{
+  "schema_version": "formal_v23_rank99_incident_input_hashes_v1",
+  "source_of_truth": "immutable server artifacts copied byte-for-byte before any runtime changes",
+  "server": "lh4090-node031",
+  "screening_output_root": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a",
+  "task": {
+    "screen_rank": 99,
+    "rollout_slot": 1,
+    "ordered_index": 259,
+    "task_id": "task_000000_f624c286",
+    "effective_seed": 70784,
+    "canonical_outcome_exists": false,
+    "raw_generated_tokens": 26,
+    "source_tree_sha256": "de0293437da797fe5a872b2a453a0999d3c8f46b1ed0765489a73a1d110c1c46",
+    "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+    "task_family": "DATA_PROCESSING",
+    "qualification_status": "RUNTIME_QUALIFIED",
+    "sif": {
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0259_task_000000_f624c286_attempt1.sif",
+      "bytes": 51068928,
+      "sha256": "9ead5951d911dcac8f66cd0508f6eabed832ca60ad305e7b4a71e4191b71ba02"
+    }
+  },
+  "runtime_identity": {
+    "apptainer_version": "1.5.3-3.el8",
+    "python_version": "3.12.14",
+    "termigen_env_sha256": "88ab88f728084a34fab977a62cd6ca6c91a1de0e3c6856fb25910a3db290590a",
+    "termigen_skyrl_env_sha256": "416ff8d7d1c72aeac8a856c4024c22533889a0ff845bfd3ef7890a52ff47d7ce",
+    "action_format_helper_sha256": "9e2cc0696be4f7f82cf694f18457d23c362a1557b9a9909cb833b178f398fe85",
+    "screen_runner_sha256": "14805b87590054617fbc4295463eccd9c5d7330a2707636e304b1ddf124b4d23",
+    "runtime_manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+    "relay_manifest_sha256": "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1",
+    "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "source_commit_from_canonical_ledger": "99f4c74b75faacf21e53d3dc01df170902e924cb"
+  },
+  "copied_inputs": [
+    {
+      "file": "raw/formal_v23_h8_screen_events.jsonl",
+      "sha256": "80532aba1f71d81adbd8b91bce4a37697e1a295117e41222f893fa6d92585e63"
+    },
+    {
+      "file": "raw/raw_assistant_outputs.jsonl",
+      "sha256": "5051d08813432aa606cf44ac40d51aa63b5ff995c3e35934b7d7dee00b169db0"
+    },
+    {
+      "file": "raw/formal_v23_h8_screen_rollouts.jsonl",
+      "sha256": "d7773c71ec8ffe8ec011d1f2c707ee043ee830138ee2676071efe5f5b9242c77"
+    },
+    {
+      "file": "raw/formal_v23_h8_screen_summary.json",
+      "sha256": "8054049ca2722ff2085959e54f58ff626c6799cf045242e34efac7978aa81a08"
+    },
+    {
+      "file": "raw/runner.log",
+      "sha256": "8fcec2e6e6d3b950b251eb91b68dfe915aefdb077ee0eb7f44a12054a47b4c94"
+    },
+    {
+      "file": "raw/resolved_screening_config.json",
+      "sha256": "1d1452c655345d1ba7cfbc2b815d1f51c8db493bcc3d56403de82dd278895847"
+    }
+  ],
+  "copy_verification": "all six local SHA256 values matched the server-side SHA256 values",
+  "protocol_commit": "417b87d726bb56d18d025c8c1ae09ba1f5925547",
+  "current_task_commit": "81aaf6fd3126974f317b235fd69a66a688a2e3df"
+}

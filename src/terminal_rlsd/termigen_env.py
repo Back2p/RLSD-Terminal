@@ -378,17 +378,14 @@ class TermiGenSifEnv:
                 "--cleanenv",
                 "--containall",
             ]
-            effective_command = command
+            task_shell_command = f"/bin/bash -lc {shlex.quote(command)}"
             if inner_timeout_s is not None:
                 seconds = f"{inner_timeout_s:.3f}".rstrip("0").rstrip(".")
-                effective_command = (
+                task_shell_command = (
                     f"timeout --signal=TERM --kill-after=5s {seconds} "
-                    f"/bin/bash -lc {shlex.quote(command)}; "
-                    "rc=$?; "
-                    "if [ \"$rc\" -eq 124 ]; then "
-                    "printf '%s\\n' '[TERMINAL_RLSD_COMMAND_TIMEOUT]' >&2; "
-                    "fi; exit \"$rc\""
+                    f"{task_shell_command}"
                 )
+            effective_command = self._wrap_task_stdio_capture(task_shell_command)
             exec_command.extend(
                 [
                     f"instance://{instance_name}",
@@ -426,6 +423,37 @@ class TermiGenSifEnv:
             ) from exc
         finished_at = time.time()
         return result, timed_out, started_at, finished_at
+
+    @staticmethod
+    def _wrap_task_stdio_capture(task_shell_command: str) -> str:
+        """Spool task output inside the instance before relaying it to Apptainer.
+
+        Apptainer's ``instance exec`` has its own stream-forwarding pipes even
+        when the host redirects its descriptors to regular files. A background
+        *compound* shell list can retain those container-side pipes although
+        the foreground task shell has returned. Redirect the complete timed
+        task shell (not just its final simple command) to private, episode-local
+        temporary files, then relay those files after the timed shell exits.
+        This leaves the student's command bytes and process tree unchanged; it
+        only changes the adapter-owned stdio boundary.
+        """
+
+        return (
+            "umask 077; "
+            "capture_dir=$(mktemp -d /tmp/terminal-rlsd-stdio.XXXXXX) || exit 125; "
+            'stdout_file="$capture_dir/stdout"; '
+            'stderr_file="$capture_dir/stderr"; '
+            f'{task_shell_command} >"$stdout_file" 2>"$stderr_file"; '
+            "rc=$?; "
+            "if [ \"$rc\" -eq 124 ]; then "
+            "printf '%s\\n' '[TERMINAL_RLSD_COMMAND_TIMEOUT]' >>\"$stderr_file\"; "
+            "fi; "
+            'if [ -r "$stdout_file" ]; then cat "$stdout_file"; fi; '
+            'if [ -r "$stderr_file" ]; then cat "$stderr_file" >&2; fi; '
+            'rm -f "$stdout_file" "$stderr_file"; '
+            'rmdir "$capture_dir"; '
+            'exit "$rc"'
+        )
 
     def _run_exec_with_regular_capture(
         self,

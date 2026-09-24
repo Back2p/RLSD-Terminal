@@ -1,0 +1,153 @@
+{
+  "adapter_close": "returned",
+  "adapter_outer_grace_sec": 30,
+  "agent_timeout_sec": 300,
+  "case_id": "F_exact_logged_failed_shell_command",
+  "command_bytes_utf8": "6364202f686f6d652f7573657220262620707974686f6e33202f686f6d652f757365722f7265706f5f6170692e707920263e202f6465762f6e756c6c2026",
+  "command_text": "cd /home/user && python3 /home/user/repo_api.py &> /dev/null &",
+  "diagnostic_exec_safety_cap_sec": 15.0,
+  "duration_sec": 16.738,
+  "episode_id": "episode_8904f26bc7e74ec2b70b077ff820705e",
+  "finished_at_epoch": 1790266660.0517018,
+  "host_process_snapshots": [
+    {
+      "elapsed_sec": 0.25,
+      "processes": " 509178       1  509178 Ssl  Apptainer instance: root [termigen_task_000000_f624c286_df3d8f8ef8ae]"
+    },
+    {
+      "elapsed_sec": 1.045,
+      "processes": " 509178       1  509178 Ssl  Apptainer instance: root [termigen_task_000000_f624c286_df3d8f8ef8ae]"
+    },
+    {
+      "elapsed_sec": 3.032,
+      "processes": " 509178       1  509178 Ssl  Apptainer instance: root [termigen_task_000000_f624c286_df3d8f8ef8ae]"
+    },
+    {
+      "elapsed_sec": 8.029,
+      "processes": " 509178       1  509178 Ssl  Apptainer instance: root [termigen_task_000000_f624c286_df3d8f8ef8ae]"
+    },
+    {
+      "elapsed_sec": 14.546,
+      "processes": " 509178       1  509178 Ssl  Apptainer instance: root [termigen_task_000000_f624c286_df3d8f8ef8ae]"
+    }
+  ],
+  "host_processes_after_close": "",
+  "host_processes_before_close": "",
+  "inside_process_snapshot": {
+    "returncode": 0,
+    "stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\n",
+    "stdout": "    PID    PPID    PGID STAT COMMAND\n      1       0       0 Sl   appinit\n     90       1      87 S    /bin/bash -lc cd /home/user && python3 /home/user/repo_api.py &> /dev/null &\n     91      90      87 S    python3 /home/user/repo_api.py\n     92       0       0 S    /bin/sh /.singularity.d/libs/fakeroot -f /.singularity.d/libs/faked -l /.singularity.d/libs/libfakeroot.so /bin/bash -lc ps -eo pid,ppid,pgid,stat,args\n    138       1     138 Ss   /.singularity.d/libs/faked\n    145      92       0 R    ps -eo pid,ppid,pgid,stat,args\n"
+  },
+  "instance_list_after_close": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "INSTANCE NAME    PID    IP    IMAGE\n"
+  },
+  "instance_list_before": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "INSTANCE NAME    PID    IP    IMAGE\n"
+  },
+  "instance_list_before_close": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "INSTANCE NAME    PID    IP    IMAGE\n"
+  },
+  "instance_name": "termigen_task_000000_f624c286_df3d8f8ef8ae",
+  "next_turn_check": {
+    "not_run": "initial step did not return normally"
+  },
+  "runtime_root": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/runtime",
+  "started_at_epoch": 1790266643.31386,
+  "step": {
+    "cause_stderr": "WARNING: Error changing the container working directory. Using '/' instead: chdir /mnt/data/ywj: no such file or directory\n",
+    "cause_stdout": "",
+    "cause_type": "TimeoutExpired",
+    "exception": "OuterLifecycleTimeoutError: outer Apptainer watchdog fired for command: 'cd /home/user && python3 /home/user/repo_api.py &> /dev/null &'",
+    "status": "RAISED"
+  },
+  "step_wall_seconds": 15.283,
+  "subprocess_calls": [
+    {
+      "argv": [
+        "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
+        "instance",
+        "start",
+        "--ignore-subuid",
+        "--fakeroot",
+        "--cleanenv",
+        "--containall",
+        "--writable-tmpfs",
+        "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0259_task_000000_f624c286_attempt1.sif",
+        "termigen_task_000000_f624c286_df3d8f8ef8ae",
+        "/bin/sh",
+        "-c",
+        "while :; do sleep 3600; done"
+      ],
+      "call_index": 1,
+      "configured_timeout_sec": null,
+      "diagnostic_cap_applied": false,
+      "effective_diagnostic_timeout_sec": null,
+      "finished_at_epoch": 1790266644.4612305,
+      "returncode": 0,
+      "started_at_epoch": 1790266643.3145335,
+      "stderr_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_01.stderr.txt",
+      "stdout_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_01.stdout.txt"
+    },
+    {
+      "argv": [
+        "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
+        "exec",
+        "--cleanenv",
+        "--containall",
+        "instance://termigen_task_000000_f624c286_df3d8f8ef8ae",
+        "/bin/bash",
+        "-lc",
+        "timeout --signal=TERM --kill-after=5s 300 /bin/bash -lc 'cd /home/user && python3 /home/user/repo_api.py &> /dev/null &'; rc=$?; if [ \"$rc\" -eq 124 ]; then printf '%s\\n' '[TERMINAL_RLSD_COMMAND_TIMEOUT]' >&2; fi; exit \"$rc\""
+      ],
+      "call_index": 2,
+      "configured_timeout_sec": 330.0,
+      "diagnostic_cap_applied": true,
+      "effective_diagnostic_timeout_sec": 15.0,
+      "exception": "TimeoutExpired",
+      "finished_at_epoch": 1790266659.4783885,
+      "started_at_epoch": 1790266644.4620945,
+      "stderr_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_02.stderr.txt",
+      "stdout_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_02.stdout.txt"
+    },
+    {
+      "argv": [
+        "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
+        "instance",
+        "stop",
+        "--force",
+        "termigen_task_000000_f624c286_df3d8f8ef8ae"
+      ],
+      "call_index": 3,
+      "configured_timeout_sec": 30,
+      "diagnostic_cap_applied": false,
+      "effective_diagnostic_timeout_sec": 30,
+      "finished_at_epoch": 1790266659.641363,
+      "returncode": 0,
+      "started_at_epoch": 1790266659.4796321,
+      "stderr_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_03.stderr.txt",
+      "stdout_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_03.stdout.txt"
+    },
+    {
+      "argv": [
+        "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
+        "instance",
+        "list"
+      ],
+      "call_index": 4,
+      "configured_timeout_sec": 30,
+      "diagnostic_cap_applied": false,
+      "effective_diagnostic_timeout_sec": 30,
+      "finished_at_epoch": 1790266659.7062545,
+      "returncode": 0,
+      "started_at_epoch": 1790266659.6417117,
+      "stderr_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_04.stderr.txt",
+      "stdout_path": "/mnt/data/ywj/formal_v23_rank99_lifecycle_incident_20260925/reproducer_command_shape_retry1/F_exact_logged_failed_shell_command/subprocess_capture/call_04.stdout.txt"
+    }
+  ]
+}

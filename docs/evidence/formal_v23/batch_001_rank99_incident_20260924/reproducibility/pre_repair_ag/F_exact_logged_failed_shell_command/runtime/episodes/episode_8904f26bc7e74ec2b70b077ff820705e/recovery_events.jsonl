@@ -1,0 +1,1 @@
+{"command": "cd /home/user && python3 /home/user/repo_api.py &> /dev/null &", "event": "outer_lifecycle_timeout", "inner_timeout_s": 300.0, "outer_timeout_s": 330.0, "timestamp": 1790266659.4788682}

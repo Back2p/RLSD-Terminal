@@ -1,0 +1,16 @@
+{
+  "schema_version": "formal_v23_h8_diversity_screen_event_v1",
+  "event": "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR",
+  "status": "TEMPLATE_NOT_AUTHORIZED",
+  "screen_rank": 99,
+  "rollout_slot": 1,
+  "effective_seed": 70784,
+  "task_id": "task_000000_f624c286",
+  "original_failure_event_sha256": "8b3307ffb0a3fc94cfada02bb7ff6af270591960dfd86fde7e1fe118147fe4e3",
+  "repair_commit": null,
+  "repaired_adapter_sha256": "c4aaeb1670a2c8da37ce3cfbef7e7dcaa83c4a7dd50d265453b87f1b57a75b41",
+  "prior_valid_canonical_outcome_exists": false,
+  "retry_count": 1,
+  "adaptive_resampling": false,
+  "note": "This template is not an active event and must not be appended before the repair commit is present and verified on GitHub main."
+}

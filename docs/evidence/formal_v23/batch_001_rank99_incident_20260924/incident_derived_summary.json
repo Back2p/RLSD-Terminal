@@ -1,0 +1,51 @@
+{
+  "schema_version": "formal_v23_rank99_incident_derived_summary_v1",
+  "derivation": "canonical JSONL rows plus lifecycle event JSONL; existing summary is retained unchanged and is not authoritative",
+  "canonical_valid_outcomes": 16,
+  "unique_canonical_keys": 16,
+  "target_model_call_attempts": 17,
+  "attempt_derivation": "16 canonical rollout rows + 1 distinct lifecycle-failure event with raw model output",
+  "infrastructure_failed_attempts": 1,
+  "infrastructure_retries": 0,
+  "unresolved_key": {
+    "screen_rank": 99,
+    "rollout_slot": 1,
+    "ordered_index": 259,
+    "task_id": "task_000000_f624c286",
+    "effective_seed": 70784,
+    "canonical_outcome_exists": false,
+    "reward": null,
+    "event_status": "BLOCKED_ENDLESS_INTEGRITY",
+    "failure_class": "OuterLifecycleTimeoutError"
+  },
+  "completed_task_counts": [
+    {
+      "screen_rank": 97,
+      "task_id": "task_000000_b9fe9eec",
+      "successes": 0,
+      "rollouts": 8,
+      "difficulty_band": "FLOOR"
+    },
+    {
+      "screen_rank": 98,
+      "task_id": "task_000000_15ad2bda",
+      "successes": 5,
+      "rollouts": 8,
+      "difficulty_band": "CORE_MIXED"
+    }
+  ],
+  "cumulative_formal_v23": {
+    "canonical_valid_outcomes": 784,
+    "target_model_call_attempts": 786,
+    "infrastructure_failed_attempts": 2,
+    "infrastructure_retries": 1
+  },
+  "non_training_counters": {
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_evaluation_trajectories": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "stale_summary_sha256": "8054049ca2722ff2085959e54f58ff626c6799cf045242e34efac7978aa81a08"
+}
