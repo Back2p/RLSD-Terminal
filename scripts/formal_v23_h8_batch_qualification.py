@@ -1,0 +1,708 @@
+#!/usr/bin/env python3
+"""Deterministic model-free qualification for Formal v2.3 H8 expansion batches.
+
+This runner consumes the frozen clean candidate stream in ordered-index order,
+qualifies candidates with the already-frozen offline r2 runtime, and stops
+after freezing one batch of 32 tasks and 256 H8 keys. It never imports Qwen,
+vLLM, Ray, a critic, a teacher, or an optimizer.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import time
+from typing import Any
+
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+for candidate in (SCRIPT_DIR, PROJECT_ROOT / "src"):
+    if str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
+
+import formal_v22_endless_fresh_runtime_qualify as legacy_qualifier
+import formal_v23_clean_pool_qualification as clean_pool
+import formal_v23_r2_forward_only_phase_a as r2
+import formal_v23_task_family_classifier as family_classifier
+
+
+DATASET_REVISION = "26ecf78458e7f756e4d06780d5fbf3dd78e91815"
+SOURCE_COMMIT = "99f4c74b75faacf21e53d3dc01df170902e924cb"
+START_AFTER_INDEX = 256
+QUALIFIED_COUNT = 32
+FIRST_SCREEN_RANK = 97
+ROLLOUTS_PER_TASK = 8
+SEED_BASE = 70000
+MAX_ATTEMPTS_PER_CANDIDATE = 3  # first attempt + two bounded infra retries
+EXPECTED_RUNTIME_SHA256 = "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032"
+EXPECTED_RELAY_SHA256 = "b472e6c911859fea4214706c1249da2881ef1ba45766b670e4354d02abb9dab1"
+EXPECTED_BUNDLE_FILE_SHA256 = "d6bf0cbd4baf0e72c182f356c1629bc92463e11e7f92d98111f35a638933ba08"
+INTEGRITY_MARKERS = ("HASH", "INTEGRITY", "IDENTITY_MISMATCH", "OFFLINE_NETWORK_VIOLATION")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def canonical_sha(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def atomic_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8") as handle:
+        json.dump(value, handle, indent=2, sort_keys=True, ensure_ascii=False)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def append_jsonl(path: Path, value: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(value, sort_keys=True, ensure_ascii=False) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def candidate_stream_payload(universe: dict[str, Any], contamination: dict[str, Any],
+                             universe_sha256: str, contamination_sha256: str) -> dict[str, Any]:
+    if universe.get("status") != "FROZEN_MODEL_FREE_ORDER":
+        raise RuntimeError("ordered universe is not frozen model-free")
+    if universe.get("dataset_revision") != DATASET_REVISION:
+        raise RuntimeError("ordered-universe dataset revision mismatch")
+    if contamination.get("schema_version") != "formal_v22_clean_pool_provenance_contamination_ledger_v1":
+        raise RuntimeError("unsupported contamination ledger schema")
+    if contamination.get("status") != "MODEL_FREE_PROVISIONAL_LEDGER_SUPERVISOR_REVIEW_REQUIRED":
+        raise RuntimeError("unexpected contamination-ledger status")
+
+    ordered_rows = universe.get("tasks")
+    contamination_rows = contamination.get("tasks")
+    if not isinstance(ordered_rows, list) or not isinstance(contamination_rows, list):
+        raise RuntimeError("missing ordered-universe or contamination rows")
+    if len(ordered_rows) != int(universe.get("remaining_task_count", -1)):
+        raise RuntimeError("ordered-universe task count mismatch")
+    by_index: dict[int, dict[str, Any]] = {}
+    for row in contamination_rows:
+        source = row.get("source") or {}
+        idx = int(source.get("ordered_index", -1))
+        if idx in by_index:
+            raise RuntimeError(f"duplicate contamination-ledger ordered index {idx}")
+        by_index[idx] = row
+
+    seen_indices: set[int] = set()
+    seen_ids: set[str] = set()
+    tasks: list[dict[str, Any]] = []
+    for expected_idx, item in enumerate(ordered_rows, start=1):
+        idx = int(item["ordered_index"])
+        task_id = str(item["task_id"])
+        if idx != expected_idx or idx in seen_indices or task_id in seen_ids:
+            raise RuntimeError("ordered universe is not contiguous and unique")
+        seen_indices.add(idx)
+        seen_ids.add(task_id)
+        ledger = by_index.get(idx)
+        if ledger is None:
+            raise RuntimeError(f"ordered index {idx} missing from contamination ledger")
+        source = ledger.get("source") or {}
+        if (ledger.get("task_id") != task_id
+                or source.get("task_tree_sha256") != item.get("task_tree_sha256")
+                or source.get("source_relative_path") != item.get("source_relative_path", task_id)):
+            raise RuntimeError(f"ordered-universe/contamination identity mismatch at index {idx}")
+        if idx <= START_AFTER_INDEX:
+            continue
+        flags = ledger.get("exposure_flags") or {}
+        true_flags = sorted(key for key, value in flags.items() if value is True)
+        eligible = bool((ledger.get("eligibility") or {}).get("eligible_for_new_train")) and not true_flags
+        reasons = sorted(set((ledger.get("eligibility") or {}).get("reasons", [])) | set(true_flags))
+        tasks.append({
+            "ordered_index": idx,
+            "task_id": task_id,
+            "source_relative_path": item.get("source_relative_path", task_id),
+            "task_tree_sha256": item["task_tree_sha256"],
+            "eligible_for_batch1_qualification": eligible,
+            "exclusion_reasons": reasons,
+        })
+    if set(by_index) != seen_indices:
+        raise RuntimeError("contamination ledger and frozen ordered universe have different identity sets")
+
+    body: dict[str, Any] = {
+        "schema_version": "formal_v23_h8_batch1_clean_candidate_stream_v1",
+        "status": "FROZEN_MODEL_FREE_ASCENDING_STREAM",
+        "dataset_revision": DATASET_REVISION,
+        "ordered_universe_sha256": universe_sha256,
+        "contamination_ledger_sha256": contamination_sha256,
+        "start_after_ordered_index": START_AFTER_INDEX,
+        "selection_rule": "ascending ordered_index; retain only contamination-ledger eligible_for_new_train with no true exposure flags",
+        "stream_record_count": len(tasks),
+        "eligible_candidate_count": sum(row["eligible_for_batch1_qualification"] for row in tasks),
+        "tasks": tasks,
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "formal_evaluation_trajectories": 0,
+    }
+    body["canonical_manifest_sha256"] = canonical_sha(body)
+    return body
+
+
+def validate_candidate_stream(payload: dict[str, Any]) -> None:
+    declared = payload.get("canonical_manifest_sha256")
+    body = dict(payload)
+    body.pop("canonical_manifest_sha256", None)
+    if not isinstance(declared, str) or canonical_sha(body) != declared:
+        raise RuntimeError("candidate-stream canonical hash mismatch")
+    if payload.get("status") != "FROZEN_MODEL_FREE_ASCENDING_STREAM":
+        raise RuntimeError("candidate stream is not model-free/frozen")
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, list):
+        raise RuntimeError("candidate stream tasks missing")
+    indices = [int(row["ordered_index"]) for row in tasks]
+    if indices != sorted(indices) or any(idx <= START_AFTER_INDEX for idx in indices):
+        raise RuntimeError("candidate stream is not strictly ascending after boundary 256")
+    if len({row["task_id"] for row in tasks}) != len(tasks):
+        raise RuntimeError("duplicate task identity in candidate stream")
+
+
+def effective_seed(screen_rank: int, slot: int) -> int:
+    return SEED_BASE + (screen_rank - 1) * ROLLOUTS_PER_TASK + (slot - 1)
+
+
+def source_for(task_id: str, source_bases: list[Path]) -> Path:
+    candidates = [base / task_id for base in source_bases if (base / task_id).is_dir()]
+    if len(candidates) != 1:
+        raise RuntimeError(f"expected exactly one canonical source for {task_id}, found {candidates}")
+    return candidates[0].resolve()
+
+
+def safe_copy_source(source: Path, destination: Path, expected_tree: str) -> None:
+    if destination.exists():
+        if not destination.is_dir() or clean_pool.tree_sha256(destination) != expected_tree:
+            raise RuntimeError(f"existing staged source integrity mismatch: {destination}")
+        return
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, destination, symlinks=True)
+    if clean_pool.tree_sha256(destination) != expected_tree:
+        raise RuntimeError(f"staged source hash mismatch after copy: {destination}")
+
+
+def status_is_integrity(status: str) -> bool:
+    upper = status.upper()
+    return any(marker in upper for marker in INTEGRITY_MARKERS)
+
+
+def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: dict[int, dict[str, Any]],
+                                staged_by_index: dict[int, Path], candidate_stream_sha256: str = "") -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    if len(rows) != QUALIFIED_COUNT:
+        raise RuntimeError(f"expected {QUALIFIED_COUNT} qualified rows, got {len(rows)}")
+    if len({int(row["ordered_index"]) for row in rows}) != QUALIFIED_COUNT:
+        raise RuntimeError("duplicate ordered index in qualified batch")
+    if [int(row["ordered_index"]) for row in rows] != sorted(int(row["ordered_index"]) for row in rows):
+        raise RuntimeError("qualified batch is not in deterministic order")
+
+    source_records: list[dict[str, Any]] = []
+    type_records: list[dict[str, Any]] = []
+    screen_tasks: list[dict[str, Any]] = []
+    qualification_records: list[dict[str, Any]] = []
+    for offset, row in enumerate(rows):
+        rank = FIRST_SCREEN_RANK + offset
+        idx = int(row["ordered_index"])
+        item = ordered_by_index[idx]
+        task_id = str(item["task_id"])
+        task_dir = staged_by_index[idx]
+        if row.get("status") != "RUNTIME_QUALIFIED" or not r2.gate_pass(
+                row, EXPECTED_RUNTIME_SHA256, EXPECTED_RELAY_SHA256):
+            raise RuntimeError(f"non-qualified task entered Batch-1 freeze: {idx}/{task_id}")
+        if row.get("task_id") != task_id or row.get("source_task_tree_sha256") != item["task_tree_sha256"]:
+            raise RuntimeError(f"qualified-row identity mismatch at {idx}/{task_id}")
+        if clean_pool.tree_sha256(task_dir) != item["task_tree_sha256"]:
+            raise RuntimeError(f"staged source hash changed before freeze: {task_dir}")
+        instruction, metadata_hashes = family_classifier.load_text(task_dir)
+        family, matched = family_classifier.classify(instruction)
+        type_record = {
+            "screen_rank": rank,
+            "ordered_index": idx,
+            "task_id": task_id,
+            "source_relative_path": item.get("source_relative_path", task_id),
+            "task_tree_sha256": item["task_tree_sha256"],
+            "primary_family": family,
+            "matched_features": matched,
+            "metadata_sha256": hashlib.sha256(instruction.encode("utf-8")).hexdigest(),
+            "metadata_file_sha256": metadata_hashes,
+            "outcome_independent": True,
+        }
+        type_hash = canonical_sha(type_record)
+        sif = dict(row["sif"])
+        sif_path = Path(str(sif["path"]))
+        if not sif_path.is_file() or sif_path.stat().st_size != int(sif["bytes"]) or sha256_file(sif_path) != sif["sha256"]:
+            raise RuntimeError(f"frozen SIF identity mismatch for {task_id}")
+        source_record = {
+            "screen_rank": rank,
+            "qualified_rank": offset + 1,
+            "ordered_index": idx,
+            "task_id": task_id,
+            "source_relative_path": item.get("source_relative_path", task_id),
+            "canonical_source_path": row["canonical_source_path"],
+            "staged_source_path": str(task_dir),
+            "task_tree_sha256": item["task_tree_sha256"],
+            "metadata_file_sha256": metadata_hashes,
+            "sif": sif,
+            "qualification_status": row["status"],
+            "qualification_row_sha256": hashlib.sha256(
+                json.dumps(row, sort_keys=True, ensure_ascii=False).encode("utf-8")
+            ).hexdigest(),
+            "runtime_version": row["runtime_version"],
+            "runtime_manifest_sha256": row["runtime_manifest_sha256"],
+            "relay_version": row["relay_version"],
+            "relay_manifest_sha256": row["relay_manifest_sha256"],
+            "timeout_contract": row["timeout_contract"],
+        }
+        screen_task = {
+            "screen_rank": rank,
+            "boundary_role": "training_screen",
+            "target_model_screening_allowed": True,
+            "ordered_index": idx,
+            "qualified_rank": offset + 1,
+            "task_id": task_id,
+            "source_relative_task_path": item.get("source_relative_path", task_id),
+            "task_tree_sha256": item["task_tree_sha256"],
+            "primary_family": family,
+            "type_record_sha256": type_hash,
+            "sif": {"path": sif["path"], "bytes": int(sif["bytes"]), "sha256": sif["sha256"]},
+        }
+        source_records.append(source_record)
+        type_records.append(type_record)
+        screen_tasks.append(screen_task)
+        qualification_records.append({
+            "qualified_rank": offset + 1,
+            "screen_rank": rank,
+            "ordered_index": idx,
+            "task_id": task_id,
+            "task_tree_sha256": item["task_tree_sha256"],
+            "qualification_row_sha256": source_record["qualification_row_sha256"],
+            "qualification_status": row["status"],
+            "attempt_count": int(row.get("attempt_count", 1)),
+            "sif": sif,
+        })
+
+    counters = {
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "formal_evaluation_trajectories": 0,
+        "blind_evaluation_trajectories": 0,
+    }
+    runtime_identity = {
+        "runtime_version": rows[0]["runtime_version"],
+        "runtime_manifest_sha256": rows[0]["runtime_manifest_sha256"],
+        "relay_version": rows[0]["relay_version"],
+        "relay_manifest_sha256": rows[0]["relay_manifest_sha256"],
+    }
+    classifier_sha = sha256_file(Path(family_classifier.__file__))
+    qualification = {
+        "schema_version": "formal_v23_h8_batch1_runtime_qualification_manifest_v1",
+        "status": "BATCH1_32_RUNTIME_QUALIFIED_MODEL_FREE",
+        "dataset_revision": DATASET_REVISION,
+        "source_commit": SOURCE_COMMIT,
+        "ordered_index_start_exclusive": START_AFTER_INDEX,
+        "candidate_stream_sha256": candidate_stream_sha256,
+        "selection": "first 32 RUNTIME_QUALIFIED candidates in frozen eligible ordered stream",
+        "runtime_identity": runtime_identity,
+        "classifier_version": family_classifier.RULE_VERSION,
+        "classifier_script_sha256": classifier_sha,
+        "records": qualification_records,
+        "counters": counters,
+    }
+    typed = {
+        "schema_version": "formal_v23_h8_batch1_candidate_type_manifest_v1",
+        "status": "FROZEN_MODEL_FREE_BEFORE_BATCH1_QWEN",
+        "classifier_version": family_classifier.RULE_VERSION,
+        "classifier_script_sha256": classifier_sha,
+        "candidate_stream_sha256": candidate_stream_sha256,
+        "family_order": family_classifier.FAMILY_ORDER,
+        "rule_precedence": [family for family, _ in family_classifier.RULES],
+        "records": type_records,
+        "model_calls_before_freeze": 0,
+        "reward_observations_before_freeze": 0,
+    }
+    typed["canonical_manifest_sha256"] = canonical_sha(typed)
+    source_resolution = {
+        "schema_version": "formal_v23_h8_batch1_source_resolution_manifest_v1",
+        "status": "BATCH1_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE",
+        "dataset_revision": DATASET_REVISION,
+        "candidate_stream_sha256": candidate_stream_sha256,
+        "runtime_identity": runtime_identity,
+        "records": source_records,
+        "counters": counters,
+    }
+    screen_manifest = {
+        "schema_version": "formal_v23_h8_diversity_screen_execution_manifest_v1",
+        "status": "FORMAL_V23_H8_BATCH1_SCREEN_FROZEN_MODEL_FREE_256_KEYS",
+        "dataset_revision": DATASET_REVISION,
+        "source_commit": SOURCE_COMMIT,
+        "batch_number": 1,
+        "candidate_stream_sha256": candidate_stream_sha256,
+        "runtime_identity": runtime_identity,
+        "formal_horizon": "H8",
+        "rollouts_per_task": ROLLOUTS_PER_TASK,
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "formal_evaluation_trajectories": 0,
+        "blind_evaluation_trajectories": 0,
+        "screening_tasks": screen_tasks,
+        "rollout_keys": [],
+        "seed_formula": "70000 + (screen_rank - 1) * 8 + (rollout_slot - 1)",
+        "difficulty_bands": {"FLOOR": "0/8", "HARD_RESERVE": "1/8", "CORE_MIXED": "2..6/8", "NEAR_CEILING": "7..8/8"},
+        "type_manifest_sha256": None,
+        "qualification_manifest_sha256": None,
+        "source_resolution_manifest_sha256": None,
+    }
+    for task in screen_tasks:
+        rank = int(task["screen_rank"])
+        for slot in range(1, ROLLOUTS_PER_TASK + 1):
+            screen_manifest["rollout_keys"].append({
+                "canonical_key": f"screen_rank_{rank:03d}_slot_{slot:02d}",
+                "screen_rank": rank,
+                "rollout_slot": slot,
+                "task_id": task["task_id"],
+                "ordered_index": task["ordered_index"],
+                "qualified_rank": task["qualified_rank"],
+                "task_tree_sha256": task["task_tree_sha256"],
+                "sif_sha256": task["sif"]["sha256"],
+                "sif_bytes": task["sif"]["bytes"],
+                "sif_server_path": task["sif"]["path"],
+                "effective_seed": effective_seed(rank, slot),
+            })
+    return qualification, typed, source_resolution, screen_manifest
+
+
+def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_index: dict[int, dict[str, Any]],
+                         staged_by_index: dict[int, Path], candidate_stream_sha256: str) -> dict[str, Any]:
+    qualification, typed, source_resolution, screen_manifest = qualification_manifest_rows(
+        rows, ordered_by_index, staged_by_index, candidate_stream_sha256
+    )
+    manifests = root / "evidence" / "manifests"
+    manifests.mkdir(parents=True, exist_ok=True)
+    paths = {
+        "qualification": manifests / "formal_v23_h8_batch1_qualification_manifest.json",
+        "types": manifests / "formal_v23_h8_batch1_candidate_type_manifest.json",
+        "source_resolution": manifests / "formal_v23_h8_batch1_source_resolution_manifest.json",
+        "screening": manifests / "formal_v23_h8_batch1_screen_execution_manifest.json",
+    }
+    atomic_json(paths["qualification"], qualification)
+    atomic_json(paths["types"], typed)
+    source_resolution["type_manifest_sha256"] = sha256_file(paths["types"])
+    atomic_json(paths["source_resolution"], source_resolution)
+    screen_manifest["type_manifest_sha256"] = sha256_file(paths["types"])
+    screen_manifest["qualification_manifest_sha256"] = sha256_file(paths["qualification"])
+    screen_manifest["source_resolution_manifest_sha256"] = sha256_file(paths["source_resolution"])
+    screen_manifest["canonical_manifest_sha256"] = canonical_sha({k: v for k, v in screen_manifest.items() if k != "canonical_manifest_sha256"})
+    atomic_json(paths["screening"], screen_manifest)
+
+    # Re-open and mechanically cross-check the complete frozen key lattice.
+    frozen = json.loads(paths["screening"].read_text(encoding="utf-8"))
+    body = dict(frozen)
+    declared = body.pop("canonical_manifest_sha256")
+    if canonical_sha(body) != declared:
+        raise RuntimeError("screening manifest canonical hash failed after write")
+    tasks_by_rank = {int(task["screen_rank"]): task for task in frozen["screening_tasks"]}
+    expected_cells = {(rank, slot) for rank in range(97, 129) for slot in range(1, 9)}
+    seen_cells: set[tuple[int, int]] = set()
+    for key in frozen["rollout_keys"]:
+        cell = int(key["screen_rank"]), int(key["rollout_slot"])
+        if cell not in expected_cells or cell in seen_cells:
+            raise RuntimeError(f"duplicate or invalid Batch-1 rollout cell: {cell}")
+        seen_cells.add(cell)
+        task = tasks_by_rank[cell[0]]
+        expected = {
+            "canonical_key": f"screen_rank_{cell[0]:03d}_slot_{cell[1]:02d}",
+            "task_id": task["task_id"], "ordered_index": task["ordered_index"],
+            "qualified_rank": task["qualified_rank"], "task_tree_sha256": task["task_tree_sha256"],
+            "sif_sha256": task["sif"]["sha256"], "sif_bytes": task["sif"]["bytes"],
+            "sif_server_path": task["sif"]["path"], "effective_seed": effective_seed(*cell),
+        }
+        if any(key.get(field) != value for field, value in expected.items()):
+            raise RuntimeError(f"Batch-1 rollout-key cross-check failed at {cell}")
+    if seen_cells != expected_cells or len(frozen["rollout_keys"]) != 256:
+        raise RuntimeError("Batch-1 rollout key lattice is not exactly 32x8")
+    summary = {
+        "schema_version": "formal_v23_h8_batch1_pre_qwen_freeze_summary_v1",
+        "status": "BATCH1_PRE_QWEN_FREEZE_READY_STOP",
+        "task_count": 32,
+        "screen_rank_range": [97, 128],
+        "ordered_index_range": [int(rows[0]["ordered_index"]), int(rows[-1]["ordered_index"])],
+        "rollout_key_count": 256,
+        "seed_range": [effective_seed(97, 1), effective_seed(128, 8)],
+        "manifest_hashes": {name: sha256_file(path) for name, path in paths.items()},
+        "screening_manifest_canonical_sha256": declared,
+        "family_counts": {family: sum(record["primary_family"] == family for record in typed["records"]) for family in family_classifier.FAMILY_ORDER},
+        "counters": {
+            "model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0,
+            "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0,
+            "blind_evaluation_trajectories": 0,
+        },
+        "next_action": "commit and push all four manifests plus ledgers; do not call Qwen before that commit is on main",
+    }
+    atomic_json(root / "evidence" / "batch1_pre_qwen_freeze_summary.json", summary)
+    return summary
+
+
+def run(args: argparse.Namespace) -> int:
+    os.umask(0o022)
+    root = args.root.resolve()
+    if root.exists() and any(root.iterdir()) and not (root / "evidence" / "qualification_attempts.jsonl").is_file():
+        raise RuntimeError(f"qualification output root is nonempty but has no resumable ledger: {root}")
+    for relative in ("attempts", "build_attempts", "sif", "staged", "evidence", "logs", "cache", "tmp"):
+        (root / relative).mkdir(parents=True, exist_ok=True)
+
+    stream = json.loads(args.candidate_stream.read_text(encoding="utf-8"))
+    validate_candidate_stream(stream)
+    universe_bytes = args.ordered_universe.read_bytes()
+    contamination_bytes = args.contamination_ledger.read_bytes()
+    if hashlib.sha256(universe_bytes).hexdigest() != stream["ordered_universe_sha256"]:
+        raise RuntimeError("ordered universe differs from frozen candidate stream")
+    if hashlib.sha256(contamination_bytes).hexdigest() != stream["contamination_ledger_sha256"]:
+        raise RuntimeError("contamination ledger differs from frozen candidate stream")
+    universe = json.loads(universe_bytes)
+    ordered_by_index = {int(row["ordered_index"]): row for row in universe["tasks"]}
+    candidate_rows = [row for row in stream["tasks"] if row["eligible_for_batch1_qualification"]]
+    source_bases = [path.resolve() for path in args.source_base]
+    bundle = args.bundle.resolve()
+    bundle_manifest_path = root / "evidence" / "r2_offline_bundle_manifest.json"
+    bundle_manifest = r2.make_bundle_manifest(bundle, bundle_manifest_path)
+    runtime_sha = str(bundle_manifest["manifest_sha256"])
+    relay_sha = r2.canonical_sha({
+        "runtime_manifest_sha256": runtime_sha,
+        "relay_version": r2.R2_RELAY_VERSION,
+        "relay": bundle_manifest["relay_root_local_bin"],
+        "uv_cache_seed": bundle_manifest["uv_cache_seed"],
+    })
+    bundle_file_sha = sha256_file(bundle_manifest_path)
+    identity = {"runtime_manifest_sha256": runtime_sha, "relay_manifest_sha256": relay_sha,
+                "bundle_manifest_file_sha256": bundle_file_sha}
+    expected_identity = {"runtime_manifest_sha256": EXPECTED_RUNTIME_SHA256,
+                         "relay_manifest_sha256": EXPECTED_RELAY_SHA256,
+                         "bundle_manifest_file_sha256": EXPECTED_BUNDLE_FILE_SHA256}
+    if identity != expected_identity:
+        raise RuntimeError(f"r2 runtime identity mismatch: {identity}")
+    atomic_json(root / "evidence" / "r2_runtime_identity.json", identity)
+
+    attempts_path = root / "evidence" / "qualification_attempts.jsonl"
+    builds_path = root / "evidence" / "build_attempts.jsonl"
+    events_path = root / "evidence" / "events.jsonl"
+    existing_attempts = read_jsonl(attempts_path)
+    existing_builds = read_jsonl(builds_path)
+    attempts_by_id: dict[str, list[dict[str, Any]]] = {}
+    for row in existing_attempts:
+        if row.get("status") == "RUNTIME_QUALIFIED" and row.get("gate_pass") is not True:
+            raise RuntimeError(f"previous RUNTIME_QUALIFIED row failed the frozen gate: {row.get('task_id')}")
+        attempts_by_id.setdefault(str(row["task_id"]), []).append(row)
+    latest_build_by_id: dict[str, dict[str, Any]] = {}
+    for row in existing_builds:
+        latest_build_by_id[str(row["task_id"])] = row
+    accepted: list[dict[str, Any]] = []
+    staged_by_index: dict[int, Path] = {}
+    terminal_exclusions = [row for row in read_jsonl(root / "evidence" / "candidate_dispositions.jsonl")]
+    dispositions_by_id = {str(row["task_id"]): row for row in terminal_exclusions}
+
+    for stream_row in candidate_rows:
+        if len(accepted) == QUALIFIED_COUNT:
+            break
+        idx = int(stream_row["ordered_index"])
+        task_id = str(stream_row["task_id"])
+        item = ordered_by_index[idx]
+        if item["task_id"] != task_id or item["task_tree_sha256"] != stream_row["task_tree_sha256"]:
+            raise RuntimeError(f"candidate stream/universe identity mismatch at {idx}")
+        source_dir = source_for(task_id, source_bases)
+        staged_dir = root / "staged" / task_id
+        clean_pool.validate_source(item, source_dir, source_dir)
+        safe_copy_source(source_dir, staged_dir, str(item["task_tree_sha256"]))
+        clean_pool.validate_source(item, staged_dir, source_dir)
+        staged_by_index[idx] = staged_dir
+
+        prior = attempts_by_id.get(task_id, [])
+        qualified = next((row for row in prior if row.get("status") == "RUNTIME_QUALIFIED" and row.get("gate_pass") is True), None)
+        if qualified:
+            sif_path = Path(qualified["sif"]["path"])
+            if not sif_path.is_file() or sif_path.stat().st_size != int(qualified["sif"]["bytes"]) or sha256_file(sif_path) != qualified["sif"]["sha256"]:
+                raise RuntimeError(f"previously qualified candidate SIF integrity mismatch: {task_id}")
+            accepted.append({**qualified, "attempt_count": len(prior)})
+            continue
+        if task_id in dispositions_by_id and dispositions_by_id[task_id].get("terminal") is True:
+            continue
+
+        build_record = latest_build_by_id.get(task_id)
+        sif_path: Path | None = None
+        if build_record and build_record.get("status") == "BUILD_PASS":
+            candidate_sif = Path(str(build_record["sif_path"]))
+            if candidate_sif.is_file() and candidate_sif.stat().st_size == int(build_record["sif_bytes"]) and sha256_file(candidate_sif) == build_record["sif_sha256"]:
+                sif_path = candidate_sif
+            else:
+                raise RuntimeError(f"previous successful build SIF integrity mismatch: {task_id}")
+        if sif_path is None:
+            prior_build_count = sum(1 for row in existing_builds if row.get("task_id") == task_id)
+            for build_no in range(prior_build_count + 1, MAX_ATTEMPTS_PER_CANDIDATE + 1):
+                attempt_sif = root / "build_attempts" / f"{idx:04d}_{task_id}_attempt{build_no}.sif"
+                build_log = root / "logs" / f"{idx:04d}_{task_id}_build_attempt{build_no}.log"
+                if attempt_sif.exists():
+                    raise RuntimeError(f"orphan SIF build artifact requires review: {attempt_sif}")
+                build = clean_pool.build_sif(
+                    root=root, task_id=task_id, task_dir=staged_dir, sif_path=attempt_sif,
+                    apptainer=args.apptainer, log_path=build_log, timeout_s=args.build_timeout_s,
+                )
+                build_record = {"ordered_index": idx, "task_id": task_id, "attempt": build_no, **build}
+                append_jsonl(builds_path, build_record)
+                existing_builds.append(build_record)
+                latest_build_by_id[task_id] = build_record
+                append_jsonl(events_path, {"event": "sif_build_attempt", "ordered_index": idx, "task_id": task_id, "attempt": build_no, "status": build.get("status"), "timestamp_utc": time.time()})
+                if build.get("status") == "BUILD_PASS":
+                    sif_path = attempt_sif
+                    break
+                if status_is_integrity(str(build.get("status", ""))):
+                    raise RuntimeError(f"build integrity failure at {idx}/{task_id}: {build.get('status')}")
+            if sif_path is None:
+                append_jsonl(root / "evidence" / "candidate_dispositions.jsonl", {
+                    "ordered_index": idx, "task_id": task_id,
+                    "status": "EXCLUDED_UNSTABLE_BUILD_AFTER_BOUNDED_ATTEMPTS",
+                    "last_observed_status": latest_build_by_id.get(task_id, {}).get("status"),
+                    "terminal": True,
+                    "build_attempt_count": sum(1 for row in existing_builds if row.get("task_id") == task_id),
+                    "model_calls": 0,
+                })
+                dispositions_by_id[task_id] = {"terminal": True}
+                continue
+        if sif_path is None:
+            continue
+
+        used_attempts = len(prior)
+        terminal_failure = False
+        while used_attempts < MAX_ATTEMPTS_PER_CANDIDATE:
+            attempt_no = used_attempts + 1
+            label = f"batch1_{idx:04d}_{task_id}_attempt{attempt_no}"
+            row = r2.run_qualification(
+                root=root,
+                task={**item, "source_relative_path": stream_row["source_relative_path"]},
+                task_dir=staged_dir, sif=sif_path, bundle=bundle, apptainer=args.apptainer,
+                runtime_manifest_sha256=runtime_sha, relay_manifest_sha256=relay_sha,
+                attempt_label=label,
+            )
+            row["canonical_source_path"] = str(source_dir)
+            row["staged_source_path"] = str(staged_dir)
+            row["attempt_number"] = attempt_no
+            row["attempt_count"] = attempt_no
+            row["gate_pass"] = bool(r2.gate_pass(row, runtime_sha, relay_sha))
+            row["sif"] = {"path": str(sif_path), "bytes": sif_path.stat().st_size, "sha256": sha256_file(sif_path)}
+            append_jsonl(attempts_path, row)
+            existing_attempts.append(row)
+            attempts_by_id.setdefault(task_id, []).append(row)
+            append_jsonl(events_path, {"event": "runtime_qualification_attempt", "ordered_index": idx, "task_id": task_id, "attempt": attempt_no, "status": row.get("status"), "gate_pass": row["gate_pass"], "timestamp_utc": time.time()})
+            print(json.dumps({"ordered_index": idx, "task_id": task_id, "attempt": attempt_no, "status": row.get("status"), "gate_pass": row["gate_pass"]}, sort_keys=True), flush=True)
+            used_attempts = attempt_no
+            status = str(row.get("status", ""))
+            if status_is_integrity(status):
+                raise RuntimeError(f"integrity/protocol violation at {idx}/{task_id}: {status}")
+            if status == "RUNTIME_QUALIFIED":
+                if not row["gate_pass"]:
+                    raise RuntimeError(f"qualification evidence failed frozen r2 gate at {idx}/{task_id}")
+                accepted.append({**row, "attempt_count": used_attempts})
+                break
+            if clean_pool.is_candidate_specific_failure(row):
+                append_jsonl(root / "evidence" / "candidate_dispositions.jsonl", {
+                    "ordered_index": idx, "task_id": task_id, "status": status,
+                    "terminal": True, "attempt_count": used_attempts, "model_calls": 0,
+                })
+                dispositions_by_id[task_id] = {"terminal": True}
+                terminal_failure = True
+                break
+            if used_attempts >= MAX_ATTEMPTS_PER_CANDIDATE:
+                append_jsonl(root / "evidence" / "candidate_dispositions.jsonl", {
+                    "ordered_index": idx, "task_id": task_id,
+                    "status": "EXCLUDED_UNSTABLE_RUNTIME_CANDIDATE",
+                    "last_observed_status": status, "terminal": True,
+                    "attempt_count": used_attempts, "model_calls": 0,
+                })
+                dispositions_by_id[task_id] = {"terminal": True}
+                terminal_failure = True
+                break
+        if not terminal_failure and used_attempts == 0:
+            raise RuntimeError(f"candidate processing ended without an attempt: {task_id}")
+
+    if len(accepted) < QUALIFIED_COUNT:
+        atomic_json(root / "evidence" / "state.json", {
+            "status": "BATCH1_QUALIFICATION_INCOMPLETE",
+            "qualified_count": len(accepted), "required_count": QUALIFIED_COUNT,
+            "last_ordered_index": max((int(row["ordered_index"]) for row in accepted), default=None),
+            "counters": {"model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0, "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0},
+        })
+        return 3
+
+    selected = sorted(accepted, key=lambda row: int(row["ordered_index"]))[:QUALIFIED_COUNT]
+    if len(selected) != QUALIFIED_COUNT:
+        raise RuntimeError("selected candidate count mismatch")
+    summary = seal_batch_manifests(root, selected, ordered_by_index, staged_by_index, stream["canonical_manifest_sha256"])
+    atomic_json(root / "evidence" / "state.json", summary)
+    print(json.dumps(summary, sort_keys=True), flush=True)
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--make-candidate-stream", action="store_true")
+    parser.add_argument("--ordered-universe", type=Path, required=True)
+    parser.add_argument("--contamination-ledger", type=Path, required=True)
+    parser.add_argument("--candidate-stream", type=Path)
+    parser.add_argument("--output-candidate-stream", type=Path)
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--source-base", type=Path, action="append", default=[])
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--apptainer", type=Path)
+    parser.add_argument("--build-timeout-s", type=float, default=1800.0)
+    args = parser.parse_args()
+    if args.make_candidate_stream:
+        if not args.output_candidate_stream:
+            parser.error("--output-candidate-stream is required with --make-candidate-stream")
+        universe_bytes = args.ordered_universe.read_bytes()
+        contamination_bytes = args.contamination_ledger.read_bytes()
+        payload = candidate_stream_payload(
+            json.loads(universe_bytes), json.loads(contamination_bytes),
+            hashlib.sha256(universe_bytes).hexdigest(), hashlib.sha256(contamination_bytes).hexdigest(),
+        )
+        if args.output_candidate_stream.exists():
+            raise RuntimeError(f"refusing to overwrite existing candidate stream: {args.output_candidate_stream}")
+        atomic_json(args.output_candidate_stream, payload)
+        print(json.dumps({"candidate_count": payload["eligible_candidate_count"], "stream_count": payload["stream_record_count"], "sha256": payload["canonical_manifest_sha256"]}, sort_keys=True))
+        return 0
+    required = (args.candidate_stream, args.root, args.bundle, args.apptainer)
+    if any(value is None for value in required) or not args.source_base:
+        parser.error("run mode requires --candidate-stream, --root, --bundle, --apptainer, and at least one --source-base")
+    return run(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

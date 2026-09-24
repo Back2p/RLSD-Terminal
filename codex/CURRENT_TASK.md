@@ -19,25 +19,38 @@ deterministic expansion under Protocol 118 as amended by Protocol 119.
 
 ## Execute Batch-1
 
-1. Before qualification, inspect the server for competing Formal-v2.3 model
+1. The deterministic candidate stream and model-free qualification runner are
+   frozen in this commit:
+   - candidate stream:
+     `docs/evidence/formal_v23/screening/batch_001_expansion/formal_v23_h8_batch1_candidate_stream.json`
+   - canonical candidate-stream hash:
+     `e278433d3b2e96d328f919b99e26ff37ee5fffd0ae5b413122f54ebdaaf495f3`
+   - eligible identities: 2,162, ordered ascending after index 256; the first
+     five are indices 257–261. The frozen stream records 2,178 entries,
+     including contamination exclusions.
+   - runner:
+     `scripts/formal_v23_h8_batch_qualification.py`
+   - focused rank/seed/manifest and candidate-eligibility tests pass.
+2. Before qualification, inspect the server for competing Formal-v2.3 model
    work and record available bytes on `/mnt/data/ywj`. Do not proceed if the
-   existing Protocol-118 storage or integrity gate fails.
-2. Traverse the already-frozen clean ordered universe strictly in ascending
-   `ordered_index`, starting with indices `>256`. Exclude all previously
-   contaminated, blind, DEV, or target-model-exposed identities as specified
-   by Protocol 118. Never use family or outcome information to reorder or
-   admit candidates.
-3. Perform only model-free r2 runtime qualification until exactly 32 new
+   existing Protocol-118 storage or integrity gate fails. Use a new output
+   root under
+   `/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/`; never write
+   into Batch-0, Phase-A, or canonical source trees. Current planned Batch-1
+   qualification root:
+   `batch_001_qualification_20260924`.
+3. Traverse only the committed candidate stream in ascending `ordered_index`.
+   Perform model-free r2 qualification until exactly 32 new
    `RUNTIME_QUALIFIED` candidates have been collected. Preserve append-only
    raw qualification, build, retry, and exclusion evidence. Apply Protocol
-   118's bounded infrastructure recovery; any unresolved integrity/hash
-   mismatch is a hard stop.
+   118's bounded infrastructure recovery; any unresolved integrity/hash or
+   offline-network violation is a hard stop.
 4. Before any Qwen call, freeze those 32 task identities, global ranks 97–128,
    ordered indices, family labels from the unchanged instruction-only
    classifier, source/task-tree/metadata hashes, SIF path/bytes/hash, runtime
    and relay identities, and the exact 256 rollout keys/seeds. Run the
    source/hash cross-check and commit/push the complete qualification and
-   pre-screen manifest.
+   pre-screen manifest. This commit must be on `main` before screening starts.
 5. Only after that commit is on `main` and every pre-Qwen gate passes, run the
    already-authorized Batch-1 H8 screening: 32 tasks × 8 slots, ranks 97–128,
    seeds 70768–71023, same Qwen3-8B and frozen H8 scaffold/config as Batch-0.
