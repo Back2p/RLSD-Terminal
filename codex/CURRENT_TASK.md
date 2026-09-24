@@ -1,113 +1,88 @@
-# CURRENT TASK — Execute Formal v2.3 End-to-End Controlled Experiment
+# CURRENT TASK — Safely Commit Batch-1 Freeze, Then Resume End-to-End Run
 
+> Execution-safety handoff:
+> `docs/124_FORMAL_V23_BATCH1_SAFE_FREEZE_COMMIT_HANDOFF.md`
+>
+> Safety commit:
+> `8fe3cc84f5a8b6d404059d662c9c5eabc14cbf75`
+>
 > Master experiment protocol:
 > `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
->
-> Master protocol commit:
-> `54835faaf94ec3bf296e58771aca856a91842bc6`
->
-> Continue to obey all earlier screening/qualification/source/runtime repair
-> protocols where they are more specific.
 
-## Immediate state
+## Immediate status
 
-Batch-1 model-free qualification is complete:
+Batch-1 qualification is complete:
 
 - 32 RUNTIME_QUALIFIED
 - exclusions: ordered_index 264 and 272
+- Batch-1 screening = 0 / 256
 - Batch-1 target-model calls = 0
-- current Batch-1 pre-Qwen freeze is not yet committed
+- optimizer/critic/teacher/evaluation = 0
+- free space ~1.507 TB
+
+The only current blocker is that the completed Batch-1 pre-Qwen freeze
+artifacts are not yet committed to GitHub main.
+
+## Dirty checkout safety
+
+A local checkout is stale and contains untracked files.
+
+DO NOT:
+
+- pull/merge/rebase there
+- clean/delete untracked files
+- commit from that checkout
+- overwrite local user work
+
+Use a fresh isolated worktree or temporary clone from the latest origin/main.
 
 ## Execute now
 
-1. Commit/push Batch-1 qualification + family + source-resolution + screening
-   execution manifests and ledgers to GitHub main.
-2. Verify the pre-Qwen freeze from main.
-3. Run Batch-1 H8 screening: ranks 97..128, seeds 70768..71023, 32x8.
-4. Seal Batch-1.
-5. If Protocol-109 quantity/diversity gates are unmet, automatically continue
-   deterministic +32 qualification -> freeze -> H8 screening batches up to the
-   256-candidate cap.
-6. When screening succeeds, freeze:
-   - full CORE_MIXED pool
-   - deterministic balanced candidate subsets N=32/40/48/56/64 where feasible.
-7. Run the DEV-only five-condition benchmark:
-   - BASE
-   - GRPO
-   - PURE_RLSD
-   - HINDSIGHT
-   - HINDSIGHT_RLSD
-8. Use measured runtime to select the largest feasible N:
-   - preferred projected full experiment <=72h
-   - hard maximum <=96h
-   - preserve 3 paired training seeds [17,41,73]
-   - do not remove methods/seeds merely to fit time.
-9. Freeze exact formal training configs/manifests and method-equivalence gates.
-10. If all scientific/runtime/storage gates pass, run all 12 formal training
-    runs:
-    - 4 trainable methods x 3 paired seeds.
-11. Validate all final exports.
-12. Freeze and run primary blind evaluation:
-    - 16 blind-primary tasks
-    - eval seeds [211,223,227,229]
-    - BASE + 12 final trained checkpoints
-    - 832 nominal evaluation trajectories.
-13. Generate the pre-registered final figures:
-    - Figure 1: blind success by method, seed dots + mean/variability
-    - Figure 2: paired mechanism deltas
-    - Figure 3: task-family generalization
-    - supporting run/metric table.
-14. Produce the final scientific report.
+1. Fetch latest origin/main.
+2. Create a clean isolated worktree/clone from the exact latest main SHA.
+3. Copy only the already-produced Batch-1 pre-Qwen evidence from the approved
+   server output root.
+4. Verify byte-for-byte SHA256 equality before/after copy.
+5. Verify:
+   - 32 selected qualified tasks
+   - exclusions exactly 264 and 272
+   - 34/34 BUILD_PASS
+   - ranks 97..128
+   - seeds 70768..71023
+   - 256 rollout keys
+   - unchanged family/source/SIF identities
+   - no Batch-0 overlap
+   - no blind overlap
+   - Batch-1 model/canonical counters = 0/0
+6. Commit only the Batch-1 freeze evidence/manifests/ledgers + compact result
+   report.
+7. Push to GitHub main.
+8. Fetch the committed files back from GitHub and verify hashes against the
+   server-sealed copies.
+9. Record:
+   `BATCH1_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`
 
-## Paired training seeds
+## Legacy Apptainer starter
 
-Exactly:
+Read-only classify it.
 
-`[17, 41, 73]`
+Do not kill by PID alone.
 
-Every trainable method uses all three seeds.
+If non-conflicting, leave untouched and proceed.
+If it demonstrably conflicts with current Batch-1 execution, STOP.
 
-## Method definitions
+## After verified GitHub push
 
-- BASE: frozen original Qwen3-8B, no training
-- GRPO: trajectory/outcome credit only
-- PURE_RLSD: GRPO episode advantage + RLSD action-token reweighting only
-- HINDSIGHT: GRPO episode advantage + Hindsight turn credit only
-- HINDSIGHT_RLSD: Hindsight turn credit + RLSD action-token refinement
+Immediately run Batch-1 H8 screening:
 
-No method-specific task pool, schedule, rollout budget, optimizer budget, or
-blind set.
+- 32 tasks x 8
+- ranks 97..128
+- seeds 70768..71023
+- exact frozen Qwen3-8B/H8/runtime08/vLLM-0.9.2 contract
 
-## Time/task rule
+Then continue the master Protocol-123 chain automatically through:
 
-Candidate N:
+screen expansion -> CORE_MIXED pool -> DEV benchmark -> automatic N selection
+-> 12 formal training runs -> blind evaluation -> final figures/report.
 
-`32,40,48,56,64`
-
-Select the largest available balanced CORE_MIXED N whose measured projected
-full experiment fits <=72h.
-
-If none, use largest <=96h.
-
-If N=32 exceeds 96h:
-
-`FORMAL_MAIN_EXPERIMENT_TIME_BUDGET_BLOCKED`
-
-STOP.
-
-## Hard STOP conditions
-
-Stop for review on:
-
-- scientific identity/hash mismatch
-- blind contamination/exposure before formal eval
-- method implementation/equivalence gate failure
-- N=32 projected >96h
-- storage safety failure
-- repeated unresolved infrastructure failure
-- any new decision that would depend on observed formal-training/blind outcomes
-
-Healthy deterministic progression through the frozen gates does NOT require
-another Supervisor round-trip.
-
-Do not select checkpoints/methods based on blind outcomes.
+Only stop on the hard scientific/runtime/storage gates already frozen.
