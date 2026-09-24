@@ -502,9 +502,18 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
 def run(args: argparse.Namespace) -> int:
     os.umask(0o022)
     root = args.root.resolve()
-    if root.exists() and any(root.iterdir()) and not (root / "evidence" / "qualification_attempts.jsonl").is_file():
-        raise RuntimeError(f"qualification output root is nonempty but has no resumable ledger: {root}")
-    for relative in ("attempts", "build_attempts", "sif", "staged", "evidence", "logs", "cache", "tmp"):
+    resumable_ledger = root / "evidence" / "qualification_attempts.jsonl"
+    operational_roots = ("attempts", "build_attempts", "sif", "staged", "evidence", "logs", "cache", "tmp")
+    nonempty_operational_roots = [
+        root / name for name in operational_roots
+        if (root / name).is_dir() and any((root / name).iterdir())
+    ]
+    if nonempty_operational_roots and not resumable_ledger.is_file():
+        raise RuntimeError(
+            f"qualification output contains operational artifacts but has no resumable ledger: "
+            f"{nonempty_operational_roots}"
+        )
+    for relative in operational_roots:
         (root / relative).mkdir(parents=True, exist_ok=True)
 
     stream = json.loads(args.candidate_stream.read_text(encoding="utf-8"))
