@@ -34,6 +34,15 @@ FROZEN_MANIFEST_STATUS = "FORMAL_V23_H8_SCREEN_FROZEN_MODEL_FREE_768_KEYS"
 FROZEN_MANIFEST_CANONICAL_SHA256 = "7f803d7f70ac4151fc3bfbeb4d5c96563948053af0d27015548e7af4f7bf6ba4"
 SOURCE_RESOLUTION_SCHEMA = "formal_v23_h8_source_resolution_manifest_v1"
 SOURCE_RESOLUTION_STATUS = "FORMAL_V23_H8_SOURCE_RESOLUTION_MODEL_FREE_PASS"
+BATCH1_MANIFEST_STATUS = "FORMAL_V23_H8_BATCH1_SCREEN_FROZEN_MODEL_FREE_256_KEYS"
+BATCH1_MANIFEST_CANONICAL_SHA256 = "725eb2446aa48e5fd03f37e21ad28811f14b31f1c7a52b5c8be0e9e7d0509fd4"
+BATCH1_SOURCE_RESOLUTION_SCHEMA = "formal_v23_h8_batch1_source_resolution_manifest_v1"
+BATCH1_SOURCE_RESOLUTION_STATUS = "BATCH1_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE"
+BATCH1_TYPE_MANIFEST_SCHEMA = "formal_v23_h8_batch1_candidate_type_manifest_v1"
+BATCH1_TYPE_MANIFEST_STATUS = "FROZEN_MODEL_FREE_BEFORE_BATCH1_QWEN"
+BATCH1_QUALIFICATION_MANIFEST_SCHEMA = "formal_v23_h8_batch1_runtime_qualification_manifest_v1"
+BATCH1_QUALIFICATION_MANIFEST_STATUS = "BATCH1_32_RUNTIME_QUALIFIED_MODEL_FREE"
+BATCH1_CANDIDATE_STREAM_SHA256 = "e278433d3b2e96d328f919b99e26ff37ee5fffd0ae5b413122f54ebdaaf495f3"
 PROTOCOL_G = 4096
 CONTEXT_LIMIT = 40960
 SAFETY_MARGIN = 256
@@ -42,6 +51,7 @@ HORIZON = 8
 ROLLOUTS_PER_TASK = 8
 SEED_BASE = 70000
 EXPECTED_TASKS = 96
+MAX_GLOBAL_SCREEN_RANK = 256
 ENV_ID = "termigen_formal_v23_h8_screen"
 DEPENDENCY_STRATEGY = "formal_v23_r2_fully_offline_managed_cpython_uv_cache"
 R2_RUNTIME_MANIFEST_SHA256 = "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032"
@@ -60,8 +70,8 @@ STAGE0A_CONFIG_TEMPLATE_BUDGET = 2048
 
 
 def effective_seed(screen_rank: int, slot: int) -> int:
-    if not 1 <= screen_rank <= EXPECTED_TASKS:
-        raise ValueError("screen_rank must be in 1..96")
+    if not 1 <= screen_rank <= MAX_GLOBAL_SCREEN_RANK:
+        raise ValueError(f"screen_rank must be in 1..{MAX_GLOBAL_SCREEN_RANK}")
     if not 1 <= slot <= ROLLOUTS_PER_TASK:
         raise ValueError("slot must be in 1..8")
     return SEED_BASE + (screen_rank - 1) * ROLLOUTS_PER_TASK + (slot - 1)
@@ -228,29 +238,62 @@ def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
 
 
 def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Validate the immutable Boundary-A manifest and normalize only in memory.
+    """Validate a frozen H8 screening manifest and normalize only in memory.
 
-    The manifest on disk is never rewritten.  The returned payload adds the
-    old internal ``training_screen_tasks`` alias solely so the existing
-    summary code can consume the exact Boundary-A ``screening_tasks`` list.
+    The Batch-0 and Batch-1 profiles are explicitly pinned by status, rank
+    range, task/key count, and canonical manifest hash. The manifest on disk
+    is never rewritten; only an internal task-list alias/profile is added.
     """
     if manifest.get("schema_version") != FROZEN_MANIFEST_SCHEMA:
         raise RuntimeError("unsupported frozen screening manifest schema")
-    if manifest.get("status") != FROZEN_MANIFEST_STATUS:
-        raise RuntimeError("screening manifest is not Boundary-A frozen")
+    if manifest.get("status") == FROZEN_MANIFEST_STATUS:
+        profile = {
+            "name": "batch_000",
+            "status": FROZEN_MANIFEST_STATUS,
+            "expected_count": 96,
+            "first_rank": 1,
+            "canonical_sha256": FROZEN_MANIFEST_CANONICAL_SHA256,
+        }
+    elif manifest.get("status") == BATCH1_MANIFEST_STATUS:
+        profile = {
+            "name": "batch_001",
+            "status": BATCH1_MANIFEST_STATUS,
+            "expected_count": 32,
+            "first_rank": 97,
+            "canonical_sha256": BATCH1_MANIFEST_CANONICAL_SHA256,
+        }
+    else:
+        raise RuntimeError("screening manifest status is not an explicitly supported frozen profile")
     declared_manifest_hash = manifest.get("canonical_manifest_sha256")
     canonical_payload = dict(manifest)
     canonical_payload.pop("canonical_manifest_sha256", None)
-    if declared_manifest_hash != FROZEN_MANIFEST_CANONICAL_SHA256:
+    if declared_manifest_hash != profile["canonical_sha256"]:
         raise RuntimeError("frozen screening manifest declared canonical hash mismatch")
-    if canonical_sha(canonical_payload) != FROZEN_MANIFEST_CANONICAL_SHA256:
+    if canonical_sha(canonical_payload) != profile["canonical_sha256"]:
         raise RuntimeError("frozen screening manifest canonical hash mismatch")
+    if profile["name"] == "batch_001":
+        if (
+            manifest.get("batch_number") != 1
+            or manifest.get("formal_horizon") != "H8"
+            or manifest.get("rollouts_per_task") != ROLLOUTS_PER_TASK
+            or manifest.get("seed_formula") != "70000 + (screen_rank - 1) * 8 + (rollout_slot - 1)"
+            or manifest.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256
+        ):
+            raise RuntimeError("Batch-1 screening protocol identity mismatch")
+        _require_zero_counters(
+            manifest,
+            ("model_calls", "target_model_reward_rollouts", "optimizer_updates", "critic_calls", "teacher_forwards", "formal_evaluation_trajectories", "blind_evaluation_trajectories"),
+            "Batch-1 pre-Qwen screening manifest counters",
+        )
 
     tasks = manifest.get("screening_tasks")
-    if not isinstance(tasks, list) or len(tasks) != EXPECTED_TASKS:
-        raise RuntimeError("frozen screening manifest must contain exactly 96 screening tasks")
-    if [int(item.get("screen_rank", -1)) for item in tasks] != list(range(1, EXPECTED_TASKS + 1)):
-        raise RuntimeError("screen ranks are not exactly 1..96")
+    expected_count = int(profile["expected_count"])
+    first_rank = int(profile["first_rank"])
+    expected_ranks = list(range(first_rank, first_rank + expected_count))
+    if not isinstance(tasks, list) or len(tasks) != expected_count:
+        raise RuntimeError(f"{profile['name']} frozen manifest must contain exactly {expected_count} screening tasks")
+    if [int(item.get("screen_rank", -1)) for item in tasks] != expected_ranks:
+        raise RuntimeError(f"screen ranks are not exactly {expected_ranks[0]}..{expected_ranks[-1]}")
 
     task_by_rank: dict[int, dict[str, Any]] = {}
     task_ids: set[str] = set()
@@ -275,9 +318,14 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
         task_by_rank[rank] = item
 
     rollout_keys = manifest.get("rollout_keys")
-    if not isinstance(rollout_keys, list) or len(rollout_keys) != EXPECTED_TASKS * ROLLOUTS_PER_TASK:
-        raise RuntimeError("frozen screening manifest must contain exactly 768 rollout keys")
-    expected_keys = {(rank, slot) for rank in range(1, EXPECTED_TASKS + 1) for slot in range(1, ROLLOUTS_PER_TASK + 1)}
+    expected_key_count = expected_count * ROLLOUTS_PER_TASK
+    if not isinstance(rollout_keys, list) or len(rollout_keys) != expected_key_count:
+        raise RuntimeError(f"frozen screening manifest must contain exactly {expected_key_count} rollout keys")
+    expected_keys = {
+        (rank, slot)
+        for rank in expected_ranks
+        for slot in range(1, ROLLOUTS_PER_TASK + 1)
+    }
     observed_keys: set[tuple[int, int]] = set()
     for key in rollout_keys:
         rank = int(key.get("screen_rank", -1))
@@ -306,13 +354,15 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
 
     normalized = dict(manifest)
     normalized["training_screen_tasks"] = tasks
+    normalized["_runner_profile"] = profile
     audit = {
         "schema_version": FROZEN_MANIFEST_SCHEMA,
-        "status": FROZEN_MANIFEST_STATUS,
+        "status": profile["status"],
+        "profile": profile["name"],
         "task_count": len(tasks),
         "rollout_key_count": len(rollout_keys),
-        "screen_rank_range": [1, EXPECTED_TASKS],
-        "seed_range": [effective_seed(1, 1), effective_seed(EXPECTED_TASKS, ROLLOUTS_PER_TASK)],
+        "screen_rank_range": [expected_ranks[0], expected_ranks[-1]],
+        "seed_range": [effective_seed(expected_ranks[0], 1), effective_seed(expected_ranks[-1], ROLLOUTS_PER_TASK)],
         "blind_tasks_rejected": True,
         "canonical_manifest_sha256": declared_manifest_hash,
         "normalized_in_memory_only": True,
@@ -323,12 +373,24 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
 def load_source_resolution_manifest(
     path: Path,
     manifest: dict[str, Any],
+    type_manifest_path: Path | None = None,
+    qualification_manifest_path: Path | None = None,
 ) -> dict[int, dict[str, Any]]:
     """Validate the model-free per-task source map before importing Ray/Qwen."""
     if not path.is_file():
         raise RuntimeError(f"source-resolution manifest is missing: {path}")
     bytes_before = file_sha256(path)
     payload = json.loads(path.read_text(encoding="utf-8"))
+    profile = manifest.get("_runner_profile", {})
+    if profile.get("name") == "batch_001":
+        return load_batch1_source_resolution_manifest(
+            path,
+            bytes_before,
+            payload,
+            manifest,
+            type_manifest_path,
+            qualification_manifest_path,
+        )
     if payload.get("schema_version") != SOURCE_RESOLUTION_SCHEMA:
         raise RuntimeError("unsupported source-resolution manifest schema")
     if payload.get("status") != SOURCE_RESOLUTION_STATUS:
@@ -414,6 +476,183 @@ def load_source_resolution_manifest(
     return resolved
 
 
+def _require_zero_counters(payload: dict[str, Any], fields: tuple[str, ...], label: str) -> None:
+    for field in fields:
+        value = payload.get(field)
+        if value not in (0, None):
+            raise RuntimeError(f"{label} must be model-free; {field}={value!r}")
+
+
+def load_batch1_source_resolution_manifest(
+    path: Path,
+    bytes_before: str,
+    payload: dict[str, Any],
+    manifest: dict[str, Any],
+    type_manifest_path: Path | None,
+    qualification_manifest_path: Path | None,
+) -> dict[int, dict[str, Any]]:
+    """Validate Batch-1 cross-manifest links and live source/SIF bytes."""
+    if payload.get("schema_version") != BATCH1_SOURCE_RESOLUTION_SCHEMA:
+        raise RuntimeError("unsupported Batch-1 source-resolution manifest schema")
+    if payload.get("status") != BATCH1_SOURCE_RESOLUTION_STATUS:
+        raise RuntimeError("Batch-1 source-resolution manifest is not model-free PASS")
+    expected_raw_sha = manifest.get("source_resolution_manifest_sha256")
+    if not isinstance(expected_raw_sha, str) or bytes_before != expected_raw_sha:
+        raise RuntimeError("Batch-1 source-resolution raw SHA256 does not match the frozen execution manifest")
+    if payload.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256:
+        raise RuntimeError("Batch-1 source-resolution candidate stream identity mismatch")
+    if payload.get("implementation_identity_sha256") != manifest.get("implementation_identity_sha256"):
+        raise RuntimeError("Batch-1 implementation identity mismatch in source resolution")
+    if payload.get("type_manifest_sha256") != manifest.get("type_manifest_sha256"):
+        raise RuntimeError("Batch-1 type-manifest cross-link mismatch in source resolution")
+    if payload.get("runtime_identity") != manifest.get("runtime_identity"):
+        raise RuntimeError("Batch-1 runtime identity mismatch in source resolution")
+    _require_zero_counters(
+        payload.get("counters", {}),
+        ("model_calls", "target_model_reward_rollouts", "optimizer_updates", "critic_calls", "teacher_forwards", "formal_evaluation_trajectories", "blind_evaluation_trajectories"),
+        "Batch-1 source-resolution counters",
+    )
+
+    if type_manifest_path is None or not type_manifest_path.is_file():
+        raise RuntimeError("Batch-1 requires the frozen candidate-type manifest")
+    if qualification_manifest_path is None or not qualification_manifest_path.is_file():
+        raise RuntimeError("Batch-1 requires the frozen qualification manifest")
+    if file_sha256(type_manifest_path) != manifest.get("type_manifest_sha256"):
+        raise RuntimeError("Batch-1 candidate-type manifest raw SHA256 mismatch")
+    if file_sha256(qualification_manifest_path) != manifest.get("qualification_manifest_sha256"):
+        raise RuntimeError("Batch-1 qualification manifest raw SHA256 mismatch")
+
+    typed = json.loads(type_manifest_path.read_text(encoding="utf-8"))
+    typed_body = dict(typed)
+    typed_declared = typed_body.pop("canonical_manifest_sha256", None)
+    if (
+        typed.get("schema_version") != BATCH1_TYPE_MANIFEST_SCHEMA
+        or typed.get("status") != BATCH1_TYPE_MANIFEST_STATUS
+        or typed.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256
+        or typed.get("implementation_identity_sha256") != manifest.get("implementation_identity_sha256")
+        or typed_declared != canonical_sha(typed_body)
+    ):
+        raise RuntimeError("Batch-1 candidate-type manifest schema/status/canonical hash mismatch")
+    _require_zero_counters(typed, ("model_calls_before_freeze", "reward_observations_before_freeze"), "Batch-1 type-manifest counters")
+
+    qualification = json.loads(qualification_manifest_path.read_text(encoding="utf-8"))
+    if (
+        qualification.get("schema_version") != BATCH1_QUALIFICATION_MANIFEST_SCHEMA
+        or qualification.get("status") != BATCH1_QUALIFICATION_MANIFEST_STATUS
+        or qualification.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256
+        or qualification.get("implementation_identity_sha256") != manifest.get("implementation_identity_sha256")
+        or qualification.get("runtime_identity") != manifest.get("runtime_identity")
+    ):
+        raise RuntimeError("Batch-1 qualification manifest schema/status/identity mismatch")
+    _require_zero_counters(
+        qualification.get("counters", {}),
+        ("model_calls", "target_model_reward_rollouts", "optimizer_updates", "critic_calls", "teacher_forwards", "formal_evaluation_trajectories", "blind_evaluation_trajectories"),
+        "Batch-1 qualification counters",
+    )
+
+    tasks = manifest["training_screen_tasks"]
+    source_records = payload.get("records")
+    type_records = typed.get("records")
+    qualification_records = qualification.get("records")
+    expected_count = len(tasks)
+    if not all(isinstance(rows, list) and len(rows) == expected_count for rows in (source_records, type_records, qualification_records)):
+        raise RuntimeError("Batch-1 source/type/qualification manifests do not contain the exact frozen task count")
+    by_rank = {
+        name: {int(row.get("screen_rank", -1)): row for row in rows}
+        for name, rows in (
+            ("source", source_records),
+            ("type", type_records),
+            ("qualification", qualification_records),
+        )
+    }
+    expected_ranks = {int(task["screen_rank"]) for task in tasks}
+    if any(set(records) != expected_ranks for records in by_rank.values()):
+        raise RuntimeError("Batch-1 source/type/qualification rank sets differ from the frozen screening manifest")
+
+    required_files = (
+        "environment/container.def",
+        "environment/task.json",
+        "environment/test_initial_state.py",
+        "instruction.md",
+        "task.toml",
+        "solution/solve.sh",
+        "tests/test.sh",
+        "tests/test_final_state.py",
+    )
+    resolved: dict[int, dict[str, Any]] = {}
+    for task in tasks:
+        rank = int(task["screen_rank"])
+        source_record = by_rank["source"][rank]
+        type_record = by_rank["type"][rank]
+        qualification_record = by_rank["qualification"][rank]
+        identity = ("screen_rank", "ordered_index", "task_id", "task_tree_sha256")
+        for field in identity:
+            expected = task.get(field)
+            if source_record.get(field) != expected or type_record.get(field) != expected or qualification_record.get(field) != expected:
+                raise RuntimeError(f"Batch-1 per-task cross-manifest identity mismatch at rank {rank}: {field}")
+        if task.get("qualified_rank") != qualification_record.get("qualified_rank") or task.get("qualified_rank") != source_record.get("qualified_rank"):
+            raise RuntimeError(f"Batch-1 qualified-rank mismatch at rank {rank}")
+        if type_record.get("primary_family") != task.get("primary_family"):
+            raise RuntimeError(f"Batch-1 frozen family mismatch at rank {rank}")
+        if canonical_sha(type_record) != task.get("type_record_sha256"):
+            raise RuntimeError(f"Batch-1 frozen type-record hash mismatch at rank {rank}")
+        if source_record.get("metadata_file_sha256") != type_record.get("metadata_file_sha256"):
+            raise RuntimeError(f"Batch-1 frozen metadata hashes disagree at rank {rank}")
+        if source_record.get("qualification_row_sha256") != qualification_record.get("qualification_row_sha256"):
+            raise RuntimeError(f"Batch-1 qualification-row hash mismatch at rank {rank}")
+        if qualification_record.get("qualification_status") != "RUNTIME_QUALIFIED" or int(qualification_record.get("attempt_count", -1)) != 1:
+            raise RuntimeError(f"Batch-1 task is not a single-attempt RUNTIME_QUALIFIED row at rank {rank}")
+        sif = task["sif"]
+        if source_record.get("sif") != sif or qualification_record.get("sif") != sif:
+            raise RuntimeError(f"Batch-1 SIF cross-manifest identity mismatch at rank {rank}")
+        canonical_source_path = source_record.get("canonical_source_path")
+        if not isinstance(canonical_source_path, str) or not canonical_source_path:
+            raise RuntimeError(f"Batch-1 canonical source path missing at rank {rank}")
+        task_root = Path(canonical_source_path)
+        if not task_root.is_dir():
+            raise RuntimeError(f"Batch-1 canonical source directory missing at rank {rank}: {task_root}")
+        missing = [relative for relative in required_files if not (task_root / relative).is_file()]
+        if missing:
+            raise RuntimeError(f"Batch-1 source files missing at rank {rank}: {missing}")
+        if tree_sha256(task_root) != task["task_tree_sha256"]:
+            raise RuntimeError(f"Batch-1 source task-tree SHA256 mismatch at rank {rank}")
+        for relative, key in (
+            ("instruction.md", "instruction.md"),
+            ("environment/task.json", "task.json"),
+            ("task.toml", "task.toml"),
+        ):
+            if file_sha256(task_root / relative) != source_record["metadata_file_sha256"].get(key):
+                raise RuntimeError(f"Batch-1 source metadata hash mismatch at rank {rank}: {key}")
+        sif_path = Path(sif["path"])
+        if not sif_path.is_file() or sif_path.stat().st_size != int(sif["bytes"]):
+            raise RuntimeError(f"Batch-1 SIF size mismatch at rank {rank}: {sif_path}")
+        if file_sha256(sif_path) != sif["sha256"]:
+            raise RuntimeError(f"Batch-1 SIF SHA256 mismatch at rank {rank}: {sif_path}")
+        runtime = manifest.get("runtime_identity", {})
+        if source_record.get("runtime_manifest_sha256") != runtime.get("runtime_manifest_sha256"):
+            raise RuntimeError(f"Batch-1 runtime manifest identity mismatch at rank {rank}")
+        if source_record.get("runtime_version") != runtime.get("runtime_version"):
+            raise RuntimeError(f"Batch-1 runtime version mismatch at rank {rank}")
+        if source_record.get("relay_manifest_sha256") != runtime.get("relay_manifest_sha256"):
+            raise RuntimeError(f"Batch-1 relay manifest identity mismatch at rank {rank}")
+        if source_record.get("relay_version") != runtime.get("relay_version"):
+            raise RuntimeError(f"Batch-1 relay version mismatch at rank {rank}")
+        if source_record.get("source_relative_path") != task.get("source_relative_task_path"):
+            raise RuntimeError(f"Batch-1 source-relative path mismatch at rank {rank}")
+        if type_record.get("source_relative_path") != task.get("source_relative_task_path"):
+            raise RuntimeError(f"Batch-1 type-record source-relative path mismatch at rank {rank}")
+        resolved[rank] = {**source_record, "resolved_canonical_source_path": canonical_source_path}
+
+    for check_path, expected_hash, label in (
+        (path, bytes_before, "source-resolution"),
+        (type_manifest_path, manifest["type_manifest_sha256"], "type"),
+        (qualification_manifest_path, manifest["qualification_manifest_sha256"], "qualification"),
+    ):
+        if file_sha256(check_path) != expected_hash:
+            raise RuntimeError(f"Batch-1 {label} manifest changed during validation")
+    return resolved
+
+
 def load_rows(path: Path) -> dict[tuple[int, int], dict[str, Any]]:
     rows: dict[tuple[int, int], dict[str, Any]] = {}
     if not path.exists():
@@ -492,11 +731,67 @@ async def run(args: argparse.Namespace) -> int:
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     manifest, manifest_audit = normalize_and_validate_frozen_manifest(manifest)
     tasks = manifest["training_screen_tasks"]
-    source_map = load_source_resolution_manifest(args.source_resolution_manifest, manifest)
+    source_map = load_source_resolution_manifest(
+        args.source_resolution_manifest,
+        manifest,
+        args.type_manifest,
+        args.qualification_manifest,
+    )
     source_resolution_manifest_sha256 = file_sha256(args.source_resolution_manifest)
     manifest_bytes_after = file_sha256(args.manifest)
     if manifest_bytes_after != manifest_bytes_before:
         raise RuntimeError("frozen screening manifest changed during preflight")
+
+    manifest_sha256 = manifest_audit["canonical_manifest_sha256"]
+    expected_rollouts = int(manifest_audit["rollout_key_count"])
+    expected_by_rank = {int(task["screen_rank"]): task for task in tasks}
+
+    if args.validate_only:
+        if not args.model.is_dir():
+            raise RuntimeError(f"model directory is missing: {args.model}")
+        if not args.apptainer.is_file() or not os.access(args.apptainer, os.X_OK):
+            raise RuntimeError(f"Apptainer executable is missing or not executable: {args.apptainer}")
+        if not (args.repo_root / "scripts" / "formal_v22_stage0a_action_format.py").is_file():
+            raise RuntimeError("pinned Stage 0A action-format helper is missing from repo-root")
+        if not (args.repo_root / "src" / "terminal_rlsd" / "termigen_env.py").is_file():
+            raise RuntimeError("TermiGen stdio-lifecycle adapter is missing from repo-root")
+        relay_contract = build_dependency_relay_contract(
+            args.dependency_relay,
+            args.managed_python,
+            args.bundle / "relay" / "uv_cache_seed",
+            args.output_root / "relay_logs",
+        )
+        if args.output_root.exists() and any(args.output_root.iterdir()):
+            raise RuntimeError(f"validate-only requires an unused output root: {args.output_root}")
+        disk_probe = args.output_root.resolve()
+        while not disk_probe.exists():
+            disk_probe = disk_probe.parent
+        disk_free_bytes = shutil.disk_usage(disk_probe).free
+        minimum_free_bytes = 1_100_000_000_000
+        if disk_free_bytes < minimum_free_bytes:
+            raise RuntimeError(
+                f"screening storage guard failed: free={disk_free_bytes}, minimum={minimum_free_bytes}"
+            )
+        print(json.dumps({
+            "status": "MODEL_FREE_PREFLIGHT_PASS",
+            "profile": manifest_audit["profile"],
+            "canonical_manifest_sha256": manifest_sha256,
+            "source_resolution_manifest_sha256": source_resolution_manifest_sha256,
+            "task_count": len(tasks),
+            "screen_rank_range": manifest_audit["screen_rank_range"],
+            "rollout_key_count": expected_rollouts,
+            "seed_range": manifest_audit["seed_range"],
+            "source_and_sif_hashes_verified": True,
+            "dependency_strategy": relay_contract["dependency_strategy"],
+            "disk_free_bytes": disk_free_bytes,
+            "disk_minimum_free_bytes": minimum_free_bytes,
+            "target_model_calls": 0,
+            "optimizer_updates": 0,
+            "critic_calls": 0,
+            "teacher_forwards": 0,
+            "blind_evaluation_trajectories": 0,
+        }, sort_keys=True), flush=True)
+        return 0
 
     output = args.output_root.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -519,14 +814,35 @@ async def run(args: argparse.Namespace) -> int:
     events_path = output / "formal_v23_h8_screen_events.jsonl"
     rows = load_rows(ledger_path)
     events = load_events(events_path)
+    expected_cells = {
+        (rank, slot)
+        for rank in expected_by_rank
+        for slot in range(1, ROLLOUTS_PER_TASK + 1)
+    }
+    if not set(rows).issubset(expected_cells):
+        raise RuntimeError("existing canonical ledger contains keys outside the frozen manifest")
+    for key, row in rows.items():
+        task = expected_by_rank[key[0]]
+        if (
+            row.get("task_id") != task.get("task_id")
+            or int(row.get("ordered_index", -1)) != int(task["ordered_index"])
+            or row.get("task_tree_sha256") != task.get("task_tree_sha256")
+            or row.get("sif_sha256") != task.get("sif", {}).get("sha256")
+        ):
+            raise RuntimeError(f"existing canonical ledger identity differs from frozen task at {key}")
+    if any(
+        "screen_rank" in event and int(event["screen_rank"]) not in expected_by_rank
+        for event in events
+    ):
+        raise RuntimeError("existing event ledger contains ranks outside the frozen manifest")
     counters = screening_counters(rows, events)
     write_fsync_json(summary_path, {
         "schema_version": "formal_v23_h8_diversity_screen_summary_v1",
         "status": "IN_PROGRESS",
         "completed_rollouts": len(rows),
-        "expected_rollouts": EXPECTED_TASKS * ROLLOUTS_PER_TASK,
+        "expected_rollouts": expected_rollouts,
         "tasks": task_summary(manifest, rows),
-        "screening_manifest_sha256": FROZEN_MANIFEST_CANONICAL_SHA256,
+        "screening_manifest_sha256": manifest_sha256,
         "source_resolution_manifest_sha256": source_resolution_manifest_sha256,
         "formal_horizon": "H8",
         "optimizer_updates": 0,
@@ -597,7 +913,7 @@ async def run(args: argparse.Namespace) -> int:
         "include_stop_str_in_output": True,
         "num_inference_engines": 2,
         "inference_engine_tensor_parallel_size": 4,
-        "screening_manifest_sha256": FROZEN_MANIFEST_CANONICAL_SHA256,
+            "screening_manifest_sha256": manifest_sha256,
         "source_resolution_manifest_sha256": source_resolution_manifest_sha256,
         "runtime_manifest_sha256": R2_RUNTIME_MANIFEST_SHA256,
         "relay_manifest_sha256": R2_RELAY_MANIFEST_SHA256,
@@ -823,9 +1139,9 @@ async def run(args: argparse.Namespace) -> int:
                     "schema_version": "formal_v23_h8_diversity_screen_summary_v1",
                     "status": "IN_PROGRESS",
                     "completed_rollouts": len(rows),
-                    "expected_rollouts": EXPECTED_TASKS * ROLLOUTS_PER_TASK,
+                    "expected_rollouts": expected_rollouts,
                     "tasks": task_summary(manifest, rows),
-                    "screening_manifest_sha256": FROZEN_MANIFEST_CANONICAL_SHA256,
+                    "screening_manifest_sha256": manifest_sha256,
                     "formal_horizon": "H8",
                     "model_calls": len(rows),
                     "target_model_reward_rollouts": len(rows),
@@ -855,7 +1171,7 @@ async def run(args: argparse.Namespace) -> int:
     counters = screening_counters(rows, load_events(events_path))
     final_summary["status"] = "COMPLETE"
     final_summary["completed_rollouts"] = len(rows)
-    final_summary["screening_manifest_sha256"] = FROZEN_MANIFEST_CANONICAL_SHA256
+    final_summary["screening_manifest_sha256"] = manifest_sha256
     final_summary["source_resolution_manifest_sha256"] = source_resolution_manifest_sha256
     final_summary.update(counters)
     final_summary["model_calls"] = counters["target_model_call_attempts"]
@@ -876,6 +1192,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--source-resolution-manifest", type=Path, required=True)
+    parser.add_argument("--type-manifest", type=Path)
+    parser.add_argument("--qualification-manifest", type=Path)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, required=True)
     parser.add_argument("--repo-root", type=Path, required=True)
@@ -883,6 +1201,7 @@ def main() -> int:
     parser.add_argument("--dependency-relay", type=Path, required=True)
     parser.add_argument("--managed-python", type=Path, required=True)
     parser.add_argument("--bundle", type=Path, required=True)
+    parser.add_argument("--validate-only", action="store_true")
     args = parser.parse_args()
     return asyncio.run(run(args))
 

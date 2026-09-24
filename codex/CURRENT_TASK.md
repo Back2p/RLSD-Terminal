@@ -1,10 +1,19 @@
-# CURRENT TASK — Safely Commit Batch-1 Freeze, Then Resume End-to-End Run
+# CURRENT TASK — Batch-1 Runner Preflight, Screening, and End-to-End Run
 
 > Execution-safety handoff:
 > `docs/124_FORMAL_V23_BATCH1_SAFE_FREEZE_COMMIT_HANDOFF.md`
 >
 > Safety commit:
 > `8fe3cc84f5a8b6d404059d662c9c5eabc14cbf75`
+>
+> Batch-1 freeze result:
+> `docs/125_FORMAL_V23_BATCH1_PRE_QWEN_FREEZE_RESULT.md`
+>
+> Freeze commit:
+> `793ab56c412b81ee61deaf5df6455846c7c39d95`
+>
+> Runner compatibility amendment:
+> `docs/126_FORMAL_V23_BATCH1_SCREEN_RUNNER_COMPATIBILITY_AMENDMENT.md`
 >
 > Master experiment protocol:
 > `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
@@ -20,8 +29,16 @@ Batch-1 qualification is complete:
 - optimizer/critic/teacher/evaluation = 0
 - free space ~1.507 TB
 
-The only current blocker is that the completed Batch-1 pre-Qwen freeze
-artifacts are not yet committed to GitHub main.
+The Batch-1 pre-Qwen freeze artifacts are committed and verified on GitHub
+main. Freeze status:
+
+`BATCH1_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`
+
+Batch-1 Qwen screening remains 0 / 256. A model-free runner compatibility
+patch now accepts the exact Batch-1 manifest without changing any frozen
+manifest or scientific setting; its focused tests pass. The remaining launch
+gate is a real server-side `--validate-only` pass against the frozen source,
+SIF, model, runtime08/vLLM 0.9.2, and r2 relay/bundle.
 
 ## Dirty checkout safety
 
@@ -36,32 +53,6 @@ DO NOT:
 
 Use a fresh isolated worktree or temporary clone from the latest origin/main.
 
-## Execute now
-
-1. Fetch latest origin/main.
-2. Create a clean isolated worktree/clone from the exact latest main SHA.
-3. Copy only the already-produced Batch-1 pre-Qwen evidence from the approved
-   server output root.
-4. Verify byte-for-byte SHA256 equality before/after copy.
-5. Verify:
-   - 32 selected qualified tasks
-   - exclusions exactly 264 and 272
-   - 34/34 BUILD_PASS
-   - ranks 97..128
-   - seeds 70768..71023
-   - 256 rollout keys
-   - unchanged family/source/SIF identities
-   - no Batch-0 overlap
-   - no blind overlap
-   - Batch-1 model/canonical counters = 0/0
-6. Commit only the Batch-1 freeze evidence/manifests/ledgers + compact result
-   report.
-7. Push to GitHub main.
-8. Fetch the committed files back from GitHub and verify hashes against the
-   server-sealed copies.
-9. Record:
-   `BATCH1_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`
-
 ## Legacy Apptainer starter
 
 Read-only classify it.
@@ -71,16 +62,31 @@ Do not kill by PID alone.
 If non-conflicting, leave untouched and proceed.
 If it demonstrably conflicts with current Batch-1 execution, STOP.
 
-## After verified GitHub push
+## Execute now
 
-Immediately run Batch-1 H8 screening:
+1. Deploy the committed compatibility runner from a clean isolated checkout
+   rooted at the latest `origin/main`; do not modify the dirty/stale checkout
+   or the frozen Batch-1 evidence.
+2. Run `--validate-only` against the four committed Batch-1 manifests and the
+   existing server source/SIF/model/runtime assets. Require
+   `MODEL_FREE_PREFLIGHT_PASS`, 32 tasks, ranks 97..128, 256 keys, seeds
+   70768..71023, all source/SIF hashes verified, and zero model/training/
+   critic/teacher/evaluation calls.
+3. If preflight passes, run Batch-1 H8 screening exactly as Protocol 122/123:
+   32 frozen tasks, 8 slots/task, ranks 97..128, seeds 70768..71023, same
+   Qwen3-8B/H8/runtime08/vLLM-0.9.2 configuration. No task/seed replacement,
+   no valid-outcome resampling, and no blind calls.
+4. Continue the authorized Protocol-123 chain after the screening gate. Do not
+   launch a later phase until its frozen data, timing, budget, storage, and
+   scientific-integrity prerequisites are met.
 
-- 32 tasks x 8
-- ranks 97..128
-- seeds 70768..71023
-- exact frozen Qwen3-8B/H8/runtime08/vLLM-0.9.2 contract
+If the server preflight finds any source/SIF/runtime/model/manifest mismatch,
+stop before the first Qwen request and preserve the evidence. Do not edit a
+frozen manifest to make it pass.
 
-Then continue the master Protocol-123 chain automatically through:
+## End-to-end authorized chain after screening
+
+Continue the master Protocol-123 chain automatically through:
 
 screen expansion -> CORE_MIXED pool -> DEV benchmark -> automatic N selection
 -> 12 formal training runs -> blind evaluation -> final figures/report.
