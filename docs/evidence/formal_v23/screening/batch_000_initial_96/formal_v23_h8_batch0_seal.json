@@ -1,0 +1,93 @@
+{
+  "schema_version": "formal_v23_h8_batch0_corrected_seal_v1",
+  "status": "FORMAL_H8_BATCH0_SEALED_CORRECTED_COUNTS",
+  "protocol": {
+    "expansion_protocol": "docs/118_FORMAL_V23_H8_EXPANSION_PROTOCOL.md",
+    "family_count_correction": "docs/119_FORMAL_V23_BATCH0_FAMILY_COUNT_CORRECTION.md",
+    "correction_commit": "974fdfea839abca57cf671e67316407f0ec3800e",
+    "current_task_commit": "d4b721d834f88fd8edd7c20c6a363b668895466a"
+  },
+  "batch": {
+    "name": "batch_000_initial_96",
+    "server_output_root": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_000_initial_96",
+    "tasks": 96,
+    "rollouts_per_task": 8,
+    "canonical_valid_outcomes": 768,
+    "unique_canonical_keys": 768,
+    "target_model_call_attempts": 769,
+    "canonical_target_model_reward_rollouts": 768,
+    "infrastructure_failed_attempts": 1,
+    "infrastructure_retries": 1
+  },
+  "reward_counts": {
+    "1": 153,
+    "0": 615
+  },
+  "difficulty_bands": {
+    "CORE_MIXED_2_TO_6_OF_8": 20,
+    "FLOOR_0_OF_8": 60,
+    "HARD_RESERVE_1_OF_8": 6,
+    "NEAR_CEILING_7_TO_8_OF_8": 10
+  },
+  "core_mixed_by_frozen_primary_family": {
+    "DATA_PROCESSING": 3,
+    "TEXT_PROCESSING": 1,
+    "SCRIPTING_AUTOMATION": 4,
+    "ARCHIVE_COMPRESSION": 5,
+    "DATABASE_OPERATIONS": 1,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0,
+    "SYSTEM_TOOLING_OTHER": 6
+  },
+  "rank74_identity_check": {
+    "screen_rank": 74,
+    "ordered_index": 230,
+    "task_id": "task_000000_86043975",
+    "primary_family": "TEXT_PROCESSING",
+    "successes_of_8": 2,
+    "task_tree_sha256": "528b32c45d8bbb4c2973b0be5f78c46b621bda553489d0679769a3cbc5042a40"
+  },
+  "frozen_manifest_sha256": {
+    "phase_a_training_screen_96_input_manifest": "549919ed5666810c6f763b0e5de122e739d6952b7cd88741b1cbda4c02b823c3",
+    "screen_execution_manifest": "3b39b0ff450b0073bc664591484e95d720a3937e1ccf23ac3cb460532cf8e55d",
+    "candidate_type_manifest": "b39676581cab5ca6f94c89a73060fb3fd168bbc41b71c027c6aa07d64cd17639",
+    "source_resolution_manifest": "f4b80d35681b004c42795e3836ce4cdfb7c417c23439d029c56c1c4fdb28a98d",
+    "execution_manifest_canonical_payload": "7f803d7f70ac4151fc3bfbeb4d5c96563948053af0d27015548e7af4f7bf6ba4"
+  },
+  "integrity_and_boundary_checks": {
+    "exactly_8_slots_for_each_task": true,
+    "canonical_ledger_matches_summary_by_task_rank_ordered_index_and_slot": true,
+    "frozen_family_matches_each_task_identity": true,
+    "family_assignment_preceded_model_calls": true,
+    "source_tree_hashes_match_frozen_manifests": true,
+    "no_overlap_with_blind_primary_or_alternate": true,
+    "rank4_slot1_single_authorized_exact_infrastructure_retry": true,
+    "batch0_rollouts_rerun": false
+  },
+  "activity_counters": {
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_evaluation_trajectories": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "storage": {
+    "free_bytes_at_recorded_pre_screen_gate": 1515287449600,
+    "source_file": "storage_gate_before.txt",
+    "source_file_sha256": "2f5a4c69a985dea3b3b2bdab2de37c3a305c381505d72a01526963cb0ad2bd34"
+  },
+  "artifact_sha256": {
+    "formal_v23_h8_screen_summary.json": "e3dbff4a7c3906f59861393e46e655c7668edf102f27167871a3b5c5bf981550",
+    "formal_v23_h8_screen_rollouts.jsonl": "15b1de6e73193f1b259466d1e9e3ae3177e0ab3c2e6d3e493298152cac935145",
+    "formal_v23_h8_screen_events.jsonl": "24f1b9911a5677b70a25440a342d93598b5ca435bbdfd0522e245ba9385e9390",
+    "resolved_screening_config.json": "e0f0e5ff57e556b7cc5c3d028ac252e5a63b02127055066356a5b9752d205d4a",
+    "runner_source_repair_b97ce38_r3.stdout.log": "98f66f20951de3d8855f8cebc37e6e56bc14747deb0ae882f1880c5e49899fe6",
+    "started_at_utc.txt": "128d54d79afe7d6b5aff9f0c6c0751c8a827e9002c46b0cf880afdf5ff4d62c1",
+    "storage_before_df.txt": "e4f675e40d4d6e778c7bb2793abb0fefae3028435866c8c9a8c6486bef93c1d9",
+    "storage_gate_before.txt": "2f5a4c69a985dea3b3b2bdab2de37c3a305c381505d72a01526963cb0ad2bd34",
+    "formal_v23_h8_candidate_type_manifest.json": "b39676581cab5ca6f94c89a73060fb3fd168bbc41b71c027c6aa07d64cd17639",
+    "formal_v23_h8_screen_execution_manifest.json": "3b39b0ff450b0073bc664591484e95d720a3937e1ccf23ac3cb460532cf8e55d",
+    "formal_v23_h8_source_resolution_manifest.json": "f4b80d35681b004c42795e3836ce4cdfb7c417c23439d029c56c1c4fdb28a98d"
+  },
+  "next_gate": "Protocol 118 Batch-1 deterministic ascending model-free qualification of ordered_index > 256; exactly 32 newly runtime-qualified tasks and frozen source/hash/family evidence must be committed before any Qwen screening call."
+}

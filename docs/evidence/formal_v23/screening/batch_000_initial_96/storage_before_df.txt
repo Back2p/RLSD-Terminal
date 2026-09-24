@@ -1,0 +1,2 @@
+Filesystem                        1B-blocks          Used     Available Use% Mounted on
+/dev/mapper/data--vg-data--lv 3927413760000 2212548112384 1515287453696  60% /mnt/data
