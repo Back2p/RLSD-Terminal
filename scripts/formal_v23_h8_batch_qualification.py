@@ -30,6 +30,7 @@ import formal_v22_endless_fresh_runtime_qualify as legacy_qualifier
 import formal_v23_clean_pool_qualification as clean_pool
 import formal_v23_r2_forward_only_phase_a as r2
 import formal_v23_task_family_classifier as family_classifier
+import terminal_rlsd.termigen_env as termigen_env_module
 
 
 DATASET_REVISION = "26ecf78458e7f756e4d06780d5fbf3dd78e91815"
@@ -83,6 +84,23 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def implementation_identity() -> dict[str, Any]:
+    modules = {
+        "batch1_qualification_runner": Path(__file__).resolve(),
+        "r2_forward_only_runner": Path(r2.__file__).resolve(),
+        "clean_pool_qualification": Path(clean_pool.__file__).resolve(),
+        "canonical_runtime_qualifier": Path(legacy_qualifier.__file__).resolve(),
+        "family_classifier": Path(family_classifier.__file__).resolve(),
+        "termigen_environment": Path(termigen_env_module.__file__).resolve(),
+    }
+    records = {
+        key: {"path": str(path), "bytes": path.stat().st_size, "sha256": sha256_file(path)}
+        for key, path in modules.items()
+    }
+    return {"schema_version": "formal_v23_h8_batch1_implementation_identity_v1", "modules": records,
+            "canonical_sha256": canonical_sha(records)}
 
 
 def candidate_stream_payload(universe: dict[str, Any], contamination: dict[str, Any],
@@ -213,7 +231,8 @@ def status_is_integrity(status: str) -> bool:
 
 
 def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: dict[int, dict[str, Any]],
-                                staged_by_index: dict[int, Path], candidate_stream_sha256: str = "") -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+                                staged_by_index: dict[int, Path], candidate_stream_sha256: str = "",
+                                code_identity: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     if len(rows) != QUALIFIED_COUNT:
         raise RuntimeError(f"expected {QUALIFIED_COUNT} qualified rows, got {len(rows)}")
     if len({int(row["ordered_index"]) for row in rows}) != QUALIFIED_COUNT:
@@ -322,6 +341,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         "relay_manifest_sha256": rows[0]["relay_manifest_sha256"],
     }
     classifier_sha = sha256_file(Path(family_classifier.__file__))
+    implementation_sha = str((code_identity or {}).get("canonical_sha256", ""))
     qualification = {
         "schema_version": "formal_v23_h8_batch1_runtime_qualification_manifest_v1",
         "status": "BATCH1_32_RUNTIME_QUALIFIED_MODEL_FREE",
@@ -329,6 +349,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         "source_commit": SOURCE_COMMIT,
         "ordered_index_start_exclusive": START_AFTER_INDEX,
         "candidate_stream_sha256": candidate_stream_sha256,
+        "implementation_identity_sha256": implementation_sha,
         "selection": "first 32 RUNTIME_QUALIFIED candidates in frozen eligible ordered stream",
         "runtime_identity": runtime_identity,
         "classifier_version": family_classifier.RULE_VERSION,
@@ -342,6 +363,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         "classifier_version": family_classifier.RULE_VERSION,
         "classifier_script_sha256": classifier_sha,
         "candidate_stream_sha256": candidate_stream_sha256,
+        "implementation_identity_sha256": implementation_sha,
         "family_order": family_classifier.FAMILY_ORDER,
         "rule_precedence": [family for family, _ in family_classifier.RULES],
         "records": type_records,
@@ -354,6 +376,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         "status": "BATCH1_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE",
         "dataset_revision": DATASET_REVISION,
         "candidate_stream_sha256": candidate_stream_sha256,
+        "implementation_identity_sha256": implementation_sha,
         "runtime_identity": runtime_identity,
         "records": source_records,
         "counters": counters,
@@ -365,6 +388,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         "source_commit": SOURCE_COMMIT,
         "batch_number": 1,
         "candidate_stream_sha256": candidate_stream_sha256,
+        "implementation_identity_sha256": implementation_sha,
         "runtime_identity": runtime_identity,
         "formal_horizon": "H8",
         "rollouts_per_task": ROLLOUTS_PER_TASK,
@@ -403,9 +427,10 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
 
 
 def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_index: dict[int, dict[str, Any]],
-                         staged_by_index: dict[int, Path], candidate_stream_sha256: str) -> dict[str, Any]:
+                         staged_by_index: dict[int, Path], candidate_stream_sha256: str,
+                         code_identity: dict[str, Any]) -> dict[str, Any]:
     qualification, typed, source_resolution, screen_manifest = qualification_manifest_rows(
-        rows, ordered_by_index, staged_by_index, candidate_stream_sha256
+        rows, ordered_by_index, staged_by_index, candidate_stream_sha256, code_identity
     )
     manifests = root / "evidence" / "manifests"
     manifests.mkdir(parents=True, exist_ok=True)
@@ -461,6 +486,7 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
         "seed_range": [effective_seed(97, 1), effective_seed(128, 8)],
         "manifest_hashes": {name: sha256_file(path) for name, path in paths.items()},
         "screening_manifest_canonical_sha256": declared,
+        "implementation_identity_sha256": code_identity["canonical_sha256"],
         "family_counts": {family: sum(record["primary_family"] == family for record in typed["records"]) for family in family_classifier.FAMILY_ORDER},
         "counters": {
             "model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0,
@@ -512,6 +538,8 @@ def run(args: argparse.Namespace) -> int:
     if identity != expected_identity:
         raise RuntimeError(f"r2 runtime identity mismatch: {identity}")
     atomic_json(root / "evidence" / "r2_runtime_identity.json", identity)
+    code_identity = implementation_identity()
+    atomic_json(root / "evidence" / "implementation_identity.json", code_identity)
 
     attempts_path = root / "evidence" / "qualification_attempts.jsonl"
     builds_path = root / "evidence" / "build_attempts.jsonl"
@@ -665,7 +693,8 @@ def run(args: argparse.Namespace) -> int:
     selected = sorted(accepted, key=lambda row: int(row["ordered_index"]))[:QUALIFIED_COUNT]
     if len(selected) != QUALIFIED_COUNT:
         raise RuntimeError("selected candidate count mismatch")
-    summary = seal_batch_manifests(root, selected, ordered_by_index, staged_by_index, stream["canonical_manifest_sha256"])
+    summary = seal_batch_manifests(root, selected, ordered_by_index, staged_by_index,
+                                   stream["canonical_manifest_sha256"], code_identity)
     atomic_json(root / "evidence" / "state.json", summary)
     print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
