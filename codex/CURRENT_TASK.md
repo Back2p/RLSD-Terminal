@@ -1,78 +1,76 @@
-# CURRENT TASK — Seal Batch-0 and Continue Deterministic H8 Expansion
+# CURRENT TASK — Re-Seal Batch-0 With Corrected Family Counts, Then Expand
 
-> Supervisor protocol:
-> `docs/118_FORMAL_V23_H8_EXPANSION_PROTOCOL.md`
+> Supervisor correction:
+> `docs/119_FORMAL_V23_BATCH0_FAMILY_COUNT_CORRECTION.md`
 >
-> Protocol commit:
-> `197cea04f10942f81c9cf87191107ae141506f4a`
+> Correction commit:
+> `974fdfea839abca57cf671e67316407f0ec3800e`
+>
+> Parent expansion protocol:
+> `docs/118_FORMAL_V23_H8_EXPANSION_PROTOCOL.md`
 
-## Current Batch-0 result to seal
+## Current status
 
-- 96 tasks
-- 768 / 768 canonical H8 outcomes
-- reward=1: 153
-- reward=0: 615
-- CORE_MIXED: 20
-- FLOOR: 60
-- HARD_RESERVE: 6
-- NEAR_CEILING: 10
-- target-model attempts: 769
-- infrastructure failures/retries: 1 / 1
-- optimizer/critic/teacher/formal eval: 0
+The prior Batch-0 seal STOP was caused by a Supervisor transcription error in
+the expected family aggregate, not by a scientific-data inconsistency.
 
-Expected CORE_MIXED family counts to verify from the canonical ledger:
+Frozen identity verification confirms rank74 / ordered_index230 /
+`task_000000_86043975` is `TEXT_PROCESSING`.
+
+Use the canonical 768-row server ledger as the authority for reward/success
+counts. Use the frozen family manifest as the authority for primary family.
+
+## Correct expected CORE_MIXED family counts
 
 - DATA_PROCESSING = 3
-- TEXT_PROCESSING = 0
+- TEXT_PROCESSING = 1
 - SCRIPTING_AUTOMATION = 4
-- ARCHIVE_COMPRESSION = 6
+- ARCHIVE_COMPRESSION = 5
 - DATABASE_OPERATIONS = 1
 - FILE_OPERATIONS = 0
 - LOG_MANAGEMENT = 0
 - SYSTEM_TOOLING_OTHER = 6
+- TOTAL CORE_MIXED = 20
 
-The frozen quantity/diversity target is NOT met.
+The scientific conclusion is unchanged:
+
+- quantity gate fails: 20 < 32
+- diversity gate fails: only 3 native families have >=3 CORE_MIXED, need 6
 
 ## Execute
 
-1. Seal Batch-0 result in GitHub before any new Qwen call.
-2. Starting strictly after ordered_index 256, traverse the frozen clean
-   universe in ascending ordered_index.
-3. Model-free qualify candidates under the same r2 forward-only semantics.
-4. Skip only candidate-specific qualification failures; integrity mismatch is a
-   hard stop.
-5. Continue forward until exactly 32 newly RUNTIME_QUALIFIED tasks are
-   collected.
-6. Before Qwen:
-   - freeze per-task source identity/hash;
-   - run source-resolution preflight;
-   - assign family with the unchanged frozen classifier;
-   - commit/push the batch freeze.
-7. Screen the 32 tasks with H8 × 8 using global ranks 97..128 and seeds
-   70768..71023.
-8. Recompute cumulative quantity + diversity gates.
-9. If gates remain unmet and total screened <256, continue another deterministic
-   +32 batch automatically under the same rules.
-10. Stop immediately when both gates are met or at the 256-candidate cap.
-
-## Storage guard
-
-Stop before starting another batch if free space <1.1 TB.
+1. Re-run only the Batch-0 seal/aggregation check from the already-complete
+   canonical ledger.
+2. Do NOT rerun any Batch-0 model call.
+3. Join ledger and family data strictly by task_id + screen_rank +
+   ordered_index.
+4. If all corrected checks pass, record:
+   `FORMAL_H8_BATCH0_SEALED_CORRECTED_COUNTS`
+5. Commit/push the Batch-0 seal artifacts.
+6. Continue Protocol 118 Batch-1 construction and screening:
+   - ordered_index >256
+   - deterministic ascending stream
+   - model-free r2 qualification
+   - collect exactly 32 RUNTIME_QUALIFIED candidates
+   - freeze source/hash/family before Qwen
+   - global ranks 97..128
+   - seeds 70768..71023
+   - H8 x8
+7. Continue later +32 batches automatically if gates remain unmet, up to the
+   256-candidate cap.
 
 ## Still forbidden
 
-- formal training / optimizer
-- DEV 1-update benchmark
-- critic / teacher
+- any Batch-0 rerun
+- family relabeling
+- classifier changes
+- task/seed substitution
+- formal training
+- DEV training benchmark
 - blind model calls
+- H16 screening
 - formal evaluation
 - Terminal-Bench
-- H16 screening
-- task-family classifier changes
-- difficulty-band changes
-- reward-driven candidate admission
-- fourway deletion
-- AgentWorld changes
 
-When expansion stops, create/commit/push all Protocol-118 deliverables and
-STOP. Do not begin training automatically.
+Stop only on the existing Protocol-118 integrity/storage/infra gates or when
+screening completes.
