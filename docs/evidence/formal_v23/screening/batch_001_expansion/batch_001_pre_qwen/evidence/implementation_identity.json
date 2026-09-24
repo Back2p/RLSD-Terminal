@@ -1,0 +1,41 @@
+{
+  "canonical_sha256": "4a23fb14b8b9ef30b60ec326028d7821d5c4e6d6256bf8815c847adfb5f10bd6",
+  "modules": {
+    "batch1_qualification_runner": {
+      "bytes": 49019,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/scripts/formal_v23_h8_batch_qualification.py",
+      "sha256": "8cc9325c01b0013119973f9b21f002226f58cd275354ebd9b37453f650e61e69"
+    },
+    "canonical_runtime_qualifier": {
+      "bytes": 17813,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/scripts/formal_v22_endless_fresh_runtime_qualify.py",
+      "sha256": "097303c3bc80b640d71d9451cc717a8a8467f5c301c733f89a9d68d45dab67c4"
+    },
+    "clean_pool_qualification": {
+      "bytes": 22753,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/scripts/formal_v23_clean_pool_qualification.py",
+      "sha256": "335285b317ccd368994be0bff40080dedb08b8f024f451608db92f336bd56a70"
+    },
+    "family_classifier": {
+      "bytes": 6135,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/scripts/formal_v23_task_family_classifier.py",
+      "sha256": "008ccb18f6078329c2a15589c4c4785ed2326ba1fde6970f280910805e3fd1d4"
+    },
+    "r2_forward_only_runner": {
+      "bytes": 32989,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/scripts/formal_v23_r2_forward_only_phase_a.py",
+      "sha256": "a11ca5389675c406e90b7ce3932ed24a160b20ce505ed690cf0f9ff103b1d222"
+    },
+    "task_staging_projection": {
+      "bytes": 4347,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/scripts/stage_endless_task_pool.py",
+      "sha256": "b145d46c3eca929c005e9858b308310a81cc39f831918a7c02ed87b3409b13cc"
+    },
+    "termigen_environment": {
+      "bytes": 28833,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_runner_deploy_20260924_r2/code/src/terminal_rlsd/termigen_env.py",
+      "sha256": "88ab88f728084a34fab977a62cd6ca6c91a1de0e3c6856fb25910a3db290590a"
+    }
+  },
+  "schema_version": "formal_v23_h8_batch1_implementation_identity_v1"
+}
