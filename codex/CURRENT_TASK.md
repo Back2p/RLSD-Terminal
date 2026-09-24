@@ -1,79 +1,90 @@
-# CURRENT TASK — Commit Rank99 Lifecycle Repair, Verify Main, Then One Exact Retry
+# CURRENT TASK — Continue Batch-1 Screening, Then Resume End-to-End Chain
 
-> Governing incident protocol:
-> `docs/127_FORMAL_V23_BATCH1_RANK99_BACKGROUND_LIFECYCLE_INCIDENT.md`
+> Rank99 resume state:
+> `docs/129_FORMAL_V23_RANK99_RETRY_SUCCESS_AND_SCREENING_RESUME.md`
 >
-> Protocol commit:
-> `417b87d726bb56d18d025c8c1ae09ba1f5925547`
+> Resume-state commit:
+> `277f33da8fad07019ebf3ecdcebd849a280cf35e`
 >
-> Diagnostic result:
-> `docs/128_FORMAL_V23_RANK99_LIFECYCLE_REPAIR_RESULT.md`
+> Lifecycle repair commit:
+> `2b73e4354e9a924c05897236c78c4de63b87640a`
+>
+> Master protocol:
+> `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
 
-## Current state
+## Current execution state
 
-The model-free diagnosis and runtime repair gate passed on the frozen rank99
-SIF. The repair and evidence are prepared in an isolated worktree based on
-`81aaf6fd3126974f317b235fd69a66a688a2e3df`; they are **not yet committed or
-verified on GitHub main**.
+The rank99 lifecycle incident is resolved.
 
-Screening remains stopped. Authoritative counts are unchanged:
+The one authorized same-task/same-seed retry for rank99/slot1 succeeded and
+produced a canonical outcome.
 
-- Batch-1: 16 canonical / 17 rollout attempts / 1 infrastructure failure /
-  0 retries.
-- Cumulative Formal v2.3: 784 canonical / 786 rollout attempts /
-  2 infrastructure failures / 1 retry.
-- Unresolved: rank99 / slot1 / ordered index259 /
-  `task_000000_f624c286` / seed70784; no canonical outcome and no reward.
+Batch-1 H8 screening has resumed and is currently active.
 
-The raw input evidence and pre-repair failure are preserved. Do not rewrite
-or reclassify them.
+Do not stop or restart the healthy runner merely to update documentation.
 
-## Confirmed engineering result
+## Authority for live progress
 
-Root cause: `SHARED_RUNTIME_APPTAINER_STREAM_LIFECYCLE_GAP`. The actual failed
-command was a backgrounded compound `cd && command` list retaining
-Apptainer's internal forwarded stream. The runtime repair spools the complete
-task shell's stdout/stderr inside the active instance before forwarding it;
-it does not rewrite the student command or kill valid background processes.
+While screening is active, use the live immutable:
 
-Real-Apptainer tests on the unchanged rank99 SIF:
+- canonical rollout ledger;
+- target-model lifecycle/failure event ledger;
+- exact-retry-start/authorization events;
 
-- pre-repair exact failed command and generic compound-list control both
-  reproduced the outer lifecycle timeout;
-- post-repair exact failed command returned and the API answered HTTP 200 on
-  the next turn;
-- persistent background process/service, foreground stdout/stderr/exit code,
-  genuine foreground timeout, next-turn usability, verifier isolation, and
-  per-instance teardown were exercised in the final A–K matrix;
-- the SIF has no `sudo`. The literal sudo controls return but do not launch
-  their child; no sudo shim or task-command rewrite was introduced. The
-  failed rank99 action in the event ledger was the no-sudo compound command.
+as the authoritative source for counters.
 
-Targeted local tests: 25 passed. Full hashes and server output are recorded in
-`docs/evidence/formal_v23/batch_001_rank99_incident_20260924/incident_reproduction_manifest.json`.
+Do not treat a stale derived summary or an older CURRENT_TASK count as
+authoritative.
 
-## Allowed next actions
+The most recent Supervisor checkpoint observed at least 23/256 canonical
+Batch-1 outcomes with rank99/slot8 in progress; counts may already be higher.
 
-1. From this isolated worktree, commit and push the repair, runner fail-closed
-   retry protection, tests, incident report, immutable evidence, and the
-   explicitly non-authorizing retry-event template to GitHub `main`.
-2. Fetch `main` back and verify the resulting commit and all relevant blobs
-   against the local/evidence SHA256 manifest. Do not touch the old dirty
-   checkout.
-3. After successful main verification, recheck the live Batch-1 ledgers and
-   SIF/task identities. Append exactly one active
-   `APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR` event for rank99 /
-   slot1 / task `task_000000_f624c286` / seed70784. Bind it to the verified
-   commit, repaired adapter SHA, and original failure-event hash.
-4. Run exactly one same-task/same-seed retry with the frozen model and
-   screening configuration. The runner must durably append
-   `EXACT_INFRA_RETRY_ATTEMPT_STARTED` immediately before inference.
-5. On success, continue from rank99/slot2. On another failure, hard-stop at
-   `FORMAL_SCREEN_INFRA_BLOCKED_RANK99_SLOT1`; do not retry again.
+## Counter rules
 
-## Prohibited
+The rank99 original lifecycle event remains:
 
-Until step 2 succeeds: no active retry authorization and no Qwen request.
-At all times in this task: no resampling/replacement, no task/SIF/verifier/
-prompt/parser/seed/horizon/sampling changes, no training/optimizer, critic,
-teacher, DEV benchmark, blind or formal evaluation, or Terminal-Bench.
+- one infrastructure failed target-model attempt;
+- no canonical outcome for that original failed attempt.
+
+The exact retry remains:
+
+- one infrastructure retry;
+- one canonical outcome on success.
+
+The earlier missing-PYTHONPATH launch failure occurred before model inference
+and does NOT count as a target-model attempt, infrastructure rollout failure,
+canonical outcome, or retry.
+
+## Execute
+
+1. Continue Batch-1 screening in exact frozen key order until 256/256 canonical
+   outcomes are sealed or an existing hard STOP gate fires.
+2. Never rerun an already-canonical key.
+3. Never resample a valid reward=0 outcome.
+4. If a new lifecycle/infrastructure failure occurs, stop under the generic
+   fail-closed retry policy; do not silently retry.
+5. At 256/256:
+   - seal Batch-1;
+   - reconcile canonical outcomes, target-model attempts, infra failures,
+     infra retries;
+   - compute all 32 task success counts/difficulty bands;
+   - recompute cumulative CORE_MIXED quantity and family diversity;
+   - commit/push the completed Batch-1 result.
+6. If Protocol-109 gates remain unmet, continue deterministic +32 expansion
+   under Protocol-118.
+7. If screening gates pass, continue Protocol-123 automatically:
+   CORE_MIXED pool -> DEV five-condition benchmark -> largest feasible N ->
+   12 formal training runs -> blind evaluation -> final figures/report.
+
+## Still forbidden during active screening
+
+- formal training / optimizer updates
+- DEV benchmark
+- critic / teacher
+- blind evaluation
+- Terminal-Bench
+- task/family/seed replacement
+- outcome-driven protocol changes
+
+Healthy deterministic progression does not require another Supervisor
+round-trip.
