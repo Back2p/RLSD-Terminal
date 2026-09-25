@@ -1,171 +1,126 @@
-# CURRENT TASK — Run the Monday N=36 Deadline Pilot Before Batch-3
+# CURRENT TASK — Unblock Teacher Guidelines, Implement Adapter, Run Method Gate
 
-> Deadline-pilot protocol:
+> Monday pilot protocol:
 > `docs/133_MONDAY_DEADLINE_N36_PILOT_PROTOCOL.md`
 >
-> Pilot protocol commit:
-> `a3c9ffdc7364b2d5cfd7287228d4af5e1e9c70bf`
+> Teacher-guideline policy:
+> `docs/134_FROZEN_TEACHER_GUIDELINE_DERIVATION_POLICY.md`
 >
-> Original confirmatory path remains:
-> `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
-> and
-> `docs/132_FORMAL_V23_BATCH2_SEAL_AND_BATCH3_EXPANSION.md`
+> Teacher-guideline policy commit:
+> `66ac5151ebbc183f0b085c394eee4a146410f169`
 
-## Priority change
+## Current state
 
-The immediate priority is now the Monday reporting deadline.
+The N=36 train manifest and DEV4/DEV6 split are already frozen and
+reverse-verified.
 
-Do NOT spend the weekend completing Batch-3 before producing a real training
-result.
+Current hard blocker was the missing teacher-only guideline derivation policy.
 
-Batch-3 is deferred, not deleted.
+That policy is now resolved prospectively before any model/teacher/optimizer
+call.
 
-The Monday pilot is explicitly preliminary and does not claim that the
-Protocol-109 diversity gate passed.
+Use each frozen task's exact, model-free-validated:
 
-## Current scientific state
+`solution/solve.sh`
 
-After Batch-2:
+as the sole teacher-only privileged guideline source under Protocol 134.
 
-- cumulative canonical outcomes = 1280
-- cumulative target-model attempts = 1282
-- historical infra failures/retries = 2 / 2
-- cumulative CORE_MIXED = 36
-- quantity gate >=32 = PASS
-- native-family diversity gate = 4 / 6 = FAIL
-- optimizer/critic/teacher/blind/formal evaluation = 0
-
-No formal trained model exists yet.
+Do not human-rewrite or LLM-summarize solutions.
 
 ## Execute now
 
-### A. Seal Batch-2
+### A. Freeze teacher guideline manifest
 
-1. Seal Batch-2 from authoritative canonical/event ledgers.
-2. Verify:
-   - 256 canonical
-   - 256 target-model attempts
-   - 65 reward=1
-   - 191 reward=0
-   - 0/0 Batch-2 infra failure/retry
-3. Reproduce the cumulative 36 CORE_MIXED pool and family counts.
-4. Commit/push the compact Batch-2 seal.
+1. Fetch latest main.
+2. For exactly:
+   - 36 frozen TRAIN36 tasks;
+   - 4 frozen DEV4 method-gate tasks;
+   derive the guideline mechanically under Protocol 134.
+3. Require exact `solution/solve.sh` source identity and bind each record to
+   existing model-free positive-control/reference-solution validation evidence.
+4. If an exact validation link is missing, rerun only the model-free reference
+   solution + verifier positive control for that task. No Qwen/teacher/optimizer.
+5. Produce exactly 40 unique guideline records with:
+   - raw solution SHA256;
+   - effective guideline SHA256;
+   - teacher-message SHA256;
+   - frozen source-tree identity;
+   - teacher_only=true;
+   - student_prompt_inclusion=false;
+   - provenance.
+6. Record and hash:
+   - `src/terminal_rlsd/alignment.py`;
+   - literal `ORACLE_GUIDELINE_PREFIX`;
+   - derivation-policy identity.
+7. Run strict leakage preflight:
+   student serialized prompt/token IDs must be identical with teacher sidecar
+   attached vs absent.
+8. Commit/push the 40/40 manifest and report.
+9. Reverse-fetch from GitHub main and verify all raw/canonical hashes.
+10. Record:
+    `MONDAY_TEACHER_GUIDELINES_40_OF_40_FROZEN_BEFORE_MODEL_CALL`.
 
-### B. Freeze Monday pilot
+### B. Implement/apply active SkyRL adapter
 
-5. Freeze ALL 36 current CORE_MIXED tasks as the immutable N=36 pilot train
-   manifest.
-6. No Batch-3 task/outcome may enter this pilot.
-7. Verify no DEV/blind overlap.
-8. Freeze deterministic type-balanced task order.
-
-### C. Freeze exposed DEV split
-
-9. From the existing exposed DEV10:
-   - freeze 4 tasks for the method/runtime benchmark, maximizing family span;
-   - freeze the remaining 6 as MONDAY_PILOT_DEV_EVAL.
-10. Pilot-eval seeds = [311,313].
-11. Do NOT touch blind primary/alternate.
-
-### D. Mandatory method/runtime gate
-
-12. Run BASE inference timing plus one DEV optimizer update for each:
+11. Active checkout remains pinned at:
+    `fc591709e31e215c0147db748cb03208bb1c9e8b`.
+12. Use the project-owned credit primitives in `src/terminal_rlsd/`.
+13. Reuse/audit the existing project patch:
+    `patches/skyrl_fc591709_terminal_rlsd.patch`.
+14. Extend the active adapter only as required to expose all four trainable
+    methods:
     - GRPO
     - PURE_RLSD
     - HINDSIGHT
     - HINDSIGHT_RLSD
-13. Verify all four trainable methods are scientifically distinct exactly as
-    Protocol 133 requires.
-14. If any method is invalid/aliased:
+15. Do not change method coefficients from Protocol 123/133.
+16. Preserve exact sampled response token IDs as RLSD teacher targets.
+17. Preserve observation/non-action zero-credit masking.
+
+### C. Run the mandatory DEV4 one-update method gate
+
+18. BASE: inference timing only.
+19. For each trainable method:
+    - exact Qwen3-8B initialization;
+    - frozen DEV4;
+    - H8;
+    - 4 rollouts/task;
+    - exactly one optimizer update;
+    - discard updated gate weights afterward.
+20. Require diagnostics:
+    - GRPO: no critic / no teacher transform;
+    - PURE_RLSD: no Hindsight + nontrivial token reweighting;
+    - HINDSIGHT: turn variation + no RLSD teacher transform;
+    - HINDSIGHT_RLSD: turn variation + token variation, sign source A_turn;
+    - no oracle text in student prompt;
+    - teacher targets == exact sampled student response token IDs.
+21. If any arm is invalid/aliased:
     STOP `MONDAY_PILOT_METHOD_GATE_BLOCKED`.
+22. If all pass, commit/push method-gate evidence and record:
+    `MONDAY_PILOT_METHOD_GATE_PASS`.
 
-### E. Seed17 pilot training
+### D. Immediately continue Monday N=36 pilot
 
-15. Reinitialize exact Qwen3-8B for every method.
-16. Use seed17 for all four methods.
-17. Use the exact same N=36 task manifest/order/budget.
-18. Schedule:
-    - 4 tasks/update
-    - 4 rollouts/task
-    - 16 trajectories/update
-    - 9 updates/run
-    - each task appears exactly once/run
+23. Do not wait for another Supervisor round-trip after method-gate PASS.
+24. Run seed17 quartet exactly per Protocol 133:
+    - N=36
+    - 9 updates/method
     - 144 trajectories/method
-19. Run in fixed order:
-    1. GRPO
-    2. PURE_RLSD
-    3. HINDSIGHT
-    4. HINDSIGHT_RLSD
-20. Do not reorder or stop based on performance.
-21. Validate one final semantic export per method.
-
-### F. Monday pilot evaluation
-
-22. Evaluate BASE + four seed17 final checkpoints on:
-    - the frozen 6 DEV-eval tasks
-    - seeds [311,313]
-    - 12 trajectories/checkpoint
-23. Total pilot eval = 60 trajectories.
-24. No optimizer, critic, or teacher during evaluation unless needed only for
-    the trained inference path; normally none are needed.
-25. Do not call blind or Terminal-Bench.
-
-### G. Monday result pack
-
-26. Produce:
-    - training curves
-    - final training summary
-    - method mechanism diagnostics
-    - DEV6 success comparison
-    - wall time
-    - peak GPU/disk
-    - export/loadability status
-    - concise figure/table for Monday
-27. Label all results:
-    `PRELIMINARY SINGLE-SEED DEADLINE PILOT`
-    unless a complete extra seed quartet is finished.
-
-## Optional additional seeds
-
-Only after seed17 quartet + DEV pilot evaluation are fully complete:
-
-- use measured wall clock only to decide whether a COMPLETE seed41 quartet can
-  finish before the reporting deadline;
-- if yes, run all four methods for seed41 under the same 9-update schedule;
-- seed73 is treated the same after seed41.
-
-Never begin an extra seed if only part of the four-method paired quartet is
-likely to finish.
-
-Never use interim method reward to make this decision.
-
-## Batch-3 handling
-
-If Batch-3 has not started:
-
-- do not start it before the seed17 Monday pilot result pack is complete.
-
-If only model-free Batch-3 qualification has already started:
-
-- preserve all evidence;
-- do not start Batch-3 Qwen screening;
-- stop/defer at the next safe model-free checkpoint;
-- do not use Batch-3 qualification outcomes in the pilot manifest.
-
-After Monday, resume Protocol 132/123 from the frozen point.
+    - order GRPO -> PURE_RLSD -> HINDSIGHT -> HINDSIGHT_RLSD
+25. Validate final exports.
+26. Run frozen DEV6 pilot evaluation on BASE + four final checkpoints.
+27. Generate Monday result pack.
 
 ## Hard rules
 
-- Pilot N=36 is NOT the final formal N.
-- No blind evaluation.
-- No Terminal-Bench method selection.
-- No coefficient tuning from pilot outcomes.
-- No checkpoint selection by DEV performance.
-- No continuation of pilot checkpoints into later formal runs.
-- Formal runs later reinitialize from exact base Qwen3-8B.
-- Pilot outcomes cannot change the already-frozen formal hypotheses/method
-  definitions/seeds/blind protocol.
+- No Batch-3 before seed17 Monday result pack.
+- No blind.
+- No Terminal-Bench.
+- No ad hoc guideline summarization.
+- No fallback to unrelated legacy guidelines.
+- No coefficient tuning.
+- No student prompt leakage.
+- No silent context truncation.
+- No seed17 training before all four method-gate arms PASS.
 
-Storage hard guard remains 1.1 TB.
-
-Healthy pilot execution does not require another Supervisor round-trip.
+Storage guard remains 1.1 TB.
