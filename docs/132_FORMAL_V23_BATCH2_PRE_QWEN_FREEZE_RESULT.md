@@ -8,13 +8,18 @@ Freeze parent at preparation: `afee2d1083e4ecaa5d07d929a92fdd57e6911b8e`
 
 ## Gate status
 
-`BATCH2_PRE_QWEN_FREEZE_COMMITTED_PENDING_REVERSE_VERIFICATION`
+`BATCH2_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`
 
-This is the prepared freeze report. It does **not** authorize a model call by
-itself. The status may be changed to
-`BATCH2_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED` only after fetching the pushed
-commit back from GitHub and independently matching every artifact's raw
-SHA256 and the full canonical screening-manifest SHA256.
+Artifact commit: `762c965ac0d27865f0d876c76cd52c38a29d1e52`. Reverse-verification
+source: GitHub `main` at that exact commit. Its parent is
+`afee2d1083e4ecaa5d07d929a92fdd57e6911b8e`.
+
+The 13 evidence files were fetched from GitHub and every raw SHA256 matched
+the server/local ledger below. The fetched screening manifest's full
+canonical SHA256 independently recomputed to
+`adb123efaf2f968520f4463fd9683febbaa91b4629aee467c8247210591dc90a`.
+The reverse-fetched manifest contains 32 tasks, 256 rollout keys, and zero
+pre-Qwen model/training/evaluation counters.
 
 ## Frozen qualification and screening design
 
@@ -118,13 +123,10 @@ TermiGen adapter SHA256 is
 `c4aaeb1670a2c8da37ce3cfbef7e7dcaa83c4a7dd50d265453b87f1b57a75b41`.
 Their Git blob identities match the current-main sources.
 
-## Required order after this commit
+## Authorized next step
 
-1. Push the artifact commit to `main` as a fast-forward.
-2. Fetch every file above from that exact GitHub commit and compare raw SHA256
-   values; independently recompute the full canonical screening-manifest hash.
-3. Add the reverse-verification commit and record
-   `BATCH2_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`.
-4. Re-read `main` and the remote run directory; only then start the frozen
-   ranks 129–160, seeds 71024–71279 H8 screening. No qualification rerun,
-   resampling, or task substitution is permitted.
+The pre-Qwen freeze gate is passed. Re-read GitHub `main` and the remote
+screening directory immediately before launch, then run exactly the frozen
+32-task H8 screening (ranks 129–160, seeds 71024–71279; 256 canonical keys).
+Do not rerun qualification, resample, substitute tasks/seeds, or start DEV,
+training, critic, teacher, or evaluation work.
