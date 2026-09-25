@@ -1,0 +1,39 @@
+{
+  "batches_included": [
+    0,
+    1,
+    2
+  ],
+  "core_mixed_total": 36,
+  "family_counts_all_frozen_primary_families": {
+    "ARCHIVE_COMPRESSION": 9,
+    "DATABASE_OPERATIONS": 3,
+    "DATA_PROCESSING": 10,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0,
+    "SCRIPTING_AUTOMATION": 5,
+    "SYSTEM_TOOLING_OTHER": 7,
+    "TEXT_PROCESSING": 2
+  },
+  "native_families_with_at_least_3": [
+    "DATA_PROCESSING",
+    "SCRIPTING_AUTOMATION",
+    "ARCHIVE_COMPRESSION",
+    "DATABASE_OPERATIONS"
+  ],
+  "native_family_count_at_least_3": 4,
+  "native_family_gate_counts": {
+    "ARCHIVE_COMPRESSION": 9,
+    "DATABASE_OPERATIONS": 3,
+    "DATA_PROCESSING": 10,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0,
+    "SCRIPTING_AUTOMATION": 5,
+    "TEXT_PROCESSING": 2
+  },
+  "protocol_109_diversity_gate": "FAIL",
+  "required_each_at_least": 3,
+  "required_native_family_count": 6,
+  "schema_version": "formal_v23_cumulative_core_mixed_family_counts_v2",
+  "system_tooling_other_descriptive_only": 7
+}

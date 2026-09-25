@@ -1,0 +1,90 @@
+{
+  "records": [
+    {
+      "batch": 2,
+      "ordered_index": 298,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "rollouts": 8,
+      "screen_rank": 135,
+      "sif_bytes": 105242624,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_qualification_20260925_r2/build_attempts/0298_task_000000_a539b78a_attempt1.sif",
+      "sif_sha256": "61cef2721b82885ddefa8277cccaaba84dcc6ac79fe3ad9044466faf90021776",
+      "source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_a539b78a",
+      "successes": 2,
+      "task_id": "task_000000_a539b78a",
+      "task_tree_sha256": "147c7ae6c1dd2a78a9d91cb9a4d32aceb991f4f1e5a9c09a5d31847e17b80c83"
+    },
+    {
+      "batch": 2,
+      "ordered_index": 302,
+      "primary_family": "DATABASE_OPERATIONS",
+      "rollouts": 8,
+      "screen_rank": 138,
+      "sif_bytes": 105242624,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_qualification_20260925_r2/build_attempts/0302_task_000000_952b8148_attempt1.sif",
+      "sif_sha256": "a5a2ae74691d347e2b78b4d58ec3c36276da38ce4ebb470092e143885aacd4e1",
+      "source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_952b8148",
+      "successes": 4,
+      "task_id": "task_000000_952b8148",
+      "task_tree_sha256": "61137b10a2ad414bc08f8b71e78e6238abb57740c1835902d983b134a9a051ca"
+    },
+    {
+      "batch": 2,
+      "ordered_index": 303,
+      "primary_family": "DATA_PROCESSING",
+      "rollouts": 8,
+      "screen_rank": 139,
+      "sif_bytes": 107880448,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_qualification_20260925_r2/build_attempts/0303_task_000000_7626268e_attempt1.sif",
+      "sif_sha256": "95467732f8789628c352c1e171742ab0c9a7d2342ac384b8c3e3e6786d3f908d",
+      "source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_7626268e",
+      "successes": 5,
+      "task_id": "task_000000_7626268e",
+      "task_tree_sha256": "3d9235f2d5af8f9960ee15a5d2fec4bef9600e8424e9076ed6454f710b8cdd20"
+    },
+    {
+      "batch": 2,
+      "ordered_index": 316,
+      "primary_family": "DATA_PROCESSING",
+      "rollouts": 8,
+      "screen_rank": 147,
+      "sif_bytes": 105242624,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_qualification_20260925_r2/build_attempts/0316_task_000000_9c114cfa_attempt1.sif",
+      "sif_sha256": "d3820820de49a626bda25b8fcdac1a0d4b5deadc7fd4392590352b378e468185",
+      "source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_9c114cfa",
+      "successes": 3,
+      "task_id": "task_000000_9c114cfa",
+      "task_tree_sha256": "87f6c88bc733369446a41e06b33f8d448149f8c39596de7ce1652b91fbee6dfa"
+    },
+    {
+      "batch": 2,
+      "ordered_index": 330,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "rollouts": 8,
+      "screen_rank": 158,
+      "sif_bytes": 105242624,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_qualification_20260925_r2/build_attempts/0330_task_000000_bee558b4_attempt1.sif",
+      "sif_sha256": "8f7800610c6f0e6aeb9f44815a3bc0c4cb617187a3fbe5c56cebcd130948bc38",
+      "source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_bee558b4",
+      "successes": 2,
+      "task_id": "task_000000_bee558b4",
+      "task_tree_sha256": "bf87874cff851e8b038d2aeaf0a52ae4ec486e9940636623c0ab02eb40a4d9df"
+    },
+    {
+      "batch": 2,
+      "ordered_index": 333,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "rollouts": 8,
+      "screen_rank": 160,
+      "sif_bytes": 51113984,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_qualification_20260925_r2/build_attempts/0333_task_000000_4b4baeb2_attempt1.sif",
+      "sif_sha256": "a2fc5b892c258c8f91d865e5315a0fcd392310bb8b088153a1af22c5a643725a",
+      "source_path": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02/task_000000_4b4baeb2",
+      "successes": 6,
+      "task_id": "task_000000_4b4baeb2",
+      "task_tree_sha256": "e1dc0ed8aa1ac9ff44da35bae529dd3009e22fbd5dc45aea18e0522f3e2e0888"
+    }
+  ],
+  "schema_version": "formal_v23_batch2_core_mixed_manifest_v1",
+  "source": "authoritative_batch2_canonical_screen_ledger_joined_to_frozen_candidate_type_manifest"
+}

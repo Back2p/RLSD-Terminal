@@ -1,0 +1,114 @@
+{
+  "batch2": {
+    "batch": 2,
+    "blind_evaluation_trajectories": 0,
+    "canonical_valid_outcomes": 256,
+    "core_mixed_by_frozen_primary_family": {
+      "ARCHIVE_COMPRESSION": 2,
+      "DATABASE_OPERATIONS": 1,
+      "DATA_PROCESSING": 2,
+      "SYSTEM_TOOLING_OTHER": 1
+    },
+    "core_mixed_count": 6,
+    "critic_calls": 0,
+    "difficulty_bands": {
+      "CORE_MIXED": 6,
+      "FLOOR": 17,
+      "HARD_RESERVE": 4,
+      "NEAR_CEILING": 5
+    },
+    "formal_evaluation_trajectories": 0,
+    "infrastructure_failed_attempts": 0,
+    "infrastructure_retries": 0,
+    "optimizer_updates": 0,
+    "reward_counts": {
+      "0": 191,
+      "1": 65
+    },
+    "target_model_call_attempts": 256,
+    "teacher_forwards": 0
+  },
+  "cumulative_batches_0_1_2": {
+    "blind_evaluation_trajectories": 0,
+    "canonical_valid_outcomes": 1280,
+    "core_mixed_by_frozen_primary_family": {
+      "ARCHIVE_COMPRESSION": 9,
+      "DATABASE_OPERATIONS": 3,
+      "DATA_PROCESSING": 10,
+      "FILE_OPERATIONS": 0,
+      "LOG_MANAGEMENT": 0,
+      "SCRIPTING_AUTOMATION": 5,
+      "SYSTEM_TOOLING_OTHER": 7,
+      "TEXT_PROCESSING": 2
+    },
+    "core_mixed_count": 36,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "infrastructure_failed_attempts": 2,
+    "infrastructure_retries": 2,
+    "native_families_at_least_3": [
+      "DATA_PROCESSING",
+      "SCRIPTING_AUTOMATION",
+      "ARCHIVE_COMPRESSION",
+      "DATABASE_OPERATIONS"
+    ],
+    "native_family_gate_count": 4,
+    "optimizer_updates": 0,
+    "protocol_109_diversity_gate": "FAIL",
+    "protocol_109_quantity_gate": "PASS",
+    "target_model_call_attempts": 1282,
+    "teacher_forwards": 0
+  },
+  "event_ledger": {
+    "file_present": false,
+    "interpretation": "Runner-defined absent-ledger semantics are an empty event sequence; Batch-2 summary independently records 0 failures and 0 retries.",
+    "raw_sha256": null,
+    "semantic_empty_jsonl_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "semantic_event_count": 0
+  },
+  "next_gate": "Freeze N=36 Monday pilot and exposed DEV4/DEV6 split; do not run Batch-3 before pilot result pack.",
+  "protocol": "docs/132_FORMAL_V23_BATCH2_SEAL_AND_BATCH3_EXPANSION.md; superseded next-step by docs/133_MONDAY_DEADLINE_N36_PILOT_PROTOCOL.md",
+  "schema_version": "formal_v23_batch2_result_seal_v1",
+  "source_artifact_sha256": {
+    "batch2_canonical_keys.jsonl": {
+      "bytes": 59904,
+      "sha256": "93ca937255e522dbac6c0ff4aa69f2e6d0ba70313bd3c53720fac201408d2ab0"
+    },
+    "batch2_core_mixed_manifest.json": {
+      "bytes": 4373,
+      "sha256": "e85ae6296d3db14cf9b41f43f7e394abee4bfadac8f00a3805ff08eda1a67713"
+    },
+    "batch2_rank_difficulty.csv": {
+      "bytes": 6596,
+      "sha256": "cbc6a559f032d5c5cea256777b74a514880698e63f1ebac187741dd04410bd14"
+    },
+    "cumulative_core_mixed_manifest.json": {
+      "bytes": 24377,
+      "sha256": "a3c580be90c76fe785efbdf053e34e7dacefeff003c56f65f4422496a0f1ec7d"
+    },
+    "cumulative_family_counts.json": {
+      "bytes": 1004,
+      "sha256": "fe79d16e8e7cb85fb6a638733a59a34a0510349fefa335c1b0de5183e80ab595"
+    },
+    "source/formal_v23_h8_screen_events.jsonl": {
+      "file_present": false,
+      "interpretation": "Runner-defined absent-ledger semantics are an empty event sequence; Batch-2 summary independently records 0 failures and 0 retries.",
+      "raw_sha256": null,
+      "semantic_empty_jsonl_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "semantic_event_count": 0
+    },
+    "source/formal_v23_h8_screen_rollouts.jsonl": {
+      "bytes": 2383576,
+      "sha256": "cf1a4389de0e67dbd9fa7246ca6ff71cd3d3a25822fa44dfc0a38c09dc35a6b5"
+    },
+    "source/formal_v23_h8_screen_summary.json": {
+      "bytes": 12980,
+      "sha256": "1f8c1c950e4d78a28dafd6a298803fec67eff1d211981d8514137633f5c85a97"
+    },
+    "source/runner.stdout.log": {
+      "bytes": 149032,
+      "sha256": "5438024e891d4e02a3a583cdecad97fe6960b300497b5814ec92301da7e06ac0"
+    }
+  },
+  "status": "FORMAL_V23_BATCH2_SEALED_BATCH3_DEFERRED_FOR_MONDAY_PILOT"
+}
