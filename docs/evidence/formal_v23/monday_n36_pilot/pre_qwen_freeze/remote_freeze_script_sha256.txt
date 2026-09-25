@@ -1,0 +1,11 @@
+script: scripts/formal_v23_monday_pilot_remote_freeze.py
+sha256: b17767785540ab86a5f35a11e32543400b0682f4ed00c0525c8a124c68c8220b
+remote_copy: /mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/code/formal_v23_monday_pilot_remote_freeze.py
+remote_sha256: b17767785540ab86a5f35a11e32543400b0682f4ed00c0525c8a124c68c8220b
+preflight_status: MONDAY_N36_REMOTE_ASSET_PREFLIGHT_PASS
+model_calls: 0
+optimizer_updates: 0
+critic_calls: 0
+teacher_forwards: 0
+blind_evaluation_trajectories: 0
+formal_evaluation_trajectories: 0

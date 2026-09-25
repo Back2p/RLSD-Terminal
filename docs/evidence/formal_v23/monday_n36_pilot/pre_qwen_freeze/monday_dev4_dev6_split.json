@@ -1,0 +1,270 @@
+{
+  "canonical_split_sha256": "8418e6dfb7b3408ca3ef3033a349c10c5bf34ef2e7164c287735ab2235afc2dd",
+  "classifier_sha256": "008ccb18f6078329c2a15589c4c4785ed2326ba1fde6970f280910805e3fd1d4",
+  "classifier_version": "formal_v23_primary_family_rules_v2_instruction_only",
+  "counters": {
+    "blind_evaluation_trajectories": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "teacher_forwards": 0
+  },
+  "dev4": [
+    {
+      "instruction_sha256": "c28ea368ea706e6dda6ef561cc2646741747f0ca6b876b2299b6112ad9bbdd98",
+      "matched_features": [
+        "json"
+      ],
+      "primary_family": "DATA_PROCESSING",
+      "recomputed_sif_sha256": "670163db01af101c6a4b2af7454f89668c7fe55fd087a9c81f6888db60ded74f",
+      "recomputed_source_tree_sha256": "178224297bfcfbe4b33baa85e57ca9faf63b55d64b34a597899b053c7c33457b",
+      "sif": {
+        "bytes": 51056640,
+        "path": "/mnt/data/ywj/formal_v22_endless_readiness/staged/task_000000_015c9641/container.sif",
+        "sha256": "670163db01af101c6a4b2af7454f89668c7fe55fd087a9c81f6888db60ded74f"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/formal_v22_endless_readiness/task_000000_015c9641",
+      "source_tree_sha256": "178224297bfcfbe4b33baa85e57ca9faf63b55d64b34a597899b053c7c33457b",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_015c9641",
+      "task_index": 0
+    },
+    {
+      "instruction_sha256": "adc72ce1c43383b5b8ae820e36ee7c7b4786f64bcf8d3548422b2b46f62ff1f2",
+      "matched_features": [
+        "text"
+      ],
+      "primary_family": "TEXT_PROCESSING",
+      "recomputed_sif_sha256": "d7a524cbde6877a40df3f40a806b615a438343e6a6d035d0c271e7518132ce4c",
+      "recomputed_source_tree_sha256": "ce708bcc7ec15255e62fa7a4ba9eeeff73debc135892fc88a11f229c6e0aaf09",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_0228cd64.sif",
+        "sha256": "d7a524cbde6877a40df3f40a806b615a438343e6a6d035d0c271e7518132ce4c"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_0228cd64",
+      "source_tree_sha256": "ce708bcc7ec15255e62fa7a4ba9eeeff73debc135892fc88a11f229c6e0aaf09",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_0228cd64",
+      "task_index": 2
+    },
+    {
+      "instruction_sha256": "c58e5e8d318d1e1530bc3443bc57e11c1a81518d91c450705bfd2fa140ced86c",
+      "matched_features": [
+        "database",
+        "table"
+      ],
+      "primary_family": "DATABASE_OPERATIONS",
+      "recomputed_sif_sha256": "4624a4833c64117a270d67d98c43ca58d5dbc678787725cd35337033dae38eba",
+      "recomputed_source_tree_sha256": "75d57215b2f249cec1a431190bdb5effde27de21787cb1a24945dd150ef205bc",
+      "sif": {
+        "bytes": 53411840,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_02943f57.sif",
+        "sha256": "4624a4833c64117a270d67d98c43ca58d5dbc678787725cd35337033dae38eba"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_02943f57",
+      "source_tree_sha256": "75d57215b2f249cec1a431190bdb5effde27de21787cb1a24945dd150ef205bc",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_02943f57",
+      "task_index": 3
+    },
+    {
+      "instruction_sha256": "bfec0e2a6f991a3e39d6a78c650691de361046e07c8dbdaa626f66e54427511f",
+      "matched_features": [
+        "linux"
+      ],
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "recomputed_sif_sha256": "60e4cddc00be31c7ced814f2395faa52a50db27aba0823d1d30fc32ea8911606",
+      "recomputed_source_tree_sha256": "9440d6dbc3c2ef8a16a9f4bb67a1b8b20f82aa1fe241356ab63c1ff1816a7b6d",
+      "sif": {
+        "bytes": 104902656,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_0319faa5.sif",
+        "sha256": "60e4cddc00be31c7ced814f2395faa52a50db27aba0823d1d30fc32ea8911606"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_0319faa5",
+      "source_tree_sha256": "9440d6dbc3c2ef8a16a9f4bb67a1b8b20f82aa1fe241356ab63c1ff1816a7b6d",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_0319faa5",
+      "task_index": 4
+    }
+  ],
+  "dev6_eval": [
+    {
+      "instruction_sha256": "13cef02885195a4b937e0de9fc8a81af56b8e3a18e418be70d877e1aba68027a",
+      "matched_features": [
+        "csv"
+      ],
+      "primary_family": "DATA_PROCESSING",
+      "recomputed_sif_sha256": "441859c578d161ce58b84fe57994a5cafe0ce8f3d1418319ff70cbba6c959c58",
+      "recomputed_source_tree_sha256": "ac105acd6ffc28052f3651403e2b7a36af3e202c29e2987dcc6bcf8e9f971c2a",
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_01ee6df4.sif",
+        "sha256": "441859c578d161ce58b84fe57994a5cafe0ce8f3d1418319ff70cbba6c959c58"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_01ee6df4",
+      "source_tree_sha256": "ac105acd6ffc28052f3651403e2b7a36af3e202c29e2987dcc6bcf8e9f971c2a",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_01ee6df4",
+      "task_index": 1
+    },
+    {
+      "instruction_sha256": "c19b4226930c3575615807dd8c1dc6ca4b1ce0e729b0285ae45ef3716ee23de9",
+      "matched_features": [
+        "script",
+        "deployment"
+      ],
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "recomputed_sif_sha256": "c66ba205e9e569083dcddba1400c5e83db432e8bf6112a886f8e28ba22b010d8",
+      "recomputed_source_tree_sha256": "ea3f55760bf4298da14b31a34ad6fc8a5b894f015a46fdf8cca164e290e41f78",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_0326fa70.sif",
+        "sha256": "c66ba205e9e569083dcddba1400c5e83db432e8bf6112a886f8e28ba22b010d8"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_0326fa70",
+      "source_tree_sha256": "ea3f55760bf4298da14b31a34ad6fc8a5b894f015a46fdf8cca164e290e41f78",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_0326fa70",
+      "task_index": 5
+    },
+    {
+      "instruction_sha256": "6d257c93d693e123504e691ec0b70a831205de4ef0ce9f531b6d559281061eb8",
+      "matched_features": [
+        "csv",
+        "json",
+        "records"
+      ],
+      "primary_family": "DATA_PROCESSING",
+      "recomputed_sif_sha256": "ceb780dc2d478f3df4b4c748c64d6cea0e658bc3ffaebdf610376b755ff4504f",
+      "recomputed_source_tree_sha256": "812aadd41fc91aedcd8c293e8c5a1f47bc207a00fc7cda9ef8ff5cb46d2d0c96",
+      "sif": {
+        "bytes": 76926976,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_03444611.sif",
+        "sha256": "ceb780dc2d478f3df4b4c748c64d6cea0e658bc3ffaebdf610376b755ff4504f"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_03444611",
+      "source_tree_sha256": "812aadd41fc91aedcd8c293e8c5a1f47bc207a00fc7cda9ef8ff5cb46d2d0c96",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_03444611",
+      "task_index": 6
+    },
+    {
+      "instruction_sha256": "9a525e70359968c45841ce9d32151ca33979bfc65bc6982d83f212d8f2b5654b",
+      "matched_features": [
+        "csv",
+        "dataset"
+      ],
+      "primary_family": "DATA_PROCESSING",
+      "recomputed_sif_sha256": "b55ef25899e40d1fa5f45006a3fc324aa41aa050b389750a5d197cca4773d793",
+      "recomputed_source_tree_sha256": "0a07a1a876eaf839cc73666dfa16cb3db47c90277314b15c247d9917a9160f70",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_034899ca.sif",
+        "sha256": "b55ef25899e40d1fa5f45006a3fc324aa41aa050b389750a5d197cca4773d793"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_034899ca",
+      "source_tree_sha256": "0a07a1a876eaf839cc73666dfa16cb3db47c90277314b15c247d9917a9160f70",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_034899ca",
+      "task_index": 7
+    },
+    {
+      "instruction_sha256": "f2771925d91e2c38a936e833285d84b6c70e0be16f0d67fb3fce47c048281721",
+      "matched_features": [
+        "linux",
+        "service"
+      ],
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "recomputed_sif_sha256": "63c1208259f650ed4a9ff464145a644ac2fe4fbca267d5dca9369be625c523dd",
+      "recomputed_source_tree_sha256": "90892f08dc4856e51fbf1993d9247bf32231444a07fff17e108c03dfa822d7f2",
+      "sif": {
+        "bytes": 104898560,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_036e5aea.sif",
+        "sha256": "63c1208259f650ed4a9ff464145a644ac2fe4fbca267d5dca9369be625c523dd"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_036e5aea",
+      "source_tree_sha256": "90892f08dc4856e51fbf1993d9247bf32231444a07fff17e108c03dfa822d7f2",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_036e5aea",
+      "task_index": 8
+    },
+    {
+      "instruction_sha256": "c7a5e01c97bd8b204df6f773018fd549c0d0339f715241a5b3805dfdc6a8c985",
+      "matched_features": [
+        "archive"
+      ],
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "recomputed_sif_sha256": "37cfbf694b55e9f38bbceb4ebab24533d204a8a46cfb227c9976f519d83fac1c",
+      "recomputed_source_tree_sha256": "7d617d7a833f05239c2bda73a740ea3de484d8369ef4314eeeb1ad25f4e0b1f6",
+      "sif": {
+        "bytes": 49565696,
+        "path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/sif/task_000000_03886675.sif",
+        "sha256": "37cfbf694b55e9f38bbceb4ebab24533d204a8a46cfb227c9976f519d83fac1c"
+      },
+      "sif_sha256_match": true,
+      "source_path": "/mnt/data/ywj/rlsd_reproduction_20260907/formal_v22_endless_fresh_canary/source/task_000000_03886675",
+      "source_tree_sha256": "7d617d7a833f05239c2bda73a740ea3de484d8369ef4314eeeb1ad25f4e0b1f6",
+      "source_tree_sha256_match": true,
+      "task_id": "task_000000_03886675",
+      "task_index": 9
+    }
+  ],
+  "evaluation": {
+    "seeds": [
+      311,
+      313
+    ],
+    "task_count": 6,
+    "total_trajectories": 60,
+    "trajectories_per_checkpoint": 12
+  },
+  "family_counts_dev10": {
+    "ARCHIVE_COMPRESSION": 1,
+    "DATABASE_OPERATIONS": 1,
+    "DATA_PROCESSING": 4,
+    "SCRIPTING_AUTOMATION": 1,
+    "SYSTEM_TOOLING_OTHER": 2,
+    "TEXT_PROCESSING": 1
+  },
+  "family_counts_dev4": {
+    "DATABASE_OPERATIONS": 1,
+    "DATA_PROCESSING": 1,
+    "SYSTEM_TOOLING_OTHER": 1,
+    "TEXT_PROCESSING": 1
+  },
+  "family_counts_dev6": {
+    "ARCHIVE_COMPRESSION": 1,
+    "DATA_PROCESSING": 3,
+    "SCRIPTING_AUTOMATION": 1,
+    "SYSTEM_TOOLING_OTHER": 1
+  },
+  "method_gate": {
+    "horizon": 8,
+    "optimizer_updates_per_trainable_method": 1,
+    "rollouts_per_task": 4,
+    "tasks": 4
+  },
+  "pilot_train_manifest_sha256": "cb4a0b8d6dea5c7d38a98612df9c82f0cf824a9c228498d2f126d94852d2d3a4",
+  "schema_version": "formal_v23_monday_dev4_method_gate_manifest_v1",
+  "selection_rule": "choose 4 of exposed DEV10 maximizing unique instruction-only primary families; tie-break lexicographically by ascending task_index; freeze other 6 as Monday pilot evaluation",
+  "source_dev10_sha256": "17d7e9bb4ea2fb6004f33c122d1ac621ef95e171f92cfacfed17c4c08636ba60",
+  "split_overlap": {
+    "blind_dev10": 0,
+    "blind_train": 0,
+    "dev4_dev6": 0,
+    "train_dev4": 0,
+    "train_dev6": 0
+  },
+  "status": "MONDAY_DEV4_DEV6_SPLIT_FROZEN_SOURCE_PREFLIGHT_PASS"
+}

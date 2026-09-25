@@ -1,0 +1,133 @@
+{
+  "counters": {
+    "blind_evaluation_trajectories": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "dev10_family_counts": {
+    "ARCHIVE_COMPRESSION": 1,
+    "DATABASE_OPERATIONS": 1,
+    "DATA_PROCESSING": 4,
+    "SCRIPTING_AUTOMATION": 1,
+    "SYSTEM_TOOLING_OTHER": 2,
+    "TEXT_PROCESSING": 1
+  },
+  "dev10_tasks_verified": 10,
+  "dev4_family_counts": {
+    "DATABASE_OPERATIONS": 1,
+    "DATA_PROCESSING": 1,
+    "SYSTEM_TOOLING_OTHER": 1,
+    "TEXT_PROCESSING": 1
+  },
+  "dev4_task_ids": [
+    "task_000000_015c9641",
+    "task_000000_0228cd64",
+    "task_000000_02943f57",
+    "task_000000_0319faa5"
+  ],
+  "dev6_family_counts": {
+    "ARCHIVE_COMPRESSION": 1,
+    "DATA_PROCESSING": 3,
+    "SCRIPTING_AUTOMATION": 1,
+    "SYSTEM_TOOLING_OTHER": 1
+  },
+  "dev6_task_ids": [
+    "task_000000_01ee6df4",
+    "task_000000_0326fa70",
+    "task_000000_03444611",
+    "task_000000_034899ca",
+    "task_000000_036e5aea",
+    "task_000000_03886675"
+  ],
+  "host": "lh4090-node031",
+  "qwen3_8b_bytes_verified": 16392983007,
+  "qwen_files_verified": {
+    "config.json": {
+      "bytes": 728,
+      "match": true,
+      "sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+    },
+    "generation_config.json": {
+      "bytes": 239,
+      "match": true,
+      "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+    },
+    "model-00001-of-00005.safetensors": {
+      "bytes": 3996250744,
+      "match": true,
+      "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+    },
+    "model-00002-of-00005.safetensors": {
+      "bytes": 3993160032,
+      "match": true,
+      "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+    },
+    "model-00003-of-00005.safetensors": {
+      "bytes": 3959604768,
+      "match": true,
+      "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+    },
+    "model-00004-of-00005.safetensors": {
+      "bytes": 3187841392,
+      "match": true,
+      "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+    },
+    "model-00005-of-00005.safetensors": {
+      "bytes": 1244659840,
+      "match": true,
+      "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 32878,
+      "match": true,
+      "sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc"
+    },
+    "tokenizer.json": {
+      "bytes": 11422654,
+      "match": true,
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "tokenizer_config.json": {
+      "bytes": 9732,
+      "match": true,
+      "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    }
+  },
+  "schema_version": "formal_v23_monday_n36_remote_preflight_report_v1",
+  "source_provenance": {
+    "blind_manifest_sha256s": {
+      "blind_alternate_8.json": "2d063ac4a6e70503d383777e92e5480d11ab7dbdc219b90b511561f4ad48447e",
+      "blind_primary_16.json": "46055d031490ecc727f39bdef630c549f8cc5f70141ab8bae85a9d610df5987b"
+    },
+    "classifier_sha256": "008ccb18f6078329c2a15589c4c4785ed2326ba1fde6970f280910805e3fd1d4",
+    "dev10_input_sha256": "e913b177b1e49d1f6d0f3f98c34e8e67632b2aee132ff8003b780968ff2de6ae",
+    "model_identity_sha256": "eebb3e2134d78ba449a194b15055eb4759b2b623de1acaef23e97088888aa2e7",
+    "source_manifest_sha256s": {
+      "formal_v23_h8_batch1_source_resolution_manifest.json": "9430bcf250e3e65f0b1e8e697dd553c92413873893c291a70865c3d2290b3b48",
+      "formal_v23_h8_batch2_source_resolution_manifest.json": "f887ada2f532afafe9c8989a5e72fe6c617b540772fdea489f69a8a80df7dc88",
+      "formal_v23_h8_source_resolution_manifest.json": "f4b80d35681b004c42795e3836ce4cdfb7c417c23439d029c56c1c4fdb28a98d"
+    },
+    "train_draft_sha256": "184e155a30ce013b7bd7c85fda9a9d9e29bf3aa5a1967383ce72d2d76c8efdcd",
+    "type_manifest_sha256s": {
+      "formal_v23_h8_batch1_candidate_type_manifest.json": "a9847d83d24d080fcf9a38acd417db08d90fa28328fb2efc7f662acd7aa335df",
+      "formal_v23_h8_batch2_candidate_type_manifest.json": "7e044774dc4ad0da514243e43b23762bb47ce7122c60c6e063a3a3ed4a0ceeda",
+      "formal_v23_h8_candidate_type_manifest.json": "b39676581cab5ca6f94c89a73060fb3fd168bbc41b71c027c6aa07d64cd17639"
+    }
+  },
+  "status": "MONDAY_N36_REMOTE_ASSET_PREFLIGHT_PASS",
+  "train_family_counts": {
+    "ARCHIVE_COMPRESSION": 9,
+    "DATABASE_OPERATIONS": 3,
+    "DATA_PROCESSING": 10,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0,
+    "SCRIPTING_AUTOMATION": 5,
+    "SYSTEM_TOOLING_OTHER": 7,
+    "TEXT_PROCESSING": 2
+  },
+  "train_tasks_verified": 36
+}

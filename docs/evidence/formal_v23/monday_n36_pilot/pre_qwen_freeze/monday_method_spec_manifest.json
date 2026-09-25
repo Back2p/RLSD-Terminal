@@ -1,0 +1,52 @@
+{
+  "canonical_method_spec_sha256": "5243c31940e6e7c06cf11124d1d01e49162625f4209e6ae0a1908a834463ff0d",
+  "conditions": {
+    "GRPO": {
+      "credit_level": "trajectory",
+      "hindsight_critic": false,
+      "rlsd_teacher": false
+    },
+    "HINDSIGHT": {
+      "beta": 0.5,
+      "eps": 1e-06,
+      "hindsight_critic": true,
+      "rlsd_teacher": false,
+      "turn_clip": 1.0
+    },
+    "HINDSIGHT_RLSD": {
+      "beta": 0.5,
+      "eps": 1e-06,
+      "hindsight_critic": true,
+      "lambda": 0.5,
+      "rlsd_teacher": true,
+      "sign_source": "A_turn",
+      "token_clip": 0.2,
+      "turn_clip": 1.0
+    },
+    "PURE_RLSD": {
+      "hindsight_critic": false,
+      "lambda": 0.5,
+      "rlsd_teacher": true,
+      "teacher_target": "exact sampled response token IDs",
+      "token_clip": 0.2,
+      "turn_redistribution": false
+    }
+  },
+  "counters": {
+    "critic_calls": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "teacher_forwards": 0
+  },
+  "pilot_label": "PRELIMINARY SINGLE-SEED DEADLINE PILOT",
+  "run_order": [
+    "GRPO",
+    "PURE_RLSD",
+    "HINDSIGHT",
+    "HINDSIGHT_RLSD"
+  ],
+  "schema_version": "formal_v23_monday_n36_method_specs_v1",
+  "seed": 17,
+  "status": "SPEC_FROZEN_IMPLEMENTATION_GATE_PENDING",
+  "status_gate": "Do not start pilot optimizer update #1 unless each one-update DEV arm records the required independent diagnostics."
+}
