@@ -1,0 +1,104 @@
+{
+  "apt_archives": {
+    "complete_file_hash": true,
+    "exists": true,
+    "file_count": 0,
+    "symlink_count": 0,
+    "total_bytes": 0,
+    "tree_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unreadable_paths": []
+  },
+  "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+  "executables": {
+    "managed_python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12": {
+      "bytes": 30913848,
+      "mode": "0o775",
+      "sha256": "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526"
+    },
+    "relay/root_local_bin/apt-get": {
+      "bytes": 1723,
+      "mode": "0o755",
+      "sha256": "829a4b56569bf1ffa33fe3deb0af39b86811ddab4c0b09e121c5f1c269c5e83c"
+    },
+    "relay/root_local_bin/curl": {
+      "bytes": 651,
+      "mode": "0o755",
+      "sha256": "ac5b899dd52c7556ca75325e68980f20817265b2d45a6705dba7278b1157a766"
+    },
+    "relay/root_local_bin/env": {
+      "bytes": 109,
+      "mode": "0o755",
+      "sha256": "d585bfb9c2c97301ae4d56cb90458fb091596893b48f7ecb6dc87ba8566d4985"
+    },
+    "relay/root_local_bin/uv": {
+      "bytes": 49388608,
+      "mode": "0o755",
+      "sha256": "b59310db262709ee92baf7954ef30820f1442ffa48b263f7001a236fe9004047"
+    },
+    "relay/root_local_bin/uvx": {
+      "bytes": 276,
+      "mode": "0o755",
+      "sha256": "8c37903fb60e7463ec503ee6f23171971f907c2fd529874d7ffb0a456e29f99e"
+    },
+    "relay/root_local_bin/uvx-real": {
+      "bytes": 347072,
+      "mode": "0o755",
+      "sha256": "aa106f3652c36c4510c429ab62e9271a85ac124c3b70c0f5d7397e9a76a823c5"
+    }
+  },
+  "instance_environment": {
+    "FORMAL_V23_RELAY_BIN": "/root/.local/bin",
+    "HOME": "/root",
+    "PATH": "/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "UV_CACHE_DIR": "/root/.cache/uv",
+    "UV_OFFLINE": "1",
+    "UV_PYTHON": "/root/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+    "UV_PYTHON_DOWNLOADS": "never",
+    "UV_PYTHON_INSTALL_DIR": "/root/.local/share/uv/python"
+  },
+  "managed_python": {
+    "complete_file_hash": true,
+    "exists": true,
+    "file_count": 4925,
+    "symlink_count": 1048,
+    "total_bytes": 106517923,
+    "tree_sha256": "4e87eb6dfe11fc5a6ef34facf51fceb0e6db0f8456bbdec746cd3ea51b00aa7e",
+    "unreadable_paths": []
+  },
+  "manifest_sha256": "59c2a245379ae86564837c7f64b750e7b7381702826b0efc7cb9c5db25287032",
+  "mount_contract": [
+    "relay/root_local_bin:/root/.local/bin:ro",
+    "relay/apt_archives:/var/cache/apt/archives:ro",
+    "attempt/cache:/root/.cache/uv:rw",
+    "managed_python:/root/.local/share/uv/python:ro",
+    "attempt/relay_logs:/root/formal-v23-logs:rw"
+  ],
+  "offline_policy": {
+    "UV_OFFLINE": "1",
+    "UV_PYTHON_DOWNLOADS": "never",
+    "canonical_task_verifier_bytes_modified": false,
+    "public_network_dependency_fetch": false
+  },
+  "relay_root_local_bin": {
+    "complete_file_hash": true,
+    "exists": true,
+    "file_count": 6,
+    "symlink_count": 0,
+    "total_bytes": 49738439,
+    "tree_sha256": "005183d965b77014435a02a3846c9338630b075b2ede534ad66b6b990bf5f6ed",
+    "unreadable_paths": []
+  },
+  "relay_version": "formal-v23-forward-only-offline-relay-20260922-r2",
+  "runtime_version": "formal-v23-forward-only-offline-runtime-20260922-r2",
+  "schema_version": "formal_v23_r2_offline_bundle_manifest_v1",
+  "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+  "uv_cache_seed": {
+    "complete_file_hash": true,
+    "exists": true,
+    "file_count": 2912,
+    "symlink_count": 16,
+    "total_bytes": 37462131,
+    "tree_sha256": "be14a66e26351875f65ac6cc6f28fff5807d5dafaa15baecd164e7202debbdee",
+    "unreadable_paths": []
+  }
+}

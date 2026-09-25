@@ -1,0 +1,42 @@
+{
+  "batch_number": 2,
+  "canonical_sha256": "1744417cf59c50fdfdbe88080cd947b6c19156f534818a4fa8c3740661bfac4f",
+  "modules": {
+    "batch_qualification_runner": {
+      "bytes": 52551,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/scripts/formal_v23_h8_batch_qualification.py",
+      "sha256": "c61b30dfa27bba34aad5bf1f8de3f172b74de4c62c907027439820075bd8ea0d"
+    },
+    "canonical_runtime_qualifier": {
+      "bytes": 17813,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/scripts/formal_v22_endless_fresh_runtime_qualify.py",
+      "sha256": "097303c3bc80b640d71d9451cc717a8a8467f5c301c733f89a9d68d45dab67c4"
+    },
+    "clean_pool_qualification": {
+      "bytes": 22753,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/scripts/formal_v23_clean_pool_qualification.py",
+      "sha256": "335285b317ccd368994be0bff40080dedb08b8f024f451608db92f336bd56a70"
+    },
+    "family_classifier": {
+      "bytes": 6135,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/scripts/formal_v23_task_family_classifier.py",
+      "sha256": "008ccb18f6078329c2a15589c4c4785ed2326ba1fde6970f280910805e3fd1d4"
+    },
+    "r2_forward_only_runner": {
+      "bytes": 32989,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/scripts/formal_v23_r2_forward_only_phase_a.py",
+      "sha256": "a11ca5389675c406e90b7ce3932ed24a160b20ce505ed690cf0f9ff103b1d222"
+    },
+    "task_staging_projection": {
+      "bytes": 4347,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/scripts/stage_endless_task_pool.py",
+      "sha256": "b145d46c3eca929c005e9858b308310a81cc39f831918a7c02ed87b3409b13cc"
+    },
+    "termigen_environment": {
+      "bytes": 33878,
+      "path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_002_code_4092431/src/terminal_rlsd/termigen_env.py",
+      "sha256": "c4aaeb1670a2c8da37ce3cfbef7e7dcaa83c4a7dd50d265453b87f1b57a75b41"
+    }
+  },
+  "schema_version": "formal_v23_h8_batch_qualification_implementation_identity_v1"
+}

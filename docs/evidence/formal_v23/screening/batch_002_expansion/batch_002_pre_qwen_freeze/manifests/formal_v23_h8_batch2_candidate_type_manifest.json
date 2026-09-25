@@ -1,0 +1,626 @@
+{
+  "candidate_stream_sha256": "e278433d3b2e96d328f919b99e26ff37ee5fffd0ae5b413122f54ebdaaf495f3",
+  "canonical_manifest_sha256": "48ede1bb60475c4eaee4605e676ac1a315a7d4c358bcdbbc4615eecbb1cbe28f",
+  "classifier_script_sha256": "008ccb18f6078329c2a15589c4c4785ed2326ba1fde6970f280910805e3fd1d4",
+  "classifier_version": "formal_v23_primary_family_rules_v2_instruction_only",
+  "family_order": [
+    "FILE_OPERATIONS",
+    "LOG_MANAGEMENT",
+    "DATA_PROCESSING",
+    "TEXT_PROCESSING",
+    "SCRIPTING_AUTOMATION",
+    "ARCHIVE_COMPRESSION",
+    "DATABASE_OPERATIONS",
+    "SYSTEM_TOOLING_OTHER"
+  ],
+  "implementation_identity_sha256": "1744417cf59c50fdfdbe88080cd947b6c19156f534818a4fa8c3740661bfac4f",
+  "model_calls_before_freeze": 0,
+  "records": [
+    {
+      "matched_features": [
+        "script",
+        "shell"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "b063b0b0f075807a864ac824ebd2914f78631115c0fb920448ce73634ac4df66",
+        "task.json": "ade3e52742d7b19ef3d575e94eddecfdd8ccfe0c21ec8ececbc366877f6d6509",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "b063b0b0f075807a864ac824ebd2914f78631115c0fb920448ce73634ac4df66",
+      "ordered_index": 291,
+      "outcome_independent": true,
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "screen_rank": 129,
+      "source_relative_path": "task_000000_115ec885",
+      "task_id": "task_000000_115ec885",
+      "task_tree_sha256": "8f7b6fe0985e12e9e1abb6575d81226748a1980dab779e981100376402242ae6"
+    },
+    {
+      "matched_features": [
+        "csv"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "f558deb65c539cfb234f50d2c2537c3b2c3111cfac82e781584968e9f93709ee",
+        "task.json": "6f5b18b1ff0c613c86d78cf6d541564298cefcb7aa5ed68650f05d512898eeaf",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "f558deb65c539cfb234f50d2c2537c3b2c3111cfac82e781584968e9f93709ee",
+      "ordered_index": 292,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 130,
+      "source_relative_path": "task_000000_190ace1f",
+      "task_id": "task_000000_190ace1f",
+      "task_tree_sha256": "1f9fb2af84f59cdc8028ec8bf7e57e1b00b4b72de34940a26734e20e605f8daa"
+    },
+    {
+      "matched_features": [
+        "csv",
+        "json"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "6e6e1f9c00d25bfe1fe4aef59f674e01bb9c93eee58178ba0bf227da266d0654",
+        "task.json": "e925dc07b72d1a75782688edf595d59cd78746d58e5a7f1775def730e556a32e",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "6e6e1f9c00d25bfe1fe4aef59f674e01bb9c93eee58178ba0bf227da266d0654",
+      "ordered_index": 293,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 131,
+      "source_relative_path": "task_000000_a7d297b7",
+      "task_id": "task_000000_a7d297b7",
+      "task_tree_sha256": "f0e762d5234ea4ffa8c7482d110ab96a63e9a551e72b81ba352ecb7920569015"
+    },
+    {
+      "matched_features": [
+        "archive",
+        "tar",
+        "gzip"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "27946e042bbe9c3c2ca575c293e7c913293b9bedd41c99f7577a95972cfeab4f",
+        "task.json": "6ebfff7a4b6b92a9539e6b5c732212b1c4cd773658e880e4fd7ce6c962edc199",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "27946e042bbe9c3c2ca575c293e7c913293b9bedd41c99f7577a95972cfeab4f",
+      "ordered_index": 294,
+      "outcome_independent": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "screen_rank": 132,
+      "source_relative_path": "task_000000_fa474544",
+      "task_id": "task_000000_fa474544",
+      "task_tree_sha256": "1060a29588c19b8b7559992548478e2feffc29fbe4a5c31080acc6e65dbd8fe9"
+    },
+    {
+      "matched_features": [
+        "http"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "11b08bcb5db84be515bc52942f946be163d94a6de053c07797d1574d8f68f188",
+        "task.json": "aa693d8505b3444e63e61df0454b05994f6322ad22add452fb41ea35be8ff7ae",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "11b08bcb5db84be515bc52942f946be163d94a6de053c07797d1574d8f68f188",
+      "ordered_index": 295,
+      "outcome_independent": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "screen_rank": 133,
+      "source_relative_path": "task_000000_1e8beefb",
+      "task_id": "task_000000_1e8beefb",
+      "task_tree_sha256": "5c2693f467a88e19ad47e2c24fee05be391ce4953d173da59f61ecf83029ce22"
+    },
+    {
+      "matched_features": [
+        "linux"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "066e7498f4ae9f14950f18ec5340d524451a1664b00d75a9baf5de4c84677a03",
+        "task.json": "62db781726ea3a975ea9009935422d46d39d962b23a0b9e0530d6855a5e81545",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "066e7498f4ae9f14950f18ec5340d524451a1664b00d75a9baf5de4c84677a03",
+      "ordered_index": 297,
+      "outcome_independent": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "screen_rank": 134,
+      "source_relative_path": "task_000000_bab8e41e",
+      "task_id": "task_000000_bab8e41e",
+      "task_tree_sha256": "d44f29912a786ff128fc3e1f6f124517ac74c388ed1adc6148444431d1c424aa"
+    },
+    {
+      "matched_features": [
+        "tar",
+        "backup"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "af6dfb53694456c3d8cb71fb76c7de7ca00a8f86f5082ad5ed1d5ad42d5e07c3",
+        "task.json": "fab57e27a2af16b0d5b4f8b64e3cd1e416d750ff2d1728ed6652ab97823cedf9",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "af6dfb53694456c3d8cb71fb76c7de7ca00a8f86f5082ad5ed1d5ad42d5e07c3",
+      "ordered_index": 298,
+      "outcome_independent": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "screen_rank": 135,
+      "source_relative_path": "task_000000_a539b78a",
+      "task_id": "task_000000_a539b78a",
+      "task_tree_sha256": "147c7ae6c1dd2a78a9d91cb9a4d32aceb991f4f1e5a9c09a5d31847e17b80c83"
+    },
+    {
+      "matched_features": [
+        "json"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "468f0fe1bed683667befda7ec22b90736670972e09a01fbc43a34d460257bb25",
+        "task.json": "8a814d229774e30a60fb32b00903ff768b2c02ec37ac86033a0be1203810ed40",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "468f0fe1bed683667befda7ec22b90736670972e09a01fbc43a34d460257bb25",
+      "ordered_index": 300,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 136,
+      "source_relative_path": "task_000000_f6624c46",
+      "task_id": "task_000000_f6624c46",
+      "task_tree_sha256": "ed3680e1eb4bccf3ce1dff235152c0ef085549afcd81d7934dc80f7c73d14819"
+    },
+    {
+      "matched_features": [
+        "csv"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "b2bda2e6aae780a4d7dc3be65763d6ae720ae971dae5a9296d1e9946eb0b0632",
+        "task.json": "127df9d8753b377bf756bff5f4deadbb2e0ac07b9b0869dd8e948ca15d1a64e3",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "b2bda2e6aae780a4d7dc3be65763d6ae720ae971dae5a9296d1e9946eb0b0632",
+      "ordered_index": 301,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 137,
+      "source_relative_path": "task_000000_b9bd927f",
+      "task_id": "task_000000_b9bd927f",
+      "task_tree_sha256": "dd40242971e4726c24e786d3ee431a057c9d016f2242ac0d4f359c8181ea7570"
+    },
+    {
+      "matched_features": [
+        "table"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "942c1770dafb6b932a1ba236dd75d2a221ac8ee2c7ebb6a4ca0b129661a7c7a9",
+        "task.json": "ac85db070a5f52556550dddd568cfa0ab00b74a954ae0cb926e0c13b475ebeff",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "942c1770dafb6b932a1ba236dd75d2a221ac8ee2c7ebb6a4ca0b129661a7c7a9",
+      "ordered_index": 302,
+      "outcome_independent": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "screen_rank": 138,
+      "source_relative_path": "task_000000_952b8148",
+      "task_id": "task_000000_952b8148",
+      "task_tree_sha256": "61137b10a2ad414bc08f8b71e78e6238abb57740c1835902d983b134a9a051ca"
+    },
+    {
+      "matched_features": [
+        "csv"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "346f3b39397fbc92c50cf16ea13f890cfc75c6e3f8c5b127d3af6ea8dd706d1e",
+        "task.json": "47783ef00ff285cbe4882937f142951d1d230089b6a244a8f6ee3fe4b14e8648",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "346f3b39397fbc92c50cf16ea13f890cfc75c6e3f8c5b127d3af6ea8dd706d1e",
+      "ordered_index": 303,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 139,
+      "source_relative_path": "task_000000_7626268e",
+      "task_id": "task_000000_7626268e",
+      "task_tree_sha256": "3d9235f2d5af8f9960ee15a5d2fec4bef9600e8424e9076ed6454f710b8cdd20"
+    },
+    {
+      "matched_features": [
+        "json"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "480c57248808967b17bcbcf93acbdc39a87784adccfe67e45c34edf2a708ca48",
+        "task.json": "b0402507a89c09fbedeae12b3ea21babe9220d615c11ff7eee3e9230717c6a2f",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "480c57248808967b17bcbcf93acbdc39a87784adccfe67e45c34edf2a708ca48",
+      "ordered_index": 305,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 140,
+      "source_relative_path": "task_000000_0ace257b",
+      "task_id": "task_000000_0ace257b",
+      "task_tree_sha256": "4b4ffcc9c26acffd62f0837f19826d93ffddf86af5da882f52b34c04f3dfce00"
+    },
+    {
+      "matched_features": [
+        "deployment"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "f68cad753dccd5b11376624471b46875b652d25abb7cc4b01de26cd74c67926f",
+        "task.json": "eb982bde6163d8788cbd355accd9412925300bc2c31b717238ea6cc1d7c516b4",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "f68cad753dccd5b11376624471b46875b652d25abb7cc4b01de26cd74c67926f",
+      "ordered_index": 308,
+      "outcome_independent": true,
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "screen_rank": 141,
+      "source_relative_path": "task_000000_9e0e02a7",
+      "task_id": "task_000000_9e0e02a7",
+      "task_tree_sha256": "7debc5ce12d5561bc5467ecb47697780abb6784024cef1f9d7954e84052f8f40"
+    },
+    {
+      "matched_features": [
+        "json"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "941fcbaea24e2334f48d92f1d6e57f573b1f0f3f39657d1343b5fa5a05e11110",
+        "task.json": "9c6e0d0170449d9896a7a460f84e94c9e858189c2a051d584e35646625845da5",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "941fcbaea24e2334f48d92f1d6e57f573b1f0f3f39657d1343b5fa5a05e11110",
+      "ordered_index": 309,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 142,
+      "source_relative_path": "task_000000_38c1975a",
+      "task_id": "task_000000_38c1975a",
+      "task_tree_sha256": "112093adaf508acd829ed87f6eab39e7ace635daada4f29135eb3de7ba8a4545"
+    },
+    {
+      "matched_features": [
+        "database",
+        "sqlite",
+        "sql query",
+        "sql",
+        "table"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "adf6dc07c791d1a06525a748ee9c1ac16a063c1e63d18e538e4949e31199db15",
+        "task.json": "5706e61e7b85587e15eec161d36e6b072d856feefaa446f694bebfa24364b9d2",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "adf6dc07c791d1a06525a748ee9c1ac16a063c1e63d18e538e4949e31199db15",
+      "ordered_index": 310,
+      "outcome_independent": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "screen_rank": 143,
+      "source_relative_path": "task_000000_fe3dac06",
+      "task_id": "task_000000_fe3dac06",
+      "task_tree_sha256": "14e3949c78bb96cefeb195b00ab9c2b5658778199374128a113cc5f7852b3da7"
+    },
+    {
+      "matched_features": [
+        "linux"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "ed96f3de17a13bb079b32ae8312c44f2827bfc3698cceea310d9a4d1bde9d44b",
+        "task.json": "e7b076cf8d208f8657478b0f0a0104c9e67412e3669b68efe03db5941288674f",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "ed96f3de17a13bb079b32ae8312c44f2827bfc3698cceea310d9a4d1bde9d44b",
+      "ordered_index": 311,
+      "outcome_independent": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "screen_rank": 144,
+      "source_relative_path": "task_000000_1538a5dd",
+      "task_id": "task_000000_1538a5dd",
+      "task_tree_sha256": "4ea6618865655d5a5df09096005455bc388f7ffc73a4d0a96472ce9c0b0fbc18"
+    },
+    {
+      "matched_features": [
+        "database"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "a98df65bd74d02a4cca68e11f1af00a473c7d4a4ba5ff675d408ac7db1d0887b",
+        "task.json": "506c766592a0ebdb683dc52f9e5b4ab19c3dcff418d4127f2c3992d83469e2c7",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "a98df65bd74d02a4cca68e11f1af00a473c7d4a4ba5ff675d408ac7db1d0887b",
+      "ordered_index": 313,
+      "outcome_independent": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "screen_rank": 145,
+      "source_relative_path": "task_000000_6ea5e73a",
+      "task_id": "task_000000_6ea5e73a",
+      "task_tree_sha256": "400c1ce3c01863af499f335f6119d4f74c72a9dc1d245f0dc9644c44f834e7b5"
+    },
+    {
+      "matched_features": [
+        "csv"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "92f7f87dd4d2fb9b3026648b7d3ad72f7906c4d52426b4acbd1dbfe4ac8e4bda",
+        "task.json": "3c953776c3f64d57da4d14312af007b5e30f41dcf8382faf8c9fa7c97108a0df",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "92f7f87dd4d2fb9b3026648b7d3ad72f7906c4d52426b4acbd1dbfe4ac8e4bda",
+      "ordered_index": 315,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 146,
+      "source_relative_path": "task_000000_23df8ab8",
+      "task_id": "task_000000_23df8ab8",
+      "task_tree_sha256": "f846bacc26a42b5ddd8fb5847a4df1d531261c7ff03fb43c1521586534bf005d"
+    },
+    {
+      "matched_features": [
+        "csv",
+        "dataset"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "1c374525f516fcc995b2718aef9c48e3231a88026f54969d8f610f42cfd5bd88",
+        "task.json": "23f5a81a03b8d635021e7336562da04d41e526256c2cc7c415d00d3e96cb510e",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "1c374525f516fcc995b2718aef9c48e3231a88026f54969d8f610f42cfd5bd88",
+      "ordered_index": 316,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 147,
+      "source_relative_path": "task_000000_9c114cfa",
+      "task_id": "task_000000_9c114cfa",
+      "task_tree_sha256": "87f6c88bc733369446a41e06b33f8d448149f8c39596de7ce1652b91fbee6dfa"
+    },
+    {
+      "matched_features": [
+        "database",
+        "sqlite",
+        "table"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "cdd5085812290316c563f6b22664443118b0d0ddcb6f2144036f6acc881705b0",
+        "task.json": "3403b5ba7849dfbfcc37bdb739ed324cb2f867085c261a049ddeda875dc857a0",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "cdd5085812290316c563f6b22664443118b0d0ddcb6f2144036f6acc881705b0",
+      "ordered_index": 317,
+      "outcome_independent": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "screen_rank": 148,
+      "source_relative_path": "task_000000_176d0aa4",
+      "task_id": "task_000000_176d0aa4",
+      "task_tree_sha256": "182fbeda1211d7c233513ce01aa2f4f9f9f2f9bc86cb6d97ef303f6d8a7805a2"
+    },
+    {
+      "matched_features": [
+        "backup"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "12a667eb6ba759dfe2cf4b9f79f3bc256d64e95c559a6cd525071af09f0d179f",
+        "task.json": "48744b530285b330101c75373b760e99510694ff20a83007e73eeadd23243fc9",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "12a667eb6ba759dfe2cf4b9f79f3bc256d64e95c559a6cd525071af09f0d179f",
+      "ordered_index": 318,
+      "outcome_independent": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "screen_rank": 149,
+      "source_relative_path": "task_000000_8af5ddca",
+      "task_id": "task_000000_8af5ddca",
+      "task_tree_sha256": "3ddae4c325a9304f9429133843f152dd6dcc21584021b1ed736e6be2a88f9e70"
+    },
+    {
+      "matched_features": [
+        "dataset"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "42bb5380efe185e5415e1b343011f8f1e651de4ced683a4ce851a453b049c030",
+        "task.json": "11abf4732930ffaf34716b7a1181325b2ae8eda1c1c1c4f4ff631b9cd462dfd9",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "42bb5380efe185e5415e1b343011f8f1e651de4ced683a4ce851a453b049c030",
+      "ordered_index": 319,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 150,
+      "source_relative_path": "task_000000_8357d5ef",
+      "task_id": "task_000000_8357d5ef",
+      "task_tree_sha256": "eba6c5448fe758834c775021f19d02a94530b096628da3b693b09c20586c5833"
+    },
+    {
+      "matched_features": [
+        "api"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "d914ca8aedc09e08d7dc2fc4782d3290ba5c3c55e7f507c444bdd8eb023ce587",
+        "task.json": "b4eea27a69430ec10b8239432faf8450af33fc8f19d3c4366873816b168ab027",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "d914ca8aedc09e08d7dc2fc4782d3290ba5c3c55e7f507c444bdd8eb023ce587",
+      "ordered_index": 320,
+      "outcome_independent": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "screen_rank": 151,
+      "source_relative_path": "task_000000_b0f2206c",
+      "task_id": "task_000000_b0f2206c",
+      "task_tree_sha256": "e411f6206a440d0a58eb6c8603dbf9bf41085726d826f4624cd07ecf6648acd6"
+    },
+    {
+      "matched_features": [
+        "script",
+        "automation"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "a21d16e90cf89e5262841c6ab605611c4952b71481b0153c5c3dc36b816408ea",
+        "task.json": "efec2dc4b7eaa9915c934f205819fd45e17aa1428d7f338b35f9229e6358ad0f",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "a21d16e90cf89e5262841c6ab605611c4952b71481b0153c5c3dc36b816408ea",
+      "ordered_index": 321,
+      "outcome_independent": true,
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "screen_rank": 152,
+      "source_relative_path": "task_000000_372b6b88",
+      "task_id": "task_000000_372b6b88",
+      "task_tree_sha256": "e078f51797e9c556698b654389588e16c960db1ebf3970e71fb080c4bf20663b"
+    },
+    {
+      "matched_features": [
+        "csv",
+        "json"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "5d86261870dc786fd4ed5f6117f8bbe05b7477af76a305907437e0af7c15c6cc",
+        "task.json": "6d8f27062183be51eb8aa2913bd1b0396f994ddb6dbfb5cc72510f0f430a3fd9",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "5d86261870dc786fd4ed5f6117f8bbe05b7477af76a305907437e0af7c15c6cc",
+      "ordered_index": 323,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 153,
+      "source_relative_path": "task_000000_ecaa61ad",
+      "task_id": "task_000000_ecaa61ad",
+      "task_tree_sha256": "7fc73047c09d8e8620bdcbe0b3c0eef6d647be1c67b1b6dfb1040d51f977e255"
+    },
+    {
+      "matched_features": [
+        "api",
+        "service"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "9f47a19ef17803cff903489a6a535010705fe623847f83ee014e685fefb17fdc",
+        "task.json": "9c799758af268954ef6949251f4b969347e881c5accc2fabc161ac17891e094c",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "9f47a19ef17803cff903489a6a535010705fe623847f83ee014e685fefb17fdc",
+      "ordered_index": 325,
+      "outcome_independent": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "screen_rank": 154,
+      "source_relative_path": "task_000000_557e9dee",
+      "task_id": "task_000000_557e9dee",
+      "task_tree_sha256": "b2475d9ec94093960b66b620aafa0ac62dda3d7def04649554448b782a833d10"
+    },
+    {
+      "matched_features": [
+        "csv",
+        "dataset"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "b516af9c91862600cc30b913003962a48cc454458722c8031d4dce352a0d7cd5",
+        "task.json": "eb74e439a26fa56af85d29de9b381e0962e27dd41f432226c4d51b838959fcc1",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "b516af9c91862600cc30b913003962a48cc454458722c8031d4dce352a0d7cd5",
+      "ordered_index": 326,
+      "outcome_independent": true,
+      "primary_family": "DATA_PROCESSING",
+      "screen_rank": 155,
+      "source_relative_path": "task_000000_fa145eaf",
+      "task_id": "task_000000_fa145eaf",
+      "task_tree_sha256": "e49076fb24df2b3aa7defd5ed1e0fa22b52c5a3cc5f6a6c337e27eafcd282808"
+    },
+    {
+      "matched_features": [
+        "tar",
+        "backup"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "76ecb769d744a99daaf438d40af2e8491e959620b5557bdb3eb9ee56bc36223f",
+        "task.json": "2cdc8739dad69feadf4b10563f69e9532c034008ae4b9a737446978f86773382",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "76ecb769d744a99daaf438d40af2e8491e959620b5557bdb3eb9ee56bc36223f",
+      "ordered_index": 327,
+      "outcome_independent": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "screen_rank": 156,
+      "source_relative_path": "task_000000_f322c86e",
+      "task_id": "task_000000_f322c86e",
+      "task_tree_sha256": "4173731e618610bab07bffe3a67b25e5a13935fc4a6a74292c6bf78e44f4feda"
+    },
+    {
+      "matched_features": [
+        "lines"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "fa5c8b4dbd0bdbd94c81fc0e3887c0ea48f6e43849fdf27055d840e44c225533",
+        "task.json": "232aa0b872254826481f4a10fbb4fde3b8fb0ce9f58598ab6aa85ba64949afb8",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "fa5c8b4dbd0bdbd94c81fc0e3887c0ea48f6e43849fdf27055d840e44c225533",
+      "ordered_index": 328,
+      "outcome_independent": true,
+      "primary_family": "TEXT_PROCESSING",
+      "screen_rank": 157,
+      "source_relative_path": "task_000000_9578c8d5",
+      "task_id": "task_000000_9578c8d5",
+      "task_tree_sha256": "3f603a96695b6add0d19fadda46a7c869892be270992ffa05f9fa368cf6f4efb"
+    },
+    {
+      "matched_features": [
+        "backup"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "d339688ac1baf618b8e23a47ca3ec23cc283bef2504701918105800c6daaca16",
+        "task.json": "bc53d247beb0c046671a2ccb9e0cb7337bc2fedcec8aa98e63ad65c63825c013",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "d339688ac1baf618b8e23a47ca3ec23cc283bef2504701918105800c6daaca16",
+      "ordered_index": 330,
+      "outcome_independent": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "screen_rank": 158,
+      "source_relative_path": "task_000000_bee558b4",
+      "task_id": "task_000000_bee558b4",
+      "task_tree_sha256": "bf87874cff851e8b038d2aeaf0a52ae4ec486e9940636623c0ab02eb40a4d9df"
+    },
+    {
+      "matched_features": [
+        "database"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "881d5f663a1d32953bb904febd52b5b0ac64a51f29ab4160f66364f50e3d249e",
+        "task.json": "3d4bb7efcb61ecffbf506da3ee513a614f26646240e2650fccac2069e87bd122",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "881d5f663a1d32953bb904febd52b5b0ac64a51f29ab4160f66364f50e3d249e",
+      "ordered_index": 332,
+      "outcome_independent": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "screen_rank": 159,
+      "source_relative_path": "task_000000_6512ac67",
+      "task_id": "task_000000_6512ac67",
+      "task_tree_sha256": "ff73d45e1f646ca1d5d4b03194206c687bf7f1a35186401eb02db5b88441e101"
+    },
+    {
+      "matched_features": [
+        "ssh"
+      ],
+      "metadata_file_sha256": {
+        "instruction.md": "3bf28dbea13ac725361113b07fcc72fe02af25ca15dc3c16ede3e41d8b494654",
+        "task.json": "bc31b9f71fe4ce92146bbfaae04cacda02cc2bcdfd1e565594cccc9f780113f8",
+        "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"
+      },
+      "metadata_sha256": "3bf28dbea13ac725361113b07fcc72fe02af25ca15dc3c16ede3e41d8b494654",
+      "ordered_index": 333,
+      "outcome_independent": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "screen_rank": 160,
+      "source_relative_path": "task_000000_4b4baeb2",
+      "task_id": "task_000000_4b4baeb2",
+      "task_tree_sha256": "e1dc0ed8aa1ac9ff44da35bae529dd3009e22fbd5dc45aea18e0522f3e2e0888"
+    }
+  ],
+  "reward_observations_before_freeze": 0,
+  "rule_precedence": [
+    "ARCHIVE_COMPRESSION",
+    "DATABASE_OPERATIONS",
+    "DATA_PROCESSING",
+    "SYSTEM_TOOLING_OTHER",
+    "SCRIPTING_AUTOMATION",
+    "TEXT_PROCESSING",
+    "FILE_OPERATIONS",
+    "LOG_MANAGEMENT"
+  ],
+  "schema_version": "formal_v23_h8_batch2_candidate_type_manifest_v1",
+  "status": "FROZEN_MODEL_FREE_BEFORE_BATCH2_QWEN"
+}

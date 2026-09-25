@@ -1,0 +1,47 @@
+{
+  "batch_number": 2,
+  "counters": {
+    "blind_evaluation_trajectories": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "family_counts": {
+    "ARCHIVE_COMPRESSION": 5,
+    "DATABASE_OPERATIONS": 5,
+    "DATA_PROCESSING": 12,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0,
+    "SCRIPTING_AUTOMATION": 3,
+    "SYSTEM_TOOLING_OTHER": 6,
+    "TEXT_PROCESSING": 1
+  },
+  "implementation_identity_sha256": "1744417cf59c50fdfdbe88080cd947b6c19156f534818a4fa8c3740661bfac4f",
+  "manifest_hashes": {
+    "qualification": "e5adf8bc27264eb158523f42249e32b4422abd8347add95bdee9ee26a1d62297",
+    "screening": "d6bc3e789fb2210f86694d77941c4b5480cc0c7cb88ca8a5425952e07e76d3bc",
+    "source_resolution": "f887ada2f532afafe9c8989a5e72fe6c617b540772fdea489f69a8a80df7dc88",
+    "types": "7e044774dc4ad0da514243e43b23762bb47ce7122c60c6e063a3a3ed4a0ceeda"
+  },
+  "next_action": "commit and push Batch-2 manifests plus ledgers; do not call Qwen before that commit is on main",
+  "ordered_index_range": [
+    291,
+    333
+  ],
+  "rollout_key_count": 256,
+  "schema_version": "formal_v23_h8_batch2_pre_qwen_freeze_summary_v1",
+  "screen_rank_range": [
+    129,
+    160
+  ],
+  "screening_manifest_canonical_sha256": "adb123efaf2f968520f4463fd9683febbaa91b4629aee467c8247210591dc90a",
+  "seed_range": [
+    71024,
+    71279
+  ],
+  "status": "BATCH2_PRE_QWEN_FREEZE_READY_STOP",
+  "task_count": 32
+}
