@@ -1,0 +1,118 @@
+{
+  "schema_version": "formal_v23_h8_core_mixed_manifest_v1",
+  "source": "Batch-1 canonical ledger joined to frozen pre-Qwen family manifest",
+  "difficulty_rule": "2..6 successes out of 8",
+  "task_count": 10,
+  "records": [
+    {
+      "batch": 1,
+      "screen_rank": 98,
+      "ordered_index": 258,
+      "task_id": "task_000000_15ad2bda",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 5,
+      "rollouts": 8,
+      "task_tree_sha256": "9c0354e1d2eca722714a92e9946c468de82bba54aa6e202877eae08e3ba36e8e",
+      "sif_sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 102,
+      "ordered_index": 262,
+      "task_id": "task_000000_a01cdd99",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "984550281b71e75e81dc1d93ce9652e1ec5fc423b862211739dd203a695c460a",
+      "sif_sha256": "8b018b21fbd305ab4013b9d7303228867b298e15fdfe694f1b2554222130c690"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 103,
+      "ordered_index": 263,
+      "task_id": "task_000000_1ae11682",
+      "primary_family": "TEXT_PROCESSING",
+      "successes": 3,
+      "rollouts": 8,
+      "task_tree_sha256": "99f84e1450bca0660b8a3b2e01a5fd0e22f1b1681bd01d8a486f4e51451ec474",
+      "sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 109,
+      "ordered_index": 270,
+      "task_id": "task_000000_7a8866ec",
+      "primary_family": "DATABASE_OPERATIONS",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "fc39ef94f448fdf60eaa86868a2e6a280b52d501add0fc033f7c198dd377eb5b",
+      "sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 111,
+      "ordered_index": 273,
+      "task_id": "task_000000_4ad2b6d1",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "40ec153fbb8cc6d6f5299f28bb6be166b4878ab2772d54044fe7d956f73c76a0",
+      "sif_sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 113,
+      "ordered_index": 275,
+      "task_id": "task_000000_cc48ff40",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "7ad62bc3445b09ffe14d56b757e8d76c33bfafe971ea05864bfb96cd6f0a68f6",
+      "sif_sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 118,
+      "ordered_index": 280,
+      "task_id": "task_000000_99eebca3",
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "c51ace67a76a7bb6e8b1311e0640e6cec41e97200d3fcea9742f87dbe86b8735",
+      "sif_sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 121,
+      "ordered_index": 283,
+      "task_id": "task_000000_3e3b1919",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "c1a244fe6564e2524ddd80030650159f1e4d6785a9000fd65e3e1123380a851d",
+      "sif_sha256": "7fcd2037a871db4ff9126e6590245a1e517e225420cb9f085d086d2aa06f947c"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 125,
+      "ordered_index": 287,
+      "task_id": "task_000000_665388ba",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "8684fd85401f863f6655ce652561341d17defd11630affd64dba19101392927e",
+      "sif_sha256": "ff0e6c25bb1a32e07b904db3c92b015561605c03c82611f4b23b8edb68383133"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 126,
+      "ordered_index": 288,
+      "task_id": "task_000000_6943a3e3",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 4,
+      "rollouts": 8,
+      "task_tree_sha256": "5ecd5ed5b075a875dd2fcbcc393c57dc1ede549c79c1ae9906e6b4bdcedf58a9",
+      "sif_sha256": "56099cb8e755760cc632b66447fd731ef56f22b0a743ddad4dd3ffb52a731b5f"
+    }
+  ]
+}

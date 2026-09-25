@@ -1,0 +1,39 @@
+{
+  "schema_version": "formal_v23_batch1_result_source_hashes_v1",
+  "source_server": "lh4090-node031",
+  "captured_at_utc": "2026-09-25T01:51:18Z",
+  "source_artifacts": {
+    "config": {
+      "bytes": 1385,
+      "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/resolved_screening_config.json",
+      "sha256": "1d1452c655345d1ba7cfbc2b815d1f51c8db493bcc3d56403de82dd278895847"
+    },
+    "events": {
+      "bytes": 1762,
+      "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/formal_v23_h8_screen_events.jsonl",
+      "sha256": "bebd5d9ac51f8d3366f13344dfa6fbb07abe5a2aec866e5b0e30bd6eaacb0d30"
+    },
+    "rollouts": {
+      "bytes": 2315226,
+      "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/formal_v23_h8_screen_rollouts.jsonl",
+      "sha256": "11d69e1d33a6ed0adee655c988a372a33d0558308022a54f45e512bd620d009c"
+    },
+    "summary": {
+      "bytes": 12975,
+      "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/formal_v23_h8_screen_summary.json",
+      "sha256": "fab1c89cfa6731985f28d4d1a798b606c08f5a24400a5ecdadf127f2aceb7f49"
+    }
+  },
+  "frozen_pre_qwen_artifacts": {
+    "main_commit": "e1393828290f068c0d865e9cc3bd76acb1c10b06",
+    "batch1_candidate_type_manifest_git_blob": "a119d1c8dcf012fa11f08a5925ee1ba1bc225663",
+    "batch1_qualification_manifest_git_blob": "67b8a943da6e255b3e1e042d47f03044dfa33ab6",
+    "batch1_screen_execution_manifest_git_blob": "3aaa0d1c713c5c8d8a923666496bf02f37c46bb0",
+    "batch1_source_resolution_manifest_git_blob": "961b22b528874b62913bcf07f0c0ceddc05c9e6d",
+    "batch1_screen_manifest_canonical_sha256": "725eb2446aa48e5fd03f37e21ad28811f14b31f1c7a52b5c8be0e9e7d0509fd4",
+    "batch1_source_resolution_canonical_sha256": "9430bcf250e3e65f0b1e8e697dd553c92413873893c291a70865c3d2290b3b48",
+    "batch1_qualification_manifest_canonical_sha256": "09d00b66c4ffd1faac41044a438b58e6adaf877d8f3e142ceaeb2e3ee44a2e3b",
+    "batch1_family_manifest_canonical_sha256": "a9847d83d24d080fcf9a38acd417db08d90fa28328fb2efc7f662acd7aa335df"
+  },
+  "note": "Raw screening outputs remain on the server at the recorded paths; the compact key ledger is a derived copy, not a replacement for the raw canonical ledger."
+}

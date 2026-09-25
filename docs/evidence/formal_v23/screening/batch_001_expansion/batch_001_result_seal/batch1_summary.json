@@ -1,0 +1,511 @@
+{
+  "schema_version": "formal_v23_h8_batch1_result_seal_v1",
+  "status": "FORMAL_H8_BATCH1_SEALED_EXPANSION_REQUIRED",
+  "protocol": "docs/130_FORMAL_V23_BATCH1_SEAL_AND_BATCH2_EXPANSION.md",
+  "protocol_commit": "8955b0093492ab23644500c7c2ddecd2f3d78001",
+  "sealed_from": "authoritative server canonical rollout ledger plus lifecycle/retry event ledger",
+  "batch1": {
+    "task_count": 32,
+    "ordered_index_range": [
+      257,
+      290
+    ],
+    "screen_rank_range": [
+      97,
+      128
+    ],
+    "rollouts_per_task": 8,
+    "canonical_valid_outcomes": 256,
+    "reward_counts": {
+      "0": 178,
+      "1": 78
+    },
+    "difficulty_bands": {
+      "FLOOR": 13,
+      "HARD_RESERVE": 5,
+      "CORE_MIXED": 10,
+      "NEAR_CEILING": 4
+    },
+    "rank_results": [
+      {
+        "screen_rank": 97,
+        "ordered_index": 257,
+        "task_id": "task_000000_b9fe9eec",
+        "primary_family": "ARCHIVE_COMPRESSION",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 98,
+        "ordered_index": 258,
+        "task_id": "task_000000_15ad2bda",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 5,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11111000",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 99,
+        "ordered_index": 259,
+        "task_id": "task_000000_f624c286",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 100,
+        "ordered_index": 260,
+        "task_id": "task_000000_b5311c49",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 1,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00010000",
+        "difficulty_band": "HARD_RESERVE"
+      },
+      {
+        "screen_rank": 101,
+        "ordered_index": 261,
+        "task_id": "task_000000_96724d06",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 7,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11111101",
+        "difficulty_band": "NEAR_CEILING"
+      },
+      {
+        "screen_rank": 102,
+        "ordered_index": 262,
+        "task_id": "task_000000_a01cdd99",
+        "primary_family": "ARCHIVE_COMPRESSION",
+        "successes": 2,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "01000001",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 103,
+        "ordered_index": 263,
+        "task_id": "task_000000_1ae11682",
+        "primary_family": "TEXT_PROCESSING",
+        "successes": 3,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "10001010",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 104,
+        "ordered_index": 265,
+        "task_id": "task_000000_5a1ce92a",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 105,
+        "ordered_index": 266,
+        "task_id": "task_000000_42e8c09e",
+        "primary_family": "ARCHIVE_COMPRESSION",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 106,
+        "ordered_index": 267,
+        "task_id": "task_000000_45523731",
+        "primary_family": "SYSTEM_TOOLING_OTHER",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 107,
+        "ordered_index": 268,
+        "task_id": "task_000000_7e720b22",
+        "primary_family": "ARCHIVE_COMPRESSION",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 108,
+        "ordered_index": 269,
+        "task_id": "task_000000_830c7b13",
+        "primary_family": "DATABASE_OPERATIONS",
+        "successes": 1,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000001",
+        "difficulty_band": "HARD_RESERVE"
+      },
+      {
+        "screen_rank": 109,
+        "ordered_index": 270,
+        "task_id": "task_000000_7a8866ec",
+        "primary_family": "DATABASE_OPERATIONS",
+        "successes": 6,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11010111",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 110,
+        "ordered_index": 271,
+        "task_id": "task_000000_1db698a9",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 111,
+        "ordered_index": 273,
+        "task_id": "task_000000_4ad2b6d1",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 6,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11011110",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 112,
+        "ordered_index": 274,
+        "task_id": "task_000000_c7f6aefc",
+        "primary_family": "SCRIPTING_AUTOMATION",
+        "successes": 8,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11111111",
+        "difficulty_band": "NEAR_CEILING"
+      },
+      {
+        "screen_rank": 113,
+        "ordered_index": 275,
+        "task_id": "task_000000_cc48ff40",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 2,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "10001000",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 114,
+        "ordered_index": 276,
+        "task_id": "task_000000_dc0063f4",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 115,
+        "ordered_index": 277,
+        "task_id": "task_000000_03f9f146",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 1,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00001000",
+        "difficulty_band": "HARD_RESERVE"
+      },
+      {
+        "screen_rank": 116,
+        "ordered_index": 278,
+        "task_id": "task_000000_d269f6e3",
+        "primary_family": "SCRIPTING_AUTOMATION",
+        "successes": 8,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11111111",
+        "difficulty_band": "NEAR_CEILING"
+      },
+      {
+        "screen_rank": 117,
+        "ordered_index": 279,
+        "task_id": "task_000000_778b1986",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 118,
+        "ordered_index": 280,
+        "task_id": "task_000000_99eebca3",
+        "primary_family": "SCRIPTING_AUTOMATION",
+        "successes": 6,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "10110111",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 119,
+        "ordered_index": 281,
+        "task_id": "task_000000_4c1a37db",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 1,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00100000",
+        "difficulty_band": "HARD_RESERVE"
+      },
+      {
+        "screen_rank": 120,
+        "ordered_index": 282,
+        "task_id": "task_000000_37f07946",
+        "primary_family": "SYSTEM_TOOLING_OTHER",
+        "successes": 8,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "11111111",
+        "difficulty_band": "NEAR_CEILING"
+      },
+      {
+        "screen_rank": 121,
+        "ordered_index": 283,
+        "task_id": "task_000000_3e3b1919",
+        "primary_family": "ARCHIVE_COMPRESSION",
+        "successes": 2,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "01000001",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 122,
+        "ordered_index": 284,
+        "task_id": "task_000000_0761a666",
+        "primary_family": "TEXT_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 123,
+        "ordered_index": 285,
+        "task_id": "task_000000_f04d204a",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 124,
+        "ordered_index": 286,
+        "task_id": "task_000000_0442bd62",
+        "primary_family": "ARCHIVE_COMPRESSION",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      },
+      {
+        "screen_rank": 125,
+        "ordered_index": 287,
+        "task_id": "task_000000_665388ba",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 6,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "10111110",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 126,
+        "ordered_index": 288,
+        "task_id": "task_000000_6943a3e3",
+        "primary_family": "DATA_PROCESSING",
+        "successes": 4,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00101110",
+        "difficulty_band": "CORE_MIXED"
+      },
+      {
+        "screen_rank": 127,
+        "ordered_index": 289,
+        "task_id": "task_000000_c9becdfc",
+        "primary_family": "TEXT_PROCESSING",
+        "successes": 1,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00010000",
+        "difficulty_band": "HARD_RESERVE"
+      },
+      {
+        "screen_rank": 128,
+        "ordered_index": 290,
+        "task_id": "task_000000_17f5cd1a",
+        "primary_family": "SYSTEM_TOOLING_OTHER",
+        "successes": 0,
+        "rollouts": 8,
+        "reward_vector_slot1_to_8": "00000000",
+        "difficulty_band": "FLOOR"
+      }
+    ],
+    "target_model_call_attempts": 257,
+    "canonical_target_model_reward_rollouts": 256,
+    "infrastructure_failed_attempts": 1,
+    "infrastructure_retries": 1,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_evaluation_trajectories": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "batch1_core_mixed": {
+    "count": 10,
+    "primary_family_counts": {
+      "DATA_PROCESSING": 5,
+      "TEXT_PROCESSING": 1,
+      "SCRIPTING_AUTOMATION": 1,
+      "ARCHIVE_COMPRESSION": 2,
+      "DATABASE_OPERATIONS": 1,
+      "FILE_OPERATIONS": 0,
+      "LOG_MANAGEMENT": 0,
+      "SYSTEM_TOOLING_OTHER": 0
+    }
+  },
+  "rank99_lifecycle_retry": {
+    "screen_rank": 99,
+    "rollout_slot": 1,
+    "seed": 70784,
+    "attempts_for_key": 2,
+    "canonical_outcomes_for_key": 1,
+    "classification": "one failed lifecycle/model-call attempt plus one explicitly authorized exact retry; retry produced the single canonical outcome",
+    "event_source_sha256": "bebd5d9ac51f8d3366f13344dfa6fbb07abe5a2aec866e5b0e30bd6eaacb0d30"
+  },
+  "cumulative_batch0_plus_batch1": {
+    "core_mixed_count": 30,
+    "required_core_mixed_count": 32,
+    "native_families_at_least_3": [
+      "DATA_PROCESSING",
+      "SCRIPTING_AUTOMATION",
+      "ARCHIVE_COMPRESSION"
+    ],
+    "required_native_families": 6,
+    "native_family_counts": {
+      "DATA_PROCESSING": 8,
+      "TEXT_PROCESSING": 2,
+      "SCRIPTING_AUTOMATION": 5,
+      "ARCHIVE_COMPRESSION": 7,
+      "DATABASE_OPERATIONS": 2,
+      "FILE_OPERATIONS": 0,
+      "LOG_MANAGEMENT": 0
+    },
+    "system_tooling_other_descriptive_only": 6,
+    "gate_result": "FAIL — deterministic +32 expansion required",
+    "counters": {
+      "batch0": {
+        "canonical_valid_outcomes": 768,
+        "target_model_call_attempts": 769,
+        "infrastructure_failed_attempts": 1,
+        "infrastructure_retries": 1,
+        "target_model_reward_rollouts": 768
+      },
+      "batch1": {
+        "canonical_valid_outcomes": 256,
+        "target_model_call_attempts": 257,
+        "infrastructure_failed_attempts": 1,
+        "infrastructure_retries": 1,
+        "target_model_reward_rollouts": 256
+      },
+      "cumulative": {
+        "canonical_valid_outcomes": 1024,
+        "target_model_call_attempts": 1026,
+        "infrastructure_failed_attempts": 2,
+        "infrastructure_retries": 2,
+        "target_model_reward_rollouts": 1024,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "blind_evaluation_trajectories": 0,
+        "formal_evaluation_trajectories": 0
+      }
+    }
+  },
+  "frozen_identities": {
+    "screening_manifest_canonical_sha256": "725eb2446aa48e5fd03f37e21ad28811f14b31f1c7a52b5c8be0e9e7d0509fd4",
+    "source_resolution_manifest_canonical_sha256": "9430bcf250e3e65f0b1e8e697dd553c92413873893c291a70865c3d2290b3b48",
+    "qualification_manifest_canonical_sha256": "09d00b66c4ffd1faac41044a438b58e6adaf877d8f3e142ceaeb2e3ee44a2e3b",
+    "family_manifest_canonical_sha256": "a9847d83d24d080fcf9a38acd417db08d90fa28328fb2efc7f662acd7aa335df",
+    "classifier_version": "formal_v23_primary_family_rules_v2_instruction_only"
+  },
+  "model_and_runtime": {
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "horizon": 8,
+    "generation_budget": 4096,
+    "context_limit": 40960,
+    "max_input_length": 36608,
+    "thinking_mode": "thinking_on",
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "seed_formula": "70000 + (screen_rank - 1) * 8 + (rollout_slot - 1)"
+  },
+  "source_artifacts": {
+    "schema_version": "formal_v23_batch1_result_source_hashes_v1",
+    "source_server": "lh4090-node031",
+    "captured_at_utc": "2026-09-25T01:51:18Z",
+    "source_artifacts": {
+      "config": {
+        "bytes": 1385,
+        "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/resolved_screening_config.json",
+        "sha256": "1d1452c655345d1ba7cfbc2b815d1f51c8db493bcc3d56403de82dd278895847"
+      },
+      "events": {
+        "bytes": 1762,
+        "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/formal_v23_h8_screen_events.jsonl",
+        "sha256": "bebd5d9ac51f8d3366f13344dfa6fbb07abe5a2aec866e5b0e30bd6eaacb0d30"
+      },
+      "rollouts": {
+        "bytes": 2315226,
+        "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/formal_v23_h8_screen_rollouts.jsonl",
+        "sha256": "11d69e1d33a6ed0adee655c988a372a33d0558308022a54f45e512bd620d009c"
+      },
+      "summary": {
+        "bytes": 12975,
+        "server_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_h8_screening_eed928a/formal_v23_h8_screen_summary.json",
+        "sha256": "fab1c89cfa6731985f28d4d1a798b606c08f5a24400a5ecdadf127f2aceb7f49"
+      }
+    },
+    "frozen_pre_qwen_artifacts": {
+      "main_commit": "e1393828290f068c0d865e9cc3bd76acb1c10b06",
+      "batch1_candidate_type_manifest_git_blob": "a119d1c8dcf012fa11f08a5925ee1ba1bc225663",
+      "batch1_qualification_manifest_git_blob": "67b8a943da6e255b3e1e042d47f03044dfa33ab6",
+      "batch1_screen_execution_manifest_git_blob": "3aaa0d1c713c5c8d8a923666496bf02f37c46bb0",
+      "batch1_source_resolution_manifest_git_blob": "961b22b528874b62913bcf07f0c0ceddc05c9e6d",
+      "batch1_screen_manifest_canonical_sha256": "725eb2446aa48e5fd03f37e21ad28811f14b31f1c7a52b5c8be0e9e7d0509fd4",
+      "batch1_source_resolution_canonical_sha256": "9430bcf250e3e65f0b1e8e697dd553c92413873893c291a70865c3d2290b3b48",
+      "batch1_qualification_manifest_canonical_sha256": "09d00b66c4ffd1faac41044a438b58e6adaf877d8f3e142ceaeb2e3ee44a2e3b",
+      "batch1_family_manifest_canonical_sha256": "a9847d83d24d080fcf9a38acd417db08d90fa28328fb2efc7f662acd7aa335df"
+    },
+    "note": "Raw screening outputs remain on the server at the recorded paths; the compact key ledger is a derived copy, not a replacement for the raw canonical ledger."
+  },
+  "storage_snapshot": {
+    "schema_version": "formal_v23_storage_snapshot_v1",
+    "hostname": "lh4090-node031",
+    "captured_at_utc": "2026-09-25T01:51:18Z",
+    "mount": "/mnt/data",
+    "available_bytes": 1505313263616,
+    "available_tb_decimal": 1.505313263616,
+    "protocol_hard_guard_bytes": 1100000000000,
+    "guard_pass": true,
+    "gpu_memory_used_mib_by_index": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "note": "No Formal v2.3 screening/vLLM/training process was present in the targeted process query; unrelated legacy AgentWorld tmux session was observed and left untouched."
+  },
+  "next_gate": "Batch-2 deterministic model-free qualification starts at ordered_index > 290; freeze ranks 129..160 and seeds 71024..71279 before any new Qwen screening call."
+}

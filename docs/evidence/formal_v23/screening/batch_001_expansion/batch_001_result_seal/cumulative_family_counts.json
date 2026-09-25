@@ -1,0 +1,36 @@
+{
+  "schema_version": "formal_v23_cumulative_core_mixed_family_counts_v1",
+  "batches_included": [
+    0,
+    1
+  ],
+  "core_mixed_total": 30,
+  "native_family_gate_counts": {
+    "DATA_PROCESSING": 8,
+    "TEXT_PROCESSING": 2,
+    "SCRIPTING_AUTOMATION": 5,
+    "ARCHIVE_COMPRESSION": 7,
+    "DATABASE_OPERATIONS": 2,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0
+  },
+  "system_tooling_other_descriptive_only": 6,
+  "native_families_with_at_least_3": [
+    "DATA_PROCESSING",
+    "SCRIPTING_AUTOMATION",
+    "ARCHIVE_COMPRESSION"
+  ],
+  "native_family_count_at_least_3": 3,
+  "required_native_family_count": 6,
+  "required_each_at_least": 3,
+  "family_counts_all_frozen_primary_families": {
+    "DATA_PROCESSING": 8,
+    "TEXT_PROCESSING": 2,
+    "SCRIPTING_AUTOMATION": 5,
+    "ARCHIVE_COMPRESSION": 7,
+    "DATABASE_OPERATIONS": 2,
+    "FILE_OPERATIONS": 0,
+    "LOG_MANAGEMENT": 0,
+    "SYSTEM_TOOLING_OTHER": 6
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "formal_v23_storage_snapshot_v1",
+  "hostname": "lh4090-node031",
+  "captured_at_utc": "2026-09-25T01:51:18Z",
+  "mount": "/mnt/data",
+  "available_bytes": 1505313263616,
+  "available_tb_decimal": 1.505313263616,
+  "protocol_hard_guard_bytes": 1100000000000,
+  "guard_pass": true,
+  "gpu_memory_used_mib_by_index": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "note": "No Formal v2.3 screening/vLLM/training process was present in the targeted process query; unrelated legacy AgentWorld tmux session was observed and left untouched."
+}

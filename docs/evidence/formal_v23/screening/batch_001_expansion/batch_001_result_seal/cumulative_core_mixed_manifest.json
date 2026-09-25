@@ -1,0 +1,321 @@
+{
+  "schema_version": "formal_v23_cumulative_core_mixed_manifest_v1",
+  "source_batches": [
+    0,
+    1
+  ],
+  "difficulty_rule": "2..6 successes out of 8",
+  "task_count": 30,
+  "records": [
+    {
+      "batch": 0,
+      "screen_rank": 1,
+      "ordered_index": 157,
+      "task_id": "task_000000_c2722f4e",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "178e82300acfd0f0b9a16d6d152f8fc6706d6a3fdc70ba27bfb2c58c5da2703a"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 6,
+      "ordered_index": 162,
+      "task_id": "task_000000_8aa6e143",
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "successes": 3,
+      "rollouts": 8,
+      "task_tree_sha256": "5c2a3af010395cd7f08e0a99548b46ed3d5698df9c4cc55ded70da6abdc73b27"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 7,
+      "ordered_index": 163,
+      "task_id": "task_000000_fc83dfaf",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 4,
+      "rollouts": 8,
+      "task_tree_sha256": "6071b5c77b2f551674857da1ad09bb6c3031bcd613f60c0c4975ae264aa08bab"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 10,
+      "ordered_index": 166,
+      "task_id": "task_000000_89a8f291",
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "15e4e4f953f04fa787d77db97e8c52b9be03baa167e5a2da5d03ac44e23fccad"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 12,
+      "ordered_index": 168,
+      "task_id": "task_000000_77789dff",
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "877e4b2e2fd4dd606920bd542fa1af66811309f77446ab607fd5015ff0cdda04"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 16,
+      "ordered_index": 172,
+      "task_id": "task_000000_715a8e99",
+      "primary_family": "DATABASE_OPERATIONS",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "c35a232eafa2a0f270330d387c30ee419d2204c938ce26e25ee2cbf0c62cbb7e"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 19,
+      "ordered_index": 175,
+      "task_id": "task_000000_4ade8e9f",
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "f052a10b60f69d17518b579f66ebbadab26e492367aed64d0cb27b553e6d8e13"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 21,
+      "ordered_index": 177,
+      "task_id": "task_000000_812b5469",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "a38db3782438d7b45c8e09123243bdc2623ee3b3c8885c10fcd890fea001d675"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 32,
+      "ordered_index": 188,
+      "task_id": "task_000000_ac0980f0",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "bf086f6f7d59f2aa6c53bc04dd117fb4e1672821d19f2c500de71e479167dd59"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 34,
+      "ordered_index": 190,
+      "task_id": "task_000000_92dc12e1",
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "df52fa5cb711c72b6bf8c9b85b6ab0c498f1421dd920bb78259e2bf58a137cdc"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 42,
+      "ordered_index": 198,
+      "task_id": "task_000000_fb7cd4f2",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "525fdf32a5f065cf5db8f003e441dd16cbc39cbbd10d8738064cd2706df38d07"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 48,
+      "ordered_index": 204,
+      "task_id": "task_000000_9f7626fe",
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "successes": 3,
+      "rollouts": 8,
+      "task_tree_sha256": "858b8e5b9d442e7c17706e01b308f3771a85fbd388e0f719c391acb6e423e770"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 53,
+      "ordered_index": 209,
+      "task_id": "task_000000_ba64c6a0",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 4,
+      "rollouts": 8,
+      "task_tree_sha256": "0ff19b6abaf186d31b2d795a707c290d219cd7f8a8c57d1d5e74f306d49d6b25"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 56,
+      "ordered_index": 212,
+      "task_id": "task_000000_5664908c",
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "successes": 3,
+      "rollouts": 8,
+      "task_tree_sha256": "f22007ed080a3ad2253dc04f8be5f93cd3a10ed773dd24fa2557f0a533f5bf8a"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 67,
+      "ordered_index": 223,
+      "task_id": "task_000000_f4786414",
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "1ae377c518cfe003178f07c8eeefe57397ce959d5b1e66f98568d4ea70217904"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 70,
+      "ordered_index": 226,
+      "task_id": "task_000000_ed4f1aa3",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "807cad74ef477a79bcd9e0f79a0dde59fe44b3504156a88ce4057bd417e5f5ad"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 71,
+      "ordered_index": 227,
+      "task_id": "task_000000_d4f2a584",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 4,
+      "rollouts": 8,
+      "task_tree_sha256": "9e185411ce99a359b1bc31f105e323d3cb6d996c5d989498cfeefdb37a4dfb2f"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 74,
+      "ordered_index": 230,
+      "task_id": "task_000000_86043975",
+      "primary_family": "TEXT_PROCESSING",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "528b32c45d8bbb4c2973b0be5f78c46b621bda553489d0679769a3cbc5042a40"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 77,
+      "ordered_index": 233,
+      "task_id": "task_000000_08d6deda",
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "f3d5e904c21ac28fc6f9135d9a44fb571a0445621d6268321358536f5a996558"
+    },
+    {
+      "batch": 0,
+      "screen_rank": 81,
+      "ordered_index": 237,
+      "task_id": "task_000000_1d4e5ca1",
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "successes": 5,
+      "rollouts": 8,
+      "task_tree_sha256": "12d5af2d910b2682ff6c17b9f5721ede70c129a6b30fa823e05136e28ef438d5"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 98,
+      "ordered_index": 258,
+      "task_id": "task_000000_15ad2bda",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 5,
+      "rollouts": 8,
+      "task_tree_sha256": "9c0354e1d2eca722714a92e9946c468de82bba54aa6e202877eae08e3ba36e8e",
+      "sif_sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 102,
+      "ordered_index": 262,
+      "task_id": "task_000000_a01cdd99",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "984550281b71e75e81dc1d93ce9652e1ec5fc423b862211739dd203a695c460a",
+      "sif_sha256": "8b018b21fbd305ab4013b9d7303228867b298e15fdfe694f1b2554222130c690"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 103,
+      "ordered_index": 263,
+      "task_id": "task_000000_1ae11682",
+      "primary_family": "TEXT_PROCESSING",
+      "successes": 3,
+      "rollouts": 8,
+      "task_tree_sha256": "99f84e1450bca0660b8a3b2e01a5fd0e22f1b1681bd01d8a486f4e51451ec474",
+      "sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 109,
+      "ordered_index": 270,
+      "task_id": "task_000000_7a8866ec",
+      "primary_family": "DATABASE_OPERATIONS",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "fc39ef94f448fdf60eaa86868a2e6a280b52d501add0fc033f7c198dd377eb5b",
+      "sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 111,
+      "ordered_index": 273,
+      "task_id": "task_000000_4ad2b6d1",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "40ec153fbb8cc6d6f5299f28bb6be166b4878ab2772d54044fe7d956f73c76a0",
+      "sif_sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 113,
+      "ordered_index": 275,
+      "task_id": "task_000000_cc48ff40",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "7ad62bc3445b09ffe14d56b757e8d76c33bfafe971ea05864bfb96cd6f0a68f6",
+      "sif_sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 118,
+      "ordered_index": 280,
+      "task_id": "task_000000_99eebca3",
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "c51ace67a76a7bb6e8b1311e0640e6cec41e97200d3fcea9742f87dbe86b8735",
+      "sif_sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 121,
+      "ordered_index": 283,
+      "task_id": "task_000000_3e3b1919",
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "successes": 2,
+      "rollouts": 8,
+      "task_tree_sha256": "c1a244fe6564e2524ddd80030650159f1e4d6785a9000fd65e3e1123380a851d",
+      "sif_sha256": "7fcd2037a871db4ff9126e6590245a1e517e225420cb9f085d086d2aa06f947c"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 125,
+      "ordered_index": 287,
+      "task_id": "task_000000_665388ba",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 6,
+      "rollouts": 8,
+      "task_tree_sha256": "8684fd85401f863f6655ce652561341d17defd11630affd64dba19101392927e",
+      "sif_sha256": "ff0e6c25bb1a32e07b904db3c92b015561605c03c82611f4b23b8edb68383133"
+    },
+    {
+      "batch": 1,
+      "screen_rank": 126,
+      "ordered_index": 288,
+      "task_id": "task_000000_6943a3e3",
+      "primary_family": "DATA_PROCESSING",
+      "successes": 4,
+      "rollouts": 8,
+      "task_tree_sha256": "5ecd5ed5b075a875dd2fcbcc393c57dc1ede549c79c1ae9906e6b4bdcedf58a9",
+      "sif_sha256": "56099cb8e755760cc632b66447fd731ef56f22b0a743ddad4dd3ffb52a731b5f"
+    }
+  ]
+}
