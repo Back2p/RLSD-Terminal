@@ -1,103 +1,113 @@
-# CURRENT TASK — Let Batch-2 H8 Screening Run to Completion
+# CURRENT TASK — Seal Batch-2, Add Batch-3 Compatibility, Then Continue Screening
 
-> Batch-2 freeze commit:
-> `762c965ac0d27865f0d876c76cd52c38a29d1e52`
+> Supervisor transition protocol:
+> `docs/132_FORMAL_V23_BATCH2_SEAL_AND_BATCH3_EXPANSION.md`
 >
-> Reverse-verification commit:
-> `43831098731c8270df791c7967a094239a6d4f2e`
+> Protocol commit:
+> `6e94ea603a28bdf837bae961a3cd787319bab36d`
 >
-> Governing protocol:
-> `docs/131_FORMAL_V23_BATCH2_PRE_QWEN_FREEZE_AND_SCREEN.md`
->
-> Master protocol:
+> Master experiment protocol:
 > `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
 
-## Current execution state
+## Current state
 
-Batch-2 pre-Qwen freeze is committed and independently reverse-verified.
+Batch-2 H8 screening is complete on the server.
 
-Status:
+Expected authoritative Batch-2 result:
 
-`BATCH2_PRE_QWEN_FREEZE_COMMITTED_AND_VERIFIED`
-
-Batch-2 H8 screening is ACTIVE.
-
-Most recent execution checkpoint reported:
-
-- canonical outcomes = 2 / 256
-- target-model attempts = 2
-- infrastructure failures/retries = 0 / 0
-- current work began at rank129
-- rank129 slots1-2 completed with reward0
+- canonical outcomes = 256 / 256
+- target-model attempts = 256
+- infra failures/retries = 0 / 0
+- reward=1 = 65
+- reward=0 = 191
 - optimizer/critic/teacher/blind/formal evaluation = 0
-- free disk ~= 1.499 TB
 
-These are transient progress counts only. While the runner is active, the live
-canonical rollout ledger and event ledger are authoritative.
+Expected cumulative Formal-v2.3 after Batch-2:
 
-## Startup note
+- canonical outcomes = 1280
+- target-model attempts = 1282
+- infra failures/retries = 2 / 2
+- cumulative CORE_MIXED = 36
 
-One attempted launch used a Python environment without `skyrl_gym` and exited
-before model inference.
+Protocol-109 quantity passes, but native-family diversity still fails.
 
-It produced:
+Known native families with >=3 CORE_MIXED:
 
-- no target-model request;
-- no rollout;
-- no canonical outcome;
-- no retry-start event.
+- DATA_PROCESSING = 10
+- ARCHIVE_COMPRESSION = 9
+- SCRIPTING_AUTOMATION = 5
+- DATABASE_OPERATIONS = 3
 
-Therefore it does NOT increment:
+SYSTEM_TOOLING_OTHER does not count.
 
-- target-model attempts;
-- infrastructure rollout failures;
-- infrastructure retries;
-- canonical outcomes.
+Current qualifying native-family count = 4; required = 6.
 
-The subsequent launch uses the same runtime08 Python/import path contract used
-for Batch-1 and is the active scientific run.
+Therefore:
 
-## Execute
+`FORMAL_H8_BATCH2_SEALED_BATCH3_REQUIRED`
 
-1. Let the currently healthy Batch-2 H8 screening runner continue uninterrupted
-   to 256/256 canonical outcomes unless an existing hard STOP gate fires.
-2. Do not restart the runner merely to synchronize documentation.
-3. Never rerun an already-canonical key.
-4. Never resample a valid reward=0 outcome.
-5. Any new lifecycle/infrastructure failure must fail closed under the existing
-   explicit exact-key retry policy.
-6. At 256/256:
-   - seal Batch-2;
-   - reconcile canonical outcomes / attempts / infra failures / retries;
-   - compute 32 task success counts and difficulty bands;
-   - join to frozen family labels;
-   - recompute cumulative Protocol-109 quantity + native-family diversity;
-   - test balanced-subset constructibility;
-   - commit/push the Batch-2 result.
-7. If Protocol-109 remains unmet and cumulative screened tasks <256, continue
-   the next deterministic +32 expansion automatically.
-8. If all screening gates pass, continue Protocol-123:
-   pool freeze -> DEV five-condition benchmark -> largest feasible N ->
-   formal training.
+after seal verification.
 
-## Historical counters before Batch-2
+## Deterministic Batch-3 boundary
 
-Cumulative Formal-v2.3 before the first Batch-2 Qwen request:
+Batch-2 qualification consumed ordered indices 291..333.
 
-- canonical outcomes = 1024
-- target-model attempts = 1026
-- infrastructure failures/retries = 2 / 2
+Batch-3 must start strictly after:
 
-Add only live Batch-2 scientific rollout events to these totals.
+`ordered_index 333`
 
-## Still forbidden during active screening
+Freeze prospectively:
 
-- DEV benchmark
-- formal training / optimizer
-- critic / teacher
-- blind/formal evaluation
-- Terminal-Bench
-- task/family/seed replacement
-- outcome-driven protocol changes
+- batch number = 3
+- first screen rank = 161
+- ranks = 161..192
+- seeds = 71280..71535
+- 32 qualified tasks
+- 256 rollout keys
 
-Healthy screening requires no Supervisor round-trip.
+## Execute now
+
+1. Seal Batch-2 from authoritative canonical/event ledgers.
+2. Verify Protocol-132 expected aggregate/counters and full family join.
+3. Commit/push Batch-2 result evidence.
+4. Before Batch-3 qualification, add compatibility-only runner support:
+   - qualification runner must explicitly pin Batch-3 boundary to >333 and
+     first rank161;
+   - screening runner must explicitly support Batch-3 schemas/statuses,
+     ranks161..192, seeds71280..71535, and external committed canonical hash;
+   - preserve Batch-0/1/2 behavior.
+5. Run focused tests, py_compile, git diff --check.
+6. Commit/push compatibility patch and verify main.
+7. Record:
+   `BATCH3_RUNNER_COMPATIBILITY_COMMITTED_AND_VERIFIED`
+8. Run deterministic model-free Batch-3 qualification after ordered_index333
+   until exactly 32 new RUNTIME_QUALIFIED tasks are collected.
+9. Freeze Batch-3 pre-Qwen manifests:
+   - ranks161..192
+   - seeds71280..71535
+   - unchanged family classifier
+   - exact source/SIF/runtime identities
+   - 256 keys
+10. Commit/push and reverse-verify the freeze.
+11. Only then run Batch-3 H8 screening 32x8.
+12. Seal Batch-3 and recompute Protocol-109.
+13. If still unmet and total screened <256, continue the next deterministic
+    +32 batch automatically.
+14. If all gates pass, continue Protocol-123 to:
+    pool freeze -> DEV five-condition benchmark -> N selection -> formal training.
+
+## Hard rules
+
+Do not:
+
+- rerun any Batch-2 canonical outcome;
+- count SYSTEM_TOOLING_OTHER toward the six-native-family gate;
+- choose Batch-3 candidates by family/difficulty/outcome;
+- start DEV/training/blind/Terminal-Bench early;
+- silently retry failed screening keys;
+- change H8/model/sampling/parser/verifier/reward/seed formula.
+
+Storage guard remains 1.1 TB.
+
+Healthy deterministic expansion does not require another Supervisor
+round-trip.
