@@ -1,90 +1,103 @@
-# CURRENT TASK — Continue Batch-1 Screening, Then Resume End-to-End Chain
+# CURRENT TASK — Seal Batch-1, Then Execute Deterministic Batch-2 Expansion
 
-> Rank99 resume state:
-> `docs/129_FORMAL_V23_RANK99_RETRY_SUCCESS_AND_SCREENING_RESUME.md`
+> Supervisor transition protocol:
+> `docs/130_FORMAL_V23_BATCH1_SEAL_AND_BATCH2_EXPANSION.md`
 >
-> Resume-state commit:
-> `277f33da8fad07019ebf3ecdcebd849a280cf35e`
+> Protocol commit:
+> `8955b0093492ab23644500c7c2ddecd2f3d78001`
 >
-> Lifecycle repair commit:
-> `2b73e4354e9a924c05897236c78c4de63b87640a`
->
-> Master protocol:
+> Master experiment protocol:
 > `docs/123_FORMAL_V23_END_TO_END_CONTROLLED_EXPERIMENT_PROTOCOL.md`
 
-## Current execution state
+## Current state
 
-The rank99 lifecycle incident is resolved.
+Batch-1 H8 screening has completed:
 
-The one authorized same-task/same-seed retry for rank99/slot1 succeeded and
-produced a canonical outcome.
+- 256 / 256 canonical outcomes
+- reward=1: 78
+- reward=0: 178
+- target-model attempts: 257
+- infrastructure failures/retries: 1 / 1
+- optimizer/critic/teacher/blind/formal evaluation: 0
 
-Batch-1 H8 screening has resumed and is currently active.
+Expected Batch-1 difficulty distribution:
 
-Do not stop or restart the healthy runner merely to update documentation.
+- FLOOR = 13
+- HARD_RESERVE = 5
+- CORE_MIXED = 10
+- NEAR_CEILING = 4
 
-## Authority for live progress
+Expected cumulative Batch-0 + Batch-1:
 
-While screening is active, use the live immutable:
+- CORE_MIXED = 30
+- canonical outcomes = 1024
+- target-model attempts = 1026
+- infrastructure failures/retries = 2 / 2
 
-- canonical rollout ledger;
-- target-model lifecycle/failure event ledger;
-- exact-retry-start/authorization events;
+Cumulative CORE_MIXED family counts expected from the frozen manifests:
 
-as the authoritative source for counters.
+- DATA_PROCESSING = 8
+- TEXT_PROCESSING = 2
+- SCRIPTING_AUTOMATION = 5
+- ARCHIVE_COMPRESSION = 7
+- DATABASE_OPERATIONS = 2
+- FILE_OPERATIONS = 0
+- LOG_MANAGEMENT = 0
+- SYSTEM_TOOLING_OTHER = 6
 
-Do not treat a stale derived summary or an older CURRENT_TASK count as
-authoritative.
+IMPORTANT:
 
-The most recent Supervisor checkpoint observed at least 23/256 canonical
-Batch-1 outcomes with rank99/slot8 in progress; counts may already be higher.
+`SYSTEM_TOOLING_OTHER` does NOT count toward the six-native-family Protocol-109
+diversity gate.
 
-## Counter rules
+Therefore only 3 native families currently have >=3 CORE_MIXED tasks:
 
-The rank99 original lifecycle event remains:
+- DATA_PROCESSING
+- SCRIPTING_AUTOMATION
+- ARCHIVE_COMPRESSION
 
-- one infrastructure failed target-model attempt;
-- no canonical outcome for that original failed attempt.
+Quantity 30<32 and diversity 3<6 both fail.
 
-The exact retry remains:
+## Execute now
 
-- one infrastructure retry;
-- one canonical outcome on success.
+1. Seal Batch-1 from the authoritative canonical rollout + lifecycle/retry
+   event ledgers.
+2. Verify every expected result/counter in Protocol 130.
+3. Commit/push the completed Batch-1 result and cumulative pool/counter
+   evidence.
+4. Record:
+   `FORMAL_H8_BATCH1_SEALED_EXPANSION_REQUIRED`
+5. Immediately begin Batch-2 deterministic expansion:
+   - start strictly after ordered_index 290
+   - traverse the frozen clean universe in ascending ordered_index
+   - model-free qualify until exactly 32 new RUNTIME_QUALIFIED tasks
+   - do NOT target underrepresented families
+6. Freeze Batch-2 pre-Qwen identities before Qwen:
+   - global ranks 129..160
+   - seeds 71024..71279
+   - 256 unique rollout keys
+   - unchanged instruction-only family classifier
+   - source/SIF/runtime hashes
+7. Commit/push the Batch-2 pre-Qwen freeze to main.
+8. Run Batch-2 H8 screening 32x8.
+9. Seal Batch-2 and recompute cumulative Protocol-109 gates.
+10. If still unmet and total screened <256, continue another deterministic +32
+    batch automatically.
+11. Only when Protocol-109 quantity + native-family diversity + balanced-subset
+    gates pass may Protocol-123 advance to DEV benchmark.
 
-The earlier missing-PYTHONPATH launch failure occurred before model inference
-and does NOT count as a target-model attempt, infrastructure rollout failure,
-canonical outcome, or retry.
+## Hard rules
 
-## Execute
+Do not:
 
-1. Continue Batch-1 screening in exact frozen key order until 256/256 canonical
-   outcomes are sealed or an existing hard STOP gate fires.
-2. Never rerun an already-canonical key.
-3. Never resample a valid reward=0 outcome.
-4. If a new lifecycle/infrastructure failure occurs, stop under the generic
-   fail-closed retry policy; do not silently retry.
-5. At 256/256:
-   - seal Batch-1;
-   - reconcile canonical outcomes, target-model attempts, infra failures,
-     infra retries;
-   - compute all 32 task success counts/difficulty bands;
-   - recompute cumulative CORE_MIXED quantity and family diversity;
-   - commit/push the completed Batch-1 result.
-6. If Protocol-109 gates remain unmet, continue deterministic +32 expansion
-   under Protocol-118.
-7. If screening gates pass, continue Protocol-123 automatically:
-   CORE_MIXED pool -> DEV five-condition benchmark -> largest feasible N ->
-   12 formal training runs -> blind evaluation -> final figures/report.
+- rerun any Batch-1 canonical outcome
+- count SYSTEM_TOOLING_OTHER toward the six-native-family gate
+- select Batch-2 candidates by family/difficulty/outcome
+- touch blind/DEV tasks
+- start DEV benchmark or training early
+- resample valid reward=0 outcomes
+- silently retry a new failed screening key
 
-## Still forbidden during active screening
+Existing storage guard remains 1.1 TB.
 
-- formal training / optimizer updates
-- DEV benchmark
-- critic / teacher
-- blind evaluation
-- Terminal-Bench
-- task/family/seed replacement
-- outcome-driven protocol changes
-
-Healthy deterministic progression does not require another Supervisor
-round-trip.
+Healthy deterministic expansion does not require another Supervisor round-trip.
