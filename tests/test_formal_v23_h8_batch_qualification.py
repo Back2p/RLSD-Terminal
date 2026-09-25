@@ -93,58 +93,83 @@ def test_candidate_stream_rejects_universe_ledger_identity_mismatch() -> None:
 
 
 def test_freeze_emits_exact_global_ranks_seeds_and_hash_links(tmp_path: Path) -> None:
-    source_root = tmp_path / "source"
-    staged_root = tmp_path / "staged"
-    rows = []
-    ordered = {}
-    staged = {}
-    sources = {}
-    base_sif = tmp_path / "base.sif"
-    base_sif.write_bytes(b"frozen base image for unit test")
-    base_hash = sha(base_sif)
-    for offset in range(QUAL.QUALIFIED_COUNT):
-        idx = 257 + offset
-        rank = QUAL.FIRST_SCREEN_RANK + offset
-        task_id = f"task_{idx:08d}"
-        source = make_source(source_root, task_id)
-        tree = POOL.tree_sha256(source)
-        sif = tmp_path / "sif" / f"{task_id}.sif"
-        sif.parent.mkdir(parents=True, exist_ok=True)
-        sif.write_bytes(f"sif-{idx}".encode())
-        ordered[idx] = {
-            "ordered_index": idx, "task_id": task_id,
-            "source_relative_path": task_id, "task_tree_sha256": tree,
-        }
-        sources[idx] = source
-        stage_path = staged_root / task_id
-        QUAL.stage_verified_source(ordered[idx], source, stage_path, base_sif, base_hash)
-        staged[idx] = stage_path
-        rows.append({
-            "ordered_index": idx, "task_id": task_id, "status": "RUNTIME_QUALIFIED",
-            "gate_pass": True, "attempt_count": 1, "source_task_tree_sha256": tree,
-            "canonical_source_path": str(source), "runtime_version": "runtime-r2",
-            "runtime_manifest_sha256": QUAL.EXPECTED_RUNTIME_SHA256,
-            "relay_version": "relay-r2", "relay_manifest_sha256": QUAL.EXPECTED_RELAY_SHA256,
-            "timeout_contract": {"declared_verifier_timeout_sec": 300, "effective_verifier_timeout_sec": 300},
-            "pristine_verifier": {"reward": 0.0}, "reference_solution": {"status": "PASS"},
-            "final_verifier": {"reward": 1.0}, "r2_runtime_output_scan": {"status": "PASS"},
-            "model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0,
-            "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0,
-            "sif": {"path": str(sif), "bytes": sif.stat().st_size, "sha256": sha(sif)},
-        })
-    qualification, typed, source_resolution, screen = QUAL.qualification_manifest_rows(
-        rows, ordered, staged, sources, base_sif, "stream-sha", base_hash
-    )
-    assert len(qualification["records"]) == 32
-    assert [row["screen_rank"] for row in screen["screening_tasks"]] == list(range(97, 129))
-    assert len(screen["rollout_keys"]) == 256
-    assert screen["rollout_keys"][0]["effective_seed"] == 70768
-    assert screen["rollout_keys"][-1]["effective_seed"] == 71023
-    assert all(row["screen_rank"] in range(97, 129) for row in source_resolution["records"])
-    assert all(row["outcome_independent"] for row in typed["records"])
-    assert screen["model_calls"] == 0
-    assert screen["optimizer_updates"] == 0
-    assert screen["critic_calls"] == 0
+    for batch_number, start_after, first_rank in ((1, 256, 97), (2, 290, 129)):
+        batch_root = tmp_path / f"batch{batch_number}"
+        source_root = batch_root / "source"
+        staged_root = batch_root / "staged"
+        rows = []
+        ordered = {}
+        staged = {}
+        sources = {}
+        base_sif = batch_root / "base.sif"
+        base_sif.parent.mkdir(parents=True, exist_ok=True)
+        base_sif.write_bytes(b"frozen base image for unit test")
+        base_hash = sha(base_sif)
+        for offset in range(QUAL.QUALIFIED_COUNT):
+            idx = start_after + 1 + offset
+            task_id = f"task_{idx:08d}"
+            source = make_source(source_root, task_id)
+            tree = POOL.tree_sha256(source)
+            sif = batch_root / "sif" / f"{task_id}.sif"
+            sif.parent.mkdir(parents=True, exist_ok=True)
+            sif.write_bytes(f"sif-{idx}".encode())
+            ordered[idx] = {
+                "ordered_index": idx, "task_id": task_id,
+                "source_relative_path": task_id, "task_tree_sha256": tree,
+            }
+            sources[idx] = source
+            stage_path = staged_root / task_id
+            QUAL.stage_verified_source(ordered[idx], source, stage_path, base_sif, base_hash)
+            staged[idx] = stage_path
+            rows.append({
+                "ordered_index": idx, "task_id": task_id, "status": "RUNTIME_QUALIFIED",
+                "gate_pass": True, "attempt_count": 1, "source_task_tree_sha256": tree,
+                "canonical_source_path": str(source), "runtime_version": "runtime-r2",
+                "runtime_manifest_sha256": QUAL.EXPECTED_RUNTIME_SHA256,
+                "relay_version": "relay-r2", "relay_manifest_sha256": QUAL.EXPECTED_RELAY_SHA256,
+                "timeout_contract": {"declared_verifier_timeout_sec": 300, "effective_verifier_timeout_sec": 300},
+                "pristine_verifier": {"reward": 0.0}, "reference_solution": {"status": "PASS"},
+                "final_verifier": {"reward": 1.0}, "r2_runtime_output_scan": {"status": "PASS"},
+                "model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0,
+                "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0,
+                "sif": {"path": str(sif), "bytes": sif.stat().st_size, "sha256": sha(sif)},
+            })
+        code_identity = {"canonical_sha256": f"test-implementation-{batch_number}"}
+        summary = QUAL.seal_batch_manifests(
+            batch_root, rows, ordered, staged, sources, base_sif, "stream-sha", code_identity,
+            expected_base_sif_sha256=base_hash, batch_number=batch_number,
+            start_after_index=start_after, first_screen_rank=first_rank,
+        )
+        manifests = batch_root / "evidence" / "manifests"
+        qualification = json.loads((manifests / f"formal_v23_h8_batch{batch_number}_qualification_manifest.json").read_text())
+        typed = json.loads((manifests / f"formal_v23_h8_batch{batch_number}_candidate_type_manifest.json").read_text())
+        source_resolution = json.loads((manifests / f"formal_v23_h8_batch{batch_number}_source_resolution_manifest.json").read_text())
+        screen = json.loads((manifests / f"formal_v23_h8_batch{batch_number}_screen_execution_manifest.json").read_text())
+        expected_ranks = list(range(first_rank, first_rank + QUAL.QUALIFIED_COUNT))
+        assert len(qualification["records"]) == 32
+        assert [row["screen_rank"] for row in screen["screening_tasks"]] == expected_ranks
+        assert len(screen["rollout_keys"]) == 256
+        assert screen["rollout_keys"][0]["effective_seed"] == QUAL.effective_seed(first_rank, 1)
+        assert screen["rollout_keys"][-1]["effective_seed"] == QUAL.effective_seed(expected_ranks[-1], 8)
+        assert all(row["screen_rank"] in expected_ranks for row in source_resolution["records"])
+        assert all(row["outcome_independent"] for row in typed["records"])
+        assert screen["model_calls"] == 0
+        assert screen["optimizer_updates"] == 0
+        assert screen["critic_calls"] == 0
+        assert screen["batch_number"] == batch_number
+        assert summary["screen_rank_range"] == [expected_ranks[0], expected_ranks[-1]]
+        assert summary["seed_range"] == [
+            QUAL.effective_seed(first_rank, 1), QUAL.effective_seed(expected_ranks[-1], 8)
+        ]
+
+
+def test_batch2_candidate_filter_skips_all_indices_through_290() -> None:
+    rows = [
+        {"ordered_index": index, "eligible_for_batch1_qualification": True}
+        for index in (289, 290, 291, 292)
+    ]
+    assert [row["ordered_index"] for row in QUAL.eligible_candidates_after(rows, 290)] == [291, 292]
+    QUAL.validate_batch_parameters(batch_number=2, start_after_index=290, first_screen_rank=129)
 
 
 def test_staging_projection_preserves_mapped_bytes_and_provenance(tmp_path: Path) -> None:

@@ -97,9 +97,9 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def implementation_identity() -> dict[str, Any]:
+def implementation_identity(batch_number: int = 1) -> dict[str, Any]:
     modules = {
-        "batch1_qualification_runner": Path(__file__).resolve(),
+        "batch_qualification_runner": Path(__file__).resolve(),
         "r2_forward_only_runner": Path(r2.__file__).resolve(),
         "clean_pool_qualification": Path(clean_pool.__file__).resolve(),
         "canonical_runtime_qualifier": Path(legacy_qualifier.__file__).resolve(),
@@ -111,8 +111,9 @@ def implementation_identity() -> dict[str, Any]:
         key: {"path": str(path), "bytes": path.stat().st_size, "sha256": sha256_file(path)}
         for key, path in modules.items()
     }
-    return {"schema_version": "formal_v23_h8_batch1_implementation_identity_v1", "modules": records,
-            "canonical_sha256": canonical_sha(records)}
+    identity_body = {"batch_number": batch_number, "modules": records}
+    return {"schema_version": "formal_v23_h8_batch_qualification_implementation_identity_v1",
+            **identity_body, "canonical_sha256": canonical_sha(identity_body)}
 
 
 def candidate_stream_payload(universe: dict[str, Any], contamination: dict[str, Any],
@@ -213,6 +214,33 @@ def validate_candidate_stream(payload: dict[str, Any]) -> None:
         raise RuntimeError("candidate stream is not strictly ascending after boundary 256")
     if len({row["task_id"] for row in tasks}) != len(tasks):
         raise RuntimeError("duplicate task identity in candidate stream")
+
+
+def validate_batch_parameters(batch_number: int, start_after_index: int,
+                              first_screen_rank: int) -> None:
+    if batch_number < 1:
+        raise RuntimeError("batch number must be positive")
+    if batch_number == 1 and start_after_index != START_AFTER_INDEX:
+        raise RuntimeError("Batch-1 boundary is frozen at ordered_index 256")
+    if batch_number == 2 and start_after_index != 290:
+        raise RuntimeError("Batch-2 boundary is frozen at ordered_index 290")
+    if batch_number > 1 and start_after_index < 290:
+        raise RuntimeError("later batches must start strictly after the Batch-1 qualification window")
+    expected_first_rank = FIRST_SCREEN_RANK + (batch_number - 1) * QUALIFIED_COUNT
+    if first_screen_rank != expected_first_rank:
+        raise RuntimeError(
+            f"Batch-{batch_number} global rank range must start at {expected_first_rank}"
+        )
+
+
+def eligible_candidates_after(stream_rows: list[dict[str, Any]],
+                               start_after_index: int) -> list[dict[str, Any]]:
+    """Apply the batch boundary to the frozen, outcome-independent stream."""
+    return [
+        row for row in stream_rows
+        if row.get("eligible_for_batch1_qualification") is True
+        and int(row["ordered_index"]) > start_after_index
+    ]
 
 
 def effective_seed(screen_rank: int, slot: int) -> int:
@@ -316,7 +344,11 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
                                 staged_by_index: dict[int, Path], source_by_index: dict[int, Path],
                                 base_sif: Path, candidate_stream_sha256: str = "",
                                 expected_base_sif_sha256: str = EXPECTED_BASE_SIF_SHA256,
-                                code_identity: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+                                code_identity: dict[str, Any] | None = None,
+                                batch_number: int = 1,
+                                start_after_index: int = START_AFTER_INDEX,
+                                first_screen_rank: int = FIRST_SCREEN_RANK) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    validate_batch_parameters(batch_number, start_after_index, first_screen_rank)
     if len(rows) != QUALIFIED_COUNT:
         raise RuntimeError(f"expected {QUALIFIED_COUNT} qualified rows, got {len(rows)}")
     if len({int(row["ordered_index"]) for row in rows}) != QUALIFIED_COUNT:
@@ -329,7 +361,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
     screen_tasks: list[dict[str, Any]] = []
     qualification_records: list[dict[str, Any]] = []
     for offset, row in enumerate(rows):
-        rank = FIRST_SCREEN_RANK + offset
+        rank = first_screen_rank + offset
         idx = int(row["ordered_index"])
         item = ordered_by_index[idx]
         task_id = str(item["task_id"])
@@ -337,7 +369,7 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         source_dir = source_by_index[idx]
         if row.get("status") != "RUNTIME_QUALIFIED" or not r2.gate_pass(
                 row, EXPECTED_RUNTIME_SHA256, EXPECTED_RELAY_SHA256):
-            raise RuntimeError(f"non-qualified task entered Batch-1 freeze: {idx}/{task_id}")
+            raise RuntimeError(f"non-qualified task entered Batch-{batch_number} freeze: {idx}/{task_id}")
         if row.get("task_id") != task_id or row.get("source_task_tree_sha256") != item["task_tree_sha256"]:
             raise RuntimeError(f"qualified-row identity mismatch at {idx}/{task_id}")
         verify_staged_projection(item, source_dir, task_dir, base_sif, expected_base_sif_sha256)
@@ -427,11 +459,11 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
     classifier_sha = sha256_file(Path(family_classifier.__file__))
     implementation_sha = str((code_identity or {}).get("canonical_sha256", ""))
     qualification = {
-        "schema_version": "formal_v23_h8_batch1_runtime_qualification_manifest_v1",
-        "status": "BATCH1_32_RUNTIME_QUALIFIED_MODEL_FREE",
+        "schema_version": f"formal_v23_h8_batch{batch_number}_runtime_qualification_manifest_v1",
+        "status": f"BATCH{batch_number}_32_RUNTIME_QUALIFIED_MODEL_FREE",
         "dataset_revision": DATASET_REVISION,
         "source_commit": SOURCE_COMMIT,
-        "ordered_index_start_exclusive": START_AFTER_INDEX,
+        "ordered_index_start_exclusive": start_after_index,
         "candidate_stream_sha256": candidate_stream_sha256,
         "implementation_identity_sha256": implementation_sha,
         "selection": "first 32 RUNTIME_QUALIFIED candidates in frozen eligible ordered stream",
@@ -442,8 +474,8 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
         "counters": counters,
     }
     typed = {
-        "schema_version": "formal_v23_h8_batch1_candidate_type_manifest_v1",
-        "status": "FROZEN_MODEL_FREE_BEFORE_BATCH1_QWEN",
+        "schema_version": f"formal_v23_h8_batch{batch_number}_candidate_type_manifest_v1",
+        "status": f"FROZEN_MODEL_FREE_BEFORE_BATCH{batch_number}_QWEN",
         "classifier_version": family_classifier.RULE_VERSION,
         "classifier_script_sha256": classifier_sha,
         "candidate_stream_sha256": candidate_stream_sha256,
@@ -456,8 +488,8 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
     }
     typed["canonical_manifest_sha256"] = canonical_sha(typed)
     source_resolution = {
-        "schema_version": "formal_v23_h8_batch1_source_resolution_manifest_v1",
-        "status": "BATCH1_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE",
+        "schema_version": f"formal_v23_h8_batch{batch_number}_source_resolution_manifest_v1",
+        "status": f"BATCH{batch_number}_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE",
         "dataset_revision": DATASET_REVISION,
         "candidate_stream_sha256": candidate_stream_sha256,
         "implementation_identity_sha256": implementation_sha,
@@ -467,10 +499,10 @@ def qualification_manifest_rows(rows: list[dict[str, Any]], ordered_by_index: di
     }
     screen_manifest = {
         "schema_version": "formal_v23_h8_diversity_screen_execution_manifest_v1",
-        "status": "FORMAL_V23_H8_BATCH1_SCREEN_FROZEN_MODEL_FREE_256_KEYS",
+        "status": f"FORMAL_V23_H8_BATCH{batch_number}_SCREEN_FROZEN_MODEL_FREE_256_KEYS",
         "dataset_revision": DATASET_REVISION,
         "source_commit": SOURCE_COMMIT,
-        "batch_number": 1,
+        "batch_number": batch_number,
         "candidate_stream_sha256": candidate_stream_sha256,
         "implementation_identity_sha256": implementation_sha,
         "runtime_identity": runtime_identity,
@@ -514,18 +546,23 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
                          staged_by_index: dict[int, Path], source_by_index: dict[int, Path],
                          base_sif: Path, candidate_stream_sha256: str,
                          code_identity: dict[str, Any],
-                         expected_base_sif_sha256: str = EXPECTED_BASE_SIF_SHA256) -> dict[str, Any]:
+                         expected_base_sif_sha256: str = EXPECTED_BASE_SIF_SHA256,
+                         batch_number: int = 1,
+                         start_after_index: int = START_AFTER_INDEX,
+                         first_screen_rank: int = FIRST_SCREEN_RANK) -> dict[str, Any]:
     qualification, typed, source_resolution, screen_manifest = qualification_manifest_rows(
         rows, ordered_by_index, staged_by_index, source_by_index, base_sif,
-        candidate_stream_sha256, expected_base_sif_sha256, code_identity
+        candidate_stream_sha256, expected_base_sif_sha256, code_identity,
+        batch_number, start_after_index, first_screen_rank
     )
     manifests = root / "evidence" / "manifests"
     manifests.mkdir(parents=True, exist_ok=True)
+    batch_prefix = f"formal_v23_h8_batch{batch_number}"
     paths = {
-        "qualification": manifests / "formal_v23_h8_batch1_qualification_manifest.json",
-        "types": manifests / "formal_v23_h8_batch1_candidate_type_manifest.json",
-        "source_resolution": manifests / "formal_v23_h8_batch1_source_resolution_manifest.json",
-        "screening": manifests / "formal_v23_h8_batch1_screen_execution_manifest.json",
+        "qualification": manifests / f"{batch_prefix}_qualification_manifest.json",
+        "types": manifests / f"{batch_prefix}_candidate_type_manifest.json",
+        "source_resolution": manifests / f"{batch_prefix}_source_resolution_manifest.json",
+        "screening": manifests / f"{batch_prefix}_screen_execution_manifest.json",
     }
     atomic_json(paths["qualification"], qualification)
     atomic_json(paths["types"], typed)
@@ -544,12 +581,17 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
     if canonical_sha(body) != declared:
         raise RuntimeError("screening manifest canonical hash failed after write")
     tasks_by_rank = {int(task["screen_rank"]): task for task in frozen["screening_tasks"]}
-    expected_cells = {(rank, slot) for rank in range(97, 129) for slot in range(1, 9)}
+    final_screen_rank = first_screen_rank + QUALIFIED_COUNT - 1
+    expected_cells = {
+        (rank, slot)
+        for rank in range(first_screen_rank, final_screen_rank + 1)
+        for slot in range(1, ROLLOUTS_PER_TASK + 1)
+    }
     seen_cells: set[tuple[int, int]] = set()
     for key in frozen["rollout_keys"]:
         cell = int(key["screen_rank"]), int(key["rollout_slot"])
         if cell not in expected_cells or cell in seen_cells:
-            raise RuntimeError(f"duplicate or invalid Batch-1 rollout cell: {cell}")
+            raise RuntimeError(f"duplicate or invalid Batch-{batch_number} rollout cell: {cell}")
         seen_cells.add(cell)
         task = tasks_by_rank[cell[0]]
         expected = {
@@ -560,17 +602,19 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
             "sif_server_path": task["sif"]["path"], "effective_seed": effective_seed(*cell),
         }
         if any(key.get(field) != value for field, value in expected.items()):
-            raise RuntimeError(f"Batch-1 rollout-key cross-check failed at {cell}")
-    if seen_cells != expected_cells or len(frozen["rollout_keys"]) != 256:
-        raise RuntimeError("Batch-1 rollout key lattice is not exactly 32x8")
+            raise RuntimeError(f"Batch-{batch_number} rollout-key cross-check failed at {cell}")
+    if seen_cells != expected_cells or len(frozen["rollout_keys"]) != QUALIFIED_COUNT * ROLLOUTS_PER_TASK:
+        raise RuntimeError(f"Batch-{batch_number} rollout key lattice is not exactly 32x8")
     summary = {
-        "schema_version": "formal_v23_h8_batch1_pre_qwen_freeze_summary_v1",
-        "status": "BATCH1_PRE_QWEN_FREEZE_READY_STOP",
-        "task_count": 32,
-        "screen_rank_range": [97, 128],
+        "schema_version": f"formal_v23_h8_batch{batch_number}_pre_qwen_freeze_summary_v1",
+        "status": f"BATCH{batch_number}_PRE_QWEN_FREEZE_READY_STOP",
+        "batch_number": batch_number,
+        "task_count": QUALIFIED_COUNT,
+        "screen_rank_range": [first_screen_rank, final_screen_rank],
         "ordered_index_range": [int(rows[0]["ordered_index"]), int(rows[-1]["ordered_index"])],
         "rollout_key_count": 256,
-        "seed_range": [effective_seed(97, 1), effective_seed(128, 8)],
+        "seed_range": [effective_seed(first_screen_rank, 1),
+                       effective_seed(final_screen_rank, ROLLOUTS_PER_TASK)],
         "manifest_hashes": {name: sha256_file(path) for name, path in paths.items()},
         "screening_manifest_canonical_sha256": declared,
         "implementation_identity_sha256": code_identity["canonical_sha256"],
@@ -580,18 +624,26 @@ def seal_batch_manifests(root: Path, rows: list[dict[str, Any]], ordered_by_inde
             "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0,
             "blind_evaluation_trajectories": 0,
         },
-        "next_action": "commit and push all four manifests plus ledgers; do not call Qwen before that commit is on main",
+        "next_action": (
+            f"commit and push Batch-{batch_number} manifests plus ledgers; "
+            "do not call Qwen before that commit is on main"
+        ),
     }
-    atomic_json(root / "evidence" / "batch1_pre_qwen_freeze_summary.json", summary)
+    atomic_json(root / "evidence" / f"batch{batch_number}_pre_qwen_freeze_summary.json", summary)
     return summary
 
 
 def run(args: argparse.Namespace) -> int:
     os.umask(0o022)
+    validate_batch_parameters(
+        args.batch_number, args.start_after_ordered_index, args.first_screen_rank
+    )
+    batch_label = f"batch{args.batch_number}"
+    batch_label_upper = f"BATCH{args.batch_number}"
     root = args.root.resolve()
     base_sif = args.base_sif.resolve()
     if not base_sif.is_file() or sha256_file(base_sif) != EXPECTED_BASE_SIF_SHA256:
-        raise RuntimeError(f"Batch-1 base SIF failed frozen identity gate: {base_sif}")
+        raise RuntimeError(f"{batch_label_upper} base SIF failed frozen identity gate: {base_sif}")
     resumable_ledger = root / "evidence" / "qualification_attempts.jsonl"
     operational_roots = ("attempts", "build_attempts", "sif", "staged", "evidence", "logs", "cache", "tmp")
     nonempty_operational_roots = [
@@ -616,7 +668,9 @@ def run(args: argparse.Namespace) -> int:
         raise RuntimeError("contamination ledger differs from frozen candidate stream")
     universe = json.loads(universe_bytes)
     ordered_by_index = {int(row["ordered_index"]): row for row in universe["tasks"]}
-    candidate_rows = [row for row in stream["tasks"] if row["eligible_for_batch1_qualification"]]
+    candidate_rows = eligible_candidates_after(
+        stream["tasks"], args.start_after_ordered_index
+    )
     source_bases = [path.resolve() for path in args.source_base]
     bundle = args.bundle.resolve()
     bundle_manifest_path = root / "evidence" / "r2_offline_bundle_manifest.json"
@@ -637,7 +691,7 @@ def run(args: argparse.Namespace) -> int:
     if identity != expected_identity:
         raise RuntimeError(f"r2 runtime identity mismatch: {identity}")
     atomic_json(root / "evidence" / "r2_runtime_identity.json", identity)
-    code_identity = implementation_identity()
+    code_identity = implementation_identity(args.batch_number)
     atomic_json(root / "evidence" / "implementation_identity.json", code_identity)
 
     attempts_path = root / "evidence" / "qualification_attempts.jsonl"
@@ -760,9 +814,9 @@ def run(args: argparse.Namespace) -> int:
                     break
                 if failure_class != "EXTERNAL_INFRASTRUCTURE_FAILURE":
                     blocked_status = (
-                        "BATCH1_STAGING_CONTRACT_BLOCKED"
+                        f"{batch_label_upper}_STAGING_CONTRACT_BLOCKED"
                         if failure_class == "RUNNER_STAGING_CONTRACT_FAILURE"
-                        else "BATCH1_BUILD_FAILURE_UNCLASSIFIED_BLOCKED"
+                        else f"{batch_label_upper}_BUILD_FAILURE_UNCLASSIFIED_BLOCKED"
                     )
                     atomic_json(root / "evidence" / "state.json", {
                         "status": blocked_status,
@@ -801,7 +855,7 @@ def run(args: argparse.Namespace) -> int:
         terminal_failure = False
         while used_attempts < MAX_ATTEMPTS_PER_CANDIDATE:
             attempt_no = used_attempts + 1
-            label = f"batch1_{idx:04d}_{task_id}_attempt{attempt_no}"
+            label = f"{batch_label}_{idx:04d}_{task_id}_attempt{attempt_no}"
             row = r2.run_qualification(
                 root=root,
                 task={**item, "source_relative_path": stream_row["source_relative_path"]},
@@ -852,8 +906,11 @@ def run(args: argparse.Namespace) -> int:
 
     if len(accepted) < QUALIFIED_COUNT:
         atomic_json(root / "evidence" / "state.json", {
-            "status": "BATCH1_QUALIFICATION_INCOMPLETE",
+            "status": f"{batch_label_upper}_QUALIFICATION_INCOMPLETE",
+            "batch_number": args.batch_number,
+            "start_after_ordered_index": args.start_after_ordered_index,
             "qualified_count": len(accepted), "required_count": QUALIFIED_COUNT,
+            "next_screen_rank": args.first_screen_rank,
             "last_ordered_index": max((int(row["ordered_index"]) for row in accepted), default=None),
             "counters": {"model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0, "critic_calls": 0, "teacher_forwards": 0, "formal_evaluation_trajectories": 0},
         })
@@ -864,7 +921,10 @@ def run(args: argparse.Namespace) -> int:
         raise RuntimeError("selected candidate count mismatch")
     summary = seal_batch_manifests(root, selected, ordered_by_index, staged_by_index,
                                    source_by_index, base_sif,
-                                   stream["canonical_manifest_sha256"], code_identity)
+                                   stream["canonical_manifest_sha256"], code_identity,
+                                   batch_number=args.batch_number,
+                                   start_after_index=args.start_after_ordered_index,
+                                   first_screen_rank=args.first_screen_rank)
     atomic_json(root / "evidence" / "state.json", summary)
     print(json.dumps(summary, sort_keys=True), flush=True)
     return 0
@@ -872,6 +932,9 @@ def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--batch-number", type=int, default=1)
+    parser.add_argument("--start-after-ordered-index", type=int, default=START_AFTER_INDEX)
+    parser.add_argument("--first-screen-rank", type=int, default=FIRST_SCREEN_RANK)
     parser.add_argument("--make-candidate-stream", action="store_true")
     parser.add_argument("--ordered-universe", type=Path, required=True)
     parser.add_argument("--contamination-ledger", type=Path, required=True)

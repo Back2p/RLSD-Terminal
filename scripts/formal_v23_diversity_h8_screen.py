@@ -42,6 +42,13 @@ BATCH1_TYPE_MANIFEST_SCHEMA = "formal_v23_h8_batch1_candidate_type_manifest_v1"
 BATCH1_TYPE_MANIFEST_STATUS = "FROZEN_MODEL_FREE_BEFORE_BATCH1_QWEN"
 BATCH1_QUALIFICATION_MANIFEST_SCHEMA = "formal_v23_h8_batch1_runtime_qualification_manifest_v1"
 BATCH1_QUALIFICATION_MANIFEST_STATUS = "BATCH1_32_RUNTIME_QUALIFIED_MODEL_FREE"
+BATCH2_MANIFEST_STATUS = "FORMAL_V23_H8_BATCH2_SCREEN_FROZEN_MODEL_FREE_256_KEYS"
+BATCH2_SOURCE_RESOLUTION_SCHEMA = "formal_v23_h8_batch2_source_resolution_manifest_v1"
+BATCH2_SOURCE_RESOLUTION_STATUS = "BATCH2_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE"
+BATCH2_TYPE_MANIFEST_SCHEMA = "formal_v23_h8_batch2_candidate_type_manifest_v1"
+BATCH2_TYPE_MANIFEST_STATUS = "FROZEN_MODEL_FREE_BEFORE_BATCH2_QWEN"
+BATCH2_QUALIFICATION_MANIFEST_SCHEMA = "formal_v23_h8_batch2_runtime_qualification_manifest_v1"
+BATCH2_QUALIFICATION_MANIFEST_STATUS = "BATCH2_32_RUNTIME_QUALIFIED_MODEL_FREE"
 BATCH1_CANDIDATE_STREAM_SHA256 = "e278433d3b2e96d328f919b99e26ff37ee5fffd0ae5b413122f54ebdaaf495f3"
 LEGACY_STDIO_RETRY_AUTH_EVENT = "APPROVED_EXACT_INFRA_RETRY_AFTER_STDIO_REPAIR"
 LIFECYCLE_RETRY_AUTH_EVENT = "APPROVED_EXACT_INFRA_RETRY_AFTER_LIFECYCLE_REPAIR"
@@ -421,12 +428,16 @@ def write_fsync_json(path: Path, value: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
-def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def normalize_and_validate_frozen_manifest(
+    manifest: dict[str, Any],
+    expected_canonical_sha256: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Validate a frozen H8 screening manifest and normalize only in memory.
 
-    The Batch-0 and Batch-1 profiles are explicitly pinned by status, rank
-    range, task/key count, and canonical manifest hash. The manifest on disk
-    is never rewritten; only an internal task-list alias/profile is added.
+    Batch-0 and Batch-1 remain pinned by their committed hashes. Batch-2's
+    committed hash is supplied by the operator from the independently
+    verified pre-Qwen freeze commit; the runner still recomputes the canonical
+    body hash. The manifest on disk is never rewritten.
     """
     if manifest.get("schema_version") != FROZEN_MANIFEST_SCHEMA:
         raise RuntimeError("unsupported frozen screening manifest schema")
@@ -446,6 +457,16 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
             "first_rank": 97,
             "canonical_sha256": BATCH1_MANIFEST_CANONICAL_SHA256,
         }
+    elif manifest.get("status") == BATCH2_MANIFEST_STATUS:
+        if expected_canonical_sha256 is None:
+            raise RuntimeError("Batch-2 requires the independently committed expected canonical manifest SHA256")
+        profile = {
+            "name": "batch_002",
+            "status": BATCH2_MANIFEST_STATUS,
+            "expected_count": 32,
+            "first_rank": 129,
+            "canonical_sha256": expected_canonical_sha256,
+        }
     else:
         raise RuntimeError("screening manifest status is not an explicitly supported frozen profile")
     declared_manifest_hash = manifest.get("canonical_manifest_sha256")
@@ -455,19 +476,21 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
         raise RuntimeError("frozen screening manifest declared canonical hash mismatch")
     if canonical_sha(canonical_payload) != profile["canonical_sha256"]:
         raise RuntimeError("frozen screening manifest canonical hash mismatch")
-    if profile["name"] == "batch_001":
+    if profile["name"] in {"batch_001", "batch_002"}:
+        batch_number = 1 if profile["name"] == "batch_001" else 2
+        expected_stream_sha = BATCH1_CANDIDATE_STREAM_SHA256
         if (
-            manifest.get("batch_number") != 1
+            manifest.get("batch_number") != batch_number
             or manifest.get("formal_horizon") != "H8"
             or manifest.get("rollouts_per_task") != ROLLOUTS_PER_TASK
             or manifest.get("seed_formula") != "70000 + (screen_rank - 1) * 8 + (rollout_slot - 1)"
-            or manifest.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256
+            or manifest.get("candidate_stream_sha256") != expected_stream_sha
         ):
-            raise RuntimeError("Batch-1 screening protocol identity mismatch")
+            raise RuntimeError(f"Batch-{batch_number} screening protocol identity mismatch")
         _require_zero_counters(
             manifest,
             ("model_calls", "target_model_reward_rollouts", "optimizer_updates", "critic_calls", "teacher_forwards", "formal_evaluation_trajectories", "blind_evaluation_trajectories"),
-            "Batch-1 pre-Qwen screening manifest counters",
+            f"Batch-{batch_number} pre-Qwen screening manifest counters",
         )
 
     tasks = manifest.get("screening_tasks")
@@ -500,6 +523,17 @@ def normalize_and_validate_frozen_manifest(manifest: dict[str, Any]) -> tuple[di
                 raise RuntimeError(f"frozen SIF {field} missing for rank {rank}")
         task_ids.add(task_id)
         task_by_rank[rank] = item
+
+    if profile["name"] == "batch_002":
+        ordered_indices = [int(task.get("ordered_index", -1)) for task in tasks]
+        qualified_ranks = [int(task.get("qualified_rank", -1)) for task in tasks]
+        if (
+            any(index <= 290 for index in ordered_indices)
+            or ordered_indices != sorted(ordered_indices)
+            or len(set(ordered_indices)) != expected_count
+            or qualified_ranks != list(range(1, expected_count + 1))
+        ):
+            raise RuntimeError("Batch-2 task identities must be the ordered first 32 qualified candidates after index 290")
 
     rollout_keys = manifest.get("rollout_keys")
     expected_key_count = expected_count * ROLLOUTS_PER_TASK
@@ -568,6 +602,15 @@ def load_source_resolution_manifest(
     profile = manifest.get("_runner_profile", {})
     if profile.get("name") == "batch_001":
         return load_batch1_source_resolution_manifest(
+            path,
+            bytes_before,
+            payload,
+            manifest,
+            type_manifest_path,
+            qualification_manifest_path,
+        )
+    if profile.get("name") == "batch_002":
+        return load_batch2_source_resolution_manifest(
             path,
             bytes_before,
             payload,
@@ -675,63 +718,99 @@ def load_batch1_source_resolution_manifest(
     type_manifest_path: Path | None,
     qualification_manifest_path: Path | None,
 ) -> dict[int, dict[str, Any]]:
-    """Validate Batch-1 cross-manifest links and live source/SIF bytes."""
-    if payload.get("schema_version") != BATCH1_SOURCE_RESOLUTION_SCHEMA:
-        raise RuntimeError("unsupported Batch-1 source-resolution manifest schema")
-    if payload.get("status") != BATCH1_SOURCE_RESOLUTION_STATUS:
-        raise RuntimeError("Batch-1 source-resolution manifest is not model-free PASS")
+    return load_batch_source_resolution_manifest(
+        path, bytes_before, payload, manifest, type_manifest_path,
+        qualification_manifest_path, batch_number=1,
+    )
+
+
+def load_batch2_source_resolution_manifest(
+    path: Path,
+    bytes_before: str,
+    payload: dict[str, Any],
+    manifest: dict[str, Any],
+    type_manifest_path: Path | None,
+    qualification_manifest_path: Path | None,
+) -> dict[int, dict[str, Any]]:
+    return load_batch_source_resolution_manifest(
+        path, bytes_before, payload, manifest, type_manifest_path,
+        qualification_manifest_path, batch_number=2,
+    )
+
+
+def load_batch_source_resolution_manifest(
+    path: Path,
+    bytes_before: str,
+    payload: dict[str, Any],
+    manifest: dict[str, Any],
+    type_manifest_path: Path | None,
+    qualification_manifest_path: Path | None,
+    *,
+    batch_number: int,
+) -> dict[int, dict[str, Any]]:
+    """Validate batch-specific cross-manifest links and live source/SIF bytes."""
+    schema = f"formal_v23_h8_batch{batch_number}_source_resolution_manifest_v1"
+    status = f"BATCH{batch_number}_SOURCE_HASH_PREFLIGHT_PASS_MODEL_FREE"
+    type_schema = f"formal_v23_h8_batch{batch_number}_candidate_type_manifest_v1"
+    type_status = f"FROZEN_MODEL_FREE_BEFORE_BATCH{batch_number}_QWEN"
+    qualification_schema = f"formal_v23_h8_batch{batch_number}_runtime_qualification_manifest_v1"
+    qualification_status = f"BATCH{batch_number}_32_RUNTIME_QUALIFIED_MODEL_FREE"
+    if payload.get("schema_version") != schema:
+        raise RuntimeError(f"unsupported Batch-{batch_number} source-resolution manifest schema")
+    if payload.get("status") != status:
+        raise RuntimeError(f"Batch-{batch_number} source-resolution manifest is not model-free PASS")
     expected_raw_sha = manifest.get("source_resolution_manifest_sha256")
     if not isinstance(expected_raw_sha, str) or bytes_before != expected_raw_sha:
-        raise RuntimeError("Batch-1 source-resolution raw SHA256 does not match the frozen execution manifest")
-    if payload.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256:
-        raise RuntimeError("Batch-1 source-resolution candidate stream identity mismatch")
+        raise RuntimeError(f"Batch-{batch_number} source-resolution raw SHA256 does not match the frozen execution manifest")
+    if payload.get("candidate_stream_sha256") != manifest.get("candidate_stream_sha256"):
+        raise RuntimeError(f"Batch-{batch_number} source-resolution candidate stream identity mismatch")
     if payload.get("implementation_identity_sha256") != manifest.get("implementation_identity_sha256"):
-        raise RuntimeError("Batch-1 implementation identity mismatch in source resolution")
+        raise RuntimeError(f"Batch-{batch_number} implementation identity mismatch in source resolution")
     if payload.get("type_manifest_sha256") != manifest.get("type_manifest_sha256"):
-        raise RuntimeError("Batch-1 type-manifest cross-link mismatch in source resolution")
+        raise RuntimeError(f"Batch-{batch_number} type-manifest cross-link mismatch in source resolution")
     if payload.get("runtime_identity") != manifest.get("runtime_identity"):
-        raise RuntimeError("Batch-1 runtime identity mismatch in source resolution")
+        raise RuntimeError(f"Batch-{batch_number} runtime identity mismatch in source resolution")
     _require_zero_counters(
         payload.get("counters", {}),
         ("model_calls", "target_model_reward_rollouts", "optimizer_updates", "critic_calls", "teacher_forwards", "formal_evaluation_trajectories", "blind_evaluation_trajectories"),
-        "Batch-1 source-resolution counters",
+        f"Batch-{batch_number} source-resolution counters",
     )
 
     if type_manifest_path is None or not type_manifest_path.is_file():
-        raise RuntimeError("Batch-1 requires the frozen candidate-type manifest")
+        raise RuntimeError(f"Batch-{batch_number} requires the frozen candidate-type manifest")
     if qualification_manifest_path is None or not qualification_manifest_path.is_file():
-        raise RuntimeError("Batch-1 requires the frozen qualification manifest")
+        raise RuntimeError(f"Batch-{batch_number} requires the frozen qualification manifest")
     if file_sha256(type_manifest_path) != manifest.get("type_manifest_sha256"):
-        raise RuntimeError("Batch-1 candidate-type manifest raw SHA256 mismatch")
+        raise RuntimeError(f"Batch-{batch_number} candidate-type manifest raw SHA256 mismatch")
     if file_sha256(qualification_manifest_path) != manifest.get("qualification_manifest_sha256"):
-        raise RuntimeError("Batch-1 qualification manifest raw SHA256 mismatch")
+        raise RuntimeError(f"Batch-{batch_number} qualification manifest raw SHA256 mismatch")
 
     typed = json.loads(type_manifest_path.read_text(encoding="utf-8"))
     typed_body = dict(typed)
     typed_declared = typed_body.pop("canonical_manifest_sha256", None)
     if (
-        typed.get("schema_version") != BATCH1_TYPE_MANIFEST_SCHEMA
-        or typed.get("status") != BATCH1_TYPE_MANIFEST_STATUS
-        or typed.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256
+        typed.get("schema_version") != type_schema
+        or typed.get("status") != type_status
+        or typed.get("candidate_stream_sha256") != manifest.get("candidate_stream_sha256")
         or typed.get("implementation_identity_sha256") != manifest.get("implementation_identity_sha256")
         or typed_declared != canonical_sha(typed_body)
     ):
-        raise RuntimeError("Batch-1 candidate-type manifest schema/status/canonical hash mismatch")
-    _require_zero_counters(typed, ("model_calls_before_freeze", "reward_observations_before_freeze"), "Batch-1 type-manifest counters")
+        raise RuntimeError(f"Batch-{batch_number} candidate-type manifest schema/status/canonical hash mismatch")
+    _require_zero_counters(typed, ("model_calls_before_freeze", "reward_observations_before_freeze"), f"Batch-{batch_number} type-manifest counters")
 
     qualification = json.loads(qualification_manifest_path.read_text(encoding="utf-8"))
     if (
-        qualification.get("schema_version") != BATCH1_QUALIFICATION_MANIFEST_SCHEMA
-        or qualification.get("status") != BATCH1_QUALIFICATION_MANIFEST_STATUS
-        or qualification.get("candidate_stream_sha256") != BATCH1_CANDIDATE_STREAM_SHA256
+        qualification.get("schema_version") != qualification_schema
+        or qualification.get("status") != qualification_status
+        or qualification.get("candidate_stream_sha256") != manifest.get("candidate_stream_sha256")
         or qualification.get("implementation_identity_sha256") != manifest.get("implementation_identity_sha256")
         or qualification.get("runtime_identity") != manifest.get("runtime_identity")
     ):
-        raise RuntimeError("Batch-1 qualification manifest schema/status/identity mismatch")
+        raise RuntimeError(f"Batch-{batch_number} qualification manifest schema/status/identity mismatch")
     _require_zero_counters(
         qualification.get("counters", {}),
         ("model_calls", "target_model_reward_rollouts", "optimizer_updates", "critic_calls", "teacher_forwards", "formal_evaluation_trajectories", "blind_evaluation_trajectories"),
-        "Batch-1 qualification counters",
+        f"Batch-{batch_number} qualification counters",
     )
 
     tasks = manifest["training_screen_tasks"]
@@ -740,7 +819,7 @@ def load_batch1_source_resolution_manifest(
     qualification_records = qualification.get("records")
     expected_count = len(tasks)
     if not all(isinstance(rows, list) and len(rows) == expected_count for rows in (source_records, type_records, qualification_records)):
-        raise RuntimeError("Batch-1 source/type/qualification manifests do not contain the exact frozen task count")
+        raise RuntimeError(f"Batch-{batch_number} source/type/qualification manifests do not contain the exact frozen task count")
     by_rank = {
         name: {int(row.get("screen_rank", -1)): row for row in rows}
         for name, rows in (
@@ -751,7 +830,7 @@ def load_batch1_source_resolution_manifest(
     }
     expected_ranks = {int(task["screen_rank"]) for task in tasks}
     if any(set(records) != expected_ranks for records in by_rank.values()):
-        raise RuntimeError("Batch-1 source/type/qualification rank sets differ from the frozen screening manifest")
+        raise RuntimeError(f"Batch-{batch_number} source/type/qualification rank sets differ from the frozen screening manifest")
 
     required_files = (
         "environment/container.def",
@@ -773,58 +852,61 @@ def load_batch1_source_resolution_manifest(
         for field in identity:
             expected = task.get(field)
             if source_record.get(field) != expected or type_record.get(field) != expected or qualification_record.get(field) != expected:
-                raise RuntimeError(f"Batch-1 per-task cross-manifest identity mismatch at rank {rank}: {field}")
+                raise RuntimeError(f"Batch-{batch_number} per-task cross-manifest identity mismatch at rank {rank}: {field}")
         if task.get("qualified_rank") != qualification_record.get("qualified_rank") or task.get("qualified_rank") != source_record.get("qualified_rank"):
-            raise RuntimeError(f"Batch-1 qualified-rank mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} qualified-rank mismatch at rank {rank}")
         if type_record.get("primary_family") != task.get("primary_family"):
-            raise RuntimeError(f"Batch-1 frozen family mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} frozen family mismatch at rank {rank}")
         if canonical_sha(type_record) != task.get("type_record_sha256"):
-            raise RuntimeError(f"Batch-1 frozen type-record hash mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} frozen type-record hash mismatch at rank {rank}")
         if source_record.get("metadata_file_sha256") != type_record.get("metadata_file_sha256"):
-            raise RuntimeError(f"Batch-1 frozen metadata hashes disagree at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} frozen metadata hashes disagree at rank {rank}")
         if source_record.get("qualification_row_sha256") != qualification_record.get("qualification_row_sha256"):
-            raise RuntimeError(f"Batch-1 qualification-row hash mismatch at rank {rank}")
-        if qualification_record.get("qualification_status") != "RUNTIME_QUALIFIED" or int(qualification_record.get("attempt_count", -1)) != 1:
+            raise RuntimeError(f"Batch-{batch_number} qualification-row hash mismatch at rank {rank}")
+        attempt_count = int(qualification_record.get("attempt_count", -1))
+        if qualification_record.get("qualification_status") != "RUNTIME_QUALIFIED" or attempt_count < 1:
+            raise RuntimeError(f"Batch-{batch_number} task is not a qualified runtime row at rank {rank}")
+        if batch_number == 1 and attempt_count != 1:
             raise RuntimeError(f"Batch-1 task is not a single-attempt RUNTIME_QUALIFIED row at rank {rank}")
         sif = task["sif"]
         if source_record.get("sif") != sif or qualification_record.get("sif") != sif:
-            raise RuntimeError(f"Batch-1 SIF cross-manifest identity mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} SIF cross-manifest identity mismatch at rank {rank}")
         canonical_source_path = source_record.get("canonical_source_path")
         if not isinstance(canonical_source_path, str) or not canonical_source_path:
-            raise RuntimeError(f"Batch-1 canonical source path missing at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} canonical source path missing at rank {rank}")
         task_root = Path(canonical_source_path)
         if not task_root.is_dir():
-            raise RuntimeError(f"Batch-1 canonical source directory missing at rank {rank}: {task_root}")
+            raise RuntimeError(f"Batch-{batch_number} canonical source directory missing at rank {rank}: {task_root}")
         missing = [relative for relative in required_files if not (task_root / relative).is_file()]
         if missing:
-            raise RuntimeError(f"Batch-1 source files missing at rank {rank}: {missing}")
+            raise RuntimeError(f"Batch-{batch_number} source files missing at rank {rank}: {missing}")
         if tree_sha256(task_root) != task["task_tree_sha256"]:
-            raise RuntimeError(f"Batch-1 source task-tree SHA256 mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} source task-tree SHA256 mismatch at rank {rank}")
         for relative, key in (
             ("instruction.md", "instruction.md"),
             ("environment/task.json", "task.json"),
             ("task.toml", "task.toml"),
         ):
             if file_sha256(task_root / relative) != source_record["metadata_file_sha256"].get(key):
-                raise RuntimeError(f"Batch-1 source metadata hash mismatch at rank {rank}: {key}")
+                raise RuntimeError(f"Batch-{batch_number} source metadata hash mismatch at rank {rank}: {key}")
         sif_path = Path(sif["path"])
         if not sif_path.is_file() or sif_path.stat().st_size != int(sif["bytes"]):
-            raise RuntimeError(f"Batch-1 SIF size mismatch at rank {rank}: {sif_path}")
+            raise RuntimeError(f"Batch-{batch_number} SIF size mismatch at rank {rank}: {sif_path}")
         if file_sha256(sif_path) != sif["sha256"]:
-            raise RuntimeError(f"Batch-1 SIF SHA256 mismatch at rank {rank}: {sif_path}")
+            raise RuntimeError(f"Batch-{batch_number} SIF SHA256 mismatch at rank {rank}: {sif_path}")
         runtime = manifest.get("runtime_identity", {})
         if source_record.get("runtime_manifest_sha256") != runtime.get("runtime_manifest_sha256"):
-            raise RuntimeError(f"Batch-1 runtime manifest identity mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} runtime manifest identity mismatch at rank {rank}")
         if source_record.get("runtime_version") != runtime.get("runtime_version"):
-            raise RuntimeError(f"Batch-1 runtime version mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} runtime version mismatch at rank {rank}")
         if source_record.get("relay_manifest_sha256") != runtime.get("relay_manifest_sha256"):
-            raise RuntimeError(f"Batch-1 relay manifest identity mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} relay manifest identity mismatch at rank {rank}")
         if source_record.get("relay_version") != runtime.get("relay_version"):
-            raise RuntimeError(f"Batch-1 relay version mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} relay version mismatch at rank {rank}")
         if source_record.get("source_relative_path") != task.get("source_relative_task_path"):
-            raise RuntimeError(f"Batch-1 source-relative path mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} source-relative path mismatch at rank {rank}")
         if type_record.get("source_relative_path") != task.get("source_relative_task_path"):
-            raise RuntimeError(f"Batch-1 type-record source-relative path mismatch at rank {rank}")
+            raise RuntimeError(f"Batch-{batch_number} type-record source-relative path mismatch at rank {rank}")
         resolved[rank] = {**source_record, "resolved_canonical_source_path": canonical_source_path}
 
     for check_path, expected_hash, label in (
@@ -833,7 +915,7 @@ def load_batch1_source_resolution_manifest(
         (qualification_manifest_path, manifest["qualification_manifest_sha256"], "qualification"),
     ):
         if file_sha256(check_path) != expected_hash:
-            raise RuntimeError(f"Batch-1 {label} manifest changed during validation")
+            raise RuntimeError(f"Batch-{batch_number} {label} manifest changed during validation")
     return resolved
 
 
@@ -913,7 +995,9 @@ def build_instrumented_client(engines, stage0a_module):
 async def run(args: argparse.Namespace) -> int:
     manifest_bytes_before = file_sha256(args.manifest)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    manifest, manifest_audit = normalize_and_validate_frozen_manifest(manifest)
+    manifest, manifest_audit = normalize_and_validate_frozen_manifest(
+        manifest, expected_canonical_sha256=args.expected_manifest_canonical_sha256
+    )
     tasks = manifest["training_screen_tasks"]
     source_map = load_source_resolution_manifest(
         args.source_resolution_manifest,
@@ -1361,6 +1445,7 @@ async def run(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--expected-manifest-canonical-sha256")
     parser.add_argument("--source-resolution-manifest", type=Path, required=True)
     parser.add_argument("--type-manifest", type=Path)
     parser.add_argument("--qualification-manifest", type=Path)

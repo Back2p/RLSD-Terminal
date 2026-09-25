@@ -55,6 +55,264 @@ def test_batch1_rejects_tampered_status_or_key_without_resampling() -> None:
             RUNNER.normalize_and_validate_frozen_manifest(candidate)
 
 
+def test_batch2_frozen_manifest_requires_external_hash_and_exact_rank_seed_lattice() -> None:
+    manifest = json.loads(B1_MANIFEST.read_text(encoding="utf-8"))
+    manifest["status"] = RUNNER.BATCH2_MANIFEST_STATUS
+    manifest["batch_number"] = 2
+    manifest["screening_tasks"] = copy.deepcopy(manifest["screening_tasks"])
+    for offset, task in enumerate(manifest["screening_tasks"]):
+        task["screen_rank"] = 129 + offset
+        task["ordered_index"] = 291 + offset
+        task["qualified_rank"] = 1 + offset
+    manifest["rollout_keys"] = []
+    for task in manifest["screening_tasks"]:
+        rank = task["screen_rank"]
+        for slot in range(1, 9):
+            manifest["rollout_keys"].append({
+                "canonical_key": f"screen_rank_{rank:03d}_slot_{slot:02d}",
+                "screen_rank": rank,
+                "rollout_slot": slot,
+                "task_id": task["task_id"],
+                "ordered_index": task["ordered_index"],
+                "qualified_rank": task["qualified_rank"],
+                "task_tree_sha256": task["task_tree_sha256"],
+                "sif_sha256": task["sif"]["sha256"],
+                "sif_bytes": task["sif"]["bytes"],
+                "sif_server_path": task["sif"]["path"],
+                "effective_seed": RUNNER.effective_seed(rank, slot),
+            })
+    manifest.pop("canonical_manifest_sha256", None)
+    expected_sha = RUNNER.canonical_sha(manifest)
+    manifest["canonical_manifest_sha256"] = expected_sha
+
+    with pytest.raises(RuntimeError, match="independently committed"):
+        RUNNER.normalize_and_validate_frozen_manifest(manifest)
+    normalized, audit = RUNNER.normalize_and_validate_frozen_manifest(manifest, expected_sha)
+    assert audit["profile"] == "batch_002"
+    assert audit["screen_rank_range"] == [129, 160]
+    assert audit["seed_range"] == [71024, 71279]
+    assert audit["rollout_key_count"] == 256
+    assert len(normalized["training_screen_tasks"]) == 32
+
+    invalid = copy.deepcopy(manifest)
+    invalid["screening_tasks"][0]["ordered_index"] = 290
+    invalid_body = dict(invalid)
+    invalid_body.pop("canonical_manifest_sha256")
+    invalid["canonical_manifest_sha256"] = RUNNER.canonical_sha(invalid_body)
+    with pytest.raises(RuntimeError, match="after index 290"):
+        RUNNER.normalize_and_validate_frozen_manifest(invalid, invalid["canonical_manifest_sha256"])
+
+
+def _write_json(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+
+
+def _make_batch2_source_preflight_fixture(tmp_path: Path):
+    tasks = []
+    source_records = []
+    type_records = []
+    qualification_records = []
+    runtime = {
+        "runtime_version": "runtime-r2-test",
+        "runtime_manifest_sha256": "a" * 64,
+        "relay_version": "relay-r2-test",
+        "relay_manifest_sha256": "b" * 64,
+    }
+    implementation_sha = "c" * 64
+    candidate_sha = RUNNER.BATCH1_CANDIDATE_STREAM_SHA256
+    for offset in range(32):
+        rank = 129 + offset
+        ordered_index = 291 + offset
+        task_id = f"task_batch2_{offset:02d}"
+        task_root = tmp_path / "sources" / task_id
+        files = {
+            "environment/container.def": "Bootstrap: local\n",
+            "environment/task.json": json.dumps({"task": offset}),
+            "environment/test_initial_state.py": "pass\n",
+            "instruction.md": f"Instruction {offset}\n",
+            "task.toml": f"[verifier]\ntimeout_sec = 300\n",
+            "solution/solve.sh": "#!/bin/sh\ntrue\n",
+            "tests/test.sh": "#!/bin/sh\ntrue\n",
+            "tests/test_final_state.py": "assert True\n",
+        }
+        for relative, content in files.items():
+            target = task_root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content, encoding="utf-8")
+        metadata = {
+            "instruction.md": RUNNER.file_sha256(task_root / "instruction.md"),
+            "task.json": RUNNER.file_sha256(task_root / "environment/task.json"),
+            "task.toml": RUNNER.file_sha256(task_root / "task.toml"),
+        }
+        sif_path = tmp_path / "sifs" / f"{task_id}.sif"
+        sif_path.parent.mkdir(parents=True, exist_ok=True)
+        sif_path.write_bytes(f"synthetic-sif-{offset}".encode())
+        sif = {"path": str(sif_path), "bytes": sif_path.stat().st_size,
+               "sha256": RUNNER.file_sha256(sif_path)}
+        tree_sha = RUNNER.tree_sha256(task_root)
+        family = "DATA_PROCESSING"
+        type_record = {
+            "screen_rank": rank,
+            "ordered_index": ordered_index,
+            "task_id": task_id,
+            "source_relative_path": task_id,
+            "task_tree_sha256": tree_sha,
+            "primary_family": family,
+            "matched_features": ["data"],
+            "metadata_sha256": metadata["instruction.md"],
+            "metadata_file_sha256": metadata,
+            "outcome_independent": True,
+        }
+        type_hash = RUNNER.canonical_sha(type_record)
+        qualification_row_sha = f"{offset + 1:064x}"
+        tasks.append({
+            "screen_rank": rank,
+            "boundary_role": "training_screen",
+            "target_model_screening_allowed": True,
+            "ordered_index": ordered_index,
+            "qualified_rank": offset + 1,
+            "task_id": task_id,
+            "source_relative_task_path": task_id,
+            "task_tree_sha256": tree_sha,
+            "primary_family": family,
+            "type_record_sha256": type_hash,
+            "sif": sif,
+        })
+        type_records.append(type_record)
+        source_records.append({
+            "screen_rank": rank,
+            "qualified_rank": offset + 1,
+            "ordered_index": ordered_index,
+            "task_id": task_id,
+            "source_relative_path": task_id,
+            "canonical_source_path": str(task_root),
+            "staged_source_path": str(task_root),
+            "task_tree_sha256": tree_sha,
+            "metadata_file_sha256": metadata,
+            "sif": sif,
+            "qualification_status": "RUNTIME_QUALIFIED",
+            "qualification_row_sha256": qualification_row_sha,
+            "runtime_version": runtime["runtime_version"],
+            "runtime_manifest_sha256": runtime["runtime_manifest_sha256"],
+            "relay_version": runtime["relay_version"],
+            "relay_manifest_sha256": runtime["relay_manifest_sha256"],
+            "timeout_contract": {"declared_verifier_timeout_sec": 300.0},
+        })
+        qualification_records.append({
+            "qualified_rank": offset + 1,
+            "screen_rank": rank,
+            "ordered_index": ordered_index,
+            "task_id": task_id,
+            "task_tree_sha256": tree_sha,
+            "qualification_row_sha256": qualification_row_sha,
+            "qualification_status": "RUNTIME_QUALIFIED",
+            "attempt_count": 2 if offset == 0 else 1,
+            "sif": sif,
+        })
+
+    zero_counters = {
+        "model_calls": 0, "target_model_reward_rollouts": 0,
+        "optimizer_updates": 0, "critic_calls": 0, "teacher_forwards": 0,
+        "formal_evaluation_trajectories": 0, "blind_evaluation_trajectories": 0,
+    }
+    qualification = {
+        "schema_version": RUNNER.BATCH2_QUALIFICATION_MANIFEST_SCHEMA,
+        "status": RUNNER.BATCH2_QUALIFICATION_MANIFEST_STATUS,
+        "candidate_stream_sha256": candidate_sha,
+        "implementation_identity_sha256": implementation_sha,
+        "runtime_identity": runtime,
+        "records": qualification_records,
+        "counters": zero_counters,
+    }
+    typed = {
+        "schema_version": RUNNER.BATCH2_TYPE_MANIFEST_SCHEMA,
+        "status": RUNNER.BATCH2_TYPE_MANIFEST_STATUS,
+        "candidate_stream_sha256": candidate_sha,
+        "implementation_identity_sha256": implementation_sha,
+        "records": type_records,
+        "model_calls_before_freeze": 0,
+        "reward_observations_before_freeze": 0,
+    }
+    typed["canonical_manifest_sha256"] = RUNNER.canonical_sha(typed)
+    qualification_path = tmp_path / "qualification.json"
+    type_path = tmp_path / "types.json"
+    source_path = tmp_path / "sources.json"
+    _write_json(qualification_path, qualification)
+    _write_json(type_path, typed)
+    source_payload = {
+        "schema_version": RUNNER.BATCH2_SOURCE_RESOLUTION_SCHEMA,
+        "status": RUNNER.BATCH2_SOURCE_RESOLUTION_STATUS,
+        "candidate_stream_sha256": candidate_sha,
+        "implementation_identity_sha256": implementation_sha,
+        "runtime_identity": runtime,
+        "type_manifest_sha256": RUNNER.file_sha256(type_path),
+        "records": source_records,
+        "counters": zero_counters,
+    }
+    _write_json(source_path, source_payload)
+    rollout_keys = []
+    for task in tasks:
+        for slot in range(1, 9):
+            rank = task["screen_rank"]
+            rollout_keys.append({
+                "canonical_key": f"screen_rank_{rank:03d}_slot_{slot:02d}",
+                "screen_rank": rank,
+                "rollout_slot": slot,
+                "task_id": task["task_id"],
+                "ordered_index": task["ordered_index"],
+                "qualified_rank": task["qualified_rank"],
+                "task_tree_sha256": task["task_tree_sha256"],
+                "sif_sha256": task["sif"]["sha256"],
+                "sif_bytes": task["sif"]["bytes"],
+                "sif_server_path": task["sif"]["path"],
+                "effective_seed": RUNNER.effective_seed(rank, slot),
+            })
+    manifest = {
+        "schema_version": RUNNER.FROZEN_MANIFEST_SCHEMA,
+        "status": RUNNER.BATCH2_MANIFEST_STATUS,
+        "batch_number": 2,
+        "formal_horizon": "H8",
+        "rollouts_per_task": 8,
+        "seed_formula": "70000 + (screen_rank - 1) * 8 + (rollout_slot - 1)",
+        "candidate_stream_sha256": candidate_sha,
+        "implementation_identity_sha256": implementation_sha,
+        "runtime_identity": runtime,
+        "type_manifest_sha256": RUNNER.file_sha256(type_path),
+        "qualification_manifest_sha256": RUNNER.file_sha256(qualification_path),
+        "source_resolution_manifest_sha256": RUNNER.file_sha256(source_path),
+        "screening_tasks": tasks,
+        "rollout_keys": rollout_keys,
+        "model_calls": 0,
+        "target_model_reward_rollouts": 0,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "formal_evaluation_trajectories": 0,
+        "blind_evaluation_trajectories": 0,
+    }
+    manifest["canonical_manifest_sha256"] = RUNNER.canonical_sha(manifest)
+    return manifest, source_path, type_path, qualification_path
+
+
+def test_batch2_source_preflight_cross_checks_all_frozen_inputs(tmp_path: Path) -> None:
+    manifest, source_path, type_path, qualification_path = _make_batch2_source_preflight_fixture(tmp_path)
+    normalized, _ = RUNNER.normalize_and_validate_frozen_manifest(
+        manifest, manifest["canonical_manifest_sha256"]
+    )
+    resolved = RUNNER.load_source_resolution_manifest(
+        source_path, normalized, type_path, qualification_path
+    )
+    assert set(resolved) == set(range(129, 161))
+    assert resolved[129]["task_id"] == "task_batch2_00"
+
+    payload = json.loads(source_path.read_text(encoding="utf-8"))
+    payload["records"][0]["ordered_index"] += 1
+    _write_json(source_path, payload)
+    with pytest.raises(RuntimeError, match="raw SHA256"):
+        RUNNER.load_source_resolution_manifest(source_path, normalized, type_path, qualification_path)
+
+
 def test_batch1_source_preflight_requires_frozen_type_and_qualification_manifests(tmp_path: Path) -> None:
     manifest, _ = RUNNER.normalize_and_validate_frozen_manifest(
         json.loads(B1_MANIFEST.read_text(encoding="utf-8"))
