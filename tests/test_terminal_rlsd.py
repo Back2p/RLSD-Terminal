@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 import torch
 import pytest
 
@@ -114,3 +117,46 @@ def test_oracle_sidecar_stays_out_of_student_prompt(tmp_path):
     attached = attach_guideline(row, guidelines)
     assert attached["extra_info"]["oracle_guideline"] == "check port"
     assert "oracle_guideline" not in attached["prompt"][0]["content"]
+
+
+def test_canonical_monday_guideline_manifest_is_hash_checked_and_sidecar_only(tmp_path):
+    records = []
+    for index in range(40):
+        records.append(
+            {
+                "task_id": f"task_{index:02d}",
+                "role": "TRAIN36" if index < 36 else "DEV4_METHOD_GATE",
+                "oracle_guideline": f"verified solution {index}",
+                "teacher_only": True,
+                "student_prompt_inclusion": False,
+            }
+        )
+    payload = {
+        "schema_version": "formal_v23_monday_teacher_guideline_manifest_v1",
+        "status": "MONDAY_TEACHER_GUIDELINES_40_OF_40_FROZEN_BEFORE_MODEL_CALL",
+        "coverage": {"train36": 36, "DEV4": 4, "total": 40},
+        "duplicate_task_count": 0,
+        "records": records,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    payload["canonical_manifest_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    path = tmp_path / "monday_guidelines.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    guidelines = load_guidelines(path)
+    assert len(guidelines) == 40
+    row = {
+        "task_id": "task_00",
+        "prompt": [{"role": "user", "content": "unchanged student task"}],
+        "extra_info": {"task_id": "task_00", "other": "metadata"},
+    }
+    prompt_before = json.dumps(row["prompt"], sort_keys=True)
+    attached = attach_guideline(row, guidelines)
+    assert json.dumps(attached["prompt"], sort_keys=True) == prompt_before
+    assert attached["extra_info"]["oracle_guideline"] == "verified solution 0"
+    assert "oracle_guideline" not in attached["prompt"][0]["content"]
+
+    payload["records"][0]["oracle_guideline"] = "tampered"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="canonical SHA256 mismatch"):
+        load_guidelines(path)

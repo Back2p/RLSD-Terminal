@@ -1,0 +1,431 @@
+{
+  "DEV_evaluation_trajectories": 0,
+  "alignment_sha256": "54dedae255be6881b4eb46994c8643887a6074903c159c5120981ef77d14f6ad",
+  "blind_evaluation_trajectories": 0,
+  "coverage": {
+    "DEV4_METHOD_GATE": 4,
+    "TRAIN36": 36,
+    "unique": 40
+  },
+  "critic_calls": 0,
+  "dev_split_file_sha256": "519cd8958601fe093db5f4abc7296d9beeac559a13f0a46d7167d0b7e96e82f1",
+  "formal_evaluation_trajectories": 0,
+  "guideline_manifest_canonical_sha256": "cbf1ea4f67ab0dcc03d67cc9a9bb477be6352a48135c9f7489c8afa710974b26",
+  "guideline_manifest_file_sha256": "b090fe919d968fbacfbebc0af7e213318d1a4ac931192a2e88bbc37eefc9d8b1",
+  "model_calls": 0,
+  "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "optimizer_updates": 0,
+  "per_task": [
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "038cffbd676b706ce8eb13759378cf6aa7fb52f771598d34f3d2ecbbb4811448",
+      "student_prompt_token_count": 841,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "c8dd629a81cb2d689b380b37d0474b784d987c680e8cb0742b2fb5090844c7de",
+      "task_id": "task_000000_c2722f4e",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 933
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "543681979baa41b612f7716f10ec49622bf3201fe0e2de65bcb317ac67e9e0bb",
+      "student_prompt_token_count": 648,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "bab4a1a3f59cca5aa2fbe2f93415ebf59c5a4e7f939d3adaec7936c445b80434",
+      "task_id": "task_000000_86043975",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 715
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "9cce8e113245626c57c668036249ce3c30e26e17648a92cb75cecd8098b843c6",
+      "student_prompt_token_count": 661,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "68a53bb04dd68ab4f64091afe09c5896fab4482e0e51e4d8ada5c7ea49383334",
+      "task_id": "task_000000_77789dff",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 743
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "cdb011eb7b0797914da9f8cb75900f3e9555facde486a6ff48b9a795c76e041e",
+      "student_prompt_token_count": 728,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "5121d504dfe9c9503c8793b1ff19500fc1a51cf3e8b63773d52dd4317f1feddd",
+      "task_id": "task_000000_fc83dfaf",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 799
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "a1ab0d054b39b010c11343b71712fc18bd9adef61bfbd158f233f4ceb52efbd0",
+      "student_prompt_token_count": 592,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "6f2f5a461e7d8e092b33888223335ed88050237c366a76ae9100069296650d62",
+      "task_id": "task_000000_715a8e99",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 740
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "d71fd2216d582bd799281da1efbe61e5b97edc3cc756a9635b7ae7ce3248127b",
+      "student_prompt_token_count": 706,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "445d15d9380d6bec0e8210a182cc375e66b903aa49562144ecf7db563851f548",
+      "task_id": "task_000000_8aa6e143",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 820
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "0a74b63a4f7bdb2c40a8155275a3cb23db1305e8d860cece0f1213c4e4a5d692",
+      "student_prompt_token_count": 615,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "785d5173c32dfaffc91ffe8f7328743b42a303d1d1f4d8249a94462ed55f6578",
+      "task_id": "task_000000_ac0980f0",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 708
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "559d4e9a9502aad0187911060143c1468303582f214737cd75956e856a0d6564",
+      "student_prompt_token_count": 650,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "e062355dd7cefcba3842a4fe1ecb5fb3ec225055ab6fe3edb7be60ad2611de36",
+      "task_id": "task_000000_1ae11682",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 763
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "19548d94aba73204489c1b9718fef7923ac4bee1beb975713a06686182a64fbc",
+      "student_prompt_token_count": 699,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "cc0222159e0a187fbb20796086c323a902c6d24218b132d82866a4f9ed6040a2",
+      "task_id": "task_000000_4ade8e9f",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 955
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "d5ee4f9441204a1ec6f3508648dc25fb5f9222a03f30d3b87b4df3efe6bffbf8",
+      "student_prompt_token_count": 857,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "8176310931ae2eb9fd41c7dbdb55dfdd53f0aeb62ecbe123fc45be1e0e3593db",
+      "task_id": "task_000000_812b5469",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 966
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "601b078abf5180c5d01150922d9406d9cbc09307bcfd3ca3488f4b314e6892a1",
+      "student_prompt_token_count": 872,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "5262fbe347bdea19c96df3267c021b8dd5605ac6198882d589ad09c5b1a74d53",
+      "task_id": "task_000000_7a8866ec",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 949
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "5fc92928e73d30d1bca9e10b0ffb6e1824c626ce35be5ef2bc1ac21de4d2725f",
+      "student_prompt_token_count": 743,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "eddaf09a9efb1e9509d9db17c2dc4015ce1205ad8ccd0e78d4df6ccbdecf3c1f",
+      "task_id": "task_000000_89a8f291",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 845
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "bc968e231e44d902f2f06d8fb9f23caaf0cf05ab46284cda243d53dbfd5e6364",
+      "student_prompt_token_count": 835,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "c1a3030fafb797668cb8caa2625992b290f09d81017f158466adde5b5cb0bfff",
+      "task_id": "task_000000_d4f2a584",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 939
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "f403f498650d2ebd9ae0f3914308902224793e5ef083b30a54d115d1b5a009ce",
+      "student_prompt_token_count": 628,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "fe04927ac1c44f67768adc985771a3b1877cd6227ee86079e3cd9ea700845273",
+      "task_id": "task_000000_5664908c",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 704
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "f7b0cd0081bb70ab69877b13236a063d2772b3e074fd5f71c77e7ce8d77b0e85",
+      "student_prompt_token_count": 623,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "732b6b1450699d9caec9836edb22e849991614ae687e2f0883226e63ae065594",
+      "task_id": "task_000000_fb7cd4f2",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 749
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "dcc46b6b1062f6a479e5746fc704648200c9ce1628d0134522c9da346328856b",
+      "student_prompt_token_count": 821,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "ded80a5ee4f5c42eba84b04aa2826b205c1ad2114f86b80c6b1a6c294c7b5ee9",
+      "task_id": "task_000000_952b8148",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1037
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "57ae6ff0e636718c0a7b0bb3cb1a026f5eb77f4d97be3a24bcae049ac4e2804b",
+      "student_prompt_token_count": 860,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "e1a924c6596df1f94c353f933e048d99d3427a0851b2965579f52c437eb174f7",
+      "task_id": "task_000000_92dc12e1",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1025
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "e3f8f8c36ec35835086907cb1a81ee0ac8f9e09542fa98d33d73afc9e1368e2a",
+      "student_prompt_token_count": 848,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "efec5d854a8643482b71fa75b4fd45d6a77ef41966a4087ddb50a8b315445f17",
+      "task_id": "task_000000_15ad2bda",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 922
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "f88928ea0a665517c81bf45df3e9abf1aa6a27dd554461e34c603215a642e723",
+      "student_prompt_token_count": 562,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "750a8bf70b1a49d5c60cd020bc10c12f3264767e8013951dfd3c1dbff75b536e",
+      "task_id": "task_000000_f4786414",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 638
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "6254a871c5eff6a6c31835848276e18766212a8813d462751703575dbd71917e",
+      "student_prompt_token_count": 1858,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "02a7dc1348cb4cdddc867aa3fc2955187e1f5649b4ef71e31b3823be84b8b833",
+      "task_id": "task_000000_ba64c6a0",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 2527
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "d6988701e05c58a5e0d0975066150c116b5dbadf535d3dab7d94ad7d8ce33cb7",
+      "student_prompt_token_count": 907,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "9bc46952ac6ccb2ea259d1bab736a48b3770a15e6746513433a044c5c29f214d",
+      "task_id": "task_000000_9f7626fe",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1062
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "c586e520482c6d151776004d7bab83983ace2e02459b93b9f4b41830cf4b0d3f",
+      "student_prompt_token_count": 1436,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "e6e56a1e325e34097f43f5ef98b70369bc1715ac39385eba8e63d0182c44c4f9",
+      "task_id": "task_000000_4ad2b6d1",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1779
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "555361b54358735e046fe86d5d76980f58969e39c497bf62573379b67637a186",
+      "student_prompt_token_count": 570,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "5da56580f8bba34dd33ad781764385e74ef89cdf8d905db0b658e0b8abc7e3e5",
+      "task_id": "task_000000_99eebca3",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 687
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "a62d444deebc624876723a064da59440b4b1d905ae62a73c536ad4b1acc60581",
+      "student_prompt_token_count": 1158,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "7202bd031a4fd3fd0d64c2ef78b23c293942a2096e22a12e8830e2ed2ef37b26",
+      "task_id": "task_000000_ed4f1aa3",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1384
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "af6b92e77ac193c0aa117fb2e8020ae36e5f49e7f86ecde19ad49e5806f49de2",
+      "student_prompt_token_count": 818,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "1e1831945bb9ef6db0b2871a60e0c9abc002cf6d9166f11a0d4d17a7e2c9cf99",
+      "task_id": "task_000000_08d6deda",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1365
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "2d2d7255805532387d5958e982dec678bb2a4d86c6c2ad9b4eb9d0324440a877",
+      "student_prompt_token_count": 776,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "23c72d23d0a2af69cdd9606a2756eea808bf220f7cd9282a36da8d277331455b",
+      "task_id": "task_000000_cc48ff40",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1181
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "97f808ee462075ff82429f52472ca56d621573ad5346de3030fbaf121808ecc2",
+      "student_prompt_token_count": 1250,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "9a7d298a6aec61bb2e3767e2e248d05d284359cd1a323b9c98a84936ed829355",
+      "task_id": "task_000000_a01cdd99",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1739
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "75ecd591d1510800980e627fec0b92fe2a07fe0db7f6ca806ea9d2ccc3b7edeb",
+      "student_prompt_token_count": 984,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "ea0b6a1e76e0fbabee4ff6872eedf93f73bc2de5b01f33c7f70e2a69480570d3",
+      "task_id": "task_000000_1d4e5ca1",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1217
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "827c661902b433488dbd5e6f56756fa3569fc59d989e8b7898d6e1e0b89fa1c2",
+      "student_prompt_token_count": 795,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "bba4fc0dcc89779a762599d8d2d7175a73ed22bb0db449eca291dd48f1380b56",
+      "task_id": "task_000000_665388ba",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 1007
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "9dcd3df52d2c0396781f77b058d836ea150f0a991d77a5e6b817fd365ff0a896",
+      "student_prompt_token_count": 710,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "1d90119cc4930b39b2743a14c55f4ac51f9c07d590a2475fed75a99564b1c4e1",
+      "task_id": "task_000000_3e3b1919",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 810
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "6ab6c997342440c9153141124e797cdd9f70fae58cd0e32dd172b52025dfe9dc",
+      "student_prompt_token_count": 757,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "3582090e5bfba4e87bddeee88c27cc904001b295d65cd55c00089d3663406e93",
+      "task_id": "task_000000_4b4baeb2",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 970
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "8fe713a60ae721d9dac806b602d866c22c091243b3962f26858ba8c128d27ad8",
+      "student_prompt_token_count": 788,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "d67c52c5993d7bb29041d6122b771760df3e2ad8b75c86f606333b6cb0bd1066",
+      "task_id": "task_000000_6943a3e3",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 945
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "73c415d7f379d9ea839b4bc03bdfb11c3d35ff98bd68eea889092cf0c5b83743",
+      "student_prompt_token_count": 701,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "b8b6fd73f9c51bba54bb1b373fe46d22881c972715072ed6793972b29324edd8",
+      "task_id": "task_000000_a539b78a",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 792
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "360dc2c4ed04591d511fcb5e5d0387b6d636af59d40145c18865bdd4df1214b2",
+      "student_prompt_token_count": 541,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "dcd320b23c70894009a201f923ff086fdf8255fd98c69eaee74823fe36cff638",
+      "task_id": "task_000000_7626268e",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 629
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "c9175d61ec62a4f32188a4b7227a03f1f91ab51391cb9e2660d42cc17128ebc5",
+      "student_prompt_token_count": 599,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "d460d80a5c84a9ef5634c59275be6d3c68f4709084f78f65faa36a5390c9f273",
+      "task_id": "task_000000_bee558b4",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 656
+    },
+    {
+      "role": "TRAIN36",
+      "student_prompt_serialized_sha256": "070f809a05cb9a6468f67e39934a7a712f7f7e5dc2a1fd0f595b50ff33e77081",
+      "student_prompt_token_count": 658,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "ee2523f5287270001aeac1fefe32e28cba6d0568ba88978769b392041f4feff1",
+      "task_id": "task_000000_9c114cfa",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 738
+    },
+    {
+      "role": "DEV4_METHOD_GATE",
+      "student_prompt_serialized_sha256": "f1e4740df7a1b4bac902c9a26b052d86d677b91bcf798fb8420af4f959c64a7c",
+      "student_prompt_token_count": 664,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "a776f65fb8aadfdbabf59b026eba043121e136041d504e4acbce0ac235797528",
+      "task_id": "task_000000_015c9641",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 809
+    },
+    {
+      "role": "DEV4_METHOD_GATE",
+      "student_prompt_serialized_sha256": "1a076bf8b4dcaf69c957a99d639f4410f9ce936151701b3daedb7246195fa1dc",
+      "student_prompt_token_count": 553,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "a3cc43f70e9333499faf2ee4c55a49061322ef196695872701712fca66ac2e3d",
+      "task_id": "task_000000_0228cd64",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 632
+    },
+    {
+      "role": "DEV4_METHOD_GATE",
+      "student_prompt_serialized_sha256": "77e9f1ed7e176eb837605ef74eb96213dac9cf444778f65f3ad16727897ebfbb",
+      "student_prompt_token_count": 609,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "b5029768aadb180ec07d38f50902ed9b9f94759f8a8cbfd2af61935fa95b2263",
+      "task_id": "task_000000_02943f57",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 690
+    },
+    {
+      "role": "DEV4_METHOD_GATE",
+      "student_prompt_serialized_sha256": "2ff8fb19bcb9281bade1d1c2b98a47892d21b419cb426b34d96d879aa35049d5",
+      "student_prompt_token_count": 675,
+      "student_prompt_token_ids_identical_without_with_sidecar": true,
+      "student_prompt_token_ids_sha256": "8ee2da6c5209a4c1740a89b5d1fcd210cea83368746f248295fc87c014f469de",
+      "task_id": "task_000000_0319faa5",
+      "teacher_prefix_fits_frozen_context_limit": true,
+      "teacher_prefix_token_count": 773
+    }
+  ],
+  "policy_sha256": "db4b3b9d663411ab8577ee1fdce14c9259da44f8bb3dd3bb60fe1fc0153741ab",
+  "qwen_context_limit": 40960,
+  "schema_version": "formal_v23_monday_guideline_integrity_and_prompt_isolation_v1",
+  "status": "MONDAY_GUIDELINE_INTEGRITY_AND_STUDENT_TOKEN_ISOLATION_PASS",
+  "student_prompt_serialization_and_token_ids_equal_with_without_sidecar": true,
+  "target_model_reward_rollouts": 0,
+  "teacher_forwards": 0,
+  "tokenizer_class": "Qwen2TokenizerFast",
+  "tokenizer_json_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer_vocab_size": 151669,
+  "train_manifest_file_sha256": "74a5f54d9bf1057e05ae67ded3be9cfcfc0edd2a24084f516b772f75a590d822"
+}
