@@ -14,6 +14,7 @@ esac
 case "$ATTEMPT_VARIANT" in
   primary) VAR_SUFFIX="" ;;
   retry1) VAR_SUFFIX="_retry1" ;;
+  actor_mask_retry1) VAR_SUFFIX="_actor_mask_retry1" ;;
   *) echo "REFUSING: unknown attempt variant $ATTEMPT_VARIANT" >&2; exit 64 ;;
 esac
 
@@ -35,6 +36,7 @@ DATA_PATH=$ROOT/prepared/dev4_seed17.parquet
 SOURCE_PROVENANCE_BASE=$ROOT/prepared/dev4_seed17_common_worker_source_only.provenance.jsonl
 BASE_HEAD=e8bac9460466da7747625ce764677ca15a062398
 EXPECTED_WORKER_SHA=423d871c3c49ed17b288073595c6811d3e1b7beca5bd6d234c5cff45a4f645c6
+WORKER_COMMIT=74c5b8efc7eeeece122fd2c18af1e890f4907112
 EXPECTED_DATA_SHA=490cca4034453cbb8a6e024ef9e6c1ad7d7c7d40b64beaeaf739a34de0e4c5a6
 EXPECTED_SOURCE_PROVENANCE_SHA=97943a4965400132b0ab5511de3f67e530c9da3a0867d5325bcfa7ab67919464
 EXPECTED_SKYRL_HEAD=fc591709e31e215c0147db748cb03208bb1c9e8b
@@ -48,6 +50,15 @@ EXPECTED_PREFLIGHT_TEST_SHA=112be5132b353ebb2410617c8500c4de25e74bbb2b0b3b61327d
 HELPER_ROOT=/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64
 PYTHON=$RUNTIME_ROOT/venv/bin/python
 ACTIVE_SKYRL_ROOT=$RUNTIME_ROOT/tmp/skyrl-upstream/skyrl-train/skyrl_train
+RAY_TMPDIR=/tmp/rg74c5
+
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" ]]; then
+  OVERLAY_ROOT=$ROOT/runtime_overlay_actor_mask_4529511
+  EXPECTED_WORKER_SHA=4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855
+  WORKER_COMMIT=45295111b740630f04e4dbe093aa2774f6859fb0
+  RAY_TMPDIR=/tmp/rg_actor_mask_pure_rlsd_4529511
+  EXPECTED_ACTOR_MASK_REPORT_SHA=d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd
+fi
 
 for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT"; do
   if [[ -e "$path" ]]; then
@@ -55,6 +66,10 @@ for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT"; do
     exit 73
   fi
 done
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" && -e "$RAY_TMPDIR" ]]; then
+  echo "REFUSING: isolated Ray tmp root already exists: $RAY_TMPDIR" >&2
+  exit 73
+fi
 [[ -f "$CONFIG_PATH" && -f "$ATTEMPT_MANIFEST" ]]
 [[ -d "$MODEL_PATH" && -d "$HELPER_ROOT" ]]
 [[ "$(env -u LD_LIBRARY_PATH git -C "$REPO_ROOT" rev-parse HEAD)" == "$BASE_HEAD" ]]
@@ -77,7 +92,7 @@ OVERLAY_VERIFY_JSON=$("$PYTHON" "$ROW_ALIGNMENT_VERIFIER" \
   --expected-overlay-sha256 "$EXPECTED_OVERLAY_TRAINING_BATCH_SHA")
 [[ -n "$OVERLAY_VERIFY_JSON" ]]
 
-EXPECTED_CONFIG_SHA=$("$PYTHON" - "$ATTEMPT_MANIFEST" "$CONFIG_PATH" "$METHOD" "$AUTHORITATIVE_MAIN_COMMIT" "$ROW_ALIGNMENT_CODE_COMMIT" "$0" <<'PY'
+EXPECTED_CONFIG_SHA=$("$PYTHON" - "$ATTEMPT_MANIFEST" "$CONFIG_PATH" "$METHOD" "$AUTHORITATIVE_MAIN_COMMIT" "$ROW_ALIGNMENT_CODE_COMMIT" "$0" "$ATTEMPT_VARIANT" "$EXPECTED_WORKER_SHA" "${EXPECTED_ACTOR_MASK_REPORT_SHA:-}" <<'PY'
 import hashlib
 import json,sys
 from pathlib import Path
@@ -87,6 +102,9 @@ method=sys.argv[3]
 authoritative_main=sys.argv[4]
 row_alignment_commit=sys.argv[5]
 launch_script_sha=hashlib.sha256(Path(sys.argv[6]).read_bytes()).hexdigest()
+attempt_variant=sys.argv[7]
+worker_sha=sys.argv[8]
+actor_mask_report_sha=sys.argv[9]
 assert m["status"] == "PRELAUNCH_VALIDATED_NOT_STARTED"
 assert m["method"] == method
 assert m["authorization"]["current_task_main_commit"] == authoritative_main
@@ -94,6 +112,12 @@ assert m["authorization"]["row_alignment_code_commit"] == row_alignment_commit
 assert m["attempt_config"]["config_sha256"] == actual
 assert m["attempt_config"]["config_sha256_expected"] == actual
 assert m["attempt_paths"]["launch_script_sha256"] == launch_script_sha
+if attempt_variant == "actor_mask_retry1":
+    assert m["attempt_variant"] == attempt_variant
+    assert m["attempt_id"] == "pure_rlsd_actor_mask_retry1_dev4_20260926"
+    assert m["actor_mask_evidence"]["status"] == "PURE_RLSD_ACTOR_MASK_EVIDENCE_PREFLIGHT_PASS"
+    assert m["actor_mask_evidence"]["adapter_sha256"] == worker_sha
+    assert m["actor_mask_evidence"]["preflight_report_sha256"] == actor_mask_report_sha
 assert all(v == 0 for v in m["counters_before_launch"].values())
 print(actual)
 PY
@@ -156,7 +180,7 @@ PY
 [[ "$(sha256sum "$RUN_ROOT/metrics/provenance.jsonl" | awk '{print $1}')" == "$EXPECTED_SOURCE_PROVENANCE_SHA" ]]
 
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-export RAY_TMPDIR=/tmp/rg74c5
+export RAY_TMPDIR=$RAY_TMPDIR
 export TMPDIR=$SCRATCH_ROOT/t
 export VLLM_USE_V1=1
 export VLLM_ENABLE_V1_MULTIPROCESSING=0
@@ -176,13 +200,13 @@ export TORCH_HOME=$RUN_ROOT/cache/torch
 export PYTHONUNBUFFERED=1
 
 {
-  echo "attempt_id=${METHOD}${VAR_SUFFIX}_dev4_common_worker_74c5b8e_20260926"
+  echo "attempt_id=$("$PYTHON" -c 'import json,sys; print(json.load(open(sys.argv[1]))["attempt_id"])' "$ATTEMPT_MANIFEST")"
   echo "started_utc=$(date -u -Is)"
   echo "server_base_head=$BASE_HEAD"
   echo "server_repo_status=clean"
   echo "github_authoritative_main=$AUTHORITATIVE_MAIN_COMMIT"
   echo "row_alignment_code_commit=$ROW_ALIGNMENT_CODE_COMMIT"
-  echo "worker_commit=74c5b8efc7eeeece122fd2c18af1e890f4907112"
+  echo "worker_commit=$WORKER_COMMIT"
   echo "worker_sha256=$EXPECTED_WORKER_SHA"
   echo "pinned_skyrl_head=$EXPECTED_SKYRL_HEAD"
   echo "active_training_batch_sha256=$EXPECTED_ACTIVE_TRAINING_BATCH_SHA"
@@ -190,6 +214,9 @@ export PYTHONUNBUFFERED=1
   echo "worker_utils_sha256=$EXPECTED_WORKER_UTILS_SHA"
   echo "row_alignment_patch_sha256=$EXPECTED_ROW_PATCH_SHA"
   echo "row_alignment_preflight_sha256=$EXPECTED_PREFLIGHT_SHA"
+  if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" ]]; then
+    echo "actor_mask_preflight_report_sha256=$EXPECTED_ACTOR_MASK_REPORT_SHA"
+  fi
   echo "overlay_source_identity=$OVERLAY_VERIFY_JSON"
   echo "config_sha256=$EXPECTED_CONFIG_SHA"
   echo "dev4_dataset_sha256=$EXPECTED_DATA_SHA"

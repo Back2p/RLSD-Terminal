@@ -119,6 +119,11 @@ Exact project files tested:
 | `scripts/preflight_monday_actor_mask_evidence.py` | `d550709fe141a8fd7d2b8e8c383d1ce1fb95e7a793bda3444b48845efa53b4d7` |
 | `tests/test_monday_actor_mask_evidence.py` | `834b62c7a77737bd80148a38059280e48670f35e42ba304dc2c389a0a8f53b51` |
 
+The captured one-line remote JSON result is retained in the CPU preflight
+staging directory at
+`/tmp/formal-v23-actor-mask-preflight.c3Fw2c/preflight.out`; its SHA256 is
+`d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd`.
+
 The standalone remote preflight completed with exit code 0. A local
 `pytest` invocation was unavailable because the local interpreter did not
 have pytest installed; the standalone CPU preflight includes and passed the
