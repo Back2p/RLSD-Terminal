@@ -14,6 +14,9 @@
 >
 > Amendment commit:
 > `280590ea1955a9e666a3e0eb4794857a92408e9e`
+>
+> Stage-A failure evidence freeze and Stage-B1 config profile:
+> `docs/139_MONDAY_STAGE_A_PPO_OOM_EVIDENCE_AND_SP2_PROFILE.md`
 
 ## Current state
 
@@ -49,7 +52,10 @@ Do NOT interpret the failed-attempt reward as method evidence.
    `.../logs/dev4_gate/grpo.stageA-tmpfix5-03470ef.log`
 2. Verify SHA256:
    `2293539b91e2b7d69579c24911c69923634332aadcd899883c3328d9c1750076`
-3. Record exact Stage-A resolved config hash and OOM stack/memory snapshot.
+3. Verify resolved Stage-A GRPO config SHA256:
+   `379c750a0efaef6c446e01710abbbcdbcee2241ea2839895078655340001fff1`;
+   preserve the accounting-ledger hash, exact OOM stack, and memory snapshot
+   in doc 139.
 4. Do not overwrite any failed-attempt artifacts.
 
 ### B. Implement Stage-B1 policy sequence parallel

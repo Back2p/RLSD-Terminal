@@ -25,6 +25,14 @@ METHODS = {
 MODEL = Path("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
 H8_INPUT = 36608
 H8_GENERATION = 4096
+STAGE_B1_RUNTIME_OVERRIDES = (
+    "trainer.policy.sequence_parallel_size=2",
+    "trainer.sequence_parallel_backend=ulysses",
+    "trainer.policy.fsdp_config.cpu_offload=true",
+    "trainer.policy.fsdp_config.reshard_after_forward=true",
+    "+trainer.policy.gradient_checkpointing=true",
+    "trainer.gradient_checkpointing=true",
+)
 
 
 def canonical_sha(value: Any) -> str:
@@ -72,6 +80,7 @@ def main() -> None:
     for method, (condition, token_credit) in METHODS.items():
         run_dir = (args.run_root / args.phase / method.lower()).resolve()
         overrides = [
+            *STAGE_B1_RUNTIME_OVERRIDES,
             f"data.train_data=[{args.train_data.resolve()}]",
             "data.val_data=[]",
             f"trainer.policy.model.path={args.model.resolve()}",
@@ -79,9 +88,6 @@ def main() -> None:
             "trainer.placement.colocate_policy_ref=true",
             "trainer.placement.policy_num_gpus_per_node=4",
             "trainer.placement.ref_num_gpus_per_node=4",
-            "trainer.policy.fsdp_config.cpu_offload=true",
-            "+trainer.policy.gradient_checkpointing=true",
-            "trainer.gradient_checkpointing=true",
             "trainer.placement.critic_num_gpus_per_node=4",
             "trainer.placement.reward_num_gpus_per_node=4",
             "trainer.resume_mode=none",
