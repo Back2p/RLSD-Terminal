@@ -1,174 +1,184 @@
-# CURRENT TASK — Repair PURE_RLSD Row Alignment, Retry Once, Then Finish Gate
+# CURRENT TASK — Attribute PURE_RLSD Actor-Mask Evidence Failure, Repair Evidence Path, Retry Once Conditionally
 
 > Weekend controlled-training priority:
 > `docs/140_WEEKEND_CONTROLLED_TRAINING_AND_TERMINAL_BENCH_PRIORITY.md`
 >
-> Common-worker identity protocol:
-> `docs/142_RLSD_WORKER_IDENTITY_EVIDENCE_RECOVERY.md`
+> PURE_RLSD actor-mask evidence recovery:
+> `docs/144_PURE_RLSD_ACTOR_MASK_EVIDENCE_RECOVERY.md`
 >
-> PURE_RLSD row-alignment recovery:
-> `docs/143_PURE_RLSD_ROW_ALIGNMENT_RECOVERY.md`
->
-> Row-alignment recovery commit:
-> `1dc7aafdcc866919e4939646b65ae4e58c1cbee5`
+> Recovery protocol commit:
+> `f95c8e31a72e9fd67c52e9dc346ce132192f4379`
 
 ## Current state
 
-Latest fresh PURE_RLSD DEV4 gate completed:
+Latest fresh PURE_RLSD DEV4 attempt:
 
 - 16 / 16 fresh rollouts
-- target generation requests = 111
+- Qwen generation requests = 98
+- reward1 / reward0 = 8 / 8
 - critic calls = 0
-- recorded teacher forwards = 0
-- completed optimizer updates = 0
+- 32 / 32 worker identity attestations passed
+- teacher forward executed
+- policy_train completed
+- exactly one optimizer update accounting check passed
 
-It failed before token-value comparison in the common-worker pre-optimizer
-identity guard:
+It then failed the trainer gate at:
 
-`teacher tensor batch does not align with target identity rows`
+`RLSD observation/non-action positions did not remain zero-credit`
 
-Classification:
+The gate currently conflates:
 
-`RLSD_BATCH_ROW_ALIGNMENT_BLOCKED`
+- metric missing
+- metric present but below threshold
 
-This is NOT evidence of a true token mismatch.
+Persistent evidence does not contain the metric value.
 
-Do not report token-value disagreement.
+Therefore current classification is:
 
-The failed attempt remains isolated engineering evidence.
+`PURE_RLSD_ACTOR_MASK_EVIDENCE_UNRESOLVED`
 
-HINDSIGHT, HINDSIGHT_RLSD, and seed17 training remain NOT_STARTED.
+Do NOT call this actor-credit leakage.
+Do NOT call PURE_RLSD PASS.
 
-## A. Repair only row-aligned metadata transport
+HINDSIGHT, HINDSIGHT_RLSD and seed17 train36 remain NOT_STARTED.
+
+## A. Read-only attribution first
 
 1. Fetch latest main.
-2. Verify pinned SkyRL remains:
-   `fc591709e31e215c0147db748cb03208bb1c9e8b`
-3. Inspect the ACTIVE runtime imported by Ray workers, not merely the committed
-   patch file.
-4. Verify whether active `TensorBatch.chunk()` still copies metadata unchanged.
-5. Apply the existing committed Monday metadata-slicing semantics or an
-   equivalent project-owned runtime overlay.
-6. Do not modify tensors, ordering, masks, advantages, loss math, teacher
-   guidelines, model, H8, SP2, TP4, seeds, or optimizer settings.
-7. Do not weaken or bypass the identity guard.
+2. Do NOT launch any model yet.
+3. Inspect the exact failed attempt plus exact active Ray-worker runtime.
+4. Hash and record active:
+   - skyrl_train/workers/worker.py
+   - skyrl_train/workers/worker_utils.py
+   - skyrl_train/training_batch.py
+   - PolicyLoss.forward source
+   - Monday common-worker adapter
+5. Determine exactly one attribution:
+   - A: observation_actor_loss_mask_zero never produced
+   - B: produced in worker but lost during reduction/status propagation
+   - C: produced and actually below threshold
+   - D: artifacts insufficient to distinguish
+6. If C:
+   STOP `PURE_RLSD_TRUE_ACTOR_MASK_BLOCKED`
+   and preserve exact metric/mask evidence.
+7. Do not infer active behavior from a repo patch without verifying the runtime
+   file actually imported by Ray workers.
 
-Required row-aligned keys include at least:
+## B. Correct invariant
 
-- uids
-- turn_metadata
-- teacher_target_response_ids
-- turn_credit_records when present
-- turn_credit_values when present
+For PURE_RLSD, do NOT require raw non-action advantages to be numerically zero.
 
-## B. Mandatory model-free 16 -> 8 -> 1 proof
+Require:
 
-8. Construct 16 distinguishable synthetic rows.
-9. Prove exact DP-equivalent chunking:
-   - 16 global rows
-   - shard0 rows0..7
-   - shard1 rows8..15
-   - tensors and all row metadata remain identical by row identity.
-10. Then chunk every 8-row shard at microbatch size1.
-11. For every resulting microbatch require:
-    - teacher tensor rows = 1
-    - student tensor rows = 1
-    - turn_metadata rows = 1
-    - teacher_target rows = 1
-    - exact task/rollout/sample identity match.
-12. Repeat with turn_credit_records / turn_credit_values populated.
-13. Add a deliberate misalignment negative test and require fail closed.
-14. Record:
-    `MONDAY_ROW_ALIGNMENT_16_TO_8_TO_1_PREFLIGHT_PASS`
+- RLSD token reweighting only changes action/loss-mask positions;
+- non-action advantages remain unchanged from baseline;
+- observation/non-action positions have zero POLICY-LOSS contribution through
+  SkyRL loss_mask.
 
-## C. Prove active runtime identity
+Pinned SkyRL PolicyLoss must be verified to use the same experience.loss_mask.
 
-15. Record SHA256 of active runtime:
-    - training_batch.py
-    - worker_utils.py
-    - authoritative Monday adapter
-16. Record exact overlay/diff implementing row slicing.
-17. Commit/push evidence and reverse-verify from GitHub main.
-18. Model-free GRPO regression:
-    - tensors/shapes unchanged
-    - no teacher/critic path
-    - scientific/optimizer config unchanged.
-19. If the repair touches anything beyond metadata transport, STOP and rerun
-    GRPO before PURE_RLSD.
+## C. Evidence-only actor-mask attestation
 
-## D. Exactly one fresh PURE_RLSD retry is authorized
+If attribution is A, B or D:
 
-20. After A-C PASS, reinitialize exact Qwen3-8B.
-21. Run ONE completely fresh PURE_RLSD DEV4 gate.
-22. Same:
-    - frozen DEV4
-    - frozen guidelines
-    - common-worker SP2/TP4 profile
-    - H8
-    - 16 fresh rollouts
-    - one optimizer-update target
-23. Do not reuse any prior PURE_RLSD rollouts or weights.
+8. Add a common-worker PRE-optimizer helper using actual Experience:
+   - loss_mask exists
+   - response/action mask exists
+   - shapes match
+   - no actor-loss enabled position outside response
+   - observation_mask = response_mask.bool() & ~loss_mask.bool()
+9. Persist fsynced event:
+   `actor_loss_mask_verified_pre_optimizer`
+10. Record exact:
+    - response token count
+    - action-loss token count
+    - observation/nonaction token count
+    - nonresponse actor-loss nonzero count
+    - observation actor-loss nonzero count
+    - max_abs_loss_mask_on_observation
+11. Require both nonzero counts == 0 and max_abs == 0.
+12. The helper MUST NOT modify masks.
 
-For every actual RLSD microbatch require before parent training:
+## D. Model-free proof
 
-- teacher tensor row count == target metadata row count == turn metadata row count
-- metadata target IDs == sampled response IDs
-- teacher tensor target IDs == sampled response IDs
-- student tensor response IDs == sampled response IDs
+13. Verify exact active parent path:
+    - PolicyWorkerBase.training_step reads experience.loss_mask
+    - passes the same loss_mask into actor_loss_fn
+    - PolicyLoss.forward uses it in final masked reduction
+14. Add positive synthetic multi-turn test.
+15. Add negative test with deliberately nonzero observation/nonresponse
+    loss-mask entry and require fail closed.
+16. Require PURE_RLSD primitive:
+    `outside_action_advantages_unchanged == True`
+17. Record:
+    `PURE_RLSD_ACTOR_MASK_EVIDENCE_PREFLIGHT_PASS`
 
-Persist identity evidence before teacher/loss/optimizer path.
+## E. Status propagation
 
-## E. PASS / STOP
+18. Only after the persisted pre-optimizer attestation passes, custom worker may
+    return:
+    - terminal_rlsd/observation_actor_loss_mask_zero = 1.0
+    - terminal_rlsd/actor_mask_verified_pre_optimizer = 1.0
+    - aggregate observation/nonaction token count
+    - aggregate actor-loss nonzero count = 0
+19. Do not fabricate these if attestation fails.
+20. Commit/push tests/evidence and reverse-verify main.
 
-PURE_RLSD PASS additionally requires:
+## F. ONE conditional fresh certification run
 
-- teacher forward actually executed
+21. A new PURE_RLSD DEV4 run is authorized ONLY if A/B/D was established and
+    model-free preflight PASSes.
+22. Reinitialize exact Qwen3-8B.
+23. Same frozen DEV4/guidelines/common-worker SP2/TP4/H8.
+24. 16 entirely fresh rollouts.
+25. Do not reuse previous rollouts or weights.
+26. One optimizer-update target.
+
+PASS requires in same run:
+
+- identity attestations all pass
+- actor-mask attestations all persist pre-optimizer
+- observation/nonaction actor-loss nonzero count = 0
+- teacher forward executes
 - critic calls = 0
 - finite teacher/student log-probs
-- nontrivial finite token reweighting > 0
-- observation/non-action actor-credit zero
+- nontrivial finite token weighting
+- outside_action_advantages_unchanged = true
 - finite policy loss
-- exactly one completed optimizer update
-- all identity attestations returned = 1
+- exactly one optimizer update
+- returned identity + actor-mask status fields present
 
-If row alignment fails again:
+If PASS:
+`PURE_RLSD_METHOD_GATE_PASS`
 
-STOP:
-`PURE_RLSD_ROW_ALIGNMENT_RETRY_EXHAUSTED`
+If the fresh run still lacks the repaired evidence:
+`PURE_RLSD_ACTOR_MASK_EVIDENCE_RETRY_EXHAUSTED`
+STOP.
 
-If rows align but token values truly differ:
+If any actual observation/nonresponse actor-loss mask is nonzero:
+`PURE_RLSD_TRUE_ACTOR_MASK_BLOCKED`
+STOP.
 
-STOP:
-`PURE_RLSD_TRUE_TOKEN_IDENTITY_BLOCKED`
+No further PURE_RLSD automatic retry.
 
-Do not weaken either check.
+## G. Continue after PASS
 
-## F. Continue immediately after PURE_RLSD PASS
-
-24. Run HINDSIGHT method gate.
-25. Run HINDSIGHT_RLSD method gate under the same common-worker profile.
-26. HINDSIGHT_RLSD must also pass row/token identity proof.
-27. Once all four arms PASS:
-    `MONDAY_PILOT_METHOD_GATE_PASS`
-28. Immediately run seed17 N=36 quartet:
-    - GRPO
-    - PURE_RLSD
-    - HINDSIGHT
-    - HINDSIGHT_RLSD
-29. 9 updates / 144 trajectories per method.
-30. Validate final exports.
-31. Run frozen DEV6 evaluation.
+27. Run HINDSIGHT gate.
+28. Run HINDSIGHT_RLSD gate with the same actor-mask evidence contract.
+29. Seal `MONDAY_PILOT_METHOD_GATE_PASS`.
+30. Immediately run seed17 train36 quartet.
+31. Validate exports and run DEV6 evaluation.
 32. Generate Monday result pack.
 
 ## Hard rules
 
 - exact Qwen3-8B only
 - no old/new rollout mixing
-- no continuation from failed-gate weights
+- no failed-gate weight continuation
 - no Batch-3
 - no blind
-- no method-specific runtime profile changes
-- no identity-guard weakening
-- no silent retry beyond the single authorized fresh PURE_RLSD retry
-- global_step labels are not optimizer-update evidence
+- no Terminal-Bench tuning
+- no method-specific runtime divergence
+- no weakening actor-mask or identity checks
+- no new GPU run before read-only attribution + model-free evidence PASS
 - storage guard remains 1.1 TB
