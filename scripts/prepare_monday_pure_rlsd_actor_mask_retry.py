@@ -19,6 +19,7 @@ EXPECTED_SOURCE_ATTEMPT = "pure_rlsd_retry1_dev4_rowalign143_20260926"
 EXPECTED_SOURCE_TASK_ORIGIN = "f300fe2fe98d4c421b5127e227181259c546f52e"
 EXPECTED_ROW_ALIGNMENT_COMMIT = "96eeeda99d166cc022ebb35f695c7abe666c3d16"
 EXPECTED_CURRENT_TASK_ORIGIN = "30b0bcad57d190f4520c6cd5eba68d1a89dcdba1"
+EXPECTED_SOURCE_RECOVERY_PROTOCOL_COMMIT = "1dc7aafdcc866919e4939646b65ae4e58c1cbee5"
 EXPECTED_PROTOCOL_COMMIT = "f95c8e31a72e9fd67c52e9dc346ce132192f4379"
 EXPECTED_ACTOR_MASK_IMPL_COMMIT = "45295111b740630f04e4dbe093aa2774f6859fb0"
 EXPECTED_WORKER_SHA256 = "4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855"
@@ -134,7 +135,7 @@ def main() -> None:
         raise ValueError("source attempt was not frozen from the expected CURRENT_TASK revision")
     if source_manifest["authorization"].get("row_alignment_code_commit") != EXPECTED_ROW_ALIGNMENT_COMMIT:
         raise ValueError("source attempt does not bind the verified row-alignment code commit")
-    if source_manifest["authorization"].get("recovery_protocol_commit") != EXPECTED_PROTOCOL_COMMIT:
+    if source_manifest["authorization"].get("recovery_protocol_commit") != EXPECTED_SOURCE_RECOVERY_PROTOCOL_COMMIT:
         raise ValueError("source attempt does not bind the Protocol-143 recovery commit")
 
     adapter_path = args.overlay_root / "scripts/turn_credit_pilot_train.py"
