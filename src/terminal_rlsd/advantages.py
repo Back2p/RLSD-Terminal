@@ -71,6 +71,9 @@ def build_terminal_rlsd_advantages(
     advantages_for_pg = torch.where(action_mask, transformed, advantages)
 
     action_mask_float = action_mask.to(dtype=delta.dtype)
+    token_weight_delta = (clipped_weights - 1.0).abs()
+    token_advantage_delta = (transformed - advantages).abs()
+    non_action_mask = ~action_mask
     metrics = {
         "delta_mean": _masked_mean(delta.detach(), action_mask_float).item(),
         "delta_abs_mean": _masked_mean(delta.detach().abs(), action_mask_float).item(),
@@ -86,5 +89,17 @@ def build_terminal_rlsd_advantages(
             advantages_for_pg.detach().abs(), action_mask_float
         ).item(),
         "action_token_ratio": action_mask_float.mean().item(),
+        "nontrivial_token_weight_fraction": _masked_mean(
+            (token_weight_delta > 1e-6).to(dtype=delta.dtype), action_mask_float
+        ).item(),
+        "nontrivial_token_weight_variation": bool(
+            torch.any((token_weight_delta > 1e-6) & action_mask).item()
+        ),
+        "nontrivial_token_advantage_variation": bool(
+            torch.any((token_advantage_delta > 1e-6) & action_mask).item()
+        ),
+        "outside_action_advantages_unchanged": bool(
+            torch.equal(advantages_for_pg[non_action_mask], advantages[non_action_mask])
+        ),
     }
     return advantages_for_pg, metrics

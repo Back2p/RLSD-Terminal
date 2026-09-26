@@ -1,0 +1,474 @@
+diff --git a/skyrl-train/skyrl_train/dataset/replay_buffer.py b/skyrl-train/skyrl_train/dataset/replay_buffer.py
+index ca44767e..ccdc6dd2 100644
+--- a/skyrl-train/skyrl_train/dataset/replay_buffer.py
++++ b/skyrl-train/skyrl_train/dataset/replay_buffer.py
+@@ -69,6 +69,8 @@ class Experience:
+     info: Optional[dict]
+     kl: Optional[Float[torch.Tensor, "batch response_len"]] = None
+     metadata: Optional[Dict[str, Any]] = None
++    teacher_sequences: Optional[Integer[torch.LongTensor, "batch teacher_seq_len"]] = None
++    teacher_attention_mask: Optional[Integer[torch.LongTensor, "batch teacher_seq_len"]] = None
+ 
+     @torch.no_grad()
+     def to_device(self, device: torch.device) -> None:
+@@ -88,6 +90,10 @@ class Experience:
+             self.loss_mask = to(self.loss_mask, device)
+         if self.action_mask is not None:
+             self.action_mask = to(self.action_mask, device)
++        if self.teacher_sequences is not None:
++            self.teacher_sequences = to(self.teacher_sequences, device)
++        if self.teacher_attention_mask is not None:
++            self.teacher_attention_mask = to(self.teacher_attention_mask, device)
+ 
+     def pin_memory(self):
+         self.sequences = pin_memory(self.sequences)
+@@ -106,6 +112,10 @@ class Experience:
+             self.loss_mask = self.loss_mask.pin_memory()
+         if self.action_mask is not None:
+             self.action_mask = self.action_mask.pin_memory()
++        if self.teacher_sequences is not None:
++            self.teacher_sequences = self.teacher_sequences.pin_memory()
++        if self.teacher_attention_mask is not None:
++            self.teacher_attention_mask = self.teacher_attention_mask.pin_memory()
+         return self
+ 
+ 
+diff --git a/skyrl-train/skyrl_train/trainer.py b/skyrl-train/skyrl_train/trainer.py
+index 635835f5..1be1d587 100644
+--- a/skyrl-train/skyrl_train/trainer.py
++++ b/skyrl-train/skyrl_train/trainer.py
+@@ -259,7 +259,32 @@ class RayPPOTrainer:
+                     print("example: ", vis)
+ 
+                     with Timer("convert_to_training_input", self.all_timings):
+-                        training_input: TrainingInputBatch = self.convert_to_training_input(generator_output, uids)
++                        terminal_rlsd_cfg = self.cfg.trainer.get("terminal_rlsd", {})
++                        terminal_rlsd_enabled = bool(terminal_rlsd_cfg.get("enabled", False))
++                        teacher_prompts = generator_input["prompts"] if terminal_rlsd_enabled else None
++                        oracle_guidelines = None
++                        if terminal_rlsd_enabled:
++                            oracle_guidelines = []
++                            for env_extra in generator_input.get("env_extras") or []:
++                                extra_info = env_extra.get("extra_info") or {}
++                                oracle_guidelines.append(
++                                    env_extra.get("oracle_guideline") or extra_info.get("oracle_guideline")
++                                )
++                            missing = sum(
++                                not isinstance(value, str) or not value.strip()
++                                for value in oracle_guidelines
++                            )
++                            if missing:
++                                raise ValueError(
++                                    f"Terminal-RLSD requires one frozen oracle guideline per sample; "
++                                    f"missing {missing}/{len(oracle_guidelines)}"
++                                )
++                        training_input: TrainingInputBatch = self.convert_to_training_input(
++                            generator_output,
++                            uids,
++                            teacher_prompts=teacher_prompts,
++                            oracle_guidelines=oracle_guidelines,
++                        )
+                         logger.info(f"Number of sequences: {len(training_input['sequences'])}")
+ 
+                     # 1.4 inference and calculate values, log probs, rewards, kl divergence
+@@ -605,7 +630,13 @@ class RayPPOTrainer:
+         )
+         logger.info("Initialized weight sync state for policy model and inference engines.")
+ 
+-    def convert_to_training_input(self, generator_output: GeneratorOutput, uids: List[str]) -> TrainingInputBatch:
++    def convert_to_training_input(
++        self,
++        generator_output: GeneratorOutput,
++        uids: List[str],
++        teacher_prompts=None,
++        oracle_guidelines=None,
++    ) -> TrainingInputBatch:
+         """Converts lists to a padded batch of tensors for training"""
+         prompt_ids: List[List[int]] = generator_output["prompt_token_ids"]
+         response_ids: List[List[int]] = generator_output["response_ids"]
+@@ -625,15 +656,46 @@ class RayPPOTrainer:
+             custom_rewards,
+             loss_masks,
+         )
+-        training_input = TrainingInputBatch(
+-            {
+-                "sequences": sequences_tensor,  # Full trajectories (padded and concatenated prompts and responses)
+-                "attention_mask": attention_masks_tensor,
+-                "response_mask": response_masks_tensor,
+-                "custom_rewards": custom_rewards_tensor,
+-                "loss_mask": loss_masks_tensor,
+-            },
+-        )
++        training_input_data = {
++            "sequences": sequences_tensor,  # Full trajectories (padded and concatenated prompts and responses)
++            "attention_mask": attention_masks_tensor,
++            "response_mask": response_masks_tensor,
++            "custom_rewards": custom_rewards_tensor,
++            "loss_mask": loss_masks_tensor,
++        }
++        teacher_batch = None
++        if teacher_prompts is not None or oracle_guidelines is not None:
++            if teacher_prompts is None or oracle_guidelines is None:
++                raise ValueError("teacher_prompts and oracle_guidelines must be supplied together")
++            from terminal_rlsd.alignment import build_teacher_batch
++
++            teacher_batch = build_teacher_batch(
++                self.tokenizer,
++                teacher_prompts,
++                response_ids,
++                oracle_guidelines,
++            )
++            context_limit = int(
++                self.cfg.trainer.get("terminal_rlsd", {}).get("context_limit", 40960)
++            )
++            teacher_lengths = [
++                int(length)
++                for length in teacher_batch.attention_mask.sum(dim=1).tolist()
++            ]
++            if any(length > context_limit for length in teacher_lengths):
++                raise ValueError(
++                    "frozen teacher-guideline sequence exceeds the Qwen context contract: "
++                    f"max_length={max(teacher_lengths)}, context_limit={context_limit}; refusing truncation"
++                )
++            if int(teacher_batch.input_ids.shape[1]) > context_limit:
++                raise ValueError(
++                    "padded frozen teacher batch exceeds the Qwen context contract: "
++                    f"padded_length={teacher_batch.input_ids.shape[1]}, context_limit={context_limit}; "
++                    "refusing truncation"
++                )
++            training_input_data["teacher_sequences"] = teacher_batch.input_ids
++            training_input_data["teacher_attention_mask"] = teacher_batch.attention_mask
++        training_input = TrainingInputBatch(training_input_data)
+         training_input.metadata = {
+             "uids": uids,
+         }
+@@ -642,6 +704,13 @@ class RayPPOTrainer:
+         training_input.metadata["avg_response_length"] = sum(
+             len(sample_response_ids) for sample_response_ids in response_ids
+         ) / len(response_ids)
++        if teacher_batch is not None:
++            expected_targets = [[int(token) for token in row] for row in response_ids]
++            if teacher_batch.target_response_ids != expected_targets:
++                raise ValueError("teacher target IDs differ from the sampled student response IDs")
++            training_input.metadata["teacher_target_response_ids"] = teacher_batch.target_response_ids
++        if oracle_guidelines is not None:
++            training_input.metadata["terminal_rlsd_missing_oracle_ratio"] = 0.0
+         return training_input
+ 
+     @torch.no_grad()
+diff --git a/skyrl-train/skyrl_train/training_batch.py b/skyrl-train/skyrl_train/training_batch.py
+index 64c25d65..ef3f362f 100644
+--- a/skyrl-train/skyrl_train/training_batch.py
++++ b/skyrl-train/skyrl_train/training_batch.py
+@@ -221,7 +221,13 @@ class TensorBatch(dict, Generic[DictType]):
+                     # `None` values are not chunked
+                     chunk_data[key] = value
+             chunk = self.__class__(chunk_data)
+-            chunk.metadata = self.metadata
++            end = min(i + chunk_size, self.batch_size)
++            chunk.metadata = {
++                key: value[i:end]
++                if isinstance(value, list) and len(value) == self.batch_size
++                else value
++                for key, value in (self.metadata or {}).items()
++            }
+             chunks.append(chunk)
+         return chunks
+ 
+@@ -333,6 +339,8 @@ class TrainingInput(TypedDict, total=False):
+     kl: Float[torch.Tensor, "batch_size seq_len"]
+     rm_rewards: Optional[Float[torch.Tensor, "batch_size seq_len"]]
+     custom_rewards: Optional[Float[torch.Tensor, "batch_size seq_len"]]
++    teacher_sequences: Integer[torch.Tensor, "batch_size teacher_seq_len"]
++    teacher_attention_mask: Integer[torch.Tensor, "batch_size teacher_seq_len"]
+ 
+ 
+ class TrainingInputBatch(TensorBatch[TrainingInput]):
+diff --git a/skyrl-train/skyrl_train/workers/worker.py b/skyrl-train/skyrl_train/workers/worker.py
+index 84d13206..ebdb4fe4 100644
+--- a/skyrl-train/skyrl_train/workers/worker.py
++++ b/skyrl-train/skyrl_train/workers/worker.py
+@@ -1,7 +1,11 @@
+ import asyncio
++import fcntl
++import json
+ import logging
+ import os
+ import socket
++import time
++from dataclasses import replace
+ from typing import Dict, Optional, Type, List, Literal, Any, Tuple
+ from ctypes import CDLL, POINTER, Structure, c_char_p, c_int, c_ulong, c_void_p
+ from tqdm import tqdm
+@@ -34,6 +38,23 @@ from pathlib import Path
+ _SET_AFFINITY = False
+ 
+ 
++def _append_fsynced_jsonl(path: str, event: Dict[str, Any]) -> None:
++    """Append one small accounting event without buffering it in the trainer."""
++    destination = Path(path)
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    payload = (json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
++    fd = os.open(str(destination), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
++    try:
++        fcntl.flock(fd, fcntl.LOCK_EX)
++        offset = 0
++        while offset < len(payload):
++            offset += os.write(fd, payload[offset:])
++        os.fsync(fd)
++    finally:
++        fcntl.flock(fd, fcntl.LOCK_UN)
++        os.close(fd)
++
++
+ # Adapted from OpenRLHF: https://github.com/OpenRLHF/OpenRLHF/blob/main/openrlhf/trainer/ray/launcher.py#L17
+ class DistributedTorchRayActor:
+     def __init__(
+@@ -768,6 +789,29 @@ class PolicyWorkerBase(Worker):
+         num_actions = experience.num_actions
+         attention_mask = experience.attention_mask
+         loss_mask = experience.loss_mask
++        response_mask = experience.action_mask
++        terminal_rlsd_cfg = self.cfg.trainer.get("terminal_rlsd", {})
++        terminal_rlsd_enabled = bool(terminal_rlsd_cfg.get("enabled", False))
++        advantages_for_pg = advantages
++        terminal_rlsd_metrics = {}
++        teacher_forward_time = 0.0
++        if terminal_rlsd_enabled:
++            if experience.teacher_sequences is None or experience.teacher_attention_mask is None:
++                raise ValueError("Terminal-RLSD enabled but teacher input tensors are missing")
++            if loss_mask is None:
++                raise ValueError("Terminal-RLSD requires SkyRL loss_mask")
++            metadata = experience.metadata or {}
++            target_rows = metadata.get("teacher_target_response_ids") or []
++            turn_rows = metadata.get("turn_metadata") or []
++            if len(target_rows) != len(advantages) or len(turn_rows) != len(target_rows):
++                raise ValueError("teacher target identity metadata does not align with the policy microbatch")
++            for target_ids, turn_row in zip(target_rows, turn_rows):
++                if [int(token) for token in target_ids] != [int(token) for token in turn_row["response_ids"]]:
++                    raise ValueError("teacher targets differ from the exact sampled student response IDs")
++            if response_mask is None or response_mask.shape != loss_mask.shape:
++                raise ValueError("Terminal-RLSD requires response_mask aligned with loss_mask")
++            if bool(torch.any(loss_mask.bool() & ~response_mask.bool()).item()):
++                raise ValueError("loss_mask grants actor credit outside response positions")
+ 
+         # TODO (sumanthrh): don't think this does anything for deepspeed or fsdp rn because autocast happens internally
+         with torch.autocast(dtype=torch.bfloat16, device_type="cuda"):
+@@ -780,12 +824,164 @@ class PolicyWorkerBase(Worker):
+                 return_output=True,
+                 compute_entropy=True,
+             )
++            if terminal_rlsd_enabled:
++                teacher_start = time.perf_counter()
++                with torch.no_grad():
++                    teacher_log_probs = self.model(
++                        experience.teacher_sequences,
++                        num_actions,
++                        attention_mask=experience.teacher_attention_mask,
++                        temperature=self.cfg.generator.sampling_params.temperature,
++                        return_output=False,
++                    )
++                teacher_forward_time = time.perf_counter() - teacher_start
++                condition = str(self.cfg.get("turn_credit", {}).get("condition", "baseline"))
++                accounting_path = self.cfg.trainer.get("turn_credit", {}).get("accounting_path")
++                if accounting_path:
++                    _append_fsynced_jsonl(
++                        str(accounting_path),
++                        {
++                            "event": "teacher_forward_completed",
++                            "call_count": 1,
++                            "sequence_count": int(experience.teacher_sequences.shape[0]),
++                            "condition": condition,
++                            "global_step": int(global_step),
++                            "local_microbatch_index": int(local_step),
++                            "distributed_rank": int(torch.distributed.get_rank()),
++                            "target_ids_equal_student": True,
++                            "elapsed_seconds": float(teacher_forward_time),
++                        },
++                    )
++                if condition == "hierarchical":
++                    from terminal_rlsd.hierarchical_credit import (
++                        HierarchicalCreditConfig,
++                        build_hierarchical_terminal_rlsd_advantages,
++                    )
++                    from terminal_rlsd.provenance import TrajectoryProvenance
++
++                    metadata = experience.metadata or {}
++                    record_rows = metadata.get("turn_credit_records") or []
++                    value_rows = metadata.get("turn_credit_values") or []
++                    if len(record_rows) != len(advantages) or len(value_rows) != len(record_rows):
++                        raise ValueError("hierarchical turn provenance does not align with the policy microbatch")
++                    records = [TrajectoryProvenance.from_dict(row) for row in record_rows]
++                    episode_advantages = torch.zeros_like(advantages)
++                    turn_advantages = {}
++                    for row_index, (record, values) in enumerate(zip(records, value_rows)):
++                        episode_advantages[row_index].fill_(float(record.trajectory_advantage))
++                        if len(values) != len(record.turns):
++                            raise ValueError(f"turn advantage count mismatch for rollout {record.rollout_id}")
++                        for turn, value in zip(record.turns, values):
++                            turn_advantages[(record.rollout_id, turn.turn_index)] = float(value)
++                        response_ids = list(record.response_token_ids)
++                        teacher_row = tuple(
++                            float(value)
++                            for value in teacher_log_probs[row_index, : len(response_ids)].detach().cpu().tolist()
++                        )
++                        student_row = tuple(
++                            float(value)
++                            for value in action_log_probs[row_index, : len(response_ids)].detach().cpu().tolist()
++                        )
++                        records[row_index] = replace(
++                            record,
++                            turns=tuple(
++                                replace(
++                                    turn,
++                                    teacher_log_probs=teacher_row[turn.action_start : turn.action_end],
++                                    student_log_probs=student_row[turn.action_start : turn.action_end],
++                                )
++                                for turn in record.turns
++                            ),
++                        )
++                    advantages_for_pg, terminal_rlsd_metrics = build_hierarchical_terminal_rlsd_advantages(
++                        teacher_log_probs=teacher_log_probs,
++                        student_log_probs=action_log_probs,
++                        episode_advantages=episode_advantages,
++                        loss_mask=loss_mask,
++                        provenance=records,
++                        turn_advantages=turn_advantages,
++                        config=HierarchicalCreditConfig(
++                            beta=float(self.cfg.turn_credit.beta),
++                            turn_clip=float(self.cfg.turn_credit.turn_clip),
++                            eps=float(self.cfg.turn_credit.eps),
++                            lam=float(terminal_rlsd_cfg.get("lambda", 0.5)),
++                            token_clip=float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2)),
++                        ),
++                    )
++                    terminal_rlsd_metrics["teacher_target_ids_equal_student"] = True
++                else:
++                    from terminal_rlsd.advantages import build_terminal_rlsd_advantages
++
++                    advantages_for_pg, terminal_rlsd_metrics = build_terminal_rlsd_advantages(
++                        teacher_log_probs=teacher_log_probs,
++                        student_log_probs=action_log_probs,
++                        advantages=advantages,
++                        loss_mask=loss_mask,
++                        lam=float(terminal_rlsd_cfg.get("lambda", 0.5)),
++                        clip_range=float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2)),
++                    )
++                    terminal_rlsd_metrics["teacher_target_ids_equal_student"] = True
++                action_mask = loss_mask.bool()
++                observation_mask = response_mask.bool() & ~action_mask
++                terminal_rlsd_metrics["observation_actor_loss_mask_zero"] = bool(
++                    torch.all(loss_mask[observation_mask] == 0).item()
++                )
++                terminal_rlsd_metrics["observation_response_token_count"] = int(
++                    observation_mask.sum().item()
++                )
++                if accounting_path:
++                    metadata = experience.metadata or {}
++                    turn_rows = metadata.get("turn_metadata") or []
++                    target_rows = metadata.get("teacher_target_response_ids") or []
++                    if len(turn_rows) != len(target_rows) or len(target_rows) != len(advantages):
++                        raise ValueError("teacher evidence metadata does not align with policy microbatch")
++                    turn_value_rows = metadata.get("turn_credit_values") or []
++                    response_evidence = []
++                    for row_index, (turn_row, response_ids) in enumerate(zip(turn_rows, target_rows)):
++                        response_ids = [int(token) for token in response_ids]
++                        action_positions = loss_mask[row_index].bool().nonzero(as_tuple=False).flatten()
++                        if not len(action_positions):
++                            raise ValueError("teacher evidence row contains no actor-credit action tokens")
++                        row_evidence = {
++                            "task_id": str(turn_row["task_id"]),
++                            "rollout_id": str(turn_row["rollout_id"]),
++                            "response_token_ids": response_ids,
++                            "loss_mask": [int(token) for token in turn_row["loss_mask"]],
++                            "teacher_log_probs": [
++                                float(value)
++                                for value in teacher_log_probs[row_index, : len(response_ids)].detach().cpu().tolist()
++                            ],
++                            "student_log_probs": [
++                                float(value)
++                                for value in action_log_probs[row_index, : len(response_ids)].detach().cpu().tolist()
++                            ],
++                            "episode_advantage": float(
++                                advantages[row_index, int(action_positions[0].item())].detach().cpu().item()
++                            ),
++                        }
++                        if condition == "hierarchical":
++                            if len(turn_value_rows) != len(target_rows):
++                                raise ValueError("HINDSIGHT_RLSD A_turn evidence is missing")
++                            row_evidence["A_turn"] = [float(value) for value in turn_value_rows[row_index]]
++                        response_evidence.append(row_evidence)
++                    _append_fsynced_jsonl(
++                        str(accounting_path),
++                        {
++                            "event": "teacher_token_credit_evidence",
++                            "condition": condition,
++                            "global_step": int(global_step),
++                            "local_microbatch_index": int(local_step),
++                            "distributed_rank": int(torch.distributed.get_rank()),
++                            "teacher_target_ids_equal_student": True,
++                            "rows": response_evidence,
++                        },
++                    )
+             # loss function
+             # TODO: recompute advantages
+             actor_loss, clip_ratio = self.actor_loss_fn(
+                 action_log_probs,
+                 old_action_log_probs,
+-                advantages,
++                advantages_for_pg,
+                 loss_mask=loss_mask,
+             )
+         # entropy
+@@ -820,6 +1016,20 @@ class PolicyWorkerBase(Worker):
+             grad_norm = self.strategy.optimizer_step(self.optimizer, self.model, self.scheduler, name="actor")
+             if grad_norm is not None:
+                 grad_norm = grad_norm.detach().cpu().item()
++            accounting_path = self.cfg.trainer.get("turn_credit", {}).get("accounting_path")
++            if accounting_path and int(torch.distributed.get_rank()) == 0:
++                _append_fsynced_jsonl(
++                    str(accounting_path),
++                    {
++                        "event": "optimizer_update_completed",
++                        "optimizer_update_count": 1,
++                        "condition": str(self.cfg.get("turn_credit", {}).get("condition", "baseline")),
++                        "global_step": int(global_step),
++                        "local_microbatch_index": int(local_step),
++                        "accumulation_steps": int(accumulation_steps),
++                        "distributed_rank": 0,
++                    },
++                )
+ 
+         if self.record_memory:
+             self.save_memory_snapshot(global_step, local_step)
+@@ -831,6 +1041,17 @@ class PolicyWorkerBase(Worker):
+             "ppo_clip_ratio": clip_ratio,
+             "policy_entropy": entropy,
+         }
++        if terminal_rlsd_enabled:
++            for key, value in terminal_rlsd_metrics.items():
++                if isinstance(value, (bool, int, float)):
++                    status[f"terminal_rlsd/{key}"] = float(value)
++            status["terminal_rlsd/teacher_forward_time"] = teacher_forward_time
++            status["terminal_rlsd/teacher_forward_sequences"] = len(experience.teacher_sequences)
++            status["terminal_rlsd/missing_oracle_ratio"] = float(
++                (experience.metadata or {}).get("terminal_rlsd_missing_oracle_ratio", 0.0)
++            )
++            if str(self.cfg.get("turn_credit", {}).get("condition", "baseline")) == "hierarchical":
++                status["terminal_rlsd/sign_source_A_turn"] = 1.0
+         if self.cfg.trainer.algorithm.use_kl_loss:
+             status["policy_kl"] = kl_loss.item()
+ 
+diff --git a/skyrl-train/skyrl_train/workers/worker_utils.py b/skyrl-train/skyrl_train/workers/worker_utils.py
+index 84fc03d0..2a7f9962 100644
+--- a/skyrl-train/skyrl_train/workers/worker_utils.py
++++ b/skyrl-train/skyrl_train/workers/worker_utils.py
+@@ -61,6 +61,8 @@ class BatchIterator:
+             loss_mask=batch["loss_mask"],
+             action_mask=batch["response_mask"],
+             num_actions=batch.metadata["response_length"],  # int
++            teacher_sequences=batch.get("teacher_sequences"),
++            teacher_attention_mask=batch.get("teacher_attention_mask"),
+             # additional info
+             # can be used to log metrics etc for micro-batches in the worker
+             info={},

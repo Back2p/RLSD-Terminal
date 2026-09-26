@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one real Task-16 turn-credit pilot condition/seed.
+"""Run one Formal v2.3 Monday N=36 pilot condition/seed.
 
 This is a small project overlay around the pinned SkyRL trainer.  It keeps
 SkyRL's GRPO computation and policy-loss path intact, carrying only compact
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import copy
+import hashlib
 import json
 import math
 import os
@@ -31,6 +32,15 @@ def _finite(value: float) -> bool:
     return math.isfinite(float(value))
 
 
+def _paired_rollout_seed(seed: int, task_id: str, schedule_update: int, sample_index: int, turn_index: int) -> int:
+    """Make rollout randomness invariant to method-specific engine lifetimes."""
+    material = (
+        f"formal-v23-monday-n36-rollout-v1|{int(seed)}|{task_id}|"
+        f"{int(schedule_update)}|{int(sample_index)}|{int(turn_index)}"
+    ).encode("utf-8")
+    return int.from_bytes(hashlib.sha256(material).digest()[:8], "big") & 0x7FFFFFFF
+
+
 def _critic_prompt(prompt: list[dict[str, str]], turns: list[dict[str, Any]], reward: float) -> list[dict[str, str]]:
     compact_turns = []
     for index, turn in enumerate(turns):
@@ -38,13 +48,15 @@ def _critic_prompt(prompt: list[dict[str, str]], turns: list[dict[str, Any]], re
         compact_turns.append(
             {
                 "turn_index": index,
-                "action": str(turn.get("environment_action") or turn.get("generated_action") or "")[:2400],
-                "observation": observations[:2400],
+                "action": str(turn.get("environment_action") or turn.get("generated_action") or ""),
+                "observation": observations,
             }
         )
+    # Preserve the complete task statement seen by the post-hoc critic.
+    # Oracle/guideline material is intentionally never included here.
     task_text = "\n".join(str(message.get("content", "")) for message in prompt)
     user = {
-        "task": task_text[:4000],
+        "task": task_text,
         "turns": compact_turns,
         "terminal_verifier_reward": float(reward),
     }
@@ -69,22 +81,109 @@ def make_instrumented_generator(base_cls):
     """Subclass the pinned generator without editing the upstream checkout."""
 
     class InstrumentedGenerator(base_cls):
-        def __init__(self, *args, condition: str, seed: int, lifecycle_manager=None, **kwargs):
+        def __init__(
+            self,
+            *args,
+            condition: str,
+            seed: int,
+            lifecycle_manager=None,
+            accounting_path: str | None = None,
+            **kwargs,
+        ):
             super().__init__(*args, **kwargs)
             self.turn_credit_condition = condition
             self.turn_credit_seed = int(seed)
             self.lifecycle_manager = lifecycle_manager
+            self.accounting_path = Path(accounting_path) if accounting_path else None
+            self._pilot_counters = {
+                "target_model_call_attempts": 0,
+                "target_model_reward_rollouts": 0,
+                "critic_model_call_attempts": 0,
+                "critic_model_batch_attempts": 0,
+            }
 
-        async def agent_loop(self, prompt, env_class, env_extras, max_tokens, max_input_length, sampling_params=None):
+        def _write_pilot_accounting_event(self, event: dict[str, Any]) -> None:
+            if self.accounting_path is None:
+                return
+            self.accounting_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.accounting_path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(event, sort_keys=True) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+
+        async def agent_loop(
+            self,
+            prompt,
+            env_class,
+            env_extras,
+            max_tokens,
+            max_input_length,
+            sampling_params=None,
+            sample_index: int = 0,
+        ):
             import skyrl_gym
             from skyrl_train.inference_engines.base import InferenceEngineInput
+            from skyrl_train.inference_engines.utils import get_sampling_params_for_backend
+            from formal_v22_stage0a_action_format import (
+                append_raw_before_env_step,
+                parser_class,
+                structured_generation_stop_cause,
+            )
+            from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
+
+            env_extras = copy.deepcopy(env_extras)
+            extra_info = env_extras.get("extra_info") or {}
+            task_id = str(extra_info.get("task_id") or Path(str(extra_info.get("task_dir", "unknown"))).name)
+            schedule_update = int(extra_info.get("schedule_update", 0))
+            if not task_id or schedule_update < 1:
+                raise ValueError("pilot rollout requires frozen task_id and positive schedule_update metadata")
+            base_runtime_text = extra_info.get("runtime_root")
+            if isinstance(base_runtime_text, str) and base_runtime_text.strip():
+                base_runtime_root = Path(base_runtime_text)
+            elif self.accounting_path is not None:
+                # Runtime artifacts must be isolated per run/method.  Derive
+                # the root from the method-specific accounting ledger rather
+                # than sharing a path embedded in the common task dataset.
+                base_runtime_root = (
+                    self.accounting_path.parent
+                    / "runtime"
+                    / f"update_{schedule_update:02d}"
+                    / task_id
+                )
+            else:
+                raise ValueError("pilot rollout requires a method-local runtime root")
+            effective_seed = _paired_rollout_seed(
+                self.turn_credit_seed, task_id, schedule_update, sample_index, 0
+            )
+            runtime_root = base_runtime_root / f"sample_{sample_index + 1:02d}"
+            if runtime_root.exists():
+                raise FileExistsError(f"refusing to reuse existing rollout runtime directory: {runtime_root}")
+            extra_info["runtime_root"] = str(runtime_root)
+            extra_info["rollout_slot"] = sample_index + 1
+            extra_info["effective_seed"] = effective_seed
+            extra_info["journal_path"] = str(runtime_root / "terminal_env_journal.jsonl")
+            if sampling_params is None:
+                base_sampling_params = get_sampling_params_for_backend(
+                    self.generator_cfg.backend, self.generator_cfg.sampling_params
+                )
+            else:
+                base_sampling_params = dict(sampling_params)
 
             env_extras["max_turns"] = self.max_turns
+            if int(self.max_turns) != 8:
+                raise RuntimeError(f"Monday pilot requires the frozen H8 horizon, got {self.max_turns}")
             env_config = self.skyrl_gym_cfg.get(env_class, {})
             env = skyrl_gym.make(env_class, env_config=env_config, extras=env_extras)
             trajectory_id = uuid4().hex
             done = False
             chat_history = copy.deepcopy(prompt)
+            expected_system_prompt = [
+                {"role": "system", "content": ENDLESS_SYSTEM_MESSAGE},
+                {"role": "user", "content": str(extra_info.get("task_instruction", ""))},
+            ]
+            if chat_history != expected_system_prompt:
+                env.close()
+                raise RuntimeError("student prompt differs from the frozen H8 system/task prompt")
             chat_end_index = len(chat_history)
             chat_history, _ = env.init(chat_history)
             input_ids = self.tokenizer.apply_chat_template(
@@ -96,47 +195,135 @@ def make_instrumented_generator(base_cls):
             turn_records: list[dict[str, Any]] = []
             stop_reason = "stop"
             reward = 0.0
+            rollout_seeds: list[int] = []
+            episode_cause = "max_turns_without_done"
+            command_timeout_seen = False
+            lifecycle_failures = 0
+            runtime_root = Path(str(extra_info["runtime_root"]))
+            raw_journal_path = runtime_root / "raw_assistant_outputs.jsonl"
 
-            while not done:
-                if self.use_conversation_multi_turn:
-                    engine_input = InferenceEngineInput(
-                        prompts=[chat_history], trajectory_ids=[trajectory_id], sampling_params=sampling_params
+            try:
+                while not done and len(turn_records) < self.max_turns:
+                    if len(input_ids) > max_input_length:
+                        raise RuntimeError(
+                            f"pre-generation prompt exceeds frozen H8 input budget: "
+                            f"{len(input_ids)} > {max_input_length}"
+                        )
+                    turn_index = len(turn_records)
+                    request_sampling_params = dict(base_sampling_params)
+                    request_seed = _paired_rollout_seed(
+                        self.turn_credit_seed, task_id, schedule_update, sample_index, turn_index
                     )
-                else:
-                    engine_input = InferenceEngineInput(
-                        prompt_token_ids=[input_ids], trajectory_ids=[trajectory_id], sampling_params=sampling_params
+                    request_sampling_params["seed"] = request_seed
+                    rollout_seeds.append(request_seed)
+                    self._pilot_counters["target_model_call_attempts"] += 1
+                    self._write_pilot_accounting_event(
+                        {
+                            "event": "target_model_generation_request_attempt",
+                            "task_id": task_id,
+                            "schedule_update": schedule_update,
+                            "sample_index": int(sample_index),
+                            "turn_index": turn_index,
+                            "request_seed": request_seed,
+                        }
                     )
-                engine_output = await self.inference_engine_client.generate(engine_input)
-                generated_action = engine_output["responses"][0]
-                stop_reason = engine_output["stop_reasons"][0]
-                if self.env_executor is not None:
-                    loop = asyncio.get_running_loop()
-                    env_step_output = await loop.run_in_executor(self.env_executor, env.step, generated_action)
-                else:
-                    env_step_output = env.step(generated_action)
-                new_obs = env_step_output["observations"]
-                reward = float(env_step_output["reward"])
-                done = bool(env_step_output["done"])
-                output = env_step_output.get("postprocessed_action") or generated_action
-                turn_records.append(
-                    {
-                        "generated_action": str(generated_action),
-                        "environment_action": None if output == generated_action else str(output),
-                        "observations": [dict(message) for message in new_obs],
+                    # Freeze the prompt once with Qwen's Stage-0A current-thinking
+                    # template.  Passing IDs avoids the vLLM engine re-rendering
+                    # the messages with its own default template.
+                    engine_input = InferenceEngineInput(
+                        prompt_token_ids=[input_ids],
+                        trajectory_ids=[trajectory_id],
+                        sampling_params=request_sampling_params,
+                    )
+                    engine_output = await self.inference_engine_client.generate(engine_input)
+                    generated_action = str(engine_output["responses"][0])
+                    finish_reason = engine_output["stop_reasons"][0]
+                    engine_details = engine_output["engine_stop_details"][0]
+                    actual_tokens = int(engine_output["generated_token_counts"][0])
+                    if actual_tokens < 0 or actual_tokens > int(max_tokens):
+                        raise RuntimeError(f"invalid exact generated-token count: {actual_tokens}")
+
+                    raw_record = {
+                        "schema_version": "formal_v22_stage0a_raw_assistant_v1",
+                        "trajectory_id": trajectory_id,
+                        "turn_index": turn_index,
+                        "raw_assistant_text": generated_action,
+                        "raw_assistant_sha256": hashlib.sha256(generated_action.encode("utf-8")).hexdigest(),
+                        "actual_generated_tokens": actual_tokens,
+                        "raw_engine_finish_reason": finish_reason,
+                        "engine_stop_details": engine_details,
                     }
-                )
+                    pclass = parser_class(generated_action)
+                    gen_cause = structured_generation_stop_cause(generated_action, finish_reason)
 
-                if self.use_conversation_multi_turn:
+                    def step_once():
+                        return env.step(generated_action)
+
+                    if self.env_executor is not None:
+                        env_step_output = await asyncio.get_running_loop().run_in_executor(
+                            self.env_executor,
+                            append_raw_before_env_step,
+                            raw_journal_path,
+                            raw_record,
+                            step_once,
+                        )
+                    else:
+                        env_step_output = append_raw_before_env_step(raw_journal_path, raw_record, step_once)
+                    new_obs = env_step_output["observations"]
+                    reward = float(env_step_output["reward"])
+                    done = bool(env_step_output["done"])
+                    command_timeout = bool(env_step_output.get("metadata", {}).get("command_timeout", False))
+                    if env.turn_records:
+                        command_timeout = command_timeout or bool(env.turn_records[-1].get("timed_out", False))
+                    command_timeout_seen = command_timeout_seen or command_timeout
+                    output = env_step_output.get("postprocessed_action") or generated_action
+                    turn_records.append(
+                        {
+                            "turn_index": turn_index,
+                            "generated_action": generated_action,
+                            "environment_action": None if output == generated_action else str(output),
+                            "observations": [dict(message) for message in new_obs],
+                            "actual_generated_tokens": actual_tokens,
+                            "raw_assistant_sha256": raw_record["raw_assistant_sha256"],
+                            "raw_assistant_path": str(raw_journal_path),
+                            "raw_engine_finish_reason": finish_reason,
+                            "engine_stop_details": engine_details,
+                            "structured_generation_stop_cause": gen_cause,
+                            "parser_class": pclass,
+                            "command_timeout": command_timeout,
+                            "environment_done": done,
+                            "environment_metadata": dict(env_step_output.get("metadata", {})),
+                        }
+                    )
+
                     chat_history, chat_end_index, _, input_ids = self._update_engine_input_chat_history(
                         chat_history, chat_end_index, [], input_ids, output, new_obs
                     )
-                else:
-                    _, input_ids = self._update_engine_input_token_ids(output, new_obs, [], input_ids)
-                if len(input_ids) > max_input_length:
-                    stop_reason = "length"
-                    break
+                    if done:
+                        episode_cause = "environment_done"
+                        break
+                    if len(input_ids) > max_input_length:
+                        episode_cause = "conversation_context_limit"
+                        reward, _ = env.finalize()
+                        done = True
+                        break
 
-            env.close()
+                if not done:
+                    episode_cause = "max_turns_without_done"
+                    reward, _ = env.finalize()
+                    done = True
+            except Exception:
+                lifecycle_failures += 1
+                raise
+            finally:
+                try:
+                    env.close()
+                except Exception:
+                    lifecycle_failures += 1
+                    raise
+
+            if not turn_records:
+                raise RuntimeError("real rollout produced no environment turns")
             prompt_ids = _ids(input_ids[:initial_prompt_length])
             if self.custom_chat_template and self.use_conversation_multi_turn:
                 response_encodings = self.tokenizer.apply_chat_template(
@@ -163,14 +350,18 @@ def make_instrumented_generator(base_cls):
             if not turn_records:
                 raise RuntimeError("real rollout produced no environment turns")
 
-            extra_info = env_extras.get("extra_info") or {}
-            task_id = str(extra_info.get("task_id") or Path(str(extra_info.get("task_dir", "unknown"))).name)
             group_id = str(env_extras.get("turn_credit_group_id") or extra_info.get("turn_credit_group_id") or task_id)
             row: dict[str, Any] = {
                 "task_id": task_id,
                 "rollout_id": trajectory_id,
                 "group_id": group_id,
                 "seed": self.turn_credit_seed,
+                "schedule_update": schedule_update,
+                "sample_index": int(sample_index),
+                "rollout_sampling_seeds": rollout_seeds,
+                "episode_termination_cause": episode_cause,
+                "command_timeout_seen": command_timeout_seen,
+                "unexplained_lifecycle_or_teardown_failures": lifecycle_failures,
                 "condition": self.turn_credit_condition,
                 "reward": float(reward),
                 "response_ids": response_ids,
@@ -181,10 +372,24 @@ def make_instrumented_generator(base_cls):
                 "critic_records": None,
                 "critic_valid": None,
                 "critic_fallback_reason": None,
+                "critic_model_call_attempts": 0,
+                "critic_model_batch_attempts": 0,
                 "critic_prompt": _critic_prompt(prompt, turn_records, reward)
                 if self.turn_credit_condition in ("hindsight", "hierarchical")
                 else None,
             }
+            self._pilot_counters["target_model_reward_rollouts"] += 1
+            self._write_pilot_accounting_event(
+                {
+                    "event": "target_model_reward_rollout_completed",
+                    "task_id": task_id,
+                    "schedule_update": schedule_update,
+                    "sample_index": int(sample_index),
+                    "rollout_id": trajectory_id,
+                    "turn_count": len(turn_records),
+                    "reward": float(reward),
+                }
+            )
             return row
 
         async def generate(self, input_batch):
@@ -194,6 +399,15 @@ def make_instrumented_generator(base_cls):
             sampling_params = input_batch.get("sampling_params")
             max_tokens = self.generator_cfg.sampling_params.max_generate_length
             max_input_length = self.generator_cfg.max_input_length
+            sample_counts: dict[tuple[str, int], int] = {}
+            sample_indices = []
+            for env_extra in env_extras:
+                extra_info = env_extra.get("extra_info") or {}
+                task_id = str(extra_info.get("task_id") or Path(str(extra_info.get("task_dir", "unknown"))).name)
+                schedule_update = int(extra_info.get("schedule_update", 0))
+                key = (task_id, schedule_update)
+                sample_indices.append(sample_counts.get(key, 0))
+                sample_counts[key] = sample_counts.get(key, 0) + 1
             tasks = [
                 self.agent_loop(
                     prompt,
@@ -202,14 +416,67 @@ def make_instrumented_generator(base_cls):
                     max_tokens,
                     max_input_length,
                     sampling_params=sampling_params,
+                    sample_index=sample_index,
                 )
-                for prompt, env_class, env_extra in zip(prompts, env_classes, env_extras)
+                for prompt, env_class, env_extra, sample_index in zip(
+                    prompts, env_classes, env_extras, sample_indices
+                )
             ]
             rows = await asyncio.gather(*tasks)
             if self.turn_credit_condition in ("hindsight", "hierarchical"):
                 if self.lifecycle_manager is None:
                     raise RuntimeError("hindsight-based arm requires a sequential lifecycle manager")
                 await self.lifecycle_manager.score_hindsight_rows(rows)
+            target_calls = sum(len(row["rollout_sampling_seeds"]) for row in rows)
+            critic_calls = sum(int(row.get("critic_model_call_attempts", 0)) for row in rows)
+            critic_batches = len(
+                {row["critic_model_batch_id"] for row in rows if row.get("critic_model_batch_id")}
+            )
+            self._pilot_counters["critic_model_call_attempts"] += critic_calls
+            self._pilot_counters["critic_model_batch_attempts"] += critic_batches
+            metrics = {
+                "generate/min_num_tokens": min(len(row["response_ids"]) for row in rows),
+                "generate/max_num_tokens": max(len(row["response_ids"]) for row in rows),
+                "generate/avg_num_tokens": sum(len(row["response_ids"]) for row in rows) / len(rows),
+                "pilot/target_model_call_attempts": target_calls,
+                "pilot/target_model_reward_rollouts": len(rows),
+                "pilot/critic_model_call_attempts": critic_calls,
+                "pilot/critic_model_batch_attempts": critic_batches,
+                "pilot/target_model_call_attempts_cumulative": self._pilot_counters[
+                    "target_model_call_attempts"
+                ],
+                "pilot/target_model_reward_rollouts_cumulative": self._pilot_counters[
+                    "target_model_reward_rollouts"
+                ],
+                "pilot/critic_model_call_attempts_cumulative": self._pilot_counters[
+                    "critic_model_call_attempts"
+                ],
+                "pilot/critic_model_batch_attempts_cumulative": self._pilot_counters[
+                    "critic_model_batch_attempts"
+                ],
+            }
+            self._write_pilot_accounting_event(
+                {
+                    "event": "rollout_batch_completed",
+                    "condition": self.turn_credit_condition,
+                    "target_model_call_attempts": target_calls,
+                    "target_model_reward_rollouts": len(rows),
+                    "critic_model_call_attempts": critic_calls,
+                    "critic_model_batch_attempts": critic_batches,
+                    "target_model_call_attempts_cumulative": self._pilot_counters[
+                        "target_model_call_attempts"
+                    ],
+                    "target_model_reward_rollouts_cumulative": self._pilot_counters[
+                        "target_model_reward_rollouts"
+                    ],
+                    "critic_model_call_attempts_cumulative": self._pilot_counters[
+                        "critic_model_call_attempts"
+                    ],
+                    "critic_model_batch_attempts_cumulative": self._pilot_counters[
+                        "critic_model_batch_attempts"
+                    ],
+                }
+            )
             return {
                 "prompt_token_ids": [
                     _ids(self.tokenizer.apply_chat_template(prompt, add_generation_prompt=True, tokenize=True))
@@ -220,10 +487,40 @@ def make_instrumented_generator(base_cls):
                 "loss_masks": [row["loss_mask"] for row in rows],
                 "stop_reasons": [row["stop_reason"] for row in rows],
                 "turn_metadata": rows,
-                "rollout_metrics": None,
+                "rollout_metrics": metrics,
             }
 
     return InstrumentedGenerator
+
+
+def install_pilot_vllm_actor() -> None:
+    """Expose exact vLLM token-count/finish metadata without changing teardown."""
+
+    import ray
+    import skyrl_train.inference_engines.vllm.vllm_engine as vllm_module
+    from formal_v22_stage0a_action_format import exact_engine_metadata
+
+    base_class = vllm_module.VLLMInferenceEngine
+    async_base_class = vllm_module.AsyncVLLMInferenceEngine
+
+    class PilotVLLMInferenceEngine(base_class):
+        def _postprocess_outputs(self, outputs):
+            result = super()._postprocess_outputs(outputs)
+            counts, details = exact_engine_metadata(outputs)
+            result["generated_token_counts"] = counts
+            result["engine_stop_details"] = details
+            return result
+
+    class PilotAsyncVLLMInferenceEngine(async_base_class):
+        def _postprocess_outputs(self, outputs):
+            result = super()._postprocess_outputs(outputs)
+            counts, details = exact_engine_metadata(outputs)
+            result["generated_token_counts"] = counts
+            result["engine_stop_details"] = details
+            return result
+
+    vllm_module.VLLMRayActor = ray.remote(PilotVLLMInferenceEngine)
+    vllm_module.AsyncVLLMRayActor = ray.remote(PilotAsyncVLLMInferenceEngine)
 
 
 class TurnCreditTrainerMixin:
@@ -250,6 +547,91 @@ class TurnCreditTrainerMixin:
             self.total_training_steps = len(dataloader) * self.cfg.trainer.epochs
         return dataloader
 
+    def _cleanup_old_checkpoints(self):
+        """Ledger the exact superseded run-local checkpoints before SkyRL removes them."""
+        from pathlib import Path
+
+        keep = int(self.cfg.trainer.max_ckpts_to_keep)
+        if keep < 0:
+            return super()._cleanup_old_checkpoints()
+        root = Path(str(self.cfg.trainer.ckpt_path)).resolve()
+        latest_file = root / "latest_ckpt_global_step.txt"
+        current = root / f"global_step_{int(self.global_step)}"
+        if not latest_file.is_file() or int(latest_file.read_text(encoding="utf-8").strip()) != int(self.global_step):
+            raise RuntimeError("refusing checkpoint cleanup without a verified latest-step pointer")
+        if not (current / "policy").is_dir() or not (current / "trainer_state.pt").is_file():
+            raise RuntimeError("refusing checkpoint cleanup before the current resumable checkpoint is present")
+
+        checkpoints = sorted(
+            (
+                path
+                for path in root.glob("global_step_*")
+                if path.is_dir()
+                and path.name.removeprefix("global_step_").isdigit()
+                and int(path.name.removeprefix("global_step_")) <= int(self.global_step)
+            ),
+            key=lambda path: int(path.name.removeprefix("global_step_")),
+            reverse=True,
+        )
+        superseded = checkpoints[keep:]
+        inventory = []
+        for checkpoint in superseded:
+            files = [
+                {
+                    "relative_path": item.relative_to(checkpoint).as_posix(),
+                    "bytes": item.stat().st_size,
+                }
+                for item in sorted(checkpoint.rglob("*"))
+                if item.is_file()
+            ]
+            inventory.append(
+                {
+                    "path": str(checkpoint),
+                    "bytes": sum(item["bytes"] for item in files),
+                    "file_count": len(files),
+                    "file_inventory_sha256": hashlib.sha256(
+                        json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                    ).hexdigest(),
+                }
+            )
+        if inventory:
+            self._append_pilot_accounting_event(
+                {
+                    "event": "superseded_checkpoint_deletion_authorized",
+                    "global_step": int(self.global_step),
+                    "latest_checkpoint_verified": True,
+                    "latest_step_pointer": str(latest_file),
+                    "latest_checkpoint_path": str(current),
+                    "retention_count": keep,
+                    "exact_targets": inventory,
+                }
+            )
+        super()._cleanup_old_checkpoints()
+        remaining = [item["path"] for item in inventory if Path(item["path"]).exists()]
+        if remaining:
+            raise RuntimeError(f"checkpoint cleanup did not remove the exact ledgered targets: {remaining}")
+        if inventory:
+            self._append_pilot_accounting_event(
+                {
+                    "event": "superseded_checkpoint_deletion_completed",
+                    "global_step": int(self.global_step),
+                    "exact_paths": [item["path"] for item in inventory],
+                }
+            )
+
+    def train(self):
+        result = super().train()
+        if bool(self.cfg.trainer.get("turn_credit", {}).get("save_final_export", False)):
+            self.save_models()
+            self._append_pilot_accounting_event(
+                {
+                    "event": "final_semantic_export_written",
+                    "global_step": int(self.global_step),
+                    "export_path": str(self.cfg.trainer.export_path),
+                }
+            )
+        return result
+
     def convert_to_training_input(self, generator_output, uids, teacher_prompts=None, oracle_guidelines=None):
         training_input = super().convert_to_training_input(
             generator_output, uids, teacher_prompts=teacher_prompts, oracle_guidelines=oracle_guidelines
@@ -257,20 +639,15 @@ class TurnCreditTrainerMixin:
         training_input.metadata["turn_metadata"] = generator_output.get("turn_metadata", [])
         training_input.metadata["turn_credit_condition"] = str(self.cfg.turn_credit.condition)
         training_input.metadata["turn_credit_seed"] = int(self.cfg.trainer.seed)
-        if str(self.cfg.turn_credit.condition) == "hierarchical":
+        if str(self.cfg.turn_credit.condition) in ("pure_rlsd", "hierarchical"):
             if teacher_prompts is None or oracle_guidelines is None:
-                raise ValueError("hierarchical arm requires teacher prompts and frozen guidelines")
-            from terminal_rlsd.alignment import build_teacher_batch
-
-            response_ids = generator_output["response_ids"]
-            teacher_batch = build_teacher_batch(
-                self.tokenizer, teacher_prompts, response_ids, oracle_guidelines
-            )
-            expected = [list(row) for row in response_ids]
-            if teacher_batch.target_response_ids != expected:
+                raise ValueError("RLSD arm requires teacher prompts and frozen guidelines")
+            expected = [[int(token) for token in row] for row in generator_output["response_ids"]]
+            attached_targets = training_input.metadata.get("teacher_target_response_ids")
+            if attached_targets != expected:
                 raise ValueError("teacher target IDs differ from student response IDs")
-            training_input.metadata["teacher_target_response_ids"] = teacher_batch.target_response_ids
-            training_input.metadata["hierarchical_token_sign_source"] = "A_turn"
+            if str(self.cfg.turn_credit.condition) == "hierarchical":
+                training_input.metadata["hierarchical_token_sign_source"] = "A_turn"
         return training_input
 
     @staticmethod
@@ -283,11 +660,7 @@ class TurnCreditTrainerMixin:
 
     def _apply_turn_credit(self, data):
         import torch
-        from terminal_rlsd import (
-            TurnCreditConfig,
-            build_trajectory_provenance,
-            estimate_turn_credit,
-        )
+        from terminal_rlsd import build_trajectory_provenance
         from terminal_rlsd.hindsight_credit import HindsightCreditConfig
 
         metadata = data.metadata.get("turn_metadata") or []
@@ -295,8 +668,8 @@ class TurnCreditTrainerMixin:
         if len(metadata) != int(data["advantages"].shape[0]):
             raise ValueError("turn provenance count does not match training batch")
         teacher_target_rows = data.metadata.get("teacher_target_response_ids")
-        if condition == "hierarchical" and teacher_target_rows is None:
-            raise ValueError("hierarchical arm is missing teacher target identity metadata")
+        if condition in ("pure_rlsd", "hierarchical") and teacher_target_rows is None:
+            raise ValueError(f"{condition} arm is missing teacher target identity metadata")
         episode_advantages = self._base_episode_advantages(data)
         log_probs = data.get("action_log_probs")
         if log_probs is None:
@@ -308,7 +681,7 @@ class TurnCreditTrainerMixin:
             row_log_probs = [float(value) for value in log_probs[index, : len(response_ids)].tolist()]
             if not all(_finite(value) for value in row_log_probs):
                 raise ValueError("student action log-probs contain non-finite values")
-            if condition == "hierarchical":
+            if condition in ("pure_rlsd", "hierarchical"):
                 target_row = [int(value) for value in teacher_target_rows[index]]
                 if target_row != response_ids:
                     raise ValueError("teacher target IDs differ from student response IDs")
@@ -335,35 +708,37 @@ class TurnCreditTrainerMixin:
                         for turn in row["turns"]
                     ],
                     student_log_probs=row_log_probs,
-                    teacher_target_response_ids=(response_ids if condition == "hierarchical" else None),
+                    teacher_target_response_ids=(
+                        response_ids if condition in ("pure_rlsd", "hierarchical") else None
+                    ),
                     metadata={
                         "critic_valid": row.get("critic_valid"),
                         "critic_fallback_reason": row.get("critic_fallback_reason"),
                         "critic_scores": [turn.get("critic_score") for turn in row["turns"]],
+                        "target_model_call_attempts": len(row.get("rollout_sampling_seeds") or []),
+                        "critic_model_call_attempts": int(row.get("critic_model_call_attempts", 0)),
+                        "critic_model_batch_id": row.get("critic_model_batch_id"),
+                        "schedule_update": row.get("schedule_update"),
+                        "sample_index": row.get("sample_index"),
+                        "rollout_sampling_seeds": row.get("rollout_sampling_seeds"),
                         "hierarchical_token_sign_source": "A_turn" if condition == "hierarchical" else None,
                     },
                 )
             )
 
-        if condition == "baseline":
+        if condition in ("grpo", "pure_rlsd"):
             turn_advantages = {
                 (record.rollout_id, turn.turn_index): record.trajectory_advantage
                 for record in records
                 for turn in record.turns
             }
             diagnostics = {
-                "condition": "baseline",
+                "condition": condition,
                 "turn_count": sum(len(record.turns) for record in records),
                 "nontrivial_turn_variation": False,
+                "turn_advantage_range_mean": 0.0,
                 "critic_fallback_count": 0,
             }
-        elif condition == "nll_turn":
-            turn_advantages, diagnostics = estimate_turn_credit(
-                log_probs,
-                records,
-                TurnCreditConfig(enabled=True, mix=0.5, criticality_clip=1.0, eps=1e-6),
-            )
-            diagnostics["condition"] = "nll_turn"
         elif condition in ("hindsight", "hierarchical"):
             # Reuse Task-13's exact bounded centered-normalized transform, but
             # substitute the validated post-hoc critic score for NLL.
@@ -410,12 +785,23 @@ class TurnCreditTrainerMixin:
                         transformed = record.trajectory_advantage
                         fallback_count += 1
                     turn_advantages[(record.rollout_id, turn.turn_index)] = transformed
+            turn_advantage_ranges = []
+            for group_id in {record.group_id for record in records}:
+                group_values = [
+                    float(turn_advantages[(record.rollout_id, turn.turn_index)])
+                    for record in records
+                    if record.group_id == group_id
+                    for turn in record.turns
+                ]
+                if group_values:
+                    turn_advantage_ranges.append(max(group_values) - min(group_values))
             diagnostics = {
                 "condition": condition,
                 "turn_count": sum(len(record.turns) for record in records),
-                "nontrivial_turn_variation": any(value > 1e-6 for value in score_ranges),
+                "nontrivial_turn_variation": any(value > 1e-6 for value in turn_advantage_ranges),
                 "critic_fallback_count": fallback_count,
                 "critic_score_range_mean": sum(score_ranges) / max(1, len(score_ranges)),
+                "turn_advantage_range_mean": sum(turn_advantage_ranges) / max(1, len(turn_advantage_ranges)),
                 "critic_invalid_ratio": sum(not bool(row.get("critic_valid")) for row in metadata) / max(1, len(metadata)),
             }
             if condition == "hierarchical":
@@ -437,7 +823,7 @@ class TurnCreditTrainerMixin:
             for turn in record.turns:
                 start, end = turn.action_start, turn.action_end
                 total_action_tokens += end - start
-                if condition != "baseline":
+                if condition in ("hindsight", "hierarchical"):
                     value = float(turn_advantages[(record.rollout_id, turn.turn_index)])
                     if abs(value - record.trajectory_advantage) > 1e-8:
                         changed_count += end - start
@@ -452,6 +838,32 @@ class TurnCreditTrainerMixin:
                 "all_advantages_zero": all(abs(value) < 1e-8 for value in episode_advantages),
             }
         )
+        diagnostics.update(
+            {
+                "target_model_call_attempts": sum(
+                    len(row.get("rollout_sampling_seeds") or []) for row in metadata
+                ),
+                "target_model_reward_rollouts": len(metadata),
+                "critic_model_call_attempts": sum(
+                    int(row.get("critic_model_call_attempts", 0)) for row in metadata
+                ),
+                "critic_model_batch_attempts": len(
+                    {row["critic_model_batch_id"] for row in metadata if row.get("critic_model_batch_id")}
+                ),
+                # This is an expectation only; actual counts are written at
+                # the teacher model-call site in the pinned SkyRL worker.
+                "teacher_forward_sequences_expected": len(records)
+                if bool(self.cfg.trainer.get("terminal_rlsd", {}).get("enabled", False))
+                else 0,
+            }
+        )
+        data.metadata["turn_credit_diagnostics"] = dict(diagnostics)
+        if condition == "hierarchical":
+            data.metadata["turn_credit_records"] = [record.to_dict() for record in records]
+            data.metadata["turn_credit_values"] = [
+                [float(turn_advantages[(record.rollout_id, turn.turn_index)]) for turn in record.turns]
+                for record in records
+            ]
         self.all_metrics.update({f"turn_credit/{key}": value for key, value in diagnostics.items() if isinstance(value, (int, float, bool))})
         return data, records, diagnostics
 
@@ -468,8 +880,11 @@ class TurnCreditTrainerMixin:
         }
         with destination.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(payload, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
 
     def compute_advantages_and_returns(self, data):
+        condition = str(data.metadata.get("turn_credit_condition", "grpo"))
         data = super().compute_advantages_and_returns(data)
         data, records, diagnostics = self._apply_turn_credit(data)
         self._write_provenance(
@@ -477,14 +892,93 @@ class TurnCreditTrainerMixin:
         )
         return data
 
+    def train_critic_and_policy(self, data):
+        result = super().train_critic_and_policy(data)
+        turn_rows = data.metadata.get("turn_metadata") or []
+        condition = str(data.metadata.get("turn_credit_condition", "grpo"))
+        diagnostics = data.metadata.get("turn_credit_diagnostics") or {}
+        update_steps = result.get("policy_update_steps")
+        if update_steps is None:
+            self._append_pilot_accounting_event(
+                {
+                    "event": "optimizer_update_accounting_unknown",
+                    "condition": condition,
+                    "global_step": int(self.global_step),
+                    "training_sequences": len(turn_rows),
+                }
+            )
+            raise RuntimeError("SkyRL returned no optimizer-step count; accounting is not auditable")
+        if int(round(float(update_steps))) != 1:
+            raise RuntimeError(
+                "Monday pilot requires exactly one optimizer update per frozen schedule batch; "
+                f"SkyRL reported policy_update_steps={update_steps!r}"
+            )
+        terminal_rlsd_enabled = bool(self.cfg.trainer.get("terminal_rlsd", {}).get("enabled", False))
+        if terminal_rlsd_enabled != (condition in ("pure_rlsd", "hierarchical")):
+            raise RuntimeError(
+                f"teacher-forward enablement does not match frozen arm {condition}: "
+                f"enabled={terminal_rlsd_enabled}"
+            )
+        if condition == "hindsight" and not bool(diagnostics.get("nontrivial_turn_variation")):
+            raise RuntimeError("HINDSIGHT method gate has no nontrivial turn-credit variation")
+        if condition == "hierarchical" and not bool(diagnostics.get("nontrivial_turn_variation")):
+            raise RuntimeError("HINDSIGHT_RLSD method gate has no nontrivial turn-credit variation")
+        critic_calls = int(diagnostics.get("critic_model_call_attempts", 0))
+        if condition in ("grpo", "pure_rlsd") and critic_calls != 0:
+            raise RuntimeError(f"{condition} must not call the Hindsight critic; observed {critic_calls}")
+        if condition in ("hindsight", "hierarchical") and critic_calls < len(turn_rows):
+            raise RuntimeError(
+                f"{condition} requires a completed post-hoc critic request for each rollout; "
+                f"observed {critic_calls} for {len(turn_rows)} rollouts"
+            )
+        if condition == "grpo" and terminal_rlsd_enabled:
+            raise RuntimeError("GRPO must not execute the RLSD teacher-token transform")
+        if condition == "hindsight" and terminal_rlsd_enabled:
+            raise RuntimeError("HINDSIGHT must not execute the RLSD teacher-token transform")
+        if terminal_rlsd_enabled:
+            target_match = result.get("terminal_rlsd/teacher_target_ids_equal_student")
+            if target_match is None or float(target_match) < 0.999999:
+                raise RuntimeError("policy worker did not verify exact teacher/student target identity")
+            observation_zero = result.get("terminal_rlsd/observation_actor_loss_mask_zero")
+            if observation_zero is None or float(observation_zero) < 0.999999:
+                raise RuntimeError("RLSD observation/non-action positions did not remain zero-credit")
+            if condition in ("pure_rlsd", "hierarchical"):
+                token_variation = result.get("terminal_rlsd/nontrivial_token_weight_variation")
+                if token_variation is None or float(token_variation) <= 0.0:
+                    raise RuntimeError(
+                        f"{condition} gate has no observed nontrivial teacher-token reweighting"
+                    )
+            if condition == "hierarchical":
+                token_advantage_variation = result.get("terminal_rlsd/nontrivial_token_variation")
+                if token_advantage_variation is None or float(token_advantage_variation) <= 0.0:
+                    raise RuntimeError("HINDSIGHT_RLSD gate has no nontrivial A_turn-signed token advantage variation")
+                sign_source = result.get("terminal_rlsd/sign_source_A_turn")
+                if sign_source is None or float(sign_source) < 0.999999:
+                    raise RuntimeError("HINDSIGHT_RLSD token direction was not verified as A_turn")
+        return result
+
+    def _append_pilot_accounting_event(self, event: dict[str, Any]) -> None:
+        path = Path(str(self.cfg.trainer.turn_credit.accounting_path))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(event, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+
 
 def build_experiment_classes():
     from skyrl_train.entrypoints.main_base import BasePPOExp, create_ray_wrapped_inference_engines_from_config
     from skyrl_train.inference_engines.inference_engine_client import InferenceEngineClient
     from skyrl_train.trainer import RayPPOTrainer
     from omegaconf import OmegaConf
+    from formal_v22_stage0a_action_format import InstrumentedInferenceEngineClient
 
     class TurnCreditTrainer(TurnCreditTrainerMixin, RayPPOTrainer):
+        pass
+
+    class TurnCreditInferenceEngineClient(InstrumentedInferenceEngineClient, InferenceEngineClient):
+        """Retain exact token metadata while preserving SkyRL weight-sync APIs."""
+
         pass
 
     generator_cls_holder: dict[str, Any] = {}
@@ -497,6 +991,12 @@ def build_experiment_classes():
         before returning the batch to SkyRL.  This changes only resource
         lifetime, not the rollout, critic prompt, transform, or optimizer.
         """
+
+        def get_tokenizer(self, padding_side="left"):
+            from formal_v22_stage0a_action_format import ModeAwareTokenizer
+
+            tokenizer = super().get_tokenizer(padding_side=padding_side)
+            return ModeAwareTokenizer(tokenizer, "current_thinking")
 
         def _make_engine_pg(self, cfg):
             from ray.util.placement_group import placement_group
@@ -601,8 +1101,10 @@ def build_experiment_classes():
             try:
                 critic_cfg = OmegaConf.create(OmegaConf.to_container(self.cfg, resolve=True))
                 critic_cfg.generator.num_inference_engines = 1
-                critic_cfg.generator.inference_engine_tensor_parallel_size = 2
-                critic_cfg.generator.gpu_memory_utilization = 0.45
+                critic_cfg.generator.inference_engine_tensor_parallel_size = int(
+                    self.cfg.generator.inference_engine_tensor_parallel_size
+                )
+                critic_cfg.generator.gpu_memory_utilization = float(self.cfg.generator.gpu_memory_utilization)
                 critic_cfg.generator.max_num_batched_tokens = 1024
                 critic_cfg.generator.max_num_seqs = 4
                 critic_cfg.generator.enforce_eager = True
@@ -619,7 +1121,7 @@ def build_experiment_classes():
                 critic_engines = create_ray_wrapped_inference_engines_from_config(
                     critic_cfg, critic_pg, self.tokenizer
                 )
-                critic_client = InferenceEngineClient(critic_engines)
+                critic_client = TurnCreditInferenceEngineClient(critic_engines)
                 rows_by_turn_count: dict[int, list[dict[str, Any]]] = defaultdict(list)
                 for row in rows:
                     rows_by_turn_count[len(row["turns"])].append(row)
@@ -627,8 +1129,20 @@ def build_experiment_classes():
                     # The schema is identical to the frozen strict parser contract.
                     # Rows are grouped because each request batch must use the exact
                     # expected array length for its own completed trajectory.
+                    critic_prompts = [
+                        _ids(
+                            self.tokenizer.apply_chat_template(
+                                row["critic_prompt"],
+                                add_generation_prompt=True,
+                                tokenize=True,
+                            )
+                        )
+                        for row in grouped_rows
+                    ]
+                    if any(len(prompt_ids) > int(critic_cfg.generator.max_input_length) for prompt_ids in critic_prompts):
+                        raise RuntimeError("Hindsight critic prompt exceeds the frozen context budget; refusing truncation")
                     critic_input = InferenceEngineInput(
-                        prompts=[row["critic_prompt"] for row in grouped_rows],
+                        prompt_token_ids=critic_prompts,
                         trajectory_ids=[f"critic-{row['rollout_id']}" for row in grouped_rows],
                         sampling_params={
                             "max_tokens": max(32, min(128, turn_count * 32)),
@@ -641,7 +1155,27 @@ def build_experiment_classes():
                             "guided_decoding": GuidedDecodingParams(json=_critic_schema(turn_count)),
                         },
                     )
+                    batch_id = f"turn_count:{turn_count}"
+                    for row in grouped_rows:
+                        row["critic_model_call_attempts"] += 1
+                        row["critic_model_batch_id"] = batch_id
+                    self._append_pilot_accounting_event(
+                        {
+                            "event": "hindsight_critic_generation_request_attempt",
+                            "turn_count": turn_count,
+                            "prompt_count": len(grouped_rows),
+                            "trajectory_ids": [row["rollout_id"] for row in grouped_rows],
+                        }
+                    )
                     critic_output = await critic_client.generate(critic_input)
+                    self._append_pilot_accounting_event(
+                        {
+                            "event": "hindsight_critic_generation_batch_completed",
+                            "turn_count": turn_count,
+                            "prompt_count": len(grouped_rows),
+                            "trajectory_ids": [row["rollout_id"] for row in grouped_rows],
+                        }
+                    )
                     for row, response in zip(grouped_rows, critic_output["responses"]):
                         raw = str(response).strip()
                         row["critic_raw"] = raw
@@ -658,6 +1192,14 @@ def build_experiment_classes():
             finally:
                 await self._destroy_engine_bundle(critic_engines, critic_pg, "CRITIC")
                 await self._restore_student_engines()
+
+        def _append_pilot_accounting_event(self, event: dict[str, Any]) -> None:
+            path = Path(str(self.cfg.trainer.turn_credit.accounting_path))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(event, sort_keys=True) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
 
         def _setup_trainer(self):
             if str(self.cfg.turn_credit.condition) not in ("hindsight", "hierarchical"):
@@ -737,7 +1279,7 @@ def build_experiment_classes():
             tracker = self.get_tracker()
             self._student_pg = self._make_engine_pg(self.cfg)
             self._student_engines = self._create_student_engines()
-            self._student_client = InferenceEngineClient(self._student_engines)
+            self._student_client = TurnCreditInferenceEngineClient(self._student_engines)
             self._lifecycle_trainer = None
             generator = self.get_generator(self.cfg, self.tokenizer, self._student_client)
             trainer = self.get_trainer(
@@ -759,7 +1301,7 @@ def build_experiment_classes():
 
             condition = str(cfg.turn_credit.condition)
             generator_cls = generator_cls_holder.setdefault("class", make_instrumented_generator(SkyRLGymGenerator))
-            return generator_cls(
+            generator = generator_cls(
                 generator_cfg=cfg.generator,
                 skyrl_gym_cfg=cfg.environment.skyrl_gym,
                 inference_engine_client=inference_engine_client,
@@ -768,7 +1310,13 @@ def build_experiment_classes():
                 condition=condition,
                 seed=int(cfg.trainer.seed),
                 lifecycle_manager=self if condition in ("hindsight", "hierarchical") else None,
+                accounting_path=str(cfg.trainer.turn_credit.accounting_path),
             )
+            if not generator.custom_chat_template:
+                raise RuntimeError("Qwen3 Stage-0A assistant-token mask template is unavailable")
+            if not bool(cfg.generator.use_conversation_multi_turn):
+                raise RuntimeError("Monday pilot must preserve the H8 multi-turn tokenizer/mask path")
+            return generator
 
         def get_trainer(self, cfg, tracker, tokenizer, train_dataset, eval_dataset, inference_engine_client, generator, colocate_pg):
             return TurnCreditTrainer(
@@ -805,7 +1353,6 @@ def main() -> None:
     import hydra
     import ray
     from omegaconf import OmegaConf
-    from skyrl_gym.envs import register
     from skyrl_train.entrypoints.main_base import config_dir as _unused_config_dir
     from skyrl_train.utils import initialize_ray, validate_cfg
 
@@ -832,7 +1379,17 @@ def main() -> None:
 
     @ray.remote(num_cpus=1)
     def run(cfg):
-        register(id="endless", entry_point="train.sky_endless:SkyRLContainerEnv")
+        from skyrl_gym.envs import register
+        from skyrl_gym.envs.registration import registry
+
+        env_id = "termigen_formal_v23_h8_screen"
+        env_entry = "terminal_rlsd.termigen_skyrl_env:TermiGenSkyRLEnv"
+        existing = registry.get(env_id)
+        if existing is None:
+            register(id=env_id, entry_point=env_entry)
+        elif getattr(existing, "entry_point", None) != env_entry:
+            raise RuntimeError(f"frozen H8 environment registry collision: {env_id}")
+        install_pilot_vllm_actor()
         exp_cls = build_experiment_classes()
         exp = exp_cls(cfg)
         try:

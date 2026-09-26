@@ -69,6 +69,21 @@ def test_multiturn_loss_mask_is_the_only_credit_mask():
     assert torch.equal(log_probs.grad[mask == 0], torch.zeros_like(log_probs.grad[mask == 0]))
 
 
+def test_direct_rlsd_reports_nontrivial_action_weight_without_changing_non_action_values():
+    teacher = torch.tensor([[0.3, -0.3, 99.0, 0.2, -0.2, 99.0]])
+    student = torch.zeros_like(teacher)
+    advantages = torch.tensor([[1.0, 1.0, 7.0, -1.0, -1.0, 7.0]])
+    mask = torch.tensor([[1, 1, 0, 1, 1, 0]], dtype=torch.float)
+
+    result, metrics = build_terminal_rlsd_advantages(teacher, student, advantages, mask, 0.5, 0.2)
+
+    assert metrics["nontrivial_token_weight_variation"] is True
+    assert metrics["nontrivial_token_weight_fraction"] > 0.0
+    assert metrics["nontrivial_token_advantage_variation"] is True
+    assert metrics["outside_action_advantages_unchanged"] is True
+    assert torch.equal(result[mask == 0], advantages[mask == 0])
+
+
 def test_padding_alignment_preserves_exact_multiturn_response_suffix():
     prompts = [
         [{"role": "system", "content": "S"}, {"role": "user", "content": "Q1"}],

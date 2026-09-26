@@ -1,4 +1,6 @@
 import json
+import importlib.util
+from pathlib import Path
 
 import pytest
 
@@ -17,6 +19,13 @@ from terminal_rlsd.hindsight_credit import (
     estimate_hindsight_turn_credit,
     parse_hindsight_credit,
 )
+
+
+_TRAIN_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "turn_credit_pilot_train.py"
+_TRAIN_SPEC = importlib.util.spec_from_file_location("turn_credit_pilot_train", _TRAIN_SCRIPT)
+_TRAIN_MODULE = importlib.util.module_from_spec(_TRAIN_SPEC)
+assert _TRAIN_SPEC and _TRAIN_SPEC.loader
+_TRAIN_SPEC.loader.exec_module(_TRAIN_MODULE)
 
 
 def make_record(*, rollout_id="r0", group_id="g0", advantage=1.0, nlls=(1.0, 2.0)):
@@ -38,6 +47,15 @@ def make_record(*, rollout_id="r0", group_id="g0", advantage=1.0, nlls=(1.0, 2.0
         student_log_probs=[-0.5, -0.5, -nlls[0], -nlls[0], -0.2, -nlls[1], -nlls[1], -0.1],
         teacher_target_response_ids=response,
     )
+
+
+def test_paired_rollout_seed_is_method_independent_and_turn_specific():
+    seed = _TRAIN_MODULE._paired_rollout_seed
+    first = seed(17, "task_a", 2, 3, 0)
+    assert first == seed(17, "task_a", 2, 3, 0)
+    assert first == seed(17, "task_a", 2, 3, 0)  # same identity across all four methods
+    assert first != seed(17, "task_a", 2, 3, 1)
+    assert first != seed(17, "task_a", 2, 2, 0)
 
 
 def test_loss_mask_runs_and_round_trip_preserve_multiturn_mapping():

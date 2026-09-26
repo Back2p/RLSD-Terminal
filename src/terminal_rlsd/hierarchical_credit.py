@@ -82,6 +82,7 @@ def build_hierarchical_terminal_rlsd_advantages(
     evidence: list[dict[str, Any]] = []
     changed_from_turn = 0
     action_tokens = 0
+    changed_token_weights = 0
     nontrivial_turn = False
     nontrivial_token = False
     zero_turn_preserved = True
@@ -121,6 +122,7 @@ def build_hierarchical_terminal_rlsd_advantages(
             clipped_weight = torch.clamp(
                 raw_weight, min=1.0 - config.token_clip, max=1.0 + config.token_clip
             )
+            changed_token_weights += int((torch.abs(clipped_weight - 1.0) > config.eps).sum().item())
             effective_multiplier = (1.0 - config.lam) + config.lam * clipped_weight
             token_values = torch.as_tensor(turn_advantage, dtype=delta.dtype, device=delta.device) * effective_multiplier
             if not _finite_tensor(token_values):
@@ -169,6 +171,8 @@ def build_hierarchical_terminal_rlsd_advantages(
         "zero_turn_preserved": zero_turn_preserved,
         "nontrivial_turn_variation": nontrivial_turn,
         "nontrivial_token_variation": nontrivial_token,
+        "nontrivial_token_weight_variation": changed_token_weights > 0,
+        "nontrivial_token_weight_fraction": changed_token_weights / max(1, action_tokens),
         "action_token_count": action_tokens,
         "changed_action_token_fraction": changed_from_turn / max(1, action_tokens),
         "token_evidence": evidence,
