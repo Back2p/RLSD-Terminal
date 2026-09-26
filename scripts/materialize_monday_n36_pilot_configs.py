@@ -170,7 +170,8 @@ def main() -> None:
 
         output = args.output_dir / f"{method.lower()}.json"
         require_new(output)
-        serialized_configs.append((output, json.dumps(resolved, indent=2, sort_keys=True) + "\n"))
+        serialized_payload = json.dumps(resolved, indent=2, sort_keys=True) + "\n"
+        serialized_configs.append((output, serialized_payload))
         normalized = copy.deepcopy(resolved)
         trainer = normalized["trainer"]
         trainer["run_name"] = "<RUN_NAME>"
@@ -187,7 +188,7 @@ def main() -> None:
                 "method": method,
                 "condition": condition,
                 "config_path": str(output.resolve()),
-                "config_file_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+                "config_file_sha256": hashlib.sha256(serialized_payload.encode("utf-8")).hexdigest(),
                 "shared_config_sha256": canonical_sha(normalized),
                 "optimizer_updates_expected": phase_updates,
                 "trajectories_expected": 16 if args.phase == "gate" else 144,
