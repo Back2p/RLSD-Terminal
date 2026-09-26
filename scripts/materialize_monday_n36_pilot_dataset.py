@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,27 @@ def read_json(path: Path) -> dict[str, Any]:
 def canonical_sha(value: Any) -> str:
     payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
+
+
+def phase_a_tree_sha256(root: Path) -> str:
+    """Recompute the frozen Phase-A tree summary used by DEV source records."""
+    entries: list[tuple[str, int, str, str]] = []
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            raw = os.readlink(path).encode("utf-8")
+            entries.append((relative, len(raw), hashlib.sha256(raw).hexdigest(), "symlink"))
+        elif path.is_file():
+            entries.append((relative, path.stat().st_size, sha256_file(path), "file"))
+    digest = hashlib.sha256()
+    for relative, size, file_hash, kind in entries:
+        encoded = relative.encode("utf-8")
+        digest.update(len(encoded).to_bytes(8, "big"))
+        digest.update(encoded)
+        digest.update(size.to_bytes(8, "big"))
+        digest.update(kind.encode("ascii"))
+        digest.update(bytes.fromhex(file_hash))
+    return digest.hexdigest()
 
 
 def require_new(path: Path) -> None:
@@ -203,7 +225,14 @@ def main() -> None:
                 task.get("recomputed_task_tree_sha256", task.get("recomputed_source_tree_sha256", "")),
             )
         )
-        if not task_tree_hash or tree_sha256(source_path) != task_tree_hash:
+        tree_algorithm = guideline.get("frozen_source_tree_hash_algorithm")
+        if tree_algorithm == "formal_v23_clean_pool_qualification.tree_sha256":
+            computed_tree_hash = tree_sha256(source_path)
+        elif tree_algorithm == "formal_v23_r2_forward_only_phase_a.tree_summary.sha256":
+            computed_tree_hash = phase_a_tree_sha256(source_path)
+        else:
+            raise RuntimeError(f"unknown frozen source-tree hash algorithm for {task_id}: {tree_algorithm}")
+        if not task_tree_hash or computed_tree_hash != task_tree_hash:
             raise RuntimeError(f"frozen source-tree hash mismatch for {task_id}")
         instruction = instruction_path.read_text(encoding="utf-8", errors="strict").strip()
         solution_bytes = (source_path / "solution" / "solve.sh").read_bytes()
