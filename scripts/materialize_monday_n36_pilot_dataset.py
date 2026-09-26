@@ -54,6 +54,11 @@ def main() -> None:
     parser.add_argument("--output-parquet", type=Path, required=True)
     parser.add_argument("--provenance-output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, default=FROZEN / "monday_n36_pilot_train_manifest.json")
+    parser.add_argument(
+        "--train-draft",
+        type=Path,
+        default=FROZEN / "monday_n36_pilot_train_manifest.draft.json",
+    )
     parser.add_argument("--split", type=Path, default=FROZEN / "monday_dev4_dev6_split.json")
     parser.add_argument("--guidelines", type=Path, default=FROZEN / "monday_teacher_guideline_manifest.json")
     args = parser.parse_args()
@@ -62,6 +67,7 @@ def main() -> None:
         require_new(path)
 
     manifest = read_json(args.manifest)
+    train_draft = read_json(args.train_draft)
     split = read_json(args.split)
     guidelines = read_json(args.guidelines)
     if manifest.get("canonical_manifest_sha256") != EXPECTED_TRAIN_CANONICAL:
@@ -77,6 +83,17 @@ def main() -> None:
     ):
         unhashed = dict(payload)
         expected = unhashed.pop(key, None)
+        if label == "N=36 manifest":
+            draft_body = dict(train_draft)
+            draft_canonical = draft_body.pop("canonical_manifest_sha256", None)
+            if not isinstance(draft_canonical, str) or canonical_sha(draft_body) != draft_canonical:
+                raise RuntimeError("frozen N=36 source draft canonical JSON hash does not recompute")
+            if manifest.get("source_provenance", {}).get("train_draft_sha256") != sha256_file(args.train_draft):
+                raise RuntimeError("frozen N=36 manifest does not bind the exact source draft file")
+            # The frozen source builder spread the draft object into the final
+            # manifest; its original canonical hash remains part of the final
+            # canonical payload and must therefore be restored before hashing.
+            unhashed["canonical_manifest_sha256"] = draft_canonical
         if not isinstance(expected, str) or canonical_sha(unhashed) != expected:
             raise RuntimeError(f"{label} canonical JSON hash does not recompute")
     if manifest.get("model_init", {}).get("path") != "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B":
