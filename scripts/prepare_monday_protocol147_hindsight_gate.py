@@ -25,7 +25,7 @@ EXEC_ROOT = Path(
     "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d"
 )
 CONFIG_DIR = EXEC_ROOT / "configs/dev4_common_worker_identity_74c5b8e"
-OVERLAY_ROOT = EXEC_ROOT / "runtime_overlay_protocol147_20fe8a8_fix1"
+OVERLAY_ROOT = EXEC_ROOT / "runtime_overlay_protocol147_8293a98_fix2"
 ARTIFACT_ROOT = EXEC_ROOT / "protocol147_hindsight_critic_budget_20260927"
 RUNTIME_ROOT = Path("/mnt/data/ywj/rlsd_terminal_runtime08")
 SKYRL_ROOT = RUNTIME_ROOT / "tmp/skyrl-upstream/skyrl-train"
@@ -275,7 +275,7 @@ def main() -> None:
     config = replace_prefix(config, str(source_run_root), str(run_root), replacements)
     config["trainer"]["run_name"] = "formal_v23_monday_gate_hindsight_protocol147_critic1024_dev4_seed17"
     restored = copy.deepcopy(config)
-    replace_prefix(restored, str(run_root), str(source_run_root), [0])
+    restored = replace_prefix(restored, str(run_root), str(source_run_root), [0])
     restored["trainer"]["run_name"] = source_config["trainer"]["run_name"]
     if restored != source_config:
         raise ValueError("attempt config changes frozen HINDSIGHT settings outside isolated output paths")

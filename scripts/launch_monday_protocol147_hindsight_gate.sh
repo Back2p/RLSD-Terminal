@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT=/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d
 REPO_ROOT=$ROOT/repo
 RUNTIME_ROOT=/mnt/data/ywj/rlsd_terminal_runtime08
-OVERLAY_ROOT=$ROOT/runtime_overlay_protocol147_20fe8a8_fix1
+OVERLAY_ROOT=$ROOT/runtime_overlay_protocol147_8293a98_fix2
 ROW_ALIGNMENT_ROOT=$ROOT/row_alignment_recovery_143_v1
 ROW_ALIGNMENT_SKYRL_ROOT=$ROW_ALIGNMENT_ROOT/skyrl-train
 ROW_ALIGNMENT_VERIFIER=$ROW_ALIGNMENT_ROOT/verify_monday_row_alignment_overlay.py
