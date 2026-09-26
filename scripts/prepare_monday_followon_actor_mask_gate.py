@@ -39,7 +39,7 @@ PURE_PASS_EVIDENCE = (
     EXEC_ROOT
     / "actor_mask_evidence_4529511/pure_rlsd_actor_mask_retry1.json"
 )
-LAUNCH_SCRIPT = ACTOR_MASK_ROOT / "launch_monday_rowalign_gate.sh"
+LAUNCH_SCRIPT = ACTOR_MASK_ROOT / "launch_monday_followon_actor_mask_gate.sh"
 PREFLIGHT_SCRIPT = ACTOR_MASK_ROOT / "preflight_monday_actor_mask_evidence.py"
 PREFLIGHT_REPORT = ACTOR_MASK_ROOT / "actor_mask_preflight_v1.json"
 ROWALIGN_PREFLIGHT_REPORT = ROW_ALIGNMENT_ROOT / "row_alignment_preflight_v1.json"
