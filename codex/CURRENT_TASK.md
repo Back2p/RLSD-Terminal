@@ -9,38 +9,34 @@
 > Recovery protocol commit:
 > `f95c8e31a72e9fd67c52e9dc346ce132192f4379`
 
-## Current state
+## Current state (execution update 2026-09-26)
 
-Latest fresh PURE_RLSD DEV4 attempt:
+The previously unresolved actor-mask evidence case has now been closed by one
+fresh, authorized PURE_RLSD certification attempt.  The append-only result is
+`docs/evidence/formal_v23/monday_n36_pilot/method_gates/pure_rlsd_actor_mask_retry1.json`.
 
-- 16 / 16 fresh rollouts
-- Qwen generation requests = 98
-- reward1 / reward0 = 8 / 8
-- critic calls = 0
-- 32 / 32 worker identity attestations passed
-- teacher forward executed
-- policy_train completed
-- exactly one optimizer update accounting check passed
+`PURE_RLSD_METHOD_GATE_PASS` was recorded for
+`pure_rlsd_actor_mask_retry1_dev4_20260926`:
 
-It then failed the trainer gate at:
+- 16 / 16 fresh rollouts; reward1 / reward0 = 8 / 8;
+- 111 generation requests (attempt-level, not rollout count);
+- 32 / 32 pre-optimizer identity attestations and 32 / 32 actor-mask
+  attestations passed; the latter are distributed rank/microbatch rows, not
+  32 independent rollouts;
+- observation and nonresponse actor-loss nonzero counts = 0; maximum absolute
+  observation loss-mask value = 0;
+- teacher forward executed, critic calls = 0;
+- finite RLSD tensors and policy loss; token-weight variation was nontrivial;
+- exactly one optimizer update; launcher exited 0; no blind/formal evaluation.
 
-`RLSD observation/non-action positions did not remain zero-credit`
+This is an engineering method-gate result, not a training-effectiveness or
+method-comparison result.  The recorded aggregate `policy_kl` is unusually
+large-looking and remains a diagnostic for later review; it was not a frozen
+hard-stop threshold.  Do not continue or export this gate's transient weights.
 
-The gate currently conflates:
-
-- metric missing
-- metric present but below threshold
-
-Persistent evidence does not contain the metric value.
-
-Therefore current classification is:
-
-`PURE_RLSD_ACTOR_MASK_EVIDENCE_UNRESOLVED`
-
-Do NOT call this actor-credit leakage.
-Do NOT call PURE_RLSD PASS.
-
-HINDSIGHT, HINDSIGHT_RLSD and seed17 train36 remain NOT_STARTED.
+GRPO and PURE_RLSD method gates are considered PASS under the common worker
+path.  HINDSIGHT is the next active gate; HINDSIGHT_RLSD and seed17 train36
+remain NOT_STARTED.  Continue the frozen order without re-running PURE_RLSD.
 
 ## A. Read-only attribution first
 

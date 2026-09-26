@@ -15,6 +15,7 @@ case "$ATTEMPT_VARIANT" in
   primary) VAR_SUFFIX="" ;;
   retry1) VAR_SUFFIX="_retry1" ;;
   actor_mask_retry1) VAR_SUFFIX="_actor_mask_retry1" ;;
+  actor_mask_gate1) VAR_SUFFIX="_actor_mask_gate1" ;;
   *) echo "REFUSING: unknown attempt variant $ATTEMPT_VARIANT" >&2; exit 64 ;;
 esac
 
@@ -59,6 +60,13 @@ if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" ]]; then
   RAY_TMPDIR=/tmp/rg_actor_mask_pure_rlsd_4529511
   EXPECTED_ACTOR_MASK_REPORT_SHA=d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd
 fi
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_gate1" ]]; then
+  OVERLAY_ROOT=$ROOT/runtime_overlay_actor_mask_4529511
+  EXPECTED_WORKER_SHA=4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855
+  WORKER_COMMIT=45295111b740630f04e4dbe093aa2774f6859fb0
+  RAY_TMPDIR=/tmp/rg_actor_mask_${METHOD}_gate1_4529511
+  EXPECTED_ACTOR_MASK_REPORT_SHA=d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd
+fi
 
 for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT"; do
   if [[ -e "$path" ]]; then
@@ -66,7 +74,7 @@ for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT"; do
     exit 73
   fi
 done
-if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" && -e "$RAY_TMPDIR" ]]; then
+if [[ ( "$ATTEMPT_VARIANT" == "actor_mask_retry1" || "$ATTEMPT_VARIANT" == "actor_mask_gate1" ) && -e "$RAY_TMPDIR" ]]; then
   echo "REFUSING: isolated Ray tmp root already exists: $RAY_TMPDIR" >&2
   exit 73
 fi
@@ -112,9 +120,9 @@ assert m["authorization"]["row_alignment_code_commit"] == row_alignment_commit
 assert m["attempt_config"]["config_sha256"] == actual
 assert m["attempt_config"]["config_sha256_expected"] == actual
 assert m["attempt_paths"]["launch_script_sha256"] == launch_script_sha
-if attempt_variant == "actor_mask_retry1":
+if attempt_variant in ("actor_mask_retry1", "actor_mask_gate1"):
     assert m["attempt_variant"] == attempt_variant
-    assert m["attempt_id"] == "pure_rlsd_actor_mask_retry1_dev4_20260926"
+    assert m["attempt_id"] == f"{method}_{attempt_variant}_dev4_20260926"
     assert m["actor_mask_evidence"]["status"] == "PURE_RLSD_ACTOR_MASK_EVIDENCE_PREFLIGHT_PASS"
     assert m["actor_mask_evidence"]["adapter_sha256"] == worker_sha
     assert m["actor_mask_evidence"]["preflight_report_sha256"] == actor_mask_report_sha
@@ -214,7 +222,7 @@ export PYTHONUNBUFFERED=1
   echo "worker_utils_sha256=$EXPECTED_WORKER_UTILS_SHA"
   echo "row_alignment_patch_sha256=$EXPECTED_ROW_PATCH_SHA"
   echo "row_alignment_preflight_sha256=$EXPECTED_PREFLIGHT_SHA"
-  if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" ]]; then
+  if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" || "$ATTEMPT_VARIANT" == "actor_mask_gate1" ]]; then
     echo "actor_mask_preflight_report_sha256=$EXPECTED_ACTOR_MASK_REPORT_SHA"
   fi
   echo "overlay_source_identity=$OVERLAY_VERIFY_JSON"
