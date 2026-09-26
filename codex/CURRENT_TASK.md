@@ -1,95 +1,196 @@
-# CURRENT TASK — Continue Monday N=36 Method Gates and Controlled Training
+# CURRENT TASK — Repair HINDSIGHT Critic Output Validity, Retry Once, Then Finish Gate
 
 > Weekend controlled-training priority:
 > `docs/140_WEEKEND_CONTROLLED_TRAINING_AND_TERMINAL_BENCH_PRIORITY.md`
 >
-> PURE_RLSD actor-mask evidence recovery:
-> `docs/144_PURE_RLSD_ACTOR_MASK_EVIDENCE_RECOVERY.md`
->
-> HINDSIGHT Ray socket-path correction:
-> `docs/145_MONDAY_HINDSIGHT_RAY_SOCKET_PATH_CORRECTION.md`
+> HINDSIGHT critic validity/output-budget recovery:
+> `docs/146_HINDSIGHT_CRITIC_VALIDITY_AND_BUDGET_RECOVERY.md`
 >
 > Recovery protocol commit:
-> `f95c8e31a72e9fd67c52e9dc346ce132192f4379`
+> `63cb10868fd19520b0f0cf8f4f620d574873ae4e`
 
-## Current state (execution update 2026-09-26)
+## Current state
 
-The previously unresolved actor-mask evidence case has now been closed by one
-fresh, authorized PURE_RLSD certification attempt.  The append-only result is
-`docs/evidence/formal_v23/monday_n36_pilot/method_gates/pure_rlsd_actor_mask_retry1.json`.
+GRPO method gate: PASS.
 
-`PURE_RLSD_METHOD_GATE_PASS` was recorded for
-`pure_rlsd_actor_mask_retry1_dev4_20260926`:
+PURE_RLSD method gate: PASS.
 
-- 16 / 16 fresh rollouts; reward1 / reward0 = 8 / 8;
-- 111 generation requests (attempt-level, not rollout count);
-- 32 / 32 pre-optimizer identity attestations and 32 / 32 actor-mask
-  attestations passed; the latter are distributed rank/microbatch rows, not
-  32 independent rollouts;
-- observation and nonresponse actor-loss nonzero counts = 0; maximum absolute
-  observation loss-mask value = 0;
-- teacher forward executed, critic calls = 0;
-- finite RLSD tensors and policy loss; token-weight variation was nontrivial;
-- exactly one optimizer update; launcher exited 0; no blind/formal evaluation.
+Latest HINDSIGHT DEV4 attempt:
 
-This is an engineering method-gate result, not a training-effectiveness or
-method-comparison result.  The recorded aggregate `policy_kl` is unusually
-large-looking and remains a diagnostic for later review; it was not a frozen
-hard-stop threshold.  Do not continue or export this gate's transient weights.
+- 16 / 16 fresh rollouts
+- target-model generation requests = 113
+- critic trajectory calls = 16 in 5 batches
+- critic valid = 1 / 16
+- critic fallback = 15 / 16
+- invalid class = JSON decode errors
+- nontrivial turn variation = true
+- changed action-token fraction ~= 0.003101
+- finite policy loss
+- exactly one optimizer update
+- teacher forwards = 0
+- no CUDA OOM
 
-GRPO and PURE_RLSD method gates are considered PASS under the common worker
-path. The distinct short-path HINDSIGHT attempt,
-`hindsight_actor_mask_startupfix1_dev4_20260926`, completed 16 fresh rollouts
-and one finite optimizer update. Its append-only result is
-`docs/evidence/formal_v23/monday_n36_pilot/method_gates/hindsight_actor_mask_startupfix1_result.json`.
-Observed: 113 target generation requests, 16 critic calls in 5 batches, but
-only 1/16 critic outputs parsed successfully; 15/16 used the explicit fallback
-after JSON decode errors. Aggregate turn variation was nontrivial, but changed
-action-token fraction was only 0.0031. A vLLM teardown `AttributeError` was
-followed by engine recreation and the training step completed; no CUDA OOM
-was observed. The gate result is NOT CERTIFIED: the frozen task requires
-correct HINDSIGHT credit and critic diagnostics but does not define an
-acceptance threshold for this fallback rate. Do not start HINDSIGHT_RLSD or
-seed17 train36 until that criterion is resolved. Do not rerun PURE_RLSD or
-reuse any transient weights/rollouts.
+Decision:
 
-## Completed actor-mask evidence contract
+`HINDSIGHT_METHOD_GATE_NOT_CERTIFIED`
 
-Protocol 144's read-only attribution, model-free actor-loss-mask proof,
-pre-optimizer attestation plumbing, and the single conditional PURE_RLSD
-certification run are complete. See the protocol and append-only evidence
-linked above. The fresh PURE_RLSD method gate passed; do not rerun it or reuse
-its transient gate weights.
+Do NOT start HINDSIGHT_RLSD or seed17 train36 yet.
 
-## Current execution sequence
+The DEV4 mechanism-gate criterion is now prospectively frozen:
 
-1. Preserve the HINDSIGHT pre-model Ray socket-path failure exactly as recorded.
-2. Apply only Protocol 145's short `RAY_TMPDIR` / `TMPDIR` / `TMP` / `TEMP`
-   correction. Keep Qwen3-8B, DEV4, seed17, SP2, TP4, H8, 16 fresh rollouts,
-   one-update target, common worker, and all method semantics unchanged.
-3. Freeze a distinct `hindsight_actor_mask_startupfix1` config and attempt
-   manifest with all new output paths. Commit and reverse-fetch/hash-verify
-   before any model request. The failed gate1 outputs are immutable evidence.
-4. Run the HINDSIGHT method gate. Require the frozen mechanism checks, 16
-   fresh rollouts, finite training, and exactly one optimizer update. A
-   startup exception before a generation request remains a pre-model
-   infrastructure event, never reward zero.
-5. Only after HINDSIGHT passes, freeze and run HINDSIGHT_RLSD gate using the
-   same runtime profile and actor-mask evidence contract.
-6. Only after all four method gates pass, seal
-   `MONDAY_PILOT_METHOD_GATE_PASS`, then immediately execute the complete
-   seed17 N=36 quartet, exports, DEV6 comparison, and preliminary result pack
-   under Protocol 140.
+`critic_valid_trajectories == 16 AND critic_fallback_count == 0`
+
+for BOTH HINDSIGHT and HINDSIGHT_RLSD method gates.
+
+## A. Read-only failure attribution
+
+1. Fetch latest main.
+2. Do NOT launch a model yet.
+3. Inspect all 16 persisted critic outputs from
+   `hindsight_actor_mask_startupfix1_dev4_20260926`.
+4. For each record capture:
+   - turn_count
+   - raw response
+   - raw byte length
+   - generated critic token count if available
+   - stop/finish reason if available
+   - request max_tokens
+   - parse outcome / exact exception
+5. Classify invalid outputs:
+   - OUTPUT_TRUNCATED_AT_BUDGET
+   - GUIDED_DECODING_CONTRACT_BROKEN
+   - MALFORMED_WITHOUT_TRUNCATION
+   - UNKNOWN_FROM_PERSISTED_EVIDENCE
+6. Aggregate by turn_count.
+7. Commit/push the read-only attribution report.
+
+## B. If output-budget truncation is supported
+
+Current critic budget is capped at 128 tokens.
+
+If Section A supports truncation/insufficient serialization capacity, apply ONLY
+this critic engineering change identically for HINDSIGHT + HINDSIGHT_RLSD:
+
+- critic_cfg.generator.sampling_params.max_generate_length = 512
+- request max_tokens = min(512, max(128, turn_count * 64))
+
+Keep unchanged:
+
+- exact Qwen3-8B
+- critic prompt
+- strict JSON schema/parser
+- temperature 0
+- top_p 1
+- turn-credit transform
+- beta 0.5
+- criticality_clip 1.0
+- DEV4/seed17/H8
+- SP2/TP4
+- optimizer/rollout budget
+
+Before launch require:
+
+`prompt_token_count + requested_max_tokens <= active critic model context limit`
+
+No silent truncation.
+
+## C. Evidence plumbing
+
+Persist for every critic trajectory before parse:
+
+- turn_count
+- generated_token_count
+- stop/finish reason
+- request_max_tokens
+- raw_response_sha256
+- raw_response_length
+- parse_valid
+- parse_error
+
+Aggregate critic validity/fallback and finish-reason counts.
+
+## D. Model-free preflight
+
+8. Strict parser must accept complete synthetic JSON arrays for turn_count 1..8.
+9. Truncated synthetic arrays must fail closed.
+10. Budget function must be deterministic and return <=512.
+11. turn_count=8 must receive 512 tokens.
+12. Critic prompt/schema/transform hashes must remain unchanged.
+13. HINDSIGHT_RLSD must use same critic budget/parser.
+14. GRPO/PURE_RLSD configs remain unchanged.
+15. Record:
+    `HINDSIGHT_CRITIC_OUTPUT_BUDGET_PREFLIGHT_PASS`
+
+## E. ONE fresh HINDSIGHT retry
+
+16. After A-D PASS, reinitialize exact Qwen3-8B.
+17. Run ONE fresh HINDSIGHT DEV4 gate.
+18. Use:
+    - 16 entirely fresh rollouts
+    - frozen DEV4
+    - 16 critic trajectory calls
+    - strict parser
+    - one optimizer-update target
+19. Do not reuse old HINDSIGHT rollouts or weights.
+
+PASS requires:
+
+- 16/16 rollout completion
+- 16/16 critic validity
+- fallback count = 0
+- one valid critic record per turn
+- finite critic diagnostics
+- nontrivial turn variation = true
+- finite policy loss
+- exactly one optimizer update
+- teacher forwards = 0
+
+If PASS:
+`HINDSIGHT_METHOD_GATE_PASS`
+
+If any critic fallback remains:
+STOP `HINDSIGHT_CRITIC_VALIDITY_RETRY_EXHAUSTED`
+
+If adequate budget but guided decoding still emits malformed non-truncated JSON:
+STOP `HINDSIGHT_GUIDED_DECODING_BLOCKED`
+
+Do not lower the criterion after seeing the retry.
+
+## F. HINDSIGHT_RLSD gate
+
+20. Only after HINDSIGHT PASS, run HINDSIGHT_RLSD.
+21. Require the SAME 16/16 critic validity / zero-fallback rule.
+22. Additionally require existing:
+    - teacher/student token identity proof
+    - actor-mask proof
+    - teacher forward
+    - nontrivial token refinement
+    - A_turn sign-source proof
+    - one optimizer update
+
+## G. Continue after all four gates pass
+
+23. Seal:
+    `MONDAY_PILOT_METHOD_GATE_PASS`
+24. Immediately run seed17 N=36 quartet:
+    - GRPO
+    - PURE_RLSD
+    - HINDSIGHT
+    - HINDSIGHT_RLSD
+25. 9 updates / 144 trajectories per method.
+26. Validate exports.
+27. Run frozen DEV6 evaluation.
+28. Generate Monday result pack.
 
 ## Hard rules
 
+- do not accept the previous 1/16-valid HINDSIGHT attempt
 - exact Qwen3-8B only
 - no old/new rollout mixing
 - no failed-gate weight continuation
 - no Batch-3
 - no blind
-- no Terminal-Bench tuning
-- no method-specific runtime divergence
-- no weakening actor-mask or identity checks
-- no new GPU run before read-only attribution + model-free evidence PASS
+- no method-specific scientific/runtime divergence
+- no lowering the 16/16 critic-validity gate after observing results
+- no HINDSIGHT_RLSD before HINDSIGHT PASS
 - storage guard remains 1.1 TB
