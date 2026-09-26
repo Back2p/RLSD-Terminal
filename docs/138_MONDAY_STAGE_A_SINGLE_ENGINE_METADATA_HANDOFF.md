@@ -92,15 +92,46 @@ preserves all exact metadata and passes only the same routed input fields,
 metadata is rejected. Run the targeted tests, syntax compilation, and
 `git diff --check` before any GPU launch.
 
-## 4. Authorized continuation and stop conditions
+## 4. Fresh tmpfix5 configuration freeze
 
-After this amendment and the implementation/tests are committed to GitHub
-main and fetched back with matching hashes, a fresh, attempt-specific
-Stage-A GRPO DEV4 one-update gate may run using the same tmpfix4 resolved
-config/profile, with a new run directory and log. The failed tmpfix4 run and
-its 16 request attempts remain preserved and are not reused. Record any new
-request attempts separately; never overwrite or merge them into a successful
-rollout row.
+The official model-free materializer generated a fresh `tmpfix5` gate config
+set with a new output/accounting root. All four resolved configs pass the
+pinned SkyRL `validate_cfg`; they retain the exact shared Stage-A profile
+SHA256 `b600f4d8d2639b8674d2160adb304c364582c7ccb3fc922060d450a488958417`.
+The only per-method/config-set differences are the already-required method
+condition and attempt-specific run/checkpoint/export/accounting/evidence
+paths. Qwen3-8B, TP4, FSDP CPU offload, both gradient-checkpointing flags,
+seed17, DEV4, H8, sampling, batch, and optimizer settings are unchanged.
+
+Attempt-specific manifest:
+`configs/dev4_method_gate_stage_a_tmpfix5/config_manifest.json`
+
+Manifest SHA256:
+`26006d179d5e125ec539320c0df8cbd8201896ca8f3cba8ad173ac0a25532dda`
+
+Resolved config SHA256 values:
+
+- GRPO: `379c750a0efaef6c446e01710abbbcdbcee2241ea2839895078655340001fff1`
+- PURE_RLSD: `d52489e5028e1f698b1230912dc007647fb4429ef0406f834a9a18246a86c9b6`
+- HINDSIGHT: `60dc412febbed7e3e5b840af920e123f38c67c5b869ca5f38ad19b7febf074c4`
+- HINDSIGHT_RLSD: `ac1de235228dfa06c82cee61f4821762cd44abddc14f9a8c5622f36fad2100e9`
+
+The tmpfix5 manifest and configs were copied from the server and their local
+SHA256 values matched the remote files. All four configs passed the pinned
+SkyRL validator. The model-free tokenizer/dataset preflight on the frozen
+DEV4 parquet also reconstructed all four rows with `num_workers=1`; prompt
+lengths were 664, 553, 609, and 675 tokens (limit 36,608). No model was
+loaded and no model call was made during this preflight.
+
+## 5. Authorized continuation and stop conditions
+
+After the tmpfix5 config artifacts and this record are committed to GitHub
+main, fetched back, and hash-verified on the server execution clone, a fresh
+Stage-A GRPO DEV4 one-update gate may run using
+`configs/dev4_method_gate_stage_a_tmpfix5/grpo.json` and its unique run/log
+paths. The failed tmpfix4 run and its 16 request attempts remain preserved
+and are not reused. Record any new request attempts separately; never
+overwrite or merge them into a successful rollout row.
 
 If GRPO passes the exact one-update gate, continue the remaining three arms
 with the identical adapter and Stage-A TP4 profile. If exact metadata is

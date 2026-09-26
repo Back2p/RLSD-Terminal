@@ -28,6 +28,12 @@ metadata-handoff amendment:
 
 `cb9d687dfda3352327ab3a1d3f5dcc5bf8351f6a`
 
+The single-engine metadata-handoff fix is committed and reverse-verified in
+`cd6411ff49c3689f04015a806923925df7206667`. A fresh, model-free-validated
+`tmpfix5` config set now exists on the server and has been copied into this
+checkout, but its config freeze amendment has not yet been pushed. No new GPU
+attempt has started.
+
 Frozen and verified:
 
 - N=36 train pool;
@@ -77,10 +83,14 @@ Batch-3 remains deferred.
    `docs/138_MONDAY_STAGE_A_SINGLE_ENGINE_METADATA_HANDOFF.md`.
 2. Preserve the tmpfix4 log and accounting ledger; use a fresh attempt ID/run
    directory for any subsequent GPU launch.
-3. Commit/push the code, tests, incident record, and updated CURRENT_TASK to
-   GitHub main; fetch them back and verify hashes on the server execution
-   clone before launching another gate attempt.
-4. This is not an FSDP OOM; keep Stage A TP=4. Stage B remains unauthorized.
+3. The tmpfix5 configs have already been generated and all four passed the
+   pinned SkyRL `validate_cfg`; verify their manifest/config hashes and the
+   shared Stage-A config SHA in doc 138.
+4. Commit/push the tmpfix5 config artifacts, updated incident record, and
+   CURRENT_TASK to GitHub main; fetch them back and verify hashes on the
+   server execution clone before launching another gate attempt.
+5. Run only the fresh tmpfix5 GRPO Stage-A gate after all checks pass.
+6. This is not an FSDP OOM; keep Stage A TP=4. Stage B remains unauthorized.
 
 ### A. Verify tokenizer repair
 
