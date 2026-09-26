@@ -1,152 +1,176 @@
-# CURRENT TASK — Recover Post-Rollout PPO OOM, Then Finish Monday Pilot
+# CURRENT TASK — Weekend: Finish Controlled Training, Then Terminal-Bench Mini
 
-> Monday pilot:
-> `docs/133_MONDAY_DEADLINE_N36_PILOT_PROTOCOL.md`
+> Weekend priority:
+> `docs/140_WEEKEND_CONTROLLED_TRAINING_AND_TERMINAL_BENCH_PRIORITY.md`
 >
-> Teacher-only guideline freeze:
-> `docs/134_FROZEN_TEACHER_GUIDELINE_DERIVATION_POLICY.md`
->
-> Previous engineering recovery:
-> `docs/135_MONDAY_METHOD_GATE_ENGINEERING_RECOVERY.md`
->
-> Post-rollout OOM amendment:
+> Current PPO-OOM recovery:
 > `docs/136_MONDAY_POST_ROLLOUT_PPO_OOM_RECOVERY.md`
 >
-> Amendment commit:
-> `280590ea1955a9e666a3e0eb4794857a92408e9e`
->
-> Stage-A failure evidence freeze and Stage-B1 config profile:
-> `docs/139_MONDAY_STAGE_A_PPO_OOM_EVIDENCE_AND_SP2_PROFILE.md`
+> Weekend-priority commit:
+> `65938fbccb8cc2ac76018499551147fa9ca42626`
 
-## Current state
+## Current objective
 
-GRPO Stage-A DEV4 gate completed all 16 frozen rollouts but failed inside
-`ppo_train()` before optimizer update #1.
+This weekend's target is:
 
-Observed:
+1. finish the method gate;
+2. train GRPO / PURE_RLSD / HINDSIGHT / HINDSIGHT_RLSD on the SAME frozen
+   train36 set with identical budgets;
+3. evaluate them on the SAME frozen DEV6 set;
+4. complete as many FULL paired training seeds as time permits in order
+   17 -> 41 -> 73;
+5. run a frozen Terminal-Bench mini external sanity check before the Monday
+   deadline if feasible.
 
-- rollout trajectories = 16 / 16
-- reward1 / reward0 = 8 / 8
-- target-model generation requests = 107
-- critic calls = 0
-- teacher forwards = 0
-- optimizer updates = 0
-- DEV evaluation = 0
-- seed17 training = NOT_STARTED
+Do not restart Batch-3.
 
-OOM evidence:
+Do not begin OPD / larger privileged models yet.
 
-- allocation request ~= 9.90 GiB
-- GPU0 free at failure ~= 7.16 GiB
-- failure occurred after rollout completion during policy training
+## A. Finish method gate first
 
-This satisfies the corrected Stage-B trigger.
+Continue the already-authorized long-context policy-memory recovery.
 
-Do NOT interpret the failed-attempt reward as method evidence.
+Current next step is SP2 GRPO gate under the frozen Stage-B1 profile.
 
-## Execute now
+If SP2 policy-OOMs, follow Protocol 136 to SP4.
 
-### A. Freeze Stage-A failure evidence
+Once GRPO passes:
 
-1. Preserve:
-   `.../logs/dev4_gate/grpo.stageA-tmpfix5-03470ef.log`
-2. Verify SHA256:
-   `2293539b91e2b7d69579c24911c69923634332aadcd899883c3328d9c1750076`
-3. Verify resolved Stage-A GRPO config SHA256:
-   `379c750a0efaef6c446e01710abbbcdbcee2241ea2839895078655340001fff1`;
-   preserve the accounting-ledger hash, exact OOM stack, and memory snapshot
-   in doc 139.
-4. Do not overwrite any failed-attempt artifacts.
+- freeze the successful recovered runtime profile;
+- use the SAME profile for PURE_RLSD, HINDSIGHT, HINDSIGHT_RLSD;
+- require one valid optimizer update and all mechanism diagnostics for each.
 
-### B. Implement Stage-B1 policy sequence parallel
+Only after all four pass:
 
-5. Fetch latest main.
-6. Change the Monday config materializer for ALL four trainable arms and both
-   gate/seed17 phases to:
-   `trainer.policy.sequence_parallel_size=2`
-7. Explicitly retain:
-   - `trainer.sequence_parallel_backend=ulysses`
-   - `trainer.policy.fsdp_config.cpu_offload=true`
-   - `trainer.policy.fsdp_config.reshard_after_forward=true`
-   - `trainer.gradient_checkpointing=true`
-   - `trainer.policy.gradient_checkpointing=true`
-   - policy/ref GPUs = 4/4
-   - micro train/forward batch = 1/1
-   - vLLM TP = 4
-   - exact Qwen3-8B
-8. Do NOT change H8, generation budget, task/seed schedule, optimizer, reward,
-   parser/verifier, credit coefficients, or rollout count.
-9. Regenerate all four DEV4 gate configs and hashes.
-10. Run config validation / py_compile / focused tests / git diff --check.
-11. Commit/push Stage-B1 runtime amendment before GPU rerun.
+`MONDAY_PILOT_METHOD_GATE_PASS`
 
-### C. Rerun GRPO gate once under SP2
+## B. Controlled train36 training
 
-12. Start from clean Ray/GPU state.
-13. Run exactly the frozen DEV4 one-update GRPO gate once.
-14. Require:
-    - 16 exact trajectories
-    - finite action log-probs / policy loss / grad norm when reported
-    - exact one completed optimizer update
-    - no task/seed replacement
-15. Record:
-    - SP size
-    - DP size
-    - accumulation steps
-    - training microbatch count
-    - optimizer-step count
-16. If optimizer accounting differs from the intended one-update gate:
-    STOP `MONDAY_PILOT_SP_ACCOUNTING_MISMATCH`.
+Use exact Qwen3-8B and the immutable train36 manifest.
 
-If GRPO SP2 passes:
-- freeze SP2 as the common runtime profile;
-- run PURE_RLSD -> HINDSIGHT -> HINDSIGHT_RLSD;
-- do NOT try SP4.
+Per method/run:
 
-### D. Stage-B2 only if SP2 still policy-OOMs
+- H8
+- 4 tasks/update
+- 4 rollouts/task
+- 16 trajectories/update
+- 9 updates
+- 144 trajectories
+- each of the 36 tasks exactly once
 
-17. Preserve SP2 failure evidence.
-18. Set ONLY policy sequence parallel:
-    `trainer.policy.sequence_parallel_size=4`
-19. Keep vLLM TP=4 and all other fields unchanged.
-20. Regenerate/hash/commit configs.
-21. Verify optimizer accounting.
-22. Retry GRPO gate once.
+Fixed method order within every seed:
 
-If SP4 still policy-OOMs:
+1. GRPO
+2. PURE_RLSD
+3. HINDSIGHT
+4. HINDSIGHT_RLSD
 
-STOP:
-`MONDAY_PILOT_LONG_CONTEXT_POLICY_MEMORY_BLOCKED`
+Paired seed order:
 
-Do not reduce model size/N/H8/rollouts/generation budget/task count without a
-new explicit user/Supervisor decision.
+`17 -> 41 -> 73`
 
-### E. Finish method gate and Monday pilot
+### Seed17 is mandatory
 
-23. Once GRPO passes, use the SAME recovered SP profile for all arms.
-24. Complete one valid optimizer update for:
-    - PURE_RLSD
-    - HINDSIGHT
-    - HINDSIGHT_RLSD
-25. Require all existing mechanism diagnostics.
-26. Commit/push gate evidence and record:
-    `MONDAY_PILOT_METHOD_GATE_PASS`
-27. Immediately run seed17 N=36:
-    - 9 updates/method
-    - 144 trajectories/method
-    - fixed order GRPO -> PURE_RLSD -> HINDSIGHT -> HINDSIGHT_RLSD
-28. Validate exports.
-29. Run frozen DEV6 evaluation.
-30. Generate Monday result pack.
+Complete all four seed17 runs.
+
+Do not present a partial quartet as a controlled comparison.
+
+Validate all four final exports.
+
+Then run frozen DEV6 evaluation for:
+
+- BASE
+- GRPO seed17
+- PURE_RLSD seed17
+- HINDSIGHT seed17
+- HINDSIGHT_RLSD seed17
+
+This is the first complete weekend comparison.
+
+### Additional paired seeds
+
+After seed17 + DEV6, use measured wall clock only.
+
+If feasible, run the COMPLETE seed41 quartet.
+
+Then, if feasible, run the COMPLETE seed73 quartet.
+
+Never start an extra seed based on method performance.
+
+Never present a partial extra seed as paired evidence.
+
+## C. Terminal-Bench mini
+
+Terminal-Bench is no longer forbidden after the seed17 quartet is complete.
+
+Before the first trained-checkpoint Terminal-Bench call:
+
+1. verify current official stable release/version;
+2. freeze exact repository/version/commit;
+3. freeze a deterministic cross-domain mini subset;
+4. reference-validate it;
+5. freeze exact generation/runtime config;
+6. commit/push the mini manifest.
+
+Preferred subset = 10 tasks.
+
+If measured deadline runtime cannot support 10, a deterministic 5-task minimum
+is allowed ONLY if frozen before any Terminal-Bench model outcome and the
+time-budget reason is recorded.
+
+Evaluate at minimum on the exact same frozen subset:
+
+- BASE
+- GRPO seed17
+- PURE_RLSD seed17
+- HINDSIGHT seed17
+- HINDSIGHT_RLSD seed17
+
+If seed41/73 complete and time remains, evaluate those final checkpoints too.
+
+Terminal-Bench is an external sanity check only:
+
+- no tuning on it;
+- no checkpoint selection from it;
+- no subset changes after outcomes;
+- no leaderboard claim from the mini subset.
+
+## D. Deadline scheduling
+
+Priority:
+
+1. method gate PASS;
+2. seed17 complete quartet + DEV6;
+3. additional complete paired seed quartets;
+4. Terminal-Bench mini;
+5. report formatting.
+
+However, after seed17, use measured runtime projection so an additional seed
+quartet does not consume the entire remaining window and eliminate all chance
+of the requested Terminal-Bench mini.
+
+This decision may use wall-clock/resource estimates only, never method
+performance.
+
+## E. Future phase — not now
+
+After this controlled baseline is established:
+
+- upgrade the RLSD teacher to a larger same-vocabulary model;
+- upgrade the Hindsight scorer to a larger same-family model;
+- run OPD / stronger-privileged-model experiments against the frozen baseline.
+
+Do not mix that change into the current weekend comparison.
 
 ## Hard rules
 
-- No Batch-3 before Monday result pack.
-- No blind.
-- No Terminal-Bench.
-- No Qwen3-1.7B.
-- No scientific-budget changes.
-- No method-specific SP/runtime profile differences.
-- No using failed gate reward for scientific conclusions.
-
-Storage guard remains 1.1 TB.
+- exact Qwen3-8B only
+- same train36 for every method
+- same DEV6 for every method
+- same rollout/optimizer budget
+- same recovered runtime profile across methods
+- no Batch-3
+- no partial quartet presented as a comparison
+- no Terminal-Bench tuning
+- no larger teacher/scorer until baseline comparison is established
+- storage guard remains 1.1 TB
