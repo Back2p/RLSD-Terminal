@@ -25,7 +25,7 @@ EXEC_ROOT = Path(
     "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d"
 )
 CONFIG_DIR = EXEC_ROOT / "configs/dev4_common_worker_identity_74c5b8e"
-OVERLAY_ROOT = EXEC_ROOT / "runtime_overlay_protocol147_d7cf4cf"
+OVERLAY_ROOT = EXEC_ROOT / "runtime_overlay_protocol147_20fe8a8_fix1"
 ARTIFACT_ROOT = EXEC_ROOT / "protocol147_hindsight_critic_budget_20260927"
 RUNTIME_ROOT = Path("/mnt/data/ywj/rlsd_terminal_runtime08")
 SKYRL_ROOT = RUNTIME_ROOT / "tmp/skyrl-upstream/skyrl-train"
