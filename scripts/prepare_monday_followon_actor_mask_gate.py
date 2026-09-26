@@ -40,8 +40,8 @@ PURE_PASS_EVIDENCE = (
     / "actor_mask_evidence_4529511/pure_rlsd_actor_mask_retry1.json"
 )
 LAUNCH_SCRIPT = ACTOR_MASK_ROOT / "launch_monday_followon_actor_mask_gate.sh"
-PREFLIGHT_SCRIPT = ACTOR_MASK_ROOT / "preflight_monday_actor_mask_evidence.py"
-PREFLIGHT_REPORT = ACTOR_MASK_ROOT / "actor_mask_preflight_v1.json"
+PREFLIGHT_SCRIPT = OVERLAY_ROOT / "scripts/preflight_monday_actor_mask_evidence.py"
+PREFLIGHT_REPORT = ACTOR_MASK_ROOT / "preflight.out"
 ROWALIGN_PREFLIGHT_REPORT = ROW_ALIGNMENT_ROOT / "row_alignment_preflight_v1.json"
 ROWALIGN_PREFLIGHT_TEST = ROW_ALIGNMENT_ROOT / "test_monday_row_alignment_preflight.py"
 ROWALIGN_PATCH = ROW_ALIGNMENT_ROOT / "skyrl_fc591709_monday_row_alignment_only.patch"
@@ -124,10 +124,11 @@ def gpu_memory_used_mib() -> int:
 
 def target_runner_active() -> bool:
     result = subprocess.check_output(["ps", "-eo", "args="], text=True)
+    self_name = Path(__file__).name
     return any(
         "turn_credit_pilot_train.py" in line
         for line in result.splitlines()
-        if "prepare_monday_followon_actor_mask_gate.py" not in line
+        if self_name not in line
     )
 
 
