@@ -1,4 +1,4 @@
-# CURRENT TASK — Unblock Teacher Guidelines, Implement Adapter, Run Method Gate
+# CURRENT TASK — Recover DEV4 Method Gate, Then Run Monday N=36 Pilot
 
 > Monday pilot protocol:
 > `docs/133_MONDAY_DEADLINE_N36_PILOT_PROTOCOL.md`
@@ -6,121 +6,130 @@
 > Teacher-guideline policy:
 > `docs/134_FROZEN_TEACHER_GUIDELINE_DERIVATION_POLICY.md`
 >
-> Teacher-guideline policy commit:
-> `66ac5151ebbc183f0b085c394eee4a146410f169`
+> Method-gate engineering recovery:
+> `docs/135_MONDAY_METHOD_GATE_ENGINEERING_RECOVERY.md`
+>
+> Recovery protocol commit:
+> `e829de11d7f55c5a5f2a96a7daa97aed541e4284`
 
 ## Current state
 
-The N=36 train manifest and DEV4/DEV6 split are already frozen and
-reverse-verified.
+Main/server execution clone reported at:
 
-Current hard blocker was the missing teacher-only guideline derivation policy.
+`e8c6d72a4bd41ecb41c571c8c33455119810e4eb`
 
-That policy is now resolved prospectively before any model/teacher/optimizer
-call.
+Frozen and verified:
 
-Use each frozen task's exact, model-free-validated:
+- N=36 train pool;
+- DEV4 / DEV6 split;
+- 40/40 teacher-only guideline manifest;
+- prompt-isolation preflight;
+- exact Qwen3-8B identity.
 
-`solution/solve.sh`
+Method gate is still blocked.
 
-as the sole teacher-only privileged guideline source under Protocol 134.
+Reported GRPO startup failures:
 
-Do not human-rewrite or LLM-summarize solutions.
+- tokenizer proxy serialization recursion;
+- FSDP initialization CUDA OOM.
+
+No valid method-gate result exists yet.
+
+Scientific counters remain:
+
+- optimizer updates = 0
+- teacher forwards = 0
+- critic calls = 0
+- DEV evaluation = 0
+- seed17 training = NOT_STARTED
+
+Batch-3 remains deferred.
 
 ## Execute now
 
-### A. Freeze teacher guideline manifest
+### A. Verify tokenizer repair
 
 1. Fetch latest main.
-2. For exactly:
-   - 36 frozen TRAIN36 tasks;
-   - 4 frozen DEV4 method-gate tasks;
-   derive the guideline mechanically under Protocol 134.
-3. Require exact `solution/solve.sh` source identity and bind each record to
-   existing model-free positive-control/reference-solution validation evidence.
-4. If an exact validation link is missing, rerun only the model-free reference
-   solution + verifier positive control for that task. No Qwen/teacher/optimizer.
-5. Produce exactly 40 unique guideline records with:
-   - raw solution SHA256;
-   - effective guideline SHA256;
-   - teacher-message SHA256;
-   - frozen source-tree identity;
-   - teacher_only=true;
-   - student_prompt_inclusion=false;
-   - provenance.
-6. Record and hash:
-   - `src/terminal_rlsd/alignment.py`;
-   - literal `ORACLE_GUIDELINE_PREFIX`;
-   - derivation-policy identity.
-7. Run strict leakage preflight:
-   student serialized prompt/token IDs must be identical with teacher sidecar
-   attached vs absent.
-8. Commit/push the 40/40 manifest and report.
-9. Reverse-fetch from GitHub main and verify all raw/canonical hashes.
-10. Record:
-    `MONDAY_TEACHER_GUIDELINES_40_OF_40_FROZEN_BEFORE_MODEL_CALL`.
+2. Verify execution clone contains `e8c6d72`.
+3. Run model-free dataset/tokenizer construction preflight.
+4. Require the ModeAwareTokenizer path to construct the frozen DEV4 dataset
+   with `num_workers=1` and no recursion/serialization failure.
+5. Do not change tokenizer/chat-template semantics.
 
-### B. Implement/apply active SkyRL adapter
+### B. Recovery Stage A
 
-11. Active checkout remains pinned at:
-    `fc591709e31e215c0147db748cb03208bb1c9e8b`.
-12. Use the project-owned credit primitives in `src/terminal_rlsd/`.
-13. Reuse/audit the existing project patch:
-    `patches/skyrl_fc591709_terminal_rlsd.patch`.
-14. Extend the active adapter only as required to expose all four trainable
-    methods:
-    - GRPO
+6. Update the Monday config materializer for ALL four trainable methods and
+   both gate/seed17 phases to include identically:
+   - `trainer.policy.fsdp_config.cpu_offload=true`
+   - `+trainer.policy.gradient_checkpointing=true`
+   - `trainer.gradient_checkpointing=true`
+7. Require launch env:
+   `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
+8. Keep vLLM TP=4 in Stage A.
+9. Keep all scientific settings unchanged.
+10. Regenerate four gate configs and record new resolved-config hashes.
+11. Run focused tests / py_compile / git diff --check.
+12. Commit/push the Stage-A engineering amendment before the GPU retry.
+13. From a clean Ray/GPU state, rerun GRPO DEV4 one-update method gate once.
+
+If GRPO completes one optimizer update without OOM:
+
+- Stage A PASS;
+- use the exact same Stage-A runtime profile for PURE_RLSD, HINDSIGHT,
+  HINDSIGHT_RLSD;
+- do NOT enter Stage B.
+
+### C. Recovery Stage B only if Stage A still OOMs
+
+14. Preserve Stage-A stack/config/memory evidence.
+15. Change ONLY:
+    `generator.inference_engine_tensor_parallel_size=2`
+16. Retain all Stage-A memory safeguards.
+17. This TP2 layout is the prior Task16 known-working Qwen3-8B runtime profile.
+18. Regenerate/hash/commit the Stage-B configs.
+19. Retry GRPO gate once from a clean Ray/GPU state.
+
+If Stage B still FSDP-OOMs:
+
+STOP:
+`MONDAY_PILOT_FSDP_MEMORY_BLOCKED_AFTER_KNOWN_WORKING_RECOVERY`
+
+Do not reduce model size, task count, N, rollouts, or use Qwen3-1.7B.
+
+### D. Finish method gate
+
+20. After GRPO passes, run:
     - PURE_RLSD
     - HINDSIGHT
     - HINDSIGHT_RLSD
-15. Do not change method coefficients from Protocol 123/133.
-16. Preserve exact sampled response token IDs as RLSD teacher targets.
-17. Preserve observation/non-action zero-credit masking.
+21. All arms use the SAME recovered runtime profile.
+22. Require all existing mechanism diagnostics and exactly one valid optimizer
+    update per trainable arm.
+23. Commit/push gate evidence.
+24. Record:
+    `MONDAY_PILOT_METHOD_GATE_PASS`
 
-### C. Run the mandatory DEV4 one-update method gate
+### E. Immediately run seed17 pilot
 
-18. BASE: inference timing only.
-19. For each trainable method:
-    - exact Qwen3-8B initialization;
-    - frozen DEV4;
-    - H8;
-    - 4 rollouts/task;
-    - exactly one optimizer update;
-    - discard updated gate weights afterward.
-20. Require diagnostics:
-    - GRPO: no critic / no teacher transform;
-    - PURE_RLSD: no Hindsight + nontrivial token reweighting;
-    - HINDSIGHT: turn variation + no RLSD teacher transform;
-    - HINDSIGHT_RLSD: turn variation + token variation, sign source A_turn;
-    - no oracle text in student prompt;
-    - teacher targets == exact sampled student response token IDs.
-21. If any arm is invalid/aliased:
-    STOP `MONDAY_PILOT_METHOD_GATE_BLOCKED`.
-22. If all pass, commit/push method-gate evidence and record:
-    `MONDAY_PILOT_METHOD_GATE_PASS`.
-
-### D. Immediately continue Monday N=36 pilot
-
-23. Do not wait for another Supervisor round-trip after method-gate PASS.
-24. Run seed17 quartet exactly per Protocol 133:
+25. Without another Supervisor round-trip:
     - N=36
+    - seed17
     - 9 updates/method
     - 144 trajectories/method
-    - order GRPO -> PURE_RLSD -> HINDSIGHT -> HINDSIGHT_RLSD
-25. Validate final exports.
-26. Run frozen DEV6 pilot evaluation on BASE + four final checkpoints.
-27. Generate Monday result pack.
+    - fixed order GRPO -> PURE_RLSD -> HINDSIGHT -> HINDSIGHT_RLSD
+26. Validate final exports.
+27. Run frozen DEV6 pilot evaluation.
+28. Generate Monday result pack.
 
 ## Hard rules
 
-- No Batch-3 before seed17 Monday result pack.
-- No blind.
-- No Terminal-Bench.
-- No ad hoc guideline summarization.
-- No fallback to unrelated legacy guidelines.
-- No coefficient tuning.
-- No student prompt leakage.
-- No silent context truncation.
-- No seed17 training before all four method-gate arms PASS.
+- exact Qwen3-8B only
+- no Batch-3 before Monday result pack
+- no blind
+- no Terminal-Bench
+- no coefficient changes
+- no student guideline leakage
+- no method-specific runtime profile differences
+- no silent retry beyond the staged recovery defined above
 
 Storage guard remains 1.1 TB.
