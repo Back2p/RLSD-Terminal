@@ -59,6 +59,94 @@ def _ensure_teacher_target_identity_metadata(training_input, generator_output) -
     metadata["teacher_target_response_ids"] = normalized
     return normalized
 
+def _verify_worker_teacher_student_identity(experience) -> list[dict[str, Any]]:
+    """Verify actual student/teacher target tensors against sampled response IDs.
+
+    This runs inside the policy worker before the parent training_step, hence
+    before teacher forward, backward, or optimizer_step.  It verifies both the
+    metadata provenance and the concrete right-padded response regions used by
+    SkyRL/Terminal-RLSD.
+    """
+    metadata = experience.metadata or {}
+    target_rows = metadata.get("teacher_target_response_ids") or []
+    turn_rows = metadata.get("turn_metadata") or []
+    if len(target_rows) != len(turn_rows):
+        raise ValueError("teacher target identity metadata does not align with turn metadata")
+    if experience.teacher_sequences is None:
+        raise ValueError("RLSD identity verification requires teacher_sequences")
+    if experience.sequences is None:
+        raise ValueError("RLSD identity verification requires student sequences")
+    num_actions = int(experience.num_actions)
+    if num_actions <= 0:
+        raise ValueError("RLSD identity verification requires a positive response window")
+    if int(experience.teacher_sequences.shape[0]) != len(target_rows):
+        raise ValueError("teacher tensor batch does not align with target identity rows")
+    if int(experience.sequences.shape[0]) != len(target_rows):
+        raise ValueError("student tensor batch does not align with target identity rows")
+    if int(experience.teacher_sequences.shape[1]) < num_actions:
+        raise ValueError("teacher tensor is shorter than the response window")
+    if int(experience.sequences.shape[1]) < num_actions:
+        raise ValueError("student tensor is shorter than the response window")
+
+    teacher_start = int(experience.teacher_sequences.shape[1]) - num_actions
+    student_start = int(experience.sequences.shape[1]) - num_actions
+    evidence_rows: list[dict[str, Any]] = []
+    for row_index, (target_ids, turn_row) in enumerate(zip(target_rows, turn_rows)):
+        sampled = [int(token) for token in turn_row["response_ids"]]
+        target = [int(token) for token in target_ids]
+        if target != sampled:
+            raise ValueError("teacher target metadata differs from sampled student response IDs")
+        if len(sampled) > num_actions:
+            raise ValueError("sampled response exceeds the frozen response window")
+        teacher_tensor_ids = [
+            int(token)
+            for token in experience.teacher_sequences[
+                row_index, teacher_start : teacher_start + len(sampled)
+            ].detach().cpu().tolist()
+        ]
+        student_tensor_ids = [
+            int(token)
+            for token in experience.sequences[
+                row_index, student_start : student_start + len(sampled)
+            ].detach().cpu().tolist()
+        ]
+        if teacher_tensor_ids != sampled:
+            raise ValueError("teacher tensor target suffix differs from sampled student response IDs")
+        if student_tensor_ids != sampled:
+            raise ValueError("student tensor response region differs from sampled student response IDs")
+        evidence_rows.append(
+            {
+                "task_id": str(turn_row.get("task_id", "")),
+                "rollout_id": str(turn_row.get("rollout_id", "")),
+                "response_token_count": len(sampled),
+                "sampled_response_token_ids": sampled,
+                "metadata_target_token_ids": target,
+                "teacher_tensor_target_token_ids": teacher_tensor_ids,
+                "student_tensor_response_token_ids": student_tensor_ids,
+            }
+        )
+    return evidence_rows
+
+
+def _append_identity_evidence(path: str, event: Mapping[str, Any]) -> None:
+    """Append one fsynced identity event safely across Ray policy ranks."""
+    import fcntl
+
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    payload = (json.dumps(dict(event), sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+    fd = os.open(str(destination), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        offset = 0
+        while offset < len(payload):
+            offset += os.write(fd, payload[offset:])
+        os.fsync(fd)
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+
+
 def _paired_rollout_seed(seed: int, task_id: str, schedule_update: int, sample_index: int, turn_index: int) -> int:
     """Make rollout randomness invariant to method-specific engine lifetimes."""
     material = (
@@ -1001,9 +1089,22 @@ class TurnCreditTrainerMixin:
         if condition == "hindsight" and terminal_rlsd_enabled:
             raise RuntimeError("HINDSIGHT must not execute the RLSD teacher-token transform")
         if terminal_rlsd_enabled:
-            target_match = result.get("terminal_rlsd/teacher_target_ids_equal_student")
-            if target_match is None or float(target_match) < 0.999999:
-                raise RuntimeError("policy worker did not verify exact teacher/student target identity")
+            identity_fields = (
+                "terminal_rlsd/teacher_target_ids_equal_student",
+                "terminal_rlsd/teacher_tensor_target_ids_equal_student",
+                "terminal_rlsd/student_tensor_response_ids_equal_sampled",
+                "terminal_rlsd/identity_verified_pre_optimizer",
+            )
+            missing_identity = [
+                key
+                for key in identity_fields
+                if result.get(key) is None or float(result.get(key)) < 0.999999
+            ]
+            if missing_identity:
+                raise RuntimeError(
+                    "policy worker did not verify exact teacher/student target identity "
+                    f"before optimizer update: {missing_identity}"
+                )
             observation_zero = result.get("terminal_rlsd/observation_actor_loss_mask_zero")
             if observation_zero is None or float(observation_zero) < 0.999999:
                 raise RuntimeError("RLSD observation/non-action positions did not remain zero-credit")
@@ -1289,9 +1390,6 @@ def build_experiment_classes():
                 os.fsync(handle.fileno())
 
         def _setup_trainer(self):
-            if str(self.cfg.turn_credit.condition) not in ("hindsight", "hierarchical"):
-                return super()._setup_trainer()
-
             from skyrl_train.entrypoints.main_base import create_ray_wrapped_inference_engines_from_config
             from skyrl_train.workers.fsdp.fsdp_worker import (
                 CriticWorker,
@@ -1311,6 +1409,55 @@ def build_experiment_classes():
                 This changes only communication lifetime; the model and
                 optimizer path remain the pinned implementation.
                 """
+
+                def training_step(self, experience, global_step, local_step, accumulation_steps):
+                    condition = str(self.cfg.get("turn_credit", {}).get("condition", "grpo"))
+                    terminal_rlsd_enabled = bool(
+                        self.cfg.trainer.get("terminal_rlsd", {}).get("enabled", False)
+                    )
+                    identity_verified = False
+                    if terminal_rlsd_enabled:
+                        rows = _verify_worker_teacher_student_identity(experience)
+                        accounting_path = self.cfg.trainer.get("turn_credit", {}).get("accounting_path")
+                        if not accounting_path:
+                            raise RuntimeError(
+                                "RLSD worker identity verification requires an accounting_path"
+                            )
+                        import torch
+
+                        _append_identity_evidence(
+                            str(accounting_path),
+                            {
+                                "event": "teacher_student_identity_verified_pre_optimizer",
+                                "condition": condition,
+                                "global_step": int(global_step),
+                                "local_microbatch_index": int(local_step),
+                                "distributed_rank": int(torch.distributed.get_rank()),
+                                "row_count": len(rows),
+                                "teacher_target_ids_equal_student": True,
+                                "teacher_tensor_target_ids_equal_student": True,
+                                "student_tensor_response_ids_equal_sampled": True,
+                                "rows": rows,
+                            },
+                        )
+                        identity_verified = True
+
+                    status = super().training_step(
+                        experience,
+                        global_step,
+                        local_step,
+                        accumulation_steps,
+                    )
+                    if terminal_rlsd_enabled:
+                        if not identity_verified:
+                            raise RuntimeError(
+                                "RLSD worker reached parent training without pre-optimizer identity verification"
+                            )
+                        status["terminal_rlsd/teacher_target_ids_equal_student"] = 1.0
+                        status["terminal_rlsd/teacher_tensor_target_ids_equal_student"] = 1.0
+                        status["terminal_rlsd/student_tensor_response_ids_equal_sampled"] = 1.0
+                        status["terminal_rlsd/identity_verified_pre_optimizer"] = 1.0
+                    return status
 
                 async def init_weight_sync_state(self, inference_engine_client):
                     import socket
