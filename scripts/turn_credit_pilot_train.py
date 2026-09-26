@@ -22,6 +22,130 @@ from typing import Any, Mapping, Sequence
 from uuid import uuid4
 
 
+HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS = 1024
+HINDSIGHT_CRITIC_BASE_MAX_INPUT_TOKENS = 8192
+
+
+def _hindsight_critic_input_capacity(
+    prompt_token_lengths: Sequence[int],
+    supported_context_tokens: int,
+) -> tuple[int, int]:
+    """Return a non-truncating critic input budget and the observed prompt max.
+
+    Critic prompts are complete-trajectory inputs, so the default 8192-token
+    capacity may be raised to fit an actual prompt. The full 1024-token output
+    reserve is kept intact; this helper never clips a prompt to fit.
+    """
+
+    context_limit = int(supported_context_tokens)
+    if context_limit < HINDSIGHT_CRITIC_BASE_MAX_INPUT_TOKENS + HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS:
+        raise ValueError("Qwen3-8B context is too small for the frozen critic input/output reserve")
+    normalized_lengths = [int(length) for length in prompt_token_lengths]
+    if any(length < 0 for length in normalized_lengths):
+        raise ValueError("critic prompt token lengths must be non-negative")
+    maximum_prompt_tokens = max(normalized_lengths, default=0)
+    required_input_tokens = max(HINDSIGHT_CRITIC_BASE_MAX_INPUT_TOKENS, maximum_prompt_tokens)
+    maximum_input_tokens = context_limit - HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS
+    if required_input_tokens > maximum_input_tokens:
+        raise RuntimeError(
+            "frozen Hindsight critic prompt exceeds Qwen3-8B context after reserving "
+            f"{HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS} output tokens: "
+            f"prompt={maximum_prompt_tokens}, max_input={maximum_input_tokens}"
+        )
+    return required_input_tokens, maximum_prompt_tokens
+
+
+def _hindsight_critic_sampling_params(guided_decoding: Any) -> dict[str, Any]:
+    """Keep the frozen decoding semantics and reserve full JSON capacity."""
+
+    return {
+        "max_tokens": HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS,
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "min_p": 0.0,
+        "min_tokens": 1,
+        "skip_special_tokens": False,
+        "guided_decoding": guided_decoding,
+    }
+
+
+def _hindsight_critic_schema_sha256(schema: Mapping[str, Any]) -> str:
+    canonical = json.dumps(schema, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _hindsight_critic_schema(turn_count: int) -> dict[str, Any]:
+    """The frozen strict JSON wire contract, parameterized by turn count."""
+
+    count = int(turn_count)
+    if count < 1 or count > 8:
+        raise ValueError("Hindsight critic schema requires 1-8 turns")
+    return {
+        "type": "array",
+        "minItems": count,
+        "maxItems": count,
+        "items": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["turn_index", "credit_score", "uncertainty"],
+            "properties": {
+                "turn_index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": count - 1,
+                },
+                "credit_score": {
+                    "type": "number",
+                    "minimum": -1.0,
+                    "maximum": 1.0,
+                },
+                "uncertainty": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 1.0,
+                },
+            },
+        },
+    }
+
+
+def _hindsight_critic_preparse_evidence(
+    *,
+    row: Mapping[str, Any],
+    turn_count: int,
+    raw_response: Any,
+    generated_token_count: int | None,
+    request_max_tokens: int,
+    finish_reason: Any,
+    engine_stop_details: Any,
+    schema_sha256: str,
+    metadata_missing_fields: Sequence[str] = (),
+) -> dict[str, Any]:
+    """Build the durable record that must be fsynced before JSON parsing."""
+
+    raw_text = str(raw_response)
+    raw_bytes = raw_text.encode("utf-8")
+    return {
+        "event": "hindsight_critic_output_before_parse",
+        "task_id": str(row.get("task_id", "")),
+        "rollout_id": str(row.get("rollout_id", "")),
+        "turn_count": int(turn_count),
+        "raw_critic_response": raw_text,
+        "raw_response_sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        "raw_response_byte_length": len(raw_bytes),
+        "generated_token_count": (
+            None if generated_token_count is None else int(generated_token_count)
+        ),
+        "request_max_tokens": int(request_max_tokens),
+        "finish_reason": finish_reason,
+        "engine_stop_details": engine_stop_details,
+        "guided_decoding_schema_sha256": str(schema_sha256),
+        "generation_metadata_complete": not bool(metadata_missing_fields),
+        "generation_metadata_missing_fields": list(metadata_missing_fields),
+    }
+
+
 def _ids(value: Any) -> list[int]:
     if hasattr(value, "detach"):
         value = value.detach().cpu().tolist()
@@ -1071,6 +1195,17 @@ class TurnCreditTrainerMixin:
                         "critic_valid": row.get("critic_valid"),
                         "critic_fallback_reason": row.get("critic_fallback_reason"),
                         "critic_scores": [turn.get("critic_score") for turn in row["turns"]],
+                        "critic_parse_valid": row.get("critic_parse_valid"),
+                        "critic_parse_error": row.get("critic_parse_error"),
+                        "critic_expected_record_count": row.get("critic_expected_record_count"),
+                        "critic_actual_record_count": row.get("critic_actual_record_count"),
+                        "critic_raw_response_sha256": row.get("critic_raw_response_sha256"),
+                        "critic_raw_response_byte_length": row.get("critic_raw_response_byte_length"),
+                        "critic_generated_token_count": row.get("critic_generated_token_count"),
+                        "critic_request_max_tokens": row.get("critic_request_max_tokens"),
+                        "critic_finish_reason": row.get("critic_finish_reason"),
+                        "critic_engine_stop_details": row.get("critic_engine_stop_details"),
+                        "critic_guided_decoding_schema_sha256": row.get("critic_guided_decoding_schema_sha256"),
                         "target_model_call_attempts": len(row.get("rollout_sampling_seeds") or []),
                         "critic_model_call_attempts": int(row.get("critic_model_call_attempts", 0)),
                         "critic_model_batch_id": row.get("critic_model_batch_id"),
@@ -1471,37 +1606,6 @@ def build_experiment_classes():
             from terminal_rlsd.hindsight_credit import HindsightCreditConfig, parse_hindsight_credit
             from vllm.sampling_params import GuidedDecodingParams
 
-            def _critic_schema(turn_count: int) -> dict[str, Any]:
-                """The already-frozen wire contract, enforced by vLLM decoding."""
-
-                return {
-                    "type": "array",
-                    "minItems": turn_count,
-                    "maxItems": turn_count,
-                    "items": {
-                        "type": "object",
-                        "additionalProperties": False,
-                        "required": ["turn_index", "credit_score", "uncertainty"],
-                        "properties": {
-                            "turn_index": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": turn_count - 1,
-                            },
-                            "credit_score": {
-                                "type": "number",
-                                "minimum": -1.0,
-                                "maximum": 1.0,
-                            },
-                            "uncertainty": {
-                                "type": "number",
-                                "minimum": 0.0,
-                                "maximum": 1.0,
-                            },
-                        },
-                    },
-                }
-
             old_engines = self._student_engines
             old_pg = self._student_pg
             self._student_client.engines = []
@@ -1522,51 +1626,68 @@ def build_experiment_classes():
                 critic_cfg.generator.max_num_seqs = 4
                 critic_cfg.generator.enforce_eager = True
                 critic_cfg.generator.enable_prefix_caching = False
-                # Engineering-only budget for the completed-trajectory critic.
-                # Keep the frozen prompt and scoring transform unchanged; the
-                # first smoke showed a 2437-token prompt against a 2176-token
-                # temporary model limit.
-                critic_cfg.generator.max_input_length = max(
-                    4096, int(self.cfg.generator.max_input_length)
+                rows_by_turn_count: dict[int, list[dict[str, Any]]] = defaultdict(list)
+                for row in rows:
+                    rows_by_turn_count[len(row["turns"])].append(row)
+                prompt_ids_by_rollout: dict[str, list[int]] = {}
+                for row in rows:
+                    prompt_ids_by_rollout[str(row["rollout_id"])] = _ids(
+                        self.tokenizer.apply_chat_template(
+                            row["critic_prompt"],
+                            add_generation_prompt=True,
+                            tokenize=True,
+                        )
+                    )
+
+                model_path = Path(str(self.cfg.trainer.policy.model.path))
+                frozen_model_path = Path("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
+                if model_path != frozen_model_path:
+                    raise RuntimeError(f"Hindsight critic refuses non-frozen model path: {model_path}")
+                model_config_path = model_path / "config.json"
+                model_config_bytes = model_config_path.read_bytes()
+                model_config = json.loads(model_config_bytes.decode("utf-8"))
+                if model_config.get("model_type") != "qwen3":
+                    raise RuntimeError("Hindsight critic local model config is not Qwen3")
+                supported_context_tokens = int(model_config["max_position_embeddings"])
+                critic_input_capacity, maximum_prompt_tokens = _hindsight_critic_input_capacity(
+                    [len(ids) for ids in prompt_ids_by_rollout.values()],
+                    supported_context_tokens,
                 )
-                critic_cfg.generator.sampling_params.max_generate_length = 128
+                critic_cfg.generator.max_input_length = critic_input_capacity
+                critic_cfg.generator.sampling_params.max_generate_length = (
+                    HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS
+                )
+                self._append_pilot_accounting_event(
+                    {
+                        "event": "hindsight_critic_context_budget_preflight",
+                        "model_path": str(model_path),
+                        "model_config_sha256": hashlib.sha256(model_config_bytes).hexdigest(),
+                        "supported_context_tokens": supported_context_tokens,
+                        "maximum_prompt_tokens": maximum_prompt_tokens,
+                        "critic_max_input_length": critic_input_capacity,
+                        "critic_max_generate_length": HINDSIGHT_CRITIC_MAX_GENERATE_TOKENS,
+                    }
+                )
                 critic_pg = self._make_engine_pg(critic_cfg)
                 critic_engines = create_ray_wrapped_inference_engines_from_config(
                     critic_cfg, critic_pg, self.tokenizer
                 )
                 critic_client = TurnCreditInferenceEngineClient(critic_engines)
-                rows_by_turn_count: dict[int, list[dict[str, Any]]] = defaultdict(list)
-                for row in rows:
-                    rows_by_turn_count[len(row["turns"])].append(row)
                 for turn_count, grouped_rows in rows_by_turn_count.items():
                     # The schema is identical to the frozen strict parser contract.
                     # Rows are grouped because each request batch must use the exact
                     # expected array length for its own completed trajectory.
-                    critic_prompts = [
-                        _ids(
-                            self.tokenizer.apply_chat_template(
-                                row["critic_prompt"],
-                                add_generation_prompt=True,
-                                tokenize=True,
-                            )
-                        )
-                        for row in grouped_rows
-                    ]
+                    critic_prompts = [prompt_ids_by_rollout[str(row["rollout_id"])] for row in grouped_rows]
                     if any(len(prompt_ids) > int(critic_cfg.generator.max_input_length) for prompt_ids in critic_prompts):
                         raise RuntimeError("Hindsight critic prompt exceeds the frozen context budget; refusing truncation")
+                    critic_schema = _hindsight_critic_schema(turn_count)
+                    request_sampling_params = _hindsight_critic_sampling_params(
+                        GuidedDecodingParams(json=critic_schema)
+                    )
                     critic_input = InferenceEngineInput(
                         prompt_token_ids=critic_prompts,
                         trajectory_ids=[f"critic-{row['rollout_id']}" for row in grouped_rows],
-                        sampling_params={
-                            "max_tokens": max(32, min(128, turn_count * 32)),
-                            "temperature": 0.0,
-                            "top_p": 1.0,
-                            "top_k": -1,
-                            "min_p": 0.0,
-                            "min_tokens": 1,
-                            "skip_special_tokens": False,
-                            "guided_decoding": GuidedDecodingParams(json=_critic_schema(turn_count)),
-                        },
+                        sampling_params=request_sampling_params,
                     )
                     batch_id = f"turn_count:{turn_count}"
                     for row in grouped_rows:
@@ -1589,19 +1710,119 @@ def build_experiment_classes():
                             "trajectory_ids": [row["rollout_id"] for row in grouped_rows],
                         }
                     )
-                    for row, response in zip(grouped_rows, critic_output["responses"]):
-                        raw = str(response).strip()
-                        row["critic_raw"] = raw
+                    output_fields = (
+                        "responses",
+                        "stop_reasons",
+                        "generated_token_counts",
+                        "engine_stop_details",
+                    )
+                    responses = critic_output.get("responses")
+                    if (
+                        not isinstance(responses, Sequence)
+                        or isinstance(responses, (str, bytes))
+                        or len(responses) != len(grouped_rows)
+                    ):
+                        raise RuntimeError("Hindsight critic output lacks exact per-row raw responses")
+                    metadata_values: dict[str, Sequence[Any] | None] = {"responses": responses}
+                    missing_fields: list[str] = []
+                    for field in output_fields[1:]:
+                        values = critic_output.get(field)
+                        if (
+                            not isinstance(values, Sequence)
+                            or isinstance(values, (str, bytes))
+                            or len(values) != len(grouped_rows)
+                        ):
+                            metadata_values[field] = None
+                            missing_fields.append(field)
+                        else:
+                            metadata_values[field] = values
+                    schema_sha256 = _hindsight_critic_schema_sha256(critic_schema)
+                    request_max_tokens = int(request_sampling_params["max_tokens"])
+                    for index, row in enumerate(grouped_rows):
+                        response = critic_output["responses"][index]
+                        raw_response = str(response)
+                        generated_tokens = metadata_values["generated_token_counts"]
+                        stop_reasons = metadata_values["stop_reasons"]
+                        stop_details = metadata_values["engine_stop_details"]
+                        generated_token_count = (
+                            int(generated_tokens[index]) if generated_tokens is not None else None
+                        )
+                        finish_reason = stop_reasons[index] if stop_reasons is not None else None
+                        engine_stop_details = stop_details[index] if stop_details is not None else None
+                        raw_bytes = raw_response.encode("utf-8")
+                        preparse_event = _hindsight_critic_preparse_evidence(
+                            row=row,
+                            turn_count=turn_count,
+                            raw_response=raw_response,
+                            generated_token_count=generated_token_count,
+                            request_max_tokens=request_max_tokens,
+                            finish_reason=finish_reason,
+                            engine_stop_details=engine_stop_details,
+                            schema_sha256=schema_sha256,
+                            metadata_missing_fields=missing_fields,
+                        )
+                        self._append_pilot_accounting_event(preparse_event)
+                    if missing_fields:
+                        self._append_pilot_accounting_event(
+                            {
+                                "event": "hindsight_critic_generation_metadata_incomplete",
+                                "turn_count": turn_count,
+                                "prompt_count": len(grouped_rows),
+                                "trajectory_ids": [row["rollout_id"] for row in grouped_rows],
+                                "missing_fields": missing_fields,
+                                "responses_persisted_before_failure": True,
+                            }
+                        )
+                        raise RuntimeError(
+                            "Hindsight critic generation metadata missing after raw response persistence: "
+                            + ",".join(missing_fields)
+                        )
+                    for index, row in enumerate(grouped_rows):
+                        raw_response = str(responses[index])
+                        generated_token_count = int(metadata_values["generated_token_counts"][index])
+                        finish_reason = metadata_values["stop_reasons"][index]
+                        engine_stop_details = metadata_values["engine_stop_details"][index]
+                        raw_bytes = raw_response.encode("utf-8")
+                        row["critic_raw"] = raw_response.strip()
+                        row["critic_raw_response_sha256"] = hashlib.sha256(raw_bytes).hexdigest()
+                        row["critic_raw_response_byte_length"] = len(raw_bytes)
+                        row["critic_generated_token_count"] = generated_token_count
+                        row["critic_request_max_tokens"] = request_max_tokens
+                        row["critic_finish_reason"] = finish_reason
+                        row["critic_engine_stop_details"] = engine_stop_details
+                        row["critic_guided_decoding_schema_sha256"] = schema_sha256
+                        row["critic_expected_record_count"] = turn_count
+                        row["critic_actual_record_count"] = None
+                        row["critic_parse_valid"] = False
+                        row["critic_parse_error"] = None
                         try:
                             row["critic_records"] = parse_hindsight_credit(
-                                raw,
+                                raw_response.strip(),
                                 len(row["turns"]),
                                 HindsightCreditConfig(beta=0.5, criticality_clip=1.0),
                             )
+                            row["critic_actual_record_count"] = len(row["critic_records"])
+                            row["critic_parse_valid"] = True
+                            row["critic_parse_error"] = None
                             row["critic_valid"] = True
                         except Exception as exc:
                             row["critic_valid"] = False
-                            row["critic_fallback_reason"] = f"{type(exc).__name__}:{exc}"
+                            row["critic_parse_valid"] = False
+                            row["critic_parse_error"] = f"{type(exc).__name__}:{exc}"
+                            row["critic_fallback_reason"] = row["critic_parse_error"]
+                        self._append_pilot_accounting_event(
+                            {
+                                "event": "hindsight_critic_parse_completed",
+                                "task_id": str(row["task_id"]),
+                                "rollout_id": str(row["rollout_id"]),
+                                "turn_count": turn_count,
+                                "parse_valid": bool(row["critic_parse_valid"]),
+                                "parse_error": row["critic_parse_error"],
+                                "expected_record_count": turn_count,
+                                "actual_record_count": row["critic_actual_record_count"],
+                                "raw_response_sha256": row["critic_raw_response_sha256"],
+                            }
+                        )
             finally:
                 await self._destroy_engine_bundle(critic_engines, critic_pg, "CRITIC")
                 await self._restore_student_engines()
