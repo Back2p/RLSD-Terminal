@@ -68,7 +68,15 @@ class ModeAwareTokenizer:
         return self._tokenizer.apply_chat_template(*args, **kwargs)
 
     def __getattr__(self, name):
-        return getattr(self._tokenizer, name)
+        # Ray/cloudpickle may probe special methods (for example
+        # ``__setstate__``) before restoring instance attributes.  Do not let
+        # that probe recurse back through ``__getattr__`` while ``_tokenizer``
+        # is not present yet.
+        try:
+            tokenizer = object.__getattribute__(self, "_tokenizer")
+        except AttributeError:
+            raise AttributeError(name) from None
+        return getattr(tokenizer, name)
 
 
 def mode_aware_engine_input(prompt_token_ids: list[int], trajectory_id: str, sampling: dict[str, Any]) -> dict[str, Any]:

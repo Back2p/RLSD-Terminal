@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 import json
 
+import cloudpickle
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -186,6 +187,19 @@ def test_thinking_mode_proxy_propagates_native_flag_on_every_template_call():
         assert [kwargs["enable_thinking"] for _, kwargs in tokenizer.calls] == [expected, expected, expected]
     with pytest.raises(ValueError, match="conflicting enable_thinking"):
         ModeAwareTokenizer(_FakeTokenizer(), "thinking_off").apply_chat_template([], enable_thinking=True)
+
+
+def test_mode_aware_tokenizer_cloudpickle_roundtrip_and_uninitialized_probe():
+    # Ray's actor transport probes special methods before restoring object
+    # state; an uninitialized proxy must report a normal missing attribute.
+    uninitialized = ModeAwareTokenizer.__new__(ModeAwareTokenizer)
+    with pytest.raises(AttributeError):
+        getattr(uninitialized, "__setstate__")
+
+    proxy = ModeAwareTokenizer(_FakeTokenizer(), "thinking_on")
+    restored = cloudpickle.loads(cloudpickle.dumps(proxy))
+    assert restored.apply_chat_template([], tokenize=True) == [101, 102]
+    assert restored._tokenizer.calls[0][1]["enable_thinking"] is True
 
 
 def test_mode_aware_engine_input_uses_pre_rendered_ids_and_blocks_rerender():
