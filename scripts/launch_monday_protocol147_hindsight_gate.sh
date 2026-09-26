@@ -4,18 +4,18 @@ set -euo pipefail
 ROOT=/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d
 REPO_ROOT=$ROOT/repo
 RUNTIME_ROOT=/mnt/data/ywj/rlsd_terminal_runtime08
-OVERLAY_ROOT=$ROOT/runtime_overlay_protocol147_8293a98_fix2
+OVERLAY_ROOT=$ROOT/runtime_overlay_protocol147_a09ec52_retry1
 ROW_ALIGNMENT_ROOT=$ROOT/row_alignment_recovery_143_v1
 ROW_ALIGNMENT_SKYRL_ROOT=$ROW_ALIGNMENT_ROOT/skyrl-train
 ROW_ALIGNMENT_VERIFIER=$ROW_ALIGNMENT_ROOT/verify_monday_row_alignment_overlay.py
-CONFIG_DIR=$ROOT/configs/protocol147_hindsight_critic1024
+CONFIG_DIR=$ROOT/configs/protocol147_hindsight_critic1024_retry1
 CONFIG_PATH=$CONFIG_DIR/hindsight.json
 ATTEMPT_MANIFEST=$CONFIG_DIR/attempt_manifest.json
 PREPARATION_REPORT=$CONFIG_DIR/preparation_preflight.json
 PREFLIGHT_REPORT=$ROOT/protocol147_hindsight_critic_budget_20260927/HINDSIGHT_CRITIC_OUTPUT_BUDGET_PREFLIGHT.json
-RUN_ROOT=$ROOT/runs/dev4_protocol147_hindsight/gate/hindsight_critic1024
-LOG_PATH=$ROOT/logs/dev4_gate/hindsight_protocol147_critic1024.log
-SCRATCH_ROOT=/mnt/data/ywj/m147_hindsight_critic1024
+RUN_ROOT=$ROOT/runs/dev4_protocol147_hindsight/gate/hindsight_critic1024_retry1
+LOG_PATH=$ROOT/logs/dev4_gate/hindsight_protocol147_critic1024_retry1.log
+SCRATCH_ROOT=/mnt/data/ywj/m147_hindsight_critic1024_retry1
 MODEL_PATH=/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B
 MODEL_CONFIG=$MODEL_PATH/config.json
 DATA_PATH=$ROOT/prepared/dev4_seed17.parquet
@@ -33,7 +33,7 @@ EXPECTED_PURE_PASS_SHA=4e91a3f99ee5218ecc61c8264b31e349042729034212e9edb40a09b5a
 HELPER_ROOT=/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64
 PYTHON=$RUNTIME_ROOT/venv/bin/python
 ACTIVE_SKYRL_ROOT=$RUNTIME_ROOT/tmp/skyrl-upstream/skyrl-train/skyrl_train
-RAY_TMPDIR=/tmp/m147h
+RAY_TMPDIR=/tmp/m147h_retry1
 AUTHORITATIVE_MAIN=d7cf4cffe3a3d68916b6de00f025e03eb4bce7fd
 
 for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT" "$RAY_TMPDIR"; do
@@ -50,7 +50,7 @@ done
 [[ "$(sha256sum "$REPO_ROOT/src/terminal_rlsd/hindsight_credit.py" | awk '{print $1}')" == "$EXPECTED_CREDIT_SOURCE_SHA" ]]
 [[ "$(sha256sum "$DATA_PATH" | awk '{print $1}')" == "$EXPECTED_DATA_SHA" ]]
 [[ "$(sha256sum "$SOURCE_PROVENANCE_BASE" | awk '{print $1}')" == "$EXPECTED_SOURCE_PROVENANCE_SHA" ]]
-[[ "$(sha256sum "$CONFIG_DIR/config_manifest.json" | awk '{print $1}')" == "$EXPECTED_CONFIG_MANIFEST_SHA" ]]
+[[ "$(sha256sum "$ROOT/configs/dev4_common_worker_identity_74c5b8e/config_manifest.json" | awk '{print $1}')" == "$EXPECTED_CONFIG_MANIFEST_SHA" ]]
 [[ "$(sha256sum "$CONFIG_DIR/../dev4_common_worker_identity_74c5b8e/hindsight.json" | awk '{print $1}')" == "$EXPECTED_SOURCE_CONFIG_SHA" ]]
 [[ "$(sha256sum "$MODEL_CONFIG" | awk '{print $1}')" == "$EXPECTED_MODEL_CONFIG_SHA" ]]
 [[ "$(sha256sum "$ROW_ALIGNMENT_SKYRL_ROOT/skyrl_train/training_batch.py" | awk '{print $1}')" == "c0bf97683793296bf705f3358a7a8e26b1c6d1b413d10ccfa7b352173063cd53" ]]
@@ -68,7 +68,7 @@ pre=json.loads(Path(preflight_path).read_text())
 sha=lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
 actual=sha(config_path)
 assert m["status"]=="PRELAUNCH_VALIDATED_NOT_STARTED"
-assert m["attempt_id"]=="hindsight_protocol147_critic1024_dev4_seed17_20260927"
+assert m["attempt_id"]=="hindsight_protocol147_critic1024_retry1_dev4_seed17_20260927"
 assert m["authorization"]["authoritative_main_commit"]==authoritative_main
 assert m["preflight"]["marker"]=="HINDSIGHT_CRITIC_OUTPUT_BUDGET_PREFLIGHT_PASS"
 assert m["preflight"]["report_sha256"]==sha(preflight_path)
@@ -169,7 +169,7 @@ export TORCH_HOME=$RUN_ROOT/cache/torch
 export PYTHONUNBUFFERED=1
 
 {
-  echo "attempt_id=hindsight_protocol147_critic1024_dev4_seed17_20260927"
+  echo "attempt_id=hindsight_protocol147_critic1024_retry1_dev4_seed17_20260927"
   echo "started_utc=$(date -u -Is)"
   echo "server_base_head=$BASE_HEAD"
   echo "server_repo_status=clean"

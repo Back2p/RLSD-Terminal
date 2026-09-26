@@ -25,7 +25,7 @@ EXEC_ROOT = Path(
     "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d"
 )
 CONFIG_DIR = EXEC_ROOT / "configs/dev4_common_worker_identity_74c5b8e"
-OVERLAY_ROOT = EXEC_ROOT / "runtime_overlay_protocol147_8293a98_fix2"
+OVERLAY_ROOT = EXEC_ROOT / "runtime_overlay_protocol147_a09ec52_retry1"
 ARTIFACT_ROOT = EXEC_ROOT / "protocol147_hindsight_critic_budget_20260927"
 RUNTIME_ROOT = Path("/mnt/data/ywj/rlsd_terminal_runtime08")
 SKYRL_ROOT = RUNTIME_ROOT / "tmp/skyrl-upstream/skyrl-train"
@@ -51,6 +51,14 @@ OLD_HINDSIGHT_ATTEMPTS = (
         / "runs/dev4_common_worker_gate_74c5b8e/gate/hindsight_actor_mask_startupfix1/metrics/accounting.jsonl",
         "classification": "preserved_engineering_attempt_not_method_gate_pass",
     },
+    {
+        "attempt_id": "hindsight_protocol147_critic1024_dev4_seed17_20260927",
+        "manifest": EXEC_ROOT
+        / "configs/protocol147_hindsight_critic1024/attempt_manifest.json",
+        "accounting": EXEC_ROOT
+        / "runs/dev4_protocol147_hindsight/gate/hindsight_critic1024/metrics/accounting.jsonl",
+        "classification": "preserved_pre_model_launcher_config_manifest_path_validation_failure",
+    },
 )
 EXPECTED_MAIN = "d7cf4cffe3a3d68916b6de00f025e03eb4bce7fd"
 EXPECTED_BASE_REPO = "e8bac9460466da7747625ce764677ca15a062398"
@@ -62,15 +70,15 @@ EXPECTED_PROVENANCE_SHA256 = "97943a4965400132b0ab5511de3f67e530c9da3a0867d5325b
 EXPECTED_PURE_PASS_SHA256 = "4e91a3f99ee5218ecc61c8264b31e349042729034212e9edb40a09b5af6df004"
 EXPECTED_QWEN_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
 DISK_GUARD_BYTES = 1_100_000_000_000
-ATTEMPT_ID = "hindsight_protocol147_critic1024_dev4_seed17_20260927"
-VARIANT = "protocol147_critic1024"
-RUN_ROOT = EXEC_ROOT / "runs/dev4_protocol147_hindsight/gate/hindsight_critic1024"
-LOG_PATH = EXEC_ROOT / "logs/dev4_gate/hindsight_protocol147_critic1024.log"
-SCRATCH_ROOT = Path("/mnt/data/ywj/m147_hindsight_critic1024")
-RAY_TMP_ROOT = Path("/tmp/m147h")
-ATTEMPT_CONFIG = EXEC_ROOT / "configs/protocol147_hindsight_critic1024/hindsight.json"
-ATTEMPT_MANIFEST = EXEC_ROOT / "configs/protocol147_hindsight_critic1024/attempt_manifest.json"
-PREPARATION_REPORT = EXEC_ROOT / "configs/protocol147_hindsight_critic1024/preparation_preflight.json"
+ATTEMPT_ID = "hindsight_protocol147_critic1024_retry1_dev4_seed17_20260927"
+VARIANT = "protocol147_critic1024_retry1"
+RUN_ROOT = EXEC_ROOT / "runs/dev4_protocol147_hindsight/gate/hindsight_critic1024_retry1"
+LOG_PATH = EXEC_ROOT / "logs/dev4_gate/hindsight_protocol147_critic1024_retry1.log"
+SCRATCH_ROOT = Path("/mnt/data/ywj/m147_hindsight_critic1024_retry1")
+RAY_TMP_ROOT = Path("/tmp/m147h_retry1")
+ATTEMPT_CONFIG = EXEC_ROOT / "configs/protocol147_hindsight_critic1024_retry1/hindsight.json"
+ATTEMPT_MANIFEST = EXEC_ROOT / "configs/protocol147_hindsight_critic1024_retry1/attempt_manifest.json"
+PREPARATION_REPORT = EXEC_ROOT / "configs/protocol147_hindsight_critic1024_retry1/preparation_preflight.json"
 PREFLIGHT_REPORT = ARTIFACT_ROOT / "HINDSIGHT_CRITIC_OUTPUT_BUDGET_PREFLIGHT.json"
 LAUNCH_SCRIPT = OVERLAY_ROOT / "scripts/launch_monday_protocol147_hindsight_gate.sh"
 PREFLIGHT_SCRIPT = OVERLAY_ROOT / "scripts/preflight_monday_hindsight_critic_budget.py"
@@ -273,7 +281,7 @@ def main() -> None:
     config = copy.deepcopy(source_config)
     replacements = [0]
     config = replace_prefix(config, str(source_run_root), str(run_root), replacements)
-    config["trainer"]["run_name"] = "formal_v23_monday_gate_hindsight_protocol147_critic1024_dev4_seed17"
+    config["trainer"]["run_name"] = "formal_v23_monday_gate_hindsight_protocol147_critic1024_retry1_dev4_seed17"
     restored = copy.deepcopy(config)
     restored = replace_prefix(restored, str(run_root), str(source_run_root), [0])
     restored["trainer"]["run_name"] = source_config["trainer"]["run_name"]
