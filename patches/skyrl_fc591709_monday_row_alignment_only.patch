@@ -1,0 +1,45 @@
+diff --git a/skyrl-train/skyrl_train/training_batch.py b/skyrl-train/skyrl_train/training_batch.py
+--- a/skyrl-train/skyrl_train/training_batch.py
++++ b/skyrl-train/skyrl_train/training_batch.py
+@@ -8,5 +8,18 @@ from typing import TypedDict, Dict, Any, List, Optional, Generic, TypeVar
+ DictType = TypeVar("DictType")
+ 
+ 
++# These metadata values are keyed one-for-one with TensorBatch rows in the
++# Monday RLSD worker. Other metadata, including run-level lists, is opaque.
++MONDAY_ROW_ALIGNED_METADATA_KEYS = frozenset(
++    {
++        "uids",
++        "turn_metadata",
++        "teacher_target_response_ids",
++        "turn_credit_records",
++        "turn_credit_values",
++    }
++)
++
++
+ # NOTE (sumanthrh): This is inspired by `TensorDict` but is much simpler.
+ class TensorBatch(dict, Generic[DictType]):
+@@ -221,6 +221,21 @@ class TensorBatch(dict, Generic[DictType]):
+                     # `None` values are not chunked
+                     chunk_data[key] = value
+             chunk = self.__class__(chunk_data)
+-            chunk.metadata = self.metadata
++            end = min(i + chunk_size, self.batch_size)
++            parent_metadata = self.metadata or {}
++            chunk_metadata = {}
++            for key, value in parent_metadata.items():
++                if key in MONDAY_ROW_ALIGNED_METADATA_KEYS and value is not None:
++                    if not isinstance(value, list):
++                        raise TypeError(f"Row-aligned metadata {key!r} must be a list")
++                    if len(value) != self.batch_size:
++                        raise ValueError(
++                            f"Row-aligned metadata {key!r} has {len(value)} rows; "
++                            f"expected {self.batch_size}"
++                        )
++                    chunk_metadata[key] = value[i:end]
++                else:
++                    chunk_metadata[key] = value
++            chunk.metadata = chunk_metadata
+             chunks.append(chunk)
+         return chunks
