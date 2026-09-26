@@ -1,178 +1,174 @@
-# CURRENT TASK — Certify RLSD Identity in Common Worker, Finish Gate, Then Train
+# CURRENT TASK — Repair PURE_RLSD Row Alignment, Retry Once, Then Finish Gate
 
 > Weekend controlled-training priority:
 > `docs/140_WEEKEND_CONTROLLED_TRAINING_AND_TERMINAL_BENCH_PRIORITY.md`
 >
-> Worker identity recovery:
+> Common-worker identity protocol:
 > `docs/142_RLSD_WORKER_IDENTITY_EVIDENCE_RECOVERY.md`
 >
-> Common-worker code commit:
-> `74c5b8efc7eeeece122fd2c18af1e890f4907112`
+> PURE_RLSD row-alignment recovery:
+> `docs/143_PURE_RLSD_ROW_ALIGNMENT_RECOVERY.md`
 >
-> Worker-identity tests commit:
-> `af69be5c3a8be6892baf26cfafc5e1e7a07e437e`
->
-> Recovery protocol commit:
-> `06f6b6a3a948c3e2ea2dd22b8ed4b3ce7ce5c491`
+> Row-alignment recovery commit:
+> `1dc7aafdcc866919e4939646b65ae4e58c1cbee5`
 
 ## Current state
 
-GRPO previously passed under the old default-worker path.
+Latest fresh PURE_RLSD DEV4 gate completed:
 
-PURE_RLSD certification attempt #2 completed:
-
-- target generation requests = 106
-- rollouts = 16 / 16
-- reward1 / reward0 = 8 / 8
+- 16 / 16 fresh rollouts
+- target generation requests = 111
 - critic calls = 0
-- teacher forward = reached
-- teacher-logp evidence shards = 32
-- nontrivial finite token reweighting = 392 / 2048 positions
-- optimizer updates = exactly 1
+- recorded teacher forwards = 0
+- completed optimizer updates = 0
 
-The attempt then failed because the trainer did not receive the required
-worker-returned identity attestation:
+It failed before token-value comparison in the common-worker pre-optimizer
+identity guard:
 
-`terminal_rlsd/teacher_target_ids_equal_student`
+`teacher tensor batch does not align with target identity rows`
 
-This is classified as:
+Classification:
 
-`METHOD_GATE_EVIDENCE_CONTRACT_INCOMPLETE`
+`RLSD_BATCH_ROW_ALIGNMENT_BLOCKED`
 
-There is currently no evidence of a true token mismatch.
+This is NOT evidence of a true token mismatch.
 
-HINDSIGHT and HINDSIGHT_RLSD have not started.
+Do not report token-value disagreement.
 
-Seed17 controlled training, DEV6 evaluation, and Terminal-Bench have not
-started.
+The failed attempt remains isolated engineering evidence.
 
-## A. Synchronize authoritative common-worker repair
+HINDSIGHT, HINDSIGHT_RLSD, and seed17 training remain NOT_STARTED.
 
-1. Use GitHub plugin authoritative main.
-2. Verify latest main contains:
-   - `74c5b8e`
-   - `af69be5`
-   - `06f6b6a`
-3. If GPU server git authentication remains unavailable, use the already
-   authorized verified runtime-overlay transfer flow.
-4. Transfer the exact authoritative
-   `scripts/turn_credit_pilot_train.py` and required tests/protocol metadata.
-5. Record:
-   - server base HEAD
-   - authoritative commit
-   - local SHA256
-   - remote SHA256
-6. Require exact SHA256 equality before GPU launch.
+## A. Repair only row-aligned metadata transport
 
-## B. Model-free common-worker preflight
+1. Fetch latest main.
+2. Verify pinned SkyRL remains:
+   `fc591709e31e215c0147db748cb03208bb1c9e8b`
+3. Inspect the ACTIVE runtime imported by Ray workers, not merely the committed
+   patch file.
+4. Verify whether active `TensorBatch.chunk()` still copies metadata unchanged.
+5. Apply the existing committed Monday metadata-slicing semantics or an
+   equivalent project-owned runtime overlay.
+6. Do not modify tensors, ordering, masks, advantages, loss math, teacher
+   guidelines, model, H8, SP2, TP4, seeds, or optimizer settings.
+7. Do not weaken or bypass the identity guard.
 
-7. Run:
-   - `tests/test_monday_teacher_identity_metadata.py`
-   - `tests/test_monday_worker_identity.py`
-   - existing terminal-RLSD alignment/credit tests
-   - py_compile on the Monday adapter
-8. Verify prompt isolation remains PASS.
-9. Verify the Monday `_setup_trainer` uses the project custom policy worker
-   for ALL four methods, including GRPO and PURE_RLSD.
-10. Verify worker-side identity evidence is persisted BEFORE
-    `super().training_step(...)`.
-11. Verify the worker directly compares:
-    - metadata target IDs
-    - actual teacher tensor target suffix
-    - actual student tensor response region
-    against the sampled rollout response IDs.
-12. Verify real mismatches fail closed.
+Required row-aligned keys include at least:
 
-If any fail:
+- uids
+- turn_metadata
+- teacher_target_response_ids
+- turn_credit_records when present
+- turn_credit_values when present
 
-`MONDAY_COMMON_WORKER_IDENTITY_PREFLIGHT_BLOCKED`
+## B. Mandatory model-free 16 -> 8 -> 1 proof
 
-STOP.
+8. Construct 16 distinguishable synthetic rows.
+9. Prove exact DP-equivalent chunking:
+   - 16 global rows
+   - shard0 rows0..7
+   - shard1 rows8..15
+   - tensors and all row metadata remain identical by row identity.
+10. Then chunk every 8-row shard at microbatch size1.
+11. For every resulting microbatch require:
+    - teacher tensor rows = 1
+    - student tensor rows = 1
+    - turn_metadata rows = 1
+    - teacher_target rows = 1
+    - exact task/rollout/sample identity match.
+12. Repeat with turn_credit_records / turn_credit_values populated.
+13. Add a deliberate misalignment negative test and require fail closed.
+14. Record:
+    `MONDAY_ROW_ALIGNMENT_16_TO_8_TO_1_PREFLIGHT_PASS`
 
-## C. Revalidate GRPO on the common-worker path
+## C. Prove active runtime identity
 
-13. Reinitialize exact Qwen3-8B.
-14. Run ONE fresh GRPO DEV4 gate:
-    - same frozen DEV4
-    - SP2 policy sequence parallel
-    - vLLM TP4
+15. Record SHA256 of active runtime:
+    - training_batch.py
+    - worker_utils.py
+    - authoritative Monday adapter
+16. Record exact overlay/diff implementing row slicing.
+17. Commit/push evidence and reverse-verify from GitHub main.
+18. Model-free GRPO regression:
+    - tensors/shapes unchanged
+    - no teacher/critic path
+    - scientific/optimizer config unchanged.
+19. If the repair touches anything beyond metadata transport, STOP and rerun
+    GRPO before PURE_RLSD.
+
+## D. Exactly one fresh PURE_RLSD retry is authorized
+
+20. After A-C PASS, reinitialize exact Qwen3-8B.
+21. Run ONE completely fresh PURE_RLSD DEV4 gate.
+22. Same:
+    - frozen DEV4
+    - frozen guidelines
+    - common-worker SP2/TP4 profile
     - H8
-    - 16 fresh trajectories
-    - exactly one optimizer update target
-15. GRPO must have:
-    - no teacher forward
-    - no critic call
-    - finite policy training
-    - exactly one optimizer update
-16. Do not merge with the earlier GRPO gate.
-17. If PASS, freeze the common-worker runtime path.
+    - 16 fresh rollouts
+    - one optimizer-update target
+23. Do not reuse any prior PURE_RLSD rollouts or weights.
 
-## D. Fresh PURE_RLSD certification attempt
+For every actual RLSD microbatch require before parent training:
 
-18. Reinitialize exact Qwen3-8B.
-19. Run ONE fresh PURE_RLSD DEV4 gate under the SAME common-worker/SP2/TP4
-    profile.
-20. Do not reuse either earlier PURE_RLSD attempt's rollouts or updated weights.
-21. Require:
-    - 16 / 16 fresh rollouts
-    - pre-optimizer identity evidence persisted
-    - metadata target IDs == sampled response IDs
-    - actual teacher tensor target IDs == sampled response IDs
-    - actual student tensor response IDs == sampled response IDs
-    - teacher forward reached
-    - missing-oracle ratio = 0
-    - critic calls = 0
-    - nontrivial finite RLSD token reweighting
-    - observation/non-action actor-credit mask zero
-    - finite policy loss
-    - exactly one optimizer update
-    - all returned identity attestations = 1
+- teacher tensor row count == target metadata row count == turn metadata row count
+- metadata target IDs == sampled response IDs
+- teacher tensor target IDs == sampled response IDs
+- student tensor response IDs == sampled response IDs
 
-If a true token/tensor mismatch occurs:
+Persist identity evidence before teacher/loss/optimizer path.
+
+## E. PASS / STOP
+
+PURE_RLSD PASS additionally requires:
+
+- teacher forward actually executed
+- critic calls = 0
+- finite teacher/student log-probs
+- nontrivial finite token reweighting > 0
+- observation/non-action actor-credit zero
+- finite policy loss
+- exactly one completed optimizer update
+- all identity attestations returned = 1
+
+If row alignment fails again:
+
+STOP:
+`PURE_RLSD_ROW_ALIGNMENT_RETRY_EXHAUSTED`
+
+If rows align but token values truly differ:
 
 STOP:
 `PURE_RLSD_TRUE_TOKEN_IDENTITY_BLOCKED`
 
-Preserve exact token rows/diff; do not weaken the check.
+Do not weaken either check.
 
-## E. Finish remaining method gate
+## F. Continue immediately after PURE_RLSD PASS
 
-22. After PURE_RLSD PASS, run HINDSIGHT under the SAME common-worker SP2
-    profile.
-23. Then run HINDSIGHT_RLSD under the SAME profile.
-24. HINDSIGHT_RLSD must satisfy the same pre-optimizer tensor identity proof.
-25. Require one valid optimizer update and all existing mechanism diagnostics
-    for each.
-26. Once all four methods PASS, record:
+24. Run HINDSIGHT method gate.
+25. Run HINDSIGHT_RLSD method gate under the same common-worker profile.
+26. HINDSIGHT_RLSD must also pass row/token identity proof.
+27. Once all four arms PASS:
     `MONDAY_PILOT_METHOD_GATE_PASS`
-
-## F. Immediately run controlled train36
-
-27. Do not wait for another Supervisor round-trip.
-28. Start seed17 complete quartet:
+28. Immediately run seed17 N=36 quartet:
     - GRPO
     - PURE_RLSD
     - HINDSIGHT
     - HINDSIGHT_RLSD
-29. Same train36, same Qwen3-8B initialization, same common-worker SP2/TP4
-    runtime, same rollout/optimizer budget.
-30. Per method:
-    - 9 updates
-    - 144 trajectories
-31. Validate all four final exports.
-32. Run frozen DEV6 evaluation for BASE + all four seed17 checkpoints.
-33. Then use measured wall time to decide complete seed41 / seed73 quartets and
-    reserve time for the frozen Terminal-Bench mini under Protocol 140.
+29. 9 updates / 144 trajectories per method.
+30. Validate final exports.
+31. Run frozen DEV6 evaluation.
+32. Generate Monday result pack.
 
 ## Hard rules
 
-- failed attempts are engineering evidence only
-- no old/new rollout mixing
-- no continuation from failed-gate updated weights
 - exact Qwen3-8B only
+- no old/new rollout mixing
+- no continuation from failed-gate weights
 - no Batch-3
-- no method-specific worker/runtime profile differences
 - no blind
-- no Terminal-Bench tuning
-- no larger teacher/scorer before controlled baseline
+- no method-specific runtime profile changes
+- no identity-guard weakening
+- no silent retry beyond the single authorized fresh PURE_RLSD retry
+- global_step labels are not optimizer-update evidence
 - storage guard remains 1.1 TB
