@@ -998,6 +998,28 @@ def build_experiment_classes():
             tokenizer = super().get_tokenizer(padding_side=padding_side)
             return ModeAwareTokenizer(tokenizer, "current_thinking")
 
+        def get_train_dataset(self):
+            # The Stage0A mode-aware tokenizer is a proxy around a fast
+            # tokenizer.  The pinned BasePPOExp hard-codes eight dataset
+            # filter workers; dill recursively probes this proxy before its
+            # wrapped tokenizer is restored.  A single process preserves the
+            # exact prompt/tokenization semantics and avoids that unsafe
+            # serialization path for this four-row DEV gate and 36-row pilot.
+            from skyrl_train.dataset.dataset import PromptDataset
+
+            dataset = PromptDataset(
+                self.cfg.data.train_data,
+                self.tokenizer,
+                self.cfg.trainer.max_prompt_length,
+                num_workers=1,
+            )
+            if len(dataset) < int(self.cfg.trainer.train_batch_size):
+                raise RuntimeError(
+                    "Monday pilot training dataset is smaller than the frozen train batch: "
+                    f"{len(dataset)} < {self.cfg.trainer.train_batch_size}"
+                )
+            return dataset
+
         def _make_engine_pg(self, cfg):
             from ray.util.placement_group import placement_group
             from skyrl_train.utils import get_ray_pg_ready_with_timeout
