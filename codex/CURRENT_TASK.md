@@ -43,10 +43,15 @@ Ray initialization before any target-model request because the Unix socket
 path was 110 bytes (Linux limit: 107); the append-only startup-failure record
 is `docs/evidence/formal_v23/monday_n36_pilot/method_gates/hindsight_actor_mask_gate1_startup_failure.json`.
 This is not a HINDSIGHT method-gate result and consumed zero model calls,
-rollouts, critic calls, teacher forwards, or optimizer updates. Correct only
-the temporary-path environment, freeze a distinct fresh attempt, then run the
-HINDSIGHT gate. HINDSIGHT_RLSD and seed17 train36 remain NOT_STARTED. Continue
-the frozen order without re-running PURE_RLSD.
+rollouts, critic calls, teacher forwards, or optimizer updates. A distinct
+fresh attempt, `hindsight_actor_mask_startupfix1_dev4_20260926`, now uses only
+the short temporary-path correction, passed model-free preflight, and has its
+config and attempt manifest frozen in
+`docs/evidence/formal_v23/monday_n36_pilot/method_gates/hindsight_actor_mask_startupfix1.*`.
+The manifest records zero prelaunch counters; reverse-verify its GitHub main
+hashes and the transferred runtime files before launching the HINDSIGHT gate.
+HINDSIGHT_RLSD and seed17 train36 remain NOT_STARTED. Continue the frozen
+order without re-running PURE_RLSD.
 
 ## Completed actor-mask evidence contract
 
