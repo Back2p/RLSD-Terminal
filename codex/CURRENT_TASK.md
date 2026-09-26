@@ -12,6 +12,9 @@
 > Stage-A IPC path correction:
 > `docs/136_MONDAY_DEV4_TMPDIR_IPC_PATH_CORRECTION.md`
 >
+> Stage-A Ray socket path correction:
+> `docs/137_MONDAY_STAGE_A_RAY_SOCKET_PATH_CORRECTION.md`
+>
 > Recovery protocol commit:
 > `e829de11d7f55c5a5f2a96a7daa97aed541e4284`
 
@@ -36,7 +39,10 @@ Recorded GRPO startup failures:
 - tokenizer proxy serialization recursion;
 - FSDP initialization CUDA OOM;
 - Stage-A vLLM ZMQ IPC path exceeded the 107-byte AF_UNIX limit before any
-  generation request; see `docs/136_MONDAY_DEV4_TMPDIR_IPC_PATH_CORRECTION.md`.
+  generation request; see doc 136;
+- after shortening `TMPDIR`, Ray's plasma-store AF_UNIX path still exceeded
+  107 bytes because `RAY_TMPDIR` remained too long; this failed in `ray.init`
+  before actor/model initialization; see doc 137.
 
 No valid method-gate result exists yet.
 
@@ -76,12 +82,11 @@ Batch-3 remains deferred.
 11. Run focused tests / py_compile / git diff --check.
 12. Commit/push the Stage-A engineering amendment before the GPU retry.
 13. Preserve the failed attempt log and do not reuse its run directory.
-14. Use the new attempt-specific DEV4 gate configs committed with doc 136;
+14. Use the new attempt-specific DEV4 gate configs committed with doc 137;
     verify their shared normalized config hash equals the frozen Stage-A hash.
-15. Use a fresh short per-attempt Ray root and set `TMPDIR`, `TMP`, and `TEMP`
-    to a short path beneath it, following the existing Task16 runner convention.
-    This only corrects the IPC socket path; keep TP=4 and all scientific and
-    Stage-A memory settings unchanged.
+15. Use the fresh short Ray root and matching short `TMPDIR`, `TMP`, and `TEMP`
+    specified in doc 137, following the existing Task16 runner convention.
+    Keep TP=4 and all scientific and Stage-A memory settings unchanged.
 16. From a clean Ray/GPU state, run GRPO DEV4 one-update gate. Stage B is
     permitted only if this produces a reproducible FSDP initialization OOM.
 
@@ -144,6 +149,6 @@ Do not reduce model size, task count, N, rollouts, or use Qwen3-1.7B.
 - no student guideline leakage
 - no method-specific runtime profile differences
 - no silent retry beyond the staged recovery and the explicitly recorded,
-  non-scientific IPC-path correction in doc 136
+  non-scientific IPC/Ray socket path corrections in docs 136-137
 
 Storage guard remains 1.1 TB.
