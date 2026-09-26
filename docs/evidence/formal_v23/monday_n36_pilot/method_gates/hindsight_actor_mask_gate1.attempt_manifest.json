@@ -1,0 +1,126 @@
+{
+  "actor_mask_evidence": {
+    "adapter_sha256": "4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855",
+    "no_model_calls_or_optimizer_updates": true,
+    "preflight_report_sha256": "d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd",
+    "preflight_script_sha256": "d550709fe141a8fd7d2b8e8c383d1ce1fb95e7a793bda3444b48845efa53b4d7",
+    "required_for_this_method": false,
+    "status": "PURE_RLSD_ACTOR_MASK_EVIDENCE_PREFLIGHT_PASS"
+  },
+  "attempt_config": {
+    "config_sha256": "a504c29027f2ba59e0c74fc3329cd9dd6c859be3dd7d114fdda6717bee5b6905",
+    "config_sha256_expected": "a504c29027f2ba59e0c74fc3329cd9dd6c859be3dd7d114fdda6717bee5b6905",
+    "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/dev4_common_worker_identity_74c5b8e/hindsight_actor_mask_gate1.json"
+  },
+  "attempt_id": "hindsight_actor_mask_gate1_dev4_20260926",
+  "attempt_paths": {
+    "launch_script_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/actor_mask_evidence_4529511/launch_monday_followon_actor_mask_gate.sh",
+    "launch_script_sha256": "5f2aea9e6fd9cd4293628bb0d37fa33dd3e00bddc7f6ca878597246c652ed16a",
+    "log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/logs/dev4_gate/hindsight_actor_mask_gate1.common-worker-74c5b8e.log",
+    "prepare_script_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/actor_mask_evidence_4529511/prepare_monday_followon_actor_mask_gate_v3.py",
+    "prepare_script_sha256": "a618933ad1c3aac49f1d4b5d817493f9735d1a9429f73d52530fedeb0bacc634",
+    "run_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/dev4_common_worker_gate_74c5b8e/gate/hindsight_actor_mask_gate1",
+    "scratch_root": "/mnt/data/ywj/m36_cwg_74c5b8e_hindsight_actor_mask_gate1"
+  },
+  "attempt_variant": "actor_mask_gate1",
+  "authorization": {
+    "actor_mask_evidence_commit": "45295111b740630f04e4dbe093aa2774f6859fb0",
+    "actor_mask_recovery_protocol_commit": "f95c8e31a72e9fd67c52e9dc346ce132192f4379",
+    "current_task_file_origin_commit": "7bd7e9ad7a4fca624a3490408637b0be1370f2cc",
+    "current_task_main_commit": "7bd7e9ad7a4fca624a3490408637b0be1370f2cc",
+    "recovery_protocol_commit": "1dc7aafdcc866919e4939646b65ae4e58c1cbee5",
+    "row_alignment_code_commit": "96eeeda99d166cc022ebb35f695c7abe666c3d16",
+    "row_alignment_protocol_commit": "1dc7aafdcc866919e4939646b65ae4e58c1cbee5",
+    "worker_code_commit": "74c5b8efc7eeeece122fd2c18af1e890f4907112",
+    "worker_test_commit": "af69be5c3a8be6892baf26cfafc5e1e7a07e437e"
+  },
+  "counters_before_launch": {
+    "gate_blind_evaluation_trajectories": 0,
+    "gate_critic_calls": 0,
+    "gate_formal_evaluation_trajectories": 0,
+    "gate_model_calls": 0,
+    "gate_optimizer_updates": 0,
+    "gate_target_model_reward_rollouts": 0,
+    "gate_teacher_forwards": 0
+  },
+  "frozen_evidence": {
+    "dev4_dev6_split_sha256": "519cd8958601fe093db5f4abc7296d9beeac559a13f0a46d7167d0b7e96e82f1",
+    "guideline_manifest_sha256": "b090fe919d968fbacfbebc0af7e213318d1a4ac931192a2e88bbc37eefc9d8b1",
+    "prompt_isolation_preflight_sha256": "34306e902a88d48aba60ee33f5c64a37d3c7de69cc8ba7a14ed3626d31ec821"
+  },
+  "frozen_profile": {
+    "attempt_method": "hindsight",
+    "dev4_dataset_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/prepared/dev4_seed17.parquet",
+    "dev4_dataset_sha256": "490cca4034453cbb8a6e024ef9e6c1ad7d7c7d40b64beaeaf739a34de0e4c5a6",
+    "fresh_gate_rollouts_target": 16,
+    "horizon": 8,
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "optimizer_updates_target": 1,
+    "policy_sequence_parallel_size": 2,
+    "ray_tmp_root": "/tmp/rg_actor_mask_hindsight_gate1_4529511",
+    "resume_mode": "none",
+    "rollouts_are_fresh": true,
+    "rollouts_per_task": 4,
+    "seed": 17,
+    "vllm_tensor_parallel_size": 4,
+    "weights_initialized_from_exact_model": true
+  },
+  "method": "hindsight",
+  "overlay": {
+    "active_training_batch_sha256": "46e9ed973b134f94885c16b52806b0daf001f8cf59e0aa892ce1bef7128a5c3d",
+    "actor_mask_evidence_commit": "45295111b740630f04e4dbe093aa2774f6859fb0",
+    "actor_mask_preflight_report_sha256": "d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd",
+    "actor_mask_preflight_script_sha256": "d550709fe141a8fd7d2b8e8c383d1ce1fb95e7a793bda3444b48845efa53b4d7",
+    "overlay_verifier_sha256": "646ba0e4d1c722175cdd49fd084aede7f0bf59a62d0c28da8f82ae83d7199372",
+    "protocol_142_sha256": "6bcdd09e14db835c06de7d184d739ae1964b1b75822212883c3556b08e0c816a",
+    "remote_overlay_manifest_sha256": "20db4776d0f43b748f248224593db5d8de73ec01e9cbe7412b17d42dc4eab0e6",
+    "remote_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runtime_overlay_actor_mask_4529511",
+    "row_alignment_overlay_training_batch_sha256": "c0bf97683793296bf705f3358a7a8e26b1c6d1b413d10ccfa7b352173063cd53",
+    "row_alignment_patch_sha256": "d6c62cbf69b8356a982be6271fd8420eab94ad0d1b499eef26d5cb59e609b9d9",
+    "row_alignment_preflight_sha256": "59b3545733228d56c33c0d431722ce62e7aeff9968324e9d36b15911eb21c08d",
+    "row_alignment_test_sha256": "112be5132b353ebb2410617c8500c4de25e74bbb2b0b3b61327d799496ad19f2",
+    "teacher_metadata_test_sha256": "7268a9b000cf9bf04a27cdd2cd01a9f506842615b952f49f30089a80a2787ad4",
+    "worker_identity_test_sha256": "51cb0942f0f95ac3f6aaad07a9745377020347e132c17de40aadf5d2b57d9b5f",
+    "worker_path": "scripts/turn_credit_pilot_train.py",
+    "worker_sha256": "4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855",
+    "worker_utils_sha256": "d517b7583439fb366ae5cd48d12e92af447663b1f2572a064926b5da2c0a87ce"
+  },
+  "prelaunch_snapshot": {
+    "actor_mask_evidence_preflight_status": "PURE_RLSD_ACTOR_MASK_EVIDENCE_PREFLIGHT_PASS",
+    "attempt_output_paths_absent": true,
+    "disk_available_bytes": 1497352495104,
+    "disk_guard_minimum_bytes": 1100000000000,
+    "gpu_memory_used_mib_total": 0,
+    "new_rollouts_generated": false,
+    "observed_utc": "2026-09-26T15:13:43+00:00",
+    "pure_rlsd_gate_pass_evidence_sha256": "4e91a3f99ee5218ecc61c8264b31e349042729034212e9edb40a09b5af6df004",
+    "ray_tmp_root_absent": true,
+    "row_alignment_preflight_status": "MONDAY_ROW_ALIGNMENT_16_TO_8_TO_1_PREFLIGHT_PASS",
+    "target_runner_active": false
+  },
+  "provenance": {
+    "fresh_source_only_provenance_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/prepared/dev4_seed17_common_worker_source_only.provenance.jsonl",
+    "fresh_source_only_provenance_sha256": "97943a4965400132b0ab5511de3f67e530c9da3a0867d5325bcfa7ab67919464",
+    "frozen_source_rows": 4,
+    "historical_appended_outcome_rows_excluded": 3,
+    "old_gate_weights_resumed": false,
+    "old_rollouts_reused": false,
+    "original_dev4_provenance_ledger_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/prepared/dev4_seed17.provenance.jsonl",
+    "original_dev4_provenance_ledger_sha256_at_prelaunch": "c37d13a7ae260f86fa96274b6c835d20ef559cc454dfd92754b65e2b82c4eca6",
+    "prior_pure_attempts_excluded": [
+      "dev4_method_gate_stage_b1_sp2/pure_rlsd",
+      "dev4_method_gate_stage_b1_sp2_metadata_retry_0396c4f_pythonpathfix2/gate/pure_rlsd"
+    ]
+  },
+  "schema_version": "formal_v23_monday_dev4_common_worker_attempt_v1",
+  "server": {
+    "base_head": "e8bac9460466da7747625ce764677ca15a062398",
+    "hostname": "lh4090-node031",
+    "observed_authoritative_main_commit": "7bd7e9ad7a4fca624a3490408637b0be1370f2cc",
+    "runtime_root": "/mnt/data/ywj/rlsd_terminal_runtime08",
+    "ssh_endpoint": "120.221.130.26:56015",
+    "venv_python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "worktree_clean": true
+  },
+  "status": "PRELAUNCH_VALIDATED_NOT_STARTED"
+}
