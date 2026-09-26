@@ -238,7 +238,7 @@ def main() -> None:
     if actor_report.get("skyrl", {}).get("sha256") != EXPECTED_SKYRL_HASHES:
         raise ValueError("pinned SkyRL hash set changed")
     row_report = json.loads(ROWALIGN_PREFLIGHT_REPORT.read_text(encoding="utf-8"))
-    if sha256_file(ROWALIGN_PREFLIGHT_REPORT) != EXPECTED_ROWALIGN_PREFLIGHT_SHA256 or row_report.get("status") != "MONDAY_ROW_ALIGNMENT_16_TO_8_TO_1_PREFLIGHT_PASS":
+    if sha256_file(ROWALIGN_PREFLIGHT_REPORT) != EXPECTED_ROWALIGN_PREFLIGHT_SHA256 or row_report.get("marker") != "MONDAY_ROW_ALIGNMENT_16_TO_8_TO_1_PREFLIGHT_PASS":
         raise ValueError("16-to-8-to-1 row-alignment model-free preflight failed")
     for path, expected_sha in (
         (ROWALIGN_PREFLIGHT_TEST, EXPECTED_ROWALIGN_TEST_SHA256),
