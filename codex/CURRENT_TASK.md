@@ -1,176 +1,163 @@
-# CURRENT TASK — Weekend: Finish Controlled Training, Then Terminal-Bench Mini
+# CURRENT TASK — Repair PURE_RLSD Metadata Handoff, Finish Method Gate, Then Train
 
-> Weekend priority:
+> Weekend controlled-training priority:
 > `docs/140_WEEKEND_CONTROLLED_TRAINING_AND_TERMINAL_BENCH_PRIORITY.md`
 >
-> Current PPO-OOM recovery:
-> `docs/136_MONDAY_POST_ROLLOUT_PPO_OOM_RECOVERY.md`
+> PURE_RLSD metadata recovery:
+> `docs/141_PURE_RLSD_TEACHER_IDENTITY_METADATA_RECOVERY.md`
 >
-> Weekend-priority commit:
-> `65938fbccb8cc2ac76018499551147fa9ca42626`
+> Metadata repair commit:
+> `0396c4f56bd72390488af6bfbab9ef7e5478dec1`
+>
+> Metadata tests commit:
+> `d526a7fdeae63cd87735cc362755392d532bce0a`
+>
+> Recovery protocol commit:
+> `9bc17e9ac028a97e951c34a35ccce9463afb984b`
 
-## Current objective
+## Current state
 
-This weekend's target is:
+GRPO DEV4 gate under SP2 has PASSed.
 
-1. finish the method gate;
-2. train GRPO / PURE_RLSD / HINDSIGHT / HINDSIGHT_RLSD on the SAME frozen
-   train36 set with identical budgets;
-3. evaluate them on the SAME frozen DEV6 set;
-4. complete as many FULL paired training seeds as time permits in order
-   17 -> 41 -> 73;
-5. run a frozen Terminal-Bench mini external sanity check before the Monday
-   deadline if feasible.
+PURE_RLSD SP2 first attempt completed 16/16 rollout trajectories but failed
+before teacher forward and before optimizer update during identity-metadata
+validation.
 
-Do not restart Batch-3.
+Attempt-local counters:
 
-Do not begin OPD / larger privileged models yet.
+- target generation requests = 118
+- completed rollouts = 16 / 16
+- reward = 8 / 16
+- optimizer updates = 0
+- critic calls = 0
+- teacher forwards = 0
+- DEV evaluation = 0
 
-## A. Finish method gate first
+Failure:
 
-Continue the already-authorized long-context policy-memory recovery.
+`teacher target IDs differ from student response IDs`
 
-Current next step is SP2 GRPO gate under the frozen Stage-B1 profile.
+Repository inspection indicates the active runtime omitted only
+`teacher_target_response_ids` metadata even though teacher construction uses
+the same sampled `response_ids`.
 
-If SP2 policy-OOMs, follow Protocol 136 to SP4.
+The authoritative main now contains a metadata-only, fail-closed repair.
 
-Once GRPO passes:
+HINDSIGHT and HINDSIGHT_RLSD have not started.
 
-- freeze the successful recovered runtime profile;
-- use the SAME profile for PURE_RLSD, HINDSIGHT, HINDSIGHT_RLSD;
-- require one valid optimizer update and all mechanism diagnostics for each.
+Seed17 controlled training, DEV6 evaluation, and Terminal-Bench have not
+started.
 
-Only after all four pass:
+## A. Synchronize authoritative repair without relying on server GitHub auth
 
-`MONDAY_PILOT_METHOD_GATE_PASS`
+1. Use the connected GitHub plugin as authoritative source of latest main.
+2. Verify latest main contains:
+   - `0396c4f`
+   - `d526a7f`
+   - `9bc17e9`
+3. The GPU server may remain on clean base `e8bac946...`.
+4. Materialize the exact authoritative
+   `scripts/turn_credit_pilot_train.py` in the executor environment and
+   transfer it to the GPU server over the already-working executor/server
+   channel.
+5. Record:
+   - server base HEAD
+   - authoritative commit
+   - local file SHA256
+   - remote file SHA256
+6. Require exact SHA256 equality before launch.
+7. Treat this as an explicit verified runtime overlay; do not claim the server
+   git HEAD itself equals latest main.
+8. Do not copy unrelated dirty/untracked files.
 
-## B. Controlled train36 training
+## B. Run model-free repair preflight
 
-Use exact Qwen3-8B and the immutable train36 manifest.
+9. Run:
+   - `tests/test_monday_teacher_identity_metadata.py`
+   - existing terminal-RLSD alignment tests
+   - py_compile on the modified adapter
+   - git diff / overlay hash verification
+10. Re-verify prompt isolation.
+11. Require:
+   - missing identity metadata is filled from exact
+     `generator_output["response_ids"]`
+   - matching metadata is accepted
+   - real mismatching metadata still fails closed
 
-Per method/run:
+If any preflight fails:
 
-- H8
-- 4 tasks/update
-- 4 rollouts/task
-- 16 trajectories/update
-- 9 updates
-- 144 trajectories
-- each of the 36 tasks exactly once
+`PURE_RLSD_METADATA_REPAIR_PREFLIGHT_BLOCKED`
 
-Fixed method order within every seed:
+STOP.
 
-1. GRPO
-2. PURE_RLSD
-3. HINDSIGHT
-4. HINDSIGHT_RLSD
+## C. Authorized fresh PURE_RLSD gate retry
 
-Paired seed order:
+12. Preserve the first PURE_RLSD failed attempt and its logs/accounting.
+13. Do NOT reuse or merge its 16 rollout objects.
+14. Run exactly ONE fresh PURE_RLSD DEV4 gate attempt with:
+   - exact same DEV4
+   - exact same seed/sampling derivation
+   - H8
+   - 4 rollouts/task = 16 fresh trajectories
+   - exact Qwen3-8B
+   - SP2 policy sequence parallel
+   - vLLM TP4
+   - same CPU offload / gradient checkpointing / reshard profile
+   - same teacher guideline manifest
+   - exactly one optimizer update target
+15. Require:
+   - 16/16 fresh rollouts
+   - teacher forward reached
+   - teacher target IDs == exact sampled student response IDs
+   - missing-oracle ratio = 0
+   - no Hindsight redistribution
+   - nontrivial action-token RLSD reweighting
+   - zero observation/non-action actor credit
+   - finite policy loss
+   - exactly one optimizer update completes
 
-`17 -> 41 -> 73`
+If target-ID mismatch recurs:
 
-### Seed17 is mandatory
+STOP:
+`PURE_RLSD_TRUE_TOKEN_IDENTITY_BLOCKED`
 
-Complete all four seed17 runs.
+Preserve exact student/teacher token diff; do not weaken the check.
 
-Do not present a partial quartet as a controlled comparison.
+## D. Finish the four-arm method gate
 
-Validate all four final exports.
+16. After PURE_RLSD PASS, run HINDSIGHT under the SAME SP2 runtime profile.
+17. Then run HINDSIGHT_RLSD under the SAME SP2 runtime profile.
+18. HINDSIGHT_RLSD must pass the same exact teacher-target identity check.
+19. Once GRPO / PURE_RLSD / HINDSIGHT / HINDSIGHT_RLSD each have exactly one
+    valid optimizer update, record:
+    `MONDAY_PILOT_METHOD_GATE_PASS`
 
-Then run frozen DEV6 evaluation for:
+## E. Immediately run controlled train36
 
-- BASE
-- GRPO seed17
-- PURE_RLSD seed17
-- HINDSIGHT seed17
-- HINDSIGHT_RLSD seed17
-
-This is the first complete weekend comparison.
-
-### Additional paired seeds
-
-After seed17 + DEV6, use measured wall clock only.
-
-If feasible, run the COMPLETE seed41 quartet.
-
-Then, if feasible, run the COMPLETE seed73 quartet.
-
-Never start an extra seed based on method performance.
-
-Never present a partial extra seed as paired evidence.
-
-## C. Terminal-Bench mini
-
-Terminal-Bench is no longer forbidden after the seed17 quartet is complete.
-
-Before the first trained-checkpoint Terminal-Bench call:
-
-1. verify current official stable release/version;
-2. freeze exact repository/version/commit;
-3. freeze a deterministic cross-domain mini subset;
-4. reference-validate it;
-5. freeze exact generation/runtime config;
-6. commit/push the mini manifest.
-
-Preferred subset = 10 tasks.
-
-If measured deadline runtime cannot support 10, a deterministic 5-task minimum
-is allowed ONLY if frozen before any Terminal-Bench model outcome and the
-time-budget reason is recorded.
-
-Evaluate at minimum on the exact same frozen subset:
-
-- BASE
-- GRPO seed17
-- PURE_RLSD seed17
-- HINDSIGHT seed17
-- HINDSIGHT_RLSD seed17
-
-If seed41/73 complete and time remains, evaluate those final checkpoints too.
-
-Terminal-Bench is an external sanity check only:
-
-- no tuning on it;
-- no checkpoint selection from it;
-- no subset changes after outcomes;
-- no leaderboard claim from the mini subset.
-
-## D. Deadline scheduling
-
-Priority:
-
-1. method gate PASS;
-2. seed17 complete quartet + DEV6;
-3. additional complete paired seed quartets;
-4. Terminal-Bench mini;
-5. report formatting.
-
-However, after seed17, use measured runtime projection so an additional seed
-quartet does not consume the entire remaining window and eliminate all chance
-of the requested Terminal-Bench mini.
-
-This decision may use wall-clock/resource estimates only, never method
-performance.
-
-## E. Future phase — not now
-
-After this controlled baseline is established:
-
-- upgrade the RLSD teacher to a larger same-vocabulary model;
-- upgrade the Hindsight scorer to a larger same-family model;
-- run OPD / stronger-privileged-model experiments against the frozen baseline.
-
-Do not mix that change into the current weekend comparison.
+20. Do not wait for another Supervisor round-trip.
+21. Start seed17 complete quartet:
+    - GRPO
+    - PURE_RLSD
+    - HINDSIGHT
+    - HINDSIGHT_RLSD
+22. Same train36, same Qwen3-8B init, same SP2 runtime, same optimizer/rollout
+    budget.
+23. Per method:
+    - 9 updates
+    - 144 trajectories
+24. Validate all four final exports.
+25. Run frozen DEV6 evaluation for BASE + all four seed17 checkpoints.
+26. Then use measured wall time to decide complete seed41 / seed73 quartets and
+    reserve time for the frozen Terminal-Bench mini under Protocol 140.
 
 ## Hard rules
 
-- exact Qwen3-8B only
-- same train36 for every method
-- same DEV6 for every method
-- same rollout/optimizer budget
-- same recovered runtime profile across methods
+- failed PURE_RLSD attempt is engineering evidence only
+- no old/new rollout mixing
 - no Batch-3
-- no partial quartet presented as a comparison
+- no model downgrade
+- no method-specific runtime profile changes
+- no blind
 - no Terminal-Bench tuning
-- no larger teacher/scorer until baseline comparison is established
+- no larger teacher/scorer before the controlled baseline is established
 - storage guard remains 1.1 TB
