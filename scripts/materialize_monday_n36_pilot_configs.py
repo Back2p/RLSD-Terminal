@@ -132,6 +132,13 @@ def main() -> None:
             cfg = hydra.compose(config_name="ppo_base_config", overrides=overrides)
         OmegaConf.update(
             cfg,
+            "turn_credit",
+            {"condition": condition, "seed": 17},
+            merge=True,
+            force_add=True,
+        )
+        OmegaConf.update(
+            cfg,
             "trainer.turn_credit",
             {
                 "condition": condition,
@@ -169,6 +176,7 @@ def main() -> None:
         trainer["run_name"] = "<RUN_NAME>"
         trainer["ckpt_path"] = "<RUN_ROOT>/checkpoints"
         trainer["export_path"] = "<RUN_ROOT>/exports"
+        normalized["turn_credit"]["condition"] = "<METHOD>"
         trainer["turn_credit"]["accounting_path"] = "<RUN_ROOT>/metrics/accounting.jsonl"
         trainer["turn_credit"]["condition"] = "<METHOD>"
         trainer["terminal_rlsd"]["enabled"] = "<METHOD>"
