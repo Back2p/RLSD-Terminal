@@ -128,6 +128,209 @@ def _verify_worker_teacher_student_identity(experience) -> list[dict[str, Any]]:
     return evidence_rows
 
 
+class ActorLossMaskAttestationError(ValueError):
+    """A pre-optimizer actor-mask check failed with its observed evidence."""
+
+    def __init__(self, message: str, evidence: Mapping[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.evidence = dict(evidence or {})
+
+
+def _verify_worker_actor_loss_mask(experience) -> dict[str, Any]:
+    """Attest the actual SkyRL Experience masks against rollout provenance.
+
+    SkyRL maps ``response_mask`` to ``Experience.action_mask`` and separately
+    carries the policy ``loss_mask``.  The row-aligned ``turn_metadata`` was
+    produced from the same rollout before SkyRL batching, so comparing the
+    actual microbatch loss mask with that source detects row/slice drift.  The
+    observation set is derived from response positions excluded by the
+    rollout-provenance loss mask, not by using the actual mask as its own
+    oracle.  This function is read-only with respect to all input tensors.
+    """
+    import torch
+
+    failure_evidence: dict[str, Any] = {"row_attestations": []}
+
+    def fail(message: str) -> None:
+        raise ActorLossMaskAttestationError(message, failure_evidence)
+
+    loss_mask = getattr(experience, "loss_mask", None)
+    response_mask = getattr(experience, "action_mask", None)
+    if response_mask is None:
+        response_mask = getattr(experience, "response_mask", None)
+    if loss_mask is None:
+        fail("Experience.loss_mask is missing")
+    if response_mask is None:
+        fail("Experience response/action mask is missing")
+    if not hasattr(loss_mask, "shape") or not hasattr(response_mask, "shape"):
+        fail("Experience masks must be tensors")
+    if tuple(loss_mask.shape) != tuple(response_mask.shape):
+        failure_evidence["loss_mask_shape"] = list(loss_mask.shape)
+        failure_evidence["response_mask_shape"] = list(response_mask.shape)
+        fail("Experience loss_mask and response/action mask shapes differ")
+    if len(loss_mask.shape) != 2:
+        failure_evidence["mask_ndim"] = len(loss_mask.shape)
+        fail("Experience masks must have [batch, response_length] shape")
+
+    actual_loss = loss_mask.detach().to(device="cpu")
+    actual_response = response_mask.detach().to(device="cpu")
+    if not bool(torch.isfinite(actual_loss).all().item()):
+        fail("Experience.loss_mask contains a non-finite value")
+    if not bool(((actual_loss == 0) | (actual_loss == 1)).all().item()):
+        fail("Experience.loss_mask must be binary")
+    if not bool(((actual_response == 0) | (actual_response == 1)).all().item()):
+        fail("Experience response/action mask must be binary")
+
+    metadata = getattr(experience, "metadata", None) or {}
+    turn_rows = metadata.get("turn_metadata") or []
+    batch_rows = int(actual_loss.shape[0])
+    response_width = int(actual_loss.shape[1])
+    if len(turn_rows) != batch_rows:
+        failure_evidence["batch_rows"] = batch_rows
+        failure_evidence["turn_metadata_rows"] = len(turn_rows)
+        fail("turn_metadata row count does not match the Experience microbatch")
+
+    totals = {
+        "response_token_count": 0,
+        "action_loss_token_count": 0,
+        "observation_nonaction_token_count": 0,
+        "nonresponse_actor_loss_nonzero_count": 0,
+        "observation_actor_loss_nonzero_count": 0,
+        "max_abs_loss_mask_on_observation": 0.0,
+    }
+    all_rows_match = True
+    row_attestations: list[dict[str, Any]] = []
+    seen_rollouts: set[tuple[str, str]] = set()
+
+    def mask_sha256(values: list[int]) -> str:
+        payload = json.dumps(values, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
+
+    for row_index, turn_row in enumerate(turn_rows):
+        if not isinstance(turn_row, Mapping):
+            failure_evidence["row_index"] = row_index
+            fail("turn_metadata row must be a mapping")
+        task_id = str(turn_row.get("task_id", "")).strip()
+        rollout_id = str(turn_row.get("rollout_id", "")).strip()
+        if not task_id or not rollout_id:
+            failure_evidence["row_index"] = row_index
+            fail("turn_metadata row is missing task_id or rollout_id")
+        rollout_key = (task_id, rollout_id)
+        if rollout_key in seen_rollouts:
+            failure_evidence["row_index"] = row_index
+            failure_evidence["task_id"] = task_id
+            failure_evidence["rollout_id"] = rollout_id
+            fail("turn_metadata contains a duplicate task/rollout identity")
+        seen_rollouts.add(rollout_key)
+        response_ids = [int(value) for value in turn_row.get("response_ids", [])]
+        source_loss_raw = list(turn_row.get("loss_mask", []))
+        if any(value not in (0, 1) for value in source_loss_raw):
+            failure_evidence["row_index"] = row_index
+            fail("rollout-provenance loss mask must be binary")
+        source_loss_values = [int(value) for value in source_loss_raw]
+        if len(response_ids) != len(source_loss_values):
+            failure_evidence["row_index"] = row_index
+            failure_evidence["response_id_count"] = len(response_ids)
+            failure_evidence["rollout_loss_mask_count"] = len(source_loss_values)
+            fail("rollout response IDs and source loss mask lengths differ")
+        if len(response_ids) > response_width:
+            failure_evidence["row_index"] = row_index
+            fail("rollout response exceeds the Experience response window")
+        response_row = actual_response[row_index].to(dtype=torch.bool)
+        actual_loss_row = actual_loss[row_index]
+        actual_loss_nonzero = actual_loss_row != 0
+        source_loss_row = torch.zeros(response_width, dtype=torch.bool)
+        if source_loss_values:
+            source_loss_row[: len(source_loss_values)] = torch.tensor(
+                source_loss_values, dtype=torch.bool
+            )
+        expected_response_row = torch.zeros(response_width, dtype=torch.bool)
+        if response_ids:
+            expected_response_row[: len(response_ids)] = True
+
+        row_response_count = int(response_row.sum().item())
+        if row_response_count != len(response_ids) or not torch.equal(
+            response_row, expected_response_row
+        ):
+            failure_evidence["row_index"] = row_index
+            failure_evidence["observed_response_token_count"] = row_response_count
+            failure_evidence["rollout_response_token_count"] = len(response_ids)
+            fail("Experience response mask does not match the right-padded rollout response")
+
+        # Use the carried rollout mask as the independent row-alignment
+        # reference.  The actual worker loss mask is measured on these
+        # provenance-defined observation positions before parent training.
+        observation_mask = response_row & ~source_loss_row
+        nonresponse_mask = ~response_row
+        observation_nonzero = actual_loss_nonzero & observation_mask
+        nonresponse_nonzero = actual_loss_nonzero & nonresponse_mask
+        row_observation_count = int(observation_mask.sum().item())
+        row_action_count = int(actual_loss_nonzero.sum().item())
+        row_observation_nonzero = int(observation_nonzero.sum().item())
+        row_nonresponse_nonzero = int(nonresponse_nonzero.sum().item())
+        row_max_abs_observation = (
+            float(actual_loss_row[observation_mask].abs().max().item())
+            if row_observation_count
+            else 0.0
+        )
+        source_matches_actual = torch.equal(actual_loss_nonzero, source_loss_row)
+        all_rows_match = all_rows_match and source_matches_actual
+
+        totals["response_token_count"] += row_response_count
+        totals["action_loss_token_count"] += row_action_count
+        totals["observation_nonaction_token_count"] += row_observation_count
+        totals["nonresponse_actor_loss_nonzero_count"] += row_nonresponse_nonzero
+        totals["observation_actor_loss_nonzero_count"] += row_observation_nonzero
+        totals["max_abs_loss_mask_on_observation"] = max(
+            totals["max_abs_loss_mask_on_observation"], row_max_abs_observation
+        )
+        row_attestations.append(
+            {
+                "task_id": task_id,
+                "rollout_id": rollout_id,
+                "response_token_count": row_response_count,
+                "action_loss_token_count": row_action_count,
+                "observation_nonaction_token_count": row_observation_count,
+                "nonresponse_actor_loss_nonzero_count": row_nonresponse_nonzero,
+                "observation_actor_loss_nonzero_count": row_observation_nonzero,
+                "max_abs_loss_mask_on_observation": row_max_abs_observation,
+                "rollout_loss_mask_matches_experience": source_matches_actual,
+                "response_mask_sha256": mask_sha256(
+                    [int(value) for value in actual_response[row_index].tolist()]
+                ),
+                "rollout_loss_mask_sha256": mask_sha256(
+                    [int(value) for value in source_loss_row.tolist()]
+                ),
+                "experience_loss_mask_sha256": mask_sha256(
+                    [int(value) for value in actual_loss_nonzero.tolist()]
+                ),
+                "observation_nonzero_indices": [
+                    int(value) for value in observation_nonzero.nonzero().flatten().tolist()
+                ],
+                "nonresponse_nonzero_indices": [
+                    int(value) for value in nonresponse_nonzero.nonzero().flatten().tolist()
+                ],
+            }
+        )
+
+    evidence = {
+        "row_count": batch_rows,
+        **totals,
+        "experience_loss_mask_matches_rollout_metadata": all_rows_match,
+        "row_attestations": row_attestations,
+    }
+    failure_evidence.update(evidence)
+    if totals["nonresponse_actor_loss_nonzero_count"] != 0:
+        fail("Experience.loss_mask enables actor loss outside response_mask")
+    if totals["observation_actor_loss_nonzero_count"] != 0:
+        fail("Experience.loss_mask enables actor loss on rollout observation/non-action positions")
+    if totals["max_abs_loss_mask_on_observation"] != 0.0:
+        fail("Experience.loss_mask is nonzero on rollout observation/non-action positions")
+    if not all_rows_match:
+        fail("Experience.loss_mask differs from row-aligned rollout provenance")
+    return evidence
+
+
 def _append_identity_evidence(path: str, event: Mapping[str, Any]) -> None:
     """Append one fsynced identity event safely across Ray policy ranks."""
     import fcntl
@@ -1108,6 +1311,28 @@ class TurnCreditTrainerMixin:
             observation_zero = result.get("terminal_rlsd/observation_actor_loss_mask_zero")
             if observation_zero is None or float(observation_zero) < 0.999999:
                 raise RuntimeError("RLSD observation/non-action positions did not remain zero-credit")
+            actor_mask_verified = result.get("terminal_rlsd/actor_mask_verified_pre_optimizer")
+            if actor_mask_verified is None or float(actor_mask_verified) < 0.999999:
+                raise RuntimeError("RLSD actor-mask evidence was not verified before parent policy training")
+            source_mask_match = result.get(
+                "terminal_rlsd/experience_loss_mask_matches_rollout_metadata"
+            )
+            if source_mask_match is None or float(source_mask_match) < 0.999999:
+                raise RuntimeError("RLSD Experience.loss_mask did not match row-aligned rollout provenance")
+            observation_count = result.get("terminal_rlsd/observation_nonaction_token_count")
+            if observation_count is None or float(observation_count) <= 0.0:
+                raise RuntimeError("RLSD actor-mask gate observed no response observation/non-action tokens")
+            for metric_name in (
+                "terminal_rlsd/nonresponse_actor_loss_nonzero_count",
+                "terminal_rlsd/observation_actor_loss_nonzero_count",
+                "terminal_rlsd/max_abs_loss_mask_on_observation",
+            ):
+                metric_value = result.get(metric_name)
+                if metric_value is None or float(metric_value) != 0.0:
+                    raise RuntimeError(
+                        "RLSD actor-mask evidence reports a nonzero or missing exclusion metric: "
+                        f"{metric_name}={metric_value!r}"
+                    )
             if condition in ("pure_rlsd", "hierarchical"):
                 token_variation = result.get("terminal_rlsd/nontrivial_token_weight_variation")
                 if token_variation is None or float(token_variation) <= 0.0:
@@ -1416,6 +1641,7 @@ def build_experiment_classes():
                         self.cfg.trainer.get("terminal_rlsd", {}).get("enabled", False)
                     )
                     identity_verified = False
+                    actor_mask_evidence = None
                     if terminal_rlsd_enabled:
                         rows = _verify_worker_teacher_student_identity(experience)
                         accounting_path = self.cfg.trainer.get("turn_credit", {}).get("accounting_path")
@@ -1441,6 +1667,33 @@ def build_experiment_classes():
                             },
                         )
                         identity_verified = True
+                        try:
+                            actor_mask_evidence = _verify_worker_actor_loss_mask(experience)
+                        except Exception as exc:
+                            _append_identity_evidence(
+                                str(accounting_path),
+                                {
+                                    "event": "actor_loss_mask_attestation_failed_pre_optimizer",
+                                    "condition": condition,
+                                    "global_step": int(global_step),
+                                    "local_microbatch_index": int(local_step),
+                                    "distributed_rank": int(torch.distributed.get_rank()),
+                                    "error": str(exc),
+                                    "evidence": getattr(exc, "evidence", {}),
+                                },
+                            )
+                            raise
+                        _append_identity_evidence(
+                            str(accounting_path),
+                            {
+                                "event": "actor_loss_mask_verified_pre_optimizer",
+                                "condition": condition,
+                                "global_step": int(global_step),
+                                "local_microbatch_index": int(local_step),
+                                "distributed_rank": int(torch.distributed.get_rank()),
+                                **actor_mask_evidence,
+                            },
+                        )
 
                     status = super().training_step(
                         experience,
@@ -1449,14 +1702,33 @@ def build_experiment_classes():
                         accumulation_steps,
                     )
                     if terminal_rlsd_enabled:
-                        if not identity_verified:
-                            raise RuntimeError(
-                                "RLSD worker reached parent training without pre-optimizer identity verification"
-                            )
+                        if not identity_verified or actor_mask_evidence is None:
+                            raise RuntimeError("RLSD worker reached parent training without pre-optimizer attestations")
                         status["terminal_rlsd/teacher_target_ids_equal_student"] = 1.0
                         status["terminal_rlsd/teacher_tensor_target_ids_equal_student"] = 1.0
                         status["terminal_rlsd/student_tensor_response_ids_equal_sampled"] = 1.0
                         status["terminal_rlsd/identity_verified_pre_optimizer"] = 1.0
+                        status["terminal_rlsd/observation_actor_loss_mask_zero"] = 1.0
+                        status["terminal_rlsd/actor_mask_verified_pre_optimizer"] = 1.0
+                        status["terminal_rlsd/experience_loss_mask_matches_rollout_metadata"] = 1.0
+                        status["terminal_rlsd/response_token_count"] = float(
+                            actor_mask_evidence["response_token_count"]
+                        )
+                        status["terminal_rlsd/action_loss_token_count"] = float(
+                            actor_mask_evidence["action_loss_token_count"]
+                        )
+                        status["terminal_rlsd/observation_nonaction_token_count"] = float(
+                            actor_mask_evidence["observation_nonaction_token_count"]
+                        )
+                        status["terminal_rlsd/nonresponse_actor_loss_nonzero_count"] = float(
+                            actor_mask_evidence["nonresponse_actor_loss_nonzero_count"]
+                        )
+                        status["terminal_rlsd/observation_actor_loss_nonzero_count"] = float(
+                            actor_mask_evidence["observation_actor_loss_nonzero_count"]
+                        )
+                        status["terminal_rlsd/max_abs_loss_mask_on_observation"] = float(
+                            actor_mask_evidence["max_abs_loss_mask_on_observation"]
+                        )
                     return status
 
                 async def init_weight_sync_state(self, inference_engine_client):
