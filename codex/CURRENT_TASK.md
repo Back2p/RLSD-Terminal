@@ -15,14 +15,18 @@
 > Stage-A Ray socket path correction:
 > `docs/137_MONDAY_STAGE_A_RAY_SOCKET_PATH_CORRECTION.md`
 >
+> Stage-A metadata handoff correction:
+> `docs/138_MONDAY_STAGE_A_SINGLE_ENGINE_METADATA_HANDOFF.md`
+>
 > Recovery protocol commit:
 > `e829de11d7f55c5a5f2a96a7daa97aed541e4284`
 
 ## Current state
 
-Verified GitHub main and server execution clone:
+Previously verified GitHub main and server execution-clone base, before the
+metadata-handoff amendment:
 
-`7c7ccff44ac1a8a2793e06dcbee4182aa9be2833`
+`cb9d687dfda3352327ab3a1d3f5dcc5bf8351f6a`
 
 Frozen and verified:
 
@@ -42,12 +46,21 @@ Recorded GRPO startup failures:
   generation request; see doc 136;
 - after shortening `TMPDIR`, Ray's plasma-store AF_UNIX path still exceeded
   107 bytes because `RAY_TMPDIR` remained too long; this failed in `ray.init`
-  before actor/model initialization; see doc 137.
+  before actor/model initialization; see doc 137;
+- Stage-A tmpfix4 initialized Qwen3-8B and reached the DEV4 generation call,
+  then raised `KeyError: engine_stop_details` because SkyRL's trajectory
+  routing wrapper discarded the pilot's exact output metadata; see doc 138.
+
+The tmpfix4 fsynced accounting ledger records 16 target-generation request
+attempts (4 DEV4 tasks x 4 samples), but no completed rollout-batch event and
+no raw assistant journal. Do not assign rewards or reuse this attempt.
 
 No valid method-gate result exists yet.
 
 Scientific counters remain:
 
+- target-model generation request attempts in tmpfix4 = 16
+- completed reward rollouts / canonical gate rows = 0
 - optimizer updates = 0
 - teacher forwards = 0
 - critic calls = 0
@@ -57,6 +70,17 @@ Scientific counters remain:
 Batch-3 remains deferred.
 
 ## Execute now
+
+### A0. Exact metadata handoff correction
+
+1. Implement and test the documented single-engine metadata passthrough in
+   `docs/138_MONDAY_STAGE_A_SINGLE_ENGINE_METADATA_HANDOFF.md`.
+2. Preserve the tmpfix4 log and accounting ledger; use a fresh attempt ID/run
+   directory for any subsequent GPU launch.
+3. Commit/push the code, tests, incident record, and updated CURRENT_TASK to
+   GitHub main; fetch them back and verify hashes on the server execution
+   clone before launching another gate attempt.
+4. This is not an FSDP OOM; keep Stage A TP=4. Stage B remains unauthorized.
 
 ### A. Verify tokenizer repair
 

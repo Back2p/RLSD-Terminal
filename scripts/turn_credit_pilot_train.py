@@ -41,6 +41,45 @@ def _paired_rollout_seed(seed: int, task_id: str, schedule_update: int, sample_i
     return int.from_bytes(hashlib.sha256(material).digest()[:8], "big") & 0x7FFFFFFF
 
 
+async def _generate_with_exact_metadata(inference_engine_client, engine_input):
+    """Call the frozen single vLLM engine without dropping exact metadata.
+
+    SkyRL's ``InferenceEngineClient`` trajectory-routing helper rebuilds its
+    return value with only ``responses`` and ``stop_reasons``.  The Monday
+    pilot additionally requires exact token counts and finish metadata.  Its
+    frozen config has one inference engine, so direct dispatch to that sole
+    engine is equivalent to the client's modulo-one routing while preserving
+    the engine's complete output mapping.
+    """
+
+    engines = getattr(inference_engine_client, "engines", None)
+    if engines is None or len(engines) != 1:
+        raise RuntimeError(
+            "Monday pilot exact metadata passthrough requires exactly one inference engine"
+        )
+
+    prompt_token_ids = engine_input.get("prompt_token_ids")
+    if prompt_token_ids is None or len(prompt_token_ids) != 1:
+        raise RuntimeError("Monday pilot exact metadata passthrough requires one tokenized prompt")
+
+    # Match the InferenceEngineInput that SkyRL's single-engine routing path
+    # constructs: routing-only trajectory_ids are deliberately not forwarded.
+    request = {
+        "prompt_token_ids": prompt_token_ids,
+        "sampling_params": engine_input.get("sampling_params"),
+    }
+    output = await engines[0].generate(request)
+    if not isinstance(output, Mapping):
+        raise RuntimeError("Monday pilot vLLM output is not a mapping")
+
+    required = ("responses", "stop_reasons", "generated_token_counts", "engine_stop_details")
+    for key in required:
+        values = output.get(key)
+        if not isinstance(values, Sequence) or isinstance(values, (str, bytes)) or len(values) != 1:
+            raise RuntimeError(f"Monday pilot vLLM output lacks one exact {key} value")
+    return output
+
+
 def _critic_prompt(prompt: list[dict[str, str]], turns: list[dict[str, Any]], reward: float) -> list[dict[str, str]]:
     compact_turns = []
     for index, turn in enumerate(turns):
@@ -235,7 +274,9 @@ def make_instrumented_generator(base_cls):
                         trajectory_ids=[trajectory_id],
                         sampling_params=request_sampling_params,
                     )
-                    engine_output = await self.inference_engine_client.generate(engine_input)
+                    engine_output = await _generate_with_exact_metadata(
+                        self.inference_engine_client, engine_input
+                    )
                     generated_action = str(engine_output["responses"][0])
                     finish_reason = engine_output["stop_reasons"][0]
                     engine_details = engine_output["engine_stop_details"][0]
