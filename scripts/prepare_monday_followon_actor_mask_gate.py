@@ -39,7 +39,10 @@ PURE_PASS_EVIDENCE = (
     EXEC_ROOT
     / "actor_mask_evidence_4529511/pure_rlsd_actor_mask_retry1.json"
 )
-LAUNCH_SCRIPT = ACTOR_MASK_ROOT / "launch_monday_followon_actor_mask_gate.sh"
+HINDSIGHT_STARTUP_FAILURE_EVIDENCE = (
+    ACTOR_MASK_ROOT / "hindsight_actor_mask_gate1_startup_failure.json"
+)
+LAUNCH_SCRIPT = ACTOR_MASK_ROOT / "launch_monday_followon_actor_mask_shorttmp_gate.sh"
 PREFLIGHT_SCRIPT = OVERLAY_ROOT / "scripts/preflight_monday_actor_mask_evidence.py"
 PREFLIGHT_REPORT = ACTOR_MASK_ROOT / "preflight.out"
 ROWALIGN_PREFLIGHT_REPORT = ROW_ALIGNMENT_ROOT / "row_alignment_preflight_v1.json"
@@ -55,6 +58,7 @@ EXPECTED_SOURCE_CONFIG_SHA256 = {
 }
 EXPECTED_SOURCE_PROVENANCE_SHA256 = "97943a4965400132b0ab5511de3f67e530c9da3a0867d5325bcfa7ab67919464"
 EXPECTED_PURE_ATTEMPT_SHA256 = "c6a26f46469a55c12f84148f763ba63919e7213e791d4b7e2887d523d3888413"
+EXPECTED_HINDSIGHT_STARTUP_FAILURE_SHA256 = "d2958d37750ff3472846a2e1136df39fbbb68c581ceb80926c1165a9bfa1ebc2"
 EXPECTED_ROW_ALIGNMENT_COMMIT = "96eeeda99d166cc022ebb35f695c7abe666c3d16"
 EXPECTED_ACTOR_MASK_COMMIT = "45295111b740630f04e4dbe093aa2774f6859fb0"
 EXPECTED_ADAPTER_SHA256 = "4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855"
@@ -168,6 +172,11 @@ def validate_method_config(config: dict[str, Any], method: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--method", choices=("hindsight", "hindsight_rlsd"), required=True)
+    parser.add_argument(
+        "--attempt-variant",
+        choices=("actor_mask_gate1", "actor_mask_startupfix1"),
+        required=True,
+    )
     parser.add_argument("--authoritative-main-commit", required=True)
     parser.add_argument("--prepare", action="store_true", help="write fresh config and manifest")
     args = parser.parse_args()
@@ -176,20 +185,41 @@ def main() -> None:
     ):
         raise ValueError("authoritative main commit must be a full lowercase SHA")
     method = args.method
-    variant = "actor_mask_gate1"
+    variant = args.attempt_variant
+    if (method, variant) not in {
+        ("hindsight", "actor_mask_startupfix1"),
+        ("hindsight_rlsd", "actor_mask_gate1"),
+    }:
+        raise ValueError("attempt variant is not authorized for this method in the frozen order")
     attempt_id = f"{method}_{variant}_dev4_20260926"
-    config_path = CONFIG_DIR / f"{method}_{variant}.json"
-    manifest_path = CONFIG_DIR / f"{method}_{variant}.attempt_manifest.json"
+    variant_suffix = f"_{variant}"
+    config_path = CONFIG_DIR / f"{method}{variant_suffix}.json"
+    manifest_path = CONFIG_DIR / f"{method}{variant_suffix}.attempt_manifest.json"
     run_root = EXEC_ROOT / f"runs/dev4_common_worker_gate_74c5b8e/gate/{method}_{variant}"
     log_path = EXEC_ROOT / f"logs/dev4_gate/{method}_{variant}.common-worker-74c5b8e.log"
     scratch_root = Path(f"/mnt/data/ywj/m36_cwg_74c5b8e_{method}_{variant}")
-    ray_tmp_root = Path(f"/tmp/rg_actor_mask_{method}_gate1_4529511")
+    if method == "hindsight" and variant == "actor_mask_startupfix1":
+        ray_tmp_root = Path("/tmp/mh1")
+    elif method == "hindsight_rlsd" and variant == "actor_mask_gate1":
+        ray_tmp_root = Path("/tmp/mhr1")
+    else:
+        ray_tmp_root = Path(f"/tmp/m{method[:2]}g1")
 
     for path in (config_path, manifest_path, run_root, log_path, scratch_root, ray_tmp_root):
         if path.exists():
             raise FileExistsError(f"fresh attempt path already exists: {path}")
     if not LAUNCH_SCRIPT.is_file():
         raise FileNotFoundError(LAUNCH_SCRIPT)
+
+    # Match the pinned Ray session/socket layout with conservative maximum
+    # timestamp and PID widths. Linux AF_UNIX paths must remain below 108 bytes.
+    socket_probe = ray_tmp_root / "ray/session_2026-12-31_23-59-59_9999999_99999999/sockets/plasma_store"
+    socket_probe_bytes = len(os.fsencode(socket_probe))
+    temp_probe_bytes = len(os.fsencode(ray_tmp_root / "tmp"))
+    if socket_probe_bytes >= 108 or temp_probe_bytes >= 108:
+        raise ValueError(
+            f"temporary path exceeds AF_UNIX safety budget: socket={socket_probe_bytes}, tmp={temp_probe_bytes}"
+        )
 
     config_manifest_bytes = CONFIG_MANIFEST.read_bytes()
     if sha256_bytes(config_manifest_bytes) != EXPECTED_CONFIG_MANIFEST_SHA256:
@@ -225,6 +255,16 @@ def main() -> None:
     if pure_evidence.get("event") != "PURE_RLSD_METHOD_GATE_PASS" or pure_evidence.get("attempt_id") != "pure_rlsd_actor_mask_retry1_dev4_20260926":
         raise ValueError("PURE_RLSD method-gate pass evidence is missing or mismatched")
 
+    if method == "hindsight":
+        startup_event_bytes = HINDSIGHT_STARTUP_FAILURE_EVIDENCE.read_bytes()
+        startup_event = json.loads(startup_event_bytes.decode("utf-8"))
+        if sha256_bytes(startup_event_bytes) != EXPECTED_HINDSIGHT_STARTUP_FAILURE_SHA256:
+            raise ValueError("preserved HINDSIGHT pre-model startup event hash changed")
+        if startup_event.get("event") != "HINDSIGHT_GATE_PRE_MODEL_STARTUP_FAILURE" or any(
+            int(value) != 0 for value in startup_event.get("counters", {}).values()
+        ):
+            raise ValueError("preserved HINDSIGHT startup event is not a zero-counter pre-model failure")
+
     adapter_path = OVERLAY_ROOT / "scripts/turn_credit_pilot_train.py"
     if sha256_file(adapter_path) != EXPECTED_ADAPTER_SHA256:
         raise ValueError("common worker adapter hash changed")
@@ -256,7 +296,7 @@ def main() -> None:
     new_config = copy.deepcopy(source_config)
     replacements = [0]
     new_config = replace_prefix(new_config, str(source_run_root), str(run_root), replacements)
-    new_config["trainer"]["run_name"] = f"formal_v23_monday_gate_{method}_actor_mask_gate1_dev4_seed17"
+    new_config["trainer"]["run_name"] = f"formal_v23_monday_gate_{method}_{variant}_dev4_seed17"
     if replacements[0] < 5:
         raise ValueError("not all method-specific output paths were isolated")
     restored = copy.deepcopy(new_config)
@@ -314,6 +354,13 @@ def main() -> None:
     manifest["attempt_paths"]["prepare_script_path"] = str(Path(__file__).resolve())
     manifest["attempt_paths"]["prepare_script_sha256"] = sha256_file(Path(__file__).resolve())
     manifest["frozen_profile"]["ray_tmp_root"] = str(ray_tmp_root)
+    manifest["frozen_profile"]["temporary_path_budget"] = {
+        "ray_socket_probe": str(socket_probe),
+        "ray_socket_probe_utf8_bytes": socket_probe_bytes,
+        "unix_socket_limit_bytes_exclusive": 108,
+        "tmpdir_probe": str(ray_tmp_root / "tmp"),
+        "tmpdir_probe_utf8_bytes": temp_probe_bytes,
+    }
     manifest["prelaunch_snapshot"] = {
         "observed_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "disk_available_bytes": disk_free,
@@ -357,6 +404,7 @@ def main() -> None:
             "resume_mode": "none",
             "rlsd_token_teacher_enabled": method == "hindsight_rlsd",
         },
+        "temporary_path_budget": manifest["frozen_profile"]["temporary_path_budget"],
         "prelaunch_snapshot": manifest["prelaunch_snapshot"],
         "counters_before_launch": manifest["counters_before_launch"],
         "will_write": bool(args.prepare),

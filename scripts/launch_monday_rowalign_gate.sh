@@ -16,6 +16,7 @@ case "$ATTEMPT_VARIANT" in
   retry1) VAR_SUFFIX="_retry1" ;;
   actor_mask_retry1) VAR_SUFFIX="_actor_mask_retry1" ;;
   actor_mask_gate1) VAR_SUFFIX="_actor_mask_gate1" ;;
+  actor_mask_startupfix1) VAR_SUFFIX="_actor_mask_startupfix1" ;;
   *) echo "REFUSING: unknown attempt variant $ATTEMPT_VARIANT" >&2; exit 64 ;;
 esac
 
@@ -67,6 +68,16 @@ if [[ "$ATTEMPT_VARIANT" == "actor_mask_gate1" ]]; then
   RAY_TMPDIR=/tmp/rg_actor_mask_${METHOD}_gate1_4529511
   EXPECTED_ACTOR_MASK_REPORT_SHA=d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd
 fi
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_startupfix1" ]]; then
+  OVERLAY_ROOT=$ROOT/runtime_overlay_actor_mask_4529511
+  EXPECTED_WORKER_SHA=4abaae2631e0fc29256330fdb776c8662f740e454f8b9fd3491353e01b24b855
+  WORKER_COMMIT=45295111b740630f04e4dbe093aa2774f6859fb0
+  RAY_TMPDIR=/tmp/mh1
+  EXPECTED_ACTOR_MASK_REPORT_SHA=d210dec4baf2cf1f75d0830e238fda3e476b89da4ceece24e9e56cd77b9561cd
+fi
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_gate1" && "$METHOD" == "hindsight_rlsd" ]]; then
+  RAY_TMPDIR=/tmp/mhr1
+fi
 
 for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT"; do
   if [[ -e "$path" ]]; then
@@ -74,9 +85,19 @@ for path in "$RUN_ROOT" "$LOG_PATH" "$SCRATCH_ROOT"; do
     exit 73
   fi
 done
-if [[ ( "$ATTEMPT_VARIANT" == "actor_mask_retry1" || "$ATTEMPT_VARIANT" == "actor_mask_gate1" ) && -e "$RAY_TMPDIR" ]]; then
+if [[ ( "$ATTEMPT_VARIANT" == "actor_mask_retry1" || "$ATTEMPT_VARIANT" == "actor_mask_gate1" || "$ATTEMPT_VARIANT" == "actor_mask_startupfix1" ) && -e "$RAY_TMPDIR" ]]; then
   echo "REFUSING: isolated Ray tmp root already exists: $RAY_TMPDIR" >&2
   exit 73
+fi
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_startupfix1" || ( "$ATTEMPT_VARIANT" == "actor_mask_gate1" && "$METHOD" == "hindsight_rlsd" ) ]]; then
+  SOCKET_PROBE="$RAY_TMPDIR/ray/session_2026-12-31_23-59-59_9999999_99999999/sockets/plasma_store"
+  SOCKET_PROBE_BYTES=$(printf '%s' "$SOCKET_PROBE" | wc -c | tr -d ' ')
+  TMP_PROBE="$RAY_TMPDIR/tmp"
+  TMP_PROBE_BYTES=$(printf '%s' "$TMP_PROBE" | wc -c | tr -d ' ')
+  if (( SOCKET_PROBE_BYTES >= 108 || TMP_PROBE_BYTES >= 108 )); then
+    echo "REFUSING: Unix socket/temp path exceeds 107-byte limit (socket=$SOCKET_PROBE_BYTES tmp=$TMP_PROBE_BYTES)" >&2
+    exit 76
+  fi
 fi
 [[ -f "$CONFIG_PATH" && -f "$ATTEMPT_MANIFEST" ]]
 [[ -d "$MODEL_PATH" && -d "$HELPER_ROOT" ]]
@@ -120,7 +141,7 @@ assert m["authorization"]["row_alignment_code_commit"] == row_alignment_commit
 assert m["attempt_config"]["config_sha256"] == actual
 assert m["attempt_config"]["config_sha256_expected"] == actual
 assert m["attempt_paths"]["launch_script_sha256"] == launch_script_sha
-if attempt_variant in ("actor_mask_retry1", "actor_mask_gate1"):
+if attempt_variant in ("actor_mask_retry1", "actor_mask_gate1", "actor_mask_startupfix1"):
     assert m["attempt_variant"] == attempt_variant
     assert m["attempt_id"] == f"{method}_{attempt_variant}_dev4_20260926"
     assert m["actor_mask_evidence"]["status"] == "PURE_RLSD_ACTOR_MASK_EVIDENCE_PREFLIGHT_PASS"
@@ -189,7 +210,15 @@ PY
 
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export RAY_TMPDIR=$RAY_TMPDIR
-export TMPDIR=$SCRATCH_ROOT/t
+if [[ "$ATTEMPT_VARIANT" == "actor_mask_startupfix1" || ( "$ATTEMPT_VARIANT" == "actor_mask_gate1" && "$METHOD" == "hindsight_rlsd" ) ]]; then
+  # Ray/vLLM derive Unix socket endpoints from temporary roots; keep them short.
+  mkdir -p "$RAY_TMPDIR" "$RAY_TMPDIR/tmp"
+  export TMPDIR=$RAY_TMPDIR/tmp
+  export TMP=$TMPDIR
+  export TEMP=$TMPDIR
+else
+  export TMPDIR=$SCRATCH_ROOT/t
+fi
 export VLLM_USE_V1=1
 export VLLM_ENABLE_V1_MULTIPROCESSING=0
 export VLLM_ALLOW_INSECURE_SERIALIZATION=1
@@ -222,7 +251,7 @@ export PYTHONUNBUFFERED=1
   echo "worker_utils_sha256=$EXPECTED_WORKER_UTILS_SHA"
   echo "row_alignment_patch_sha256=$EXPECTED_ROW_PATCH_SHA"
   echo "row_alignment_preflight_sha256=$EXPECTED_PREFLIGHT_SHA"
-  if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" || "$ATTEMPT_VARIANT" == "actor_mask_gate1" ]]; then
+  if [[ "$ATTEMPT_VARIANT" == "actor_mask_retry1" || "$ATTEMPT_VARIANT" == "actor_mask_gate1" || "$ATTEMPT_VARIANT" == "actor_mask_startupfix1" ]]; then
     echo "actor_mask_preflight_report_sha256=$EXPECTED_ACTOR_MASK_REPORT_SHA"
   fi
   echo "overlay_source_identity=$OVERLAY_VERIFY_JSON"
