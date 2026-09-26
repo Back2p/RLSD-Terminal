@@ -1,0 +1,66 @@
+{
+  "schema_version": "formal_v23_monday_hindsight_gate_result_v1",
+  "event": "HINDSIGHT_METHOD_GATE_REVIEW_REQUIRED",
+  "status": "HINDSIGHT_GATE_NOT_CERTIFIED",
+  "attempt_id": "hindsight_actor_mask_startupfix1_dev4_20260926",
+  "observed_utc": "2026-09-26T15:55:35Z",
+  "frozen_attempt": {
+    "attempt_manifest_sha256": "ee348c2f2cf148a077b86a2378d0a7480c9a2f33be542f1c3d13b17997fe3068",
+    "config_sha256": "f4fa9fa76e06abcd8cbeec053b59dfd5dd6f308f185ec2014748990ace1ea00d",
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "seed": 17,
+    "policy_sequence_parallel_size": 2,
+    "vllm_tensor_parallel_size": 4,
+    "horizon": 8,
+    "resume_mode": "none"
+  },
+  "observed_run": {
+    "target_model_generation_request_attempts": 113,
+    "target_model_reward_rollouts_completed": 16,
+    "critic_model_call_attempts": 16,
+    "critic_model_batch_attempts": 5,
+    "critic_valid_trajectories": 1,
+    "critic_invalid_trajectories": 15,
+    "critic_fallback_count": 15,
+    "critic_invalid_ratio": 0.9375,
+    "critic_invalid_reasons": "15 JSONDecodeError fallbacks (unterminated strings or missing delimiters)",
+    "teacher_forwards": 0,
+    "optimizer_updates": 1,
+    "trainer_global_step": 1,
+    "finite_policy_loss": true,
+    "policy_loss": 0.0035345256328582764,
+    "nontrivial_turn_variation": true,
+    "changed_action_token_fraction": 0.0031013816515555806,
+    "action_span_ownership_pass": true,
+    "avg_raw_reward": 0.5625,
+    "avg_pass_at_4": 0.75
+  },
+  "runtime_observation": {
+    "training_step_completed": true,
+    "launcher_exit_code": 0,
+    "transient_vllm_teardown_attribute_error": "destroy_weights_update_group accessed missing _model_update_group; the engine was recreated and training continued",
+    "cuda_oom_observed": false,
+    "disk_available_bytes_after_run": 1497347141632,
+    "disk_guard_minimum_bytes": 1100000000000,
+    "gpu_memory_used_mib_after_run": 0
+  },
+  "evaluation_counters": {
+    "dev_evaluation_trajectories": 0,
+    "blind_evaluation_trajectories": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "artifacts": {
+    "training_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/logs/dev4_gate/hindsight_actor_mask_startupfix1.common-worker-74c5b8e.log",
+    "training_log_sha256": "01fc0466d192918713d9d662f8308b5589d3d2b00bc272e65085b84af7595954",
+    "accounting_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/dev4_common_worker_gate_74c5b8e/gate/hindsight_actor_mask_startupfix1/metrics/accounting.jsonl",
+    "accounting_sha256": "45b2eb5e6df605c6774cc917d39c27e9b73de8f687b951258c4e0de21c590e4e",
+    "provenance_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/dev4_common_worker_gate_74c5b8e/gate/hindsight_actor_mask_startupfix1/metrics/provenance.jsonl",
+    "provenance_sha256": "f17f33a37cae156d703fcbcc5016850c1dbc76eed5ca6209ad3cfaaddbbd24a5"
+  },
+  "gate_decision": {
+    "method_gate_pass": false,
+    "reason": "The frozen task requires correct HINDSIGHT credit and critic diagnostics but does not state an acceptance threshold for a 15/16 critic JSON-fallback rate. Only 1/16 trajectories used valid critic output. Nontrivial variation and one finite optimizer update are not sufficient to certify the intended mechanism without resolving that criterion.",
+    "next_method_may_start": false,
+    "required_action": "Resolve the frozen critic-diagnostic acceptance criterion before any HINDSIGHT_RLSD attempt; do not reuse this attempt's transient weights or rollouts."
+  }
+}

@@ -38,20 +38,20 @@ large-looking and remains a diagnostic for later review; it was not a frozen
 hard-stop threshold.  Do not continue or export this gate's transient weights.
 
 GRPO and PURE_RLSD method gates are considered PASS under the common worker
-path. HINDSIGHT remains the next active gate. Its first launcher stopped in
-Ray initialization before any target-model request because the Unix socket
-path was 110 bytes (Linux limit: 107); the append-only startup-failure record
-is `docs/evidence/formal_v23/monday_n36_pilot/method_gates/hindsight_actor_mask_gate1_startup_failure.json`.
-This is not a HINDSIGHT method-gate result and consumed zero model calls,
-rollouts, critic calls, teacher forwards, or optimizer updates. A distinct
-fresh attempt, `hindsight_actor_mask_startupfix1_dev4_20260926`, now uses only
-the short temporary-path correction, passed model-free preflight, and has its
-config and attempt manifest frozen in
-`docs/evidence/formal_v23/monday_n36_pilot/method_gates/hindsight_actor_mask_startupfix1.*`.
-The manifest records zero prelaunch counters; reverse-verify its GitHub main
-hashes and the transferred runtime files before launching the HINDSIGHT gate.
-HINDSIGHT_RLSD and seed17 train36 remain NOT_STARTED. Continue the frozen
-order without re-running PURE_RLSD.
+path. The distinct short-path HINDSIGHT attempt,
+`hindsight_actor_mask_startupfix1_dev4_20260926`, completed 16 fresh rollouts
+and one finite optimizer update. Its append-only result is
+`docs/evidence/formal_v23/monday_n36_pilot/method_gates/hindsight_actor_mask_startupfix1_result.json`.
+Observed: 113 target generation requests, 16 critic calls in 5 batches, but
+only 1/16 critic outputs parsed successfully; 15/16 used the explicit fallback
+after JSON decode errors. Aggregate turn variation was nontrivial, but changed
+action-token fraction was only 0.0031. A vLLM teardown `AttributeError` was
+followed by engine recreation and the training step completed; no CUDA OOM
+was observed. The gate result is NOT CERTIFIED: the frozen task requires
+correct HINDSIGHT credit and critic diagnostics but does not define an
+acceptance threshold for this fallback rate. Do not start HINDSIGHT_RLSD or
+seed17 train36 until that criterion is resolved. Do not rerun PURE_RLSD or
+reuse any transient weights/rollouts.
 
 ## Completed actor-mask evidence contract
 
