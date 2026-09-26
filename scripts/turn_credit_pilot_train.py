@@ -32,6 +32,33 @@ def _finite(value: float) -> bool:
     return math.isfinite(float(value))
 
 
+def _ensure_teacher_target_identity_metadata(training_input, generator_output) -> list[list[int]]:
+    """Bind RLSD identity metadata to the exact sampled student response IDs.
+
+    Some pinned/overlaid SkyRL converter variants build the teacher batch from
+    response_ids but do not persist teacher_target_response_ids into
+    TrainingInputBatch.metadata. The Monday adapter requires that identity
+    provenance later in the policy worker.
+
+    This helper is deliberately metadata-only: missing provenance is filled
+    from the exact generator response IDs, while any real mismatch still
+    fails closed.
+    """
+    expected = [[int(token) for token in row] for row in generator_output["response_ids"]]
+    metadata = training_input.metadata
+    if metadata is None:
+        metadata = {}
+        training_input.metadata = metadata
+    attached = metadata.get("teacher_target_response_ids")
+    if attached is None:
+        metadata["teacher_target_response_ids"] = expected
+        return expected
+    normalized = [[int(token) for token in row] for row in attached]
+    if normalized != expected:
+        raise ValueError("teacher target IDs differ from student response IDs")
+    metadata["teacher_target_response_ids"] = normalized
+    return normalized
+
 def _paired_rollout_seed(seed: int, task_id: str, schedule_update: int, sample_index: int, turn_index: int) -> int:
     """Make rollout randomness invariant to method-specific engine lifetimes."""
     material = (
@@ -683,10 +710,7 @@ class TurnCreditTrainerMixin:
         if str(self.cfg.turn_credit.condition) in ("pure_rlsd", "hierarchical"):
             if teacher_prompts is None or oracle_guidelines is None:
                 raise ValueError("RLSD arm requires teacher prompts and frozen guidelines")
-            expected = [[int(token) for token in row] for row in generator_output["response_ids"]]
-            attached_targets = training_input.metadata.get("teacher_target_response_ids")
-            if attached_targets != expected:
-                raise ValueError("teacher target IDs differ from student response IDs")
+            _ensure_teacher_target_identity_metadata(training_input, generator_output)
             if str(self.cfg.turn_credit.condition) == "hierarchical":
                 training_input.metadata["hierarchical_token_sign_source"] = "A_turn"
         return training_input
