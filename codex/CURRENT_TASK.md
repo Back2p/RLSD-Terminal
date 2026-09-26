@@ -1,163 +1,178 @@
-# CURRENT TASK — Repair PURE_RLSD Metadata Handoff, Finish Method Gate, Then Train
+# CURRENT TASK — Certify RLSD Identity in Common Worker, Finish Gate, Then Train
 
 > Weekend controlled-training priority:
 > `docs/140_WEEKEND_CONTROLLED_TRAINING_AND_TERMINAL_BENCH_PRIORITY.md`
 >
-> PURE_RLSD metadata recovery:
-> `docs/141_PURE_RLSD_TEACHER_IDENTITY_METADATA_RECOVERY.md`
+> Worker identity recovery:
+> `docs/142_RLSD_WORKER_IDENTITY_EVIDENCE_RECOVERY.md`
 >
-> Metadata repair commit:
-> `0396c4f56bd72390488af6bfbab9ef7e5478dec1`
+> Common-worker code commit:
+> `74c5b8efc7eeeece122fd2c18af1e890f4907112`
 >
-> Metadata tests commit:
-> `d526a7fdeae63cd87735cc362755392d532bce0a`
+> Worker-identity tests commit:
+> `af69be5c3a8be6892baf26cfafc5e1e7a07e437e`
 >
 > Recovery protocol commit:
-> `9bc17e9ac028a97e951c34a35ccce9463afb984b`
+> `06f6b6a3a948c3e2ea2dd22b8ed4b3ce7ce5c491`
 
 ## Current state
 
-GRPO DEV4 gate under SP2 has PASSed.
+GRPO previously passed under the old default-worker path.
 
-PURE_RLSD SP2 first attempt completed 16/16 rollout trajectories but failed
-before teacher forward and before optimizer update during identity-metadata
-validation.
+PURE_RLSD certification attempt #2 completed:
 
-Attempt-local counters:
-
-- target generation requests = 118
-- completed rollouts = 16 / 16
-- reward = 8 / 16
-- optimizer updates = 0
+- target generation requests = 106
+- rollouts = 16 / 16
+- reward1 / reward0 = 8 / 8
 - critic calls = 0
-- teacher forwards = 0
-- DEV evaluation = 0
+- teacher forward = reached
+- teacher-logp evidence shards = 32
+- nontrivial finite token reweighting = 392 / 2048 positions
+- optimizer updates = exactly 1
 
-Failure:
+The attempt then failed because the trainer did not receive the required
+worker-returned identity attestation:
 
-`teacher target IDs differ from student response IDs`
+`terminal_rlsd/teacher_target_ids_equal_student`
 
-Repository inspection indicates the active runtime omitted only
-`teacher_target_response_ids` metadata even though teacher construction uses
-the same sampled `response_ids`.
+This is classified as:
 
-The authoritative main now contains a metadata-only, fail-closed repair.
+`METHOD_GATE_EVIDENCE_CONTRACT_INCOMPLETE`
+
+There is currently no evidence of a true token mismatch.
 
 HINDSIGHT and HINDSIGHT_RLSD have not started.
 
 Seed17 controlled training, DEV6 evaluation, and Terminal-Bench have not
 started.
 
-## A. Synchronize authoritative repair without relying on server GitHub auth
+## A. Synchronize authoritative common-worker repair
 
-1. Use the connected GitHub plugin as authoritative source of latest main.
+1. Use GitHub plugin authoritative main.
 2. Verify latest main contains:
-   - `0396c4f`
-   - `d526a7f`
-   - `9bc17e9`
-3. The GPU server may remain on clean base `e8bac946...`.
-4. Materialize the exact authoritative
-   `scripts/turn_credit_pilot_train.py` in the executor environment and
-   transfer it to the GPU server over the already-working executor/server
-   channel.
+   - `74c5b8e`
+   - `af69be5`
+   - `06f6b6a`
+3. If GPU server git authentication remains unavailable, use the already
+   authorized verified runtime-overlay transfer flow.
+4. Transfer the exact authoritative
+   `scripts/turn_credit_pilot_train.py` and required tests/protocol metadata.
 5. Record:
    - server base HEAD
    - authoritative commit
-   - local file SHA256
-   - remote file SHA256
-6. Require exact SHA256 equality before launch.
-7. Treat this as an explicit verified runtime overlay; do not claim the server
-   git HEAD itself equals latest main.
-8. Do not copy unrelated dirty/untracked files.
+   - local SHA256
+   - remote SHA256
+6. Require exact SHA256 equality before GPU launch.
 
-## B. Run model-free repair preflight
+## B. Model-free common-worker preflight
 
-9. Run:
+7. Run:
    - `tests/test_monday_teacher_identity_metadata.py`
-   - existing terminal-RLSD alignment tests
-   - py_compile on the modified adapter
-   - git diff / overlay hash verification
-10. Re-verify prompt isolation.
-11. Require:
-   - missing identity metadata is filled from exact
-     `generator_output["response_ids"]`
-   - matching metadata is accepted
-   - real mismatching metadata still fails closed
+   - `tests/test_monday_worker_identity.py`
+   - existing terminal-RLSD alignment/credit tests
+   - py_compile on the Monday adapter
+8. Verify prompt isolation remains PASS.
+9. Verify the Monday `_setup_trainer` uses the project custom policy worker
+   for ALL four methods, including GRPO and PURE_RLSD.
+10. Verify worker-side identity evidence is persisted BEFORE
+    `super().training_step(...)`.
+11. Verify the worker directly compares:
+    - metadata target IDs
+    - actual teacher tensor target suffix
+    - actual student tensor response region
+    against the sampled rollout response IDs.
+12. Verify real mismatches fail closed.
 
-If any preflight fails:
+If any fail:
 
-`PURE_RLSD_METADATA_REPAIR_PREFLIGHT_BLOCKED`
+`MONDAY_COMMON_WORKER_IDENTITY_PREFLIGHT_BLOCKED`
 
 STOP.
 
-## C. Authorized fresh PURE_RLSD gate retry
+## C. Revalidate GRPO on the common-worker path
 
-12. Preserve the first PURE_RLSD failed attempt and its logs/accounting.
-13. Do NOT reuse or merge its 16 rollout objects.
-14. Run exactly ONE fresh PURE_RLSD DEV4 gate attempt with:
-   - exact same DEV4
-   - exact same seed/sampling derivation
-   - H8
-   - 4 rollouts/task = 16 fresh trajectories
-   - exact Qwen3-8B
-   - SP2 policy sequence parallel
-   - vLLM TP4
-   - same CPU offload / gradient checkpointing / reshard profile
-   - same teacher guideline manifest
-   - exactly one optimizer update target
-15. Require:
-   - 16/16 fresh rollouts
-   - teacher forward reached
-   - teacher target IDs == exact sampled student response IDs
-   - missing-oracle ratio = 0
-   - no Hindsight redistribution
-   - nontrivial action-token RLSD reweighting
-   - zero observation/non-action actor credit
-   - finite policy loss
-   - exactly one optimizer update completes
+13. Reinitialize exact Qwen3-8B.
+14. Run ONE fresh GRPO DEV4 gate:
+    - same frozen DEV4
+    - SP2 policy sequence parallel
+    - vLLM TP4
+    - H8
+    - 16 fresh trajectories
+    - exactly one optimizer update target
+15. GRPO must have:
+    - no teacher forward
+    - no critic call
+    - finite policy training
+    - exactly one optimizer update
+16. Do not merge with the earlier GRPO gate.
+17. If PASS, freeze the common-worker runtime path.
 
-If target-ID mismatch recurs:
+## D. Fresh PURE_RLSD certification attempt
+
+18. Reinitialize exact Qwen3-8B.
+19. Run ONE fresh PURE_RLSD DEV4 gate under the SAME common-worker/SP2/TP4
+    profile.
+20. Do not reuse either earlier PURE_RLSD attempt's rollouts or updated weights.
+21. Require:
+    - 16 / 16 fresh rollouts
+    - pre-optimizer identity evidence persisted
+    - metadata target IDs == sampled response IDs
+    - actual teacher tensor target IDs == sampled response IDs
+    - actual student tensor response IDs == sampled response IDs
+    - teacher forward reached
+    - missing-oracle ratio = 0
+    - critic calls = 0
+    - nontrivial finite RLSD token reweighting
+    - observation/non-action actor-credit mask zero
+    - finite policy loss
+    - exactly one optimizer update
+    - all returned identity attestations = 1
+
+If a true token/tensor mismatch occurs:
 
 STOP:
 `PURE_RLSD_TRUE_TOKEN_IDENTITY_BLOCKED`
 
-Preserve exact student/teacher token diff; do not weaken the check.
+Preserve exact token rows/diff; do not weaken the check.
 
-## D. Finish the four-arm method gate
+## E. Finish remaining method gate
 
-16. After PURE_RLSD PASS, run HINDSIGHT under the SAME SP2 runtime profile.
-17. Then run HINDSIGHT_RLSD under the SAME SP2 runtime profile.
-18. HINDSIGHT_RLSD must pass the same exact teacher-target identity check.
-19. Once GRPO / PURE_RLSD / HINDSIGHT / HINDSIGHT_RLSD each have exactly one
-    valid optimizer update, record:
+22. After PURE_RLSD PASS, run HINDSIGHT under the SAME common-worker SP2
+    profile.
+23. Then run HINDSIGHT_RLSD under the SAME profile.
+24. HINDSIGHT_RLSD must satisfy the same pre-optimizer tensor identity proof.
+25. Require one valid optimizer update and all existing mechanism diagnostics
+    for each.
+26. Once all four methods PASS, record:
     `MONDAY_PILOT_METHOD_GATE_PASS`
 
-## E. Immediately run controlled train36
+## F. Immediately run controlled train36
 
-20. Do not wait for another Supervisor round-trip.
-21. Start seed17 complete quartet:
+27. Do not wait for another Supervisor round-trip.
+28. Start seed17 complete quartet:
     - GRPO
     - PURE_RLSD
     - HINDSIGHT
     - HINDSIGHT_RLSD
-22. Same train36, same Qwen3-8B init, same SP2 runtime, same optimizer/rollout
-    budget.
-23. Per method:
+29. Same train36, same Qwen3-8B initialization, same common-worker SP2/TP4
+    runtime, same rollout/optimizer budget.
+30. Per method:
     - 9 updates
     - 144 trajectories
-24. Validate all four final exports.
-25. Run frozen DEV6 evaluation for BASE + all four seed17 checkpoints.
-26. Then use measured wall time to decide complete seed41 / seed73 quartets and
+31. Validate all four final exports.
+32. Run frozen DEV6 evaluation for BASE + all four seed17 checkpoints.
+33. Then use measured wall time to decide complete seed41 / seed73 quartets and
     reserve time for the frozen Terminal-Bench mini under Protocol 140.
 
 ## Hard rules
 
-- failed PURE_RLSD attempt is engineering evidence only
+- failed attempts are engineering evidence only
 - no old/new rollout mixing
+- no continuation from failed-gate updated weights
+- exact Qwen3-8B only
 - no Batch-3
-- no model downgrade
-- no method-specific runtime profile changes
+- no method-specific worker/runtime profile differences
 - no blind
 - no Terminal-Bench tuning
-- no larger teacher/scorer before the controlled baseline is established
+- no larger teacher/scorer before controlled baseline
 - storage guard remains 1.1 TB
