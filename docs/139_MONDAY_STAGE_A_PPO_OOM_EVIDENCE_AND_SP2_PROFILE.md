@@ -55,6 +55,20 @@ rollout-count, or training-batch field is changed by this profile. Fresh
 attempt-specific config/run directories must be used; existing failed
 artifacts must not be overwritten.
 
+The first fresh SP2 configs were materialized from the pinned SkyRL base
+config and passed `validate_cfg` model-free:
+
+| Phase | Remote config directory | Manifest SHA256 | Shared normalized config SHA256 |
+|---|---|---|---|
+| DEV4 gate | `/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/dev4_method_gate_stage_b1_sp2` | `f41c4ff9bbde0ac62ff25a8815e53dffbf1f98c7b10e16b399f3bd4f02963821` | `317c835fc7acaf7fc5078e9965f7b9372e484d640995c8926549b12e7b147bfa` |
+| seed17 | `/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/seed17_stage_b1_sp2` | `a1679c5c6e74601294069d70a714975213d90764bf9eeec8403b5cfc16049dfc` | `3cf55d4f6a31337236c7f83debacfef572947f4b68e95f48b92150cae020148f` |
+
+Each manifest lists the exact SHA256 for its four method configs. All eight
+resolved configs passed the pinned runtime's `validate_cfg`. The source repo
+contains a byte-for-byte copy of these configs under
+`docs/evidence/formal_v23/monday_n36_pilot/dev4_stage_b1_sp2/configs/`;
+source and copied-file SHA256 values were compared before the pre-run commit.
+
 Before the authorized single GRPO SP2 retry, regenerate all four method
 configs for both phases, validate the pinned SkyRL config, and commit/push the
 runtime amendment. During the gate, record actual DP size, accumulation steps,

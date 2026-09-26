@@ -1,0 +1,90 @@
+{
+  "base_optimizer_config": {
+    "policy_adam_betas": [
+      0.9,
+      0.999
+    ],
+    "policy_learning_rate": 1e-06,
+    "policy_max_grad_norm": 1.0,
+    "policy_weight_decay": 0.01,
+    "use_kl_in_reward": false,
+    "use_kl_loss": true
+  },
+  "counters_before_run": {
+    "blind_evaluation_trajectories": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "teacher_forwards": 0
+  },
+  "h8": {
+    "include_stop_string": true,
+    "max_generate_length_per_turn": 4096,
+    "max_input_length": 36608,
+    "max_turns": 8,
+    "min_p": 0.0,
+    "stop": [
+      "</command>",
+      "</action>"
+    ],
+    "temperature": 0.7,
+    "thinking_mode": "current_thinking (Stage0A ModeAwareTokenizer)",
+    "top_k": -1,
+    "top_p": 0.95
+  },
+  "methods": [
+    {
+      "condition": "grpo",
+      "config_file_sha256": "49f122e9e423d44e6bf3f9fe24862ba22e0926167ac567be176d403a74a7c08e",
+      "config_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/seed17_stage_b1_sp2/grpo.json",
+      "method": "GRPO",
+      "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "optimizer_updates_expected": 9,
+      "rlsd_enabled": false,
+      "shared_config_sha256": "3cf55d4f6a31337236c7f83debacfef572947f4b68e95f48b92150cae020148f",
+      "trajectories_expected": 144
+    },
+    {
+      "condition": "pure_rlsd",
+      "config_file_sha256": "fbd3ca627d0a2dcc04d102b88c904e2fa64212c89e82185537430ab3b4f1fe2d",
+      "config_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/seed17_stage_b1_sp2/pure_rlsd.json",
+      "method": "PURE_RLSD",
+      "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "optimizer_updates_expected": 9,
+      "rlsd_enabled": true,
+      "shared_config_sha256": "3cf55d4f6a31337236c7f83debacfef572947f4b68e95f48b92150cae020148f",
+      "trajectories_expected": 144
+    },
+    {
+      "condition": "hindsight",
+      "config_file_sha256": "2370c2f217305383f92c08838eeb442f22e0d8c639428ef2c171204b9ede1105",
+      "config_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/seed17_stage_b1_sp2/hindsight.json",
+      "method": "HINDSIGHT",
+      "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "optimizer_updates_expected": 9,
+      "rlsd_enabled": false,
+      "shared_config_sha256": "3cf55d4f6a31337236c7f83debacfef572947f4b68e95f48b92150cae020148f",
+      "trajectories_expected": 144
+    },
+    {
+      "condition": "hierarchical",
+      "config_file_sha256": "77ce9cb62b632ddb4885a180494a4a01a7aec819e2c749edf14d652fa423f411",
+      "config_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/configs/seed17_stage_b1_sp2/hindsight_rlsd.json",
+      "method": "HINDSIGHT_RLSD",
+      "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "optimizer_updates_expected": 9,
+      "rlsd_enabled": true,
+      "shared_config_sha256": "3cf55d4f6a31337236c7f83debacfef572947f4b68e95f48b92150cae020148f",
+      "trajectories_expected": 144
+    }
+  ],
+  "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "model_path_must_equal_frozen_qwen3_8b": true,
+  "optimizer_defaults_preserved_from_pinned_skyrl_base_config": true,
+  "phase": "seed17",
+  "schema_version": "formal_v23_monday_n36_resolved_configs_v1",
+  "seed": 17,
+  "trajectories_per_method": 144,
+  "updates_per_method": 9
+}

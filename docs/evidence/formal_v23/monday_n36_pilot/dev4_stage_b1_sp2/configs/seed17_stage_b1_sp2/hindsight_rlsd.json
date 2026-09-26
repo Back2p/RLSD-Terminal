@@ -1,0 +1,351 @@
+{
+  "data": {
+    "train_data": [
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/prepared/train36_seed17.parquet"
+    ],
+    "val_data": []
+  },
+  "deepspeed_config": {
+    "eval": {
+      "gradient_clipping": 1.0,
+      "prescale_gradient": false,
+      "wall_clock_breakdown": false,
+      "zero_optimization": {
+        "offload_param": {
+          "device": "cpu",
+          "pin_memory": true
+        },
+        "stage": 3,
+        "stage3_param_persistence_threshold": "auto"
+      }
+    },
+    "train": {
+      "data_types": {
+        "grad_accum_dtype": "fp32"
+      },
+      "disable_trace_cache": false,
+      "gradient_clipping": 1.0,
+      "prescale_gradient": false,
+      "wall_clock_breakdown": false,
+      "zero_optimization": {
+        "offload_optimizer": {
+          "device": "none",
+          "pin_memory": true
+        },
+        "offload_param": {
+          "device": "none"
+        },
+        "reduce_bucket_size": "auto",
+        "round_robin_gradients": true,
+        "stage": 3,
+        "stage3_max_live_parameters": "auto",
+        "stage3_max_reuse_distance": "auto",
+        "stage3_param_persistence_threshold": "auto",
+        "stage3_prefetch_bucket_size": "auto",
+        "sub_group_size": "auto",
+        "zero_hpz_partition_size": 1,
+        "zero_quantized_gradients": false,
+        "zero_quantized_weights": false
+      }
+    }
+  },
+  "environment": {
+    "env_class": "gsm8k",
+    "skyrl_gym": {
+      "max_env_workers": 32,
+      "search": {
+        "log_requests": false,
+        "search_url": "http://127.0.0.1:8000/retrieve",
+        "timeout": 30,
+        "topk": 3
+      },
+      "text2sql": {
+        "db_path": "/home/ray/default/sql_data"
+      }
+    }
+  },
+  "generator": {
+    "async_engine": true,
+    "backend": "vllm",
+    "batched": false,
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "enforce_eager": true,
+    "eval_n_samples_per_prompt": 1,
+    "eval_sampling_params": {
+      "max_generate_length": 4096,
+      "min_p": 0.0,
+      "temperature": 0.0,
+      "top_k": -1,
+      "top_p": 1.0
+    },
+    "gpu_memory_utilization": 0.4,
+    "inference_engine_tensor_parallel_size": 4,
+    "max_input_length": 36608,
+    "max_num_batched_tokens": 4096,
+    "max_num_seqs": 4,
+    "max_turns": 8,
+    "model_dtype": "bfloat16",
+    "n_samples_per_prompt": 4,
+    "num_inference_engines": 1,
+    "override_existing_update_group": "auto",
+    "remote_inference_engine_urls": [
+      "127.0.0.1:8001"
+    ],
+    "run_engines_locally": true,
+    "sampling_params": {
+      "include_stop_str_in_output": true,
+      "max_generate_length": 4096,
+      "min_p": 0.0,
+      "stop": [
+        "</command>",
+        "</action>"
+      ],
+      "temperature": 0.7,
+      "top_k": -1,
+      "top_p": 0.95
+    },
+    "use_conversation_multi_turn": true,
+    "vllm_v1_disable_multiproc": true,
+    "weight_sync_backend": "nccl",
+    "zero_reward_on_non_stop": false
+  },
+  "trainer": {
+    "algorithm": {
+      "advantage_batch_normalize": false,
+      "advantage_estimator": "grpo",
+      "clip_ratio_c": 3.0,
+      "eps_clip_high": 0.2,
+      "eps_clip_low": 0.2,
+      "gamma": 1.0,
+      "init_kl_coef": 0.0,
+      "kl_loss_coef": 0.001,
+      "kl_target": null,
+      "lambd": 1.0,
+      "loss_reduction": "token_mean",
+      "normalize_reward": true,
+      "ppo_loss_type": "regular",
+      "use_abs_kl": false,
+      "use_kl_estimator_k3": true,
+      "use_kl_in_reward": false,
+      "use_kl_loss": true,
+      "value_clip": 0.2,
+      "value_head_prefix": "value_head"
+    },
+    "bf16": true,
+    "ckpt_interval": 1,
+    "ckpt_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/seed17_stage_b1_sp2/seed17/hindsight_rlsd/checkpoints",
+    "critic": {
+      "deepspeed_config": {
+        "data_types": {
+          "grad_accum_dtype": "fp32"
+        },
+        "disable_trace_cache": false,
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_optimizer": {
+            "device": "none",
+            "pin_memory": true
+          },
+          "offload_param": {
+            "device": "none"
+          },
+          "reduce_bucket_size": "auto",
+          "round_robin_gradients": true,
+          "stage": 3,
+          "stage3_max_live_parameters": "auto",
+          "stage3_max_reuse_distance": "auto",
+          "stage3_param_persistence_threshold": "auto",
+          "stage3_prefetch_bucket_size": "auto",
+          "sub_group_size": "auto",
+          "zero_hpz_partition_size": 1,
+          "zero_quantized_gradients": false,
+          "zero_quantized_weights": false
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": false,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "model": {
+        "path": null
+      },
+      "optimizer_config": {
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "lr": 5e-06,
+        "max_grad_norm": 1.0,
+        "num_warmup_steps": 0,
+        "offload_after_step": true,
+        "weight_decay": 0.01
+      },
+      "sequence_parallel_size": 1
+    },
+    "critic_mini_batch_size": 256,
+    "disable_fast_tokenizer": false,
+    "dump_data_batch": false,
+    "dump_eval_results": true,
+    "epochs": 1,
+    "eval_batch_size": 4,
+    "eval_before_train": false,
+    "eval_interval": -1,
+    "export_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/seed17_stage_b1_sp2/seed17/hindsight_rlsd/exports",
+    "flash_attn": true,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_use_reentrant": false,
+    "hf_save_interval": -1,
+    "logger": "console",
+    "max_ckpts_to_keep": 1,
+    "max_prompt_length": 36608,
+    "micro_forward_batch_size_per_gpu": 1,
+    "micro_train_batch_size_per_gpu": 1,
+    "placement": {
+      "colocate_all": false,
+      "colocate_critic_reward": false,
+      "colocate_policy_ref": true,
+      "critic_num_gpus_per_node": 4,
+      "critic_num_nodes": 1,
+      "policy_num_gpus_per_node": 4,
+      "policy_num_nodes": 1,
+      "ref_num_gpus_per_node": 4,
+      "ref_num_nodes": 1,
+      "reward_num_gpus_per_node": 4,
+      "reward_num_nodes": 1
+    },
+    "policy": {
+      "deepspeed_config": {
+        "data_types": {
+          "grad_accum_dtype": "fp32"
+        },
+        "disable_trace_cache": false,
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_optimizer": {
+            "device": "none",
+            "pin_memory": true
+          },
+          "offload_param": {
+            "device": "none"
+          },
+          "reduce_bucket_size": "auto",
+          "round_robin_gradients": true,
+          "stage": 3,
+          "stage3_max_live_parameters": "auto",
+          "stage3_max_reuse_distance": "auto",
+          "stage3_param_persistence_threshold": "auto",
+          "stage3_prefetch_bucket_size": "auto",
+          "sub_group_size": "auto",
+          "zero_hpz_partition_size": 1,
+          "zero_quantized_gradients": false,
+          "zero_quantized_weights": false
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": true,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "gradient_checkpointing": true,
+      "model": {
+        "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+      },
+      "optimizer_config": {
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "lr": 1e-06,
+        "max_grad_norm": 1.0,
+        "num_warmup_steps": 0,
+        "offload_after_step": true,
+        "weight_decay": 0.01
+      },
+      "record_memory": false,
+      "sequence_parallel_size": 2,
+      "use_torch_compile": false
+    },
+    "policy_mini_batch_size": 4,
+    "project_name": "formal_v23_monday_n36_preliminary_pilot",
+    "ref": {
+      "deepspeed_config": {
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_param": {
+            "device": "cpu",
+            "pin_memory": true
+          },
+          "stage": 3,
+          "stage3_param_persistence_threshold": "auto"
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": true,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "sequence_parallel_size": 1
+    },
+    "resume_mode": "none",
+    "resume_path": null,
+    "reward": {
+      "deepspeed_config": {
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_param": {
+            "device": "cpu",
+            "pin_memory": true
+          },
+          "stage": 3,
+          "stage3_param_persistence_threshold": "auto"
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": true,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "model": {
+        "path": null
+      },
+      "sequence_parallel_size": 1
+    },
+    "run_name": "formal_v23_monday_seed17_hindsight_rlsd_seed17",
+    "seed": 17,
+    "sequence_parallel_backend": "ulysses",
+    "strategy": "fsdp2",
+    "target_modules": "all-linear",
+    "terminal_rlsd": {
+      "enabled": true,
+      "evidence_dir": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/seed17_stage_b1_sp2/seed17/hindsight_rlsd/metrics/terminal_rlsd_evidence",
+      "lambda": 0.5,
+      "oracle_required": true,
+      "reweight_clip_range": 0.2
+    },
+    "train_batch_size": 4,
+    "turn_credit": {
+      "accounting_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/runs/seed17_stage_b1_sp2/seed17/hindsight_rlsd/metrics/accounting.jsonl",
+      "condition": "hierarchical",
+      "provenance_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/prepared/train36_seed17.provenance.jsonl",
+      "save_final_export": true
+    },
+    "update_epochs_per_batch": 1,
+    "update_ref_every_epoch": false,
+    "use_orm_score": false,
+    "use_sample_packing": true
+  },
+  "turn_credit": {
+    "condition": "hierarchical",
+    "seed": 17
+  }
+}
