@@ -36,13 +36,17 @@ docs/155_N20_HIRLSD_GATE_METRIC_CONTRACT_RECOVERY.md.
 - Earlier HINDSIGHT_RLSD attempts remain preserved and excluded from canonical
   endpoints. No HINDSIGHT_RLSD final checkpoint or endpoint evaluation exists.
 
-Before another model call, run and record the model-free regression for the
-narrow key-contract fix in doc 155 and transfer the exact script/test bytes to
-a new immutable server runtime overlay with SHA256 verification. Then run the
-full prescribed HINDSIGHT_RLSD N20 seed17 budget from pristine Qwen3-8B
-(5 updates / 80 rollouts); never resume or reuse any failed gate attempt.
-After its final 40-trajectory endpoint evaluation, continue HINDSIGHT then
-PURE_RLSD as in this task.
+The narrow metric-key repair and model-free preflight are now complete.
+Code repair commit: 820fc71b9f02585a18edf029f630717bca3b826a. The stdlib-only
+test follow-up is commit e52a0bb3d12f2a09e956681def3a4a526ab8d212. Exact server
+overlay path and SHA256 values are recorded in doc 155; four regression tests
+passed directly under the frozen server Python environment. This is not a
+HINDSIGHT_RLSD method-gate pass.
+
+The next action is the full prescribed HINDSIGHT_RLSD N20 seed17 run from
+pristine Qwen3-8B (5 updates / 80 rollouts), with the verified overlay; never
+resume or reuse any failed gate attempt. After its final 40-trajectory
+endpoint evaluation, continue HINDSIGHT then PURE_RLSD as in this task.
 
 Current N20 report-evaluation totals are 80/200 trajectories (BASE and GRPO
 only); HINDSIGHT_RLSD/HINDSIGHT/PURE_RLSD final evaluations are not complete.

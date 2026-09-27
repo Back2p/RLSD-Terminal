@@ -95,3 +95,23 @@ trajectories. Then continue the prescribed HINDSIGHT and PURE_RLSD ablations.
 Batch3 remains deferred. DEV6, blind evaluation, and Terminal-Bench remain
 unrun until the current report-first N20 requirements say otherwise. Every
 N20 comparison must be labeled preliminary and in-pool.
+
+
+## Verified runtime overlay (2026-09-28)
+
+The repaired script and stdlib-only regression test were copied from the verified
+GitHub main contents into the new isolated server overlay:
+
+    /mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_gatefix_820fc71
+
+SHA256 on both local staging and server:
+
+- scripts/turn_credit_pilot_train.py: b795c2187cc48958e2838466a1b2db48f8a0d98e76569c1d2a5cbf3d6c6578ea
+- tests/test_monday_hirl_sld_gate_metric_contract.py: 94b9d28789c3f70283beb50f7a35e90bbaae0cae29eb9fb8fcefcb2a6a553736
+
+The four standard-library unittest cases ran directly under the server's frozen
+Python 3.10.12 environment and passed. Pytest is not installed in that host
+venv, so the regression is intentionally runnable without adding dependencies.
+This preflight made no model call and no optimizer update. It verifies the
+metric contract only; HINDSIGHT_RLSD remains un-certified until a fresh complete
+N20 training run and same-manifest endpoint evaluation complete.
