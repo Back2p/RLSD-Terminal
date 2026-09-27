@@ -1,138 +1,104 @@
-# CURRENT TASK — Reclaim Historical Storage, Then Resume Deadline N36 Execution
+# CURRENT TASK — Reclaim RLSD Historical Runs First, Then Resume N36 Deadline Execution
 
 > Deadline autonomous execution:
 > `docs/147_DEADLINE_AUTONOMOUS_EXECUTION_AND_CONTEXT_HEADROOM.md`
 >
-> Deadline storage reclaim:
-> `docs/148_DEADLINE_STORAGE_RECLAIM_FOR_N36.md`
+> Storage clarification:
+> `docs/149_RLSD_REPRODUCTION_STORAGE_CLARIFICATION.md`
 >
-> Storage reclaim protocol commit:
-> `cc941e8a6b12521b95bf5678394b70fd141e7d5d`
+> Clarification commit:
+> `dc4c6c5f1d91db07d57b502f76bb53fdaccea45f`
 
-## Current storage state
+## Correction to cleanup priority
 
-Observed current free space is approximately:
+Historical storage evidence shows:
 
-`1.268 TB`
+- `/mnt/data/ywj/rlsd_reproduction_20260907/runs` was ~316.565 GB
+- `/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs` was ~1.458 TB
+- whole `rlsd_reproduction_20260907` was ~1.821 TB
 
-Estimated remaining complete seed17 four-arm storage requirement:
+The 2026-09-22 cleanup already deleted:
 
-`~279 GB`
+- formal_poc_v1
+- task16_hierarchical_gate_v1
+- turn_credit_pilot_v1
 
-Existing free-space guard is 1.1 TB.
+It stopped after reaching its free-space target and did NOT delete the RLSD
+historical run roots.
 
-Without cleanup, projected free after the remaining run is approximately
-0.989 TB, which is not acceptable.
+Therefore do NOT spend time looking for already-deleted Task16/Formal-PoC
+roots first.
 
-Before resuming remaining full seed17 training, reclaim historical storage
-until:
+## Execute now
 
-`free_bytes >= 1,500,000,000,000`
+1. Read-only audit exact current size of:
+   `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
 
-## Execute now — read-only audit then authorized deletion
+2. Before deletion verify:
+   - owner is current user
+   - no live open-file/cwd/map/process dependency
+   - no current N36 config/manifest/source/SIF/runtime/model/checkpoint reference
+   - contents are historical smoke/bootstrap/sync/intermediate run outputs
 
-Audit exact current sizes/dependencies for these historical roots first:
+3. Preserve a compact one-level run-name + size + role ledger.
 
-1. `/mnt/data/ywj/task16_hierarchical_gate_v1`
-2. `/mnt/data/ywj/turn_credit_pilot_v1`
-3. `/mnt/data/ywj/formal_poc_v1`
-4. `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
+4. If gates pass, DELETE the exact historical root:
+   `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
 
-These historical roots are authorized for deletion if fresh gates prove:
+5. Re-run:
+   `df -B1 /mnt/data`
 
-- current user ownership
-- no live process/open-file/cwd/map dependency
-- no current N36 config/manifest/runtime/source/SIF/model dependency
-- compact scientific result evidence exists in GitHub
+6. If available bytes >= 1,500,000,000,000:
+   record
+   `N36_DEADLINE_STORAGE_RECLAIM_PASS_1P5TB`
+   and immediately resume Protocol 147 execution.
 
-If a root is already absent, record ALREADY_ABSENT.
+## Fourway only if still needed
 
-Do not ask Supervisor for per-path approval after these gates pass.
+If free remains <1.50 TB, then audit:
 
-## Task16-specific policy
+`/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs`
 
-Task16 scientific conclusions are already compactly archived in GitHub.
+Historical size ~1.458 TB.
 
-If no current dependency exists, its old server-only heavy model artifacts may
-be deleted, including the six historical final Qwen3-8B exports.
+This is historical output, not the current N36 execution tree.
 
-Exact old-weight replayability is NOT required for the current deadline.
+Current project policy allows sacrificing exact old fourway weight replay if:
 
-Preserve GitHub compact evidence.
+- compact one-level evidence/result inventory is sealed
+- no current N36 dependency exists
+- no live process dependency exists
 
-## Never delete
+Delete only as much exact child-run material as needed to exceed 1.50 TB.
+If preserving only current-experiment essentials is desired and dependency
+gates pass, the whole exact `fourway_20260908/runs` output tree may be retired.
 
-- current `formal_v23_monday_n36_pilot_20260926` execution root
+Do NOT delete the parent `rlsd_reproduction_20260907` blindly.
+
+## Preserve current experiment
+
+Never delete:
+
+- `/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926`
 - current seed17 checkpoints/exports
-- exact current Qwen3-8B base model
-- current repo
-- active current SkyRL/Python/runtime overlays
-- train36/DEV4/DEV6 prepared data/manifests
+- `/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`
+- active current runtime, including `/mnt/data/ywj/rlsd_terminal_runtime08`
+  if still imported
+- current train36/DEV4/DEV6 prepared data/manifests
 - current teacher guidelines
-- current referenced SIF/source/verifier assets
+- current referenced task source/SIF/verifier assets
+- current repo
 - blind identities/manifests
-- unrelated AgentWorld
-- other users' files
+- unrelated AgentWorld/other-user assets
 
-## If Tier-A cleanup is insufficient
+## After storage PASS
 
-Audit exact child paths for:
+Resume autonomous deadline execution immediately:
 
-- obsolete failed/aborted historical engineering runs
-- superseded old checkpoints/exports
-- stale old Ray/vLLM/cache/tmp
-- unreferenced old SIF/build intermediates
-- old fourway smoke/qualification runs
-
-Do NOT delete the entire fourway root blindly.
-
-Delete only exact children with sealed compact evidence and no current N36
-dependency, and only until free reaches 1.50 TB.
-
-## Per-delete ledger
-
-Before each delete record:
-
-- exact path
-- exact bytes
-- ownership
-- scientific role
-- GitHub compact evidence
-- process dependency check
-- current N36 dependency check
-
-After each delete record fresh df.
-
-Do not use broad parent wildcards.
-
-## Resume condition
-
-Once:
-
-`free_bytes >= 1,500,000,000,000`
-
-run post-cleanup integrity checks and record:
-
-`N36_DEADLINE_STORAGE_RECLAIM_PASS_1P5TB`
-
-Then immediately resume Protocol 147.
-
-Execution priority after cleanup remains:
-
-1. finish any remaining method-gate certification
-2. complete seed17 N36 quartet
-3. validate final exports / metrics
-4. controlled comparison pack
+1. complete any remaining method-gate certification
+2. complete full seed17 N36 quartet
+3. validate final exports and compact metrics
+4. create controlled comparison result pack
 5. DEV6 if time remains
 
-No Batch3, blind, extra seeds, or Terminal-Bench before the Monday result pack.
-
-## Hard rules
-
-- cleanup is engineering/storage work; no model calls required
-- do not delete current N36 assets
-- do not delete exact Qwen3-8B base
-- do not delete a path with unresolved current dependency
-- do not kill unrelated processes
-- historical old-weight replayability may be sacrificed when compact evidence is sealed
-- stop cleanup at 1.50 TB free; do not over-clean for its own sake
+Do not wait for Supervisor after storage PASS.
