@@ -156,6 +156,36 @@ def _finite(value: float) -> bool:
     return math.isfinite(float(value))
 
 
+def _require_hindsight_rlsd_token_gate(
+    worker_result: Mapping[str, Any],
+    turn_credit_diagnostics: Mapping[str, Any],
+) -> None:
+    """Fail closed using the worker's emitted metric and driver provenance.
+
+    The worker prefixes build_terminal_rlsd_advantages metrics with
+    terminal_rlsd/. The sign source is carried in this batch's
+    turn_credit_diagnostics metadata, not emitted as a worker metric.
+    """
+    metric_key = "terminal_rlsd/nontrivial_token_advantage_variation"
+    raw_variation = worker_result.get(metric_key)
+    try:
+        variation = float(raw_variation)
+    except (TypeError, ValueError):
+        raise RuntimeError(
+            "HINDSIGHT_RLSD worker omitted a valid nontrivial token-advantage metric"
+        ) from None
+    if not math.isfinite(variation) or variation <= 0.0:
+        raise RuntimeError(
+            "HINDSIGHT_RLSD worker reported no finite nontrivial token-advantage variation"
+        )
+    sign_source = turn_credit_diagnostics.get("token_sign_source")
+    if sign_source != "A_turn":
+        raise RuntimeError(
+            "HINDSIGHT_RLSD token direction was not verified as A_turn; "
+            f"observed {sign_source!r}"
+        )
+
+
 def _ensure_teacher_target_identity_metadata(training_input, generator_output) -> list[list[int]]:
     """Bind RLSD identity metadata to the exact sampled student response IDs.
 
@@ -1475,12 +1505,10 @@ class TurnCreditTrainerMixin:
                         f"{condition} gate has no observed nontrivial teacher-token reweighting"
                     )
             if condition == "hierarchical":
-                token_advantage_variation = result.get("terminal_rlsd/nontrivial_token_variation")
-                if token_advantage_variation is None or float(token_advantage_variation) <= 0.0:
-                    raise RuntimeError("HINDSIGHT_RLSD gate has no nontrivial A_turn-signed token advantage variation")
-                sign_source = result.get("terminal_rlsd/sign_source_A_turn")
-                if sign_source is None or float(sign_source) < 0.999999:
-                    raise RuntimeError("HINDSIGHT_RLSD token direction was not verified as A_turn")
+                _require_hindsight_rlsd_token_gate(
+                    worker_result=result,
+                    turn_credit_diagnostics=diagnostics,
+                )
         return result
 
     def _append_pilot_accounting_event(self, event: dict[str, Any]) -> None:

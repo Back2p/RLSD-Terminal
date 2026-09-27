@@ -13,7 +13,41 @@
 
 The N20 common-survivor environment is frozen and 20/20 model-free qualified.
 
-At the time this task is frozen, GitHub evidence shows no N20 model call or optimizer update yet.
+At the time this task was frozen, GitHub evidence showed no N20 model call or optimizer update yet.
+
+## Execution-state addendum (2026-09-28)
+
+The freeze-time sentence above is historical, not the current run state.
+Frozen manifests are unchanged. Current server evidence is summarized in
+docs/155_N20_HIRLSD_GATE_METRIC_CONTRACT_RECOVERY.md.
+
+- BASE is complete: 40/40 report-evaluation trajectories, 22/40 success
+  (0.55), 270 generation-request attempts, and 0 optimizer/critic/teacher.
+- GRPO seed17 is complete: 5/5 optimizer updates and 80/80 training rollouts;
+  its same-manifest final endpoint evaluation is 40/40 with 25/40 success
+  (0.625). Training had 528 generation-request attempts; endpoint evaluation
+  had 243 and 0 optimizer/critic/teacher.
+- HINDSIGHT_RLSD attempt04 is preserved as a failed engineering gate attempt,
+  not a method result: 16/16 rollouts, 119 generation-request attempts,
+  16/16 valid critic outputs, 8/8 policy microbatches, and exactly 1
+  optimizer update before a post-update diagnostic-key gate failure. The
+  actual worker metric and the driver A_turn diagnostic used different keys
+  from those queried by the gate. Attempt04 weights are not reusable.
+- Earlier HINDSIGHT_RLSD attempts remain preserved and excluded from canonical
+  endpoints. No HINDSIGHT_RLSD final checkpoint or endpoint evaluation exists.
+
+Before another model call, run and record the model-free regression for the
+narrow key-contract fix in doc 155 and transfer the exact script/test bytes to
+a new immutable server runtime overlay with SHA256 verification. Then run the
+full prescribed HINDSIGHT_RLSD N20 seed17 budget from pristine Qwen3-8B
+(5 updates / 80 rollouts); never resume or reuse any failed gate attempt.
+After its final 40-trajectory endpoint evaluation, continue HINDSIGHT then
+PURE_RLSD as in this task.
+
+Current N20 report-evaluation totals are 80/200 trajectories (BASE and GRPO
+only); HINDSIGHT_RLSD/HINDSIGHT/PURE_RLSD final evaluations are not complete.
+Blind and Terminal-Bench remain NOT_RUN; Batch3 remains DEFERRED. Results
+remain preliminary and in-pool.
 
 Do NOT spend report-critical time on N36 SIF recovery, DEV6, blind, Terminal-Bench, Batch3, extra seeds, or storage cleanup.
 
