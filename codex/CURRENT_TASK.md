@@ -107,15 +107,15 @@ If probe cannot reproduce the frozen SIF SHA:
    - remaining wall-clock estimate
    - family/order distribution of the 22 surviving TRAIN36 tasks
 
-Then select the scientifically controlled fallback under Protocol 151:
+Then use the preauthorized deadline fallback:
+- docs/152_DEADLINE_N20_COMMON_SURVIVOR_FALLBACK.md
+- commit 8c6b88785a6029b277f22bbf998ceb9200643f14
 
-Preferred if deadline permits:
-- C1 full N36 refreeze + rerun ALL FOUR arms
+Unless exact recovery is restored immediately, choose the N20 common-survivor design rather than attempting a full N36 four-arm rerun that is unlikely to fit the deadline.
 
-Deadline fallback:
-- C2 common surviving-SIF subset, frozen model-independently, rerun ALL FOUR arms
+Freeze exactly 20 of the 22 surviving original-SIF tasks using Protocol 152's deterministic family-coverage / imbalance / original-order rule, then rerun ALL FOUR arms from exact Qwen3-8B initialization with 5 updates / 80 trajectories per method.
 
-Do not silently choose a mixed-environment shortcut.
+Do not silently choose a mixed-environment shortcut and do not wait for another Supervisor round-trip once the N20 preflight passes.
 
 ## E. Absolute prohibitions
 
