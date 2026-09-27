@@ -1,0 +1,97 @@
+Warning: truncated output (original token count: 25964)
+Total output lines: 2353
+
+{
+  "attempt": 2,
+  "blind_evaluation_trajectories": 0,
+  "completed_count": 20,
+  "critic_calls": 0,
+  "formal_evaluation_trajectories": 0,
+  "model_calls": 0,
+  "n20_manifest_canonical_sha256": "0124b2a6b58fd874c5e053bd7f45daee86ce999145f4e2ce51904a2c1ae9e53f",
+  "n20_manifest_file_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+  "optimizer_updates": 0,
+  "prior_attempt_preserved": {
+    "attempt": 1,
+    "classification": "HARNESS_INPUT_STAGING_ERROR",
+    "corrected_task_id": "task_000000_86043975",
+    "model_calls": 0,
+    "optimizer_updates": 0
+  },
+  "qualified_count": 20,
+  "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+  "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+  "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+  "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+  "schema_version": "formal_v23_n20_model_free_runtime_qualification_v1",
+  "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+  "staging_script_sha256": "b145d46c3eca929c005e9858b308310a81cc39f831918a7c02ed87b3409b13cc",
+  "started_at_utc": "2026-09-27T06:49:15Z",
+  "status": "N20_COMMON_SURVIVOR_MODEL_FREE_PREFLIGHT_PASS",
+  "target_model_reward_rollouts": 0,
+  "tasks": [
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790491810.5043862,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe",
+      "frozen_source_tree_sha256": "528b32c45d8bbb4c2973b0be5f78c46b621bda553489d0679769a3cbc5042a40",
+      "initial_state": {
+        "episode_id": "episode_f7ae9b137c9b479b9128a…24964 tokens truncated…e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 105242624,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_bee558b4.sif",
+        "sha256": "8f7800610c6f0e6aeb9f44815a3bc0c4cb617187a3fbe5c56cebcd130948bc38"
+      },
+      "started_at": 1790492835.936078,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_32366e8a5810449898c6d1f1a76ac921",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_bee558b4",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    }
+  ],
+  "teacher_forwards": 0,
+  "terminal_bench_trajectories": 0
+}
