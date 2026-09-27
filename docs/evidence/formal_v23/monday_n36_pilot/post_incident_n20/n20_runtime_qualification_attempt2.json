@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 25964)
-Total output lines: 2353
-
 {
   "attempt": 2,
   "blind_evaluation_trajectories": 0,
@@ -46,7 +43,2266 @@ Total output lines: 2353
       "frozen_sif_sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe",
       "frozen_source_tree_sha256": "528b32c45d8bbb4c2973b0be5f78c46b621bda553489d0679769a3cbc5042a40",
       "initial_state": {
-        "episode_id": "episode_f7ae9b137c9b479b9128a…24964 tokens truncated…e2db",
+        "episode_id": "episode_f7ae9b137c9b479b9128a01c51ffc002",
+        "observation_sha256": "9d618d424b44a528b5b1bc06ef25070ef5e7074c102bc9a9eee1fc3a9a0824d6",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 1,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_d06f6a2da2bc42e79d88e1bfbc6e04e5",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 2,
+      "post_verify_step_blocked": true,
+      "primary_family": "TEXT_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_01_task_000000_86043975.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_01_task_000000_86043975.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_d06f6a2da2bc42e79d88e1bfbc6e04e5",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 107618304,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_86043975.sif",
+        "sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe"
+      },
+      "started_at": 1790491755.8596227,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_f7ae9b137c9b479b9128a01c51ffc002",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_86043975",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790491870.3572257,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee",
+      "frozen_source_tree_sha256": "99f84e1450bca0660b8a3b2e01a5fd0e22f1b1681bd01d8a486f4e51451ec474",
+      "initial_state": {
+        "episode_id": "episode_811e0379714b4b4fa98360e7c817fbcb",
+        "observation_sha256": "e307cb50bc4274ef416b865e6fdc8fcd8b0ffad46584b623558f7db3633aa742",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 2,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_935d67c0f5ae4211b8f052a77110a248",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 8,
+      "post_verify_step_blocked": true,
+      "primary_family": "TEXT_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_02_task_000000_1ae11682.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_02_task_000000_1ae11682.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_935d67c0f5ae4211b8f052a77110a248",
+        "observation_sha256": "875f5514e17270d04084e02e45fea242695e590039142d04e7cff8ef6aebc0e8",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 110850048,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_1ae11682.sif",
+        "sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee"
+      },
+      "started_at": 1790491810.505949,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_811e0379714b4b4fa98360e7c817fbcb",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_1ae11682",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790491919.3965852,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83",
+      "frozen_source_tree_sha256": "fc39ef94f448fdf60eaa86868a2e6a280b52d501add0fc033f7c198dd377eb5b",
+      "initial_state": {
+        "episode_id": "episode_f15df007b4dd4678ad2f9c2ee9d5af6c",
+        "observation_sha256": "94f050ff450d9c9baedb386b0e751c752fe674dd9a29ece57903723e840a0e85",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 3,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_19ac912db81a415da359cfbfee35800f",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 11,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_03_task_000000_7a8866ec.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_03_task_000000_7a8866ec.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_19ac912db81a415da359cfbfee35800f",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 53067776,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_7a8866ec.sif",
+        "sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83"
+      },
+      "started_at": 1790491870.3591576,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_f15df007b4dd4678ad2f9c2ee9d5af6c",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_7a8866ec",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790491977.597423,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a",
+      "frozen_source_tree_sha256": "9e185411ce99a359b1bc31f105e323d3cb6d996c5d989498cfeefdb37a4dfb2f",
+      "initial_state": {
+        "episode_id": "episode_d0b07e9b0f5848c493227bbd0514403c",
+        "observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 4,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_a7f8db1321794cd494949e2a717d751b",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 13,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATA_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_04_task_000000_d4f2a584.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_04_task_000000_d4f2a584.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_a7f8db1321794cd494949e2a717d751b",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 104980480,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_d4f2a584.sif",
+        "sha256": "3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a"
+      },
+      "started_at": 1790491919.3989007,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_d0b07e9b0f5848c493227bbd0514403c",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_d4f2a584",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492023.985466,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "a5a2ae74691d347e2b78b4d58ec3c36276da38ce4ebb470092e143885aacd4e1",
+      "frozen_source_tree_sha256": "61137b10a2ad414bc08f8b71e78e6238abb57740c1835902d983b134a9a051ca",
+      "initial_state": {
+        "episode_id": "episode_7779d32e1a0445e58c36bde2dcf5f543",
+        "observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 5,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_3ece17c3bd3844aaa601161006f2debb",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 16,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATABASE_OPERATIONS",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_05_task_000000_952b8148.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_05_task_000000_952b8148.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_3ece17c3bd3844aaa601161006f2debb",
+        "observation_sha256": "0caabe7d94de99782009b24b8fefa4722bdd52d0f98194effbd74969c530ccd7",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 105242624,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_952b8148.sif",
+        "sha256": "a5a2ae74691d347e2b78b4d58ec3c36276da38ce4ebb470092e143885aacd4e1"
+      },
+      "started_at": 1790491977.6001,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_7779d32e1a0445e58c36bde2dcf5f543",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_952b8148",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492083.7396207,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253",
+      "frozen_source_tree_sha256": "9c0354e1d2eca722714a92e9946c468de82bba54aa6e202877eae08e3ba36e8e",
+      "initial_state": {
+        "episode_id": "episode_0c7b3c9c11a448319d90dde542e0882b",
+        "observation_sha256": "0c81d3a517ddb0ec223df7405708adbb308001c11ed553cd9ce33e0dddca270e",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 6,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_100d628ae6804ab5b9e66ab4a4078da0",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 18,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATA_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_06_task_000000_15ad2bda.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_06_task_000000_15ad2bda.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_100d628ae6804ab5b9e66ab4a4078da0",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_15ad2bda.sif",
+        "sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253"
+      },
+      "started_at": 1790492023.9885578,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_0c7b3c9c11a448319d90dde542e0882b",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_15ad2bda",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492130.3743763,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "31299a8f94db4c0ddb932c7af18f80ff45f0d8dc64bd14e6c8bcd5da87895cf9",
+      "frozen_source_tree_sha256": "1ae377c518cfe003178f07c8eeefe57397ce959d5b1e66f98568d4ea70217904",
+      "initial_state": {
+        "episode_id": "episode_b1a792a900034be2a681b418c5d80d6c",
+        "observation_sha256": "f2ac49282e36edadce042350e71913b4969d357348cfe563773dd178338aa5cf",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 7,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_d2ddf7e8787141d98a1a3dc2e879da19",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 19,
+      "post_verify_step_blocked": true,
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_07_task_000000_f4786414.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_07_task_000000_f4786414.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_d2ddf7e8787141d98a1a3dc2e879da19",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_f4786414.sif",
+        "sha256": "31299a8f94db4c0ddb932c7af18f80ff45f0d8dc64bd14e6c8bcd5da87895cf9"
+      },
+      "started_at": 1790492083.742949,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_b1a792a900034be2a681b418c5d80d6c",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_f4786414",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492184.3197567,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108",
+      "frozen_source_tree_sha256": "40ec153fbb8cc6d6f5299f28bb6be166b4878ab2772d54044fe7d956f73c76a0",
+      "initial_state": {
+        "episode_id": "episode_28fa90c7719c4713b78846adba0df1cc",
+        "observation_sha256": "ee335d93f18069232274645499b9bfac00ee04bf862141fe538f36814ed0f584",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 8,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_b244c45cfa404465af0db74726373281",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 22,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATA_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_08_task_000000_4ad2b6d1.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_08_task_000000_4ad2b6d1.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_b244c45cfa404465af0db74726373281",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49582080,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_4ad2b6d1.sif",
+        "sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108"
+      },
+      "started_at": 1790492130.3782263,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_28fa90c7719c4713b78846adba0df1cc",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_4ad2b6d1",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492252.6343997,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497",
+      "frozen_source_tree_sha256": "c51ace67a76a7bb6e8b1311e0640e6cec41e97200d3fcea9742f87dbe86b8735",
+      "initial_state": {
+        "episode_id": "episode_80ea219373454f868e2083f60b38b78b",
+        "observation_sha256": "0c81d3a517ddb0ec223df7405708adbb308001c11ed553cd9ce33e0dddca270e",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 9,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_73287f0fecb74f1584efcddadf647d30",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 23,
+      "post_verify_step_blocked": true,
+      "primary_family": "SCRIPTING_AUTOMATION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_09_task_000000_99eebca3.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_09_task_000000_99eebca3.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_73287f0fecb74f1584efcddadf647d30",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49577984,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_99eebca3.sif",
+        "sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497"
+      },
+      "started_at": 1790492184.3239253,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_80ea219373454f868e2083f60b38b78b",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_99eebca3",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492307.884525,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "11c6bac18eae2ae1bcb67bd8c679edac438c235b2e53532029318254fc71f0c2",
+      "frozen_source_tree_sha256": "807cad74ef477a79bcd9e0f79a0dde59fe44b3504156a88ce4057bd417e5f5ad",
+      "initial_state": {
+        "episode_id": "episode_4a160bd0cc464dbb915b79e0ec3e4f95",
+        "observation_sha256": "e4f2c31f512d8212d22ac856c657c51897bad55cc74d2eef61b4aea4741f6420",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 10,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_e92ff564bb6a431fb1b86accf09c093d",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 24,
+      "post_verify_step_blocked": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_10_task_000000_ed4f1aa3.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_10_task_000000_ed4f1aa3.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_e92ff564bb6a431fb1b86accf09c093d",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 211451904,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_ed4f1aa3.sif",
+        "sha256": "11c6bac18eae2ae1bcb67bd8c679edac438c235b2e53532029318254fc71f0c2"
+      },
+      "started_at": 1790492252.6389298,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_4a160bd0cc464dbb915b79e0ec3e4f95",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_ed4f1aa3",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492368.138829,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "dab46263a6098c4235ad484992880857e8d984b9751b05404efa2e14f7024871",
+      "frozen_source_tree_sha256": "f3d5e904c21ac28fc6f9135d9a44fb571a0445621d6268321358536f5a996558",
+      "initial_state": {
+        "episode_id": "episode_36a4191437a84f1b86bd7b525403b1f1",
+        "observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 11,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_72d0ea49eadb462f98b35dc1650bcb64",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 25,
+      "post_verify_step_blocked": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_11_task_000000_08d6deda.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_11_task_000000_08d6deda.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_72d0ea49eadb462f98b35dc1650bcb64",
+        "observation_sha256": "04836c07b4c9a3e941ae388d39492c5068eaa2dc5a04dd69d40499f598f19140",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49573888,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_08d6deda.sif",
+        "sha256": "dab46263a6098c4235ad484992880857e8d984b9751b05404efa2e14f7024871"
+      },
+      "started_at": 1790492307.8893013,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_36a4191437a84f1b86bd7b525403b1f1",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_08d6deda",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492412.6721783,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce",
+      "frozen_source_tree_sha256": "7ad62bc3445b09ffe14d56b757e8d76c33bfafe971ea05864bfb96cd6f0a68f6",
+      "initial_state": {
+        "episode_id": "episode_3875bf740e074fd6a8789bbb66509115",
+        "observation_sha256": "e979d8e4be93d0c464259bec04b6af35d8323fd6f3c91970dae3120a9e95bd3c",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 12,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_c56226a6d6c74da0b1dffbae218ea0c1",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 26,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATA_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_12_task_000000_cc48ff40.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_12_task_000000_cc48ff40.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_c56226a6d6c74da0b1dffbae218ea0c1",
+        "observation_sha256": "02017b83884ef7822b7fc9d66894626e3072dcd20337609b2e1552fce0146bb7",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 105222144,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_cc48ff40.sif",
+        "sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce"
+      },
+      "started_at": 1790492368.144073,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_3875bf740e074fd6a8789bbb66509115",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_cc48ff40",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492478.3356025,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "8b018b21fbd305ab4013b9d7303228867b298e15fdfe694f1b2554222130c690",
+      "frozen_source_tree_sha256": "984550281b71e75e81dc1d93ce9652e1ec5fc423b862211739dd203a695c460a",
+      "initial_state": {
+        "episode_id": "episode_fc8f96d6a27945c1a4fc467404a5bfaf",
+        "observation_sha256": "b61b997e8922a8ff349e1677cb9111e86c0fecd17fe3aff1a05c17b216380645",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 13,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_836a3b360b954f2e9ef0f1d7da4ae4b4",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 27,
+      "post_verify_step_blocked": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_13_task_000000_a01cdd99.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_13_task_000000_a01cdd99.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_836a3b360b954f2e9ef0f1d7da4ae4b4",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49569792,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_a01cdd99.sif",
+        "sha256": "8b018b21fbd305ab4013b9d7303228867b298e15fdfe694f1b2554222130c690"
+      },
+      "started_at": 1790492412.677686,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_fc8f96d6a27945c1a4fc467404a5bfaf",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_a01cdd99",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492546.2004387,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "73b598f20dcdd12f0b74793975fb078940b3b2e2bd70f4f55df1e3eb0aeee9ce",
+      "frozen_source_tree_sha256": "12d5af2d910b2682ff6c17b9f5721ede70c129a6b30fa823e05136e28ef438d5",
+      "initial_state": {
+        "episode_id": "episode_a2cccad066844369a672ab2a071cc930",
+        "observation_sha256": "8aac814b6e1def966cc5fda7c4fc91080500469cef0b8a4d396c62ea01216985",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 14,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_87ba7a1d4d02462daefa08ac759c7eaf",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 28,
+      "post_verify_step_blocked": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_14_task_000000_1d4e5ca1.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_14_task_000000_1d4e5ca1.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_87ba7a1d4d02462daefa08ac759c7eaf",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 211447808,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_1d4e5ca1.sif",
+        "sha256": "73b598f20dcdd12f0b74793975fb078940b3b2e2bd70f4f55df1e3eb0aeee9ce"
+      },
+      "started_at": 1790492478.3414536,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_a2cccad066844369a672ab2a071cc930",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_1d4e5ca1",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492592.441066,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "ff0e6c25bb1a32e07b904db3c92b015561605c03c82611f4b23b8edb68383133",
+      "frozen_source_tree_sha256": "8684fd85401f863f6655ce652561341d17defd11630affd64dba19101392927e",
+      "initial_state": {
+        "episode_id": "episode_f081f85cffbc45f6958531ec822109f0",
+        "observation_sha256": "764351c7834ee1343bd9124042b8df096c627ec3d651bdaea5480b7274da13c2",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 15,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_3f9c137923a34c49be88e16378bf3241",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 29,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATA_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_15_task_000000_665388ba.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_15_task_000000_665388ba.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_3f9c137923a34c49be88e16378bf3241",
+        "observation_sha256": "f26c21f8b39d2836bd7f8def23a70bc6fe45f8516893f2e77b7e276e0a7f0dc1",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49582080,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_665388ba.sif",
+        "sha256": "ff0e6c25bb1a32e07b904db3c92b015561605c03c82611f4b23b8edb68383133"
+      },
+      "started_at": 1790492546.2066493,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_f081f85cffbc45f6958531ec822109f0",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_665388ba",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492639.930017,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "7fcd2037a871db4ff9126e6590245a1e517e225420cb9f085d086d2aa06f947c",
+      "frozen_source_tree_sha256": "c1a244fe6564e2524ddd80030650159f1e4d6785a9000fd65e3e1123380a851d",
+      "initial_state": {
+        "episode_id": "episode_39766fd2da904a11bcf23e387c79ca4c",
+        "observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 16,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_5e54b58616d84590989f133836e44c77",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 30,
+      "post_verify_step_blocked": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_16_task_000000_3e3b1919.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_16_task_000000_3e3b1919.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_5e54b58616d84590989f133836e44c77",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 105545728,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_3e3b1919.sif",
+        "sha256": "7fcd2037a871db4ff9126e6590245a1e517e225420cb9f085d086d2aa06f947c"
+      },
+      "started_at": 1790492592.447635,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_39766fd2da904a11bcf23e387c79ca4c",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_3e3b1919",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492700.3374763,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "a2fc5b892c258c8f91d865e5315a0fcd392310bb8b088153a1af22c5a643725a",
+      "frozen_source_tree_sha256": "e1dc0ed8aa1ac9ff44da35bae529dd3009e22fbd5dc45aea18e0522f3e2e0888",
+      "initial_state": {
+        "episode_id": "episode_9e3bf82d75aa4654b18061effc9703c5",
+        "observation_sha256": "0c81d3a517ddb0ec223df7405708adbb308001c11ed553cd9ce33e0dddca270e",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 17,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_1838086bb3e04df496362fdea19ceb45",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 31,
+      "post_verify_step_blocked": true,
+      "primary_family": "SYSTEM_TOOLING_OTHER",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_17_task_000000_4b4baeb2.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_17_task_000000_4b4baeb2.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_1838086bb3e04df496362fdea19ceb45",
+        "observation_sha256": "66aa928f5f7128a5b4af84c9f0a2eaa2fb28833e022cbf0d0f43f31cddf6abe2",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 51113984,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_4b4baeb2.sif",
+        "sha256": "a2fc5b892c258c8f91d865e5315a0fcd392310bb8b088153a1af22c5a643725a"
+      },
+      "started_at": 1790492639.9370685,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_9e3bf82d75aa4654b18061effc9703c5",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_4b4baeb2",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492767.5576584,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "56099cb8e755760cc632b66447fd731ef56f22b0a743ddad4dd3ffb52a731b5f",
+      "frozen_source_tree_sha256": "5ecd5ed5b075a875dd2fcbcc393c57dc1ede549c79c1ae9906e6b4bdcedf58a9",
+      "initial_state": {
+        "episode_id": "episode_1d723a063d094f59837609aa40100338",
+        "observation_sha256": "e307cb50bc4274ef416b865e6fdc8fcd8b0ffad46584b623558f7db3633aa742",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 18,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_05f217ffc5b94ef5b5a58fa8c1a1da6a",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 32,
+      "post_verify_step_blocked": true,
+      "primary_family": "DATA_PROCESSING",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_18_task_000000_6943a3e3.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_18_task_000000_6943a3e3.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_05f217ffc5b94ef5b5a58fa8c1a1da6a",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 49582080,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_6943a3e3.sif",
+        "sha256": "56099cb8e755760cc632b66447fd731ef56f22b0a743ddad4dd3ffb52a731b5f"
+      },
+      "started_at": 1790492700.3450317,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_1d723a063d094f59837609aa40100338",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_6943a3e3",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492835.9280462,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "61cef2721b82885ddefa8277cccaaba84dcc6ac79fe3ad9044466faf90021776",
+      "frozen_source_tree_sha256": "147c7ae6c1dd2a78a9d91cb9a4d32aceb991f4f1e5a9c09a5d31847e17b80c83",
+      "initial_state": {
+        "episode_id": "episode_e9553753475b49da977a154f577b9c2e",
+        "observation_sha256": "dd23e4ec25e04dd772580d5ba0e7c5e1ac49fa2b926e6b30dc1a9ee5951c6d46",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 19,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_d5860da836854bce824b08b06c591b31",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 33,
+      "post_verify_step_blocked": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_19_task_000000_a539b78a.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_19_task_000000_a539b78a.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_d5860da836854bce824b08b06c591b31",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 0
+        }
+      },
+      "runtime_manifest_sha256": "5da21e4d5933166752d907dfab5044e9b725544006cdef2955332241d33f0fce",
+      "runtime_version": "formal-v23-qualification-runtime-20260921-r1",
+      "sif": {
+        "bytes": 105242624,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/sif_links/task_000000_a539b78a.sif",
+        "sha256": "61cef2721b82885ddefa8277cccaaba84dcc6ac79fe3ad9044466faf90021776"
+      },
+      "started_at": 1790492767.5652559,
+      "status": "RUNTIME_QUALIFIED",
+      "student_isolation": {
+        "episode_id": "episode_e9553753475b49da977a154f577b9c2e",
+        "status": "PASS",
+        "step": {
+          "command_sha256": "346720a572b5e4383d176281e2307621cb61acb97b5c2a0b0643ab1569adaaf0",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+          "returncode": 0,
+          "timed_out": false,
+          "turn_index": 1
+        }
+      },
+      "target_model_reward_rollouts": 0,
+      "task_id": "task_000000_a539b78a",
+      "teacher_forwards": 0,
+      "teardown": {
+        "instance_list_sha256": [
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b",
+          "67beabd461a9f0134c2cea6ca305dc60ef548bfc74932ad33a118645a2993c5b"
+        ],
+        "status": "PASS"
+      },
+      "timeout_contract": {
+        "declared_verifier_timeout_sec": 300.0,
+        "effective_verifier_timeout_sec": 300.0,
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "timeout_source": "task.toml:[verifier].timeout_sec"
+      }
+    },
+    {
+      "attempt": 2,
+      "critic_calls": 0,
+      "dependency_strategy": "formal_v23_shared_runtime_repair_r1_local_apt_get_and_uv_relay",
+      "final_verifier": {
+        "returncode": 0,
+        "reward": 1.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "finished_at": 1790492896.4373972,
+      "formal_evaluation_trajectories": 0,
+      "frozen_sif_sha256": "8f7800610c6f0e6aeb9f44815a3bc0c4cb617187a3fbe5c56cebcd130948bc38",
+      "frozen_source_tree_sha256": "bf87874cff851e8b038d2aeaf0a52ae4ec486e9940636623c0ab02eb40a4d9df",
+      "initial_state": {
+        "episode_id": "episode_32366e8a5810449898c6d1f1a76ac921",
+        "observation_sha256": "27168433e13a0c946de8727c6d829132a7240ae903285ba40637f1ca71f72e0a",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "model_calls": 0,
+      "n20_order": 20,
+      "optimizer_updates": 0,
+      "persistent_episode": {
+        "episode_id": "episode_48f69374ab8d401a8f4c1e2923e3067b",
+        "status": "PASS",
+        "steps": [
+          {
+            "command_sha256": "b94909dafc903112f8202ccf5ad51f9fa6e88bfe9d8801bff98eb7f8cca1a56f",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 0
+          },
+          {
+            "command_sha256": "3c36ae300de06d777c63177652d20a4eed3eefdee0fe37f33903c2339a76b22c",
+            "observation_sha256": "3b54ceae87b66cb3fdfc74e67c81ffae07924f500d85413cf0ca946f6cf0cd78",
+            "returncode": 0,
+            "timed_out": false,
+            "turn_index": 1
+          }
+        ]
+      },
+      "pilot_task_order": 35,
+      "post_verify_step_blocked": true,
+      "primary_family": "ARCHIVE_COMPRESSION",
+      "pristine_verifier": {
+        "returncode": 0,
+        "reward": 0.0,
+        "runnable": true,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "qualifier_log_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/logs/attempt2_20_task_000000_bee558b4.qualification.log",
+      "qualifier_output_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/evidence/attempts/attempt2_20_task_000000_bee558b4.json",
+      "qualifier_returncode": 0,
+      "reference_solution": {
+        "episode_id": "episode_48f69374ab8d401a8f4c1e2923e3067b",
+        "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
+        "returncode": 0,
+        "status": "PASS",
+        "timed_out": false
+      },
+      "relay_manifest_sha256": "7bc2133dcc5e388ef10d5b0556ee6ba5886966818ff450a385e0bffd30e8f436",
+      "relay_version": "formal-v23-shared-runtime-repair-20260921-r1",
+      "reset_isolation": {
+        "status": "PASS",
+        "step": {
+          "command_sha256": "61dc75352ad3d7915215acdf2107c9eb0f24ea8121e87b0855fe74c7abdb2257",
+          "observation_sha256": "2a092b237825a10084246f73c1916a4bdc5d644b455a740c37f2ff5d4998e2db",
           "returncode": 0,
           "timed_out": false,
           "turn_index": 0
