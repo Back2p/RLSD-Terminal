@@ -1,157 +1,128 @@
-# CURRENT TASK — One-Shot Full Storage Reclaim, Then Resume Deadline N36
+# CURRENT TASK — Recover Deleted Frozen SIFs Before Any Further Training
 
-> Deadline autonomous execution:
-> `docs/147_DEADLINE_AUTONOMOUS_EXECUTION_AND_CONTEXT_HEADROOM.md`
+> Recovery protocol:
+> docs/151_N36_ACCIDENTAL_SIF_DELETION_RECOVERY.md
 >
-> One-shot storage reclaim:
-> `docs/150_ONE_SHOT_FULL_STORAGE_RECLAIM.md`
->
-> Reclaim protocol commit:
-> `cd759e8402a8863297e50c95825e25a22797ac7c`
+> Recovery protocol commit:
+> 6d3647458b94e82542d08e3a0877188d9ec09ae7
 
-## Policy override
+## Immediate state
 
-The previous incremental strategy ("delete until 1.5 TB, stop, resume") is
-superseded.
+A storage cleanup removed 14 TRAIN36 SIFs still referenced by the frozen N36 manifest.
 
-Do ONE comprehensive cleanup now.
+Current counters:
 
-Do not ask Supervisor for per-path approval when an exact path satisfies the
-frozen preserve/dependency rules.
+- GRPO seed17: 9/9 updates complete
+- PURE_RLSD seed17: 9/9 updates complete; final export/loadability PASS
+- HINDSIGHT failed before any completed rollout because a required SIF was missing
+- HINDSIGHT completed rollouts: 0
+- HINDSIGHT critic calls: 0
+- HINDSIGHT optimizer updates: 0
+- HINDSIGHT_RLSD: NOT_STARTED
+- DEV6/blind/Terminal-Bench: 0
 
-## A. Freeze the true preserve set first
+NO MORE STORAGE DELETION IS AUTHORIZED.
 
-Build an exact preserve manifest from CURRENT and NEAR-TERM dependencies.
+Do not train or evaluate until recovery branch resolves.
 
-PRESERVE_CURRENT:
+## A. Freeze incident evidence
 
-- /mnt/data/ywj/formal_v23_monday_n36_pilot_20260926
-- all current seed17 checkpoints/exports already produced
-- current train36 / DEV4 / DEV6 prepared data/manifests
-- current teacher/critic/row-alignment assets required to finish the run
-- exact current Qwen3-8B:
-  /mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B
-- current task source/SIF/verifier assets actually referenced by frozen data
-- current repo/source checkout
-- active current SkyRL/Python runtime, including rlsd_terminal_runtime08 if
-  actually imported
-- current Apptainer/fakeroot helper only if active task execution requires it
+1. Preserve the corrected cleanup/recovery ledger.
+2. Preserve the old server cleanup ledger separately.
+3. Produce a machine-readable list of all 14 missing TRAIN36 tasks with:
+   - task_id
+   - pilot task order
+   - source path/tree SHA256
+   - frozen SIF path
+   - frozen SIF bytes
+   - frozen SIF SHA256
+4. Verify 22 surviving TRAIN36 SIFs and all 4 DEV4 SIFs against frozen hashes.
+5. Commit/push incident evidence.
 
-PRESERVE_NEAR_TERM only if actually materialized/referenced:
+## B. Exact-file recovery and deterministic rebuild probe in parallel
 
-- DEV6 requirements
-- Terminal-Bench code/data/container assets
-- an explicitly planned stronger teacher model if already present
-- generic current runtime/code needed to swap teacher models
+Time-box active exact recovery work to 60 minutes.
 
-Do NOT preserve unrelated historical models/runs because they "might be useful".
+### Exact recovery
 
-Keep small GitHub protocols/manifests/results/hashes.
+Read-only inspect:
 
-## B. One-shot inventory
+- full filesystem exact-SHA matches
+- old relay/archive/build roots
+- user-accessible backups/snapshots
+- deleted-open file descriptors
+- filesystem type/mount identity
+- configured external backup locations
 
-Run:
+If an admin-accessible snapshot can be restored quickly, recover ONLY the 14 missing SIFs and verify exact frozen hashes.
 
-- df -B1 /mnt/data
-- du -x -B1 -d 1 /mnt/data/ywj
-- recurse to depth 2/3 for every user-owned path >=5 GB
+### Deterministic rebuild probe
 
-Classify every large path:
+Independently reconstruct the original build/import provenance for:
+task_000000_c2722f4e
 
-- PRESERVE_CURRENT
-- PRESERVE_NEAR_TERM
-- DELETE_HISTORICAL
-- UNRELATED_DO_NOT_TOUCH
-- UNKNOWN_BLOCK_THIS_PATH_ONLY
+Frozen identity:
 
-One UNKNOWN path must not block deletion of other proven historical paths.
+- bytes = 110669824
+- SIF SHA256 = 33599abea92806b1d08059174f102f48c803ec4ce7cbea04922864465a1c251d
+- source-tree SHA256 = 178e82300acfd0f0b9a16d6d152f8fc6706d6a3fdc70ba27bfb2c58c5da2703a
 
-## C. Historical RLSD roots are primary deletion candidates
+Build ONE probe into a new recovery directory.
+Do not overwrite the canonical missing path.
 
-Audit and, if dependency gates pass, delete WHOLE exact roots:
+If the probe matches BOTH bytes and SHA256 exactly, rebuild the other 13 with the identical process.
 
-1. /mnt/data/ywj/rlsd_reproduction_20260907/runs
-   - historical ~316.6 GB
+## C. Exact recovery PASS path
 
-2. /mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs
-   - historical ~1.458 TB
+If all 14 original hashes are restored/reproduced:
 
-Exact old-weight replayability is not required.
+1. restore canonical paths/symlink chain
+2. verify 36/36 TRAIN36 + 4/4 DEV4 SIF hashes
+3. model-free requalify all 14:
+   - reset
+   - pristine verifier reward=0
+   - frozen reference solution succeeds
+   - final verifier reward=1
+   - teardown/reset PASS
+4. record:
+   N36_ORIGINAL_SIF_14_OF_14_EXACT_RECOVERY_PASS
+   or
+   N36_SIF_14_OF_14_BYTE_IDENTICAL_REBUILD_PASS
+5. restart HINDSIGHT from exact Qwen3-8B fresh initialization
+6. keep prior GRPO/PURE_RLSD seed17 results
 
-Before deletion, preserve only compact one-level child name/size/role ledger.
-Do not hash hundreds of GB of old safetensors.
+Do not wait for Supervisor after exact recovery PASS.
 
-Do NOT retain old "primary" fourway weights solely because they were once
-canonical.
+## D. If rebuilt probe hash differs
 
-## D. Clean all other proven historical large paths in the same pass
+If probe cannot reproduce the frozen SIF SHA:
 
-For every other user-owned >=5 GB path outside the preserve set, delete if it
-is proven to be:
+1. record:
+   N36_SIF_BYTE_IDENTICAL_RECOVERY_FAILED
+2. DO NOT rewrite old manifest hashes
+3. DO NOT launch HINDSIGHT on new-hash SIFs while retaining old GRPO/PURE as a controlled four-arm comparison
+4. report:
+   - exact probe bytes/hash
+   - recovered original build provenance
+   - remaining wall-clock estimate
+   - family/order distribution of the 22 surviving TRAIN36 tasks
 
-- old checkpoint/export tree
-- historical smoke/bootstrap/qualification run
-- failed/aborted old experiment
-- old rollout/provenance/evaluation raw tree already summarized in GitHub
-- obsolete SIF/build/materialization tree
-- stale cache/tmp not needed by active runtime
-- obsolete model copy not required by current/near-term plans
+Then select the scientifically controlled fallback under Protocol 151:
 
-Use exact audited paths, not unsafe broad parent wildcards.
+Preferred if deadline permits:
+- C1 full N36 refreeze + rerun ALL FOUR arms
 
-## E. Per-path safety gates
+Deadline fallback:
+- C2 common surviving-SIF subset, frozen model-independently, rerun ALL FOUR arms
 
-Immediately before deletion require:
+Do not silently choose a mixed-environment shortcut.
 
-- path under /mnt/data/ywj
-- current-user ownership
-- exact byte size recorded
-- no live cwd/open-file/map/process dependency
-- no current N36 config/manifest dependency
-- no DEV6/Terminal-Bench/stronger-teacher near-term dependency
+## E. Absolute prohibitions
 
-Do not touch unrelated AgentWorld/other-user assets.
-
-## F. Do NOT stop at 1.5 TB
-
-Continue the one-shot cleanup until all proven DELETE_HISTORICAL large roots
-from this inventory are retired.
-
-Then record:
-
-- final df
-- final top-level du
-- total reclaimed bytes
-- exact preserve footprint
-- deleted exact paths
-
-Status:
-
-`N36_ONE_SHOT_STORAGE_RECLAIM_PASS`
-
-## G. Integrity then resume automatically
-
-Verify:
-
-- current Qwen3-8B
-- current N36 execution root
-- current seed17 checkpoints/exports
-- train36/DEV4/DEV6 identities
-- current source/SIF/verifier dependencies
-- active runtime import
-- repo state
-- preserved Terminal-Bench/teacher assets if applicable
-
-Then immediately resume Protocol 147.
-
-Execution priority:
-
-1. finish remaining method-gate certification if any
-2. complete full seed17 N36 quartet
-3. validate final exports / compact metrics
-4. controlled comparison result pack
-5. DEV6
-6. Terminal-Bench after internal pilot seal
-
-Do not return to Supervisor for ordinary storage/runtime engineering once this
-preserve manifest is frozen.
+- no further rm/delete/cache prune
+- no replacement task substitution
+- no hash editing to match rebuilt files
+- no old/new SIF mixed four-arm primary comparison
+- no blind/Terminal-Bench
+- no reuse of failed HINDSIGHT partial state
+- no unrelated process changes
