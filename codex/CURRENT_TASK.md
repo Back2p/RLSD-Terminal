@@ -1,138 +1,150 @@
-# CURRENT TASK — Emergency Report-First N20 Training
+# CURRENT TASK — Report-First N20 with Untrained BASE
 
-> Report-first protocol:
+> Report-first execution:
 > docs/153_EMERGENCY_REPORT_FIRST_N20_EXECUTION.md
 >
-> Protocol commit:
-> aaf2955ff3e900d6372a432b10e02e3e227834dc
+> BASE + endpoint evaluation:
+> docs/154_N20_BASE_AND_ENDPOINT_EVALUATION.md
+>
+> BASE protocol commit:
+> 21bfe9bffdbfb29bb4c968cca4adbbadf5e257fa
 
 ## Current authoritative state
 
-The post-incident N20 fallback is ready.
+The N20 common-survivor environment is frozen and 20/20 model-free qualified.
 
-Verified on GitHub main:
+At the time this task is frozen, GitHub evidence shows no N20 model call or optimizer update yet.
 
-- deterministic N20 manifest frozen
-- 20/20 original surviving SIF identities selected
-- 20/20 model-free runtime qualification PASS
-- source/SIF identity checks PASS
-- pristine verifier / reference / final verifier / reset / teardown PASS
-- N20 model calls = 0
-- N20 optimizer updates = 0
+Do NOT spend report-critical time on N36 SIF recovery, DEV6, blind, Terminal-Bench, Batch3, extra seeds, or storage cleanup.
 
-Do NOT spend more report-critical time on exact N36 SIF recovery.
+## A. Freeze the N20 report-evaluation schedule
 
-## Execute immediately
+Create an exact task/seed manifest for:
 
-Prospectively freeze N20 arm order BEFORE any N20 model call:
+- 20 N20 tasks
+- 2 eval rollout slots/task
+- 40 trajectories/checkpoint
 
-1. GRPO
-2. HINDSIGHT_RLSD
-3. HINDSIGHT
-4. PURE_RLSD
+Seed formula:
 
-This order is chosen only for deadline survivability and is frozen before N20 outcomes.
+eval_seed(task_order, slot) = 170000 + task_order * 10 + slot
 
-Every arm must use:
+where task_order=1..20 and slot in {0,1}.
 
-- exact fresh Qwen3-8B initialization
-- seed17
-- exact same frozen N20 manifest/order
-- H8
-- 4 tasks/update
-- 4 rollouts/task
-- 5 updates
-- 80 trajectories
-- same runtime profile
-- no outcome-based stopping
+Use the same H8, student prompt/chat template, sampling settings, SIF/source/verifier identity for every condition.
 
-## Launch sequence
+Commit/hash the exact eval manifest BEFORE model calls.
 
-1. Materialize/freeze exact N20 configs for all four arms.
-2. Verify all four configs differ only in method-specific credit settings.
-3. Launch GRPO immediately.
-4. After 5/5 updates:
-   - preserve final export/checkpoint
-   - compact metrics
-   - wall time
-   - loadability/identity smoke required for the final artifact
-   - release superseded scratch safely
-5. Immediately launch HINDSIGHT_RLSD.
-6. Then HINDSIGHT.
-7. Then PURE_RLSD.
+## B. Run untrained BASE first
 
-Do not wait for Supervisor between arms.
+Condition:
+BASE_QWEN3_8B_ZERO_UPDATE
 
-## Minimum report checkpoint
+Use exact model:
+/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B
 
-As soon as GRPO + HINDSIGHT_RLSD are complete:
+Run the frozen 40-trajectory N20 eval.
 
-- generate a compact same-N20 baseline-vs-full-method result table
-- generate basic training curves
-- record mechanism diagnostics
-- keep remaining two arms running
+Require:
 
-This is the minimum valid Monday result if the deadline arrives before all four arms finish.
+- optimizer updates = 0
+- critic calls = 0
+- teacher forwards = 0
+- no training checkpoint loaded
 
-## Full desired report
+Persist:
 
-If all four complete, generate the controlled four-arm N20 table:
+- success count / 40
+- success rate
+- per-task success / 2
+- turns
+- timeout/parser/runtime failures
 
+This is the report baseline for original-model ability.
+
+## C. Minimum report path
+
+Then execute in this exact priority:
+
+1. GRPO train
+   - 5 updates
+   - 80 trajectories
+   - same N20
+   - seed17
+2. GRPO FINAL checkpoint on the same frozen 40-eval trajectories
+3. HINDSIGHT_RLSD train
+   - 5 updates
+   - 80 trajectories
+4. HINDSIGHT_RLSD FINAL checkpoint on the same frozen 40-eval trajectories
+
+As soon as these finish, emit the minimum report table:
+
+- BASE
+- GRPO
+- HINDSIGHT_RLSD
+
+This is the highest-priority deliverable.
+
+## D. Continue ablations after minimum report table exists
+
+5. HINDSIGHT train 5 updates / 80 trajectories
+6. HINDSIGHT final 40-trajectory endpoint eval
+7. PURE_RLSD train 5 updates / 80 trajectories
+8. PURE_RLSD final 40-trajectory endpoint eval
+
+If all finish, emit five-condition capability table:
+
+- BASE
 - GRPO
 - PURE_RLSD
 - HINDSIGHT
 - HINDSIGHT_RLSD
 
-All values must come from the SAME N20 environment/seed/budget.
+## E. Interpretation
 
-## Parallel CPU-only report preparation
+Use endpoint eval for capability comparison.
 
-While GPU training runs, prepare:
+Do NOT substitute training rollout reward for BASE-vs-trained endpoint ability.
 
-- design diagram
-- method definitions
-- method-gate status table
-- storage/SIF incident + controlled N20 recovery timeline
-- N20 family/task summary
-- result placeholders
+Training rollout reward can be shown separately as learning dynamics.
 
-Do not block GPU training for formatting.
+The frozen 40-trajectory evaluation is IN-POOL because it uses the same N20 task identities as training.
 
-## Already reportable evidence
+Allowed wording:
 
-Preserve/report accurately:
+- preliminary in-pool endpoint result
+- original-model baseline vs trained endpoint
+- controlled same-environment comparison
 
-- all four method mechanisms have passed their engineering/method gate path
-- HINDSIGHT strict critic validity was repaired
-- HINDSIGHT_RLSD joint turn-credit + RLSD mechanism validated
-- pre-incident N36 GRPO and PURE_RLSD completed 9/9 updates
-- those N36 endpoints are NOT mixed into N20 primary comparison
-- storage incident invalidated continuation of original N36 common environment
-- N20 was selected only from surviving original SIF identities without reward-based selection
-- N20 20/20 model-free runtime qualification PASS
+Forbidden wording:
 
-## Hard prohibitions before report
+- held-out generalization
+- blind result
+- Terminal-Bench transfer
+- significance claim
 
-Do NOT run:
+## F. Report questions answered
 
-- DEV6
-- blind
-- Terminal-Bench
-- Batch3
-- extra seeds
-- further N36 SIF recovery
-- further storage cleanup
-- nonessential evidence polishing
+BASE -> GRPO:
+Does ordinary RL improve over untrained Qwen3-8B?
 
-Only a hard scientific/runtime blocker may interrupt N20 training.
+BASE -> HINDSIGHT_RLSD:
+Does the full method improve over untrained Qwen3-8B?
 
-If only two N20 arms finish by report time:
-label result PRELIMINARY N20 BASELINE-VS-HIERARCHICAL RESULT.
+GRPO -> HINDSIGHT_RLSD:
+Does hierarchical credit improve beyond ordinary RL?
 
-If three finish:
-show only those three same-N20 arms and mark fourth incomplete.
+HINDSIGHT -> HINDSIGHT_RLSD:
+Does RLSD token refinement add value beyond turn credit?
 
-If four finish:
-show complete four-arm controlled table.
+GRPO -> PURE_RLSD:
+What does token-only refinement contribute without Hindsight?
 
-Never fabricate or mix N36 and N20 endpoints in the same controlled comparison.
+## G. Hard deadline rules
+
+- do not wait for Supervisor between BASE/train/eval stages
+- exact Qwen3-8B only
+- no outcome-based checkpoint selection
+- no changing eval seeds after seeing results
+- no mixing pre-incident N36 endpoints into N20 capability table
+- no DEV6/blind/Terminal-Bench before minimum BASE+GRPO+HINDSIGHT_RLSD table
