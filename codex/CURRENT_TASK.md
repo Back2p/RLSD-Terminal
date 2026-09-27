@@ -1,104 +1,157 @@
-# CURRENT TASK — Reclaim RLSD Historical Runs First, Then Resume N36 Deadline Execution
+# CURRENT TASK — One-Shot Full Storage Reclaim, Then Resume Deadline N36
 
 > Deadline autonomous execution:
 > `docs/147_DEADLINE_AUTONOMOUS_EXECUTION_AND_CONTEXT_HEADROOM.md`
 >
-> Storage clarification:
-> `docs/149_RLSD_REPRODUCTION_STORAGE_CLARIFICATION.md`
+> One-shot storage reclaim:
+> `docs/150_ONE_SHOT_FULL_STORAGE_RECLAIM.md`
 >
-> Clarification commit:
-> `dc4c6c5f1d91db07d57b502f76bb53fdaccea45f`
+> Reclaim protocol commit:
+> `cd759e8402a8863297e50c95825e25a22797ac7c`
 
-## Correction to cleanup priority
+## Policy override
 
-Historical storage evidence shows:
+The previous incremental strategy ("delete until 1.5 TB, stop, resume") is
+superseded.
 
-- `/mnt/data/ywj/rlsd_reproduction_20260907/runs` was ~316.565 GB
-- `/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs` was ~1.458 TB
-- whole `rlsd_reproduction_20260907` was ~1.821 TB
+Do ONE comprehensive cleanup now.
 
-The 2026-09-22 cleanup already deleted:
+Do not ask Supervisor for per-path approval when an exact path satisfies the
+frozen preserve/dependency rules.
 
-- formal_poc_v1
-- task16_hierarchical_gate_v1
-- turn_credit_pilot_v1
+## A. Freeze the true preserve set first
 
-It stopped after reaching its free-space target and did NOT delete the RLSD
-historical run roots.
+Build an exact preserve manifest from CURRENT and NEAR-TERM dependencies.
 
-Therefore do NOT spend time looking for already-deleted Task16/Formal-PoC
-roots first.
+PRESERVE_CURRENT:
 
-## Execute now
+- /mnt/data/ywj/formal_v23_monday_n36_pilot_20260926
+- all current seed17 checkpoints/exports already produced
+- current train36 / DEV4 / DEV6 prepared data/manifests
+- current teacher/critic/row-alignment assets required to finish the run
+- exact current Qwen3-8B:
+  /mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B
+- current task source/SIF/verifier assets actually referenced by frozen data
+- current repo/source checkout
+- active current SkyRL/Python runtime, including rlsd_terminal_runtime08 if
+  actually imported
+- current Apptainer/fakeroot helper only if active task execution requires it
 
-1. Read-only audit exact current size of:
-   `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
+PRESERVE_NEAR_TERM only if actually materialized/referenced:
 
-2. Before deletion verify:
-   - owner is current user
-   - no live open-file/cwd/map/process dependency
-   - no current N36 config/manifest/source/SIF/runtime/model/checkpoint reference
-   - contents are historical smoke/bootstrap/sync/intermediate run outputs
+- DEV6 requirements
+- Terminal-Bench code/data/container assets
+- an explicitly planned stronger teacher model if already present
+- generic current runtime/code needed to swap teacher models
 
-3. Preserve a compact one-level run-name + size + role ledger.
+Do NOT preserve unrelated historical models/runs because they "might be useful".
 
-4. If gates pass, DELETE the exact historical root:
-   `/mnt/data/ywj/rlsd_reproduction_20260907/runs`
+Keep small GitHub protocols/manifests/results/hashes.
 
-5. Re-run:
-   `df -B1 /mnt/data`
+## B. One-shot inventory
 
-6. If available bytes >= 1,500,000,000,000:
-   record
-   `N36_DEADLINE_STORAGE_RECLAIM_PASS_1P5TB`
-   and immediately resume Protocol 147 execution.
+Run:
 
-## Fourway only if still needed
+- df -B1 /mnt/data
+- du -x -B1 -d 1 /mnt/data/ywj
+- recurse to depth 2/3 for every user-owned path >=5 GB
 
-If free remains <1.50 TB, then audit:
+Classify every large path:
 
-`/mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs`
+- PRESERVE_CURRENT
+- PRESERVE_NEAR_TERM
+- DELETE_HISTORICAL
+- UNRELATED_DO_NOT_TOUCH
+- UNKNOWN_BLOCK_THIS_PATH_ONLY
 
-Historical size ~1.458 TB.
+One UNKNOWN path must not block deletion of other proven historical paths.
 
-This is historical output, not the current N36 execution tree.
+## C. Historical RLSD roots are primary deletion candidates
 
-Current project policy allows sacrificing exact old fourway weight replay if:
+Audit and, if dependency gates pass, delete WHOLE exact roots:
 
-- compact one-level evidence/result inventory is sealed
-- no current N36 dependency exists
-- no live process dependency exists
+1. /mnt/data/ywj/rlsd_reproduction_20260907/runs
+   - historical ~316.6 GB
 
-Delete only as much exact child-run material as needed to exceed 1.50 TB.
-If preserving only current-experiment essentials is desired and dependency
-gates pass, the whole exact `fourway_20260908/runs` output tree may be retired.
+2. /mnt/data/ywj/rlsd_reproduction_20260907/fourway_20260908/runs
+   - historical ~1.458 TB
 
-Do NOT delete the parent `rlsd_reproduction_20260907` blindly.
+Exact old-weight replayability is not required.
 
-## Preserve current experiment
+Before deletion, preserve only compact one-level child name/size/role ledger.
+Do not hash hundreds of GB of old safetensors.
 
-Never delete:
+Do NOT retain old "primary" fourway weights solely because they were once
+canonical.
 
-- `/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926`
+## D. Clean all other proven historical large paths in the same pass
+
+For every other user-owned >=5 GB path outside the preserve set, delete if it
+is proven to be:
+
+- old checkpoint/export tree
+- historical smoke/bootstrap/qualification run
+- failed/aborted old experiment
+- old rollout/provenance/evaluation raw tree already summarized in GitHub
+- obsolete SIF/build/materialization tree
+- stale cache/tmp not needed by active runtime
+- obsolete model copy not required by current/near-term plans
+
+Use exact audited paths, not unsafe broad parent wildcards.
+
+## E. Per-path safety gates
+
+Immediately before deletion require:
+
+- path under /mnt/data/ywj
+- current-user ownership
+- exact byte size recorded
+- no live cwd/open-file/map/process dependency
+- no current N36 config/manifest dependency
+- no DEV6/Terminal-Bench/stronger-teacher near-term dependency
+
+Do not touch unrelated AgentWorld/other-user assets.
+
+## F. Do NOT stop at 1.5 TB
+
+Continue the one-shot cleanup until all proven DELETE_HISTORICAL large roots
+from this inventory are retired.
+
+Then record:
+
+- final df
+- final top-level du
+- total reclaimed bytes
+- exact preserve footprint
+- deleted exact paths
+
+Status:
+
+`N36_ONE_SHOT_STORAGE_RECLAIM_PASS`
+
+## G. Integrity then resume automatically
+
+Verify:
+
+- current Qwen3-8B
+- current N36 execution root
 - current seed17 checkpoints/exports
-- `/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`
-- active current runtime, including `/mnt/data/ywj/rlsd_terminal_runtime08`
-  if still imported
-- current train36/DEV4/DEV6 prepared data/manifests
-- current teacher guidelines
-- current referenced task source/SIF/verifier assets
-- current repo
-- blind identities/manifests
-- unrelated AgentWorld/other-user assets
+- train36/DEV4/DEV6 identities
+- current source/SIF/verifier dependencies
+- active runtime import
+- repo state
+- preserved Terminal-Bench/teacher assets if applicable
 
-## After storage PASS
+Then immediately resume Protocol 147.
 
-Resume autonomous deadline execution immediately:
+Execution priority:
 
-1. complete any remaining method-gate certification
+1. finish remaining method-gate certification if any
 2. complete full seed17 N36 quartet
-3. validate final exports and compact metrics
-4. create controlled comparison result pack
-5. DEV6 if time remains
+3. validate final exports / compact metrics
+4. controlled comparison result pack
+5. DEV6
+6. Terminal-Bench after internal pilot seal
 
-Do not wait for Supervisor after storage PASS.
+Do not return to Supervisor for ordinary storage/runtime engineering once this
+preserve manifest is frozen.
