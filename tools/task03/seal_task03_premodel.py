@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build02")
+ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03")
 PYTHON = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
 ATTESTATION = ROOT / "status/TASK03_PREMODEL_ATTESTATION.json"
 BASE_PREFLIGHT = ROOT / "preflight/task03_base_runtime_matched_preflight.json"
@@ -78,6 +78,17 @@ def require_zero_counters(value: dict[str, Any], label: str) -> None:
     nonzero = {key: value.get(key) for key in expected if value.get(key, 0) != 0}
     if nonzero:
         raise RuntimeError(f"{label} has nonzero/missing-as-nonzero counters: {nonzero}")
+
+
+def model_free_preflight_env(plan: list[str]) -> dict[str, str]:
+    """Build an import environment that cannot add bytecode to frozen runtime."""
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join(plan)
+    env["CUDA_VISIBLE_DEVICES"] = ""
+    env["PYTHONUNBUFFERED"] = "1"
+    env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
 
 
 def validate_reverse_record(path: Path, manifest_path: Path, manifest: dict[str, Any]) -> dict[str, Any]:
@@ -150,11 +161,7 @@ def main() -> None:
         raise RuntimeError("TASK03 runner/evaluator process is already active")
 
     plan = manifest["effective_runtime_import_plan"]["pythonpath_order"]
-    env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join(plan)
-    env["CUDA_VISIBLE_DEVICES"] = ""
-    env["PYTHONUNBUFFERED"] = "1"
-    env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+    env = model_free_preflight_env(plan)
 
     runtime_preflight = subprocess.run(
         [
