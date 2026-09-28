@@ -52,9 +52,10 @@ N20_OVERLAY_TRAIN_SCRIPT_PATH = RECOVERY / "runtime_overlay_main9bf2198/scripts/
 TERMINAL_OVERLAY_ROOT = N20_ROOT / "runtime/n20_exec/terminal_rlsd_diag_overlay_20260928_v1/terminal_rlsd"
 ACTION_FORMAT_PATH = Path("/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts/formal_v22_stage0a_action_format.py")
 PYTHON = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
-# build attempt 01 reached a post-write config-diff guard and left a partial,
-# preserved pre-model root. Use a new unique root; never resume or overwrite it.
-TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build02")
+# Prior model-free builds are preserved: attempt 01 stopped on the config-diff
+# guard after writing its parquet; build02 later gained interpreter bytecode
+# during preflight. Use a third unique root; never resume or overwrite either.
+TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03")
 TASK03_RUN = TASK03_ROOT / "runs/task03_grpo_seed17_fullft_20updates"
 TASK03_TOOL_PATHS = {
     "builder": "tools/task03/build_task03_assets.py",
