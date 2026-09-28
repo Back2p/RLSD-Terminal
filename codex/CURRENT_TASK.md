@@ -305,3 +305,12 @@ have occurred. Next: exact remote stage/hash verification, pinned-runtime
 tests, fresh build02, verify-only and eval-contract/prelaunch checks, evidence
 package commit/reverse-fetch, then a separate explicit
 `TASK03_MODEL_CALL_AUTHORIZED` status record before any model request.
+
+
+## 2026-09-28 TASK03 premodel package and attestation verified
+
+The builder recovery in `docs/160_TASK03_PREMODEL_BUILDER_RECOVERY.md` is complete. Build02 package manifest SHA256 is `bc5d5f1acb1343454d25235cc5d159eeabc89f049966989d73477c6f12198737`; its package reverse-verification record is committed and exact. All 31 runtime/artifact files and the reversible Parquet sidecar were fetched back from GitHub main and exact-compared; decoding the sidecar recovers the original 96,411-byte Parquet SHA256 `99041292f6e9bf0ad17396114847a38e73f39341fd227076ef6d1f151aff5635`. The two model-free preflight JSON files and `TASK03_PREMODEL_ATTESTATION.json` were separately committed and reverse-fetched exact.
+
+Pinned Python 3.12.14 model-free suite: **17/17 PASS**. Remote build and `--verify-only`: **PASS**. Runtime import and BASE eval preflights: **PASS**; no model instantiated. Attestation SHA256 is `3e2bee1c1f3f3d45061e3d1f62e806e3d83d217ece5f658340336309d10a34bc`. Latest attested free disk was 2,035,828,563,968 bytes; after the frozen TASK03+TASK04 reservation, projected free disk is 1,216,528,563,968 bytes (>1.1 TB guard). Eight RTX 4090s were idle. Model calls, reward rollouts, optimizer updates, critic calls, teacher forwards, blind/formal evaluation remain **0**.
+
+**Do not treat this as launch authorization.** Current gate remains model-free prelaunch. Next: one final post-commit read-only remote verification of the package plus fresh host/disk/GPU state. If it passes, commit and reverse-fetch the distinct `TASK03_MODEL_CALL_AUTHORIZED` status file and corresponding CURRENT_TASK authorization, then execute only the one runtime-matched BASE endpoint allowed by Protocol 159. No training has started.
