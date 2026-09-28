@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928")
+ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build02")
 PYTHON = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
 ATTESTATION = ROOT / "status/TASK03_PREMODEL_ATTESTATION.json"
 BASE_PREFLIGHT = ROOT / "preflight/task03_base_runtime_matched_preflight.json"
