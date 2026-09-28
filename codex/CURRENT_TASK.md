@@ -380,3 +380,34 @@ authorized. Model execution remains gated until this record and this status
 are committed to GitHub `main`, reverse-fetched, and SHA256-verified. Once
 verified, immediately execute the single BASE endpoint, then the frozen
 training/evaluation sequence if every result gate passes.
+
+
+## 2026-09-29 TASK03 update-5 endpoint runtime-loadability hard stop
+
+The authorized seed17 GRPO training completed 20/20 finite optimizer updates,
+320 canonical training reward rollouts, and 2,063 generation-request attempts.
+Checkpoint/export pairs for updates 5, 10, and 20 exist. BASE endpoint is
+sealed at 22/40 successes (40/40 canonical trajectories; 270 generation
+request events).
+
+The single authorized update-5 endpoint evaluation attempt exited with code 1
+during vLLM worker initialization before generation. It produced 0/40
+canonical endpoint trajectories; do not treat this as a zero-reward result.
+The exported checkpoint config declares `FSDPQwen3ForCausalLM`, which is not
+registered by the pinned Transformers 4.53.0 / vLLM 0.9.2 runtime and is absent
+from the TASK03 runtime overlay. The pinned registry maps `qwen3` to
+`Qwen3ForCausalLM`. This is a runtime/checkpoint architecture loadability
+mismatch and triggers Protocol 159's hard stop.
+
+Status and incident evidence are in
+`docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/status/`;
+the 12 transferred evidence files matched their remote SHA256 values, with a
+separate post-run hash list. The frozen original `SHA256SUMS` remains
+unchanged. No runner/evaluation process remained at inspection, all eight
+GPUs were idle, and `/mnt/data` had 1,642,552,393,728 bytes free.
+
+**Do not retry update-5, run update-10/20 endpoint evaluations, change model,
+export, config, or runtime, or start TASK04/other model work under the current
+authorization.** Preserve all evidence. Any repair or new model-call attempt
+requires a separate explicit authorization/status on GitHub `main`, followed
+by model-free compatibility preflight and reverse hash verification.

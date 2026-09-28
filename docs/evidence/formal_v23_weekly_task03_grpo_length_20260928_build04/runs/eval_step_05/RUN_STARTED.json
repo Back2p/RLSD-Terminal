@@ -1,0 +1,14 @@
+{
+  "condition": "TASK03_GRPO_UPDATE_5",
+  "critic_calls": 0,
+  "evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "max_turns": 8,
+  "model_calls": 0,
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "model_path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy",
+  "optimizer_updates": 0,
+  "started_unix": 1790634202.1469064,
+  "teacher_forwards": 0,
+  "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "trajectory_target": 40
+}

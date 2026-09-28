@@ -1,0 +1,127 @@
+INFO 09-28 22:23:20 [__init__.py:244] Automatically detected platform cuda.
+WARNING 09-28 22:23:22 [config.py:463] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 09-28 22:23:28 [config.py:841] This model supports multiple tasks: {'embed', 'generate', 'classify', 'reward'}. Defaulting to 'generate'.
+INFO 09-28 22:23:28 [config.py:3368] Downcasting torch.float32 to torch.bfloat16.
+INFO 09-28 22:23:28 [config.py:1472] Using max model len 36608
+INFO 09-28 22:23:28 [config.py:2285] Chunked prefill is enabled with max_num_batched_tokens=4096.
+WARNING 09-28 22:23:28 [cuda.py:102] To see benefits of async output processing, enable CUDA graph. Since, enforce-eager is enabled, async output processor cannot be used
+INFO 09-28 22:23:29 [core.py:69] Initializing a V1 LLM engine (v0.9.2) with config: model='/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy', speculative_config=None, tokenizer='/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config={}, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=36608, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=4, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=True, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=0, served_model_name=/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=True, use_async_output_proc=False, pooler_config=None, compilation_config={"level":0,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":[],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"use_cudagraph":true,"cudagraph_num_of_warmups":0,"cudagraph_capture_sizes":[],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"max_capture_size":0,"local_cache_dir":null}
+WARNING 09-28 22:23:29 [multiproc_worker_utils.py:307] Reducing Torch parallelism from 64 threads to 1 to avoid unnecessary CPU contention. Set OMP_NUM_THREADS in the external environment to tune this value as needed.
+INFO 09-28 22:23:29 [shm_broadcast.py:289] vLLM message queue communication handle: Handle(local_reader_ranks=[0, 1, 2, 3], buffer_handle=(4, 16777216, 10, 'psm_5b0878a2'), local_subscribe_addr='ipc:///tmp/7d32a1d8-6f5a-4688-8025-548dac4fdf77', remote_subscribe_addr=None, remote_addr_ipv6=False)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m INFO 09-28 22:23:31 [shm_broadcast.py:289] vLLM message queue communication handle: Handle(local_reader_ranks=[0], buffer_handle=(1, 10485760, 10, 'psm_5ea80e9e'), local_subscribe_addr='ipc:///tmp/bcb7e1de-e907-463e-978a-ab4eddf3969d', remote_subscribe_addr=None, remote_addr_ipv6=False)
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m INFO 09-28 22:23:31 [shm_broadcast.py:289] vLLM message queue communication handle: Handle(local_reader_ranks=[0], buffer_handle=(1, 10485760, 10, 'psm_6707f0a2'), local_subscribe_addr='ipc:///tmp/1b99acd9-0738-4714-9bbf-2b7bfc168a24', remote_subscribe_addr=None, remote_addr_ipv6=False)
+[1;36m(VllmWorker rank=1 pid=711844)[0;0m INFO 09-28 22:23:31 [shm_broadcast.py:289] vLLM message queue communication handle: Handle(local_reader_ranks=[0], buffer_handle=(1, 10485760, 10, 'psm_228412b8'), local_subscribe_addr='ipc:///tmp/74db4c1a-ab61-45d6-8754-46baa4a416df', remote_subscribe_addr=None, remote_addr_ipv6=False)
+[1;36m(VllmWorker rank=3 pid=711846)[0;0m INFO 09-28 22:23:31 [shm_broadcast.py:289] vLLM message queue communication handle: Handle(local_reader_ranks=[0], buffer_handle=(1, 10485760, 10, 'psm_6e9806b3'), local_subscribe_addr='ipc:///tmp/16401fa4-e69a-4541-9246-062a85ebfa3f', remote_subscribe_addr=None, remote_addr_ipv6=False)
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m INFO 09-28 22:23:32 [__init__.py:1152] Found nccl from library libnccl.so.2
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m [1;36m(VllmWorker rank=3 pid=711846)[0;0m [1;36m(VllmWorker rank=1 pid=711844)[0;0m INFO 09-28 22:23:32 [__init__.py:1152] Found nccl from library libnccl.so.2
+INFO 09-28 22:23:32 [__init__.py:1152] Found nccl from library libnccl.so.2
+INFO 09-28 22:23:32 [__init__.py:1152] Found nccl from library libnccl.so.2
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m INFO 09-28 22:23:32 [pynccl.py:70] vLLM is using nccl==2.26.2
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m INFO 09-28 22:23:32 [pynccl.py:70] vLLM is using nccl==2.26.2
+[1;36m(VllmWorker rank=1 pid=711844)[0;0m [1;36m(VllmWorker rank=3 pid=711846)[0;0m INFO 09-28 22:23:32 [pynccl.py:70] vLLM is using nccl==2.26.2
+INFO 09-28 22:23:32 [pynccl.py:70] vLLM is using nccl==2.26.2
+[1;36m(VllmWorker rank=3 pid=711846)[0;0m WARNING 09-28 22:23:32 [custom_all_reduce.py:137] Custom allreduce is disabled because it's not supported on more than two PCIe-only GPUs. To silence this warning, specify disable_custom_all_reduce=True explicitly.
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m WARNING 09-28 22:23:32 [custom_all_reduce.py:137] Custom allreduce is disabled because it's not supported on more than two PCIe-only GPUs. To silence this warning, specify disable_custom_all_reduce=True explicitly.
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m WARNING 09-28 22:23:32 [custom_all_reduce.py:137] Custom allreduce is disabled because it's not supported on more than two PCIe-only GPUs. To silence this warning, specify disable_custom_all_reduce=True explicitly.
+[1;36m(VllmWorker rank=1 pid=711844)[0;0m WARNING 09-28 22:23:32 [custom_all_reduce.py:137] Custom allreduce is disabled because it's not supported on more than two PCIe-only GPUs. To silence this warning, specify disable_custom_all_reduce=True explicitly.
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m INFO 09-28 22:23:32 [shm_broadcast.py:289] vLLM message queue communication handle: Handle(local_reader_ranks=[1, 2, 3], buffer_handle=(3, 4194304, 6, 'psm_677052ca'), local_subscribe_addr='ipc:///tmp/17934964-eb6d-479e-b4ac-88c2d052df3e', remote_subscribe_addr=None, remote_addr_ipv6=False)
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m INFO 09-28 22:23:32 [parallel_state.py:1076] rank 0 in world size 4 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+[1;36m(VllmWorker rank=1 pid=711844)[0;0m INFO 09-28 22:23:32 [parallel_state.py:1076] rank 1 in world size 4 is assigned as DP rank 0, PP rank 0, TP rank 1, EP rank 1
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m INFO 09-28 22:23:32 [parallel_state.py:1076] rank 2 in world size 4 is assigned as DP rank 0, PP rank 0, TP rank 2, EP rank 2
+[1;36m(VllmWorker rank=3 pid=711846)[0;0m INFO 09-28 22:23:32 [parallel_state.py:1076] rank 3 in world size 4 is assigned as DP rank 0, PP rank 0, TP rank 3, EP rank 3
+[1;36m(VllmWorker rank=3 pid=711846)[0;0m [1;36m(VllmWorker rank=1 pid=711844)[0;0m INFO 09-28 22:23:32 [topk_topp_sampler.py:49] Using FlashInfer for top-p & top-k sampling.
+INFO 09-28 22:23:32 [topk_topp_sampler.py:49] Using FlashInfer for top-p & top-k sampling.
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m INFO 09-28 22:23:32 [topk_topp_sampler.py:49] Using FlashInfer for top-p & top-k sampling.
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m INFO 09-28 22:23:32 [topk_topp_sampler.py:49] Using FlashInfer for top-p & top-k sampling.
+[1;36m(VllmWorker rank=3 pid=711846)[0;0m INFO 09-28 22:23:32 [gpu_model_runner.py:1770] Starting to load model /mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy...
+[1;36m(VllmWorker rank=1 pid=711844)[0;0m INFO 09-28 22:23:32 [gpu_model_runner.py:1770] Starting to load model /mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy...
+[1;36m(VllmWorker rank=2 pid=711845)[0;0m INFO 09-28 22:23:32 [gpu_model_runner.py:1770] Starting to load model /mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy...
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487] WorkerProc failed to start.
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487] Traceback (most recent call last):
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 461, in worker_main
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     worker = WorkerProc(*args, **kwargs)
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 357, in __init__
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     self.worker.init_device()
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/worker/worker_base.py", line 606, in init_device
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     self.worker.init_device()  # type: ignore
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     ^^^^^^^^^^^^^^^^^^^^^^^^^
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 170, in init_device
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     report_usage_stats(self.vllm_config)
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/utils.py", line 347, in report_usage_stats
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     get_architecture_class_name(vllm_config.model_config),
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 262, in get_architecture_class_name
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     return get_model_architecture(model_config)[1]
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 238, in get_model_architecture
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     architectures = resolve_transformers_arch(model_config, architectures)
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]   File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 194, in resolve_transformers_arch
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487]     raise ValueError(
+[1;36m(VllmWorker rank=0 pid=711843)[0;0m ERROR 09-28 22:23:32 [multiproc_executor.py:487] ValueError: Cannot find model module. 'FSDPQwen3ForCausalLM' is not a registered model in the Transformers library (only relevant if the model is meant to be in Transformers) and 'AutoModel' is not present in the model config's 'auto_map' (relevant if the model is custom).
+[rank2]:[W928 22:23:33.225018404 TCPStore.cpp:125] [c10d] recvValue failed on SocketImpl(fd=153, addr=[localhost]:57346, remote=[localhost]:57699): failed to recv, got 0 bytes
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:678 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f3210f785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x5ba8afe (0x7f31f503cafe in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x5baae40 (0x7f31f503ee40 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x5bab74a (0x7f31f503f74a in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x2a9 (0x7f31f50391a9 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::ProcessGroupNCCL::heartbeatMonitor() + 0x379 (0x7f31a0c99989 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+frame #6: <unknown function> + 0xdc253 (0x7f3190fb3253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+frame #7: <unknown function> + 0x94a83 (0x7f333a6eaa83 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #8: <unknown function> + 0x1268e0 (0x7f333a77c8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+
+[rank2]:[W928 22:23:33.233458091 ProcessGroupNCCL.cpp:1659] [PG ID 0 PG GUID 0 Rank 2] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: failed to recv, got 0 bytes
+Traceback (most recent call last):
+  File "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/task03_eval.py", line 726, in <module>
+    main()
+  File "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/task03_eval.py", line 722, in main
+    run_base(manifest, entries, rows, report)
+  File "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/task03_eval.py", line 470, in run_base
+    llm = LLM(
+          ^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 271, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 150, in from_engine_args
+    return cls(vllm_config=vllm_config,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 101, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 77, in make_client
+    return InprocClient(vllm_config, executor_class, log_stats)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 230, in __init__
+    self.engine_core = EngineCore(*args, **kwargs)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 75, in __init__
+    self.model_executor = executor_class(vllm_config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/executor/executor_base.py", line 53, in __init__
+    self._init_executor()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 93, in _init_executor
+    self.workers = WorkerProc.wait_for_ready(unready_workers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 422, in wait_for_ready
+    raise e from None
+Exception: WorkerProc initialization failed due to an exception in a background process. See stack trace for root cause.
+/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

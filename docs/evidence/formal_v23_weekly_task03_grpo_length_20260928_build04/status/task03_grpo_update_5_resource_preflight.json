@@ -1,0 +1,1 @@
+{"completed_checkpoint_steps": [5, 10, 20], "condition": "TASK03_GRPO_UPDATE_5", "disk_guard_bytes": 1100000000000, "event": "task03_eval_resource_preflight_pass", "free_bytes": 1642552455168, "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0], "projected_free_bytes": 1314802455168, "reserved_remaining_bytes": 327750000000}
