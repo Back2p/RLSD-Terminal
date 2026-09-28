@@ -52,7 +52,9 @@ N20_OVERLAY_TRAIN_SCRIPT_PATH = RECOVERY / "runtime_overlay_main9bf2198/scripts/
 TERMINAL_OVERLAY_ROOT = N20_ROOT / "runtime/n20_exec/terminal_rlsd_diag_overlay_20260928_v1/terminal_rlsd"
 ACTION_FORMAT_PATH = Path("/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts/formal_v22_stage0a_action_format.py")
 PYTHON = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
-TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928")
+# build attempt 01 reached a post-write config-diff guard and left a partial,
+# preserved pre-model root. Use a new unique root; never resume or overwrite it.
+TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build02")
 TASK03_RUN = TASK03_ROOT / "runs/task03_grpo_seed17_fullft_20updates"
 TASK03_TOOL_PATHS = {
     "builder": "tools/task03/build_task03_assets.py",
@@ -80,12 +82,7 @@ EXPECTED_CONFIG_DIFFS = {
     "trainer.project_name",
     "trainer.run_name",
     "trainer.ckpt_interval",
-    "trainer.hf_save_interval",
     "trainer.max_ckpts_to_keep",
-    "trainer.resume_mode",
-    "trainer.resume_path",
-    "trainer.eval_before_train",
-    "trainer.eval_interval",
     "trainer.turn_credit.accounting_path",
     "trainer.turn_credit.provenance_path",
     "trainer.turn_credit.save_final_export",
@@ -1100,6 +1097,25 @@ def build() -> dict[str, Any]:
     if parquet.num_rows != 80 or parquet.schema != source_table.schema:
         raise RuntimeError("TASK03 Parquet failed 80-row/schema preflight")
 
+    # Validate every config/source transformation before creating the output
+    # root. A model-free contract failure must not leave a partial TASK03 tree.
+    training_path = TASK03_ROOT / "data/task03_train_seed17_schedule20001_20020.parquet"
+    task02_cfg = json.loads(TASK02_CONFIG_PATH.read_text(encoding="utf-8"))
+    resolved_cfg = _config_for_task03(task02_cfg, training_path)
+    eval_manifest_bytes = EVAL_MANIFEST_PATH.read_bytes()
+    eval_contract = _task03_eval_contract(eval_manifest)
+    original_train_script = TASK02_TRAIN_SCRIPT_PATH.read_bytes()
+    patched_train_script = _patched_train_script(original_train_script)
+    original_eval_script = N20_EVALUATOR_PATH.read_bytes()
+    patched_eval_script = _patched_eval_script(original_eval_script)
+    runtime_preflight_source = Path(__file__).with_name("task03_runtime_preflight.py").read_bytes()
+    import ast
+    ast.parse(runtime_preflight_source.decode("utf-8", errors="strict"))
+    contract_module = Path(__file__).with_name("task03_optimizer_contract.py").read_bytes()
+    if sha_bytes(contract_module) != sha_file(Path(__file__).with_name("task03_optimizer_contract.py")):
+        raise RuntimeError("TASK03 optimizer contract file changed during build")
+    adapter_bytes = TASK02_ADAPTER_PATH.read_bytes()
+
     # No TASK03 root is created until all source, model, runtime, task, seed,
     # schedule, disk, and GPU preflights above have passed.
     TASK03_ROOT.mkdir(parents=True, exist_ok=False)
@@ -1112,7 +1128,6 @@ def build() -> dict[str, Any]:
     ):
         (TASK03_ROOT / rel).mkdir(parents=True, exist_ok=True)
 
-    training_path = TASK03_ROOT / "data/task03_train_seed17_schedule20001_20020.parquet"
     pq.write_table(parquet, training_path, compression="snappy")
     with training_path.open("rb") as stream:
         os.fsync(stream.fileno())
@@ -1129,22 +1144,6 @@ def build() -> dict[str, Any]:
             raise RuntimeError(f"round-tripped effective loader batch {update_index + 1} mixes namespaces")
     if [canonical_bytes(reread_rows[index]["prompt"]) for index in range(80)] != [canonical_bytes(row["prompt"]) for row in task03_rows]:
         raise RuntimeError("TASK03 student prompts changed during Parquet round-trip")
-
-    task02_cfg = json.loads(TASK02_CONFIG_PATH.read_text(encoding="utf-8"))
-    resolved_cfg = _config_for_task03(task02_cfg, training_path)
-    eval_manifest_bytes = EVAL_MANIFEST_PATH.read_bytes()
-    eval_contract = _task03_eval_contract(eval_manifest)
-    original_train_script = TASK02_TRAIN_SCRIPT_PATH.read_bytes()
-    patched_train_script = _patched_train_script(original_train_script)
-    original_eval_script = N20_EVALUATOR_PATH.read_bytes()
-    patched_eval_script = _patched_eval_script(original_eval_script)
-    runtime_preflight_source = Path(__file__).with_name("task03_runtime_preflight.py").read_bytes()
-    import ast
-    ast.parse(runtime_preflight_source.decode("utf-8", errors="strict"))
-    contract_module = Path(__file__).with_name("task03_optimizer_contract.py").read_bytes()
-    if sha_bytes(contract_module) != sha_file(Path(__file__).with_name("task03_optimizer_contract.py")):
-        raise RuntimeError("TASK03 optimizer contract file changed during build")
-    adapter_bytes = TASK02_ADAPTER_PATH.read_bytes()
 
     artifacts: dict[str, bytes] = {
         "configs/task03_resolved.json": (json.dumps(resolved_cfg, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
