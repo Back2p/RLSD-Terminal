@@ -1,0 +1,14 @@
+{
+  "condition": "TASK03_BASE_RUNTIME_MATCHED",
+  "critic_calls": 0,
+  "evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "max_turns": 8,
+  "model_calls": 0,
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "optimizer_updates": 0,
+  "started_unix": 1790609288.0320313,
+  "teacher_forwards": 0,
+  "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "trajectory_target": 40
+}

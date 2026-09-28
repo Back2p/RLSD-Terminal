@@ -433,3 +433,38 @@ is recorded in
 No protocol/runtime/config/model change or model call is authorized by this
 diagnostic. The current hard stop remains in force; further compatibility
 work requires a separate explicit authorization/status on `main`.
+
+
+## 2026-09-28 TASK03 partial training and BASE evidence consolidation
+
+Copied the non-raw TASK03 training accounting, optimizer-step ledger, GPU
+telemetry, run timestamps/exit code, and runtime-matched BASE canonical
+summary/events/trajectory ledger into the evidence package. Every copied
+artifact's local SHA256 matches the value computed on `lh4090-node031`; see
+`docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/status/TASK03_PARTIAL_COPY_SHA256SUMS`.
+The append-only interpretation and per-update training rollout diagnostics
+are in `status/TASK03_PARTIAL_TRAINING_AND_BASE_EVIDENCE.md`.
+
+This is a **partial evidence seal only**, not TASK03 completion. The training
+run is 20/20 finite optimizer events, 320/320 canonical training reward
+rollouts, 2,063 target-model generation-request attempts, 3 checkpoint/export
+pairs (updates 5/10/20), critic=0, teacher=0, exit code 0. Runtime-matched
+BASE is 40/40 canonical, 22/40 (55.0%), 270 requests, optimizer=critic=teacher=0.
+Update-5 checkpoint evaluation remains the Protocol 159 hard stop: 0/40
+canonical endpoint trajectories because vLLM rejected exported architecture
+`FSDPQwen3ForCausalLM` before generation. It is not a zero-reward result.
+
+The 27,174,766-byte training provenance ledger, training runner log, and BASE
+assistant-output text were not copied; their hashes and server-retention
+boundary are documented in the partial evidence report. Originals remain
+untouched on the server. No frozen file was edited; no checkpoint/runtime was
+repaired; no model/evaluation call was made. The latest read-only server
+snapshot had 1,642,552,393,728 free bytes, eight GPUs with 0 MiB allocated,
+and no active TASK03 process. An unrelated legacy AgentWorld process remains
+untouched.
+
+**Current gate remains TASK03 hard-stopped and TASK04 unauthorized.** No
+update-5 retry, update-10/20 evaluation, `U*` calculation, LR run, or other
+model work may occur without a distinct main-branch authorization and the
+Protocol 159-required compatibility preflight. Blind and Terminal-Bench are
+unrun. Do not report this partial package as a completed length curve.
