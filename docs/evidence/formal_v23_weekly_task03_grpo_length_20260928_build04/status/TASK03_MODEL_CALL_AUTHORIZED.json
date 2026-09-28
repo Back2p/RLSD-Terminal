@@ -1,0 +1,43 @@
+{
+  "schema_version": "formal_v23_task03_model_call_authorization_v1",
+  "status": "TASK03_MODEL_CALL_AUTHORIZED",
+  "github_reverse_verified": true,
+  "issued_utc": "2026-09-28T15:23:36Z",
+  "authorized_from_main_commit": "5c474a45e4a044e7414e47bc8de706ebbb0b8c36",
+  "protocol_path": "docs/159_TASK03_GRPO_LENGTH_CURVE_PROTOCOL.md",
+  "protocol_sha256": "053c438ad839058414bdf759e00e30e44133232f4a42d0ab7ebc4ca3c395fdc0",
+  "build_root": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04",
+  "task03_manifest_sha256": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11",
+  "prelaunch_attestation_sha256": "6d4020a582b26373819c4f0293be549186e9169e96a9e94ad4a03e0634667e2c",
+  "premodel_package_reverse_record_sha256": "707c8772178a466585175ec37f2aebd9fae3257f63143806ec68ab63c44bf34c",
+  "scope": {
+    "base_reference": "Exactly one fresh runtime-matched Qwen3-8B endpoint on the frozen 40-key TASK03 evaluation manifest (40 trajectories).",
+    "training": "Exactly one fresh seed17 N20 GRPO run: 20 optimizer updates, 4 tasks/update, 4 rollouts/task, 320 canonical training trajectories, no resume or retry.",
+    "checkpoint_evaluations": "Exactly 40 trajectories at each actual optimizer update 5, 10, and 20, using the same frozen 40-key evaluation manifest.",
+    "excluded": [
+      "No additional model calls, retries, resumes, tuning, early stopping, extra checkpoints/evaluations, TASK04, Batch-3, blind evaluation, Terminal-Bench, cleanup, or deletion under this authorization."
+    ]
+  },
+  "fresh_remote_gate": {
+    "host": "lh4090-node031",
+    "verify_only_status": "TASK03_MODEL_FREE_VERIFY_PASS",
+    "verify_only_manifest_sha256": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11",
+    "free_disk_bytes": 2035824930816,
+    "planned_task03_task04_bytes_with_contingency": 819300000000,
+    "projected_free_disk_bytes": 1216524930816,
+    "disk_guard_bytes": 1100000000000,
+    "all_eight_rtx4090_memory_used_mib": 0,
+    "task03_processes": [],
+    "observed_unrelated_process": "A legacy tmux-launched loopback_connect_proxy.py process in the docker_registry_proxy_20260901 session (with an aw_tb_20260901 launcher parent) was identified; it has no GPU process or memory use and is outside TASK03 evidence/runtime lineage. It was left untouched. No Task03, training, evaluation, Ray, or vLLM process was observed."
+  },
+  "counters_at_authorization": {
+    "model_calls": 0,
+    "target_model_reward_rollouts": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_evaluation_trajectories": 0,
+    "formal_evaluation_trajectories": 0
+  },
+  "activation_condition": "This authorization becomes executable only after this exact record and the corresponding CURRENT_TASK status are committed to GitHub main, fetched back from GitHub, and SHA256-compared."
+}

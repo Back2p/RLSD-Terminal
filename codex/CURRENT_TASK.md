@@ -356,3 +356,27 @@ separate `TASK03_MODEL_CALL_AUTHORIZED` record and the corresponding CURRENT_TAS
 status; then run only the one runtime-matched 40-trajectory BASE endpoint
 allowed by Protocol 159. Do not authorize or launch before that distinct
 record is reverse-verified.
+
+
+## 2026-09-28 TASK03 model-call authorization issued
+
+Fresh remote `--verify-only` passed after the build04 evidence commit:
+`TASK03_MODEL_FREE_VERIFY_PASS`, manifest SHA256
+`924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11`.
+The remote host is `lh4090-node031`; `/mnt/data` free space was
+2,035,824,930,816 bytes, and projected free space after the frozen TASK03 plus
+TASK04 reservation is 1,216,524,930,816 bytes, above the 1.1 TB guard. All
+eight RTX 4090s had 0 MiB allocated. Counters remained zero. A legacy
+`docker_registry_proxy_20260901` loopback proxy and its old launcher were
+identified without GPU use; it is unrelated to TASK03 and was left intact.
+
+The distinct authorization is recorded in
+`docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/status/TASK03_MODEL_CALL_AUTHORIZED.json`.
+Its scope is exactly one fresh 40-trajectory runtime-matched BASE endpoint,
+one fresh 20-update seed17 GRPO run (320 trajectories), and 40-trajectory
+evaluations at actual updates 5, 10, and 20. No resume, retry, tuning, extra
+evaluation, TASK04, Batch-3, blind, Terminal-Bench, cleanup, or deletion is
+authorized. Model execution remains gated until this record and this status
+are committed to GitHub `main`, reverse-fetched, and SHA256-verified. Once
+verified, immediately execute the single BASE endpoint, then the frozen
+training/evaluation sequence if every result gate passes.
