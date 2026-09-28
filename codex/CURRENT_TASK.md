@@ -1,5 +1,15 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## 2026-09-28 TASK02 execution addendum
+
+- TASK01 five-condition N20 endpoint seal remains canonical and unchanged.
+- TASK02 CPU-only optimizer/scheduler/runtime audit is complete. Pinned native LoRA is NO-GO; no library edits or LoRA GPU run.
+- One full-FT GRPO engineering profile is planned: frozen N20 first four tasks, fresh 16 H8 rollouts, trainer seed 17, profile-only rollout schedule_update 10001, exactly one successful optimizer step, no endpoint evaluation, critic, or teacher.
+- Effective SkyRL overlay and Qwen3-8B file fingerprints are recorded in the TASK02 audit document. The profile builder refuses an existing root and preserves the historical N20 root, including its relay logs.
+- Current status: no TASK02 model calls, rollouts, optimizer updates, critic calls, or teacher forwards. The builder/audit commit is preparation only; it does not authorize launch. The exact remote-derived Parquet, resolved config, runtime copy, launcher, hashes, disk/GPU checks, and GitHub reverse-fetch must be completed in a separate pre-model freeze commit before the single profile can start.
+- No TASK03/04, LoRA, cleanup, extra seed, or optional experiment before TASK02 result sealing and budget review.
+
+
 ## 2026-09-28 authoritative state update
 
 **This addendum supersedes all older progress/status claims below.** It does not erase historical protocols or failed attempts.
@@ -9,7 +19,7 @@
 - Scope: single seed17, N20, in-pool preliminary only. Runtime/output-cap deltas across historic training arms are disclosed in doc 156. No generalization/significance claims.
 - No blind or Terminal-Bench trajectories; Batch-3 remains deferred. No training/eval is started by this status update.
 - Evidence: `docs/evidence/formal_v23_monday_n36_pilot/post_incident_n20/n20_endpoint_result_index.json`, `n20_endpoint_canonical_ledger.json`, `n20_hash_manifest.json`.
-- Next: TASK02 CPU-only timing/code/runtime audit. Freeze the shared runtime/config and verify scheduler/optimizer-step semantics before any GPU profile; then perform only the authorized full-FT / native-LoRA short profiles within the weekly budget. No asset cleanup.
+- Next: finish deterministic TASK02 profile input construction and model-free preflight, commit and reverse-fetch the exact profile manifest, then execute only the authorized single full-FT 4-task timing profile. Native LoRA is NO-GO on the pinned path. No asset cleanup.
 
 
 > Report-first execution:
