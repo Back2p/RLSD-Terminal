@@ -1,5 +1,15 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## 2026-09-28 TASK02 staged-profile execution addendum
+
+- Authoritative preparation base at start: `c0fba2527990dab1cd5dbf54b521300f3673fa3c`; no stale local repository checkout was used.
+- The corrected model-free builder successfully created the isolated profile root `/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928`. Staged hashes: parquet `4add858f42f15a7c03ee36b4afafdf19b5c1a441b8705bbfc4dd96f060920446`; resolved config `3a7d9ab4d0365b096b9b40dd075c913cf37c8ab18683328f342e1d580e59d1df`; training script `001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915`; adapter `f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051`; launcher `22e251579af3523112903b63bd876a71058daeed34622ca20d53ac578eef6c4f`; rollout seed map `b427c25ea20b0ce1cf9e349488e5d780fac69ca118b14f244e339c0000ed758b`.
+- The first read-only `--verify-only` found no derived-artifact hash mismatch; it exposed a verifier bug that compared volatile build-time free-space/GPU snapshots as immutable identity. The builder now compares stable frozen hashes/runtime identity, while rechecking the live 1.1 TB disk guard and eight idle GPUs on every verify.
+- Added a model-free seal helper that re-runs the committed verifier, checks zero counters/empty run outputs and writes a new attestation using exclusive create + fsync. It does not load a model or launch anything.
+- Current state: profile artifacts staged; updated builder/seal helper and artifact set are not yet committed and reverse-fetched. **No TASK02 model calls, reward rollouts, optimizer updates, critic calls, teacher forwards, or evaluations.** Do not start the profile until the exact artifact freeze is committed on main, reverse-fetch hash checks pass, and a final model-free prelaunch verification passes.
+- Next action: commit the corrected verifier + seal helper and this status; sync the exact verifier to a unique remote staging path; run read-only verification; create/commit the pre-model attestation and all derived profile inputs; reverse-fetch exact hashes; then launch only the previously authorized single 16-rollout/one-update GRPO engineering profile. No retry on failure, no endpoint evaluation, no TASK03/LoRA, no cleanup.
+
+
 ## 2026-09-28 TASK02 execution addendum
 
 - TASK01 five-condition N20 endpoint seal remains canonical and unchanged.

@@ -1,7 +1,7 @@
 # TASK02｜CPU-only audit 与受控 profile 冻结记录
 
 日期：2026-09-28（Asia/Shanghai）  
-状态：CPU-only 审计通过；profile 仍须在证据冻结/反向核验后才能调用模型。  
+状态：CPU-only 审计通过；profile 输入已在隔离远端 root 生成，仍须提交 pre-model evidence 并反向核验后才能调用模型。  
 范围：只做一次 GRPO full-FT 工程 profile（4 个 N20 task、16 fresh rollouts、1 个 optimizer update）；LoRA 因 pinned native path 未闭环判 NO-GO，不启动第二个 profile。
 
 ## 1. 当前权威状态与输入
@@ -85,11 +85,13 @@ Pinned SkyRL `trainer.py` 原生包含 setup、step、generate、postprocess、c
 
 本次新增主GPU run上限：1×16 rollout、1 optimizer update；若初始化、完整更新或export失败，不重跑第二次。model call前须完成GitHub manifest/hash反向核验、model-free config/data preflight、空目标路径/磁盘guard及GPU空闲核验。训练与profile结果计入本周120小时上限；不启动LoRA、第二框架、Task03或可选实验，直到Task02报告/冻结完成并继续主线。
 
-## 6. 当前状态
+## 6. 当前状态与 2026-09-28 执行记录
 
 - `TASK02_CPU_AUDIT_PASS`（代码/配置审计）；LoRA `NO_GO_NATIVE_PATH`。
-- Qwen config、权重 shard、index 与 tokenizer 文件的 SHA256 已全部完成并与冻结 model path 绑定；profile freeze 尚未提交/反向核验。
-- builder 脚本经 Python 语法编译并同步到服务器，SCP 前后 SHA256 相同；脚本拒绝已有 profile root、使用 exclusive create、执行输入/配置/唯一 seed namespace 门禁并提供只读 `--verify-only`。
-- 第一次远端 build 在任何写入前被断言拦截：builder 常量里的第一条 prompt hash 有一字符抄录错误。Parquet 计算与 frozen source-only provenance 的 `student_prompt_sha256` 逐项一致（4/4）；错误只在预期常量，不是冻结数据错配。修复后第二次 build 又在写入前拦截：把 `9b8d...` 对应文件误写成 `models/transformers/actor.py`；逐目录审计确认真实文件是 `skyrl_train/models.py`，其 overlay 与 clean pin SHA 都为 `9b8d...`。脚本和本表均已纠正。两次同步到服务器的失败构建器文件保留不动，不执行清理。profile root 仍不存在，没有派生资产或 model call/rollout/GPU训练。
-- profile run：`NOT_STARTED`；目标 `fresh_rollouts=16`、`optimizer_updates=1`、teacher=0、critic=0。
-- 当前磁盘检查为约2.167 TB free，高于1.1 TB guard；profile开始前须再检查实际最坏新增空间。
+- Qwen config、权重 shard、index 与 tokenizer 文件的 SHA256 已全部完成并与冻结 model path 绑定。
+- builder 脚本拒绝已有 profile root，使用 exclusive create，执行输入/配置/唯一 seed namespace 门禁并提供只读 `--verify-only`。所有远端 staging builder 均保留，不删除。
+- 前两次远端 build 均在任何 profile-root 写入前停止：第一次是 builder 中第一条 prompt SHA 常量的一字符抄录错误；第二次把正确 SHA `9b8d...` 映射到了错误路径，实际文件是 `skyrl_train/models.py`。独立 Parquet 与 frozen provenance 的 prompt hash 4/4 一致，effective overlay 与 clean pin 对应文件 SHA 已对照；两次都是本地 builder 录入错误，不是 frozen input mismatch，也没有启动模型。
+- 更正后的 builder `06a859255207b026631c9e3683270d23b075ff683f658b0948c43378e2901496` 已成功在唯一 profile root 构建派生文件。远端/local SHA 相同。文件摘要：training parquet `4add858f42f15a7c03ee36b4afafdf19b5c1a441b8705bbfc4dd96f060920446`（48,407 bytes）；resolved config `3a7d9ab4d0365b096b9b40dd075c913cf37c8ab18683328f342e1d580e59d1df`（10,222 bytes）；training script `001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915`；environment adapter `f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051`；launcher `22e251579af3523112903b63bd876a71058daeed34622ca20d53ac578eef6c4f`；seed map `b427c25ea20b0ce1cf9e349488e5d780fac69ca118b14f244e339c0000ed758b`（2,047 bytes）。
+- 首次 `--verify-only` 没有发现 profile 文件/hash 损坏；它暴露的是 verifier 把 build 时的 free-disk 数值和即时 GPU utilization 也按不可变输入逐字节比较。两者本来是瞬时快照。校验器已改成只比较稳定的输入 identity/hash/版本，同时在每次运行时重新执行磁盘 guard 和 8 张 GPU 显存空闲检查。此 verifier 修订尚待提交、反向核验和远端只读复跑。
+- 服务器当前只读快照：`lh4090-node031`；`/mnt/data` 可用 `2,166,904,369,152` bytes（高于 1.1 TB guard）；8×RTX 4090 memory.used 均为 0 MiB。profile root 有 staged config/data/manifest/seed map/runtime/launcher；runner log、start/exit status、metrics/accounting、checkpoint、export 均不存在/为空。发现的 `aw_tb_20260901` 是 loopback proxy，不属于本任务，未触碰。
+- 到此为止 TASK02 的 model calls、reward rollouts、optimizer updates、critic calls、teacher forwards、blind/formal evaluation 全为 0。profile 状态仍是 `STAGED_PENDING_GITHUB_PREMODEL_SEAL`，不得启动。下一步：提交 verifier 修订、精确 profile artifacts 与 pre-model attestation；从 GitHub 反向核验全部 hashes；再做一次只读 verify/prelaunch gate。只有这条证据链全部通过后，才允许唯一一次 16-rollout/1-update GRPO profile。

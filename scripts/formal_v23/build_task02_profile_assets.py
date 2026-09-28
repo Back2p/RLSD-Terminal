@@ -440,7 +440,13 @@ def verify_only() -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["status"] == "STAGED_PENDING_GITHUB_PREMODEL_SEAL"
     assert manifest["authoritative_main_at_design"] == "66490f7bff676de7d60d2aa53956a2865a73ba30"
-    assert manifest["input_evidence"] == evidence
+    # Disk free bytes and instantaneous GPU utilization are snapshots, not
+    # immutable identities. Compare all stable input hashes/runtime versions;
+    # independently recheck the current disk guard and 8 idle GPU allocations.
+    volatile = {"free_disk_bytes", "gpu_snapshot"}
+    stored_stable = {k: v for k, v in manifest["input_evidence"].items() if k not in volatile}
+    current_stable = {k: v for k, v in evidence.items() if k not in volatile}
+    assert stored_stable == current_stable
     for entry in manifest["derived_artifacts"].values():
         path_text = entry.get("path")
         if not path_text:
@@ -456,7 +462,7 @@ def verify_only() -> None:
     assert not any((run / "exports").rglob("*")) if (run / "exports").exists() else True
     disk = shutil.disk_usage("/mnt/data/ywj")
     assert disk.free >= MIN_FREE_BYTES
-    print(json.dumps({"status": "TASK02_MODEL_FREE_PRELAUNCH_PREFLIGHT_PASS", "root": str(PROFILE_ROOT), "free_disk_bytes": disk.free, "model_calls": 0, "optimizer_updates": 0, "critic_calls": 0, "teacher_forwards": 0}, indent=2))
+    print(json.dumps({"status": "TASK02_MODEL_FREE_PRELAUNCH_PREFLIGHT_PASS", "root": str(PROFILE_ROOT), "build_free_disk_bytes": manifest["input_evidence"]["free_disk_bytes"], "current_free_disk_bytes": disk.free, "build_gpu_snapshot": manifest["input_evidence"]["gpu_snapshot"], "current_gpu_snapshot": evidence["gpu_snapshot"], "model_calls": 0, "target_model_reward_rollouts": 0, "optimizer_updates": 0, "critic_calls": 0, "teacher_forwards": 0}, indent=2))
 
 
 def main() -> None:
