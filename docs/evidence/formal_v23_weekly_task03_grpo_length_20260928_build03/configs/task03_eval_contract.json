@@ -1,0 +1,67 @@
+{
+  "critic_calls": 0,
+  "environment": {
+    "agent_timeout_sec": 300,
+    "max_output_length": 20000,
+    "verbose": false,
+    "verifier_timeout_from_frozen_task": true
+  },
+  "generation_sampling": {
+    "include_stop_str_in_output": true,
+    "min_p": 0,
+    "stop": [
+      "</command>",
+      "</action>"
+    ],
+    "temperature": 0,
+    "top_k": -1,
+    "top_p": 1
+  },
+  "guideline_sidecar_to_student": false,
+  "horizon_turns": 8,
+  "max_generate_tokens_per_turn": 4096,
+  "max_input_tokens": 36608,
+  "model": {
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "id": "Qwen3-8B",
+    "initialization": "BASE uses pristine model directory; trained endpoint evaluations use the corresponding arm FINAL export only",
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+  },
+  "optimizer_updates": 0,
+  "planned_conditions": [
+    {
+      "condition": "TASK03_BASE_RUNTIME_MATCHED",
+      "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+      "run_dir": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/eval_base_reference"
+    },
+    {
+      "condition": "TASK03_GRPO_UPDATE_5",
+      "model": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy",
+      "run_dir": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/eval_step_05"
+    },
+    {
+      "condition": "TASK03_GRPO_UPDATE_10",
+      "model": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_10/policy",
+      "run_dir": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/eval_step_10"
+    },
+    {
+      "condition": "TASK03_GRPO_UPDATE_20",
+      "model": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_20/policy",
+      "run_dir": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03/runs/eval_step_20"
+    }
+  ],
+  "rollouts_per_task": 2,
+  "runtime_python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "runtime_python_version": "3.12.14",
+  "schema_version": "formal_v23_task03_eval_contract_v1",
+  "scope": "IN_POOL_SAME_TASK_IDENTITIES_AS_TRAINING",
+  "seed_formula": "170000 + n20_task_order * 10 + eval_slot; n20_task_order is 1..20",
+  "slots": [
+    0,
+    1
+  ],
+  "source_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "task_count": 20,
+  "teacher_forwards": 0,
+  "trajectory_count_per_checkpoint": 40
+}
