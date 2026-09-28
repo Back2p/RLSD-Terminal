@@ -1,5 +1,14 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## TASK02 pre-model artifact seal reverse-verification record (2026-09-28)
+
+- Pre-model evidence commit: `46fe71e42b0bd4ac15870d1f8bf12f49b40d96f0`.
+- All 16 server-derived profile/runtime files under `docs/evidence/formal_v23_weekly_task02_profile_20260928/` were reverse-fetched from GitHub main and their decoded bytes re-hashed against the local copies and the frozen profile manifest: **16/16 SHA256 PASS**. This includes the parquet/config/runtime copies, candidate pre-model attestation, generation builder, and seven effective SkyRL files.
+- Profile manifest SHA256 remains `a2429656217836b6021248e2a64949bc8b01900c763ea68886e30aa3921b7de5`; pre-model attestation SHA256 remains `be0a9875a6b07bc7a117da90214a598952f82b4a5f000eda6367089aaf7e9ef9`. The attestation records the fresh prelaunch snapshot and zero counters.
+- At this checkpoint, TASK02 model calls, reward rollouts, optimizer updates, critic calls, teacher forwards, and blind/formal evaluations remain zero. The profile is not launched yet.
+- Next gate: one final remote `--verify-only` against the now-committed package, rechecking current disk >=1.1 TB, exact external/runtime/data hashes, output directories empty, and all 8 GPUs idle. Only after that pass may the single authorized profile launch.
+
+
 ## TASK02 pre-model artifact package candidate (2026-09-28 06:38 UTC)
 
 - The corrected committed read-only verifier at `67eacf7823c092373fe59e6ad9fe8af17e671275` passed on the GPU host. The model-free seal helper reran it successfully and wrote candidate attestation SHA256 `be0a9875a6b07bc7a117da90214a598952f82b4a5f000eda6367089aaf7e9ef9`, binding profile manifest SHA256 `a2429656217836b6021248e2a64949bc8b01900c763ea68886e30aa3921b7de5`.

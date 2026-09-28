@@ -96,11 +96,11 @@ Pinned SkyRL `trainer.py` 原生包含 setup、step、generate、postprocess、c
 - `803cad6` 已提交并反向核验 verifier 与 seal helper。该版远端 `--verify-only` 完成全部外部输入/hash检查后，在 derived-artifact loop 因把字符串型 `builder_script_sha256` 当作字典而停止；这是校验器字段分支遗漏，不是任何输入或派生文件 hash 不一致。当前修复将严格核对生成 builder 的固定 SHA `06a859...`，并跳过对字符串字段的路径访问；修订须再次提交、反向核验和远端 model-free verify。
 - 服务器当前只读快照：`lh4090-node031`；最新 pre-model attestation 时 `/mnt/data` 可用 `2,166,904,266,752` bytes（高于 1.1 TB guard）；8×RTX 4090 memory.used 均为 0 MiB。profile root 有 staged config/data/manifest/seed map/runtime/launcher 和候选 attestation；runner log、start/exit status、metrics/accounting、checkpoint、export 均不存在/为空。发现的 `aw_tb_20260901` 是 loopback proxy，不属于本任务，未触碰。
 - 本地只读复制的 profile manifest SHA256=`a2429656217836b6021248e2a64949bc8b01900c763ea68886e30aa3921b7de5`；candidate pre-model attestation SHA256=`be0a9875a6b07bc7a117da90214a598952f82b4a5f000eda6367089aaf7e9ef9`，其中绑定前者、当前 main `67eacf...`、当前磁盘与GPU状态。8 个远端profile artifacts 与 manifest 中记录的 SHA256 逐项相符；另 8 个生成器/effective SkyRL 源文件也与 manifest 中对应摘要完全相符。
-- 到此为止 TASK02 的 model calls、reward rollouts、optimizer updates、critic calls、teacher forwards、blind/formal evaluation 全为 0。候选 attestation 和 profile artifacts 尚未提交/反向核验，故 profile 仍不得启动。下一步：将证据包连同本状态提交 main；从 GitHub 反向核验所有逐文件 hashes；记录冻结状态；再次执行只读 verify/prelaunch gate。只有完整证据链全部通过后，才允许唯一一次 16-rollout/1-update GRPO profile。
+- 到此为止 TASK02 的 model calls、reward rollouts、optimizer updates、critic calls、teacher forwards、blind/formal evaluation 全为 0。Profile artifacts 与候选 attestation 已于 commit `46fe71e42b0bd4ac15870d1f8bf12f49b40d96f0` 提交；16 个 profile/runtime 文件均已从 GitHub 反向取回并对照本地/manifest SHA（16/16 PASS）。下一步：提交本反向核验状态记录，并做最后一次只读 verify/prelaunch gate；只有后者通过后才允许唯一一次 16-rollout/1-update GRPO profile。
 
 ## 7. Pre-model evidence package layout
 
-The exact server-derived bytes are staged under GitHub evidence root
+The exact server-derived bytes are committed under GitHub evidence root
 `docs/evidence/formal_v23_weekly_task02_profile_20260928/`. The `inputs/`
 subdirectory contains the profile manifest, pre-model attestation, rollout
 seed map, parquet, resolved config, training-script copy, adapter copy, and
