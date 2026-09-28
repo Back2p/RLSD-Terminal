@@ -1,5 +1,21 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## TASK02_PROFILE_RUN_COMPLETE — single authorized profile closed (2026-09-28 07:03 UTC)
+
+The one authorized GRPO full-FT engineering profile has completed; no retry or follow-on experiment was started.
+
+- Host `lh4090-node031`; run root `/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/runs/task02_grpo_fullft_4task_seed17_update10001`; start `06:46:51 UTC`, end `07:03:49 UTC`; runner exit code 0.
+- 16/16 frozen-task fresh reward rollouts; 95 target-model generation-request attempts; mean raw training reward 0.625 and pass@4 1.0 (engineering-only batch observations, not efficacy).
+- Trainer log: 8/8 policy microbatches, `trainer/global_step=1`, `policy_update_steps=1`, finite raw grad norm 104434.4141. The frozen optimizer control flow and finite norm support exactly one successful `optimizer.step()`, but `accounting.jsonl` lacks an independent worker-level successful-step event. Preserve this accounting gap; do not relaunch to fill it.
+- Critic calls=0; teacher forwards=0; endpoint/formal/blind evaluation=0. No method/effect/generalization claim.
+- Final semantic export was written at `exports/global_step_2/policy`; runner exited 0. CPU-only check: safetensors index/shard headers matched for all 399 tensors; all 7 shards SHA256-recorded; offline Qwen3 AutoConfig and tokenizer load passed. No AutoModel instantiation or forward was run.
+- Disk ended at 2,035,831,271,424 bytes free (>1.1 TB guard); all eight GPUs were 0 MiB after exit.
+- Runner retention_count=1 verified `global_step_2` before automatically deleting this run's superseded `global_step_1` checkpoint (14 files, 98,291,733,616 bytes; inventory SHA256 `e11a24daa32a472c6b64389b40ee72ad809306bf2f029838b51c2538f31e1cf6`). This is disclosed; final step-2 checkpoint/export remain.
+- Full run report and shard hashes: `docs/158_TASK02_GRPO_PROFILE_RESULT.md`.
+
+TASK02 is closed as an engineering profile with an optimizer-step event-accounting limitation. Do not start LoRA, TASK03, endpoint evaluation, extra seeds, blind/Terminal-Bench, cleanup, or any additional experiment under this authorization.
+
+
 ## TASK02_PROFILE_FROZEN_PRE_MODEL_CALL — final prelaunch gate (2026-09-28 06:43 UTC)
 
 The pre-model freeze is complete:
