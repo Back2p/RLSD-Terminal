@@ -280,3 +280,28 @@ This addendum is a new user-authorized task scope and supersedes only the prior 
 **Current phase: TASK03_PRE_MODEL_PREPARATION.** Continue the mainline without waiting for another supervisor response. Prepare the new 20-update GRPO length-curve artifacts in a unique root; re-audit dependencies, build the 20×4-task/4-rollout schedule and disjoint rollout seed namespace, freeze the same 40-key evaluation manifest/config, add/test only the optimizer-step fsync attestation and exact {5,10,20} checkpoint/export schedule, and calculate the complete TASK03+worst-case TASK04 disk/time forecast. No model calls are authorized in this phase.
 
 After exact files and hashes are committed and reverse-fetched, all model-free tests pass, the unified evaluation contract is reconstructed exactly, and a fresh remote host/GPU/disk preflight passes, append a separate status record **TASK03_MODEL_CALL_AUTHORIZED** before launch. That status record may authorize exactly one new 40-trajectory runtime-matched BASE reference endpoint plus one fresh 20-update GRPO run (320 training trajectories) and 40-trajectory evaluations at actual optimizer updates 5, 10, and 20. Require 20 independently fsynced optimizer-step events; preserve the TASK02 event-accounting limitation as historical. No resume, retry, early outcome-based stop, tuning, extra checkpoint/evaluation, optional experiment, cleanup, Batch-3, blind, or Terminal-Bench. If a hard STOP in doc159 occurs, preserve evidence and report; do not launch around it. After Task03 sealing, freeze U* by doc159 and continue to TASK04 only after a separate main status update and budget gate.
+
+
+## 2026-09-28 TASK03 model-free builder recovery
+
+The first model-free build stopped on the config-diff guard before any model
+activity. It left a partial deterministic 80-row Parquet under the first
+output root; preserve it unchanged and do not resume or delete it. Full cause,
+file hash, and no-model accounting are in
+`docs/160_TASK03_PREMODEL_BUILDER_RECOVERY.md`.
+
+The exact config equality guard remains enabled. The whitelist now lists only
+actual changed fields, and all resolved-config/runtime-source checks run
+before a fresh root is created. The repaired attempt uses the new unique root
+`/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build02`.
+Updated tool commits are `ee3b839`, `bf16866`, and `9d8cb00`; recovery
+record commit is `67124af`. GitHub-main sources have been reverse-compared
+byte-for-byte. Local model-free tests pass 17/17; rerun them remotely under the
+pinned Python 3.12.14 after syncing these exact commits.
+
+**Current gate remains TASK03_PRE_MODEL_PREPARATION.** No TASK03 model calls,
+rollouts, optimizer updates, critic calls, teacher forwards, or evaluations
+have occurred. Next: exact remote stage/hash verification, pinned-runtime
+tests, fresh build02, verify-only and eval-contract/prelaunch checks, evidence
+package commit/reverse-fetch, then a separate explicit
+`TASK03_MODEL_CALL_AUTHORIZED` status record before any model request.
