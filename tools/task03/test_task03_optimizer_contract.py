@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 import build_task03_assets as task03_assets
+import seal_task03_premodel as task03_sealer
 from task03_optimizer_contract import (
     MILESTONE_STEPS,
     milestone_save_action,
@@ -283,6 +284,12 @@ class BuildOrderingTests(unittest.TestCase):
         self.assertEqual(len(config_calls), 1)
         self.assertEqual(len(root_mkdir_calls), 1)
         self.assertLess(config_calls[0], root_mkdir_calls[0])
+
+    def test_model_free_preflight_disables_runtime_bytecode_writes(self):
+        env = task03_sealer.model_free_preflight_env(["/frozen/runtime", "/frozen/overlay"])
+        self.assertEqual(env["PYTHONPATH"], "/frozen/runtime:/frozen/overlay")
+        self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
+        self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "")
 
 
 class GeneratedLauncherTests(unittest.TestCase):
