@@ -1,5 +1,17 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## 2026-09-28 authoritative state update
+
+**This addendum supersedes all older progress/status claims below.** It does not erase historical protocols or failed attempts.
+
+- TASK01 N20 endpoint result accounting and evidence seal are complete in the commit that adds this update and `docs/156_WEEKLY_N20_FIVE_CONDITION_RESULT_SEAL.md`.
+- Canonical endpoints: BASE 22/40; GRPO 25/40; HINDSIGHT 24/40; HINDSIGHT_RLSD 12/40; PURE_RLSD 24/40. Each trained arm records 5 optimizer updates / 80 reward rollouts; total endpoints 200/200.
+- Scope: single seed17, N20, in-pool preliminary only. Runtime/output-cap deltas across historic training arms are disclosed in doc 156. No generalization/significance claims.
+- No blind or Terminal-Bench trajectories; Batch-3 remains deferred. No training/eval is started by this status update.
+- Evidence: `docs/evidence/formal_v23_monday_n36_pilot/post_incident_n20/n20_endpoint_result_index.json`, `n20_endpoint_canonical_ledger.json`, `n20_hash_manifest.json`.
+- Next: TASK02 CPU-only timing/code/runtime audit. Freeze the shared runtime/config and verify scheduler/optimizer-step semantics before any GPU profile; then perform only the authorized full-FT / native-LoRA short profiles within the weekly budget. No asset cleanup.
+
+
 > Report-first execution:
 > docs/153_EMERGENCY_REPORT_FIRST_N20_EXECUTION.md
 >

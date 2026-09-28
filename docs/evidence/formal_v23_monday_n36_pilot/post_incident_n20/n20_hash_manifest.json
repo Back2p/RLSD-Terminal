@@ -1,0 +1,164 @@
+{
+  "schema_version": "formal_v23_n20_endpoint_source_hash_manifest_v1",
+  "verified_at_utc": "2026-09-28T05:28:50Z",
+  "server": "lh4090-node031",
+  "github_main_commit_at_source_audit": "66554f52601bcea329e64ce5572c6f519569b0e7",
+  "source_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927",
+  "frozen_inputs": {
+    "survivor_manifest": {
+      "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/n20_common_survivor_manifest.json",
+      "raw_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+      "canonical_sha256": "0124b2a6b58fd874c5e053bd7f45daee86ce999145f4e2ce51904a2c1ae9e53f",
+      "github_blob_sha": "cb57cbb71f2720fa82a7f8ba8751c5f7fe74887f"
+    },
+    "endpoint_manifest": {
+      "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/manifests/n20_report_eval_manifest.json",
+      "raw_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+      "github_blob_sha": "494e78a0bebec45435d37c0471c4252cd8511bd2"
+    },
+    "training_parquet": {
+      "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/data/train20_seed17.parquet",
+      "raw_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "bytes": 95830
+    },
+    "baseline_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "trained_endpoint_model_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+  },
+  "endpoint_raw_files": [
+    {
+      "condition": "BASE",
+      "summary": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/BASE_QWEN3_8B_ZERO_UPDATE/summary.json",
+        "sha256": "36355ff002740780debd0e13297f1ab6533c6042c793ef805281a1bfc641f3ed",
+        "bytes": 819
+      },
+      "trajectories": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/BASE_QWEN3_8B_ZERO_UPDATE/trajectories.jsonl",
+        "sha256": "e481233278534a32d477ad918fad6a91c7c764b9609c568d017ab1ab5d6298af",
+        "bytes": 83511,
+        "canonical_rows": 40
+      }
+    },
+    {
+      "condition": "GRPO",
+      "summary": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/GRPO_N20_FINAL_ENDPOINT_EVAL/summary.json",
+        "sha256": "762b0a2f74cabfde992500ccee0927ae8d405bf4ade86e0b12e9b8e1597282be",
+        "bytes": 4310
+      },
+      "trajectories": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/GRPO_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+        "sha256": "c9ff73cf587a7ef69254b162abcd461bfc8bd514737d0801ff5b1bdc86664144",
+        "bytes": 77723,
+        "canonical_rows": 40
+      }
+    },
+    {
+      "condition": "HINDSIGHT",
+      "summary": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_N20_FINAL_ENDPOINT_EVAL/summary.json",
+        "sha256": "148f3945afd5112b3bdcb2507246ae25fb0da06b1b044b9798fb28605b5ff311",
+        "bytes": 4579
+      },
+      "trajectories": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+        "sha256": "293bde8f6e830645710ab756f8502c0ad97b4ef99b716bd411698dd9d3311388",
+        "bytes": 85676,
+        "canonical_rows": 40
+      }
+    },
+    {
+      "condition": "HINDSIGHT_RLSD",
+      "summary": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_RLSD_N20_FINAL_ENDPOINT_EVAL/summary.json",
+        "sha256": "f6a21bbe8cbdbc1211b61b3342e8501bd614be1fa0cb2481792a1809678d9ceb",
+        "bytes": 4501
+      },
+      "trajectories": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_RLSD_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+        "sha256": "26498ba3c7654685ecccfc0fbb005908e88bf2f8f1f90bf7f9ff9fa7451b47ed",
+        "bytes": 78378,
+        "canonical_rows": 40
+      }
+    },
+    {
+      "condition": "PURE_RLSD",
+      "summary": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/PURE_RLSD_N20_FINAL_ENDPOINT_EVAL/summary.json",
+        "sha256": "dfa6178010040e02cb82ce27f51c4a7579f3db720ce2218f23086245265a8dfb",
+        "bytes": 5534
+      },
+      "trajectories": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/PURE_RLSD_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+        "sha256": "d8d8cc645c3500c7e6be51ed5e5db064146f20be09e343b928bd1e18f806d7f3",
+        "bytes": 81979,
+        "canonical_rows": 40
+      }
+    }
+  ],
+  "training_evidence": [
+    {
+      "condition": "GRPO",
+      "run_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo_n20_report_first_attempt02_20260927",
+      "accounting_sha256": "72dc1321539e9e7d8c720bf223790fef91af5cd33dbcfb8a31d0f8a87b86402b",
+      "provenance_sha256": "34bc8364b904854090cc8e18e6679cb30ec88eb79d92d67a686ac2f71466c1f6",
+      "resolved_config_sha256": "89c6098dc4666688ee87774e15100f86eaf4cc9019f0ca554c81466a2c1576b9",
+      "training_script_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+      "checkpoint_tree_sha256": "4b1c26c0aeb4ad24d13b5d92d82bdc9c1ae6840cf6014cbcf26c5d7b23910206",
+      "checkpoint_global_step": 6,
+      "optimizer_updates": 5
+    },
+    {
+      "condition": "HINDSIGHT",
+      "run_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight",
+      "accounting_sha256": "a84c0c6d65b37d734602495f364e993be274979aa241bff72847f7c5c2690cc9",
+      "provenance_sha256": "1264aa6c781da229dd71ded3a1f9689e17666cdc76ec089eeb0371ea3c42da1f",
+      "resolved_config_sha256": "0a9be8b24f87c747d825eee981b65b5d210d277b0aea14767a6e834086239601",
+      "training_script_sha256": "b795c2187cc48958e2838466a1b2db48f8a0d98e76569c1d2a5cbf3d6c6578ea",
+      "checkpoint_tree_sha256": "f03bc60ae1f72eeabc3c190af8e08b5d8eb1330be9f934cf2a2f4fb019ddbe9f",
+      "checkpoint_global_step": 6,
+      "optimizer_updates": 5
+    },
+    {
+      "condition": "HINDSIGHT_RLSD",
+      "run_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt05_20260928",
+      "accounting_sha256": "57f3082c662e38f31dbe8385f3f766bfc45179bc9a95259e4c861caccba1b512",
+      "provenance_sha256": "4f20c34e3429b516e9b7ad6f35ab97e86243dea0e2b35782e470e79fe3145f36",
+      "resolved_config_sha256": "6798997bc4a043d8b016989ef3999dd13d4fe27ce0efbc31834c9441b45de16f",
+      "training_script_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+      "checkpoint_tree_sha256": "7054891976cb4f5be0f8b0d10f2ea6d085378a7af7523c8954ab2cdd5d281c2b",
+      "checkpoint_global_step": 6,
+      "optimizer_updates": 5
+    },
+    {
+      "condition": "PURE_RLSD",
+      "accounting_sha256": "3fae6f818ef9381ebe23e9bd8c8800453454f55907836df0cf9cfb611570517b",
+      "provenance_sha256": "717bf337ae20127362dcabec9e8be9b03392009402208807fe11146578954a10",
+      "resolved_config_sha256": "d9d1b7fa39769ee582fe6169a3d46617854d40c180473607e6de12245f3ea37d",
+      "training_script_sha256": "b795c2187cc48958e2838466a1b2db48f8a0d98e76569c1d2a5cbf3d6c6578ea",
+      "checkpoint_tree_sha256": "f742fe027d791a70612a6b937848090046c070cca7db130dbb812652e604d345",
+      "checkpoint_global_step": 6,
+      "optimizer_updates": 5
+    }
+  ],
+  "runtime_and_code": {
+    "training_script_sha256": {
+      "server_exec_n20": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+      "server_gatefix_overlay": "b795c2187cc48958e2838466a1b2db48f8a0d98e76569c1d2a5cbf3d6c6578ea",
+      "authoritative_main_git_blob": "19723e1bde1cdf464c9d2d48beeeadfaf6c87fee"
+    },
+    "pinned_skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "runtime_delta": {
+      "grpo_and_hirl_skyrl_environment_entrypoint": "N20TermiGenSkyRLEnv wrapper; effective max_output_chars=20000",
+      "hindsight_and_pure_environment_entrypoint": "native TermiGenSifEnv; effective max_output_chars=16000",
+      "endpoint_eval": "all use n20_termigen_adapter:N20TermiGenSkyRLEnv; effective max_output_chars=20000",
+      "evaluation_python": "BASE+GRPO used Python 3.10.12; HINDSIGHT+HIRLSD+PURE used Python 3.12.14",
+      "classification": "material environment differences; historical results remain descriptive, not a fully matched five-arm training/runtime comparison"
+    },
+    "not_rehashed_in_this_bundle": [
+      "full Qwen3-8B weight shards",
+      "full checkpoint weight shards; checkpoint directory tree SHA is the recorded provenance field, not a fresh shard-by-shard rehash"
+    ]
+  }
+}

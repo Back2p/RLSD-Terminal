@@ -1,0 +1,343 @@
+{
+  "schema_version": "formal_v23_n20_five_condition_endpoint_seal_v1",
+  "status": "SERVER_EVIDENCE_REHASHED_AND_BUNDLED_FOR_SEAL",
+  "created_at_utc": "2026-09-28T05:28:50Z",
+  "repository": "Back2p/RLSD-Terminal",
+  "authoritative_main_commit_at_audit": "66554f52601bcea329e64ce5572c6f519569b0e7",
+  "scope": "single-seed N20 in-pool preliminary endpoint comparison; not held-out, blind, Terminal-Bench, or statistical evidence",
+  "source_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927",
+  "manifest": {
+    "survivor_manifest_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/n20_common_survivor_manifest.json",
+    "survivor_manifest_file_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+    "survivor_manifest_canonical_sha256": "0124b2a6b58fd874c5e053bd7f45daee86ce999145f4e2ce51904a2c1ae9e53f",
+    "report_eval_manifest_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/manifests/n20_report_eval_manifest.json",
+    "report_eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "training_parquet_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/data/train20_seed17.parquet",
+    "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
+  },
+  "validation": {
+    "conditions": 5,
+    "records_per_condition": 40,
+    "total_canonical_endpoint_rows": 200,
+    "unique_task_seed_slot_keys": 40,
+    "same_keyset_across_conditions": true,
+    "per_task_sif_source_prompt_hash_mismatches": 0,
+    "all_endpoint_eval_optimizer_critic_teacher_counts_zero": true,
+    "all_endpoint_runtime_failures_timeouts_zero": true,
+    "parser_failure_count_semantics": "summary field sum; not interpreted as number of independently affected trajectories",
+    "blind_evaluation_trajectories": 0,
+    "terminal_bench_trajectories": 0,
+    "task_level_pairing": "20 task identities, two fixed slots each; row-level pairs are clustered by task and not independent",
+    "paired_vs_BASE": {
+      "GRPO": {
+        "wins": 8,
+        "losses": 5,
+        "ties": 27
+      },
+      "HINDSIGHT": {
+        "wins": 8,
+        "losses": 6,
+        "ties": 26
+      },
+      "HINDSIGHT_RLSD": {
+        "wins": 2,
+        "losses": 12,
+        "ties": 26
+      },
+      "PURE_RLSD": {
+        "wins": 8,
+        "losses": 6,
+        "ties": 26
+      }
+    }
+  },
+  "conditions": [
+    {
+      "condition": "BASE",
+      "run_name": "BASE_QWEN3_8B_ZERO_UPDATE",
+      "status": "N20_BASE_QWEN3_8B_ZERO_UPDATE_EVAL_COMPLETE",
+      "scope": "IN_POOL_PRELIMINARY_BASELINE",
+      "target_trajectories": 40,
+      "completed_trajectories": 40,
+      "success_count": 22,
+      "success_rate": 0.55,
+      "mean_turns": 6.75,
+      "endpoint_model_generation_request_attempts": 270,
+      "parser_failure_count_summary_field": 20,
+      "runtime_failure_count": 0,
+      "timeout_count": 0,
+      "endpoint_optimizer_updates": 0,
+      "endpoint_critic_calls": 0,
+      "endpoint_teacher_forwards": 0,
+      "blind_evaluation_trajectories": 0,
+      "terminal_bench_trajectories": 0,
+      "eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+      "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "endpoint_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "baseline_model_config_sha256": null,
+      "endpoint_runtime_python": null,
+      "endpoint_runtime_skyrl_commit": null,
+      "endpoint_inference_dtype": null,
+      "checkpoint_path": null,
+      "checkpoint_tree_sha256": null,
+      "parent_training": null,
+      "raw_files": {
+        "summary": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/BASE_QWEN3_8B_ZERO_UPDATE/summary.json",
+          "sha256": "36355ff002740780debd0e13297f1ab6533c6042c793ef805281a1bfc641f3ed",
+          "bytes": 819
+        },
+        "trajectories": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/BASE_QWEN3_8B_ZERO_UPDATE/trajectories.jsonl",
+          "sha256": "e481233278534a32d477ad918fad6a91c7c764b9609c568d017ab1ab5d6298af",
+          "bytes": 83511,
+          "canonical_rows": 40
+        }
+      }
+    },
+    {
+      "condition": "GRPO",
+      "run_name": "GRPO_N20_FINAL_ENDPOINT_EVAL",
+      "status": "N20_GRPO_FINAL_ENDPOINT_EVAL_COMPLETE",
+      "scope": "IN_POOL_PRELIMINARY_ENDPOINT_EVAL",
+      "target_trajectories": 40,
+      "completed_trajectories": 40,
+      "success_count": 25,
+      "success_rate": 0.625,
+      "mean_turns": 6.075,
+      "endpoint_model_generation_request_attempts": 243,
+      "parser_failure_count_summary_field": 24,
+      "runtime_failure_count": 0,
+      "timeout_count": 0,
+      "endpoint_optimizer_updates": 0,
+      "endpoint_critic_calls": 0,
+      "endpoint_teacher_forwards": 0,
+      "blind_evaluation_trajectories": 0,
+      "terminal_bench_trajectories": 0,
+      "eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+      "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "endpoint_model_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "baseline_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "endpoint_runtime_python": "3.10.12",
+      "endpoint_runtime_skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+      "endpoint_inference_dtype": "bfloat16",
+      "checkpoint_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo_n20_report_first_attempt02_20260927/exports/global_step_6/policy",
+      "checkpoint_tree_sha256": "4b1c26c0aeb4ad24d13b5d92d82bdc9c1ae6840cf6014cbcf26c5d7b23910206",
+      "parent_training": {
+        "method": "GRPO",
+        "seed": 17,
+        "optimizer_updates": 5,
+        "target_model_reward_rollouts": 80,
+        "target_model_generation_request_attempts": 528,
+        "resolved_config_sha256": "89c6098dc4666688ee87774e15100f86eaf4cc9019f0ca554c81466a2c1576b9",
+        "accounting_sha256": "72dc1321539e9e7d8c720bf223790fef91af5cd33dbcfb8a31d0f8a87b86402b",
+        "provenance_sha256": "34bc8364b904854090cc8e18e6679cb30ec88eb79d92d67a686ac2f71466c1f6",
+        "training_script_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+        "valid_critic_outputs": null,
+        "critic_fallbacks": null,
+        "teacher_forwards": null,
+        "teacher_student_identity_attestations": null,
+        "actor_loss_mask_attestations": null,
+        "checkpoint_global_step": 6,
+        "checkpoint_export_tree_sha256": "4b1c26c0aeb4ad24d13b5d92d82bdc9c1ae6840cf6014cbcf26c5d7b23910206",
+        "run_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo_n20_report_first_attempt02_20260927"
+      },
+      "raw_files": {
+        "summary": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/GRPO_N20_FINAL_ENDPOINT_EVAL/summary.json",
+          "sha256": "762b0a2f74cabfde992500ccee0927ae8d405bf4ade86e0b12e9b8e1597282be",
+          "bytes": 4310
+        },
+        "trajectories": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/GRPO_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+          "sha256": "c9ff73cf587a7ef69254b162abcd461bfc8bd514737d0801ff5b1bdc86664144",
+          "bytes": 77723,
+          "canonical_rows": 40
+        }
+      }
+    },
+    {
+      "condition": "HINDSIGHT",
+      "run_name": "HINDSIGHT_N20_FINAL_ENDPOINT_EVAL",
+      "status": "N20_HINDSIGHT_FINAL_ENDPOINT_EVAL_COMPLETE",
+      "scope": "IN_POOL_PRELIMINARY_ENDPOINT_EVAL",
+      "target_trajectories": 40,
+      "completed_trajectories": 40,
+      "success_count": 24,
+      "success_rate": 0.6,
+      "mean_turns": 6.975,
+      "endpoint_model_generation_request_attempts": 279,
+      "parser_failure_count_summary_field": 24,
+      "runtime_failure_count": 0,
+      "timeout_count": 0,
+      "endpoint_optimizer_updates": 0,
+      "endpoint_critic_calls": 0,
+      "endpoint_teacher_forwards": 0,
+      "blind_evaluation_trajectories": 0,
+      "terminal_bench_trajectories": 0,
+      "eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+      "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "endpoint_model_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "baseline_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "endpoint_runtime_python": "3.12.14",
+      "endpoint_runtime_skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+      "endpoint_inference_dtype": "bfloat16",
+      "checkpoint_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight/exports/global_step_6/policy",
+      "checkpoint_tree_sha256": "f03bc60ae1f72eeabc3c190af8e08b5d8eb1330be9f934cf2a2f4fb019ddbe9f",
+      "parent_training": {
+        "method": "HINDSIGHT",
+        "seed": 17,
+        "optimizer_updates": 5,
+        "target_model_reward_rollouts": 80,
+        "target_model_generation_request_attempts": 540,
+        "resolved_config_sha256": "0a9be8b24f87c747d825eee981b65b5d210d277b0aea14767a6e834086239601",
+        "accounting_sha256": "a84c0c6d65b37d734602495f364e993be274979aa241bff72847f7c5c2690cc9",
+        "provenance_sha256": "1264aa6c781da229dd71ded3a1f9689e17666cdc76ec089eeb0371ea3c42da1f",
+        "training_script_sha256": "b795c2187cc48958e2838466a1b2db48f8a0d98e76569c1d2a5cbf3d6c6578ea",
+        "valid_critic_outputs": 80,
+        "critic_fallbacks": 0,
+        "teacher_forwards": null,
+        "teacher_student_identity_attestations": null,
+        "actor_loss_mask_attestations": null,
+        "checkpoint_global_step": 6,
+        "checkpoint_export_tree_sha256": null,
+        "run_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight"
+      },
+      "raw_files": {
+        "summary": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_N20_FINAL_ENDPOINT_EVAL/summary.json",
+          "sha256": "148f3945afd5112b3bdcb2507246ae25fb0da06b1b044b9798fb28605b5ff311",
+          "bytes": 4579
+        },
+        "trajectories": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+          "sha256": "293bde8f6e830645710ab756f8502c0ad97b4ef99b716bd411698dd9d3311388",
+          "bytes": 85676,
+          "canonical_rows": 40
+        }
+      }
+    },
+    {
+      "condition": "HINDSIGHT_RLSD",
+      "run_name": "HINDSIGHT_RLSD_N20_FINAL_ENDPOINT_EVAL",
+      "status": "N20_HINDSIGHT_RLSD_FINAL_ENDPOINT_EVAL_COMPLETE",
+      "scope": "IN_POOL_PRELIMINARY_ENDPOINT_EVAL",
+      "target_trajectories": 40,
+      "completed_trajectories": 40,
+      "success_count": 12,
+      "success_rate": 0.3,
+      "mean_turns": 6.1,
+      "endpoint_model_generation_request_attempts": 244,
+      "parser_failure_count_summary_field": 24,
+      "runtime_failure_count": 0,
+      "timeout_count": 0,
+      "endpoint_optimizer_updates": 0,
+      "endpoint_critic_calls": 0,
+      "endpoint_teacher_forwards": 0,
+      "blind_evaluation_trajectories": 0,
+      "terminal_bench_trajectories": 0,
+      "eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+      "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "endpoint_model_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "baseline_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "endpoint_runtime_python": "3.12.14",
+      "endpoint_runtime_skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+      "endpoint_inference_dtype": "bfloat16",
+      "checkpoint_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt05_20260928/exports/global_step_6/policy",
+      "checkpoint_tree_sha256": "7054891976cb4f5be0f8b0d10f2ea6d085378a7af7523c8954ab2cdd5d281c2b",
+      "parent_training": {
+        "method": "HINDSIGHT_RLSD",
+        "seed": 17,
+        "optimizer_updates": 5,
+        "target_model_reward_rollouts": 80,
+        "target_model_generation_request_attempts": 525,
+        "resolved_config_sha256": "6798997bc4a043d8b016989ef3999dd13d4fe27ce0efbc31834c9441b45de16f",
+        "accounting_sha256": "57f3082c662e38f31dbe8385f3f766bfc45179bc9a95259e4c861caccba1b512",
+        "provenance_sha256": "4f20c34e3429b516e9b7ad6f35ab97e86243dea0e2b35782e470e79fe3145f36",
+        "training_script_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+        "valid_critic_outputs": 80,
+        "critic_fallbacks": null,
+        "teacher_forwards": null,
+        "teacher_student_identity_attestations": 160,
+        "actor_loss_mask_attestations": 160,
+        "checkpoint_global_step": 6,
+        "checkpoint_export_tree_sha256": "7054891976cb4f5be0f8b0d10f2ea6d085378a7af7523c8954ab2cdd5d281c2b",
+        "run_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt05_20260928"
+      },
+      "raw_files": {
+        "summary": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_RLSD_N20_FINAL_ENDPOINT_EVAL/summary.json",
+          "sha256": "f6a21bbe8cbdbc1211b61b3342e8501bd614be1fa0cb2481792a1809678d9ceb",
+          "bytes": 4501
+        },
+        "trajectories": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/HINDSIGHT_RLSD_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+          "sha256": "26498ba3c7654685ecccfc0fbb005908e88bf2f8f1f90bf7f9ff9fa7451b47ed",
+          "bytes": 78378,
+          "canonical_rows": 40
+        }
+      }
+    },
+    {
+      "condition": "PURE_RLSD",
+      "run_name": "PURE_RLSD_N20_FINAL_ENDPOINT_EVAL",
+      "status": "N20_PURE_RLSD_FINAL_ENDPOINT_EVAL_COMPLETE",
+      "scope": "IN_POOL_PRELIMINARY_ENDPOINT_EVAL",
+      "target_trajectories": 40,
+      "completed_trajectories": 40,
+      "success_count": 24,
+      "success_rate": 0.6,
+      "mean_turns": 6.55,
+      "endpoint_model_generation_request_attempts": 262,
+      "parser_failure_count_summary_field": 16,
+      "runtime_failure_count": 0,
+      "timeout_count": 0,
+      "endpoint_optimizer_updates": 0,
+      "endpoint_critic_calls": 0,
+      "endpoint_teacher_forwards": 0,
+      "blind_evaluation_trajectories": 0,
+      "terminal_bench_trajectories": 0,
+      "eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+      "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "endpoint_model_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "baseline_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "endpoint_runtime_python": "3.12.14",
+      "endpoint_runtime_skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+      "endpoint_inference_dtype": "bfloat16",
+      "checkpoint_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/pure_rlsd/exports/global_step_6/policy",
+      "checkpoint_tree_sha256": "f742fe027d791a70612a6b937848090046c070cca7db130dbb812652e604d345",
+      "parent_training": {
+        "method": "PURE_RLSD",
+        "seed": 17,
+        "optimizer_updates": 5,
+        "target_model_reward_rollouts": 80,
+        "target_model_generation_request_attempts": 502,
+        "resolved_config_sha256": "d9d1b7fa39769ee582fe6169a3d46617854d40c180473607e6de12245f3ea37d",
+        "accounting_sha256": "3fae6f818ef9381ebe23e9bd8c8800453454f55907836df0cf9cfb611570517b",
+        "provenance_sha256": "717bf337ae20127362dcabec9e8be9b03392009402208807fe11146578954a10",
+        "training_script_sha256": "b795c2187cc48958e2838466a1b2db48f8a0d98e76569c1d2a5cbf3d6c6578ea",
+        "valid_critic_outputs": null,
+        "critic_fallbacks": null,
+        "teacher_forwards": 160,
+        "teacher_student_identity_attestations": 160,
+        "actor_loss_mask_attestations": 160,
+        "checkpoint_global_step": 6,
+        "checkpoint_export_tree_sha256": null,
+        "run_path": null
+      },
+      "raw_files": {
+        "summary": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/PURE_RLSD_N20_FINAL_ENDPOINT_EVAL/summary.json",
+          "sha256": "dfa6178010040e02cb82ce27f51c4a7579f3db720ce2218f23086245265a8dfb",
+          "bytes": 5534
+        },
+        "trajectories": {
+          "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/PURE_RLSD_N20_FINAL_ENDPOINT_EVAL/trajectories.jsonl",
+          "sha256": "d8d8cc645c3500c7e6be51ed5e5db064146f20be09e343b928bd1e18f806d7f3",
+          "bytes": 81979,
+          "canonical_rows": 40
+        }
+      }
+    }
+  ]
+}
