@@ -271,3 +271,12 @@ What does token-only refinement contribute without Hindsight?
 - no changing eval seeds after seeing results
 - no mixing pre-incident N36 endpoints into N20 capability table
 - no DEV6/blind/Terminal-Bench before minimum BASE+GRPO+HINDSIGHT_RLSD table
+
+
+## 2026-09-28 — explicit continuation authorization for TASK03
+
+This addendum is a new user-authorized task scope and supersedes only the prior TASK02 sentence “Do NOT start TASK03 ... under this authorization.” TASK02 result/evidence and its no-rerun decision remain unchanged. The authoritative TASK03 protocol is `docs/159_TASK03_GRPO_LENGTH_CURVE_PROTOCOL.md` (commit `7dea48dbfc51309c00e0d00dc90190303bf57c94`).
+
+**Current phase: TASK03_PRE_MODEL_PREPARATION.** Continue the mainline without waiting for another supervisor response. Prepare the new 20-update GRPO length-curve artifacts in a unique root; re-audit dependencies, build the 20×4-task/4-rollout schedule and disjoint rollout seed namespace, freeze the same 40-key evaluation manifest/config, add/test only the optimizer-step fsync attestation and exact {5,10,20} checkpoint/export schedule, and calculate the complete TASK03+worst-case TASK04 disk/time forecast. No model calls are authorized in this phase.
+
+After exact files and hashes are committed and reverse-fetched, all model-free tests pass, the unified evaluation contract is reconstructed exactly, and a fresh remote host/GPU/disk preflight passes, append a separate status record **TASK03_MODEL_CALL_AUTHORIZED** before launch. That status record may authorize exactly one new 40-trajectory runtime-matched BASE reference endpoint plus one fresh 20-update GRPO run (320 training trajectories) and 40-trajectory evaluations at actual optimizer updates 5, 10, and 20. Require 20 independently fsynced optimizer-step events; preserve the TASK02 event-accounting limitation as historical. No resume, retry, early outcome-based stop, tuning, extra checkpoint/evaluation, optional experiment, cleanup, Batch-3, blind, or Terminal-Bench. If a hard STOP in doc159 occurs, preserve evidence and report; do not launch around it. After Task03 sealing, freeze U* by doc159 and continue to TASK04 only after a separate main status update and budget gate.
