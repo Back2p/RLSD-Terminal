@@ -1,5 +1,16 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## TASK02_PROFILE_FROZEN_PRE_MODEL_CALL — final prelaunch gate (2026-09-28 06:43 UTC)
+
+The pre-model freeze is complete:
+- Package commit `46fe71e42b0bd4ac15870d1f8bf12f49b40d96f0`: all 16 profile/runtime artifacts were reverse-fetched from GitHub main and SHA256-verified 16/16.
+- Reverse-verification record and protocol commit `cc27554e334d3df28e9466d4a76944c219b1c40c` were fetched and verified.
+- Final server-side model-free `--verify-only` returned `TASK02_MODEL_FREE_PRELAUNCH_PREFLIGHT_PASS`: current free disk 2,166,904,262,656 bytes (>1.1 TB), eight RTX 4090 memory allocations 0 MiB, hashes/config/data/output-path checks pass. No profile runner/log/checkpoint/export existed then.
+- Counters immediately before launch: model calls=0, target reward rollouts=0, optimizer updates=0, critic calls=0, teacher forwards=0, blind/formal evaluation=0.
+
+Proceed now with exactly one frozen GRPO full-FT engineering profile from pristine Qwen3-8B: 4 frozen N20 tasks, seed17, 16 fresh H8 reward trajectories, one successful optimizer update, no critic/teacher/evaluation, no retry on any failure. Use only the committed `runner/launch.sh`; preserve all attempt evidence. This is a timing/capacity profile, not an efficacy result. Do not start LoRA, TASK03, cleanup, or any additional experiment.
+
+
 ## TASK02 pre-model artifact seal reverse-verification record (2026-09-28)
 
 - Pre-model evidence commit: `46fe71e42b0bd4ac15870d1f8bf12f49b40d96f0`.

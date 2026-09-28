@@ -1,7 +1,7 @@
 # TASK02｜CPU-only audit 与受控 profile 冻结记录
 
 日期：2026-09-28（Asia/Shanghai）  
-状态：CPU-only 审计通过；profile 输入已在隔离远端 root 生成，仍须提交 pre-model evidence 并反向核验后才能调用模型。  
+状态：CPU-only 审计通过；profile pre-model evidence 已提交并反向核验，最终只读 prelaunch verify 通过；允许启动唯一一次冻结的 GRPO 工程 profile。  
 范围：只做一次 GRPO full-FT 工程 profile（4 个 N20 task、16 fresh rollouts、1 个 optimizer update）；LoRA 因 pinned native path 未闭环判 NO-GO，不启动第二个 profile。
 
 ## 1. 当前权威状态与输入
@@ -96,7 +96,7 @@ Pinned SkyRL `trainer.py` 原生包含 setup、step、generate、postprocess、c
 - `803cad6` 已提交并反向核验 verifier 与 seal helper。该版远端 `--verify-only` 完成全部外部输入/hash检查后，在 derived-artifact loop 因把字符串型 `builder_script_sha256` 当作字典而停止；这是校验器字段分支遗漏，不是任何输入或派生文件 hash 不一致。当前修复将严格核对生成 builder 的固定 SHA `06a859...`，并跳过对字符串字段的路径访问；修订须再次提交、反向核验和远端 model-free verify。
 - 服务器当前只读快照：`lh4090-node031`；最新 pre-model attestation 时 `/mnt/data` 可用 `2,166,904,266,752` bytes（高于 1.1 TB guard）；8×RTX 4090 memory.used 均为 0 MiB。profile root 有 staged config/data/manifest/seed map/runtime/launcher 和候选 attestation；runner log、start/exit status、metrics/accounting、checkpoint、export 均不存在/为空。发现的 `aw_tb_20260901` 是 loopback proxy，不属于本任务，未触碰。
 - 本地只读复制的 profile manifest SHA256=`a2429656217836b6021248e2a64949bc8b01900c763ea68886e30aa3921b7de5`；candidate pre-model attestation SHA256=`be0a9875a6b07bc7a117da90214a598952f82b4a5f000eda6367089aaf7e9ef9`，其中绑定前者、当前 main `67eacf...`、当前磁盘与GPU状态。8 个远端profile artifacts 与 manifest 中记录的 SHA256 逐项相符；另 8 个生成器/effective SkyRL 源文件也与 manifest 中对应摘要完全相符。
-- 到此为止 TASK02 的 model calls、reward rollouts、optimizer updates、critic calls、teacher forwards、blind/formal evaluation 全为 0。Profile artifacts 与候选 attestation 已于 commit `46fe71e42b0bd4ac15870d1f8bf12f49b40d96f0` 提交；16 个 profile/runtime 文件均已从 GitHub 反向取回并对照本地/manifest SHA（16/16 PASS）。下一步：提交本反向核验状态记录，并做最后一次只读 verify/prelaunch gate；只有后者通过后才允许唯一一次 16-rollout/1-update GRPO profile。
+- `TASK02_PROFILE_FROZEN_PRE_MODEL_CALL`：pre-model package commit `46fe71e42b0bd4ac15870d1f8bf12f49b40d96f0` 的 16/16 SHA256 reverse-fetch PASS；状态记录 commit `cc27554e334d3df28e9466d4a76944c219b1c40c` 及协议文档已反向核验；最终远端 builder `--verify-only` 返回 `TASK02_MODEL_FREE_PRELAUNCH_PREFLIGHT_PASS`。当时可用磁盘 `2,166,904,262,656` bytes，八张GPU显存均为0 MiB。冻结资产未改，profile 尚未启动。现在允许且只允许启动一次 16 fresh rollouts / 1 successful optimizer update 的 GRPO full-FT工程 profile。
 
 ## 7. Pre-model evidence package layout
 
