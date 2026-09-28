@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -209,6 +211,78 @@ class TurnCreditTrainer(TurnCreditTrainerMixin, RayPPOTrainer):
         )
         with self.assertRaisesRegex(RuntimeError, "MRO"):
             task03_assets._task02_dataloader_contract(changed)
+
+
+class ConfigDiffContractTests(unittest.TestCase):
+    def test_whitelist_matches_actual_changes_and_excludes_noop_assignments(self):
+        original = {
+            "data": {"train_data": ["old.parquet"], "val_data": []},
+            "trainer": {
+                "ckpt_path": "/old/checkpoints",
+                "export_path": "/old/exports",
+                "project_name": "task02",
+                "run_name": "task02_run",
+                "resume_mode": "none",
+                "resume_path": None,
+                "eval_before_train": False,
+                "eval_interval": -1,
+                "ckpt_interval": 1,
+                "hf_save_interval": -1,
+                "max_ckpts_to_keep": 1,
+                "turn_credit": {
+                    "condition": "grpo",
+                    "accounting_path": "/old/accounting.jsonl",
+                    "provenance_path": "/old/provenance.jsonl",
+                    "optimizer_event_path": "/old/optimizer_steps.jsonl",
+                    "checkpoint_steps": [10001],
+                    "save_final_export": True,
+                },
+                "terminal_rlsd": {"enabled": False, "evidence_dir": "/old/evidence"},
+            },
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source_path = Path(temp_dir) / "task02.json"
+            source_path.write_text(json.dumps(original), encoding="utf-8")
+            previous = task03_assets.TASK02_CONFIG_PATH
+            task03_assets.TASK02_CONFIG_PATH = source_path
+            try:
+                updated = task03_assets._config_for_task03(original, Path(temp_dir) / "train.parquet")
+            finally:
+                task03_assets.TASK02_CONFIG_PATH = previous
+        self.assertEqual(task03_assets._deep_diff(original, updated), task03_assets.EXPECTED_CONFIG_DIFFS)
+        for no_op in (
+            "trainer.resume_mode",
+            "trainer.resume_path",
+            "trainer.eval_before_train",
+            "trainer.eval_interval",
+            "trainer.hf_save_interval",
+        ):
+            self.assertNotIn(no_op, task03_assets.EXPECTED_CONFIG_DIFFS)
+
+
+class BuildOrderingTests(unittest.TestCase):
+    def test_config_contract_runs_before_task_root_creation(self):
+        module = ast.parse(Path(task03_assets.__file__).read_text(encoding="utf-8"))
+        build = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == "build")
+        config_calls = [
+            node.lineno
+            for node in ast.walk(build)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "_config_for_task03"
+        ]
+        root_mkdir_calls = [
+            node.lineno
+            for node in ast.walk(build)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "mkdir"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "TASK03_ROOT"
+        ]
+        self.assertEqual(len(config_calls), 1)
+        self.assertEqual(len(root_mkdir_calls), 1)
+        self.assertLess(config_calls[0], root_mkdir_calls[0])
 
 
 class GeneratedLauncherTests(unittest.TestCase):
