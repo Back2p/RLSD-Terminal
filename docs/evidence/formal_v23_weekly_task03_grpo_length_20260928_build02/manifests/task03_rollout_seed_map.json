@@ -1,0 +1,6181 @@
+Warning: truncated output (original token count: 148425)
+Total output lines: 23071
+
+{
+  "collision_audit": {
+    "counts": {
+      "actual_historical_training_requests": 0,
+      "frozen_eval_seeds": 0,
+      "task02_profile_seed_map": 0,
+      "theoretical_historical_namespaces": 0
+    },
+    "historical_accounting_files": 7,
+    "historical_accounting_paths": [
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo_n20_report_first_attempt02_20260927/metrics/accounting.jsonl",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight/metrics/accounting.jsonl",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt02_20260927/metrics/accounting.jsonl",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt03_20260928/metrics/accounting.jsonl",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt04_20260928/metrics/accounting.jsonl",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/hindsight_rlsd_n20_report_first_attempt05_20260928/metrics/accounting.jsonl",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/pure_rlsd/metrics/accounting.jsonl"
+    ],
+    "historical_actual_request_seed_count": 616,
+    "historical_namespace_count": 3840,
+    "status": "PASS",
+    "task02_seed_map_count": 128
+  },
+  "entries": [
+    {
+      "protocol_update": 1,
+      "request_seed": 1861393807,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 798823694,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 353509669,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1998163010,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1379618107,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1900726749,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1386656755,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 616130143,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1796075803,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 439210047,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 504771119,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 65314541,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1520042704,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1833212771,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1684940457,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1179019819,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 351120920,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1907584206,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1936074066,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1684253616,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 729561144,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 421282721,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1183597576,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1252485663,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 275284234,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 779068940,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1480189441,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1603482168,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 826965187,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1092137758,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 962758084,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 554800256,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 10428208,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 598806690,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 819674076,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 662621459,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 549089388,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1019049762,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 828182684,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1630452436,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 159626283,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 301091728,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1988351278,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1670069428,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 838137999,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1671750525,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1828457267,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 331959560,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1153313561,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1984805874,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 429642989,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1534148774,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1510837288,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1355886051,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 116187612,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1279878326,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1965757815,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1025264687,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1793330671,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 378381651,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1975597956,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1782734564,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1061049228,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1831875510,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 789966582,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 113192368,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1039220293,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1284188898,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 572352923,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1905299407,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 613888934,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 932070405,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 855479939,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 77081683,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1602974808,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 872857102,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1030553087,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 949017331,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 528765793,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 886816097,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 511925814,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 218894086,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 2097874988,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 356280152,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 621065121,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1388867199,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 356386422,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 626571160,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1491310201,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1155745275,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1333098178,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 477280602,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1554898208,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 572898486,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1677413421,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1630943462,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1856915881,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 241934551,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1633601349,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1249802681,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1599767053,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1972678040,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1409396725,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1583949221,
+      "sample_index": 0,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 385041045,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 299626885,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 2025543476,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1778293217,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1371538748,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1877498494,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 317116225,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1297149209,
+      "sample_index": 1,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 5944862,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 964674760,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1213068994,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1675234010,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 470460054,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1759639662,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1502351330,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1318110017,
+      "sample_index": 2,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 22702677,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 122932151,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 904794072,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1724346294,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1385502034,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 71454188,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 591795620,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 1,
+      "request_seed": 1363251356,
+      "sample_index": 3,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1447609060,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 7999309,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1308324847,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 600414793,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1015053470,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2086873994,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 858301151,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 89585043,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1099553440,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1759379640,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 144460690,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 722274428,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1171861777,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2076307561,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1207899018,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1535622955,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1619497314,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 253284889,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1930248152,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 623037797,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 232698632,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 599997726,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 939080410,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1484012069,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2079859170,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1664241766,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 795244417,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1176488486,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2102310224,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2127466503,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 438059574,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1775472587,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 392813364,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1563096803,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 779343524,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 933203234,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1317739504,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1342945919,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 781140528,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2076094649,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1834372965,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1044147744,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 21663287,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 952362000,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1212792881,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 884722142,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1715335824,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1032098316,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 289762340,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2018968938,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 759617626,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2027767110,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 127566663,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1196292822,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1444988483,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 278430044,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1464259754,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 971724653,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 986318672,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 478579537,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2112304432,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 129653885,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 826642246,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1899969692,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 441336418,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1534985670,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 123290786,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 828025627,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 419494020,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1940217704,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1636666857,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1693742502,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2089566444,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 521422800,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 557310049,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1821627459,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 674127950,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1813184168,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 428094874,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2137205525,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2045901583,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1667644202,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1241902352,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 876444672,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 206576839,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1681119358,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 993656543,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1706355023,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1384589862,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1801014100,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1967062683,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 958055772,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 122258020,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 785072601,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 467540809,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1209312599,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 14145546,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 628922832,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1676553494,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1795192743,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1439128325,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1342552365,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1804153922,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 282129631,
+      "sample_index": 0,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1089973707,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2103821523,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 971961564,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1884062153,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1363720568,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1195990356,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1979751051,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 946033578,
+      "sample_index": 1,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1624064061,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 544029988,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1920891481,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1456105097,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 441170261,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 2068260413,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1270504943,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1492626609,
+      "sample_index": 2,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1425777536,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1819963409,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 690819260,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 677393882,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 831577243,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 518180143,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 79665,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 2,
+      "request_seed": 1190814262,
+      "sample_index": 3,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1437237740,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1905491275,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1013270464,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1978144844,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1562771247,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 503204653,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 138803537,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 903448524,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1672673595,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1465081536,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2016730314,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1955486042,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 98052839,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 580978650,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 479414029,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1604968442,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 469833689,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1569420423,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 839429235,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1765667859,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 517947485,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1969790530,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1314440589,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1701132440,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1858557741,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 92712886,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1470202268,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1969288859,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2062801204,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 170197395,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2031938082,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 57630255,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1000981184,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1596461449,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1540717455,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 624126403,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 707652556,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1645000185,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1869332158,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 47547520,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 925961123,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1768103078,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1667609089,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 612579421,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1828508320,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 195122884,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2112348384,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 449400960,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 705852505,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 554536567,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1107950080,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1640423634,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 467866281,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 254345470,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1371278927,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1557067634,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1636271286,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 730445029,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1724843705,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 520795846,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1310685247,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2104977428,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 500363502,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 944227266,
+      "sample_index": 3,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2119901470,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1771132872,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 500602823,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2040252399,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1332698,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2098069232,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2142975313,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1735697475,
+      "sample_index": 0,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1181989598,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2094896505,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 844242619,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1961041096,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 518842978,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 366218041,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 898767206,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 630310945,
+      "sample_index": 1,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 97950279,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 2090216881,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 3,
+      "request_seed": 1732597167,
+      "sample_index": 2,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_0…108425 tokens truncated…_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1510723470,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 223012832,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1042726018,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1473493526,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 2011409663,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 719826288,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1410126797,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1377340572,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 640404549,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1165962635,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 752405245,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 713772040,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 430770151,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1061899938,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 531527179,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 2108829056,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1153942908,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1828297522,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1841963590,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1370885316,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1928124556,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 115002928,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1122176111,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 928557302,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1254411950,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1752321073,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 384840214,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1139713840,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 232272954,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1638351586,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 42478499,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1990491983,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 678976805,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 61995164,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 112817588,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 108986538,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 434863012,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1489949195,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 248260784,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1290322122,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1331701026,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 506747074,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1446703552,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 22087291,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1399055489,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 835227897,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 473076236,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 547697009,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 813761614,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 2024339327,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 662945500,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 378286508,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1825707797,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1039264154,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 2074551518,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1634843251,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 963235952,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1689028691,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1996614156,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 777789834,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 405144154,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 124249130,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1655767803,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1605353886,
+      "sample_index": 0,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1213471399,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 2037983791,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 218731320,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1871787330,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 126574255,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1486760072,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 95293171,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 36256444,
+      "sample_index": 1,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 696276084,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1119369647,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 334020879,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 54018021,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 3708369,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 2136315073,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1822120380,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 169333553,
+      "sample_index": 2,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1168919074,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1625144083,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1879443300,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 906744433,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1584750195,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 408981173,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1969643192,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 18,
+      "request_seed": 1506429855,
+      "sample_index": 3,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 535963966,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1159628898,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 863612356,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1224736925,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 677695859,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1429655139,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1591117267,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 858931142,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2055340126,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1453258630,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 430223408,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 580344181,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 824066260,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1323525467,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 109925101,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 212877224,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 297842294,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1858469047,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1628227816,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 336936339,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 220946956,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 433475129,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1717488430,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2019150584,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2124749252,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1385804562,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 394580192,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2040565974,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 610504358,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 417374239,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1244754462,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1646631561,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 160703770,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2122742633,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 848894927,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1859025114,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2113373050,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 701468511,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1697814722,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1248113905,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1344102012,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 575758534,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1068950437,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 351179097,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 445940687,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 706789057,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 754415805,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 379663779,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 383049595,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1944728247,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 499559258,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1440755079,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1790623343,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2127328300,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 802844889,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 9475337,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1306900674,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2048221795,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1117500326,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1416296410,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2094536114,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 365849395,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1668985085,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 971062121,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1491706862,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 328598706,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1361801110,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1860637252,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 837007135,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 718429450,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1086231248,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 787447118,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 752874463,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1444665435,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1874101123,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1712254395,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 913003181,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 24596657,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1806376460,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 920877360,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1666319277,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1598458165,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2020390019,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1833583067,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 926424258,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1609289540,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1755095732,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1328552698,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 161538949,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1591495587,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 243301070,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1014905132,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2046502647,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 659605468,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1114945024,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1790630127,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1781245539,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2095390038,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1584863436,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1056167185,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1859265952,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 571650215,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1913465433,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 293633019,
+      "sample_index": 0,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1404565838,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 510401200,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1307677152,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 496973612,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 771509493,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1427221929,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1956904404,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2129319238,
+      "sample_index": 1,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 272128006,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1872044433,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 791734080,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 9876182,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1045955714,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1059511036,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 108006150,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1849872780,
+      "sample_index": 2,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1795901076,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1194499091,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1323537683,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 39092610,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 1954451204,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 2088276919,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 954401562,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 19,
+      "request_seed": 462242847,
+      "sample_index": 3,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 609562712,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 134280517,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 835718783,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 317340084,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 631152492,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1047113597,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1869502219,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2050889266,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1322327597,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1152531930,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 486451889,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 561695662,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 419823268,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 29389764,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 396030981,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1916563943,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2118370602,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1045446658,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1704298395,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1841276686,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 467679047,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1431778387,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1014667947,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1995723664,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1780534395,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 459318123,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 843843571,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1399195585,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1348105793,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2137763257,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 995340956,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1341750541,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1493883633,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1866917068,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 321991659,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2014881237,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 114186660,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1010504597,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 66121657,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 946545846,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2043888992,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1863611508,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2059697017,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 181573247,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 149090493,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 559951786,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1994400361,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1519742779,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1927503815,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 637186649,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 680211522,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1830062744,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 103451401,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 908953919,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1208599383,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 344958436,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 617195857,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 992405360,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1305708664,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1454579570,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 587249511,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1908044253,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1235204051,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1864637888,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 520956657,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1231720340,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 646170252,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1825505216,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 79899949,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1880831613,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 881960744,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 690760908,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1148809893,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1262689693,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 40114590,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 578492958,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 421456287,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1935763089,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1403982079,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 352901541,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1032298671,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 547896786,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1972370824,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1638464480,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1920270824,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1178996235,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 180021632,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 360543120,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1106031073,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2010972264,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 551562656,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 935190058,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 122959388,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1995055846,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 708292535,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1543381469,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 86833302,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2142132156,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 188557286,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1481086023,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 263357244,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1448879130,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1303462550,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 703203744,
+      "sample_index": 0,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1362327740,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 817930971,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 972066552,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1158395541,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2122727744,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 119061325,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1411070197,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 364138818,
+      "sample_index": 1,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 230104822,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1943810214,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1773631943,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1942320783,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 549904048,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1760717956,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 468297273,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1325850436,
+      "sample_index": 2,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 7
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1488874023,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 0
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 295307399,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 1
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1102644668,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 2
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1532756911,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 3
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1444533877,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 4
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 1723054920,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 5
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 965132576,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 6
+    },
+    {
+      "protocol_update": 20,
+      "request_seed": 2034166235,
+      "sample_index": 3,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "trainer_seed": 17,
+      "turn_index": 7
+    }
+  ],
+  "entry_count": 2560,
+  "schema_version": "formal_v23_task03_rollout_seed_map_v1",
+  "seed_formula": "formal-v23-monday-n36-rollout-v1|seed|task_id|schedule_update|sample_index|turn_index; SHA256 first 8 bytes big-endian masked to 31 bits",
+  "trainer_seed": 17,
+  "unique_seed_count": 2560
+}
