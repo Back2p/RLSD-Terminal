@@ -411,3 +411,25 @@ export, config, or runtime, or start TASK04/other model work under the current
 authorization.** Preserve all evidence. Any repair or new model-call attempt
 requires a separate explicit authorization/status on GitHub `main`, followed
 by model-free compatibility preflight and reverse hash verification.
+
+
+## 2026-09-29 TASK03 export-architecture static trace
+
+Read-only source tracing localized the observed config mismatch to the export
+serialization path. The frozen effective SkyRL `fsdp_strategy.py` SHA256 is
+`339cd12de3a8ff09df7f7dc189a2f891d3126eec86af1c95aa21288a06e8c568`; its
+`save_hf_model` calls `model_to_save.save_pretrained(...)` and then saves that
+model object's config without restoring the pristine base-model class name. The
+pinned server Transformers `modeling_utils.py` SHA256 is
+`43927b6ac17f8ef4d916a15f4eefe1e0347a8f5fb6add52d64749152ca8a6090`; lines
+3671–3672 set `config.architectures` to the saving object's Python class name.
+This explains how `FSDPQwen3ForCausalLM` reached the exported config and why
+vLLM's pinned architecture resolver rejected it before generation.
+
+This does not certify the checkpoint weights as otherwise loadable or prove
+that changing the architecture string alone is sufficient. The static trace
+is recorded in
+`docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/status/TASK03_EXPORT_ARCHITECTURE_STATIC_TRACE.md`.
+No protocol/runtime/config/model change or model call is authorized by this
+diagnostic. The current hard stop remains in force; further compatibility
+work requires a separate explicit authorization/status on `main`.
