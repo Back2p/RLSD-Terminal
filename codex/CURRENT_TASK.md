@@ -1,5 +1,13 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## TASK02 pre-model artifact package candidate (2026-09-28 06:38 UTC)
+
+- The corrected committed read-only verifier at `67eacf7823c092373fe59e6ad9fe8af17e671275` passed on the GPU host. The model-free seal helper reran it successfully and wrote candidate attestation SHA256 `be0a9875a6b07bc7a117da90214a598952f82b4a5f000eda6367089aaf7e9ef9`, binding profile manifest SHA256 `a2429656217836b6021248e2a64949bc8b01900c763ea68886e30aa3921b7de5`.
+- The exact remote-derived profile artifacts and eight generation/effective runtime source files were copied locally and compared against every SHA recorded in the profile manifest; all matched. The evidence package is being committed under `docs/evidence/formal_v23_weekly_task02_profile_20260928/` together with the updated protocol/status. It includes no Qwen model weights or SIF binaries; their frozen absolute paths and SHA256 values remain in the manifest.
+- At attestation time: host `lh4090-node031`; free disk `2,166,904,266,752` bytes (>1.1 TB guard); all eight RTX 4090 memory allocations 0 MiB. Runner is NOT_STARTED; model calls, reward rollouts, optimizer updates, critic calls, teacher forwards, blind/formal eval all zero.
+- This commit is a pre-model evidence candidate only. After it reaches main, reverse-fetch and verify every file, then record the verified pre-model seal in a follow-up status commit and reverse-verify that record. Only then rerun the read-only prelaunch verifier and start the single authorized 16-rollout/one-update GRPO profile.
+
+
 ## TASK02 follow-up — second verifier defect, still pre-model (2026-09-28 06:35 UTC)
 
 The exact artifact reverse-fetch at `803cad643d990848bf577ab6f6411aa5bd465bf6` passed. The subsequent remote read-only `--verify-only` re-hashed all frozen external inputs and derived artifacts, then stopped on one verifier type assumption: `derived_artifacts.builder_script_sha256` is a string, while the loop treated every entry as a path-bearing object. No content/hash mismatch occurred and no model/runtime process was started. This is a verifier-only failure, not a scientific/data blocker.

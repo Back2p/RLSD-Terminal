@@ -1,0 +1,115 @@
+{
+  "builder_script_path": "/mnt/data/ywj/task02_profile_builder_20260928_183b3e9010a0148c4c21ff0bfcee58e0a7e0908e049a8e3d68c3215a84b4a938.py",
+  "builder_script_sha256": "183b3e9010a0148c4c21ff0bfcee58e0a7e0908e049a8e3d68c3215a84b4a938",
+  "candidate_base_main_sha": "67eacf7823c092373fe59e6ad9fe8af17e671275",
+  "created_utc": "2026-09-28T06:37:22.558619+00:00",
+  "derived_artifacts": {
+    "builder_script_sha256": "06a859255207b026631c9e3683270d23b075ff683f658b0948c43378e2901496",
+    "environment_adapter": {
+      "bytes": 875,
+      "path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/runtime/n20_termigen_adapter.py",
+      "sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051"
+    },
+    "launcher": {
+      "bytes": 2146,
+      "path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/runner/launch.sh",
+      "sha256": "22e251579af3523112903b63bd876a71058daeed34622ca20d53ac578eef6c4f"
+    },
+    "resolved_config": {
+      "bytes": 10222,
+      "path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/configs/grpo_task02_resolved.json",
+      "sha256": "3a7d9ab4d0365b096b9b40dd075c913cf37c8ab18683328f342e1d580e59d1df"
+    },
+    "rollout_seed_map": {
+      "bytes": 2047,
+      "path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/manifests/profile_rollout_seeds.json",
+      "sha256": "b427c25ea20b0ce1cf9e349488e5d780fac69ca118b14f244e339c0000ed758b"
+    },
+    "training_parquet": {
+      "bytes": 48407,
+      "path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/data/train4_seed17_profile_schedule10001.parquet",
+      "sha256": "4add858f42f15a7c03ee36b4afafdf19b5c1a441b8705bbfc4dd96f060920446"
+    },
+    "training_script": {
+      "bytes": 109061,
+      "path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/runtime/turn_credit_pilot_train.py",
+      "sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915"
+    }
+  },
+  "prelaunch_state": {
+    "blind_evaluation_trajectories": 0,
+    "checkpoint_files": 0,
+    "critic_calls": 0,
+    "disk_guard_bytes": 1100000000000,
+    "export_files": 0,
+    "formal_evaluation_trajectories": 0,
+    "free_disk_bytes": 2166904266752,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 1
+      }
+    ],
+    "hostname": "lh4090-node031",
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "runner_status": "NOT_STARTED",
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "profile_manifest_sha256": "a2429656217836b6021248e2a64949bc8b01900c763ea68886e30aa3921b7de5",
+  "schema_version": "formal_v23_weekly_task02_premodel_attestation_v1",
+  "status": "TASK02_PROFILE_PREMODEL_ATTESTATION_CANDIDATE",
+  "verification": {
+    "all_eight_gpus_memory_idle": true,
+    "committed_builder_verify_only_pass": true,
+    "dynamic_disk_snapshot_rechecked_against_guard": true,
+    "model_free": true,
+    "profile_status_and_output_dirs_empty": true,
+    "stable_frozen_inputs_and_derived_sha256_pass": true
+  }
+}
