@@ -314,3 +314,45 @@ The builder recovery in `docs/160_TASK03_PREMODEL_BUILDER_RECOVERY.md` is comple
 Pinned Python 3.12.14 model-free suite: **17/17 PASS**. Remote build and `--verify-only`: **PASS**. Runtime import and BASE eval preflights: **PASS**; no model instantiated. Attestation SHA256 is `3e2bee1c1f3f3d45061e3d1f62e806e3d83d217ece5f658340336309d10a34bc`. Latest attested free disk was 2,035,828,563,968 bytes; after the frozen TASK03+TASK04 reservation, projected free disk is 1,216,528,563,968 bytes (>1.1 TB guard). Eight RTX 4090s were idle. Model calls, reward rollouts, optimizer updates, critic calls, teacher forwards, blind/formal evaluation remain **0**.
 
 **Do not treat this as launch authorization.** Current gate remains model-free prelaunch. Next: one final post-commit read-only remote verification of the package plus fresh host/disk/GPU state. If it passes, commit and reverse-fetch the distinct `TASK03_MODEL_CALL_AUTHORIZED` status file and corresponding CURRENT_TASK authorization, then execute only the one runtime-matched BASE endpoint allowed by Protocol 159. No training has started.
+
+
+## 2026-09-28 TASK03 build04 premodel gates sealed
+
+The build02 premodel attestation is superseded as launch evidence: a later
+read-only verifier found runtime `__pycache__` files inside its static root.
+Build02 is preserved unchanged and is not a launch input. Build03 is likewise
+preserved; its package was not accepted because the reverse-record validator
+omitted the separately declared training Parquet.
+
+The narrow model-free fixes and regression test are recorded in
+`docs/161_TASK03_BUILD04_BYTECODE_AND_REVERSE_INVENTORY_RECOVERY.md`. Build04
+uses `PYTHONDONTWRITEBYTECODE=1`, includes the training Parquet in the exact
+reverse inventory, and has a new unique root. Main source fix commit:
+`d082f881ae277a1df8363e87e63d3e97d2078411`. Build04 package commit:
+`c2c5a7f5912166acd1b93906db19978a2a0d31ec`. Package reverse-record commit:
+`483b321030b2496859c865bb7181ac95c5077af3`. The three preflight/attestation
+files plus their hash index were committed in `8f4c580e0b2eb3fe19f5b7e77a554b3fb50f4a7f`.
+
+Build04 manifest SHA256 is
+`924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11`;
+training Parquet SHA256 is
+`7d7a2ecc1f86b893f4615656745dda47e6dcc13af10bc6c12e78caea173fe993`.
+Pinned Python 3.12.14 tests pass **19/19** locally and remotely. GitHub main
+reverse-fetch verified the 31 static files (including the binary Parquet),
+the reverse record, and all preflight/attestation evidence. Sealer status is
+`TASK03_PREMODEL_ATTESTATION_PASS`, SHA256
+`6d4020a582b26373819c4f0293be549186e9169e96a9e94ad4a03e0634667e2c`. A
+post-sealer read-only verifier reports `TASK03_MODEL_FREE_VERIFY_PASS`; no
+`__pycache__` appeared. Disk free at attestation was 2,035,824,943,104 bytes;
+projected after the frozen TASK03+TASK04 reservation is 1,216,524,943,104
+bytes (>1.1 TB); all eight RTX 4090s were idle.
+
+**Counters remain zero:** model calls, target reward rollouts, optimizer
+updates, critic calls, teacher forwards, blind/formal evaluation trajectories.
+No training has started and no authorization exists yet. After this commit
+is pushed and reverse-verified, do one fresh remote `--verify-only` plus
+process/GPU/disk check. Only if it passes, create/commit/reverse-verify the
+separate `TASK03_MODEL_CALL_AUTHORIZED` record and the corresponding CURRENT_TASK
+status; then run only the one runtime-matched 40-trajectory BASE endpoint
+allowed by Protocol 159. Do not authorize or launch before that distinct
+record is reverse-verified.
