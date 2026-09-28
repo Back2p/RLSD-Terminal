@@ -45,7 +45,7 @@ EXPECTED_TASK_IDS = [
     "task_000000_d4f2a584",
 ]
 EXPECTED_PROMPT_SHA256 = [
-    "1c0675c63759ca1e4f9b9c0a506fb211b1db10bad720e4ac1a30498607b1c59fb",
+    "1c0675c63759ca1e4f9b9c0a506fb211bdb10bad720e4ac1a30498607b1c59fb",
     "0e6c9d5adb00ec1d339edcdc86e166c521956fffb51bc629c9a302bc7fa0a7d1",
     "611e12569c2e8f5a61f38ee288b5cb188acf740bd6aac6885bd9fc1bd62855c9",
     "ac8a6b87a8745b79f870a9712faae0ce52d6a244425f31f7191a1be0e79e87c8",
@@ -148,7 +148,15 @@ def verify_external_inputs():
     assert table.num_rows == 20
     rows = table.to_pylist()
     assert [x["extra_info"]["task_id"] for x in rows[:4]] == EXPECTED_TASK_IDS
-    assert [sha_bytes(canonical_bytes(x["prompt"])) for x in rows[:4]] == EXPECTED_PROMPT_SHA256
+    provenance_rows = [json.loads(line) for line in SOURCE_ONLY_PROVENANCE.read_text(encoding="utf-8").splitlines() if line.strip()]
+    provenance = {row["task_id"]: row for row in provenance_rows}
+    assert len(provenance) == 20 and set(provenance) == {x["extra_info"]["task_id"] for x in rows}
+    computed_prompt_sha = [sha_bytes(canonical_bytes(x["prompt"])) for x in rows[:4]]
+    assert computed_prompt_sha == EXPECTED_PROMPT_SHA256
+    for row, digest in zip(rows[:4], computed_prompt_sha):
+        evidence = provenance[row["extra_info"]["task_id"]]
+        assert evidence["student_prompt_sha256"] == digest
+        assert evidence["oracle_guideline_in_prompt"] is False
     assert not any(
         str(x["extra_info"].get("oracle_guideline", "")) in canonical_bytes(x["prompt"]).decode("utf-8")
         for x in rows[:4]
@@ -224,6 +232,7 @@ def verify_external_inputs():
     return {
         "n20_manifest_sha256": N20_SHA256,
         "training_parquet_sha256": TRAINING_PARQUET_SHA256,
+        "source_only_provenance_sha256": sha_file(SOURCE_ONLY_PROVENANCE),
         "resolved_config_sha256": RESOLVED_CONFIG_SHA256,
         "source_script_sha256": TRAIN_SCRIPT_SHA256,
         "task_ids": EXPECTED_TASK_IDS,

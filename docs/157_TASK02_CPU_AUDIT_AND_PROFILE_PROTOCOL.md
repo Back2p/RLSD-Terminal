@@ -18,6 +18,11 @@
   - `3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a`
 - 4/4 source-tree SHA256 与 source-only provenance 中对应值相等；共同 source commit 为 `99f4c74b75faacf21e53d3dc01df170902e924cb`。注意：source 目录本身不是 Git repository，本轮只交叉核对了 frozen provenance metadata，未从当前目录重新计算 source-tree digest；不重建 source/SIF。
 - 每个 task 的 student prompt 仍严格为冻结的 system + task instruction；student rollout wrapper 检查该值与预期完全相同。`oracle_guideline` 与 `reward_spec.ground_truth` 虽存在于通用 parquet sidecar 中，但 GRPO 路径不读取它们作为 student prompt；本 profile 禁止 teacher/critic。
+- 四个 prompt 的 canonical JSON SHA256（`sort_keys=True, separators=(',', ':'), ensure_ascii=False`）并与 source-only provenance 对账：
+  - `task_000000_86043975`: `1c0675c63759ca1e4f9b9c0a506fb211bdb10bad720e4ac1a30498607b1c59fb`
+  - `task_000000_1ae11682`: `0e6c9d5adb00ec1d339edcdc86e166c521956fffb51bc629c9a302bc7fa0a7d1`
+  - `task_000000_7a8866ec`: `611e12569c2e8f5a61f38ee288b5cb188acf740bd6aac6885bd9fc1bd62855c9`
+  - `task_000000_d4f2a584`: `ac8a6b87a8745b79f870a9712faae0ce52d6a244425f31f7191a1be0e79e87c8`
 
 ## 2. Optimizer / scheduler 语义审计
 
@@ -84,6 +89,7 @@ Pinned SkyRL `trainer.py` 原生包含 setup、step、generate、postprocess、c
 
 - `TASK02_CPU_AUDIT_PASS`（代码/配置审计）；LoRA `NO_GO_NATIVE_PATH`。
 - Qwen config、权重 shard、index 与 tokenizer 文件的 SHA256 已全部完成并与冻结 model path 绑定；profile freeze 尚未提交/反向核验。
-- builder 脚本已在本地通过 Python 语法编译；它拒绝已有 profile root、只用 exclusive create、做 16→8→1 之外的静态门禁/唯一 seed namespace 核验，并提供只读 `--verify-only`。尚未复制到服务器或生成 profile artifacts；不得把静态编译说成远端 preflight PASS。
+- builder 脚本经 Python 语法编译并同步到服务器，SCP 前后 SHA256 相同；脚本拒绝已有 profile root、使用 exclusive create、执行输入/配置/唯一 seed namespace 门禁并提供只读 `--verify-only`。
+- 首次远端 build 在任何写入前被断言拦截：builder 常量里第一条 prompt hash 有一字符抄录错误。独立读取 Parquet 计算结果与冻结 source-only provenance 的 `student_prompt_sha256` 逐项一致（4/4）；错误只在预期常量，不是冻结数据错配。builder 已修正为再次直接校验 provenance。第一次同步的 builder SHA256 为 `440d11a58696f8f032c1f69edff8d18b02bac29c0bfe345743b6d1a75601e876`，保留在服务器作为未执行成功的 model-free 构建器版本；未对其执行清理。profile root 仍不存在，未生成任何派生资产，也没有 model call、rollout 或 GPU训练。
 - profile run：`NOT_STARTED`；目标 `fresh_rollouts=16`、`optimizer_updates=1`、teacher=0、critic=0。
 - 当前磁盘检查为约2.167 TB free，高于1.1 TB guard；profile开始前须再检查实际最坏新增空间。
