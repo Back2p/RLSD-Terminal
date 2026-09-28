@@ -291,6 +291,49 @@ class BuildOrderingTests(unittest.TestCase):
         self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
         self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "")
 
+    def test_reverse_record_inventory_includes_separately_declared_training_parquet(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest_path = root / "manifests/task03_premodel_manifest.json"
+            sums_path = root / "SHA256SUMS"
+            parquet_path = root / "data/task03_train_seed17_schedule20001_20020.parquet"
+            manifest_path.parent.mkdir(parents=True)
+            parquet_path.parent.mkdir(parents=True)
+            manifest_path.write_bytes(b"manifest")
+            sums_path.write_bytes(b"checksums")
+            parquet_path.write_bytes(b"PAR1\\x00test")
+            runtime_bytes = b"runtime"
+            (root / "runtime.py").write_bytes(runtime_bytes)
+            manifest = {
+                "artifacts": {
+                    "files": {
+                        "runtime.py": {
+                            "bytes": len(runtime_bytes),
+                            "sha256": task03_sealer.sha_file(root / "runtime.py"),
+                        }
+                    },
+                    "training_parquet": {
+                        "path": str(parquet_path),
+                        "bytes": parquet_path.stat().st_size,
+                        "sha256": task03_sealer.sha_file(parquet_path),
+                    },
+                }
+            }
+            inventory = task03_sealer.reverse_record_static_files(root, manifest, manifest_path, sums_path)
+            self.assertEqual(
+                set(inventory),
+                {
+                    "runtime.py",
+                    "data/task03_train_seed17_schedule20001_20020.parquet",
+                    "manifests/task03_premodel_manifest.json",
+                    "SHA256SUMS",
+                },
+            )
+            self.assertEqual(
+                inventory["data/task03_train_seed17_schedule20001_20020.parquet"]["sha256"],
+                task03_sealer.sha_file(parquet_path),
+            )
+
 
 class GeneratedLauncherTests(unittest.TestCase):
     @staticmethod

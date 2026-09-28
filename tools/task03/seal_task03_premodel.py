@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03")
+ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04")
 PYTHON = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
 ATTESTATION = ROOT / "status/TASK03_PREMODEL_ATTESTATION.json"
 BASE_PREFLIGHT = ROOT / "preflight/task03_base_runtime_matched_preflight.json"
@@ -91,6 +91,39 @@ def model_free_preflight_env(plan: list[str]) -> dict[str, str]:
     return env
 
 
+def reverse_record_static_files(
+    root: Path,
+    manifest: dict[str, Any],
+    manifest_path: Path,
+    sums_path: Path,
+) -> dict[str, dict[str, Any]]:
+    """Return the complete frozen inventory, including the separately declared Parquet."""
+    static_files: dict[str, dict[str, Any]] = {}
+    for rel, item in manifest["artifacts"]["files"].items():
+        static_files[rel] = {"bytes": int(item["bytes"]), "sha256": str(item["sha256"])}
+    training = manifest["artifacts"]["training_parquet"]
+    training_path = Path(str(training["path"]))
+    training_rel = training_path.relative_to(root).as_posix()
+    if training_rel != "data/task03_train_seed17_schedule20001_20020.parquet":
+        raise RuntimeError(f"unexpected frozen training Parquet path: {training_rel}")
+    static_files[training_rel] = {
+        "bytes": int(training["bytes"]),
+        "sha256": str(training["sha256"]),
+    }
+    manifest_rel = manifest_path.relative_to(root).as_posix()
+    if manifest_rel != "manifests/task03_premodel_manifest.json":
+        raise RuntimeError(f"unexpected TASK03 package manifest path: {manifest_rel}")
+    static_files[manifest_rel] = {
+        "bytes": manifest_path.stat().st_size,
+        "sha256": sha_file(manifest_path),
+    }
+    sums_rel = sums_path.relative_to(root).as_posix()
+    if sums_rel != "SHA256SUMS":
+        raise RuntimeError(f"unexpected TASK03 package checksum path: {sums_rel}")
+    static_files[sums_rel] = {"bytes": sums_path.stat().st_size, "sha256": sha_file(sums_path)}
+    return static_files
+
+
 def validate_reverse_record(path: Path, manifest_path: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     record = json.loads(path.read_text(encoding="utf-8"))
     if record.get("status") != "TASK03_PREMODEL_PACKAGE_REVERSE_VERIFIED":
@@ -104,15 +137,8 @@ def validate_reverse_record(path: Path, manifest_path: Path, manifest: dict[str,
     if record.get("task03_premodel_manifest_sha256") != manifest_sha:
         raise RuntimeError("reverse-verification record binds a different TASK03 manifest")
 
-    static_files: dict[str, dict[str, Any]] = {}
-    for rel, item in manifest["artifacts"]["files"].items():
-        static_files[rel] = {"bytes": int(item["bytes"]), "sha256": str(item["sha256"])}
-    static_files["manifests/task03_premodel_manifest.json"] = {
-        "bytes": manifest_path.stat().st_size,
-        "sha256": manifest_sha,
-    }
     sums = ROOT / "SHA256SUMS"
-    static_files["SHA256SUMS"] = {"bytes": sums.stat().st_size, "sha256": sha_file(sums)}
+    static_files = reverse_record_static_files(ROOT, manifest, manifest_path, sums)
     if canonical(record.get("static_files")) != canonical(static_files):
         raise RuntimeError("reverse-verification file inventory differs from the current static package")
     for rel, item in static_files.items():

@@ -53,9 +53,10 @@ TERMINAL_OVERLAY_ROOT = N20_ROOT / "runtime/n20_exec/terminal_rlsd_diag_overlay_
 ACTION_FORMAT_PATH = Path("/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts/formal_v22_stage0a_action_format.py")
 PYTHON = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
 # Prior model-free builds are preserved: attempt 01 stopped on the config-diff
-# guard after writing its parquet; build02 later gained interpreter bytecode
-# during preflight. Use a third unique root; never resume or overwrite either.
-TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build03")
+# guard after writing its parquet; build02 gained interpreter bytecode during
+# preflight; build03 exposed a reverse-record inventory contract mismatch. Use
+# a fourth unique root; never resume or overwrite any earlier attempt.
+TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04")
 TASK03_RUN = TASK03_ROOT / "runs/task03_grpo_seed17_fullft_20updates"
 TASK03_TOOL_PATHS = {
     "builder": "tools/task03/build_task03_assets.py",
