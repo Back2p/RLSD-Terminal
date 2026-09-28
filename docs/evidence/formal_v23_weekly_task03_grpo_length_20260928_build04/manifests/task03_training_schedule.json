@@ -1,0 +1,1536 @@
+{
+  "batches": [
+    {
+      "protocol_update": 1,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20001,
+      "task_ids": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 2,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20002,
+      "task_ids": [
+        "task_000000_952b8148",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 3,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20003,
+      "task_ids": [
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_08d6deda",
+        "task_000000_cc48ff40"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 4,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20004,
+      "task_ids": [
+        "task_000000_a01cdd99",
+        "task_000000_1d4e5ca1",
+        "task_000000_665388ba",
+        "task_000000_3e3b1919"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 5,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20005,
+      "task_ids": [
+        "task_000000_4b4baeb2",
+        "task_000000_6943a3e3",
+        "task_000000_a539b78a",
+        "task_000000_bee558b4"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 6,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20006,
+      "task_ids": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 7,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20007,
+      "task_ids": [
+        "task_000000_952b8148",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 8,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20008,
+      "task_ids": [
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_08d6deda",
+        "task_000000_cc48ff40"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 9,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20009,
+      "task_ids": [
+        "task_000000_a01cdd99",
+        "task_000000_1d4e5ca1",
+        "task_000000_665388ba",
+        "task_000000_3e3b1919"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 10,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20010,
+      "task_ids": [
+        "task_000000_4b4baeb2",
+        "task_000000_6943a3e3",
+        "task_000000_a539b78a",
+        "task_000000_bee558b4"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 11,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20011,
+      "task_ids": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 12,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20012,
+      "task_ids": [
+        "task_000000_952b8148",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 13,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20013,
+      "task_ids": [
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_08d6deda",
+        "task_000000_cc48ff40"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 14,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20014,
+      "task_ids": [
+        "task_000000_a01cdd99",
+        "task_000000_1d4e5ca1",
+        "task_000000_665388ba",
+        "task_000000_3e3b1919"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 15,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20015,
+      "task_ids": [
+        "task_000000_4b4baeb2",
+        "task_000000_6943a3e3",
+        "task_000000_a539b78a",
+        "task_000000_bee558b4"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 16,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20016,
+      "task_ids": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 17,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20017,
+      "task_ids": [
+        "task_000000_952b8148",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 18,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20018,
+      "task_ids": [
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_08d6deda",
+        "task_000000_cc48ff40"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 19,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20019,
+      "task_ids": [
+        "task_000000_a01cdd99",
+        "task_000000_1d4e5ca1",
+        "task_000000_665388ba",
+        "task_000000_3e3b1919"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    },
+    {
+      "protocol_update": 20,
+      "rollouts_per_task": 4,
+      "schedule_update_namespace": 20020,
+      "task_ids": [
+        "task_000000_4b4baeb2",
+        "task_000000_6943a3e3",
+        "task_000000_a539b78a",
+        "task_000000_bee558b4"
+      ],
+      "tasks_per_update": 4,
+      "trajectory_count": 16
+    }
+  ],
+  "checkpoint_export_steps": [
+    5,
+    10,
+    20
+  ],
+  "dataloader": {
+    "batch_size": 4,
+    "drop_last": true,
+    "emitted_protocol_update_order": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "epochs": 1,
+    "implementation": "TASK02 TurnCreditTrainerMixin.build_dataloader",
+    "num_workers": 0,
+    "sampler_emitted_dataset_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79
+    ],
+    "shuffle": false,
+    "stored_row_order": [
+      {
+        "schedule_update_namespace": 20001,
+        "stored_row_index": 0,
+        "task_id": "task_000000_86043975"
+      },
+      {
+        "schedule_update_namespace": 20001,
+        "stored_row_index": 1,
+        "task_id": "task_000000_1ae11682"
+      },
+      {
+        "schedule_update_namespace": 20001,
+        "stored_row_index": 2,
+        "task_id": "task_000000_7a8866ec"
+      },
+      {
+        "schedule_update_namespace": 20001,
+        "stored_row_index": 3,
+        "task_id": "task_000000_d4f2a584"
+      },
+      {
+        "schedule_update_namespace": 20002,
+        "stored_row_index": 4,
+        "task_id": "task_000000_952b8148"
+      },
+      {
+        "schedule_update_namespace": 20002,
+        "stored_row_index": 5,
+        "task_id": "task_000000_15ad2bda"
+      },
+      {
+        "schedule_update_namespace": 20002,
+        "stored_row_index": 6,
+        "task_id": "task_000000_f4786414"
+      },
+      {
+        "schedule_update_namespace": 20002,
+        "stored_row_index": 7,
+        "task_id": "task_000000_4ad2b6d1"
+      },
+      {
+        "schedule_update_namespace": 20003,
+        "stored_row_index": 8,
+        "task_id": "task_000000_99eebca3"
+      },
+      {
+        "schedule_update_namespace": 20003,
+        "stored_row_index": 9,
+        "task_id": "task_000000_ed4f1aa3"
+      },
+      {
+        "schedule_update_namespace": 20003,
+        "stored_row_index": 10,
+        "task_id": "task_000000_08d6deda"
+      },
+      {
+        "schedule_update_namespace": 20003,
+        "stored_row_index": 11,
+        "task_id": "task_000000_cc48ff40"
+      },
+      {
+        "schedule_update_namespace": 20004,
+        "stored_row_index": 12,
+        "task_id": "task_000000_a01cdd99"
+      },
+      {
+        "schedule_update_namespace": 20004,
+        "stored_row_index": 13,
+        "task_id": "task_000000_1d4e5ca1"
+      },
+      {
+        "schedule_update_namespace": 20004,
+        "stored_row_index": 14,
+        "task_id": "task_000000_665388ba"
+      },
+      {
+        "schedule_update_namespace": 20004,
+        "stored_row_index": 15,
+        "task_id": "task_000000_3e3b1919"
+      },
+      {
+        "schedule_update_namespace": 20005,
+        "stored_row_index": 16,
+        "task_id": "task_000000_4b4baeb2"
+      },
+      {
+        "schedule_update_namespace": 20005,
+        "stored_row_index": 17,
+        "task_id": "task_000000_6943a3e3"
+      },
+      {
+        "schedule_update_namespace": 20005,
+        "stored_row_index": 18,
+        "task_id": "task_000000_a539b78a"
+      },
+      {
+        "schedule_update_namespace": 20005,
+        "stored_row_index": 19,
+        "task_id": "task_000000_bee558b4"
+      },
+      {
+        "schedule_update_namespace": 20006,
+        "stored_row_index": 20,
+        "task_id": "task_000000_86043975"
+      },
+      {
+        "schedule_update_namespace": 20006,
+        "stored_row_index": 21,
+        "task_id": "task_000000_1ae11682"
+      },
+      {
+        "schedule_update_namespace": 20006,
+        "stored_row_index": 22,
+        "task_id": "task_000000_7a8866ec"
+      },
+      {
+        "schedule_update_namespace": 20006,
+        "stored_row_index": 23,
+        "task_id": "task_000000_d4f2a584"
+      },
+      {
+        "schedule_update_namespace": 20007,
+        "stored_row_index": 24,
+        "task_id": "task_000000_952b8148"
+      },
+      {
+        "schedule_update_namespace": 20007,
+        "stored_row_index": 25,
+        "task_id": "task_000000_15ad2bda"
+      },
+      {
+        "schedule_update_namespace": 20007,
+        "stored_row_index": 26,
+        "task_id": "task_000000_f4786414"
+      },
+      {
+        "schedule_update_namespace": 20007,
+        "stored_row_index": 27,
+        "task_id": "task_000000_4ad2b6d1"
+      },
+      {
+        "schedule_update_namespace": 20008,
+        "stored_row_index": 28,
+        "task_id": "task_000000_99eebca3"
+      },
+      {
+        "schedule_update_namespace": 20008,
+        "stored_row_index": 29,
+        "task_id": "task_000000_ed4f1aa3"
+      },
+      {
+        "schedule_update_namespace": 20008,
+        "stored_row_index": 30,
+        "task_id": "task_000000_08d6deda"
+      },
+      {
+        "schedule_update_namespace": 20008,
+        "stored_row_index": 31,
+        "task_id": "task_000000_cc48ff40"
+      },
+      {
+        "schedule_update_namespace": 20009,
+        "stored_row_index": 32,
+        "task_id": "task_000000_a01cdd99"
+      },
+      {
+        "schedule_update_namespace": 20009,
+        "stored_row_index": 33,
+        "task_id": "task_000000_1d4e5ca1"
+      },
+      {
+        "schedule_update_namespace": 20009,
+        "stored_row_index": 34,
+        "task_id": "task_000000_665388ba"
+      },
+      {
+        "schedule_update_namespace": 20009,
+        "stored_row_index": 35,
+        "task_id": "task_000000_3e3b1919"
+      },
+      {
+        "schedule_update_namespace": 20010,
+        "stored_row_index": 36,
+        "task_id": "task_000000_4b4baeb2"
+      },
+      {
+        "schedule_update_namespace": 20010,
+        "stored_row_index": 37,
+        "task_id": "task_000000_6943a3e3"
+      },
+      {
+        "schedule_update_namespace": 20010,
+        "stored_row_index": 38,
+        "task_id": "task_000000_a539b78a"
+      },
+      {
+        "schedule_update_namespace": 20010,
+        "stored_row_index": 39,
+        "task_id": "task_000000_bee558b4"
+      },
+      {
+        "schedule_update_namespace": 20011,
+        "stored_row_index": 40,
+        "task_id": "task_000000_86043975"
+      },
+      {
+        "schedule_update_namespace": 20011,
+        "stored_row_index": 41,
+        "task_id": "task_000000_1ae11682"
+      },
+      {
+        "schedule_update_namespace": 20011,
+        "stored_row_index": 42,
+        "task_id": "task_000000_7a8866ec"
+      },
+      {
+        "schedule_update_namespace": 20011,
+        "stored_row_index": 43,
+        "task_id": "task_000000_d4f2a584"
+      },
+      {
+        "schedule_update_namespace": 20012,
+        "stored_row_index": 44,
+        "task_id": "task_000000_952b8148"
+      },
+      {
+        "schedule_update_namespace": 20012,
+        "stored_row_index": 45,
+        "task_id": "task_000000_15ad2bda"
+      },
+      {
+        "schedule_update_namespace": 20012,
+        "stored_row_index": 46,
+        "task_id": "task_000000_f4786414"
+      },
+      {
+        "schedule_update_namespace": 20012,
+        "stored_row_index": 47,
+        "task_id": "task_000000_4ad2b6d1"
+      },
+      {
+        "schedule_update_namespace": 20013,
+        "stored_row_index": 48,
+        "task_id": "task_000000_99eebca3"
+      },
+      {
+        "schedule_update_namespace": 20013,
+        "stored_row_index": 49,
+        "task_id": "task_000000_ed4f1aa3"
+      },
+      {
+        "schedule_update_namespace": 20013,
+        "stored_row_index": 50,
+        "task_id": "task_000000_08d6deda"
+      },
+      {
+        "schedule_update_namespace": 20013,
+        "stored_row_index": 51,
+        "task_id": "task_000000_cc48ff40"
+      },
+      {
+        "schedule_update_namespace": 20014,
+        "stored_row_index": 52,
+        "task_id": "task_000000_a01cdd99"
+      },
+      {
+        "schedule_update_namespace": 20014,
+        "stored_row_index": 53,
+        "task_id": "task_000000_1d4e5ca1"
+      },
+      {
+        "schedule_update_namespace": 20014,
+        "stored_row_index": 54,
+        "task_id": "task_000000_665388ba"
+      },
+      {
+        "schedule_update_namespace": 20014,
+        "stored_row_index": 55,
+        "task_id": "task_000000_3e3b1919"
+      },
+      {
+        "schedule_update_namespace": 20015,
+        "stored_row_index": 56,
+        "task_id": "task_000000_4b4baeb2"
+      },
+      {
+        "schedule_update_namespace": 20015,
+        "stored_row_index": 57,
+        "task_id": "task_000000_6943a3e3"
+      },
+      {
+        "schedule_update_namespace": 20015,
+        "stored_row_index": 58,
+        "task_id": "task_000000_a539b78a"
+      },
+      {
+        "schedule_update_namespace": 20015,
+        "stored_row_index": 59,
+        "task_id": "task_000000_bee558b4"
+      },
+      {
+        "schedule_update_namespace": 20016,
+        "stored_row_index": 60,
+        "task_id": "task_000000_86043975"
+      },
+      {
+        "schedule_update_namespace": 20016,
+        "stored_row_index": 61,
+        "task_id": "task_000000_1ae11682"
+      },
+      {
+        "schedule_update_namespace": 20016,
+        "stored_row_index": 62,
+        "task_id": "task_000000_7a8866ec"
+      },
+      {
+        "schedule_update_namespace": 20016,
+        "stored_row_index": 63,
+        "task_id": "task_000000_d4f2a584"
+      },
+      {
+        "schedule_update_namespace": 20017,
+        "stored_row_index": 64,
+        "task_id": "task_000000_952b8148"
+      },
+      {
+        "schedule_update_namespace": 20017,
+        "stored_row_index": 65,
+        "task_id": "task_000000_15ad2bda"
+      },
+      {
+        "schedule_update_namespace": 20017,
+        "stored_row_index": 66,
+        "task_id": "task_000000_f4786414"
+      },
+      {
+        "schedule_update_namespace": 20017,
+        "stored_row_index": 67,
+        "task_id": "task_000000_4ad2b6d1"
+      },
+      {
+        "schedule_update_namespace": 20018,
+        "stored_row_index": 68,
+        "task_id": "task_000000_99eebca3"
+      },
+      {
+        "schedule_update_namespace": 20018,
+        "stored_row_index": 69,
+        "task_id": "task_000000_ed4f1aa3"
+      },
+      {
+        "schedule_update_namespace": 20018,
+        "stored_row_index": 70,
+        "task_id": "task_000000_08d6deda"
+      },
+      {
+        "schedule_update_namespace": 20018,
+        "stored_row_index": 71,
+        "task_id": "task_000000_cc48ff40"
+      },
+      {
+        "schedule_update_namespace": 20019,
+        "stored_row_index": 72,
+        "task_id": "task_000000_a01cdd99"
+      },
+      {
+        "schedule_update_namespace": 20019,
+        "stored_row_index": 73,
+        "task_id": "task_000000_1d4e5ca1"
+      },
+      {
+        "schedule_update_namespace": 20019,
+        "stored_row_index": 74,
+        "task_id": "task_000000_665388ba"
+      },
+      {
+        "schedule_update_namespace": 20019,
+        "stored_row_index": 75,
+        "task_id": "task_000000_3e3b1919"
+      },
+      {
+        "schedule_update_namespace": 20020,
+        "stored_row_index": 76,
+        "task_id": "task_000000_4b4baeb2"
+      },
+      {
+        "schedule_update_namespace": 20020,
+        "stored_row_index": 77,
+        "task_id": "task_000000_6943a3e3"
+      },
+      {
+        "schedule_update_namespace": 20020,
+        "stored_row_index": 78,
+        "task_id": "task_000000_a539b78a"
+      },
+      {
+        "schedule_update_namespace": 20020,
+        "stored_row_index": 79,
+        "task_id": "task_000000_bee558b4"
+      }
+    ],
+    "trainer_seed": 17
+  },
+  "protocol_updates": 20,
+  "schema_version": "formal_v23_task03_training_schedule_v1",
+  "source_n20_manifest_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+  "source_training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "status": "STAGED_PENDING_GITHUB_REVERSE_VERIFICATION",
+  "task_order": [
+    "task_000000_86043975",
+    "task_000000_1ae11682",
+    "task_000000_7a8866ec",
+    "task_000000_d4f2a584",
+    "task_000000_952b8148",
+    "task_000000_15ad2bda",
+    "task_000000_f4786414",
+    "task_000000_4ad2b6d1",
+    "task_000000_99eebca3",
+    "task_000000_ed4f1aa3",
+    "task_000000_08d6deda",
+    "task_000000_cc48ff40",
+    "task_000000_a01cdd99",
+    "task_000000_1d4e5ca1",
+    "task_000000_665388ba",
+    "task_000000_3e3b1919",
+    "task_000000_4b4baeb2",
+    "task_000000_6943a3e3",
+    "task_000000_a539b78a",
+    "task_000000_bee558b4"
+  ],
+  "task_presentations": [
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 1,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_86043975",
+      "within_cycle_task_order": 1
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 1,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_1ae11682",
+      "within_cycle_task_order": 2
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 1,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_7a8866ec",
+      "within_cycle_task_order": 3
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 1,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20001,
+      "task_id": "task_000000_d4f2a584",
+      "within_cycle_task_order": 4
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 2,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_952b8148",
+      "within_cycle_task_order": 5
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 2,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_15ad2bda",
+      "within_cycle_task_order": 6
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 2,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_f4786414",
+      "within_cycle_task_order": 7
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 2,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20002,
+      "task_id": "task_000000_4ad2b6d1",
+      "within_cycle_task_order": 8
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 3,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_99eebca3",
+      "within_cycle_task_order": 9
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 3,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_ed4f1aa3",
+      "within_cycle_task_order": 10
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 3,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_08d6deda",
+      "within_cycle_task_order": 11
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 3,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20003,
+      "task_id": "task_000000_cc48ff40",
+      "within_cycle_task_order": 12
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 4,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20004,
+      "task_id": "task_000000_a01cdd99",
+      "within_cycle_task_order": 13
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 4,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20004,
+      "task_id": "task_000000_1d4e5ca1",
+      "within_cycle_task_order": 14
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 4,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20004,
+      "task_id": "task_000000_665388ba",
+      "within_cycle_task_order": 15
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 4,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20004,
+      "task_id": "task_000000_3e3b1919",
+      "within_cycle_task_order": 16
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 5,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20005,
+      "task_id": "task_000000_4b4baeb2",
+      "within_cycle_task_order": 17
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 5,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20005,
+      "task_id": "task_000000_6943a3e3",
+      "within_cycle_task_order": 18
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 5,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20005,
+      "task_id": "task_000000_a539b78a",
+      "within_cycle_task_order": 19
+    },
+    {
+      "cycle": 1,
+      "max_turns": 8,
+      "protocol_update": 5,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20005,
+      "task_id": "task_000000_bee558b4",
+      "within_cycle_task_order": 20
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 6,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20006,
+      "task_id": "task_000000_86043975",
+      "within_cycle_task_order": 1
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 6,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20006,
+      "task_id": "task_000000_1ae11682",
+      "within_cycle_task_order": 2
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 6,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20006,
+      "task_id": "task_000000_7a8866ec",
+      "within_cycle_task_order": 3
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 6,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20006,
+      "task_id": "task_000000_d4f2a584",
+      "within_cycle_task_order": 4
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 7,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20007,
+      "task_id": "task_000000_952b8148",
+      "within_cycle_task_order": 5
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 7,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20007,
+      "task_id": "task_000000_15ad2bda",
+      "within_cycle_task_order": 6
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 7,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20007,
+      "task_id": "task_000000_f4786414",
+      "within_cycle_task_order": 7
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 7,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20007,
+      "task_id": "task_000000_4ad2b6d1",
+      "within_cycle_task_order": 8
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 8,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20008,
+      "task_id": "task_000000_99eebca3",
+      "within_cycle_task_order": 9
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 8,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20008,
+      "task_id": "task_000000_ed4f1aa3",
+      "within_cycle_task_order": 10
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 8,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20008,
+      "task_id": "task_000000_08d6deda",
+      "within_cycle_task_order": 11
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 8,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20008,
+      "task_id": "task_000000_cc48ff40",
+      "within_cycle_task_order": 12
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 9,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20009,
+      "task_id": "task_000000_a01cdd99",
+      "within_cycle_task_order": 13
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 9,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20009,
+      "task_id": "task_000000_1d4e5ca1",
+      "within_cycle_task_order": 14
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 9,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20009,
+      "task_id": "task_000000_665388ba",
+      "within_cycle_task_order": 15
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 9,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20009,
+      "task_id": "task_000000_3e3b1919",
+      "within_cycle_task_order": 16
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 10,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20010,
+      "task_id": "task_000000_4b4baeb2",
+      "within_cycle_task_order": 17
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 10,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20010,
+      "task_id": "task_000000_6943a3e3",
+      "within_cycle_task_order": 18
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 10,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20010,
+      "task_id": "task_000000_a539b78a",
+      "within_cycle_task_order": 19
+    },
+    {
+      "cycle": 2,
+      "max_turns": 8,
+      "protocol_update": 10,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20010,
+      "task_id": "task_000000_bee558b4",
+      "within_cycle_task_order": 20
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 11,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20011,
+      "task_id": "task_000000_86043975",
+      "within_cycle_task_order": 1
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 11,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20011,
+      "task_id": "task_000000_1ae11682",
+      "within_cycle_task_order": 2
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 11,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20011,
+      "task_id": "task_000000_7a8866ec",
+      "within_cycle_task_order": 3
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 11,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20011,
+      "task_id": "task_000000_d4f2a584",
+      "within_cycle_task_order": 4
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 12,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20012,
+      "task_id": "task_000000_952b8148",
+      "within_cycle_task_order": 5
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 12,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20012,
+      "task_id": "task_000000_15ad2bda",
+      "within_cycle_task_order": 6
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 12,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20012,
+      "task_id": "task_000000_f4786414",
+      "within_cycle_task_order": 7
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 12,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20012,
+      "task_id": "task_000000_4ad2b6d1",
+      "within_cycle_task_order": 8
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 13,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20013,
+      "task_id": "task_000000_99eebca3",
+      "within_cycle_task_order": 9
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 13,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20013,
+      "task_id": "task_000000_ed4f1aa3",
+      "within_cycle_task_order": 10
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 13,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20013,
+      "task_id": "task_000000_08d6deda",
+      "within_cycle_task_order": 11
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 13,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20013,
+      "task_id": "task_000000_cc48ff40",
+      "within_cycle_task_order": 12
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 14,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20014,
+      "task_id": "task_000000_a01cdd99",
+      "within_cycle_task_order": 13
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 14,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20014,
+      "task_id": "task_000000_1d4e5ca1",
+      "within_cycle_task_order": 14
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 14,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20014,
+      "task_id": "task_000000_665388ba",
+      "within_cycle_task_order": 15
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 14,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20014,
+      "task_id": "task_000000_3e3b1919",
+      "within_cycle_task_order": 16
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 15,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20015,
+      "task_id": "task_000000_4b4baeb2",
+      "within_cycle_task_order": 17
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 15,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20015,
+      "task_id": "task_000000_6943a3e3",
+      "within_cycle_task_order": 18
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 15,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20015,
+      "task_id": "task_000000_a539b78a",
+      "within_cycle_task_order": 19
+    },
+    {
+      "cycle": 3,
+      "max_turns": 8,
+      "protocol_update": 15,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20015,
+      "task_id": "task_000000_bee558b4",
+      "within_cycle_task_order": 20
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 16,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20016,
+      "task_id": "task_000000_86043975",
+      "within_cycle_task_order": 1
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 16,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20016,
+      "task_id": "task_000000_1ae11682",
+      "within_cycle_task_order": 2
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 16,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20016,
+      "task_id": "task_000000_7a8866ec",
+      "within_cycle_task_order": 3
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 16,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20016,
+      "task_id": "task_000000_d4f2a584",
+      "within_cycle_task_order": 4
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 17,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20017,
+      "task_id": "task_000000_952b8148",
+      "within_cycle_task_order": 5
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 17,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20017,
+      "task_id": "task_000000_15ad2bda",
+      "within_cycle_task_order": 6
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 17,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20017,
+      "task_id": "task_000000_f4786414",
+      "within_cycle_task_order": 7
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 17,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20017,
+      "task_id": "task_000000_4ad2b6d1",
+      "within_cycle_task_order": 8
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 18,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_99eebca3",
+      "within_cycle_task_order": 9
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 18,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_ed4f1aa3",
+      "within_cycle_task_order": 10
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 18,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_08d6deda",
+      "within_cycle_task_order": 11
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 18,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20018,
+      "task_id": "task_000000_cc48ff40",
+      "within_cycle_task_order": 12
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 19,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_a01cdd99",
+      "within_cycle_task_order": 13
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 19,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_1d4e5ca1",
+      "within_cycle_task_order": 14
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 19,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_665388ba",
+      "within_cycle_task_order": 15
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 19,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20019,
+      "task_id": "task_000000_3e3b1919",
+      "within_cycle_task_order": 16
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 20,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_4b4baeb2",
+      "within_cycle_task_order": 17
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 20,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_6943a3e3",
+      "within_cycle_task_order": 18
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 20,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_a539b78a",
+      "within_cycle_task_order": 19
+    },
+    {
+      "cycle": 4,
+      "max_turns": 8,
+      "protocol_update": 20,
+      "samples_per_task": 4,
+      "schedule_update_namespace": 20020,
+      "task_id": "task_000000_bee558b4",
+      "within_cycle_task_order": 20
+    }
+  ],
+  "total_canonical_training_trajectories": 320,
+  "total_task_presentations": 80,
+  "trainer_seed": 17
+}
