@@ -38,6 +38,7 @@ N20_SHA256 = "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea"
 TRAINING_PARQUET_SHA256 = "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
 RESOLVED_CONFIG_SHA256 = "89c6098dc4666688ee87774e15100f86eaf4cc9019f0ca554c81466a2c1576b9"
 TRAIN_SCRIPT_SHA256 = "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915"
+BUILD_GENERATOR_SHA256 = "06a859255207b026631c9e3683270d23b075ff683f658b0948c43378e2901496"
 EXPECTED_TASK_IDS = [
     "task_000000_86043975",
     "task_000000_1ae11682",
@@ -440,6 +441,7 @@ def verify_only() -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["status"] == "STAGED_PENDING_GITHUB_PREMODEL_SEAL"
     assert manifest["authoritative_main_at_design"] == "66490f7bff676de7d60d2aa53956a2865a73ba30"
+    assert manifest["derived_artifacts"]["builder_script_sha256"] == BUILD_GENERATOR_SHA256
     # Disk free bytes and instantaneous GPU utilization are snapshots, not
     # immutable identities. Compare all stable input hashes/runtime versions;
     # independently recheck the current disk guard and 8 idle GPU allocations.
@@ -447,7 +449,11 @@ def verify_only() -> None:
     stored_stable = {k: v for k, v in manifest["input_evidence"].items() if k not in volatile}
     current_stable = {k: v for k, v in evidence.items() if k not in volatile}
     assert stored_stable == current_stable
-    for entry in manifest["derived_artifacts"].values():
+    for name, entry in manifest["derived_artifacts"].items():
+        if name == "builder_script_sha256":
+            assert isinstance(entry, str) and len(entry) == 64
+            continue
+        assert isinstance(entry, dict), f"invalid artifact record for {name}"
         path_text = entry.get("path")
         if not path_text:
             continue

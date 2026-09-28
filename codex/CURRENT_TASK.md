@@ -1,5 +1,14 @@
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
+## TASK02 follow-up — second verifier defect, still pre-model (2026-09-28 06:35 UTC)
+
+The exact artifact reverse-fetch at `803cad643d990848bf577ab6f6411aa5bd465bf6` passed. The subsequent remote read-only `--verify-only` re-hashed all frozen external inputs and derived artifacts, then stopped on one verifier type assumption: `derived_artifacts.builder_script_sha256` is a string, while the loop treated every entry as a path-bearing object. No content/hash mismatch occurred and no model/runtime process was started. This is a verifier-only failure, not a scientific/data blocker.
+
+The verifier is corrected to require the exact generating-builder SHA `06a859255207b026631c9e3683270d23b075ff683f658b0948c43378e2901496`, branch string records separately, and continue path/hash verification for file records. Local Python syntax checks pass. Updated builder SHA256 is `183b3e9010a0148c4c21ff0bfcee58e0a7e0908e049a8e3d68c3215a84b4a938`.
+
+Current state remains: staged profile, no attestation/freeze commit, no model calls, rollouts, optimizer updates, critic calls, teacher forwards, or evaluations. Next: commit this verifier/doc/status update, reverse-fetch it, sync the exact builder to a new remote staging path, and rerun model-free verification. Do not launch until profile files and attestation are committed and reverse-verified.
+
+
 ## 2026-09-28 TASK02 staged-profile execution addendum
 
 - Authoritative preparation base at start: `c0fba2527990dab1cd5dbf54b521300f3673fa3c`; no stale local repository checkout was used.
