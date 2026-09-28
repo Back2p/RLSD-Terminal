@@ -71,7 +71,7 @@ MODEL_SHA256 = {
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
 }
 RUNTIME_FILES = {
-    "actor.py": BASE / "execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/models/transformers/actor.py",
+    "models.py": BASE / "execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/models.py",
     "fsdp_worker.py": BASE / "execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/workers/fsdp/fsdp_worker.py",
     "worker.py": BASE / "execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/workers/worker.py",
     "fsdp_strategy.py": BASE / "execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/distributed/fsdp_strategy.py",
@@ -80,7 +80,7 @@ RUNTIME_FILES = {
     "trainer.py": BASE / "execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/trainer.py",
 }
 EXPECTED_RUNTIME_SHA256 = {
-    "actor.py": "9b8d7dceb28813f7cbc1825ded95bc6708c3cada7a3fa471411d8d40f0b202f7",
+    "models.py": "9b8d7dceb28813f7cbc1825ded95bc6708c3cada7a3fa471411d8d40f0b202f7",
     "fsdp_worker.py": "5432601e5664c372659737436597b538ba7811f9aafb287d4c8af90b26d57843",
     "worker.py": "5b495710f136d8dfa0dbd7d7727cbd4317158947367d599a513a9fa8e5143477",
     "fsdp_strategy.py": "339cd12de3a8ff09df7f7dc189a2f891d3126eec86af1c95aa21288a06e8c568",

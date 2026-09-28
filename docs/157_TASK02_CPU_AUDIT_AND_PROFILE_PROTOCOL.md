@@ -30,7 +30,7 @@
 
 | Effective runtime file | SHA256 | 与 clean pin 对照 |
 |---|---|---|
-| `skyrl_train/models/transformers/actor.py` | `9b8d7dceb28813f7cbc1825ded95bc6708c3cada7a3fa471411d8d40f0b202f7` | 相同 |
+| `skyrl_train/models.py` | `9b8d7dceb28813f7cbc1825ded95bc6708c3cada7a3fa471411d8d40f0b202f7` | 相同 |
 | `skyrl_train/workers/fsdp/fsdp_worker.py` | `5432601e5664c372659737436597b538ba7811f9aafb287d4c8af90b26d57843` | 相同 |
 | `skyrl_train/workers/worker.py` | `5b495710f136d8dfa0dbd7d7727cbd4317158947367d599a513a9fa8e5143477` | **不同**；row-alignment recovery patch |
 | `skyrl_train/distributed/fsdp_strategy.py` | `339cd12de3a8ff09df7f7dc189a2f891d3126eec86af1c95aa21288a06e8c568` | 相同 |
@@ -90,6 +90,6 @@ Pinned SkyRL `trainer.py` 原生包含 setup、step、generate、postprocess、c
 - `TASK02_CPU_AUDIT_PASS`（代码/配置审计）；LoRA `NO_GO_NATIVE_PATH`。
 - Qwen config、权重 shard、index 与 tokenizer 文件的 SHA256 已全部完成并与冻结 model path 绑定；profile freeze 尚未提交/反向核验。
 - builder 脚本经 Python 语法编译并同步到服务器，SCP 前后 SHA256 相同；脚本拒绝已有 profile root、使用 exclusive create、执行输入/配置/唯一 seed namespace 门禁并提供只读 `--verify-only`。
-- 首次远端 build 在任何写入前被断言拦截：builder 常量里第一条 prompt hash 有一字符抄录错误。独立读取 Parquet 计算结果与冻结 source-only provenance 的 `student_prompt_sha256` 逐项一致（4/4）；错误只在预期常量，不是冻结数据错配。builder 已修正为再次直接校验 provenance。第一次同步的 builder SHA256 为 `440d11a58696f8f032c1f69edff8d18b02bac29c0bfe345743b6d1a75601e876`，保留在服务器作为未执行成功的 model-free 构建器版本；未对其执行清理。profile root 仍不存在，未生成任何派生资产，也没有 model call、rollout 或 GPU训练。
+- 第一次远端 build 在任何写入前被断言拦截：builder 常量里的第一条 prompt hash 有一字符抄录错误。Parquet 计算与 frozen source-only provenance 的 `student_prompt_sha256` 逐项一致（4/4）；错误只在预期常量，不是冻结数据错配。修复后第二次 build 又在写入前拦截：把 `9b8d...` 对应文件误写成 `models/transformers/actor.py`；逐目录审计确认真实文件是 `skyrl_train/models.py`，其 overlay 与 clean pin SHA 都为 `9b8d...`。脚本和本表均已纠正。两次同步到服务器的失败构建器文件保留不动，不执行清理。profile root 仍不存在，没有派生资产或 model call/rollout/GPU训练。
 - profile run：`NOT_STARTED`；目标 `fresh_rollouts=16`、`optimizer_updates=1`、teacher=0、critic=0。
 - 当前磁盘检查为约2.167 TB free，高于1.1 TB guard；profile开始前须再检查实际最坏新增空间。
