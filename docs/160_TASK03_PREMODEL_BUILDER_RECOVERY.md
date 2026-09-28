@@ -61,3 +61,14 @@ critic calls=0, teacher forwards=0, endpoint evaluations=0. The earlier
 3.10.12 interpreter check was only a no-model syntax/unit-test invocation;
 the pinned 3.12.14 suite was subsequently run and passed. No files from
 the old project venv were used to build the package.
+
+
+## Build02 and premodel freeze completion (2026-09-28 12:15:38 UTC)
+
+The repaired unique build02 succeeded on `lh4090-node031` under Python 3.12.14. The model-free builder staged 31 frozen runtime/artifact files (including the Parquet), wrote a 32-entry SHA256SUMS inventory, and produced manifest SHA256 `bc5d5f1acb1343454d25235cc5d159eeabc89f049966989d73477c6f12198737`. The 80-row train schedule uses 2,560 fresh request seeds with no collisions against historical training, TASK02, or eval seeds. Remote `--verify-only` passed; predicted free disk remained above the 1.1 TB guard.
+
+The package was committed to GitHub main and reverse-fetched: 31 UTF-8/runtime files exact, plus the Parquet's base64 sidecar exact. The sidecar decodes to the original 96,411-byte Parquet with SHA256 `99041292f6e9bf0ad17396114847a38e73f39341fd227076ef6d1f151aff5635`. An earlier malformed direct-UTF8 Parquet transport entry was removed; the corrected sidecar is the only committed transport representation.
+
+Pinned-runtime regression tests pass 17/17. The sealer passed the GitHub package reverse-record check, fresh builder verification, runtime-import preflight, and runtime-matched BASE model-free eval preflight; it wrote `TASK03_PREMODEL_ATTESTATION_PASS` SHA256 `3e2bee1c1f3f3d45061e3d1f62e806e3d83d217ece5f658340336309d10a34bc`. Preflight and attestation JSON were committed and reverse-fetched exact. At attestation: disk free 2,035,828,563,968 bytes; projected remaining after TASK03+worst-case TASK04 reserve 1,216,528,563,968 bytes; all eight RTX 4090s at 0 MiB. All model/training/evaluation counters remain zero.
+
+The separate `TASK03_MODEL_CALL_AUTHORIZED` status has not yet been written. Next: perform one final post-commit remote read-only `--verify-only`/host-disk-GPU snapshot; only if it passes, write and reverse-verify the separate launch authorization record, then start only the protocol's runtime-matched BASE endpoint. No model call has yet occurred.
