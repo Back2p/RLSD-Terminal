@@ -1,0 +1,33 @@
+{
+  "protocol": 162,
+  "status": "TASK03_U5_U10_U20_COMPATIBILITY_AND_ENDPOINT_EVIDENCE_SEALED_PENDING_GIT_REVERSE_VERIFICATION",
+  "experiment_scope": "single-seed seed17, N20 common-survivor in-pool preliminary GRPO length curve",
+  "evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "checkpoint_endpoints": [
+    {"checkpoint_update": 5, "canonical": "40/40", "success": "14/40", "model_calls": 256, "parser_failures": 20, "runtime_failures": 0, "timeouts": 0},
+    {"checkpoint_update": 10, "canonical": "40/40", "success": "20/40", "model_calls": 268, "parser_failures": 31, "runtime_failures": 0, "timeouts": 0},
+    {"checkpoint_update": 20, "canonical": "40/40", "success": "21/40", "model_calls": 253, "parser_failures": 27, "runtime_failures": 0, "timeouts": 0}
+  ],
+  "baseline_reference": {
+    "label": "BASE_QWEN3_8B_ZERO_UPDATE",
+    "canonical": "40/40",
+    "success": "22/40",
+    "runtime_matched_task03_reference": true,
+    "does_not_replace_task01_canonical_base": true
+  },
+  "prospective_selection_rule": "Smax=max(success_count_5,success_count_10,success_count_20); U*=min(u in {5,10,20}: success_count_u >= Smax-1)",
+  "selection_calculation": {
+    "Smax": 21,
+    "threshold": 20,
+    "selected_U_star": 10,
+    "reason": "U10 has 20/40 and is the earliest checkpoint reaching Smax-1; U5 has 14/40"
+  },
+  "interpretation_boundary": [
+    "All endpoint results are in-pool, single-seed preliminary development measurements; they do not establish held-out generalization, statistical significance, or stable improvement.",
+    "The selection rule is a pre-registered development-cost preference, not a statistical equivalence claim.",
+    "All three checkpoint evaluations used the same frozen 40-key manifest and compatibility-only metadata change; endpoint optimizer, critic, and teacher counters were zero."
+  ],
+  "no_retry_or_training_rerun": true,
+  "task04_started": false,
+  "blind_terminal_bench_batch3_extra_seeds": "not run"
+}

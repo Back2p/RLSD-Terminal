@@ -1014,3 +1014,47 @@ verify its SHA256 and confirm its output root is still absent, refresh the
 projected 1.1 TB disk guard and eight-GPU-idle snapshot, and invoke the U20
 one-shot router exactly once under the frozen evaluator environment. Stop
 on any incomplete run/failure; do not retry, train, or start TASK04.
+
+## 2026-09-29 TASK03 U20 endpoint complete — Protocol 162
+
+The single authorized U20 endpoint exited 0 and completed **40/40** frozen
+keys. Its summary reports **21/40 successes (52.5%)**, mean turns 6.325,
+253 target-model generation requests, 27 parser-failure events, runtime
+failures 0, timeouts 0, and retry count 0. Endpoint optimizer updates,
+critic calls, teacher forwards, blind/formal evaluation, and Terminal-Bench
+counts are all 0. No training was rerun and TASK04 was not started.
+
+The 85-file remote result tree was copied without overwriting any prior
+artifact. Remote/local SHA256 comparison passed **85/85**; the generated
+85-entry nested `evidence_u20/u20_endpoint_eval/SHA256SUMS` verifies.
+Independent model-free ledger checks passed: 40 unique trajectory keys
+exactly equal the frozen 40-key manifest; 40 canonical event task/slot pairs
+match; source/SIF/student-prompt identity mismatches 0; 253 request events
+match 253 assistant-output keys; raw assistant text SHA mismatches 0. The
+three endpoint counters reconcile to the summary. The outer Protocol 162
+`SHA256SUMS` verifies all 309 listed artifacts, including all 86 U20 bundle
+entries. U20 receipt and copied summary are at
+`compat_recovery_162/endpoint_u20_execution_receipt.json` and
+`compat_recovery_162/endpoint_u20_summary.json`.
+
+Post-run snapshot at `2026-09-29T10:45:01Z`: all eight GPUs reported 0 MiB
+allocated; `/mnt/data` free space was 1,544,205,721,600 bytes. The U20
+in-pool preliminary endpoint completes Protocol 162's planned endpoint
+curve:
+
+| checkpoint | endpoint success |
+|---|---:|
+| runtime-matched BASE | 22/40 |
+| U5 | 14/40 |
+| U10 | 20/40 |
+| U20 | 21/40 |
+
+Applying Protocol 159 without changing its prospective rule gives
+`Smax=21`, threshold `Smax-1=20`, and **U*=10** (the earliest checkpoint
+meeting that threshold). This is a development-cost selection rule, not a
+statistical-equivalence or generalization claim. All endpoints are
+single-seed, same-pool in-pool preliminary results.
+
+U20 evidence is now staged for commit and GitHub reverse verification. Keep
+TASK04 unstarted as explicitly requested; do not launch any further model
+call, training, endpoint, blind, Terminal-Bench, Batch-3, or extra-seed work.
