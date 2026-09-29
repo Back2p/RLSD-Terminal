@@ -66,3 +66,56 @@ The derived Parquet/config/run root remains separate at
 loads runtime code from the execution bundle rather than assuming it is copied
 into that data root. The scientific config, seed/task schedule, trainer,
 optimizer, endpoint manifest, and checkpoint rule are unchanged.
+
+## 2026-09-30 fresh live prelaunch audit
+
+This is an evidence/status update only; it does not itself authorize a model
+call. Commit `5b77276e6c607aa03d5e72baa861755f2203d079` added
+`scripts/formal_v23/verify_task04_live_premodel.py` and a CPU-only CLI/import
+regression test. Local and remote model-free suites both pass **19/19** under
+the pinned server Python 3.12.14. The first remote test invocation used an
+incorrect TASK03 evidence-root environment path and failed six path-dependent
+tests; the corrected path points directly at the server's immutable TASK03
+root, after which all 19 tests passed. This caused no model/runtime imports,
+resource changes, or experiment activity.
+
+The exact 20-file audit bundle at
+`/mnt/data/ywj/formal_v23_task04_premodel_audit_5b77276` matched the GitHub
+`origin/main` file SHA256 values **20/20**. The live read-only audit on
+`lh4090-node031` then passed and wrote
+`status/TASK04_FRESH_MODEL_FREE_PRELAUNCH_AUDIT.json`; its exact bytes were
+copied back to the evidence tree and matched SHA256
+`97fc2ef33ab937870006d0df2bcdd23e0418d814a11cca9cd529ebe64242a5cd`.
+The audit verified all 11 frozen source hashes, 12 Qwen3-8B loader files
+(16,397,431,693 bytes), six derived artifacts, 40/40 training rows matching
+the frozen first-ten-update TASK03 prefix, 10 updates / 160 trajectories per
+arm, and 1,280 unique seed-map entries. Both arm configs differ from TASK03
+only at the allowlisted JSON pointers and have the frozen LR values. All eight
+candidate output roots were absent, no matching TASK03/TASK04 process or
+NVIDIA compute process existed, and all eight RTX 4090s reported 0 MiB.
+Torch, Ray, and vLLM were not imported; model instantiation/calls,
+generation requests, updates, critic calls, teacher forwards, and evaluations
+were all zero. The unrelated AgentWorld proxy was preserved.
+
+At the audit time, `/mnt/data` had `1,544,202,039,296` bytes free. The full
+Protocol 164 reservation is `409,625,000,000` bytes, projecting
+`1,134,577,039,296` bytes free, `34,577,039,296` above the hard
+`1,100,000,000,000`-byte guard. The forecast record conservatively charges
+each 10-update candidate the entire measured TASK03 20-update interval
+(`15,560` seconds, including that run's startup and checkpoint/export), and
+each endpoint the slowest measured 40-key TASK03 endpoint (`4,936.1` seconds).
+For two training arms and two endpoints this is `40,992.2` seconds
+(`11h23m12.2s`), before optional work (none is authorized). No numeric weekly
+wall-time cap was found in the current task, Protocol 163/164, or the supplied
+weekly plan; this forecast is recorded transparently rather than inventing a
+cap. The machine-readable records and their hashes are
+`manifests/task04_fresh_model_free_prelaunch_audit_5b77276.json`,
+`manifests/task04_walltime_forecast_5b77276.json`, and
+`manifests/TASK04_PRELAUNCH_HASHES_5b77276.txt`.
+
+Next: commit and reverse-verify these records/status. Then create a distinct
+`TASK04_MODEL_CALL_AUTHORIZED` record bound to the frozen manifest, verified
+bundle/runner hashes, this audit, and forecast; reverse-verify that record,
+sync its exact bytes to the server, and verify them there. Only then run the
+single LR-LOW arm. LR-HIGH remains gated on the completed, sealed, and
+reverse-verified LR-LOW result. No retry, resume, cleanup, or optional study.

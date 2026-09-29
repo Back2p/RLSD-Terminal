@@ -1122,3 +1122,47 @@ manifest 85/85 verified). No model outputs, weights, endpoint values, or run
 counters changed. The outer Protocol 162 checksum manifest was updated and
 rechecked 309/309. This is a record-consistency repair only: no training,
 model call, endpoint evaluation, or TASK04 launch occurred.
+
+## 2026-09-30 TASK04 fresh live model-free prelaunch audit
+
+TASK04 remains at model-free preparation until the separate
+`TASK04_MODEL_CALL_AUTHORIZED` status record is committed and reverse-verified.
+The user has explicitly delegated continuing the frozen Protocol 163/164 goal;
+this does not waive any identity, resource, one-shot, or sealing gate.
+
+Commit `5b77276e6c607aa03d5e72baa861755f2203d079` added a reusable fresh live
+prelaunch audit and test. Local and pinned remote Python 3.12.14 model-free
+tests pass **19/19**. The exact server audit bundle at
+`/mnt/data/ywj/formal_v23_task04_premodel_audit_5b77276` matched GitHub source
+hashes 20/20. The corrected remote TASK03 evidence root was verified and the
+live audit passed on `lh4090-node031` at `2026-09-29T18:23:25Z`; it is recorded
+at `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_fresh_model_free_prelaunch_audit_5b77276.json`.
+All 11 frozen source hashes, 12 Qwen3-8B loader files, six derived inputs,
+40/40 first-ten-prefix training rows, 10-update/160-rollout schedule, 1,280
+unique request seeds, and both allowlisted LR configs passed. All eight
+candidate output roots were absent; no TASK03/TASK04 run or NVIDIA compute
+process was active; all eight RTX 4090s were at 0 MiB. The unrelated
+AgentWorld proxy was preserved. No Torch/Ray/vLLM imports or model
+instantiation occurred; model calls, generations, updates, critic, teacher,
+and evaluation counters remain **zero**.
+
+Fresh disk was `1,544,202,039,296` bytes free. The complete Protocol 164
+reservation projects `1,134,577,039,296` free, above the 1.1 TB guard by
+`34,577,039,296` bytes. A conservative wall-time estimate charges each 10-step
+candidate the full measured TASK03 20-step interval (4h19m20s, including its
+startup/export) and each endpoint the slowest measured 40-key endpoint
+(4,936.1s): two arms plus two endpoints = **11h23m12.2s**. No numeric weekly
+wall-time cap was found in the current task/protocol/supplied weekly plan; the
+forecast and this limitation are recorded at
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_walltime_forecast_5b77276.json`.
+
+Immediate next steps: commit the live audit, forecast, hash list, and this
+status; fetch from GitHub and verify all changed blobs. Then create a separate
+`TASK04_MODEL_CALL_AUTHORIZED` payload bound to those hashes, the premodel
+manifest, verified runtime bundle, and exact two-arm scope; reverse-verify it,
+copy its exact bytes to the server and verify SHA256. Only after that may the
+launcher make the fresh resource check and start **LR-LOW**. It is exactly one
+10-update / 160-rollout arm at LR `5e-7`, fresh Qwen3-8B initialization,
+final-only U10 checkpoint/export. Seal and reverse-verify its endpoint before
+the single LR-HIGH arm. No retries/resume, LR `5e-6`, optional experiments,
+blind, or Terminal-Bench.

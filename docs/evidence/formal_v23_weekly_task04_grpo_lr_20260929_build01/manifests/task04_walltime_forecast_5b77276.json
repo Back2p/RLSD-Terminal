@@ -1,0 +1,42 @@
+{
+  "status": "TASK04_TWO_ARM_WALLTIME_FORECAST_RECORDED",
+  "protocols": [163, 164],
+  "training_reference": {
+    "source_report": "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/TASK03_FINAL_REPORT.md",
+    "start_utc": "2026-09-28T16:56:26Z",
+    "end_utc": "2026-09-28T21:15:46Z",
+    "observed_elapsed_seconds": 15560,
+    "candidate_arms": 2,
+    "forecast_seconds_per_candidate_arm": 15560,
+    "rationale": "Conservatively charge each 10-update TASK04 arm the entire measured 20-update TASK03 interval; the measured interval includes that run's startup and checkpoint/export work."
+  },
+  "endpoint_runtime_reference": {
+    "measurement_method": "remote RUN_STARTED.started_unix to final events.jsonl st_mtime",
+    "observations_seconds": {
+      "TASK03_U5": 4060.0,
+      "TASK03_U10": 4825.8,
+      "TASK03_U20": 4936.1
+    },
+    "conservative_seconds_per_task04_endpoint": 4936.1,
+    "candidate_endpoints": 2
+  },
+  "conservative_total": {
+    "training_wall_seconds": 31120,
+    "endpoint_wall_seconds": 9872.2,
+    "total_wall_seconds": 40992.2,
+    "formatted": "11h23m12.2s",
+    "scope": "exactly LR-LOW and LR-HIGH 10-update runs plus one 40-key endpoint each; excludes optional work"
+  },
+  "weekly_numeric_walltime_cap": null,
+  "weekly_cap_note": "No numeric weekly wall-time cap was present in the current task, Protocol 163/164, or supplied 2026-09-28 weekly plan. This records a conservative forecast for the explicitly scoped two-arm objective; it does not authorize additional work.",
+  "storage_preflight": {
+    "server_free_bytes": 1544202039296,
+    "whole_task04_reservation_bytes": 409625000000,
+    "projected_free_bytes": 1134577039296,
+    "guard_bytes": 1100000000000,
+    "margin_bytes": 34577039296
+  },
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "evaluations": 0
+}

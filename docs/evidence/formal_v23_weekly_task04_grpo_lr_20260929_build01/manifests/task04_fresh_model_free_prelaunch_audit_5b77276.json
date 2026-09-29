@@ -1,0 +1,123 @@
+{
+  "active_task_runs": [],
+  "bundle_commit": "5b77276e6c607aa03d5e72baa861755f2203d079",
+  "bundle_root": "/mnt/data/ywj/formal_v23_task04_premodel_audit_5b77276",
+  "candidate_output_roots_absent": 8,
+  "config_allowlist_exact": true,
+  "config_diff_paths": {
+    "lr_high": [
+      "/data/train_data/0",
+      "/trainer/ckpt_path",
+      "/trainer/export_path",
+      "/trainer/policy/optimizer_config/lr",
+      "/trainer/project_name",
+      "/trainer/run_name",
+      "/trainer/turn_credit/accounting_path",
+      "/trainer/turn_credit/checkpoint_steps",
+      "/trainer/turn_credit/optimizer_event_path",
+      "/trainer/turn_credit/provenance_path"
+    ],
+    "lr_low": [
+      "/data/train_data/0",
+      "/trainer/ckpt_path",
+      "/trainer/export_path",
+      "/trainer/policy/optimizer_config/lr",
+      "/trainer/project_name",
+      "/trainer/run_name",
+      "/trainer/turn_credit/accounting_path",
+      "/trainer/turn_credit/checkpoint_steps",
+      "/trainer/turn_credit/optimizer_event_path",
+      "/trainer/turn_credit/provenance_path"
+    ]
+  },
+  "critic_calls": 0,
+  "derived_artifact_count": 6,
+  "derived_artifacts": [
+    "configs/lr_high_resolved.json",
+    "configs/lr_low_resolved.json",
+    "data/task04_train_seed17_first10.parquet",
+    "manifests/task04_rollout_seed_map.json",
+    "manifests/task04_train_rows_manifest.json",
+    "manifests/task04_training_schedule.json"
+  ],
+  "derived_rows": 40,
+  "derived_rows_match_source_prefix": true,
+  "disk_free_bytes": 1544202039296,
+  "disk_guard_bytes": 1100000000000,
+  "disk_reservation_bytes": 409625000000,
+  "evaluations": 0,
+  "generation_requests": 0,
+  "gpus": [
+    {
+      "index": 0,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 1,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 2,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 3,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 4,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 5,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 6,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 7,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    }
+  ],
+  "host": "lh4090-node031",
+  "model_calls": 0,
+  "model_instantiated": false,
+  "model_loader_bytes": 16397431693,
+  "model_loader_files": 12,
+  "model_runtime_imported": [],
+  "nvidia_smi_compute_processes": "",
+  "optimizer_updates": 0,
+  "premodel_manifest_sha256": "a2daea90e706ae0b13236b4376bef8cbc686a875bd2399a1af00515566d86248",
+  "projected_free_bytes": 1134577039296,
+  "schedule_updates": 10,
+  "source_hashes_verified": {
+    "base_model_config": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "environment_adapter": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+    "evaluation_manifest": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "evaluator_source": "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476",
+    "n20_training_parquet": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "resolved_config": "2a2b777056df69a0763490f51dd14803de30b6620d666d6b6679e167bf2bf7d3",
+    "rollout_seed_map": "df11628ac9430e4b0b481d60211f16b822a03d33a6949bd42fd6e81cdcea7c91",
+    "task03_premodel_manifest": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11",
+    "train_parquet": "7d7a2ecc1f86b893f4615656745dda47e6dcc13af10bc6c12e78caea173fe993",
+    "trainer_source": "fbd06f09062680a70f6a5f98b5d339978ae6343bc4138a1348a45f45909a456d",
+    "training_schedule": "bcd749501f15d3bedfcc7b8a77a3f4a416e1599faac0674a88fac49ef9e403d4"
+  },
+  "status": "TASK04_FRESH_MODEL_FREE_PRELAUNCH_AUDIT_PASS",
+  "teacher_forwards": 0,
+  "train_trajectories_per_arm": 160,
+  "unique_rollout_seed_entries": 1280,
+  "unrelated_agentworld_proxy_preserved": true,
+  "utc_time": "2026-09-29T18:23:25.024711+00:00",
+  "verifier_sha256": "d6f42c9db3d24a1a01351c2a1531b0b63697ed62f0410aa5db4bc364f063b207"
+}
