@@ -1,0 +1,71 @@
+{
+  "status": "TASK04_MODEL_CALL_AUTHORIZED",
+  "authorized_at_utc": "2026-09-29T18:38:26Z",
+  "authorization_scope": "Only the frozen Protocol 163/164 LR-LOW then conditionally LR-HIGH N20 sensitivity contrast; no optional work.",
+  "protocols": [
+    163,
+    164
+  ],
+  "prepared_from_main_commit": "4ff68482977ef3ec90501e615f3896acfcc00cef",
+  "binding_hashes": {
+    "task04_premodel_manifest_sha256": "a2daea90e706ae0b13236b4376bef8cbc686a875bd2399a1af00515566d86248",
+    "fresh_model_free_prelaunch_audit_sha256": "97fc2ef33ab937870006d0df2bcdd23e0418d814a11cca9cd529ebe64242a5cd",
+    "walltime_forecast_sha256": "462f505ce5cca11c1007dc6ffc2eedc0b99dacf33337bc03716b5e982ffccfd8",
+    "task04_execution_bundle_inventory_sha256": "acc098a3dfbe618fa2bae07aeafe9eba925bd77226573fb07875023d3389375e",
+    "task03_source_premodel_manifest_sha256": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11"
+  },
+  "pinned_assets": {
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "model_loader_files": 12,
+    "model_loader_bytes": 16397431693,
+    "task_pool_and_seed_schedule": "Exact TASK03 first-ten-update N20 task/rollout schedule; 40 first-prefix training rows; 1280 unique request/turn seeds.",
+    "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864"
+  },
+  "arms": [
+    {
+      "name": "LR-LOW",
+      "learning_rate": 5e-7,
+      "updates": 10,
+      "fresh_training_rollouts": 160,
+      "endpoint_keys": 40
+    },
+    {
+      "name": "LR-HIGH",
+      "learning_rate": 0.000002,
+      "updates": 10,
+      "fresh_training_rollouts": 160,
+      "endpoint_keys": 40
+    }
+  ],
+  "execution_order": [
+    "LR-LOW",
+    "LR-HIGH"
+  ],
+  "low_arm_gate": "LR-HIGH is not permitted unless LR-LOW has 10 finite optimizer events, 160 accounted fresh rollouts, one eligible 40/40 endpoint, and a sealed GitHub-reverse-verified result.",
+  "initialization": "Each candidate starts from the pristine frozen Qwen3-8B. Do not initialize from LR-BASE or the other candidate.",
+  "one_shot": {
+    "no_retry_or_resume": true,
+    "no_overwrite": true,
+    "stop_on_any_hard_gate_or_incomplete_run": true,
+    "endpoint_optimizer_updates": 0,
+    "endpoint_critic_calls": 0,
+    "endpoint_teacher_forwards": 0
+  },
+  "operational_limits": {
+    "checkpoint_export": "Final U10 only; no U5 or intermediate saves. One compatibility copy per candidate under Protocol 162/164 rules.",
+    "disk_guard_bytes": 1100000000000,
+    "no_cleanup": true,
+    "preserve_unrelated_processes": true
+  },
+  "forbidden_scope": [
+    "LR 5e-6",
+    "extra seeds",
+    "retries or resume",
+    "blind evaluation",
+    "Terminal-Bench",
+    "Batch-3",
+    "LoRA or other frameworks",
+    "Hindsight/RLSD/SFT/flagship-model experiments",
+    "additional endpoints or optional studies"
+  ]
+}
