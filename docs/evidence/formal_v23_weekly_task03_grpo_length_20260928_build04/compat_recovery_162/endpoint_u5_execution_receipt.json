@@ -1,0 +1,19 @@
+{
+  "protocol": 162,
+  "gate": "D",
+  "status": "TASK03_GRPO_UPDATE_5_EVAL_COMPLETE",
+  "remote_host": "lh4090-node031",
+  "remote_run_dir": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/u5_endpoint_eval",
+  "compatibility_router": "task03_compat_eval_162_attempt05.py",
+  "authorization": "TASK03_U5_COMPAT_EVAL_AUTHORIZED_attempt03.json",
+  "ssh_run_process_exit_code": 0,
+  "canonical_trajectories": 40,
+  "target_trajectories": 40,
+  "model_calls": 256,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "retry_count": 0,
+  "task04_started": false,
+  "summary_sha256": "f44eadc6cb6c879b1d77a51015972238080a64a5abd2cf8dc6d81669a8225b79"
+}

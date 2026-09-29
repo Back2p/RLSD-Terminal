@@ -754,3 +754,32 @@ filenames, verify both SHA256 values and the existing preflight hashes, then
 repeat live GPU/disk/output-root checks. If all pass, execute exactly one
 fresh 40-key U5 endpoint evaluation. No training rerun, no retry after a
 runtime/model failure, and no TASK04.
+
+## 2026-09-29 TASK03 U5 Gate D complete — Protocol 162
+
+The single authorized U5 endpoint evaluation completed once on
+`lh4090-node031`; the SSH run process exited 0. The frozen 40-key manifest
+was completed 40/40 with 256 target-model generation requests. Result:
+14/40 successes (35.0%), 20 parser-failure events, 0 runtime failures, and
+0 command timeouts. This is an in-pool preliminary endpoint result, not a
+held-out/generalization or significance result. `optimizer_updates=0`,
+`critic_calls=0`, `teacher_forwards=0`, blind/formal evaluation=0, and
+Terminal-Bench=0. No retry occurred and TASK04 remains unstarted.
+
+The complete 85-file U5 run bundle was copied byte-for-byte from the remote
+result directory. Its nested SHA256 manifest has 85 entries; remote/local
+hash comparison mismatches=0. The local ledger audit confirms the 40 keys
+match the frozen endpoint manifest exactly, the run-complete event matches
+the sealed summary, all 256 generation outputs verify against their raw
+text hashes, and trajectory-derived success/parser/runtime/timeout counts
+match the summary. Summary and execution receipt are bound by the Protocol
+162 top-level SHA256SUMS. Before any U10/U20 model call, commit and
+reverse-fetch this U5 evidence/status and verify every hash.
+
+Next under Protocol 162 Gate E/F: only after that reverse verification,
+create separate metadata-only compatibility copies for the frozen U10 and
+U20 exports, independently verify non-config byte identity and exact
+architecture-only config diff for each, and run each model-free validation.
+If either export differs structurally, STOP. If both pass, run exactly one
+40-key endpoint evaluation for U10 and then U20 under the frozen manifest.
+No training rerun, no TASK04, no blind/Terminal-Bench, and no extra endpoint.
