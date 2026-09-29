@@ -1058,3 +1058,18 @@ single-seed, same-pool in-pool preliminary results.
 U20 evidence is now staged for commit and GitHub reverse verification. Keep
 TASK04 unstarted as explicitly requested; do not launch any further model
 call, training, endpoint, blind, Terminal-Bench, Batch-3, or extra-seed work.
+
+## 2026-09-29 TASK03 U20 evidence seal — GitHub reverse verification
+
+The complete U20 result bundle, receipt, copied summary, final compatibility
+summary, outer SHA256SUMS, and this status were committed at
+`41348900856725ac6f1e5ce938e5184bbb74b023` and pushed to GitHub `main`.
+After fetching `origin/main`, `HEAD == origin/main`; all **91 changed files**
+were read back from the fetched commit and their content SHA256 values matched
+the local files (91/91, 0 mismatches). The outer 309-entry checksum manifest
+and nested U20 85-entry manifest both verify.
+
+Protocol 162 TASK03 compatibility recovery and the U5/U10/U20 endpoint curve
+are sealed. Protocol 159's frozen rule yields U*=10. Stop here: TASK04,
+additional training/evaluation, blind, Terminal-Bench, Batch-3, and extra
+seeds remain unstarted and are not authorized by this request.
