@@ -1166,3 +1166,22 @@ launcher make the fresh resource check and start **LR-LOW**. It is exactly one
 final-only U10 checkpoint/export. Seal and reverse-verify its endpoint before
 the single LR-HIGH arm. No retries/resume, LR `5e-6`, optional experiments,
 blind, or Terminal-Bench.
+
+The stable TASK04 runtime bundle at
+`/mnt/data/ywj/formal_v23_task04_execution_bundle` was additionally checked
+against GitHub commit `47b59999c83bbad501c33420eadf73e34aa0160d`: **18/18
+deployed files match**, 0 mismatches; the pinned remote model-free suite in
+that exact bundle passes **18/18**. Protocol 163 is intentionally absent from
+the execution bundle because it is a design document, not runtime code. The
+machine-readable file inventory is
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_execution_bundle_47b599_sha256.json`.
+
+The fresh prelaunch and wall-time records, plus the runtime bundle inventory,
+are covered by
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_PRELAUNCH_HASHES_927e1ae.txt`.
+All remain model-free. Commit and reverse-verify this complete prelaunch
+status, then prepare a **separate** model-call authorization bound to the exact
+input, audit, runtime, and resource hashes. Reverse-verify that authorization,
+sync and re-hash it on the server, and let the frozen launcher perform a fresh
+one-shot resource gate. Only then start LR-LOW. No retry/resume and no LR-HIGH
+until LR-LOW is complete and reverse-verified.

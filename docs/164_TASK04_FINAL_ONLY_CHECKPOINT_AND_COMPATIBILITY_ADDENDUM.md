@@ -119,3 +119,16 @@ bundle/runner hashes, this audit, and forecast; reverse-verify that record,
 sync its exact bytes to the server, and verify them there. Only then run the
 single LR-LOW arm. LR-HIGH remains gated on the completed, sealed, and
 reverse-verified LR-LOW result. No retry, resume, cleanup, or optional study.
+
+The stable runtime execution bundle at
+`/mnt/data/ywj/formal_v23_task04_execution_bundle` was independently checked
+against the Git blob bytes from its pinned commit
+`47b59999c83bbad501c33420eadf73e34aa0160d`: all **18 deployed files match**,
+with 0 mismatches. Protocol 163 itself is not staged in that runtime bundle
+because it is a design document, not an executable dependency. The pinned
+remote model-free suite in this exact execution bundle also passes **18/18**.
+The complete 18-file hash inventory is
+`manifests/task04_execution_bundle_47b599_sha256.json` (SHA256
+`acc098a3dfbe618fa2bae07aeafe9eba925bd77226573fb07875023d3389375e`). The
+combined live-prelaunch, wall-time, and runtime-bundle inventory is
+`manifests/TASK04_PRELAUNCH_HASHES_927e1ae.txt`.
