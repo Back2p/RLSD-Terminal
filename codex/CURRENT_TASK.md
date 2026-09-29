@@ -844,3 +844,22 @@ reverse-fetch these Gate E evidence/status/SHA256SUMS updates, then perform
 the frozen one-shot U10 endpoint only. Seal and reverse-verify U10 results
 before the one-shot U20 endpoint. Do not rerun training, retry an endpoint,
 start TASK04, or run blind/Terminal-Bench.
+
+The initial U10 Gate B invocation correctly stopped before model use because
+three already-sealed U5 prerequisite JSON files were nested remotely while the
+helper expected their canonical GitHub-root paths. Their bytes were compared
+to the committed GitHub blobs and copied unchanged to the expected root paths;
+all three SHAs matched. This was an evidence-layout handoff issue, not a
+checkpoint failure; U10/U20 Gate A/B remain PASS.
+
+A dedicated U10/U20 Gate F router is now prepared at
+`scripts/formal_v23/task03_compat_eval_followups_162.py`. It accepts only
+updates 10 and 20, reuses the pinned TASK03 evaluator, verifies the committed
+Gate E hashes, exact 40-key manifest, model-free preflight, and live resource
+guards, then delegates exactly once to the frozen evaluator. Each update has
+its own preflight, authorization, and non-reusable output root; an incomplete
+or failed endpoint cannot be retried. Local static/model-free suite passes
+10/10. Commit and reverse-verify this router/tests before syncing to the
+server. Then create and seal U10 model-free evaluator/resource preflights and
+one-shot authorization before any U10 generation. Only after U10 is complete
+and its evidence is committed/reverse-verified may U20 be authorized.
