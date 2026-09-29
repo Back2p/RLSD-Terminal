@@ -2,10 +2,12 @@
 set -euo pipefail
 
 ROOT="/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01"
+BUNDLE="/mnt/data/ywj/formal_v23_task04_execution_bundle"
+EVIDENCE="$BUNDLE/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01"
 TASK03_ROOT="/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04"
 PYTHON="/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
 TRAINER="$TASK03_ROOT/runtime/turn_credit_pilot_train.py"
-BOOTSTRAP="$ROOT/runtime/task04_train_bootstrap.py"
+BOOTSTRAP="$EVIDENCE/runtime/task04_train_bootstrap.py"
 AUTH="$ROOT/status/TASK04_MODEL_CALL_AUTHORIZED.json"
 
 case "${1:-}" in
@@ -34,7 +36,7 @@ RUN_STARTED="$RUN/status/RUN_STARTED.json"
 [[ -x "$PYTHON" && -f "$TRAINER" && -f "$BOOTSTRAP" && -f "$CONFIG" && -f "$AUTH" ]]
 [[ -n "${TASK04_AUTH_SHA256:-}" ]] || { echo "TASK04_AUTH_SHA256 is required" >&2; exit 90; }
 
-"$PYTHON" - "$ROOT" "$TASK03_ROOT" "$ARM" "$CONFIG" "$AUTH" "$TASK04_AUTH_SHA256" "$FUTURE_ARM_PAIRS" "$RUN" "$ENDPOINT" "$COMPAT" "$RESOURCE" "$RUN_STARTED" <<'PY'
+"$PYTHON" - "$ROOT" "$EVIDENCE" "$TASK03_ROOT" "$ARM" "$CONFIG" "$AUTH" "$TASK04_AUTH_SHA256" "$FUTURE_ARM_PAIRS" "$RUN" "$ENDPOINT" "$COMPAT" "$RESOURCE" "$RUN_STARTED" <<'PY'
 import hashlib
 import json
 import os
@@ -45,13 +47,12 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-root, task03_root = map(Path, sys.argv[1:3])
-arm = sys.argv[3]
-config_path, auth_path = map(Path, sys.argv[4:6])
-expected_auth_sha = sys.argv[6]
-future_pairs = int(sys.argv[7])
-run, endpoint, compat, resource, run_started = map(Path, sys.argv[8:13])
-future_pairs = int(future_pairs)
+root, bundle_evidence, task03_root = map(Path, sys.argv[1:4])
+arm = sys.argv[4]
+config_path, auth_path = map(Path, sys.argv[5:7])
+expected_auth_sha = sys.argv[7]
+future_pairs = int(sys.argv[8])
+run, endpoint, compat, resource, run_started = map(Path, sys.argv[9:14])
 sha = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 auth = json.loads(auth_path.read_text(encoding="utf-8"))
@@ -119,7 +120,7 @@ for line in gpu.stdout.strip().splitlines():
 if len(gpus) != 8 or any(item["name"] != "NVIDIA GeForce RTX 4090" or item["memory_used_mib"] != 0 for item in gpus):
     raise SystemExit(f"TASK04 GPU resource gate failed: {gpus}")
 
-sys.path.insert(0, str(root / "runtime"))
+sys.path.insert(0, str(bundle_evidence / "runtime"))
 from task04_optimizer_contract import DISK_GUARD_BYTES, projected_free_bytes
 free = shutil.disk_usage("/mnt/data").free
 projected = projected_free_bytes(free, (), future_pairs)
@@ -167,9 +168,9 @@ mkdir -p "$ROOT/runs"
 mkdir "$RUN"
 mkdir -p "$RUN/status" "$RUN/metrics" "$RUN/checkpoints" "$RUN/exports"
 export TASK03_TRAINER_SOURCE="$TRAINER"
-export TASK04_ARM_CONTRACT_DIR="$ROOT/runtime/$ARM"
+export TASK04_ARM_CONTRACT_DIR="$EVIDENCE/runtime/$ARM"
 export TASK04_LR_ARM="$1"
-export PYTHONPATH="$ROOT/runtime/$ARM:$ROOT/runtime:$TASK03_ROOT/runtime:$TASK03_ROOT/runtime/terminal_overlay:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src:/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train:/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+export PYTHONPATH="$EVIDENCE/runtime/$ARM:$EVIDENCE/runtime:$TASK03_ROOT/runtime:$TASK03_ROOT/runtime/terminal_overlay:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src:/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train:/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export PYTHONUNBUFFERED=1
 

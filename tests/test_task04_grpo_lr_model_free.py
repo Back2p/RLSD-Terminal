@@ -42,8 +42,11 @@ class Task04OptimizerContractTests(unittest.TestCase):
         self.assertIn('TASK04_MODEL_CALL_AUTHORIZED', source)
         self.assertIn('TASK04_AUTH_SHA256', source)
         self.assertIn('task04_train_bootstrap.py', source)
+        self.assertIn('BUNDLE="/mnt/data/ywj/formal_v23_task04_execution_bundle"', source)
+        self.assertIn('BOOTSTRAP="$EVIDENCE/runtime/task04_train_bootstrap.py"', source)
+        self.assertIn('TASK04_ARM_CONTRACT_DIR="$EVIDENCE/runtime/$ARM"', source)
         self.assertIn('turn_credit_pilot_train.py', source)
-        self.assertIn('future_pairs = int(sys.argv[7])', source)
+        self.assertIn('future_pairs = int(sys.argv[8])', source)
         self.assertIn('LR-HIGH is gated on a reverse-verified LR-LOW seal', source)
         self.assertNotIn('launch_task03.sh', source)
 

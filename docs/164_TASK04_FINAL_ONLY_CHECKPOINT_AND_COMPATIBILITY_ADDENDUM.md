@@ -60,5 +60,9 @@ existing attempt. LR-HIGH additionally requires the LR-LOW completion seal to
 have been GitHub reverse-verified. The wrapper does not resume or retry a run.
 
 The wrapper and its model-free contract test are included in the refreshed
-TASK04 execution bundle. The scientific config, seed/task schedule, trainer,
+TASK04 execution bundle at `/mnt/data/ywj/formal_v23_task04_execution_bundle`.
+The derived Parquet/config/run root remains separate at
+`/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01`; the wrapper
+loads runtime code from the execution bundle rather than assuming it is copied
+into that data root. The scientific config, seed/task schedule, trainer,
 optimizer, endpoint manifest, and checkpoint rule are unchanged.
