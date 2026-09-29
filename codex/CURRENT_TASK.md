@@ -608,11 +608,33 @@ read-only check, all eight GPUs were idle, `/mnt/data` free space was
 output paths were absent. Model/generation calls, optimizer updates, critic
 calls, teacher forwards remained 0; original exports were untouched.
 
-The next router resource snapshot uses the exclusive path
-`eval_resource_preflight_u5_attempt03.json`. Its model-free invocation must
-reproduce the exact `PYTHONPATH` from the frozen launcher. The correction,
-attempt02 failure evidence, and attempt02 resource snapshot must first be
-committed and reverse-verified. Then run only this model-free preflight. If it
-passes, seal and reverse-verify the preflight plus the explicit single-U5
-endpoint authorization before the one 40-key evaluation. No training rerun,
-no retry of Gate C, and no TASK04.
+The attempt02 records were committed and reverse-verified in
+`1f703aabf0514b7cdc6fc5b33fb6d18a335e6592`. The next router resource snapshot
+uses the exclusive path `eval_resource_preflight_u5_attempt03.json`. Its
+model-free invocation reproduced the exact `PYTHONPATH` from the reverse-
+verified frozen launcher `runner/run_eval_task03.sh` (SHA256
+`f45c071807c0d0dca98edff5219554c6f74b8dff421093047f9eb9afd2a5a425`). The
+remote router copy matched committed source SHA256
+`140683b7da94fc6a752c2d0cfe1afcb6ce0daec8818a07d06842f38a1ef172ad`.
+
+Attempt03 passed with `TASK03_EVAL_MODEL_FREE_PREFLIGHT_PASS`: the frozen
+manifest contains 40 trajectories over 20 tasks; all 20 SIF hashes and 20
+source-tree hashes passed; all prompt lengths are within the 36,608-token
+limit; the model identity resolves to the U5 compatibility copy, with its
+seven unchanged weight-shard hashes matching Gate A; the teacher-only
+guideline is absent from student inputs. The preflight explicitly records
+model calls=0, optimizer updates=0, critic calls=0, and teacher forwards=0.
+The copied eval-preflight JSON SHA256 is
+`68dfe5053e18951e61d1ac5e5954b2e2367d5b2c70ffce49e114f6c83f74f259`; its
+attempt03 resource snapshot SHA256 is
+`29283266b8f9eaf6e2e0fe3e58bbf3769fc209ba95c934a933187d8f9a969d34`.
+At the 04:48:50 UTC post-run check, all eight GPUs were idle and `/mnt/data`
+free space was 1,609,773,203,456 bytes; projected free space in the snapshot
+was 1,282,023,215,744 bytes (>1.1 TB guard). No endpoint output directory or
+endpoint authorization exists yet.
+
+Next: commit and reverse-verify the attempt03 preflight/resource evidence.
+Only after that, create and commit a separate explicit authorization bound
+to those hashes and reverse-verify it; then copy that authorization to the
+server, verify its SHA, and run exactly one fresh frozen U5 40-key endpoint
+evaluation. No training rerun, no retry of Gate C, and no TASK04.
