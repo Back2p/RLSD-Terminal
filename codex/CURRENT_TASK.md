@@ -808,3 +808,39 @@ passes 7/7. Commit and reverse-verify this helper/status before copying it to
 the server; then execute Gate A/B only. No U10/U20 generation starts until
 all Gate E evidence is sealed and reverse-verified. No training rerun and no
 TASK04.
+
+## 2026-09-29 Protocol 162 Gate E — U10/U20 model-free compatibility PASS
+
+Committed U10/U20 compatibility helper and model-free regression tests are
+`75e77964dbfd8cc459ab73d0388241ed272c7712`; `origin/main` reverse-fetch
+matched. The helper SHA256 is
+`4194079d8e3cd0230f51f952ef574ee6e670acc610e0d82a547dfd2d4fbdf481`, and
+its tests SHA256 is
+`6c2653a627a2d40b0758c5f3214a2c2a60300acf50944e114f99b5be2a8d6ae3`.
+The combined local compatibility suite passed 7/7.
+
+On `lh4090-node031`, separate U10 and U20 compatibility copies passed Gate A:
+17 files per export; the only changed file is `config.json`; its exact byte
+transform is the single frozen architecture-name replacement; every other
+file, including all seven weight shards and the safetensors index, retained
+the source SHA256. Both original exports remain untouched. Gate B passed for
+both checkpoints under Transformers 4.53.0 / vLLM 0.9.2: AutoConfig resolves
+Qwen3Config, tokenizer parsing passes, all 399 state-dict keys match the
+pristine Qwen3-8B index, all seven referenced shards exist, and Protocol 159
+manifest/config hashes match.
+
+Gate E server records were copied to this repository and their local SHA256
+values matched the remote records exactly. They are included in this
+directory's updated SHA256SUMS. U10/U20 model-free preflight records assert
+`model_instantiated=false` and generation/optimizer/critic/teacher counters
+all zero. Disk after both copies is 1,544,212,209,664 bytes, above the 1.1 TB
+guard; all eight GPUs were idle. For Gate B, three already committed U5
+prerequisite files were copied unchanged to the helper's expected remote root
+paths after their server/GitHub hashes were confirmed identical; no source
+evidence was edited.
+
+No U10 or U20 endpoint generation has occurred. Before U10 Gate F, commit and
+reverse-fetch these Gate E evidence/status/SHA256SUMS updates, then perform
+the frozen one-shot U10 endpoint only. Seal and reverse-verify U10 results
+before the one-shot U20 endpoint. Do not rerun training, retry an endpoint,
+start TASK04, or run blind/Terminal-Bench.

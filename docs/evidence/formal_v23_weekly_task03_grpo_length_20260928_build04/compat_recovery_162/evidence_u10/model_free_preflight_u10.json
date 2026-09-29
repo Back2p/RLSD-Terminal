@@ -1,0 +1,39 @@
+{
+  "autoconfig_class": "Qwen3Config",
+  "base_index_sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+  "checkpoint_update": 10,
+  "compat_export": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_10_compat_export",
+  "compat_index_sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877",
+  "critic_calls": 0,
+  "disk_free_bytes": 1544212213760,
+  "frozen_hashes": {
+    "configs/task03_eval_contract.json": "c7bb986651fcc118357481a7efbf83921032da7cc216931ba57aad70d7addc9d",
+    "configs/task03_resolved.json": "2a2b777056df69a0763490f51dd14803de30b6620d666d6b6679e167bf2bf7d3",
+    "manifests/task03_eval_manifest.json": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864"
+  },
+  "generation_requests": 0,
+  "model_instantiated": false,
+  "optimizer_updates": 0,
+  "protocol": 162,
+  "referenced_shards": [
+    "model-00001-of-00007.safetensors",
+    "model-00002-of-00007.safetensors",
+    "model-00003-of-00007.safetensors",
+    "model-00004-of-00007.safetensors",
+    "model-00005-of-00007.safetensors",
+    "model-00006-of-00007.safetensors",
+    "model-00007-of-00007.safetensors"
+  ],
+  "source_export": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_10/policy",
+  "state_dict_key_count": 399,
+  "state_dict_keys_equal_to_base_qwen3": true,
+  "status": "TASK03_U10_COMPAT_MODEL_FREE_PASS",
+  "teacher_forwards": 0,
+  "tokenizer_class": "Qwen2TokenizerFast",
+  "tokenizer_length": 151669,
+  "tokenizer_vocab_size": 151643,
+  "transformers_import": "4.53.0",
+  "transformers_version": "4.53.0",
+  "vllm_import": "0.9.2",
+  "vllm_version": "0.9.2"
+}
