@@ -1,0 +1,42 @@
+{
+  "schema_version": "terminal_rlsd_second_framework_inventory_v1",
+  "status": "SECOND_FRAMEWORK_NOT_READY",
+  "as_of_utc": "2026-09-29T12:24:55Z",
+  "host": "lh4090-node031",
+  "active_task02_runtime": {
+    "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "python_version": "3.12.14",
+    "skyrl_train_distribution_version": "0.1.0",
+    "ray_version": "2.44.0",
+    "verl_module_found": false,
+    "trl_module_found": false,
+    "openrlhf_module_found": false,
+    "prime_rl_module_found": false,
+    "slime_module_found": false,
+    "rllm_module_found": false
+  },
+  "other_existing_environment_observations": [
+    {
+      "python": "/mnt/data/ywj/rlsd_reproduction_20260907/venv/bin/python",
+      "python_version": "3.10.12",
+      "package": "verl",
+      "version": "0.3.3.dev0",
+      "location": "/mnt/data/ywj/rlsd_reproduction_20260907/venv/lib/python3.10/site-packages",
+      "same_terminal_workload_compatibility_verified": false
+    },
+    {
+      "python": "/mnt/data/ywj/opsd_terminalbench_week_20260901/venvs/opsd_official_py310/bin/python",
+      "package": "trl",
+      "version": "0.26.0",
+      "location": "/mnt/data/ywj/opsd_terminalbench_week_20260901/venvs/opsd_official_py310/lib/python3.10/site-packages",
+      "same_terminal_workload_compatibility_verified": false
+    }
+  ],
+  "project_integration_scan": {
+    "result": "No executable second-framework integration for the frozen N20 Terminal/Endless adapter was found in the inspected project source/evidence; upstream references inside SkyRL files are comments, not a runnable integration.",
+    "no_framework_installation_or_benchmark_performed": true
+  },
+  "decision": "Installed package presence in unrelated environments is insufficient to satisfy the gate requiring a verified Qwen3-8B plus same Terminal/Endless GRPO workload without interface refactoring. Skip the optional benchmark and do not install or build another framework.",
+  "model_calls": 0,
+  "training_runs": 0
+}

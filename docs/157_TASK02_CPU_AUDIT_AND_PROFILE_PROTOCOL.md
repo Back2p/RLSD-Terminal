@@ -117,3 +117,35 @@ reverse-fetch, the post-commit status record, and a final prelaunch verify.
 The verifier's build-time disk/GPU values are recorded as historical snapshots,
 not treated as immutable identity. Each prelaunch run independently requires
 current free disk >= 1.1 TB and all eight GPU memory allocations to be zero.
+
+## 8. Post-run efficiency evidence reconciliation (2026-09-29)
+
+The completed profile's raw GPU sampler was still present on `lh4090-node031`
+but had not been copied into the repository evidence package. It has now been
+copied byte-for-byte to
+`docs/evidence/runtime_profile/skyrl_fullft_gpu_util.csv`; local SHA256
+`9bc115582c5a40e5e9884d83d4790979341d48eebe2b2fc5d15b064c7600bfe5` matched
+the remote run file. Reanalysis yields 202 samples per GPU (1,616 rows total),
+54/202 samples (26.7%) with all eight GPUs below 10%, and a longest consecutive
+low-util interval of 12 samples (about 60.0 seconds). Its cause is UNKNOWN; the
+telemetry alone does not distinguish rollout, environment, synchronization, or
+other waiting.
+
+The reconciled values and calculations are in
+`docs/evidence/runtime_profile/skyrl_fullft_phase_timing.json`. Per-GPU mean
+utilization and peak memory reproduce the prior report. Inclusive/nested
+SkyRL timers remain non-additive; model-load, vLLM-init, terminal-command,
+verifier, and weight-sync exclusive durations are not available and are left
+UNKNOWN rather than inferred. The short run therefore establishes an observed
+throughput and utilization profile, but not causal attribution of the idle
+intervals.
+
+LoRA status is frozen as `LORA_FEASIBILITY_BLOCKED` for the pinned native path:
+the actor initializes with rank zero unless rank parameters are explicitly
+passed, and the pinned vLLM sync path has no verified adapter synchronization.
+No LoRA benchmark was run. A read-only environment inventory also records
+`SECOND_FRAMEWORK_NOT_READY`: `verl` and `trl` occur in unrelated Python
+environments, but neither is installed in the active pinned Task02 runtime or
+verified against the same Terminal adapter without interface refactoring. No
+framework was installed or benchmarked. Structured evidence is under
+`docs/evidence/runtime_profile/`.

@@ -1,0 +1,24 @@
+{
+  "schema_version": "terminal_rlsd_lora_feasibility_v1",
+  "status": "LORA_FEASIBILITY_BLOCKED",
+  "scope": "pinned SkyRL/Qwen3-8B Terminal rollout path only",
+  "source_audit": "docs/157_TASK02_CPU_AUDIT_AND_PROFILE_PROTOCOL.md#3-lora-决定no-go",
+  "findings": [
+    "The pinned FSDPWorker.init_model path passes target_modules but does not pass nonzero lora_rank/lora_alpha/lora_dropout; Actor defaults lora_rank to zero, so target_modules alone does not enable LoRA.",
+    "The pinned actor-to-vLLM synchronization path updates ordinary model weights and has no verified adapter add/update/sync path.",
+    "No LoRA training smoke or LoRA endpoint was run."
+  ],
+  "minimum_required_work_for_reconsideration": [
+    "Implement and pin adapter-aware training initialization and export.",
+    "Prove adapter weights synchronize into vLLM without changing the frozen GRPO data path.",
+    "Add model-free round-trip tests for adapter save, reload, and inference-runtime identity before any GPU smoke."
+  ],
+  "compatibility_risks": [
+    "FSDP wrapping and PEFT parameter handling may change trainable-parameter ownership.",
+    "vLLM rollout weights may become stale if adapter synchronization is incomplete.",
+    "Export/load semantics would differ from the sealed full-FT regime."
+  ],
+  "recommendation": "DEFER; do not modify the pinned framework or start a LoRA GPU benchmark under TASK02.",
+  "model_calls": 0,
+  "optimizer_updates": 0
+}

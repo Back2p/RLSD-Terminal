@@ -1,0 +1,78 @@
+{
+  "schema_version": "terminal_rlsd_skyrl_fullft_runtime_profile_v1",
+  "status": "TASK02_SINGLE_FULL_FT_ENGINEERING_PROFILE_COMPLETE",
+  "scope": "one seed-17 N20 four-task full-FT GRPO engineering profile; not an efficacy comparison",
+  "source_report": "docs/158_TASK02_GRPO_PROFILE_RESULT.md",
+  "host": "lh4090-node031",
+  "model": {
+    "id": "Qwen3-8B",
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+  },
+  "run": {
+    "remote_root": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/runs/task02_grpo_fullft_4task_seed17_update10001",
+    "start_utc": "2026-09-28T06:46:51Z",
+    "end_utc": "2026-09-28T07:03:49Z",
+    "external_wall_seconds": 1018,
+    "trajectory_count": 16,
+    "generation_request_attempts": 95,
+    "optimizer_updates_supported_by_trainer_log_and_frozen_control_flow": 1,
+    "independent_successful_optimizer_event_present": false,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_evaluation_trajectories": 0,
+    "trajectories_per_hour_including_startup_checkpoint_and_teardown": 56.5815
+  },
+  "skyrl_timers_seconds": {
+    "generate_environment_inclusive": 416.99,
+    "forward_logprobs_reward": 26.21,
+    "policy_train": 163.74,
+    "train_critic_and_policy": 164.23,
+    "step": 614.68,
+    "first_checkpoint": 70.18,
+    "final_checkpoint": 74.37
+  },
+  "timer_interpretation": {
+    "timer_percent_of_external_wall": {
+      "generate_environment_inclusive": 40.96,
+      "forward_logprobs_reward": 2.57,
+      "policy_train": 16.08,
+      "train_critic_and_policy": 16.13,
+      "step": 60.38,
+      "first_checkpoint": 6.89,
+      "final_checkpoint": 7.31
+    },
+    "timers_are_nested_or_overlapping": true,
+    "do_not_sum_timer_percentages": true,
+    "generate_includes_model_requests_and_environment_interaction": true,
+    "exclusive_terminal_command_verifier_and_model_time": "UNKNOWN_NOT_SEPARATELY_INSTRUMENTED",
+    "model_load_vllm_init_weight_sync_and_teardown_phase_seconds": "UNKNOWN_NOT_SEPARATELY_REPORTED"
+  },
+  "gpu_telemetry": {
+    "source_remote_path": "/mnt/data/ywj/formal_v23_weekly_task02_profile_20260928/runs/task02_grpo_fullft_4task_seed17_update10001/gpu_telemetry.csv",
+    "evidence_path": "docs/evidence/runtime_profile/skyrl_fullft_gpu_util.csv",
+    "sha256": "9bc115582c5a40e5e9884d83d4790979341d48eebe2b2fc5d15b064c7600bfe5",
+    "query": "nvidia-smi --query-gpu=index,timestamp,memory.used,utilization.gpu,power.draw --format=csv,noheader,nounits -l 5",
+    "rows": 1616,
+    "samples_per_gpu": 202,
+    "median_sample_interval_seconds": 5.0011,
+    "mean_utilization_percent_by_gpu_0_to_7": [35.396, 28.787, 31.975, 18.663, 13.559, 21.807, 24.104, 25.411],
+    "peak_memory_mib_by_gpu_0_to_7": [11631, 11055, 10455, 10455, 16826, 16716, 16716, 16716],
+    "all_eight_gpus_below_10_percent_samples": 54,
+    "all_eight_gpus_below_10_percent_fraction": 0.2673,
+    "longest_consecutive_all_eight_below_10_samples": 12,
+    "longest_low_util_interval_estimated_seconds": 60.014,
+    "longest_low_util_interval_start_utc": "2026-09-28T07:00:23.767875Z",
+    "low_util_interval_cause": "UNKNOWN_NOT_ATTRIBUTED_BY_TELEMETRY"
+  },
+  "training_regime": {
+    "seed": 17,
+    "tasks": 4,
+    "rollouts_per_task": 4,
+    "updates": 1,
+    "policy_sequence_parallel_size": 2,
+    "vllm_tensor_parallel_size": 4,
+    "data_parallel_size": 2,
+    "precision": "bf16"
+  },
+  "provenance_note": "The raw CSV was copied from the completed run and its SHA256 matched the remote source. No model was loaded and no training or evaluation was run while deriving these statistics."
+}
