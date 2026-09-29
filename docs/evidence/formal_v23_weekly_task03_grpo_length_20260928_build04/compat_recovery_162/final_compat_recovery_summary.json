@@ -1,6 +1,6 @@
 {
   "protocol": 162,
-  "status": "TASK03_U5_U10_U20_COMPATIBILITY_AND_ENDPOINT_EVIDENCE_SEALED_PENDING_GIT_REVERSE_VERIFICATION",
+  "status": "TASK03_U5_U10_U20_COMPATIBILITY_AND_ENDPOINT_EVIDENCE_SEALED_GITHUB_REVERSE_VERIFIED",
   "experiment_scope": "single-seed seed17, N20 common-survivor in-pool preliminary GRPO length curve",
   "evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
   "checkpoint_endpoints": [
@@ -29,5 +29,15 @@
   ],
   "no_retry_or_training_rerun": true,
   "task04_started": false,
-  "blind_terminal_bench_batch3_extra_seeds": "not run"
+  "blind_terminal_bench_batch3_extra_seeds": "not run",
+  "github_reverse_verification": {
+    "verified_commit": "248e1b300005ddf4d51edc7150a4ebe8c7018e2b",
+    "changed_files": 91,
+    "matched_files": 91,
+    "mismatches": 0,
+    "outer_checksum_entries": 309,
+    "outer_checksum_verified": true,
+    "nested_u20_checksum_entries": 85,
+    "nested_u20_checksum_verified": true
+  }
 }

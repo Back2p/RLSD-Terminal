@@ -1104,3 +1104,16 @@ After sealing TASK04, reassess the remaining mainline budget before any
 optional experiment. Do not start LoRA, another framework, extra seeds,
 Hindsight/RLSD, SFT, flagship-model, blind, Terminal-Bench, or Batch3 under
 this TASK04 authorization.
+
+## 2026-09-29 Protocol 162 final-summary status reconciliation
+
+The Protocol 162 `final_compat_recovery_summary.json` had a stale status value
+(`...PENDING_GIT_REVERSE_VERIFICATION`) despite the subsequent main-branch
+reverse-verification record. Its status metadata is corrected to
+`TASK03_U5_U10_U20_COMPATIBILITY_AND_ENDPOINT_EVIDENCE_SEALED_GITHUB_REVERSE_VERIFIED`
+and now cites commit `248e1b300005ddf4d51edc7150a4ebe8c7018e2b` (91/91 changed
+files matched, 0 mismatches; outer checksum manifest 309/309 and nested U20
+manifest 85/85 verified). No model outputs, weights, endpoint values, or run
+counters changed. The outer Protocol 162 checksum manifest was updated and
+rechecked 309/309. This is a record-consistency repair only: no training,
+model call, endpoint evaluation, or TASK04 launch occurred.
