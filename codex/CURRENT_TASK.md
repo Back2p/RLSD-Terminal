@@ -863,3 +863,14 @@ or failed endpoint cannot be retried. Local static/model-free suite passes
 server. Then create and seal U10 model-free evaluator/resource preflights and
 one-shot authorization before any U10 generation. Only after U10 is complete
 and its evidence is committed/reverse-verified may U20 be authorized.
+
+The first U10 model-free evaluator preflight invocation stopped with
+`ModuleNotFoundError: No module named 'terminal_rlsd'` because the SSH command
+did not explicitly provide the exact frozen launcher `PYTHONPATH`. It created
+no resource/eval preflight, authorization, or endpoint directory; model,
+generation, optimizer, critic, and teacher counters remained zero and all
+GPUs were idle. The failure record is
+`evidence_u10/eval_preflight_invocation_failure_attempt01.json`, bound by
+SHA256SUMS. Re-run the model-free preflight only with the exact interpreter
+and complete PYTHONPATH exported by frozen `runner/run_eval_task03.sh`; do
+not alter runtime files or protocol settings.
