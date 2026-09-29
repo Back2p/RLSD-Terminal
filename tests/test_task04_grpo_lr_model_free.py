@@ -13,7 +13,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_ROOT = REPO_ROOT / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01"
 COMMON_RUNTIME = EVIDENCE_ROOT / "runtime"
-TASK03_EVIDENCE_ROOT = REPO_ROOT / "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04"
+TASK03_EVIDENCE_ROOT = Path(
+    os.environ.get(
+        "TASK04_TASK03_EVIDENCE_ROOT",
+        str(REPO_ROOT / "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04"),
+    )
+).resolve()
 TASK03_RUNTIME = TASK03_EVIDENCE_ROOT / "runtime"
 BUILDER_DIR = REPO_ROOT / "scripts/formal_v23"
 sys.path.insert(0, str(COMMON_RUNTIME))
@@ -123,8 +128,7 @@ class Task04OptimizerContractTests(unittest.TestCase):
 
     def test_bootstrap_pins_byte_identical_task03_trainer_source(self):
         trainer = (
-            REPO_ROOT
-            / "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py"
+            TASK03_EVIDENCE_ROOT / "runtime/turn_credit_pilot_train.py"
         )
         actual = hashlib.sha256(trainer.read_bytes()).hexdigest()
         bootstrap = (COMMON_RUNTIME / "task04_train_bootstrap.py").read_text(encoding="utf-8")
@@ -135,8 +139,7 @@ class Task04OptimizerContractTests(unittest.TestCase):
 class Task04EvalDispatchTests(unittest.TestCase):
     def test_dispatch_only_adds_two_candidate_targets_and_reuses_frozen_manifest(self):
         evaluator_path = (
-            REPO_ROOT
-            / "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/task03_eval.py"
+            TASK03_EVIDENCE_ROOT / "runtime/task03_eval.py"
         )
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

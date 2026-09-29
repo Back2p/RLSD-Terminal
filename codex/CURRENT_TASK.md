@@ -1081,13 +1081,8 @@ The TASK03 outcome is recorded in
 The weekly GRPO-length curve is sealed, and Protocol 159's prospective rule
 selects U*=10. This does not authorize rerunning TASK03.
 
-The user has now directed execution of the 2026-09-28 weekly plan. Continue
-with Protocol 163, a preregistered, budget-bounded three-point LR sensitivity
-contrast: reuse the already sealed TASK03 U10/LR=1e-6 reference and, subject
-to all gates, run exactly one fresh 10-update arm at LR=5e-7 and one at
-LR=2e-6. Both arms use the same pristine Qwen3-8B, seed17, N20 identities,
-first-10-update task/rollout seed schedule, and frozen 40-key endpoint. The
-5e-6 arm is prospectively deferred by the storage/time budget.
+The user has directed execution of the 2026-09-28 weekly plan. Continue with
+Protocol 163 as narrowly amended by Protocol 164 (`docs/164_TASK04_FINAL_ONLY_CHECKPOINT_AND_COMPATIBILITY_ADDENDUM.md`), a preregistered, budget-bounded three-point LR sensitivity contrast: reuse the already sealed TASK03 U10/LR=1e-6 reference and, subject to all gates, run exactly one fresh 10-update arm at LR=5e-7 and one at LR=2e-6. Both arms use the same pristine Qwen3-8B, seed17, N20 identities, first-10-update task/rollout seed schedule, and frozen 40-key endpoint. The 5e-6 arm is prospectively deferred by the storage/time budget. Protocol 164 requires final-only U10 checkpoint/export, metadata-only evaluation compatibility copies, and storage reservation for both checkpoint/export pairs plus both compatibility exports.
 
 **Current stage: TASK04_MODEL_FREE_PREPARATION. No new model calls are yet
 authorized.** First commit and reverse-verify the TASK03 final report and
