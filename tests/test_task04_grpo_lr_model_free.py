@@ -30,6 +30,32 @@ import task04_optimizer_contract as contract  # noqa: E402
 
 
 class Task04OptimizerContractTests(unittest.TestCase):
+    def test_live_premodel_audit_cli_is_model_free(self):
+        verifier = BUILDER_DIR / "verify_task04_live_premodel.py"
+        help_result = subprocess.run(
+            [sys.executable, "-B", str(verifier), "--help"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        for flag in ("--bundle-root", "--bundle-commit", "--output"):
+            self.assertIn(flag, help_result.stdout)
+
+        import_result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                "import runpy, sys; runpy.run_path(" + repr(str(verifier))
+                + ", run_name='task04_live_premodel'); "
+                + "assert not any(name == 'torch' or name.startswith(('ray', 'vllm')) "
+                + "for name in sys.modules)",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(import_result.returncode, 0, import_result.stderr)
+
     def test_arm_launcher_is_syntax_valid_and_pins_the_frozen_bootstrap(self):
         launcher = EVIDENCE_ROOT / "runner/launch_task04_lr_arm.sh"
         result = subprocess.run(
