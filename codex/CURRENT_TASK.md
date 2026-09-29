@@ -783,3 +783,28 @@ architecture-only config diff for each, and run each model-free validation.
 If either export differs structurally, STOP. If both pass, run exactly one
 40-key endpoint evaluation for U10 and then U20 under the frozen manifest.
 No training rerun, no TASK04, no blind/Terminal-Bench, and no extra endpoint.
+
+U5 Gate D evidence is committed as `d0676ac8be9bf62d33dd65a5f1e289abd6fe52fe`;
+`HEAD` and `origin/main` match. GitHub reverse verification passed for 111
+blobs, covering the U5 summary/receipt plus every file in the 85-file run
+bundle. U5 endpoint: 40/40, 14 successes, 256 generation requests, 20
+parser-failure events, 0 runtime failures/timeouts, and all training/critic/
+teacher/blind/formal/Terminal-Bench counters=0. Scope remains in-pool
+preliminary.
+
+Read-only Gate E precheck: the frozen U10 and U20 exports each contain the
+same 17-file layout and 32,778,908,270 bytes; both original config hashes
+equal U5's `a0d9d1b1...8350a8` and retain
+`FSDPQwen3ForCausalLM`/`model_type=qwen3`. The two compatibility copies are
+unique and absent. Current free space is 1,609,770,246,144 bytes; copying
+both frozen exports projects about 1,544,212,429,604 bytes free, above the
+1.1 TB guard. All eight GPUs are idle.
+
+A new isolated U10/U20 Gate E helper and synthetic model-free tests are
+prepared. It never instantiates a model, only accepts checkpoints 10/20,
+enforces the exact U5 config hashes, preserves originals, and fsyncs separate
+per-checkpoint manifests/diffs/preflight evidence. The combined local suite
+passes 7/7. Commit and reverse-verify this helper/status before copying it to
+the server; then execute Gate A/B only. No U10/U20 generation starts until
+all Gate E evidence is sealed and reverse-verified. No training rerun and no
+TASK04.
