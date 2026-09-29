@@ -1,0 +1,20 @@
+{
+  "status": "TASK03_U5_COMPAT_EVAL_AUTH_REJECTED_BEFORE_MODEL_CALL",
+  "protocol": 162,
+  "diagnosed_at_utc": "2026-09-29T05:03:12Z",
+  "rejected_authorization_commit": "f2bd1af5c0d51df243d7a2e02ff75ef7d1a8bf12",
+  "rejected_authorization_sha256": "7bef7084509f857378bc789cd64060b03aaa806fe89f11605f0ca19d99f29af4",
+  "error": "RuntimeError: fresh U5 endpoint authorization differs from frozen 40-key manifest",
+  "cause": "The authorization manifest SHA had a transposition at zero-based character index 51: the frozen manifest and router require '3' while the attempted payload contained '5'. The endpoint count was 40. The error was raised before prepare_report, resource_snapshot, model load, or output creation.",
+  "router_expected_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "rejected_authorization_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd5d3d1dc0a1864",
+  "model_instantiated": false,
+  "generation_requests": 0,
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "endpoint_output_created": false,
+  "training_rerun": false,
+  "task04_started": false
+}

@@ -717,3 +717,26 @@ The corrected router/auth have not yet been copied to the remote host; the
 only permitted next model work remains the single U5 40-key endpoint eval
 after remote byte checks and live resource guards. Training rerun and TASK04
 remain prohibited.
+
+## 2026-09-29 TASK03 U5 authorization manifest-hash correction — Protocol 162
+
+The next Gate D invocation was also rejected before model initialization:
+the corrected authorization attempt02 contained a transposition in the
+manifest SHA256 (`...c0edd5d3...` instead of the frozen
+`...c0edd3d5...`). At 05:03:12 UTC, the endpoint output root remained absent,
+all eight GPUs were idle, and `/mnt/data` free space was 1,609,773,178,880
+bytes. The error occurred at the authorization comparison, before
+`prepare_report`, model load, or generation; all model/eval/optimizer/critic/
+teacher counters remain 0. The rejected attempt02 payload is preserved in
+`endpoint_auth_attempt02_rejected.json`.
+
+The separately named attempt03 authorization now takes its manifest hash
+from the frozen eval manifest and binds the existing reverse-verified
+preflight/resource snapshot. The router targets that unique attempt03 file.
+A new static contract test compares authorization, router constant, frozen
+manifest, preflight, resource snapshot, and router source hashes; the full
+suite passes **4/4**, and all current SHA256SUMS entries pass locally. The
+attempt03 auth/router package has not yet been pushed or copied to the server.
+Next: commit and reverse-verify the package, sync to unique remote paths,
+verify exact bytes, repeat the live guards, then make the single U5 endpoint
+run. No training rerun and no TASK04.
