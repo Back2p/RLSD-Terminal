@@ -1093,12 +1093,17 @@ passed 17/17. The remote builder produced the sealed first-40-row Parquet,
 configs, schedule, seed map, and premodel manifest. The read-only model-free
 evaluator/resource preflight is recorded at
 `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_remote_model_free_preflight.json`;
-its copied artifacts matched remote hashes. No model was instantiated, and
-model calls, generation requests, optimizer updates, critic calls, teacher
-forwards, and evaluations remain zero. Do not create or infer a model-call
-authorization from this preparation record. Any identity/hash, config,
-runtime, resource, or shared-infrastructure mismatch stops before model
-instantiation. No retry or cleanup. Preserve unrelated server processes.
+its copied artifacts matched remote hashes. Commit
+`e178087f9575c5929059cf0008111db860890bd0` was pushed to main and all 10
+changed GitHub blobs were reverse-verified. The exact 17-file runtime and
+premodel bundle was synced to the fresh server path
+`/mnt/data/ywj/formal_v23_task04_bundle_e178087`; local/server file SHA256
+comparison passed 17/17. No model was instantiated, and model calls,
+generation requests, optimizer updates, critic calls, teacher forwards, and
+evaluations remain zero. Do not create or infer a model-call authorization
+from this preparation record. Any identity/hash, config, runtime, resource,
+or shared-infrastructure mismatch stops before model instantiation. No retry
+or cleanup. Preserve unrelated server processes.
 
 After sealing TASK04, reassess the remaining mainline budget before any
 optional experiment. Do not start LoRA, another framework, extra seeds,
