@@ -1,0 +1,73 @@
+{
+  "a_b_evidence_sha256": {
+    "compat_export_file_hashes_u5.json": "f8478b52cdc3c823faef2ea53fb2ac380c561d4b62cd9e08765e9ad1651c059c",
+    "metadata_only_diff_u5.json": "495d722ff7c46628faa985b9d0b57d20a51841edd2823024df94154e8cd4cc42",
+    "model_free_preflight_u5.json": "113e4772aa482c3fef7546de7394041efaf666c0154bb4454f49e622e6e45073",
+    "original_export_file_hashes_u5.json": "2b27fdf0eec15c42a4cf11cb1edcba8e2528da56249af05fd0718dbde0521ffb"
+  },
+  "checkpoint_update": 5,
+  "clean_shutdown": true,
+  "compat_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+  "compat_index_sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877",
+  "critic_calls": 0,
+  "disk_free_bytes_after": 1609773334528,
+  "disk_free_bytes_before": 1609773355008,
+  "elapsed_seconds": 34.983622001484036,
+  "endpoint_trajectories": 0,
+  "engine_args": {
+    "dtype": "bfloat16",
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "enforce_eager": true,
+    "gpu_memory_utilization": 0.4,
+    "max_model_len": 36608,
+    "max_num_batched_tokens": 4096,
+    "max_num_seqs": 4,
+    "tensor_parallel_size": 4,
+    "trust_remote_code": false
+  },
+  "exit_code": 0,
+  "frozen_hashes": {
+    "configs/task03_eval_contract.json": "c7bb986651fcc118357481a7efbf83921032da7cc216931ba57aad70d7addc9d",
+    "configs/task03_resolved.json": "2a2b777056df69a0763490f51dd14803de30b6620d666d6b6679e167bf2bf7d3",
+    "manifests/task03_eval_manifest.json": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864"
+  },
+  "generate_called": false,
+  "generation_requests": 0,
+  "gpu_memory_used_mib_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "gpu_memory_used_mib_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "model_calls": 0,
+  "model_initialized": true,
+  "model_path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_05_compat_export",
+  "optimizer_updates": 0,
+  "protocol": 162,
+  "pytorch_cuda_alloc_conf": "expandable_segments:True",
+  "runner_log": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/evidence_u5/vllm_loadability_u5.runner.log",
+  "runtime_python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "scope": "pinned_vllm_load_only_no_generation",
+  "source_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+  "source_export": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy",
+  "started_utc": "2026-09-29T04:17:50.166865+00:00",
+  "status": "TASK03_U5_VLLM_LOADABILITY_PASS",
+  "teacher_forwards": 0,
+  "transformers_version": "4.53.0",
+  "vllm_version": "0.9.2"
+}

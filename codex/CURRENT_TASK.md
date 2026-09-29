@@ -534,5 +534,25 @@ The runner uses the frozen endpoint's TP=4, BF16, max-model-length 36,608,
 0.4 GPU-memory fraction, and vLLM 0.9.2; static inspection confirms it has no
 generation call site. It records a durable one-shot start marker, process exit
 code, clean shutdown, GPU/disk state, and zero generation/training counters.
-The runner has not yet been invoked. No model has yet been instantiated by
-Gate C; training was not rerun, and TASK04 was not started.
+The Gate C result is recorded in the following dated status section. Training
+was not rerun, and TASK04 was not started.
+
+
+## 2026-09-29 TASK03 U5 Gate C load-only smoke — Protocol 162
+
+The single authorized Gate C smoke passed: status
+`TASK03_U5_VLLM_LOADABILITY_PASS`, actual process exit code 0, model
+initialized and cleanly shut down in 34.98 seconds. It used pinned Python
+3.12.14, Transformers 4.53.0, vLLM 0.9.2, TP=4, BF16, max model length
+36,608, and the frozen evaluator's memory/sequence settings. No prompt was
+provided; the runner has no `generate()` call site; model/generation requests,
+endpoint trajectories, optimizer updates, critic calls, and teacher forwards
+were all 0. All eight GPUs returned to 0 MiB, and `/mnt/data` had
+1,609,773,334,528 bytes free after shutdown.
+
+The durable Gate C start/result JSON, runner log, exit-code file, and updated
+`SHA256SUMS` are copied under the Protocol 162 evidence root. The Gate C
+evidence is awaiting its GitHub commit and reverse-fetch/hash verification.
+Only after that succeeds may the one fresh frozen U5 40-trajectory endpoint
+evaluation proceed. Do not rerun training, retry Gate C, reuse the failed
+original U5 attempt, or start TASK04.
