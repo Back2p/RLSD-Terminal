@@ -706,3 +706,14 @@ corrected attempt02 authorization SHA256
 These exact hashes are included in the updated `SHA256SUMS`. This package
 still has not been synchronized to the server; no U5 endpoint model call has
 occurred.
+
+The corrected payload and router package are committed in
+`f2bd1af5c0d51df243d7a2e02ff75ef7d1a8bf12`; `HEAD` and fetched `origin/main`
+match. All 21 Protocol 162 SHA256 manifest entries were recomputed from
+GitHub blobs and passed, including the corrected authorization
+(`7bef7084509f857378bc789cd64060b03aaa806fe89f11605f0ca19d99f29af4`) and
+router (`8370c47bd44e812609d40dcab81d09bdd64fa0f4382d1747abb1a4097c17b5cc`).
+The corrected router/auth have not yet been copied to the remote host; the
+only permitted next model work remains the single U5 40-key endpoint eval
+after remote byte checks and live resource guards. Training rerun and TASK04
+remain prohibited.
