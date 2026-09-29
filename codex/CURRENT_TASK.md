@@ -638,3 +638,23 @@ Only after that, create and commit a separate explicit authorization bound
 to those hashes and reverse-verify it; then copy that authorization to the
 server, verify its SHA, and run exactly one fresh frozen U5 40-key endpoint
 evaluation. No training rerun, no retry of Gate C, and no TASK04.
+
+## 2026-09-29 TASK03 U5 Gate D authorization payload — Protocol 162
+
+The attempt03 model-free preflight and resource snapshot are sealed in
+`dc9408b84682cc59e716ce25d505b437bf1bb06f` and all 18 evidence SHA256 entries
+were reverse-verified from `origin/main`. No endpoint generation has occurred.
+
+A separate Protocol 162 Gate D authorization payload is now prepared at
+`TASK03_U5_COMPAT_EVAL_AUTHORIZED.json`, SHA256
+`713472d2445c68d70d10f9ea01d6e57a2d7837dc918c6b6d4c642c15dc0d906c`. It
+authorizes exactly one fresh 40-trajectory U5 eval on the frozen manifest,
+bound to preflight SHA256
+`68dfe5053e18951e61d1ac5e5954b2e2367d5b2c70ffce49e114f6c83f74f259` and
+resource snapshot SHA256
+`29283266b8f9eaf6e2e0fe3e58bbf3769fc209ba95c934a933187d8f9a969d34`.
+Training rerun, optimizer updates, critic/teacher calls, retries, and TASK04
+are explicitly unauthorized. The authorization file is not yet on the remote
+server; first commit and reverse-verify this payload and its SHA256SUMS entry,
+then record that verification before copying the authorization and launching
+the single eval. No model call has been made since Gate C.
