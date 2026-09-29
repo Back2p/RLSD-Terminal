@@ -468,3 +468,26 @@ update-5 retry, update-10/20 evaluation, `U*` calculation, LR run, or other
 model work may occur without a distinct main-branch authorization and the
 Protocol 159-required compatibility preflight. Blind and Terminal-Bench are
 unrun. Do not report this partial package as a completed length curve.
+
+
+## 2026-09-29 TASK03 compatibility-recovery authorization — Protocol 162
+
+The Protocol 159 hard stop remains scientifically valid; the observed update-5 failure is an export/runtime metadata loadability defect, not a zero-reward endpoint.
+
+A narrow engineering recovery is now explicitly authorized by `docs/162_TASK03_EXPORT_ARCHITECTURE_COMPAT_RECOVERY_PROTOCOL.md`.
+
+Authorized scope:
+1. Preserve all original update-5/10/20 checkpoints and exports unchanged.
+2. For update 5 first, create a unique evaluation compatibility copy that is byte-identical except for restoring `config.json.architectures` from `FSDPQwen3ForCausalLM` to canonical `Qwen3ForCausalLM`.
+3. Prove all weight shards/index/tokenizer/model hyperparameters are unchanged.
+4. Commit/reverse-verify the metadata-only diff and model-free loadability evidence.
+5. Run exactly one pinned-runtime vLLM **load-only** smoke with no generation.
+6. If and only if that passes, run one fresh frozen 40-trajectory update-5 endpoint eval.
+7. If update-5 completes, apply the same independently verified metadata-only compatibility copy to update 10 and 20, then run exactly one frozen 40-trajectory endpoint eval for each.
+8. Seal BASE/U5/U10/U20 length-curve evidence and apply only Protocol 159's prospective U* rule.
+
+No TASK03 training rerun/resume, runtime-version change, weight edit, custom model registration, retry loop, tuning, TASK04, LoRA, SFT, flagship model, extra seed, Batch3, blind, Terminal-Bench, or cleanup is authorized.
+
+Any repair requiring more than the single architecture metadata correction is a new hard stop.
+
+Protocol commit: `a695a5042659baf7d36214e791a3b73f6bca0afc`.
