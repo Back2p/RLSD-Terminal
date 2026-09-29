@@ -491,3 +491,37 @@ No TASK03 training rerun/resume, runtime-version change, weight edit, custom mod
 Any repair requiring more than the single architecture metadata correction is a new hard stop.
 
 Protocol commit: `a695a5042659baf7d36214e791a3b73f6bca0afc`.
+
+
+## 2026-09-29 TASK03 U5 compatibility Gate A/B status — Protocol 162
+
+The Protocol 162 verifier was committed as `2eaa2d849835e9a026f831e7a11cd771537e0f4a` and reverse-fetched from GitHub `main`; its SHA256 is
+`cb429a4015e26b3e41709cf9d918b63c23867190ac8c8e8f19082d9fc55f12cf`.
+The remote copy passed its self-test under Python 3.10.12. The production
+Gate A/B checks used the frozen TASK03 Python 3.12.14 runtime at
+`/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python`.
+
+U5 Gate A passed with status `TASK03_U5_COMPAT_COPY_METADATA_ONLY_PASS`.
+The source export remains untouched. Its fresh compatibility copy contains
+17 files / 32,778,904,174 bytes; only `config.json` changed, by the exact
+architecture string substitution `FSDPQwen3ForCausalLM` to
+`Qwen3ForCausalLM`. `model_type=qwen3`, every other config field, and all
+non-config file hashes are unchanged. The Safetensors index is unchanged
+(SHA256 `222640211d1b3b55d5bafede67c601ac70b25f8c1b65505619d66623d920877`)
+and references all seven expected weight shards.
+
+U5 Gate B passed with status `TASK03_U5_COMPAT_MODEL_FREE_PASS` under pinned
+Transformers 4.53.0 / vLLM 0.9.2. AutoConfig resolved `Qwen3Config`, the
+tokenizer loaded, and all 399 state-dict keys matched the ordinary Qwen3
+index. The endpoint manifest, contract, and resolved-config hashes matched
+the frozen Protocol 159 values. This was model-free: no model was
+instantiated; generation requests, optimizer updates, critic calls, and
+teacher forwards were all zero. The four Gate A/B JSON records and
+`SHA256SUMS` are copied under
+`docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/`.
+
+At Gate B completion, `/mnt/data` had 1,609,773,371,392 bytes free and all
+eight RTX 4090s had 0 MiB allocated. Gate A/B evidence is now awaiting its
+GitHub commit and reverse-fetch/hash verification. **Do not start the Gate C
+vLLM load-only smoke until that verification succeeds.** Training was not
+rerun, and TASK04 was not started.

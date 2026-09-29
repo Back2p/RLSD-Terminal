@@ -1,0 +1,23 @@
+{
+  "all_non_config_file_hashes_equal": true,
+  "builder_sha256": "cb429a4015e26b3e41709cf9d918b63c23867190ac8c8e8f19082d9fc55f12cf",
+  "checkpoint_update": 5,
+  "compat_architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "compat_export": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_05_compat_export",
+  "config_exact_byte_transform": "one JSON string replacement: FSDPQwen3ForCausalLM -> Qwen3ForCausalLM",
+  "file_count": 17,
+  "free_bytes_after": 1609773379584,
+  "free_bytes_before": 1642552373248,
+  "model_type_unchanged": true,
+  "non_architecture_config_equal": true,
+  "only_changed_file": "config.json",
+  "protocol": 162,
+  "source_architectures": [
+    "FSDPQwen3ForCausalLM"
+  ],
+  "source_bytes": 32778904174,
+  "source_export": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy",
+  "status": "TASK03_U5_COMPAT_COPY_METADATA_ONLY_PASS"
+}
