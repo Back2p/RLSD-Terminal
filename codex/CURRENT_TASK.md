@@ -740,3 +740,17 @@ attempt03 auth/router package has not yet been pushed or copied to the server.
 Next: commit and reverse-verify the package, sync to unique remote paths,
 verify exact bytes, repeat the live guards, then make the single U5 endpoint
 run. No training rerun and no TASK04.
+
+The corrected attempt03 auth/router/test/evidence package is committed in
+`f39388abcc8113b2a53a10df5b15095232e80f8e`; `HEAD` and `origin/main` match.
+All 24 SHA256 entries under the Protocol 162 evidence manifest were
+recomputed from GitHub blobs and passed. The frozen-manifest hash now matches
+the router constant, source manifest, evaluator preflight, and authorization;
+the authorization/preflight cross-hash regression is included in the 4/4
+passing static suite. No model call or endpoint generation has occurred.
+
+Next: sync the committed router and attempt03 authorization to unique remote
+filenames, verify both SHA256 values and the existing preflight hashes, then
+repeat live GPU/disk/output-root checks. If all pass, execute exactly one
+fresh 40-key U5 endpoint evaluation. No training rerun, no retry after a
+runtime/model failure, and no TASK04.
