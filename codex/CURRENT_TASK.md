@@ -908,3 +908,19 @@ were absent, all eight GPUs were at 0 MiB, and `/mnt/data` had
 call occurred. Continue only after committing and reverse-verifying this
 record and manifest update; use `cut -d ' ' -f1` (not an awk `$1` expression
 under remote `set -u`) for the remote router hash guard.
+
+The corrected unique router copy
+`compat_recovery_162/task03_compat_eval_followups_162_v2.py` matched the
+committed router SHA256 and U10 model-free preflight passed. The evaluator
+verified the frozen 40-key manifest, all 20 source/SIF identities, prompt
+lengths, compatibility-copy config and seven unchanged shards; the
+teacher-only guideline is absent from student inputs. Model instantiation,
+generation, optimizer, critic, and teacher counts are all zero. Resource
+snapshot: eight GPUs at 0 MiB; free disk `1,544,212,103,168` bytes; projected
+free after reserved TASK03 checkpoints `1,216,462,103,168` bytes, above the
+`1,100,000,000,000`-byte guard. U10 authorization and endpoint output remain
+absent. The server-derived preflight/resource records are copied locally and
+match remote SHA256 values `18f9f098130766817f27bf9ebfd48fb6a2a2ba51524042eede6d238e0371099c`
+and `ef088d4e599584a98a650266d464d2fe90b490aaab27bf2efce893a5a1a3caa7`.
+They must be committed and reverse-verified before preparing a distinct
+U10 one-shot authorization. Training rerun and TASK04 remain prohibited.
