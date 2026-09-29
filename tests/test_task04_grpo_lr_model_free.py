@@ -30,6 +30,23 @@ import task04_optimizer_contract as contract  # noqa: E402
 
 
 class Task04OptimizerContractTests(unittest.TestCase):
+    def test_arm_launcher_is_syntax_valid_and_pins_the_frozen_bootstrap(self):
+        launcher = EVIDENCE_ROOT / "runner/launch_task04_lr_arm.sh"
+        result = subprocess.run(
+            ["bash", "-n", str(launcher)], capture_output=True, text=True
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        source = launcher.read_text(encoding="utf-8")
+        self.assertIn('LR-LOW)', source)
+        self.assertIn('LR-HIGH)', source)
+        self.assertIn('TASK04_MODEL_CALL_AUTHORIZED', source)
+        self.assertIn('TASK04_AUTH_SHA256', source)
+        self.assertIn('task04_train_bootstrap.py', source)
+        self.assertIn('turn_credit_pilot_train.py', source)
+        self.assertIn('future_pairs = int(sys.argv[7])', source)
+        self.assertIn('LR-HIGH is gated on a reverse-verified LR-LOW seal', source)
+        self.assertNotIn('launch_task03.sh', source)
+
     def test_final_only_milestone_and_no_intermediate_save(self):
         self.assertEqual(contract.MILESTONE_STEPS, (10,))
         for step in (1, 5, 9):

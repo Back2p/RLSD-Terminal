@@ -45,3 +45,20 @@ The first remote TASK04 premodel build verified its frozen inputs and began a un
 - The exact generated files were copied back to this evidence tree and independently matched to their remote SHA256 values. The machine-readable preflight record is `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_remote_model_free_preflight.json`. No model was instantiated; model/generation calls, optimizer updates, critic calls, teacher forwards, and evaluations remain zero. This is not a model-call authorization.
 - The seal commit is `e178087f9575c5929059cf0008111db860890bd0`; all 10 changed GitHub blobs were reverse-fetched and matched. The exact 17-file runtime/premodel bundle was then synced to fresh server staging `/mnt/data/ywj/formal_v23_task04_bundle_e178087`; local/server SHA256 comparison passed 17/17.
 - One initial ad-hoc preflight command exited before completing because of a missing standard-library `Path` import; the corrected read-only invocation above passed and made no remote file changes.
+
+## TASK04 arm launcher implementation
+
+The frozen TASK03 launcher cannot be called for TASK04: its paths and start
+attestations point into the immutable TASK03 run root. TASK04 therefore uses
+`runner/launch_task04_lr_arm.sh`, which accepts only the explicit `LR-LOW` or
+`LR-HIGH` arm, selects the already frozen resolved config, verifies the
+reverse-verified authorization SHA supplied by the executor, and invokes the
+byte-pinned TASK03 trainer through `task04_train_bootstrap.py`. It writes a
+per-arm exclusive/fsynced start resource attestation, samples GPU telemetry,
+keeps all output paths within the predeclared TASK04 root, and refuses an
+existing attempt. LR-HIGH additionally requires the LR-LOW completion seal to
+have been GitHub reverse-verified. The wrapper does not resume or retry a run.
+
+The wrapper and its model-free contract test are included in the refreshed
+TASK04 execution bundle. The scientific config, seed/task schedule, trainer,
+optimizer, endpoint manifest, and checkpoint rule are unchanged.
