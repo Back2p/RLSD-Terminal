@@ -526,7 +526,13 @@ eight RTX 4090s had 0 MiB allocated. Gate A/B evidence was committed in
 `origin/main`, and all four JSON hashes in `SHA256SUMS` matched the fetched
 blobs. The verifier script hash also matched. The Protocol 162 Gate C scope
 is therefore unlocked: exactly one pinned vLLM load-only smoke, with no
-generation request. Its dedicated runner is being committed and
-reverse-verified before invocation so the exact load/shutdown procedure is
-auditable. No model has yet been instantiated by Gate C; training was not
-rerun, and TASK04 was not started.
+generation request. Its dedicated runner was committed as
+`00232deec239a726240688e2bae49c6310c50f15`, fetched back from GitHub `main`,
+and hash-verified at
+`5dc3864aa64b8306df77addfe715953d2a75d56a7c3f517e654a8d73d79deff2`.
+The runner uses the frozen endpoint's TP=4, BF16, max-model-length 36,608,
+0.4 GPU-memory fraction, and vLLM 0.9.2; static inspection confirms it has no
+generation call site. It records a durable one-shot start marker, process exit
+code, clean shutdown, GPU/disk state, and zero generation/training counters.
+The runner has not yet been invoked. No model has yet been instantiated by
+Gate C; training was not rerun, and TASK04 was not started.
