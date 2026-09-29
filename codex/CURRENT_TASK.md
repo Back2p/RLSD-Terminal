@@ -537,6 +537,21 @@ code, clean shutdown, GPU/disk state, and zero generation/training counters.
 The Gate C result is recorded in the following dated status section. Training
 was not rerun, and TASK04 was not started.
 
+Gate C evidence was committed in
+`04a41005293b38b0b93776c5c61013a51dfa5cda`, fetched back from GitHub
+`origin/main`, and every entry in the updated `SHA256SUMS` matched the fetched
+blob. The U5 load-only smoke result and runner log are therefore
+reverse-verified. No endpoint generation has occurred yet.
+
+The next authorized action is one fresh U5 40-key evaluation on the frozen
+Protocol 159 manifest. A separate small router is being prepared to invoke
+the byte-identical frozen `runtime/task03_eval.py` logic while routing only
+the model path to the already verified compatibility copy and the output path
+to a new unique recovery directory. Before any endpoint generation, this
+router must pass model-free manifest/source/SIF/tokenizer checks, resource and
+projected-disk guards, and its preflight/authorization evidence must be
+committed and reverse-verified. No training rerun or TASK04 is authorized.
+
 
 ## 2026-09-29 TASK03 U5 Gate C load-only smoke — Protocol 162
 
