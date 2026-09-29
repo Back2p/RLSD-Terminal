@@ -221,6 +221,18 @@ class Task04PremodelBuilderTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "byte size differs|SHA256 differs"):
                 builder.verify_model_file_identity(root, frozen)
 
+    def test_parquet_output_parent_is_created_before_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "staging/data/train.parquet"
+            builder.ensure_parent_directory(output)
+            self.assertTrue(output.parent.is_dir())
+        source = Path(builder.__file__).read_text(encoding="utf-8")
+        build_body = source[source.index("def build("):source.index("\ndef main(")]
+        self.assertLess(
+            build_body.index("ensure_parent_directory(data_path)"),
+            build_body.index("pq.write_table(table, data_path"),
+        )
+
     def test_model_identity_rejects_unpinned_weight_candidate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "Qwen3-8B"

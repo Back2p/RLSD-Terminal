@@ -223,6 +223,10 @@ def fsync_dir(path: Path) -> None:
         os.close(fd)
 
 
+def ensure_parent_directory(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+
 def make_arm_config(base: dict[str, Any], task04_root: Path, arm: str, lr: float) -> dict[str, Any]:
     config = json.loads(json.dumps(base))
     run = task04_root / "runs" / arm
@@ -324,6 +328,7 @@ def build(task03_root: Path, task04_root: Path, n20_root: Path, model_root: Path
     try:
         data_path = staging_root / "data/task04_train_seed17_first10.parquet"
         table = source_table.slice(0, 40)
+        ensure_parent_directory(data_path)
         pq.write_table(table, data_path, compression="zstd", version="2.6")
         with data_path.open("rb") as stream:
             os.fsync(stream.fileno())
