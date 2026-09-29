@@ -995,3 +995,22 @@ authorization bound to that reverse-verified commit and the exact U20
 router/preflight/resource/manifest/Protocol 162 hashes. Reverse-verify and
 sync that authorization before invoking exactly one U20 40-key endpoint.
 No retry, training rerun, TASK04, blind, or Terminal-Bench.
+
+## 2026-09-29 TASK03 U20 one-shot authorization prepared — Protocol 162
+
+The distinct U20 authorization is prepared at
+`compat_recovery_162/evidence_u20/TASK03_U20_COMPAT_EVAL_AUTHORIZED.json`,
+SHA256 `0ece82b8a4dc5548ff8ed618caa4f51d14b1929b36c56e9f19c7e0c36dd31b34`.
+It binds the reverse-verified U20 model-free preflight commit
+`bcad27475ce1f4adcc029e7e02a2382f6fd456d8`, the committed router, U20
+preflight/resource hashes, frozen manifest and Protocol 162; authorizes one
+40-trajectory U20 endpoint only, with training/optimizer/critic/teacher,
+retry and TASK04 explicitly unauthorized. No U20 endpoint or model call has
+started yet.
+
+Commit this authorization with updated SHA256SUMS, push and reverse-verify
+all changed blobs. Then copy the exact committed authorization to the server,
+verify its SHA256 and confirm its output root is still absent, refresh the
+projected 1.1 TB disk guard and eight-GPU-idle snapshot, and invoke the U20
+one-shot router exactly once under the frozen evaluator environment. Stop
+on any incomplete run/failure; do not retry, train, or start TASK04.
