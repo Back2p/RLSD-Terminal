@@ -42,6 +42,7 @@ class CompatEvalRouter162Tests(unittest.TestCase):
 
     def test_resource_snapshots_are_attempt_scoped_and_exclusive(self) -> None:
         self.assertIn("eval_resource_preflight_u5_attempt03.json", self.source)
+        self.assertIn("TASK03_U5_COMPAT_EVAL_AUTHORIZED_attempt02.json", self.source)
         self.assertIn("if PREFLIGHT.exists() or RESOURCE_PREFLIGHT.exists()", self.source)
 
     def test_router_contains_no_generation_call_site(self) -> None:

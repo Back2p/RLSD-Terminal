@@ -1,0 +1,21 @@
+{
+  "status": "TASK03_U5_COMPAT_EVAL_AUTH_REJECTED_BEFORE_MODEL_CALL",
+  "protocol": 162,
+  "diagnosed_at_utc": "2026-09-29T04:57:12Z",
+  "original_authorization_commit": "ce1934ffdcf4dd30076bb6aec3298694ada32bd3",
+  "original_authorization_sha256": "713472d2445c68d70d10f9ea01d6e57a2d7837dc918c6b6d4c642c15dc0d906c",
+  "error": "RuntimeError: authorized endpoint preflight hash mismatch",
+  "cause": "The authorization payload used the key eval_preflight_sha256, while the committed Protocol 162 router contract checks preflight_sha256. The failure was a metadata key mismatch before prepare_report, resource_snapshot, model load, or endpoint output creation.",
+  "correct_preflight_sha256": "68dfe5053e18951e61d1ac5e5954b2e2367d5b2c70ffce49e114f6c83f74f259",
+  "correct_resource_preflight_sha256": "29283266b8f9eaf6e2e0fe3e58bbf3769fc209ba95c934a933187d8f9a969d34",
+  "model_instantiated": false,
+  "generation_requests": 0,
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "endpoint_output_created": false,
+  "original_authorization_preserved": true,
+  "training_rerun": false,
+  "task04_started": false
+}

@@ -674,3 +674,35 @@ requests remain 0. Next: commit and reverse-verify this status, copy the exact
 authorization bytes to the server, verify its SHA256, recheck all eight GPUs
 idle and the 1.1 TB projected disk guard, then run exactly one Protocol 162
 Gate D 40-key U5 endpoint evaluation. No training rerun and no TASK04.
+
+## 2026-09-29 TASK03 U5 Gate D authorization-contract correction — Protocol 162
+
+The first Gate D router invocation was rejected before model initialization:
+the authorization JSON had `eval_preflight_sha256`, while the committed
+router contract requires the exact field `preflight_sha256`. At the 04:57:12
+UTC status check, the one-shot output root remained absent, all eight GPUs
+were idle, and `/mnt/data` had 1,609,773,199,360 bytes free. The exception
+occurred before `prepare_report`, live resource loading, or `run_base`; model
+calls, generation requests, optimizer updates, critic calls, and teacher
+forwards remain 0. The original authorization is preserved on GitHub and
+the rejected payload is separately recorded; no evaluation result exists.
+
+The corrected, separately named authorization now uses the exact
+`preflight_sha256` key and preserves all no-training/no-TASK04 constraints.
+The router points to this unique attempt02 authorization path; the original
+attempt01 file is not overwritten. Before any endpoint call, commit and
+reverse-verify this correction and the rejection record, then sync both
+corrected files to previously absent remote paths, verify their hashes, and
+recheck the frozen preflight/resource hashes and live 1.1 TB/GPU guards. Only
+then run the single Gate D evaluation; do not retry if a model/runtime failure
+occurs.
+
+The corrected package now has router source SHA256
+`8370c47bd44e812609d40dcab81d09bdd64fa0f4382d1747abb1a4097c17b5cc`, static
+regression suite **3/3 PASS**, rejection evidence SHA256
+`0ddf3a0cc80a071e406c9228664c355b29494d26197bd55d9408d3da9c5b7254`, and
+corrected attempt02 authorization SHA256
+`7bef7084509f857378bc789cd64060b03aaa806fe89f11605f0ca19d99f29af4`.
+These exact hashes are included in the updated `SHA256SUMS`. This package
+still has not been synchronized to the server; no U5 endpoint model call has
+occurred.
