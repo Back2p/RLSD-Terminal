@@ -1072,4 +1072,35 @@ and nested U20 85-entry manifest both verify.
 Protocol 162 TASK03 compatibility recovery and the U5/U10/U20 endpoint curve
 are sealed. Protocol 159's frozen rule yields U*=10. Stop here: TASK04,
 additional training/evaluation, blind, Terminal-Bench, Batch-3, and extra
-seeds remain unstarted and are not authorized by this request.
+seeds remain unstarted and were not authorized by the TASK03 request.
+
+## 2026-09-29 — TASK03 final report; prepare budget-bounded TASK04
+
+The TASK03 outcome is recorded in
+`docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/TASK03_FINAL_REPORT.md`.
+The weekly GRPO-length curve is sealed, and Protocol 159's prospective rule
+selects U*=10. This does not authorize rerunning TASK03.
+
+The user has now directed execution of the 2026-09-28 weekly plan. Continue
+with Protocol 163, a preregistered, budget-bounded three-point LR sensitivity
+contrast: reuse the already sealed TASK03 U10/LR=1e-6 reference and, subject
+to all gates, run exactly one fresh 10-update arm at LR=5e-7 and one at
+LR=2e-6. Both arms use the same pristine Qwen3-8B, seed17, N20 identities,
+first-10-update task/rollout seed schedule, and frozen 40-key endpoint. The
+5e-6 arm is prospectively deferred by the storage/time budget.
+
+**Current stage: TASK04_MODEL_FREE_PREPARATION. No new model calls are yet
+authorized.** First commit and reverse-verify the TASK03 final report and
+Protocol 163; produce immutable exact-hash configs, schedule, evaluator
+inputs, preflight evidence and isolated output roots; pass all model-free
+tests and fresh remote source/model/GPU/disk/process gates. Only then add a
+separate `TASK04_MODEL_CALL_AUTHORIZED` status record to main, bound to those
+verified hashes and authorizing exactly the two candidate LR arms and their
+two one-shot endpoints. Any identity/hash, config, runtime, resource, or
+shared-infrastructure mismatch stops before model instantiation. No retry or
+cleanup. Preserve unrelated server processes.
+
+After sealing TASK04, reassess the remaining mainline budget before any
+optional experiment. Do not start LoRA, another framework, extra seeds,
+Hindsight/RLSD, SFT, flagship-model, blind, Terminal-Bench, or Batch3 under
+this TASK04 authorization.
