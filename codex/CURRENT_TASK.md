@@ -931,3 +931,39 @@ The U10 one-shot authorization payload has now been prepared at
 binds the reverse-verified preflight commit `0ec0985c7de2f7ae72f5dc5013794a5748590d1d`, exact U10 router/preflight/resource/manifest/Protocol 162 hashes, and authorizes only one fresh 40-key U10 endpoint (zero optimizer/critic/teacher, no retry, no TASK04). This payload is not yet committed or copied to the server. Commit and reverse-verify the authorization first; only then sync to its absent remote target, verify bytes and fresh resource guards, and invoke the exact U10 one-shot evaluator once.
 
 The U10 authorization was committed in `1f4fabb1980bbb4b784fe7f2482d37bcac33eb38` and reverse-fetched from GitHub `origin/main`; HEAD and origin/main match. The authorization blob, SHA256SUMS, and CURRENT_TASK blobs all match their fetched hashes. Authorization SHA256 is `b3bf073898b48010a09fccc579ad5b9b256c3e1184623283f8988dcd9dc232ba`. Next: confirm the server authorization target and U10 result root are absent, copy this exact committed authorization to the server, verify its SHA256, recheck the 1.1 TB projected-disk and eight-GPU-idle guards, then execute exactly one U10 40-key endpoint with the verified v2 router and exact frozen evaluator environment. No retry after this endpoint starts; no training rerun; TASK04 remains unstarted.
+
+## 2026-09-29 TASK03 U10 Gate F complete — Protocol 162
+
+Exactly one U10 endpoint evaluation ran on `lh4090-node031` using the frozen
+40-key manifest and the metadata-only U10 compatibility export. The SSH run
+process exited 0. Result: **40/40 canonical, 20/40 success (50.0%), 268
+generation requests, 31 parser-failure events, 0 runtime failures, 0 command
+timeouts**, mean 6.7 turns. Optimizer updates, critic calls, teacher forwards,
+blind/formal evaluation, and Terminal-Bench trajectories are all zero. No
+retry or training rerun occurred; TASK04 was not started. This is an in-pool
+preliminary endpoint result and not a held-out/generalization or significance
+claim.
+
+The 85-file remote run bundle was copied byte-for-byte; remote/local SHA256
+comparison passed **85/85**. A nested 85-entry `SHA256SUMS` was generated and
+verified. The trajectory ledger has 40 unique keys matching the frozen
+manifest exactly, all source/SIF/student-prompt identity fields match, and
+the derived success/parser/runtime/timeout/request/turn totals match the
+summary. The 40 canonical event rows match the manifest's task/slot pairs;
+those event rows omit `eval_seed`, which is independently present and exact
+in each trajectory-ledger row. All 268 assistant-output raw-text hashes
+verify and their request keys match the 268 generation-request events. The
+U10 summary and execution receipt are bound by the Protocol 162 evidence
+SHA256SUMS. Summary SHA256:
+`a70f61dbc0b595c7985923a41700f55c71858bfed80e53f951ba08bfd898818d`.
+Execution receipt:
+`compat_recovery_162/endpoint_u10_execution_receipt.json`.
+
+Post-run `/mnt/data` free space was `1,544,208,908,288` bytes; all eight
+RTX 4090s were idle. Next, commit and GitHub reverse-verify this complete U10
+seal before any U20 model call. Then perform only the frozen U20 model-free
+preflight/resource checks and prepare/commit/reverse-verify its distinct
+one-shot authorization. If those pass, run exactly one U20 40-key endpoint
+evaluation and seal it before applying Protocol 159's pre-existing U* rule.
+No training rerun, no endpoint retry, no TASK04, no blind/Terminal-Bench,
+and no extra experiment.
