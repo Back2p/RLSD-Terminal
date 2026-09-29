@@ -521,7 +521,12 @@ teacher forwards were all zero. The four Gate A/B JSON records and
 `docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/`.
 
 At Gate B completion, `/mnt/data` had 1,609,773,371,392 bytes free and all
-eight RTX 4090s had 0 MiB allocated. Gate A/B evidence is now awaiting its
-GitHub commit and reverse-fetch/hash verification. **Do not start the Gate C
-vLLM load-only smoke until that verification succeeds.** Training was not
+eight RTX 4090s had 0 MiB allocated. Gate A/B evidence was committed in
+`e6d59a62a7695d3fb9bfb40ed4a20b4d65f52f79`, fetched back from GitHub
+`origin/main`, and all four JSON hashes in `SHA256SUMS` matched the fetched
+blobs. The verifier script hash also matched. The Protocol 162 Gate C scope
+is therefore unlocked: exactly one pinned vLLM load-only smoke, with no
+generation request. Its dedicated runner is being committed and
+reverse-verified before invocation so the exact load/shutdown procedure is
+auditable. No model has yet been instantiated by Gate C; training was not
 rerun, and TASK04 was not started.
