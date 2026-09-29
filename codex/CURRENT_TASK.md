@@ -924,3 +924,8 @@ match remote SHA256 values `18f9f098130766817f27bf9ebfd48fb6a2a2ba51524042eede6d
 and `ef088d4e599584a98a650266d464d2fe90b490aaab27bf2efce893a5a1a3caa7`.
 They must be committed and reverse-verified before preparing a distinct
 U10 one-shot authorization. Training rerun and TASK04 remain prohibited.
+
+The U10 one-shot authorization payload has now been prepared at
+`evidence_u10/TASK03_U10_COMPAT_EVAL_AUTHORIZED.json`, SHA256
+`b3bf073898b48010a09fccc579ad5b9b256c3e1184623283f8988dcd9dc232ba`. It
+binds the reverse-verified preflight commit `0ec0985c7de2f7ae72f5dc5013794a5748590d1d`, exact U10 router/preflight/resource/manifest/Protocol 162 hashes, and authorizes only one fresh 40-key U10 endpoint (zero optimizer/critic/teacher, no retry, no TASK04). This payload is not yet committed or copied to the server. Commit and reverse-verify the authorization first; only then sync to its absent remote target, verify bytes and fresh resource guards, and invoke the exact U10 one-shot evaluator once.

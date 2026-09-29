@@ -1,0 +1,22 @@
+{
+  "checkpoint_identity": "TASK03_GRPO_UPDATE_10",
+  "compat_router_sha256": "f309bbf2ab1e31633171a12c728989f6f7129f0e68d844e1563802b9f9d951f0",
+  "critic_calls_authorized": 0,
+  "endpoint_trajectories": 40,
+  "eval_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "failure_disposition": "Preserve evidence and stop on any runtime/model failure or incomplete canonical result; no retry.",
+  "gate_e_reverse_verified_commit": "26d3c1d5329621d987a8a7a380cef394fd5b7838",
+  "github_reverse_verified": true,
+  "model_path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_10_compat_export",
+  "optimizer_updates_authorized": 0,
+  "preflight_sha256": "18f9f098130766817f27bf9ebfd48fb6a2a2ba51524042eede6d238e0371099c",
+  "protocol": 162,
+  "protocol_162_sha256": "388a2e7924145ed23a7a4975d6ca94b18a1329e3a54326540a2f4092699c595f",
+  "resource_preflight_sha256": "ef088d4e599584a98a650266d464d2fe90b490aaab27bf2efce893a5a1a3caa7",
+  "retry_authorized": false,
+  "reverse_verified_preflight_commit": "0ec0985c7de2f7ae72f5dc5013794a5748590d1d",
+  "status": "TASK03_U10_COMPAT_EVAL_AUTHORIZED",
+  "task04_authorized": false,
+  "teacher_forwards_authorized": 0,
+  "training_rerun_authorized": false
+}
