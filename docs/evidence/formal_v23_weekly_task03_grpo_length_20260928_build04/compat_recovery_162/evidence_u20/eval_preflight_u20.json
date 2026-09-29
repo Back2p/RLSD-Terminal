@@ -1,0 +1,117 @@
+{
+  "adapter_module_sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+  "base_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "checkpoint_identity": "TASK03_GRPO_UPDATE_20",
+  "checkpoint_optimizer_updates": 20,
+  "compat_export_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+  "compatibility_copy_file_manifest_sha256": "34debc406726bf50914603b2549d9a5b3dc94e2c73bf2652c8561325cfb5e2c0",
+  "compatibility_copy_metadata_diff_sha256": "8db0336e137c61c3e02d2355ed148e3d87b9b7a9b8893f6dba684f2ea97359de",
+  "compatibility_evaluation_run_dir": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/u20_endpoint_eval",
+  "compatibility_metadata_only": true,
+  "condition": "TASK03_GRPO_UPDATE_20",
+  "critic_calls": 0,
+  "eval_trajectories": 40,
+  "evaluation_model_identity": {
+    "config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+    "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export",
+    "weight_index_sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877",
+    "weight_shards": [
+      {
+        "bytes": 4972454376,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00001-of-00007.safetensors",
+        "sha256": "73b7671f467ab8a25e5e16b9e5be6aab048cbf4b5de2a8c7834ba9ee376ef676",
+        "tensor_count": 40
+      },
+      {
+        "bytes": 4832048608,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00002-of-00007.safetensors",
+        "sha256": "71ebe17b9579e79a524809f5493a1f71cb4f37bac26b5451f6e21a348adf93dc",
+        "tensor_count": 67
+      },
+      {
+        "bytes": 4832048656,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00003-of-00007.safetensors",
+        "sha256": "9c57424a584cd798748fa29b496e84aa7e9409a2fc218f973b7f74d91a8c3063",
+        "tensor_count": 67
+      },
+      {
+        "bytes": 4999855528,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00004-of-00007.safetensors",
+        "sha256": "f576232184bc791915467df7fed696553921282b64793bfa7535af3f2458a9d4",
+        "tensor_count": 75
+      },
+      {
+        "bytes": 4832048672,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00005-of-00007.safetensors",
+        "sha256": "08ec9cf586eb1f173fad1d954599dfd2ca8c0f41632b67db5825d5073f148205",
+        "tensor_count": 67
+      },
+      {
+        "bytes": 4832048672,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00006-of-00007.safetensors",
+        "sha256": "4e6cf77d5bb119e016cb641925418e6cdc80c9aba250ca9ea0df473261167fc9",
+        "tensor_count": 67
+      },
+      {
+        "bytes": 3462482728,
+        "path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/compat_recovery_162/update_20_compat_export/model-00007-of-00007.safetensors",
+        "sha256": "af5db698d4b1193eba2a01fa2195140f45ddb3ddbdc372d4d2f58905797059b6",
+        "tensor_count": 16
+      }
+    ]
+  },
+  "evaluator_script_sha256": "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476",
+  "free_bytes": 1544208908288,
+  "gate_e_model_free_preflight_sha256": "5550268aa84ff80069f8b0368fb281482ddeee3a46101cdac5913360d4f9d83b",
+  "generation_requests_before_eval": 0,
+  "manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "model_calls": 0,
+  "model_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+  "optimizer_contract_sha256": "68de7982aab989cf962dff0f81a04ff1fcc5c96a4589bbe9da91b1a098dd833e",
+  "optimizer_updates": 0,
+  "original_export_config_sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+  "parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "qualified_tasks": 20,
+  "sif_hashes_verified": 20,
+  "source_tree_hashes_verified": 20,
+  "status": "TASK03_EVAL_MODEL_FREE_PREFLIGHT_PASS",
+  "student_side_allowlist": [
+    "task_id",
+    "task_instruction",
+    "sif_path",
+    "sif_sha256",
+    "tests_path",
+    "apptainer_path",
+    "source_commit",
+    "source_path",
+    "task_tree_sha256",
+    "agent_timeout_sec",
+    "verifier_timeout_sec",
+    "instance_binds",
+    "instance_environment"
+  ],
+  "teacher_forwards": 0,
+  "teacher_only_guideline_in_student_inputs": false,
+  "tokenized_prompt_lengths": {
+    "task_000000_08d6deda": 815,
+    "task_000000_15ad2bda": 845,
+    "task_000000_1ae11682": 647,
+    "task_000000_1d4e5ca1": 981,
+    "task_000000_3e3b1919": 707,
+    "task_000000_4ad2b6d1": 1433,
+    "task_000000_4b4baeb2": 754,
+    "task_000000_665388ba": 792,
+    "task_000000_6943a3e3": 785,
+    "task_000000_7a8866ec": 869,
+    "task_000000_86043975": 645,
+    "task_000000_952b8148": 818,
+    "task_000000_99eebca3": 567,
+    "task_000000_a01cdd99": 1247,
+    "task_000000_a539b78a": 698,
+    "task_000000_bee558b4": 596,
+    "task_000000_cc48ff40": 773,
+    "task_000000_d4f2a584": 832,
+    "task_000000_ed4f1aa3": 1155,
+    "task_000000_f4786414": 559
+  }
+}

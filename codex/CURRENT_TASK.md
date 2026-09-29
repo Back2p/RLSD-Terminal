@@ -967,3 +967,31 @@ one-shot authorization. If those pass, run exactly one U20 40-key endpoint
 evaluation and seal it before applying Protocol 159's pre-existing U* rule.
 No training rerun, no endpoint retry, no TASK04, no blind/Terminal-Bench,
 and no extra experiment.
+
+## 2026-09-29 TASK03 U20 model-free preflight — Protocol 162
+
+After U10's complete evidence seal was committed and reverse-verified at
+`7e9969d8c0e3374fd403315a5e79392257274e90`, the exact pinned U20 router
+passed its model-free evaluator and live-resource preflight. Both remote
+records were copied locally and byte-verified against their server SHA256:
+
+- `evidence_u20/eval_preflight_u20.json`:
+  `f1d0e22dc406ab0c3b40e74c5e325039138bf02be07b7378badcc897a8a93faf`
+- `evidence_u20/eval_resource_preflight_u20.json`:
+  `9b7c87dc77f4da5f5695a10d676b08e512395fa92f9d36bf75d2da667e1f8ea3`
+
+The frozen 40-key manifest and U20 compatibility export identities passed;
+20/20 source and SIF hashes were verified; the teacher-only guideline is not
+in student inputs. No model was instantiated and model calls, generation,
+optimizer, critic, and teacher counters are all zero. The live snapshot had
+all eight GPUs idle, free disk `1,544,208,908,288` bytes, and projected free
+disk `1,216,458,908,288` bytes after reserved checkpoints, above the
+`1,100,000,000,000`-byte guard. U20 authorization and endpoint output were
+absent at preflight.
+
+Next: commit and GitHub reverse-verify these U20 preflight/resource records
+and the updated SHA manifests. Then create a distinct U20 one-shot
+authorization bound to that reverse-verified commit and the exact U20
+router/preflight/resource/manifest/Protocol 162 hashes. Reverse-verify and
+sync that authorization before invoking exactly one U20 40-key endpoint.
+No retry, training rerun, TASK04, blind, or Terminal-Bench.
