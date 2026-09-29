@@ -132,3 +132,31 @@ The complete 18-file hash inventory is
 `acc098a3dfbe618fa2bae07aeafe9eba925bd77226573fb07875023d3389375e`). The
 combined live-prelaunch, wall-time, and runtime-bundle inventory is
 `manifests/TASK04_PRELAUNCH_HASHES_927e1ae.txt`.
+
+## 2026-09-30 separate TASK04 model-call authorization
+
+After the prelaunch evidence was committed and reverse-verified at
+`4ff68482977ef3ec90501e615f3896acfcc00cef`, a separate
+`TASK04_MODEL_CALL_AUTHORIZED` payload was committed on GitHub main at
+`7aefd1133a51a78bf97a6529ba39101a4d1373bb`. Its SHA256 is
+`4b6ac8676549083a19dafa63f2f9d9c772518aaad1583430a3ea2772608d261e`; the
+reverse-fetched GitHub blob matched the local bytes, and those exact bytes
+were copied to the launcher-required server path
+`/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/TASK04_MODEL_CALL_AUTHORIZED.json`, where SHA256 matched again.
+The authorization binds the frozen TASK04 premodel manifest, prelaunch audit,
+runtime-bundle hash inventory, TASK03 source manifest, and endpoint manifest.
+Its only allowed arms are LR-LOW (`5e-7`) then conditional LR-HIGH (`2e-6`),
+each 10 updates / 160 fresh rollouts / one 40-key endpoint. It forbids retries,
+resume, extra LR, seeds, and optional experiments.
+
+Immediately before launch, `lh4090-node031` reported `/mnt/data` available
+space `1,544,202,022,912` bytes. Reserving the full
+`409,625,000,000` bytes projects `1,134,577,022,912` bytes free, which is
+`34,577,022,912` above the 1.1 TB guard. All eight RTX 4090s had 0 MiB; the
+compute-app list and TASK03/TASK04 trainer process scan were empty; all LR-LOW
+run/endpoint/compatibility targets remained absent. The copied authorization
+file is verified, but the frozen launcher must still perform its own fresh
+GPU/disk/output/process gate and stop if it fails. At this point no TASK04
+model call, rollout, update, critic, teacher, or evaluation has occurred.
+Only the single LR-LOW launch is next; LR-HIGH remains gated on the completed
+and reverse-verified LR-LOW seal.

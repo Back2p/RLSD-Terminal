@@ -1185,3 +1185,36 @@ input, audit, runtime, and resource hashes. Reverse-verify that authorization,
 sync and re-hash it on the server, and let the frozen launcher perform a fresh
 one-shot resource gate. Only then start LR-LOW. No retry/resume and no LR-HIGH
 until LR-LOW is complete and reverse-verified.
+
+## 2026-09-30 TASK04 model-call authorization and fresh server check
+
+The separate `TASK04_MODEL_CALL_AUTHORIZED` payload is on GitHub main at
+`7aefd1133a51a78bf97a6529ba39101a4d1373bb`, SHA256
+`4b6ac8676549083a19dafa63f2f9d9c772518aaad1583430a3ea2772608d261e`. Its
+local bytes matched the reverse-fetched `origin/main` blob exactly. It binds
+the frozen TASK04 premodel manifest, fresh model-free audit, wall-time
+forecast, verified 18-file execution-bundle inventory, TASK03 source
+manifest, and frozen endpoint manifest. The exact auth bytes were copied to
+the required server status path and re-hashed there; the remote SHA matches.
+
+The auth permits only LR-LOW (`5e-7`) then conditionally LR-HIGH (`2e-6`),
+each from pristine Qwen3-8B, seed17, 10 updates / 160 fresh training rollouts,
+and one frozen 40-key endpoint. No retry/resume, extra LR/seed, blind,
+Terminal-Bench, or optional study is allowed. LR-HIGH requires a completed,
+eligible LR-LOW run and its GitHub-reverse-verified seal.
+
+Fresh remote check on `lh4090-node031`: `/mnt/data` free
+`1,544,202,022,912` bytes; full reservation `409,625,000,000`; projected
+free `1,134,577,022,912`, which is `34,577,022,912` above the 1.1 TB guard.
+All eight RTX 4090s were at 0 MiB; NVIDIA compute-app and TASK03/TASK04
+trainer scans were empty; LR-LOW run, endpoint, and compatibility outputs
+were absent. The unrelated AgentWorld proxy remains untouched.
+
+**Current stage: AUTHORIZED, NOT STARTED.** The copied auth is valid, but the
+frozen launcher still has to perform its own one-shot fresh GPU/disk/process/
+output gate. Immediately launch only LR-LOW through
+`/mnt/data/ywj/formal_v23_task04_execution_bundle/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_arm.sh`.
+If that fresh gate passes, it may start the single frozen 10-update arm. If
+any gate fails, preserve evidence and stop; do not retry. At this status,
+TASK04 model calls, generation requests, optimizer updates, endpoints, critic
+calls, and teacher forwards remain **zero**.
