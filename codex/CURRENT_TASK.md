@@ -874,3 +874,25 @@ GPUs were idle. The failure record is
 SHA256SUMS. Re-run the model-free preflight only with the exact interpreter
 and complete PYTHONPATH exported by frozen `runner/run_eval_task03.sh`; do
 not alter runtime files or protocol settings.
+
+The next U10 model-free preflight (attempt02) used the pinned Python and exact
+frozen launcher PYTHONPATH, passed identity/resource checks, and stopped before
+writing any target files because the new router called nonexistent
+`u5_router.write_new_json`. No model was instantiated; no generation,
+optimizer, critic, or teacher calls occurred; no preflight/resource/auth/run
+directory was created. The append-only failure record is
+`evidence_u10/eval_preflight_invocation_failure_attempt02.json`.
+
+The router now delegates both exclusive/fsync JSON writes to the frozen
+evaluator's `evaluator.write_new_json`. The updated router SHA256 is
+`f309bbf2ab1e31633171a12c728989f6f7129f0e68d844e1563802b9f9d951f0`; the
+updated test SHA256 is
+`b0cab44b1712252d7817747a1383a2608a2af616e31e4e1ee1b43a7b8ba9f05e`; and
+attempt02 failure-record SHA256 is
+`ea474be9cba9ffb23fb4a8dc29b6fecac26651e780d4843061e2c207aac9c32a`.
+The model-free/static suite passes 10/10, Python compilation passes, and
+`git diff --check` passes. These changes must be committed and reverse-
+verified before another preflight. Then use a unique remote copy of the
+committed router and its exact SHA, verify that all one-shot targets remain
+absent and live resource guards pass, and run only the U10 model-free
+preflight. No training rerun, endpoint retry, or TASK04 is authorized.

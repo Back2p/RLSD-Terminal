@@ -40,6 +40,8 @@ class FollowupEvalRouter162Tests(unittest.TestCase):
         self.assertEqual(calls[0].func.value.id, "evaluator")
         self.assertNotIn("LLM(", source)
         self.assertNotIn(".generate(", source)
+        self.assertNotIn("u5_router.write_new_json", source)
+        self.assertEqual(source.count("evaluator.write_new_json("), 2)
 
     def test_gate_e_hash_set_is_checkpoint_specific_and_complete(self) -> None:
         expected_names = {

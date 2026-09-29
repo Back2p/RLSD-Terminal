@@ -216,8 +216,8 @@ def model_free_preflight(update: int) -> dict[str, Any]:
     resource["status"] = f"TASK03_U{update}_COMPAT_EVAL_RESOURCE_PREFLIGHT_PASS"
     resource["checkpoint_update"] = update
     resource["endpoint_trajectories"] = 40
-    u5_router.write_new_json(Path(p["resource"]), resource)
-    u5_router.write_new_json(Path(p["preflight"]), report)
+    evaluator.write_new_json(Path(p["resource"]), resource)
+    evaluator.write_new_json(Path(p["preflight"]), report)
     return {
         "status": f"TASK03_U{update}_COMPAT_ENDPOINT_MODEL_FREE_PREFLIGHT_PASS",
         "checkpoint_update": update,
