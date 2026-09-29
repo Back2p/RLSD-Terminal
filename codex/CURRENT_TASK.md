@@ -896,3 +896,15 @@ verified before another preflight. Then use a unique remote copy of the
 committed router and its exact SHA, verify that all one-shot targets remain
 absent and live resource guards pass, and run only the U10 model-free
 preflight. No training rerun, endpoint retry, or TASK04 is authorized.
+
+Before invoking that model-free preflight, an outer SSH wrapper also failed
+at its SHA extraction guard (`bash: line 6: $1: unbound variable`), before the
+router was invoked. Its append-only record is
+`evidence_u10/eval_preflight_wrapper_failure_attempt03.json`, SHA256
+`15aa31bbe554f1ba0f4eadf6867ca41fdfba0b30b8aa72926c211bb7110dcff7`. A
+read-only check immediately afterward confirmed all four U10 one-shot targets
+were absent, all eight GPUs were at 0 MiB, and `/mnt/data` had
+1,544,212,107,264 bytes free. No model/generation/optimizer/critic/teacher
+call occurred. Continue only after committing and reverse-verifying this
+record and manifest update; use `cut -d ' ' -f1` (not an awk `$1` expression
+under remote `set -u`) for the remote router hash guard.
