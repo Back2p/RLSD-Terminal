@@ -658,3 +658,19 @@ are explicitly unauthorized. The authorization file is not yet on the remote
 server; first commit and reverse-verify this payload and its SHA256SUMS entry,
 then record that verification before copying the authorization and launching
 the single eval. No model call has been made since Gate C.
+
+## 2026-09-29 TASK03 U5 Gate D authorization reverse verification — Protocol 162
+
+Authorization payload and updated `SHA256SUMS` are committed as
+`ce1934ffdcf4dd30076bb6aec3298694ada32bd3`. `HEAD` and fetched
+`origin/main` both resolve to that commit. All 19 SHA256 entries in the
+Protocol 162 evidence manifest were recomputed from the GitHub `origin/main`
+blobs and passed, including authorization JSON SHA256
+`713472d2445c68d70d10f9ea01d6e57a2d7837dc918c6b6d4c642c15dc0d906c`.
+
+The reverse-verified authorization has not yet been copied to the server;
+the U5 endpoint output root is still absent and endpoint model/generation
+requests remain 0. Next: commit and reverse-verify this status, copy the exact
+authorization bytes to the server, verify its SHA256, recheck all eight GPUs
+idle and the 1.1 TB projected disk guard, then run exactly one Protocol 162
+Gate D 40-key U5 endpoint evaluation. No training rerun and no TASK04.
