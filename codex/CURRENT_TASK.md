@@ -592,12 +592,27 @@ and endpoint output paths remained absent, and the original export was not
 modified. The failure record and resource snapshot are preserved separately;
 neither is overwritten by the next attempt.
 
-The router now uses distinct constants for BASE config identity and source
-U5-export config identity, and its next resource snapshot path is the unique
-`eval_resource_preflight_u5_attempt02.json`. A static regression test guards
-the two expected hashes, the route comparison, exclusive attempt paths, and
-absence of a generation call site. Next: commit and reverse-verify this
-correction/evidence, then run only the fresh model-free preflight. If it
+The router correction and first adapter failure record were committed and
+reverse-verified in `6476ad1f7cfe9b7d4d5fe9179b0af66585aa69f1`. Static
+regression tests pass 3/3. The first fresh attempt02 preflight then stopped
+before model initialization because the SSH invocation omitted the exact
+`PYTHONPATH` exported by frozen `runner/run_eval_task03.sh`, yielding
+`ModuleNotFoundError: No module named 'terminal_rlsd'`. This was an invocation
+environment defect; the frozen launcher supplies the required runtime paths.
+Its resource snapshot is preserved at
+`eval_resource_preflight_u5_attempt02.json` (SHA256
+`2a8d00062dfc1ae247ebc5f529181ddc184715bdd7dc71fe1bf0adcbd15f23f7`). A
+separate failure record preserves the error. At the subsequent 04:45:04 UTC
+read-only check, all eight GPUs were idle, `/mnt/data` free space was
+1,609,773,232,128 bytes, and eval preflight, authorization, and endpoint
+output paths were absent. Model/generation calls, optimizer updates, critic
+calls, teacher forwards remained 0; original exports were untouched.
+
+The next router resource snapshot uses the exclusive path
+`eval_resource_preflight_u5_attempt03.json`. Its model-free invocation must
+reproduce the exact `PYTHONPATH` from the frozen launcher. The correction,
+attempt02 failure evidence, and attempt02 resource snapshot must first be
+committed and reverse-verified. Then run only this model-free preflight. If it
 passes, seal and reverse-verify the preflight plus the explicit single-U5
 endpoint authorization before the one 40-key evaluation. No training rerun,
 no retry of Gate C, and no TASK04.
