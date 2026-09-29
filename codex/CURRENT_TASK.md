@@ -571,3 +571,33 @@ evidence is awaiting its GitHub commit and reverse-fetch/hash verification.
 Only after that succeeds may the one fresh frozen U5 40-trajectory endpoint
 evaluation proceed. Do not rerun training, retry Gate C, reuse the failed
 original U5 attempt, or start TASK04.
+
+## 2026-09-29 TASK03 U5 eval-router preflight correction — Protocol 162
+
+Gate C evidence is sealed and reverse-verified in commit
+`04a41005293b38b0b93776c5c61013a51dfa5cda`. The first model-free
+compatibility-evaluator preflight stopped before model initialization because
+the new router compared the trained U5 export's config hash
+(`a0d9d1b1...658350a8`) with the pristine BASE model config hash
+(`f7c4eadf...447c30`). These are expected to differ. This was an adapter
+preflight-code defect, not a checkpoint, tokenizer, runtime, or experiment
+failure. The preserved attempt01 resource snapshot records all eight GPUs at
+0 MiB, free `/mnt/data` 1,609,773,256,704 bytes, and projected free space
+1,282,023,256,704 bytes (>1.1 TB guard). The exact resource snapshot SHA256 is
+`ab86f0d5bc7231ad4d218dcdaecbf806787a9a1ee7c394abab1285c7d81c2316`.
+
+No model was instantiated; generation/model calls, optimizer updates, critic
+calls, and teacher forwards were all 0. The eval preflight, authorization,
+and endpoint output paths remained absent, and the original export was not
+modified. The failure record and resource snapshot are preserved separately;
+neither is overwritten by the next attempt.
+
+The router now uses distinct constants for BASE config identity and source
+U5-export config identity, and its next resource snapshot path is the unique
+`eval_resource_preflight_u5_attempt02.json`. A static regression test guards
+the two expected hashes, the route comparison, exclusive attempt paths, and
+absence of a generation call site. Next: commit and reverse-verify this
+correction/evidence, then run only the fresh model-free preflight. If it
+passes, seal and reverse-verify the preflight plus the explicit single-U5
+endpoint authorization before the one 40-key evaluation. No training rerun,
+no retry of Gate C, and no TASK04.

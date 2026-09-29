@@ -20,9 +20,10 @@ COMPAT = ROOT / "compat_recovery_162/update_05_compat_export"
 RUN_DIR = ROOT / "compat_recovery_162/u5_endpoint_eval"
 PREFLIGHT = ROOT / "compat_recovery_162/eval_preflight_u5.json"
 EVIDENCE = ROOT / "compat_recovery_162/evidence_u5"
-RESOURCE_PREFLIGHT = EVIDENCE / "eval_resource_preflight_u5.json"
+RESOURCE_PREFLIGHT = EVIDENCE / "eval_resource_preflight_u5_attempt02.json"
 AUTHORIZATION = EVIDENCE / "TASK03_U5_COMPAT_EVAL_AUTHORIZED.json"
-BASE_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+BASE_MODEL_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+SOURCE_EXPORT_CONFIG_SHA256 = "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8"
 COMPAT_CONFIG_SHA256 = "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393"
 EXPECTED_FROZEN_EVALUATOR_SHA256 = "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476"
 EXPECTED_ADAPTER_SHA256 = "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051"
@@ -151,7 +152,7 @@ def prepare_report(evaluator: Any) -> tuple[dict[str, Any], list[dict[str, Any]]
         raise RuntimeError("frozen N20 environment adapter hash changed")
     if sha256_file(COMPAT / "config.json") != COMPAT_CONFIG_SHA256:
         raise RuntimeError("compatibility-copy config hash changed")
-    if sha256_file(ROOT / "runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy/config.json") != BASE_CONFIG_SHA256:
+    if sha256_file(ROOT / "runs/task03_grpo_seed17_fullft_20updates/exports/global_step_5/policy/config.json") != SOURCE_EXPORT_CONFIG_SHA256:
         raise RuntimeError("original U5 export config changed")
 
     compat_manifest = json.loads((EVIDENCE / "compat_export_file_hashes_u5.json").read_text())
@@ -167,12 +168,12 @@ def prepare_report(evaluator: Any) -> tuple[dict[str, Any], list[dict[str, Any]]
     report["evaluator_script_sha256"] = sha256_file(evaluator_path)
     report["adapter_module_sha256"] = sha256_file(adapter_path)
     report["model_config_sha256"] = COMPAT_CONFIG_SHA256
-    report["base_model_config_sha256"] = BASE_CONFIG_SHA256
+    report["base_model_config_sha256"] = BASE_MODEL_CONFIG_SHA256
     report["compatibility_copy_metadata_diff_sha256"] = sha256_file(EVIDENCE / "metadata_only_diff_u5.json")
     report["compatibility_copy_file_manifest_sha256"] = sha256_file(EVIDENCE / "compat_export_file_hashes_u5.json")
     report["evaluation_model_identity"]["checkpoint_identity"] = "TASK03_GRPO_UPDATE_5"
     report["evaluation_model_identity"]["compatibility_metadata_only"] = True
-    report["evaluation_model_identity"]["original_export_config_sha256"] = BASE_CONFIG_SHA256
+    report["evaluation_model_identity"]["original_export_config_sha256"] = SOURCE_EXPORT_CONFIG_SHA256
     report["evaluation_model_identity"]["compat_export_config_sha256"] = COMPAT_CONFIG_SHA256
     report["compatibility_evaluation_run_dir"] = str(RUN_DIR)
     if not RESOURCE_PREFLIGHT.is_file():
