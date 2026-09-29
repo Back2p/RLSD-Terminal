@@ -1,0 +1,210 @@
+{
+  "arm_runtime_pythonpath_order": {
+    "lr_high": [
+      "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/lr_high",
+      "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime",
+      "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime",
+      "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+    ],
+    "lr_low": [
+      "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/lr_low",
+      "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime",
+      "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime",
+      "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+    ]
+  },
+  "builder_sha256": "6e35dc0dd75e9eaab9e8be91697a854aa7b100a3133382c8a2499f83832ef684",
+  "canonical_training_trajectories_per_arm": 160,
+  "checkpoint_steps": [
+    10
+  ],
+  "config_diff_allowlist": [
+    "/data/train_data/0",
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/policy/optimizer_config/lr",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/checkpoint_steps",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "config_diff_paths": {
+    "lr_high": [
+      "/data/train_data/0",
+      "/trainer/ckpt_path",
+      "/trainer/export_path",
+      "/trainer/policy/optimizer_config/lr",
+      "/trainer/project_name",
+      "/trainer/run_name",
+      "/trainer/turn_credit/accounting_path",
+      "/trainer/turn_credit/checkpoint_steps",
+      "/trainer/turn_credit/optimizer_event_path",
+      "/trainer/turn_credit/provenance_path"
+    ],
+    "lr_low": [
+      "/data/train_data/0",
+      "/trainer/ckpt_path",
+      "/trainer/export_path",
+      "/trainer/policy/optimizer_config/lr",
+      "/trainer/project_name",
+      "/trainer/run_name",
+      "/trainer/turn_credit/accounting_path",
+      "/trainer/turn_credit/checkpoint_steps",
+      "/trainer/turn_credit/optimizer_event_path",
+      "/trainer/turn_credit/provenance_path"
+    ]
+  },
+  "critic_calls_at_build": 0,
+  "derived_row_count": 40,
+  "derived_row_indices": [
+    0,
+    39
+  ],
+  "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "files_excluding_this_manifest": [
+    {
+      "path": "configs/lr_high_resolved.json",
+      "sha256": "a5da7aa90d41bc0aec57ac5e49fb474e3c3c97ef7c6ddb38b8e49860e23ea1b5",
+      "size_bytes": 10288
+    },
+    {
+      "path": "configs/lr_low_resolved.json",
+      "sha256": "5225bcaabd8f142548d76e0f973d35263186b8d0008e7537af7f2bea276d343d",
+      "size_bytes": 10281
+    },
+    {
+      "path": "data/task04_train_seed17_first10.parquet",
+      "sha256": "14451d32feb9a80320e328b01263d60fef2a32063592c5ccdf4404a27ca4fe2c",
+      "size_bytes": 81547
+    },
+    {
+      "path": "manifests/task04_rollout_seed_map.json",
+      "sha256": "2a74b6db1cc67e3d3dd0b834eaccbc9e4a2b98f587b2e30cc126f039cd17c695",
+      "size_bytes": 297680
+    },
+    {
+      "path": "manifests/task04_train_rows_manifest.json",
+      "sha256": "a3467d49285d3ebafd4c7446e401ff63758afca12b95e6c54731b5aa87efde6a",
+      "size_bytes": 25919
+    },
+    {
+      "path": "manifests/task04_training_schedule.json",
+      "sha256": "a9f6b9cc1c25bc51bba71bbca19c0479197e0d034759f76871316f68344d1d3a",
+      "size_bytes": 34951
+    }
+  ],
+  "frozen_model_file_identity": [
+    {
+      "bytes": 728,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/config.json",
+      "sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+    },
+    {
+      "bytes": 239,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/generation_config.json",
+      "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+    },
+    {
+      "bytes": 1671853,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/merges.txt",
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+    },
+    {
+      "bytes": 3996250744,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/model-00001-of-00005.safetensors",
+      "sha256": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+    },
+    {
+      "bytes": 3993160032,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/model-00002-of-00005.safetensors",
+      "sha256": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+    },
+    {
+      "bytes": 3959604768,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/model-00003-of-00005.safetensors",
+      "sha256": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+    },
+    {
+      "bytes": 3187841392,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/model-00004-of-00005.safetensors",
+      "sha256": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+    },
+    {
+      "bytes": 1244659840,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/model-00005-of-00005.safetensors",
+      "sha256": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+    },
+    {
+      "bytes": 32878,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/model.safetensors.index.json",
+      "sha256": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc"
+    },
+    {
+      "bytes": 11422654,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/tokenizer.json",
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    {
+      "bytes": 9732,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/tokenizer_config.json",
+      "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    {
+      "bytes": 2776833,
+      "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B/vocab.json",
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "model_calls_at_build": 0,
+  "model_root": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "n20_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927",
+  "optimizer_updates_at_build": 0,
+  "protocol": 164,
+  "rollouts_per_task": 4,
+  "seed_map_entries": 1280,
+  "seed_map_unique_request_seeds": 1280,
+  "source_hashes": {
+    "base_model_config": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "environment_adapter": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+    "evaluation_manifest": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "evaluator_source": "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476",
+    "n20_training_parquet": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "resolved_config": "2a2b777056df69a0763490f51dd14803de30b6620d666d6b6679e167bf2bf7d3",
+    "rollout_seed_map": "df11628ac9430e4b0b481d60211f16b822a03d33a6949bd42fd6e81cdcea7c91",
+    "task03_premodel_manifest": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11",
+    "train_parquet": "7d7a2ecc1f86b893f4615656745dda47e6dcc13af10bc6c12e78caea173fe993",
+    "trainer_source": "fbd06f09062680a70f6a5f98b5d339978ae6343bc4138a1348a45f45909a456d",
+    "training_schedule": "bcd749501f15d3bedfcc7b8a77a3f4a416e1599faac0674a88fac49ef9e403d4"
+  },
+  "source_row_count": 80,
+  "source_runtime_pythonpath_order": [
+    "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime",
+    "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+    "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+    "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+  ],
+  "status": "TASK04_MODEL_FREE_INPUTS_BUILT_NO_MODEL_AUTHORIZATION",
+  "task03_root": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04",
+  "task04_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01",
+  "tasks_per_update": 4,
+  "teacher_forwards_at_build": 0,
+  "updates": 10
+}

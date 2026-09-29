@@ -1085,15 +1085,20 @@ The user has directed execution of the 2026-09-28 weekly plan. Continue with
 Protocol 163 as narrowly amended by Protocol 164 (`docs/164_TASK04_FINAL_ONLY_CHECKPOINT_AND_COMPATIBILITY_ADDENDUM.md`), a preregistered, budget-bounded three-point LR sensitivity contrast: reuse the already sealed TASK03 U10/LR=1e-6 reference and, subject to all gates, run exactly one fresh 10-update arm at LR=5e-7 and one at LR=2e-6. Both arms use the same pristine Qwen3-8B, seed17, N20 identities, first-10-update task/rollout seed schedule, and frozen 40-key endpoint. The 5e-6 arm is prospectively deferred by the storage/time budget. Protocol 164 requires final-only U10 checkpoint/export, metadata-only evaluation compatibility copies, and storage reservation for both checkpoint/export pairs plus both compatibility exports.
 
 **Current stage: TASK04_MODEL_FREE_PREPARATION. No new model calls are yet
-authorized.** First commit and reverse-verify the TASK03 final report and
-Protocol 163; produce immutable exact-hash configs, schedule, evaluator
-inputs, preflight evidence and isolated output roots; pass all model-free
-tests and fresh remote source/model/GPU/disk/process gates. Only then add a
-separate `TASK04_MODEL_CALL_AUTHORIZED` status record to main, bound to those
-verified hashes and authorizing exactly the two candidate LR arms and their
-two one-shot endpoints. Any identity/hash, config, runtime, resource, or
-shared-infrastructure mismatch stops before model instantiation. No retry or
-cleanup. Preserve unrelated server processes.
+authorized.** TASK03 report/Protocol 163 and Protocol 164 are present on main.
+The corrected TASK04 builder and its parent-directory regression are committed
+at `670257aa86da1aa7d0f872d14b8e985a63e86821`; its exact code/runtime files
+passed local/server reverse hash checks and the pinned remote model-free suite
+passed 17/17. The remote builder produced the sealed first-40-row Parquet,
+configs, schedule, seed map, and premodel manifest. The read-only model-free
+evaluator/resource preflight is recorded at
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_remote_model_free_preflight.json`;
+its copied artifacts matched remote hashes. No model was instantiated, and
+model calls, generation requests, optimizer updates, critic calls, teacher
+forwards, and evaluations remain zero. Do not create or infer a model-call
+authorization from this preparation record. Any identity/hash, config,
+runtime, resource, or shared-infrastructure mismatch stops before model
+instantiation. No retry or cleanup. Preserve unrelated server processes.
 
 After sealing TASK04, reassess the remaining mainline budget before any
 optional experiment. Do not start LoRA, another framework, extra seeds,
