@@ -122,11 +122,22 @@ before it.
   reseal.
 - The repaired bundle adds exactly the six source-controlled TASK03 test
   inputs as `TASK03_TEST_DEPENDENCY_FILES`, binds them by file SHA256, and
-  transfers to the isolated child root
+  was first transferred to the isolated child root
   `/mnt/data/ywj/formal_v23_task04_transport169/reseal_11ac82_task03deps_20260930`.
   Gate D/E accept that child root only when the dispatcher and wrapper are
   regular files below the dedicated Protocol169 root. The original transfer
   root remains unchanged as evidence of the initial Gate A failure.
+- Before any canary dispatch, a source review caught a stale diagnostic value
+  that described tmux creation—not the already-fsynced exclusive
+  `DISPATCH_CLAIM`—as the acceptance boundary. The emitted field is corrected
+  to `DISPATCH_CLAIM_exclusive_fsync` and regression-tested. The earlier A/B
+  passes are retained as historical records; A/B/C are rerun on the corrected
+  bundle before Gate D/E.
+- Current corrected-source transfer and evidence use the unique root
+  `/mnt/data/ywj/formal_v23_task04_transport169/reseal_d622_claim_boundary_20260930`
+  and inventory
+  `task04_execution_bundle_recovery169_claim_boundary_sha256.json`. Do not
+  dispatch canaries from either historical transfer root.
 
 ### Gate B — bundle and scientific invariance
 

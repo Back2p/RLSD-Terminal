@@ -244,6 +244,11 @@ class Recovery169DispatcherTests(unittest.TestCase):
     def test_dispatch_source_disables_scientific_v5_execution(self):
         self.assertFalse(dispatcher.V5_EXECUTION_ENABLED)
 
+    def test_reported_acceptance_boundary_is_the_durable_claim(self):
+        source = (SCRIPTS / "task04_lr_low_recovery169_dispatcher.py").read_text(encoding="utf-8")
+        self.assertIn('"remote_acceptance_boundary"] = "DISPATCH_CLAIM_exclusive_fsync"', source)
+        self.assertNotIn('"remote_acceptance_boundary"] = "unique_tmux_session_created"', source)
+
     def test_dispatch_root_is_confined_to_transport_root_or_isolated_child(self):
         source = (SCRIPTS / "task04_lr_low_recovery169_dispatcher.py").read_text(encoding="utf-8")
         self.assertIn("--transport-root", source)

@@ -1606,6 +1606,18 @@ create a new versioned isolated transfer root with the six test-input files
 bound in a new inventory, then rerun Gate A there. Do not overwrite the first
 attempt or mistake it for a Gate A pass.
 
+Before the canaries, source review found a stale dispatcher status label that
+reported tmux creation as the acceptance boundary. The actual protocol
+boundary is the exclusive fsynced `DISPATCH_CLAIM` created before tmux. The
+label and regression are corrected; previous dependency-closure A/B passes
+are retained as historical, and A/B/C must pass again on this corrected
+source before any Gate D/E canary.
+
+Use only corrected-source root
+`/mnt/data/ywj/formal_v23_task04_transport169/reseal_d622_claim_boundary_20260930`
+with inventory `task04_execution_bundle_recovery169_claim_boundary_sha256.json`.
+The earlier transfer roots remain preserved and must not dispatch Gate D/E.
+
 This task does **not** authorize creation or installation of
 `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, a V5 scientific launcher, Qwen/model
 loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,

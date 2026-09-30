@@ -308,7 +308,7 @@ def _remote_dispatch(args: argparse.Namespace) -> int:
     if decision["status"] == "REMOTE_DISPATCH_ACCEPTED":
         decision["session_name"] = name
         decision["identity_sha256"] = identity
-        decision["remote_acceptance_boundary"] = "unique_tmux_session_created"
+        decision["remote_acceptance_boundary"] = "DISPATCH_CLAIM_exclusive_fsync"
         decision["state_dir"] = str(state_dir)
         decision["utc"] = datetime.now(timezone.utc).isoformat()
         if args.response_delay_seconds:
