@@ -1361,3 +1361,38 @@ The runner then exited **1** at the shared trainer checkpoint guard: LR-LOW reso
 Per Protocol 165, the one-shot attempt is closed: **no retry/resume, no endpoint, no LR-HIGH, and no third authorization**. The raw run artifacts remain on the server under `/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low`; no cleanup occurred. Their hashes, exact counters, and failure evidence are indexed in [the one-shot result record](../docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_v2_one_shot_hard_stop_20260930.json) (Git blob `5e3b36a496af9f5a3766aafe9749cb5e2238b8a4`). After exit, no matching TASK03/TASK04 process remained and all eight GPUs were at 0 MiB.
 
 LR-HIGH and all other follow-on experiments remain unauthorized. Any future run would require a new explicit authorization and a separately reviewed engineering repair; do not resume this run.
+
+
+## 2026-09-30 TASK04 LR-LOW U1 hard stop → Protocol 166 recovery
+
+The V2 LR-LOW one-shot run is closed as an engineering failure, not a scientific LR result. It completed 16/160 canonical training rollouts, 99 generation-request attempts, and exactly one finite optimizer update, then hard-stopped before any checkpoint/export or endpoint because the effective runtime checkpoint contract was TASK03 `MILESTONE_STEPS=(5,10,20)` while the TASK04 resolved config froze `checkpoint_steps=[10]`.
+
+Evidence is sealed at main commit `ed75b989f6134df3b655e51ca16b67f4577b6620`. The failed run must remain untouched and excluded from efficacy comparisons. No resume is allowed.
+
+The root-cause class is the shadowed `task03_optimizer_contract` module name used by the frozen trainer at two runtime import sites. Protocol 164's final-only intent remains valid, but its module-shadowing implementation is retired for LR-LOW.
+
+A new narrow engineering recovery is defined by `docs/166_TASK04_LR_LOW_FINAL_ONLY_CONTRACT_RECOVERY.md`.
+
+Implementation already on main before this status:
+- unique LR-LOW contract module: `3d3941a87512039872fab3bf07e904ab9f9da412`;
+- bootstrap exact-two import-name rewrite: `f855805eaea2fb9d325c7cb061f6cd2abaeb0283`;
+- model-free regression coverage: `55984477ef6e652f3498db095f2114a31a3e58e5`;
+- Protocol 166: `3f6fcd0b5eeaa4802d9c914760b060ccc76feb10`.
+
+Continue without waiting for another Supervisor response through Protocol 166 Gates A-C only:
+1. reverse-fetch/hash-verify current main;
+2. run the full pinned TASK04 model-free suite;
+3. prove the frozen TASK03 trainer differs in compatibility bytes only by exactly two imports from `task03_optimizer_contract` to uniquely named `task04_lr_low_optimizer_contract`;
+4. prove the unique module resolves to `MILESTONE_STEPS=(10,)` and `FUTURE_ARM_PAIRS=1` even with TASK03 runtime earlier on `PYTHONPATH`;
+5. create a fresh LR-LOW recovery namespace/config with only operational path/run-label differences from the frozen LR-LOW scientific config;
+6. build/reseal a recovery launcher and execution bundle that accepts only a future V3 authorization and never reuses the failed `runs/lr_low` paths;
+7. perform a fresh host/GPU/process/disk/hash audit and preserve the full >=1.1 TB guard without cleanup;
+8. commit and reverse-verify all Gate A-C evidence.
+
+Only after Gates A-C pass may a new authorization `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3` be created and reverse-verified. It must bind the repaired bootstrap, unique contract, recovery config, recovery launcher/bundle, frozen data/seed/endpoint hashes, exact fresh resource audit, and unique recovery output roots.
+
+After that distinct V3 authorization is verified, exactly one fresh replacement LR-LOW run from pristine Qwen3-8B is allowed: LR=5e-7, seed17, same N20 first-ten-update schedule and seeds, 10 successful updates, 160/160 fresh rollouts, final-only U10 checkpoint/export, then one metadata-only compatibility copy and one frozen 40-key endpoint.
+
+The failed V2 U1 run is never resumed or merged into this replacement. Any hard gate failure after V3 launch stops execution; do not automatically issue V4.
+
+**LR-HIGH remains unauthorized.** No HIGH, extra LR/seed, TASK03 rerun, LoRA/framework, Hindsight/RLSD/SFT/flagship, Batch3, blind, Terminal-Bench, retry/resume, or cleanup is allowed.
