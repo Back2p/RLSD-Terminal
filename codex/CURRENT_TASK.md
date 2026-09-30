@@ -1249,3 +1249,49 @@ Any new gate failure after V2 authorization is a hard stop; do not issue another
 **LR-HIGH remains unauthorized.** Do not start it after LR-LOW automatically. Report/seal LR-LOW first, refresh disk/time/resource budget, then wait for/record a separate LR-HIGH authorization.
 
 All other prohibitions remain: no TASK03 rerun, no LR=5e-6, extra seed, LoRA/framework, Hindsight/RLSD/SFT/flagship, Batch3, blind, Terminal-Bench, cleanup, retry, or resume.
+
+## 2026-09-30 Protocol165 Gates A/B/C status
+
+Fetched and fast-forwarded the clean local checkout to authoritative GitHub
+main `d532617ffcc2b90b5c94acf88047a1a0bfc41d06`. The source/test and the
+remote pinned-Python regression suite passed Gate A:
+- repaired launcher and regression test are from main commits
+  `50f68bff927c9094179fe2c2273f976ea16abf7a` and
+  `d4876f61978b13236d15bbfd8a3d4eebe7d7b3fa`;
+- 25 transferred tracked files matched their main-source SHA256 values;
+- TASK04 model-free suite passed 19/19 locally and 19/19 on the server's
+  pinned Python 3.12.14. The stable-bundle test first exposed a missing
+  model-free verifier dependency (18/19); the exact verifier from main was
+  added to the bundle and the complete stable-bundle suite then passed 19/19.
+  No scientific inputs/configs changed.
+- Gate A record:
+  `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_auth_schema_repair_gate_a.json`.
+
+Gate B refreshed only the stable execution bundle's repaired launcher,
+regression test, and required model-free live-verifier dependency. The 16
+remaining baseline files match the Protocol 163/164 bundle inventory; the
+three overlays match their main-source hashes. The composite 19-file inventory
+is `task04_execution_bundle_165_sha256.json`; server comparison passed 19/19,
+zero mismatches. Frozen configs, training Parquet, seed map, manifests,
+TASK03 trainer, and model-loader inputs were not rebuilt or edited.
+
+Gate C fresh live model-free audit passed on `lh4090-node031` at
+`2026-09-30T05:03:50.428618+00:00`. All 11 frozen source hashes, 12 Qwen3-8B
+loader files (16,397,431,693 bytes), six derived artifacts, and the 40-row
+TASK03 first-ten-update prefix passed. The 10-update/160-rollout schedule and
+1,280 unique rollout seeds matched. All eight RTX 4090s were at 0 MiB; no
+NVIDIA compute process or TASK03/TASK04 run was active; all eight candidate
+output roots were absent. `/mnt/data` free was `1,544,201,166,848` bytes;
+reservation was `409,625,000,000`; projected free was `1,134,576,166,848`,
+`34,576,166,848` above the 1.1 TB guard. No model runtime was imported or
+instantiated; all model/generation/update/critic/teacher/evaluation counters
+were zero. The unrelated AgentWorld proxy remains untouched. Remote and local
+audit SHA256 matched:
+`e2cc30d9c17aeea5813a427fc6ce87af626768afe339b63216452841d96aab44`.
+
+Gate records are ready to commit and reverse-verify before creating the new
+LR-LOW-only V2 authorization. The retired V1 authorization is not reused.
+LR-LOW remains unstarted; no V2 authorization has been created yet. After
+those records are committed and reverse-verified, create and reverse-verify
+one V2 authorization, copy exact bytes to the server, re-hash, then launch
+LR-LOW once. LR-HIGH remains unauthorized.
