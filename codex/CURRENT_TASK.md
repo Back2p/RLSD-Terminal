@@ -1830,3 +1830,37 @@ the branch as a fast-forward to `main` only if its base is still the recorded
 starting commit, then reverse-fetch `main` and verify every changed blob/SHA.
 Never stage or alter the two untracked Recovery166 inventory files. Stop after
 GitHub reverse verification.
+
+## 2026-10-01 — Protocol171 real-path model-free qualification
+
+The Protocol170 closeout above is historical and immutable. Its source-level
+real-path review found two operational gaps: the real scientific launcher must
+accept the exact already-created, auth-bound three-marker V5 dispatch state
+while keeping scientific output paths absent; and the trainer environment
+must restore the exact ordered Protocol167/V4 Python/runtime environment. The
+scope is now Protocol171 only:
+`docs/171_TASK04_LR_LOW_V5_REAL_PATH_MODEL_FREE_QUALIFICATION.md`.
+
+Starting main is `df1a1c3f9c2d94ccb98d697ff356f713d6b33347`. Repair and test the
+shared real-path marker validator, bind both shell and Python launcher hashes
+through dispatcher/wrapper markers, restore one shared frozen runtime env
+builder, and preserve future operational runner/GPU/exit evidence. Keep the
+existing seven Protocol170 config pointers and every scientific input exactly
+unchanged; do not create or install any real V5 authorization.
+
+Execute only Protocol171 Gates A–E: full pinned Python 3.12.14 test suite;
+bundle/config/runtime parity reseal; real-shaped marker state in an isolated
+synthetic Gate C namespace through the exact launcher validator; exact
+Python/PYTHONPATH/bootstrap/TASK03 import qualification with no model/runtime
+initialization; and a fresh live host/GPU/process/disk plus immutable V2/V3/V4
+audit. No cleanup; preserve the unrelated registry-proxy tmux session and the
+two untracked Recovery166 inventory files. Commit/push/reverse-verify all
+source and evidence against GitHub `main` only while it remains descended from
+the Protocol170 baseline.
+
+This scope does **not** authorize V5 authorization creation/installation,
+execution-switch enablement, V5 dispatch, Qwen/model loading, generation,
+training, optimizer, critic, teacher, endpoint/evaluation, LR-HIGH/V6, resume,
+or cleanup. All model counters must remain zero. Once Gates A–E pass and every
+changed GitHub blob/SHA has been reverse-verified, report the source/evidence
+hashes and stop for separate Supervisor authorization.

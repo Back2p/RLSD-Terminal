@@ -260,6 +260,13 @@ def run_v5_scientific(args: argparse.Namespace) -> int:
     if canonical_auth_sha != args.auth_sha256:
         raise SystemExit("real V5 authorization canonical SHA256 mismatch")
     bundle = Path(args.bundle_root).resolve(strict=True)
+    scientific_python_launcher = bundle / "scripts/formal_v23/task04_lr_low_recovery170_launcher.py"
+    if not _contained(scientific_python_launcher, bundle / "scripts/formal_v23"):
+        raise SystemExit("scientific Python launcher is outside the sealed bundle")
+    if not args.scientific_python_launcher_sha256 or not _is_sha256(args.scientific_python_launcher_sha256):
+        raise SystemExit("real V5 dispatch lacks a valid scientific Python launcher SHA256")
+    if file_sha256(scientific_python_launcher) != args.scientific_python_launcher_sha256:
+        raise SystemExit("scientific Python launcher SHA256 mismatch")
     bindings = real_v5_bindings(bundle)
     validate_real_v5_authorization(
         auth,
@@ -288,6 +295,7 @@ def run_v5_scientific(args: argparse.Namespace) -> int:
         "dispatcher_sha256": args.dispatcher_sha256,
         "wrapper_sha256": args.wrapper_sha256,
         "launcher_sha256": args.launcher_sha256,
+        "scientific_launcher_python_sha256": args.scientific_python_launcher_sha256,
         "fixed_session_name": f"task04_lr_low_v5_{canonical_auth_sha[:16]}",
         "run_namespace": str(state_dir),
         "host": "lh4090-node031",
@@ -344,6 +352,7 @@ def main() -> int:
     parser.add_argument("--dispatcher-sha256", required=True)
     parser.add_argument("--wrapper-sha256", required=True)
     parser.add_argument("--launcher-sha256", required=True)
+    parser.add_argument("--scientific-python-launcher-sha256")
     parser.add_argument("--executor-seconds", type=float, default=1.0)
     parser.add_argument("--session-hold-seconds", type=float, default=5.0)
     parser.add_argument("--fixture-only", action="store_true")

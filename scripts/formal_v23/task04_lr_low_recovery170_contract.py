@@ -137,7 +137,7 @@ def real_v5_bindings(bundle_root: Path) -> dict[str, str]:
     task04 = TASK04_ROOT
     paths = {
         "recovery_resolved_config_sha256": evidence / "configs/lr_low_recovery170_v5_resolved.json",
-        "execution_bundle_inventory_sha256": evidence / "manifests/task04_execution_bundle_recovery170_sha256.json",
+        "execution_bundle_inventory_sha256": evidence / "manifests/task04_execution_bundle_recovery171_sha256.json",
         "task04_train_parquet_sha256": task04 / "data/task04_train_seed17_first10.parquet",
         "rollout_seed_map_sha256": task04 / "manifests/task04_rollout_seed_map.json",
         "endpoint_manifest_sha256": task03 / "manifests/task03_eval_manifest.json",
@@ -145,11 +145,19 @@ def real_v5_bindings(bundle_root: Path) -> dict[str, str]:
         "task03_trainer_sha256": task03 / "runtime/turn_credit_pilot_train.py",
         "protocol169_sha256": bundle / "docs/169_TASK04_LR_LOW_TRANSPORT_SAFE_DISPATCH_RECOVERY.md",
         "protocol170_sha256": bundle / "docs/170_TASK04_LR_LOW_V5_TRANSPORT_BRIDGE_MODEL_FREE.md",
+        "protocol171_sha256": bundle / "docs/171_TASK04_LR_LOW_V5_REAL_PATH_MODEL_FREE_QUALIFICATION.md",
+        "runtime_environment_contract_sha256": bundle / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_recovery171_runtime_environment_diff.json",
         "dispatcher_sha256": bundle / "scripts/formal_v23/task04_lr_low_recovery169_dispatcher.py",
         "wrapper_sha256": bundle / "scripts/formal_v23/task04_lr_low_recovery169_wrapper.py",
         "scientific_launcher_sha256": bundle / "scripts/formal_v23/launch_task04_lr_low_recovery170_v5.sh",
+        "scientific_launcher_python_sha256": bundle / "scripts/formal_v23/task04_lr_low_recovery170_launcher.py",
         "gate_c_audit_sha256": evidence / "status/task04_lr_low_recovery170_gate_c.json",
         "gate_d_canary_sha256": evidence / "status/protocol170_bridge_canaries/task04_lr_low_recovery170_gate_d.json",
         "gate_e_canary_sha256": evidence / "status/protocol170_bridge_canaries/task04_lr_low_recovery170_gate_e.json",
+        "gate_a_attestation_sha256": evidence / "status/task04_lr_low_recovery171_gate_a.json",
+        "gate_b_attestation_sha256": evidence / "status/task04_lr_low_recovery171_gate_b.json",
+        "gate_c_real_path_preflight_sha256": evidence / "status/task04_lr_low_recovery171_gate_c_real_path_preflight.json",
+        "gate_d_runtime_import_sha256": evidence / "status/task04_lr_low_recovery171_gate_d_runtime_import.json",
+        "gate_e_live_audit_sha256": evidence / "status/task04_lr_low_recovery171_gate_e_live_audit.json",
     }
     return {key: sha256_file(path) for key, path in paths.items()}

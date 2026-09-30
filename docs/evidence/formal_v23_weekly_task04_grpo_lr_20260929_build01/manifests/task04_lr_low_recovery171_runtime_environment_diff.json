@@ -1,0 +1,64 @@
+{
+  "differences": [],
+  "normalized_reference": {
+    "bootstrap_path": "<TASK04_BUNDLE>/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_train_bootstrap.py",
+    "bootstrap_sha256": "b8b596f1c22f4eb606128fa5709d6ac23555e52c67f99a8e66db2238c81cfa22",
+    "environment": {
+      "PYTHONPATH": [
+        "<TASK04_BUNDLE>/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime",
+        "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime",
+        "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+        "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+        "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+      ],
+      "PYTHONUNBUFFERED": "1",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+      "TASK03_TRAINER_SOURCE": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+      "TASK04_LR_ARM": "LR-LOW"
+    },
+    "pinned_python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "trainer_source": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+    "working_directory": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01"
+  },
+  "normalized_v5": {
+    "bootstrap_path": "<TASK04_BUNDLE>/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_train_bootstrap.py",
+    "bootstrap_sha256": "b8b596f1c22f4eb606128fa5709d6ac23555e52c67f99a8e66db2238c81cfa22",
+    "environment": {
+      "PYTHONPATH": [
+        "<TASK04_BUNDLE>/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime",
+        "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime",
+        "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+        "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+        "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+      ],
+      "PYTHONUNBUFFERED": "1",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+      "TASK03_TRAINER_SOURCE": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+      "TASK04_LR_ARM": "LR-LOW"
+    },
+    "pinned_python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "trainer_source": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+    "working_directory": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01"
+  },
+  "only_allowed_bundle_root_relocation": true,
+  "pythonpath_entry_count": 9,
+  "pythonpath_order_preserved": true,
+  "reference_launcher": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_low_recovery167.sh",
+  "reference_protocol": 167,
+  "reference_runner_sha256": "87b2928a7083407934d2f6b8e099f144739ab4aa7d8e96004b4113cfa93a2a43",
+  "report_schema": "TASK04_RECOVERY171_RUNTIME_ENVIRONMENT_DIFF_V1",
+  "status": "TASK04_RECOVERY171_RUNTIME_ENVIRONMENT_PARITY_PASS",
+  "trainer_environment_builder": "task04_lr_low_recovery171_runtime_env.build_trainer_environment",
+  "transport_only_additions_allowed": [
+    "TASK04_AUTH_SHA256"
+  ],
+  "v5_protocol": 171
+}

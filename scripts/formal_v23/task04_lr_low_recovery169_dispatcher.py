@@ -267,6 +267,14 @@ def _verify_file_sha(path: Path, expected: str) -> None:
         raise RuntimeError(f"SHA256 mismatch for {path}: {digest}")
 
 
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def _contained(path: Path, root: Path) -> bool:
     path = path.resolve(strict=True)
     root = root.resolve(strict=True)
@@ -452,12 +460,14 @@ def _remote_dispatch_v5_scientific(args: argparse.Namespace) -> int:
     dispatcher_path = Path(args.dispatcher).resolve(strict=True)
     wrapper = Path(args.wrapper).resolve(strict=True)
     launcher = Path(args.launcher).resolve(strict=True)
-    for path in (dispatcher_path, wrapper, launcher):
+    scientific_python_launcher = bundle / "scripts/formal_v23/task04_lr_low_recovery170_launcher.py"
+    for path in (dispatcher_path, wrapper, launcher, scientific_python_launcher):
         if not _contained(path, bundle):
             raise SystemExit(f"V5 executable is outside the sealed bundle: {path}")
     _verify_file_sha(dispatcher_path, args.dispatcher_sha256)
     _verify_file_sha(wrapper, args.wrapper_sha256)
     _verify_file_sha(launcher, args.launcher_sha256)
+    scientific_python_launcher_sha256 = _file_sha256(scientific_python_launcher)
     auth_path = Path(args.auth_file).resolve(strict=True)
     if auth_path != V5_AUTH.resolve() or auth_path.is_symlink():
         raise SystemExit("V5 authorization path is not the exact official path")
@@ -504,6 +514,7 @@ def _remote_dispatch_v5_scientific(args: argparse.Namespace) -> int:
             "dispatcher_sha256": args.dispatcher_sha256,
             "wrapper_sha256": args.wrapper_sha256,
             "launcher_sha256": args.launcher_sha256,
+            "scientific_launcher_python_sha256": scientific_python_launcher_sha256,
             "host": socket.gethostname(),
             "utc": datetime.now(timezone.utc).isoformat(),
             "fixed_session_name": name,
@@ -530,6 +541,7 @@ def _remote_dispatch_v5_scientific(args: argparse.Namespace) -> int:
             "--dispatcher-sha256", args.dispatcher_sha256,
             "--wrapper-sha256", args.wrapper_sha256,
             "--launcher-sha256", args.launcher_sha256,
+            "--scientific-python-launcher-sha256", scientific_python_launcher_sha256,
             "--bundle-root", str(bundle), "--auth-file", str(auth_path),
             "--auth-sha256", args.auth_sha256,
             "--launcher", str(launcher),
