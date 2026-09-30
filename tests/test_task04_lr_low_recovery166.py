@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts/formal_v23"))
 sys.path.insert(0, str(EVIDENCE / "runtime"))
 
 import build_task04_lr_low_recovery166_config as recovery_builder  # noqa: E402
+import build_task04_recovery166_bundle_inventory as inventory_builder  # noqa: E402
 from task04_lr_low_recovery166_contract import (  # noqa: E402
     AUTH_STATUS,
     EXPECTED_ARMS,
@@ -55,6 +56,33 @@ class Recovery166ConfigTests(unittest.TestCase):
         diff = set(recovery_builder.json_pointer_diff(recovery, altered))
         self.assertEqual(diff, {"/trainer/policy/optimizer_config/lr"})
         self.assertNotIn("/trainer/policy/optimizer_config/lr", recovery_builder.ALLOWED_JSON_POINTERS)
+
+
+class Recovery166BundleInventoryTests(unittest.TestCase):
+    def test_inventory_is_git_bound_and_excludes_its_own_hash(self):
+        source_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        record = inventory_builder.build_inventory(
+            ROOT, source_commit, "/tmp/formal-v23-task04-recovery166-test-bundle"
+        )
+        paths = {item["path"] for item in record["files"]}
+        self.assertEqual(record["status"], "TASK04_RECOVERY166_EXECUTION_BUNDLE_HASH_VERIFIED")
+        self.assertEqual(record["source_git_commit"], source_commit)
+        self.assertEqual(record["verified_file_count"], len(paths))
+        self.assertIn("scripts/formal_v23/build_task04_recovery166_bundle_inventory.py", paths)
+        self.assertIn(
+            "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_low_recovery166_resolved.json",
+            paths,
+        )
+        self.assertNotIn(inventory_builder.INVENTORY_RELATIVE, paths)
+        for item in record["files"]:
+            self.assertEqual(len(item["sha256"]), 64)
+            self.assertEqual(len(item["git_blob_sha"]), 40)
 
 
 class Recovery166AuthorizationTests(unittest.TestCase):
