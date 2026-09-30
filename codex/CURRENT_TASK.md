@@ -1467,3 +1467,25 @@ canonical/raw SHA, copy the exact bytes to the distinct runtime path
 `status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json`, verify its SHA, then
 invoke the Protocol166 recovery launcher once. Do not resume V2, use the old
 V1/V2 auth slot, or launch HIGH. Any launcher hard-gate failure is terminal.
+
+## 2026-09-30 Protocol166 V3 invocation — HARD STOP before model
+
+The single V3 launcher invocation stopped in its fresh resource gate with
+`TypeError: projected_free_bytes() takes 2 positional arguments but 3 were
+given`. The recovery launcher passed the base-contract three-argument form
+to the LR-LOW wrapper, whose frozen signature accepts only two arguments.
+This occurred before resource-preflight fsync, fresh run-root creation,
+`RUN_STARTED`, trainer/bootstrap invocation, or model initialization.
+
+Read-only postcheck on `lh4090-node031` confirmed the V3 authorization SHA
+still matches; run, resource-preflight, endpoint, and compatibility paths are
+absent; no TASK03/TASK04 process or NVIDIA compute app is active; all eight
+RTX 4090s are at 0 MiB. Model calls, generation requests, optimizer updates,
+critic calls, teacher forwards, and evaluations remain zero. `/mnt/data`
+free was 1,544,191,410,176 bytes. Full details are sealed in
+`status/task04_lr_low_recovery166_v3_prelaunch_hard_stop.json`.
+
+Per Protocol 166, the V3 one-shot authorization is consumed by this hard-stop
+invocation. Preserve the V2 and V3 authorization/failure evidence and stop:
+**do not rerun the launcher, resume, create V4, or start LR-HIGH**. Any further
+attempt requires a new explicit authorization after separate review.

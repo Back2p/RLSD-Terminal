@@ -1,0 +1,33 @@
+{
+  "status": "TASK04_LR_LOW_RECOVERY166_V3_LAUNCH_HARD_STOP_PRE_MODEL",
+  "protocol": 166,
+  "observed_at_utc": "2026-09-30T11:15:49Z",
+  "host": "lh4090-node031",
+  "github_main_commit_with_v3_authorization": "b7afce6f8e8f5b3a3c1b7f209270ca7158e0ab56",
+  "v3_authorization_sha256": "eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096",
+  "recovery_launcher_sha256": "fb353ab4db946855da683ad018d2d8f4bc03b3eb2029011e6fd5f6b919596dfc",
+  "gate_c_audit_sha256": "c9f7ed2238845cb2a9374ca1e9350b550e6a6770d16dd424308bda730e0c0fdf",
+  "bundle_root": "/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166_c06f91a",
+  "invocation_count": 1,
+  "exception": "TypeError: projected_free_bytes() takes 2 positional arguments but 3 were given",
+  "cause": "The launcher imports the LR-LOW wrapper task04_lr_low_optimizer_contract.projected_free_bytes(free_disk_bytes, completed) but calls it with the base-contract three-argument signature (free, (), FUTURE_ARM_PAIRS).",
+  "failure_point": "Fresh launcher resource gate, before resource preflight fsync, run-root creation, RUN_STARTED, trainer/bootstrap invocation, or model initialization.",
+  "server_postcheck": {
+    "v3_authorization_sha256_matches": true,
+    "run_root_absent": true,
+    "resource_preflight_absent": true,
+    "endpoint_root_absent": true,
+    "compatibility_root_absent": true,
+    "matching_task_processes": [],
+    "compute_apps": [],
+    "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0],
+    "disk_free_bytes": 1544191410176
+  },
+  "model_calls": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluations": 0,
+  "protocol_disposition": "V3 one-shot authorization consumed by hard-stop invocation; preserve all evidence; no retry, resume, V4, or HIGH without new explicit authorization."
+}
