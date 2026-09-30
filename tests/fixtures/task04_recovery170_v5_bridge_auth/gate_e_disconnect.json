@@ -1,0 +1,15 @@
+{
+  "status": "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5",
+  "protocol": 170,
+  "model_free_fixture": true,
+  "fixture_namespace": "protocol170_v5_bridge_fixture",
+  "fixture_case_id": "gate_e_disconnect",
+  "science_execution_authorized": false,
+  "operation": "stdlib_fake_executor_only",
+  "model_calls": 0,
+  "generation": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluation": 0
+}

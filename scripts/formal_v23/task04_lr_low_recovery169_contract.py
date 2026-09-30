@@ -45,8 +45,10 @@ REQUIRED_BINDING_KEYS = {
     "premodel_manifest_sha256",
     "task03_trainer_sha256",
     "protocol169_sha256",
+    "protocol170_sha256",
     "dispatcher_sha256",
     "wrapper_sha256",
+    "scientific_launcher_sha256",
     "gate_c_audit_sha256",
     "gate_d_canary_sha256",
     "gate_e_canary_sha256",
@@ -78,6 +80,8 @@ def validate_v5_authorization(
     status = auth.get("status")
     if status in RETIRED_STATUSES or status != AUTH_STATUS:
         raise ValueError(f"authorization must be a future V5 LOW-only record, got {status!r}")
+    if auth.get("model_free_fixture") is True or "fixture_namespace" in auth or "fixture_case_id" in auth:
+        raise ValueError("model-free V5 fixture cannot authorize scientific execution")
     if auth.get("execution_order") != EXPECTED_EXECUTION_ORDER or auth.get("arms") != EXPECTED_ARMS:
         raise ValueError("V5 must authorize exactly LR-LOW at 5e-7")
     if auth.get("scope") != EXPECTED_SCOPE:

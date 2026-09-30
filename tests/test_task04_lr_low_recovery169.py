@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
@@ -18,6 +20,8 @@ import task04_lr_low_recovery169_dispatcher as dispatcher  # noqa: E402
 import task04_lr_low_recovery169_wrapper as wrapper  # noqa: E402
 import audit_task04_recovery169_remote as remote_audit  # noqa: E402
 import verify_task04_recovery169_bundle as bundle_verifier  # noqa: E402
+import task04_lr_low_recovery170_contract as protocol170_contract  # noqa: E402
+import task04_lr_low_recovery170_fake_executor as fake_executor  # noqa: E402
 
 
 class Recovery169AuthorizationContractTests(unittest.TestCase):
@@ -225,6 +229,11 @@ class Recovery169GateCCanaryHistoryTests(unittest.TestCase):
         self.assertFalse(dispatcher.is_matching_wrapper_process(status_query, identity))
         self.assertTrue(dispatcher.is_matching_wrapper_process(wrapper, identity))
         self.assertFalse(dispatcher.is_matching_wrapper_process(other_wrapper, identity))
+        v5_wrapper = wrapper.replace("--mode canary", "--mode v5")
+        v5_status_query = status_query.replace("--mode canary", "--mode v5")
+        self.assertTrue(dispatcher.is_matching_wrapper_process(v5_wrapper, identity, "v5"))
+        self.assertFalse(dispatcher.is_matching_wrapper_process(v5_wrapper, identity, "canary"))
+        self.assertFalse(dispatcher.is_matching_wrapper_process(v5_status_query, identity, "v5"))
 
     def test_inventory_covers_frozen_task03_test_inputs(self):
         from build_task04_recovery169_bundle_inventory import TASK03_TEST_DEPENDENCY_FILES
@@ -410,11 +419,13 @@ class Recovery169MarkerTests(unittest.TestCase):
                 dispatcher._atomic_create_json(path, {"status": "overwritten"})
             self.assertEqual(path.read_bytes(), before)
 
-    def test_wrapper_source_is_canary_only_and_does_not_call_science(self):
+    def test_wrapper_keeps_canary_path_and_only_fixture_subprocess_is_enabled(self):
         source = (SCRIPTS / "task04_lr_low_recovery169_wrapper.py").read_text(encoding="utf-8")
         self.assertIn("stdlib_sleep_only", source)
-        self.assertIn("canary-only", source)
-        self.assertNotIn("subprocess.run", source)
+        self.assertIn("def run_canary", source)
+        self.assertIn("run_v5_fixture", source)
+        self.assertIn("V5_EXECUTION_ENABLED = False", source)
+        self.assertIn("disabled before authorization/markers", source)
         self.assertNotIn("import torch", source)
         self.assertNotIn("import ray", source)
         self.assertNotIn("import vllm", source)
@@ -434,6 +445,165 @@ class Recovery169MarkerTests(unittest.TestCase):
         self.assertIn("--mode", orchestrator)
         self.assertNotIn("launch_task04_lr_low_recovery167.sh", orchestrator)
         self.assertNotIn("TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5.json", orchestrator)
+
+
+class Recovery170BridgeTests(unittest.TestCase):
+    def test_future_v5_config_is_exactly_seven_operational_pointers(self):
+        from build_task04_recovery170_config import BASE_SHA256, build, diff_pointers
+
+        evidence = ROOT / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01"
+        base_bytes = (evidence / "configs/lr_low_recovery167_resolved.json").read_bytes()
+        self.assertEqual(hashlib.sha256(base_bytes).hexdigest(), BASE_SHA256)
+        base = json.loads(base_bytes)
+        expected, report = build(base)
+        observed = json.loads((evidence / "configs/lr_low_recovery170_v5_resolved.json").read_text())
+        self.assertEqual(expected, observed)
+        diff = sorted(diff_pointers(base, observed))
+        self.assertEqual(diff, sorted(protocol170_contract.OPERATIONAL_POINTERS))
+        self.assertEqual(len(diff), 7)
+        self.assertTrue(report["only_operational_diff"])
+
+    def test_fixture_auth_is_rejected_by_real_authorization_validator(self):
+        auth = protocol170_contract.fixture_auth_payload("gate_d")
+        with self.assertRaisesRegex(ValueError, "fixture cannot authorize"):
+            protocol170_contract.validate_real_v5_authorization(
+                auth,
+                expected_sha256=protocol170_contract.canonical_sha256(auth),
+                actual_bindings={},
+                actual_output_roots=dict(protocol170_contract.EXPECTED_OUTPUT_ROOTS),
+            )
+
+    def test_all_synthetic_auth_files_match_the_fixture_contract(self):
+        fixture_dir = ROOT / protocol170_contract.FIXTURE_AUTH_REL
+        for case_id in protocol170_contract.FIXTURE_CASES:
+            with self.subTest(case_id=case_id):
+                observed = json.loads((fixture_dir / f"{case_id}.json").read_text())
+                self.assertEqual(observed, protocol170_contract.fixture_auth_payload(case_id))
+
+    def test_v5_launcher_rejects_resume_and_final_checkpoint_schedule_changes(self):
+        from task04_lr_low_recovery170_launcher import validate_no_resume
+
+        evidence = ROOT / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01"
+        config = json.loads((evidence / "configs/lr_low_recovery170_v5_resolved.json").read_text())
+        validate_no_resume(config)
+        resumed = json.loads(json.dumps(config))
+        resumed["trainer"]["resume_mode"] = "auto"
+        with self.assertRaisesRegex(RuntimeError, "resume is forbidden"):
+            validate_no_resume(resumed)
+        non_final = json.loads(json.dumps(config))
+        non_final["trainer"]["turn_credit"]["checkpoint_steps"] = [1, 10]
+        with self.assertRaisesRegex(RuntimeError, "final-only U10"):
+            validate_no_resume(non_final)
+
+    def test_v5_launcher_output_collision_check_is_executable(self):
+        from task04_lr_low_recovery170_launcher import assert_no_output_collisions
+
+        with tempfile.TemporaryDirectory() as directory:
+            absent = Path(directory) / "absent"
+            assert_no_output_collisions([absent])
+            absent.write_text("collision", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "output collision"):
+                assert_no_output_collisions([absent])
+
+    def test_v5_marker_order_checker_requires_claim_to_complete_order(self):
+        from run_task04_recovery170_canaries import verify_marker_order
+
+        names = (
+            "DISPATCH_CLAIM.json", "DISPATCH_ACCEPTED.json", "LAUNCHER_ENTERED.json",
+            "FAKE_EXECUTOR_EXECUTION.json", "EXECUTOR_EXIT.json", "CANARY_COMPLETE.json",
+        )
+        verify_marker_order({"marker_mtime_ns": dict(zip(names, range(100, 106)))}, names)
+        with self.assertRaisesRegex(AssertionError, "not strictly increasing"):
+            verify_marker_order({"marker_mtime_ns": dict(zip(names, reversed(range(100, 106))))}, names)
+
+    def test_real_v5_dispatch_and_wrapper_hard_stop_before_state_mutation(self):
+        with self.assertRaisesRegex(SystemExit, "disabled before DISPATCH_CLAIM"):
+            dispatcher._remote_dispatch_v5_scientific(argparse.Namespace(mode="v5", fixture_only=False))
+        with self.assertRaisesRegex(SystemExit, "disabled before authorization/markers"):
+            wrapper.run_v5_scientific(argparse.Namespace(mode="v5", fixture_only=False))
+        self.assertFalse(dispatcher.V5_EXECUTION_ENABLED)
+        self.assertFalse(wrapper.V5_EXECUTION_ENABLED)
+        from task04_lr_low_recovery170_launcher import V5_EXECUTION_ENABLED as launcher_enabled
+        self.assertFalse(launcher_enabled)
+        launcher = (SCRIPTS / "task04_lr_low_recovery170_launcher.py").read_text(encoding="utf-8")
+        self.assertIn("V5_EXECUTION_ENABLED = False", launcher)
+        self.assertIn("disabled before auth, resource checks, or output creation", launcher)
+
+    def test_fake_executor_nonzero_result_is_one_shot_and_counters_stay_zero(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture_root = Path(directory) / "fixture"
+            state = fixture_root / "gate_e_postaccept_failure"
+            identity = hashlib.sha256(b"fixture identity").hexdigest()
+            argv = [
+                "fake-executor", "--state-dir", str(state), "--identity-sha256", identity,
+                "--case-id", "gate_e_postaccept_failure", "--exit-code", "23",
+            ]
+            with mock.patch.object(fake_executor, "FIXTURE_ROOT", fixture_root), mock.patch.object(
+                fake_executor.socket, "gethostname", return_value="lh4090-node031"
+            ), mock.patch.object(sys, "argv", argv):
+                self.assertEqual(fake_executor.main(), 23)
+            marker_path = state / "FAKE_EXECUTOR_EXECUTION.json"
+            marker = json.loads(marker_path.read_text())
+            self.assertEqual(marker["execution_count"], 1)
+            self.assertEqual(marker["exit_code"], 23)
+            self.assertEqual(marker["model_calls"], 0)
+            self.assertEqual([path.name for path in state.iterdir()], ["FAKE_EXECUTOR_EXECUTION.json"])
+            duplicate = dispatcher.dispatch_once(
+                snapshot=lambda: dispatcher.Snapshot(claim_exists=True),
+                create_claim=lambda: self.fail("a post-acceptance failure cannot claim again"),
+                create_session=lambda: self.fail("a post-acceptance failure cannot create a session again"),
+            )
+            self.assertEqual(duplicate["status"], "ALREADY_ACCEPTED")
+
+    def test_preaccept_transport_failure_has_no_state_and_can_retry_once(self):
+        state = {"claim": False, "session_count": 0}
+        first = dispatcher.dispatch_once(
+            snapshot=lambda: dispatcher.Snapshot(claim_exists=state["claim"]),
+            create_claim=lambda: (False, "pre-accept transport unavailable"),
+            create_session=lambda: self.fail("pre-accept failure cannot create a session"),
+        )
+        self.assertEqual(first["status"], "NOT_ACCEPTED")
+        self.assertFalse(state["claim"])
+
+        def claim():
+            state["claim"] = True
+            return True, "exclusive claim fsynced"
+
+        def create_session():
+            state["session_count"] += 1
+            return True, "detached session created"
+
+        retried = dispatcher.dispatch_once(
+            snapshot=lambda: dispatcher.Snapshot(claim_exists=state["claim"]),
+            create_claim=claim,
+            create_session=create_session,
+        )
+        duplicate = dispatcher.dispatch_once(
+            snapshot=lambda: dispatcher.Snapshot(claim_exists=state["claim"]),
+            create_claim=claim,
+            create_session=create_session,
+        )
+        self.assertEqual(retried["status"], "REMOTE_DISPATCH_ACCEPTED")
+        self.assertEqual(duplicate["status"], "ALREADY_ACCEPTED")
+        self.assertEqual(state["session_count"], 1)
+
+    def test_task_process_audit_markers_cover_task03_task04_and_leave_proxy_unrelated(self):
+        from audit_task04_recovery170_remote import TASK_PROCESS_MARKERS
+
+        markers = tuple(item.lower() for item in TASK_PROCESS_MARKERS)
+        self.assertTrue(any(marker in "python task03_trainer.py" for marker in markers))
+        self.assertTrue(any(marker in "launch_task04_lr_low_recovery170_v5.sh" for marker in markers))
+        self.assertFalse(any(marker in "docker_registry_proxy_20260901" for marker in markers))
+
+    def test_protocol170_import_path_is_runtime_free(self):
+        command = (
+            f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); "
+            "import task04_lr_low_recovery169_dispatcher, task04_lr_low_recovery169_wrapper, "
+            "task04_lr_low_recovery170_contract, task04_lr_low_recovery170_fake_executor, task04_lr_low_recovery170_launcher; "
+            "assert not any(x == 'torch' or x == 'ray' or x.startswith('vllm') or x.startswith('transformers') for x in sys.modules)"
+        )
+        result = subprocess.run([sys.executable, "-B", "-c", command], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

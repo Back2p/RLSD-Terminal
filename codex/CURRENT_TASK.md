@@ -1750,3 +1750,16 @@ export. Commit the Gate A/B/C attestations, D/E evidence, and this closeout;
 reverse-fetch from GitHub `main`, verify every changed blob/hash, then stop.
 Do not create/install V5 authorization or launcher and do not start any
 scientific run without a separate future authorization.
+
+## 2026-09-30 — Protocol 170 authorized scope
+
+Starting `main` is `2509a0ca0a6118e2588ccc9f11107440ee08d505`. Execute only
+`docs/170_TASK04_LR_LOW_V5_TRANSPORT_BRIDGE_MODEL_FREE.md`: implement the
+model-free V5 operational config/launcher bridge, strict V5 dispatcher and
+wrapper integration, isolated synthetic-auth fixture/fake executor, tests,
+bundle reseal, and Gates A–E. Keep `V5_EXECUTION_ENABLED = False`; do not
+create/install a real V5 authorization or execute any scientific path. The
+fixture must use a namespace separate from official V5 auth/output roots and
+be rejected by the real authorization validator. After evidence is committed
+and reverse-verified from GitHub `main`, stop. Preserve the two untracked
+Recovery166 inventory files; do not stage or alter them.

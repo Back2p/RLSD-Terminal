@@ -1,0 +1,33 @@
+{
+  "allowed_json_pointers": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "base_config_sha256": "a374bd9dc5aaddd5a25a99bb6eb3bfa7dc63b9718af46112834aa6f43196cebc",
+  "changed_json_pointers": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "checkpoint_steps_10_only": true,
+  "h8_unchanged": true,
+  "lr_5e_7_unchanged": true,
+  "only_operational_diff": true,
+  "protocol": 170,
+  "qwen3_8b_unchanged": true,
+  "recovery_config_sha256": "0b5962097f843612ddce74b256ba41086d3f2f86786451169ff12b567ea15031",
+  "resume_disabled": true,
+  "rollouts_per_prompt_unchanged": true,
+  "seed17_unchanged": true,
+  "status": "TASK04_RECOVERY170_CONFIG_SCIENTIFIC_INVARIANCE_PASS",
+  "training_data_unchanged": true
+}
