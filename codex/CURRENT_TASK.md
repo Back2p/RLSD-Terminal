@@ -2019,3 +2019,23 @@ record; then preserve the old server authorization under a unique immutable
 path, install only the reverse-verified replacement bytes at the official
 path, and perform the fresh pre-dispatch read-only validation. No
 `DISPATCH_CLAIM` exists and all model/runtime counters remain zero.
+
+### Protocol172 replacement authorization reverse verification — 2026-10-01
+
+The new V5 authorization manifest was committed and reverse-fetched at
+`56202184a47ea423cb2bd7da41be65ee46ed2784` (GitHub `main` equals local
+HEAD). The exact reverse-fetched bytes have raw SHA256
+`11a1d1f83ea46d32618b847de988bb62bd0bf3a22e2cc944be382c37fcac0a4d` and
+canonical authorization SHA256
+`78c4f32dedf559f9092f479aae65d39c26c2a37a804099dae15bbb0ea2ba03fe`.
+On `lh4090-node031`, the pinned Python 3.12.14 validator recomputed all 23
+R2 bundle bindings and accepted the exact GitHub bytes; no torch/Ray/vLLM/
+transformers imports occurred. The old official server auth still has its
+original raw SHA256
+`157d2df1d40cf75280e86f3803a94ac61f89431836b0c4a204c550d6221698dd` and
+canonical SHA256
+`83ff7fa93f8028ff6d786f055ab188e548a76b23e291d132fd521be2d346f1e2`.
+It has not yet been replaced; no dispatch claim exists. Next: preserve those
+old server bytes under an exclusive immutable archival name, install only
+the reverse-verified new bytes at the official V5 path, and run the actual
+launcher read-only preflight immediately before the one authorized dispatch.
