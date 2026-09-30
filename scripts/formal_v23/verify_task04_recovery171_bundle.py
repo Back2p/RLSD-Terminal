@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
+import importlib
 import json
 import re
 import sys
@@ -13,7 +15,7 @@ from typing import Any
 
 
 EVIDENCE_REL = Path("docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01")
-INVENTORY_REL = EVIDENCE_REL / "manifests/task04_execution_bundle_recovery171_requalified_sha256.json"
+INVENTORY_REL = EVIDENCE_REL / "manifests/task04_execution_bundle_recovery172_v5_enabled_sha256.json"
 ENV_REPORT_REL = EVIDENCE_REL / "manifests/task04_lr_low_recovery171_runtime_environment_diff.json"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
@@ -26,11 +28,25 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def require_top_level_true(path: Path, name: str) -> None:
+    module = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    matches = []
+    for node in module.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == name for target in node.targets
+        ):
+            matches.append(node.value)
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == name:
+            matches.append(node.value)
+    if len(matches) != 1 or not isinstance(matches[0], ast.Constant) or matches[0].value is not True:
+        raise RuntimeError(f"{path.name} must assign {name} = True exactly once")
+
+
 def verify_bundle(root: Path, inventory_path: Path, expected_source_commit: str | None = None) -> dict[str, Any]:
     inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
     source_commit = inventory.get("source_git_commit")
-    if inventory.get("status") != "TASK04_RECOVERY171_EXECUTION_BUNDLE_HASH_VERIFIED" or inventory.get("protocol") != 171:
-        raise RuntimeError("Protocol171 inventory status/protocol mismatch")
+    if inventory.get("status") != "TASK04_RECOVERY172_ENABLED_EXECUTION_BUNDLE_HASH_VERIFIED" or inventory.get("protocol") != 172:
+        raise RuntimeError("Protocol172 enabled inventory status/protocol mismatch")
     if not isinstance(source_commit, str) or not HEX40.fullmatch(source_commit):
         raise RuntimeError("Protocol171 source commit is malformed")
     if expected_source_commit is not None and source_commit != expected_source_commit:
@@ -52,6 +68,7 @@ def verify_bundle(root: Path, inventory_path: Path, expected_source_commit: str 
         raise RuntimeError("Protocol171 inventory count mismatch")
     required = {
         "docs/171_TASK04_LR_LOW_V5_REAL_PATH_MODEL_FREE_QUALIFICATION.md",
+        "docs/172_TASK04_LR_LOW_V5_ENABLED_EXECUTION.md",
         "scripts/formal_v23/task04_lr_low_recovery170_launcher.py",
         "scripts/formal_v23/task04_lr_low_recovery169_dispatcher.py",
         "scripts/formal_v23/task04_lr_low_recovery169_wrapper.py",
@@ -127,15 +144,18 @@ def verify_bundle(root: Path, inventory_path: Path, expected_source_commit: str 
     )
     for source_path in switch_sources:
         source = source_path.read_text(encoding="utf-8")
-        if "V5_EXECUTION_ENABLED = False" not in source:
-            raise RuntimeError(f"V5 execution switch is not visibly hard-disabled: {source_path.name}")
+        require_top_level_true(source_path, "V5_EXECUTION_ENABLED")
     dispatcher_source = (root / "scripts/formal_v23/task04_lr_low_recovery169_dispatcher.py").read_text(encoding="utf-8")
-    if "V5_EXECUTION_ENABLED" not in dispatcher_source or "disabled before DISPATCH_CLAIM" not in dispatcher_source:
-        raise RuntimeError("V5 scientific dispatch is not guarded by the hard-disabled switch")
+    if "from task04_lr_low_recovery170_contract import" not in dispatcher_source or "V5_EXECUTION_ENABLED" not in dispatcher_source or "disabled before DISPATCH_CLAIM" not in dispatcher_source:
+        raise RuntimeError("V5 dispatcher must import and guard the Protocol170 contract switch")
+    contract_module = importlib.import_module("task04_lr_low_recovery170_contract")
+    dispatcher_module = importlib.import_module("task04_lr_low_recovery169_dispatcher")
+    if contract_module.V5_EXECUTION_ENABLED is not True or dispatcher_module.V5_EXECUTION_ENABLED is not contract_module.V5_EXECUTION_ENABLED:
+        raise RuntimeError("V5 dispatcher does not observe the enabled contract switch")
 
     return {
-        "status": "TASK04_RECOVERY171_BUNDLE_CONFIG_RUNTIME_PARITY_PASS",
-        "protocol": 171,
+        "status": "TASK04_RECOVERY172_ENABLED_BUNDLE_CONFIG_RUNTIME_PARITY_PASS",
+        "protocol": 172,
         "source_git_commit": source_commit,
         "inventory_sha256": sha256_file(inventory_path),
         "verified_file_count": len(verified),
@@ -150,7 +170,7 @@ def verify_bundle(root: Path, inventory_path: Path, expected_source_commit: str 
         "runtime_pythonpath_count": fresh_env_report["pythonpath_entry_count"],
         "runtime_pythonpath_order_preserved": fresh_env_report["pythonpath_order_preserved"],
         "qwen3_8b_lr_seed_data_h8_budget_final_only_resume_unchanged": True,
-        "v5_execution_switch_false_in_launcher_dispatcher_wrapper": True,
+        "v5_execution_switch_true_in_launcher_dispatcher_wrapper_contract": True,
         "v5_authorization_created": False,
     }
 

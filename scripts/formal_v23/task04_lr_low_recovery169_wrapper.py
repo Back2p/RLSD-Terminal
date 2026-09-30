@@ -20,7 +20,7 @@ from pathlib import Path
 TASK04_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 CANARY_ROOT = TASK04_ROOT / "status/protocol169_canary"
 V5_AUTH = TASK04_ROOT / "status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5.json"
-V5_EXECUTION_ENABLED = False
+V5_EXECUTION_ENABLED = True
 FIXTURE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport170/protocol170_v5_bridge_fixture")
 HEX64 = set("0123456789abcdef")
 
@@ -322,7 +322,11 @@ def run_v5_scientific(args: argparse.Namespace) -> int:
     })
     env = dict(os.environ)
     env["TASK04_AUTH_SHA256"] = args.auth_sha256
-    result = subprocess.run([str(Path(args.launcher).resolve())], env=env, check=False)
+    result = subprocess.run(
+        [str(Path(args.launcher).resolve()), "--bundle-root", str(bundle)],
+        env=env,
+        check=False,
+    )
     atomic_create_json(state_dir / "SCIENTIFIC_LAUNCHER_EXIT.json", {
         **common,
         "status": "PROTOCOL170_V5_SCIENTIFIC_LAUNCHER_EXITED",

@@ -12,7 +12,7 @@ import task04_lr_low_recovery169_contract as v5_contract
 
 
 PROTOCOL = 170
-V5_EXECUTION_ENABLED = False
+V5_EXECUTION_ENABLED = True
 TASK04_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04")
 TRANSPORT170_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport170")
@@ -137,7 +137,7 @@ def real_v5_bindings(bundle_root: Path) -> dict[str, str]:
     task04 = TASK04_ROOT
     paths = {
         "recovery_resolved_config_sha256": evidence / "configs/lr_low_recovery170_v5_resolved.json",
-        "execution_bundle_inventory_sha256": evidence / "manifests/task04_execution_bundle_recovery171_requalified_sha256.json",
+        "execution_bundle_inventory_sha256": evidence / "manifests/task04_execution_bundle_recovery172_v5_enabled_sha256.json",
         "task04_train_parquet_sha256": task04 / "data/task04_train_seed17_first10.parquet",
         "rollout_seed_map_sha256": task04 / "manifests/task04_rollout_seed_map.json",
         "endpoint_manifest_sha256": task03 / "manifests/task03_eval_manifest.json",

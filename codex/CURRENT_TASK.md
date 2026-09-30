@@ -1886,3 +1886,57 @@ evaluation, resume, HIGH/V6, or cleanup; those require separate authorization.
 ### Protocol171 Gate A platform repair
 
 The first pinned-host Gate A attempt on source `452261d18f84dc4714c259e28e94f08d47fbd3a3` ran 94 tests but had 7 setup errors: the new test hard-coded macOS `/private/tmp`, which is absent on Linux. Preserve its failed attestation; do not overwrite it or call it a pass. Use the platform-default temporary directory, preserve the old inventory as immutable history, and build a separately named requalified inventory for the repaired source before rerunning Gates A–E on a fresh exact-main bundle. This remains model-free Protocol171 work only; all V5/model actions stay unauthorized.
+
+## 2026-10-01 — Protocol172 V5 LR-LOW enablement and one-shot execution
+
+Latest authorized baseline: GitHub `main` at
+`2348835fdb3dcbc29484b320154253a21fdeeb76`, with Protocol171 Gates A–E
+passed and reverse-verified. The Supervisor has now explicitly authorized
+exactly one fresh TASK04 LR-LOW V5 scientific run. Follow
+`docs/172_TASK04_LR_LOW_V5_ENABLED_EXECUTION.md`; this supersedes Protocol171
+only for V5 enablement/execution.
+
+Permitted source changes are limited to the three V5 switch assignments
+(contract, scientific launcher, wrapper) changing `False` to `True`; the
+bundle verifier positively requiring all three enabled and checking that the
+dispatcher imports/observes the contract switch; and mechanical inventory
+filename/status/protocol metadata updates to the new immutable
+`task04_execution_bundle_recovery172_v5_enabled_sha256.json`. The sole
+additional wrapper launch correction is to pass `--bundle-root` with the
+sealed bundle path to the shell launcher, retaining the existing auth-SHA
+environment binding and marker order. Do not modify
+tests, dispatch/marker logic, validators, authorization schema, runtime env,
+trainer/bootstrap, resource projection, scientific config, optimizer,
+sampling, data, seed, output roots, or checkpoint logic. Preserve the prior
+Protocol171 inventory, all retired V2/V3/V4 evidence, and the two untracked
+Recovery166 inventory files.
+
+Create the enabled bundle at the unique
+`/mnt/data/ywj/formal_v23_task04_v5_execution_<SOURCE_SHA>/` path, commit and
+reverse-verify its inventory, then run only the prescribed pinned-Python
+model-free enablement smoke. No additional synthetic transport canary.
+Require the three switches and imported dispatcher value True, exact enabled
+inventory verification, unchanged zero-diff runtime environment and nine
+ordered PYTHONPATH entries, exactly seven pre-existing operational config
+pointers, `(10,)` LOW milestone, `FUTURE_ARM_PAIRS=1`, and no torch/Ray/vLLM/
+transformers import. Keep all model-related counters zero through this gate.
+
+After smoke PASS, create exactly one canonical
+`TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, bind it to the enabled bundle and
+Protocol169/170/171 evidence, commit/push/reverse-verify its canonical SHA and
+exact bytes, and install those bytes at the frozen V5 auth path. Recheck the
+host, eight idle RTX4090s, no TASK03/TASK04 process, absent official V5 output
+roots, unchanged V2/V3/V4 hashes, and fresh disk projection with the
+409625000000-byte reservation and 1100000000000-byte guard. No cleanup.
+
+Then perform one transport-safe V5 dispatch. `DISPATCH_CLAIM` is the durable
+consumption boundary. A transport retry is allowed only if independent
+read-only verification finds every acceptance signal absent; after any claim,
+never dispatch again, resume, or retry. Run only pristine Qwen3-8B, LR `5e-7`,
+seed17, H8, four rollouts/prompt, 10 updates/160 fresh rollouts, critic=0,
+teacher=0, final-only U10. On training success validate U10 export without
+model inference, make and verify the metadata-only compatibility copy, then
+run the single frozen 40-trajectory endpoint. Seal either success or accepted
+hard-stop evidence to GitHub and reverse-verify. Stop after the result seal;
+LR-HIGH/V6, all other training, extra seeds, cleanup, blind, and Terminal-
+Bench remain unauthorized.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a Git-blob-verified source inventory for Protocol171."""
+"""Create a Git-blob-verified enabled source inventory for Protocol172."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from typing import Any
 
 
 EVIDENCE_PREFIX = "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/"
-INVENTORY_RELATIVE = EVIDENCE_PREFIX + "manifests/task04_execution_bundle_recovery171_requalified_sha256.json"
+INVENTORY_RELATIVE = EVIDENCE_PREFIX + "manifests/task04_execution_bundle_recovery172_v5_enabled_sha256.json"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -36,12 +36,13 @@ def build_inventory(repo: Path, source_commit: str, bundle_root: str) -> dict[st
     tracked = git_output(repo, "ls-tree", "-r", "--name-only", source_commit).splitlines()
     required = (
         "docs/171_TASK04_LR_LOW_V5_REAL_PATH_MODEL_FREE_QUALIFICATION.md",
+        "docs/172_TASK04_LR_LOW_V5_ENABLED_EXECUTION.md",
         "scripts/formal_v23/task04_lr_low_recovery171_runtime_env.py",
         "tests/test_task04_lr_low_recovery171.py",
         "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_recovery171_runtime_environment_diff.json",
     )
     if any(path not in tracked for path in required):
-        raise ValueError("Protocol171 source commit lacks required protocol/test/runtime-contract/report files")
+        raise ValueError("Protocol172 source commit lacks required protocol/test/runtime-contract/report files")
     paths = sorted(path for path in tracked if path != INVENTORY_RELATIVE)
     files = []
     for rel in paths:
@@ -59,8 +60,8 @@ def build_inventory(repo: Path, source_commit: str, bundle_root: str) -> dict[st
             "sha256": sha256_file(path),
         })
     return {
-        "status": "TASK04_RECOVERY171_EXECUTION_BUNDLE_HASH_VERIFIED",
-        "protocol": 171,
+        "status": "TASK04_RECOVERY172_ENABLED_EXECUTION_BUNDLE_HASH_VERIFIED",
+        "protocol": 172,
         "source_git_commit": source_commit,
         "bundle_root": bundle_root,
         "inventory_excluded_from_self_hash": INVENTORY_RELATIVE,
