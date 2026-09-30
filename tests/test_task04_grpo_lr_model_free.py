@@ -27,6 +27,7 @@ sys.path.insert(0, str(BUILDER_DIR))
 import build_task04_grpo_lr_premodel as builder  # noqa: E402
 import task04_eval_dispatch  # noqa: E402
 import task04_optimizer_contract as contract  # noqa: E402
+import task04_train_bootstrap as task04_bootstrap  # noqa: E402
 
 
 class Task04OptimizerContractTests(unittest.TestCase):
@@ -178,6 +179,50 @@ class Task04OptimizerContractTests(unittest.TestCase):
             )
             self.assertIn(str(shim_dir / "task03_optimizer_contract.py"), result.stdout)
             self.assertIn(f"(10,) {future_pairs} ", result.stdout)
+
+    def test_lr_low_unique_contract_is_not_shadowed_by_task03_runtime(self):
+        env = os.environ.copy()
+        env["PYTHONPATH"] = os.pathsep.join(
+            (str(TASK03_RUNTIME), str(COMMON_RUNTIME))
+        )
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                "import pathlib, task04_lr_low_optimizer_contract as c; "
+                "print(pathlib.Path(c.__file__).resolve(), c.MILESTONE_STEPS, "
+                "c.FUTURE_ARM_PAIRS, c.projected_free_bytes(1544205721600, ()))",
+            ],
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn(
+            str(COMMON_RUNTIME / "task04_lr_low_optimizer_contract.py"),
+            result.stdout,
+        )
+        self.assertIn("(10,) 1 ", result.stdout)
+
+    def test_lr_low_bootstrap_rewrites_exact_two_contract_imports(self):
+        trainer = TASK03_EVIDENCE_ROOT / "runtime/turn_credit_pilot_train.py"
+        source = trainer.read_bytes()
+        self.assertEqual(
+            source.count(task04_bootstrap.LEGACY_IMPORT),
+            task04_bootstrap.EXPECTED_IMPORT_REPLACEMENTS,
+        )
+        patched = task04_bootstrap.build_lr_low_compat_trainer_bytes(source)
+        self.assertNotIn(task04_bootstrap.LEGACY_IMPORT, patched)
+        self.assertEqual(
+            patched.count(task04_bootstrap.LR_LOW_IMPORT),
+            task04_bootstrap.EXPECTED_IMPORT_REPLACEMENTS,
+        )
+        self.assertEqual(
+            source.replace(task04_bootstrap.LEGACY_IMPORT, task04_bootstrap.LR_LOW_IMPORT),
+            patched,
+        )
+        compile(patched, str(trainer), "exec")
 
     def test_bootstrap_pins_byte_identical_task03_trainer_source(self):
         trainer = (
