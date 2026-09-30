@@ -23,6 +23,7 @@ from typing import Callable, Iterable
 
 
 TASK04_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01")
+TRANSPORT_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169")
 CANARY_ROOT = TASK04_ROOT / "status/protocol169_canary"
 V5_DISPATCH_ROOT = TASK04_ROOT / "status/v5_dispatch"
 V5_AUTH = TASK04_ROOT / "status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5.json"
@@ -235,11 +236,15 @@ def _remote_dispatch(args: argparse.Namespace) -> int:
     state_dir = safe_state_dir(args.mode, Path(args.state_dir))
     if args.mode != "canary":
         raise SystemExit("only model-free canary dispatch is enabled")
+    transport_root = Path(args.transport_root).resolve(strict=True)
+    transport_base = TRANSPORT_ROOT.resolve(strict=True)
+    if transport_root != transport_base and transport_base not in transport_root.parents:
+        raise SystemExit("transport root must be the dedicated Protocol169 root or its isolated child")
     wrapper = Path(args.wrapper).resolve(strict=True)
-    if not str(wrapper).startswith("/mnt/data/ywj/formal_v23_task04_transport169/"):
+    if transport_root not in wrapper.parents:
         raise SystemExit("canary wrapper must be in the dedicated Protocol169 transfer root")
     dispatcher_path = Path(args.dispatcher).resolve(strict=True)
-    if not str(dispatcher_path).startswith("/mnt/data/ywj/formal_v23_task04_transport169/"):
+    if transport_root not in dispatcher_path.parents:
         raise SystemExit("dispatcher must be in the dedicated Protocol169 transfer root")
     _verify_file_sha(wrapper, args.wrapper_sha256)
     _verify_file_sha(dispatcher_path, args.dispatcher_sha256)
@@ -353,6 +358,7 @@ def main() -> int:
     dispatch.add_argument("--mode", choices=("canary", "v5"), required=True)
     dispatch.add_argument("--identity-sha256", required=True)
     dispatch.add_argument("--state-dir", required=True)
+    dispatch.add_argument("--transport-root", default=str(TRANSPORT_ROOT))
     dispatch.add_argument("--dispatcher", required=True)
     dispatch.add_argument("--dispatcher-sha256", required=True)
     dispatch.add_argument("--wrapper", required=True)

@@ -103,6 +103,30 @@ before it.
   imports; V5-disabled behavior; and frozen scientific config.
 - Preserve the Protocol167 two-argument disk projection contract and its
   equivalence/guard tests.
+- The first remote Gate A attempt on the initial 83-file transfer ran 65
+  tests and had 7 errors because the bundle omitted six frozen TASK03 files
+  read by the pinned TASK04 tests (resolved config, premodel manifest,
+  seed map, schedule, evaluator, and trainer source). This was a package
+  dependency-closure failure only: no Qwen/model/runtime was imported and no
+  scientific counter changed. Preserve that attempt as a non-PASS record;
+  repair by binding those exact six source files in a new inventory and use a
+  separate versioned transfer root so the original attempt is not overwritten.
+- Gate A runner must durably write its full result record with exclusive
+  create/fsync. A failed suite is evidence, not an instruction to edit the
+  old bundle in place.
+- The failed attempt's complete machine-readable runner output is preserved at
+  `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery169_gate_a_initial_raw_output.json`
+  (SHA256 `9031c26fda01b5ad0a911e67fb4d4397d15ee7d978c8f5e6cd7d7eeb85383dd0`).
+  The initial 83-file inventory and Gate B scientific-invariance attestation
+  are retained beside it; none is overwritten by the dependency-closure
+  reseal.
+- The repaired bundle adds exactly the six source-controlled TASK03 test
+  inputs as `TASK03_TEST_DEPENDENCY_FILES`, binds them by file SHA256, and
+  transfers to the isolated child root
+  `/mnt/data/ywj/formal_v23_task04_transport169/reseal_11ac82_task03deps_20260930`.
+  Gate D/E accept that child root only when the dispatcher and wrapper are
+  regular files below the dedicated Protocol169 root. The original transfer
+  root remains unchanged as evidence of the initial Gate A failure.
 
 ### Gate B — bundle and scientific invariance
 

@@ -23,9 +23,6 @@ DISPATCHER = ROOT / "scripts/formal_v23/task04_lr_low_recovery169_dispatcher.py"
 WRAPPER = ROOT / "scripts/formal_v23/task04_lr_low_recovery169_wrapper.py"
 REMOTE = "ywj@120.221.130.26"
 PORT = 56015
-REMOTE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169")
-REMOTE_DISPATCHER = REMOTE_ROOT / "scripts/formal_v23" / DISPATCHER.name
-REMOTE_WRAPPER = REMOTE_ROOT / "scripts/formal_v23" / WRAPPER.name
 REMOTE_CANARY_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/protocol169_canary")
 
 
@@ -74,15 +71,18 @@ def parse_json_result(result: subprocess.CompletedProcess[str]) -> dict[str, Any
         raise RuntimeError(f"remote command did not return JSON: {result.stdout[-2000:]} {result.stderr[-2000:]}") from error
 
 
-def remote_dispatch_command(canary_id: str, *, response_delay: int = 0, executor_seconds: float = 0.5, hold_seconds: float = 8) -> str:
+def remote_dispatch_command(remote_root: Path, canary_id: str, *, response_delay: int = 0, executor_seconds: float = 0.5, hold_seconds: float = 8) -> str:
     digest = identity(canary_id)
+    remote_dispatcher = remote_root / "scripts/formal_v23" / DISPATCHER.name
+    remote_wrapper = remote_root / "scripts/formal_v23" / WRAPPER.name
     args = [
-        "python3", "-B", str(REMOTE_DISPATCHER), "remote-dispatch",
+        "python3", "-B", str(remote_dispatcher), "remote-dispatch",
         "--mode", "canary", "--identity-sha256", digest,
         "--state-dir", str(state_dir(canary_id)),
-        "--dispatcher", str(REMOTE_DISPATCHER), "--dispatcher-sha256", sha256_file(DISPATCHER),
-        "--wrapper", str(REMOTE_WRAPPER), "--wrapper-sha256", sha256_file(WRAPPER),
+        "--dispatcher", str(remote_dispatcher), "--dispatcher-sha256", sha256_file(DISPATCHER),
+        "--wrapper", str(remote_wrapper), "--wrapper-sha256", sha256_file(WRAPPER),
         "--launcher-sha256", sha256_file(WRAPPER),
+        "--transport-root", str(remote_root),
         "--executor-seconds", str(executor_seconds),
         "--session-hold-seconds", str(hold_seconds),
         "--response-delay-seconds", str(response_delay),
@@ -90,20 +90,21 @@ def remote_dispatch_command(canary_id: str, *, response_delay: int = 0, executor
     return " ".join(shlex.quote(item) for item in args)
 
 
-def remote_status_command(canary_id: str) -> str:
+def remote_status_command(remote_root: Path, canary_id: str) -> str:
+    remote_dispatcher = remote_root / "scripts/formal_v23" / DISPATCHER.name
     args = [
-        "python3", "-B", str(REMOTE_DISPATCHER), "remote-status",
+        "python3", "-B", str(remote_dispatcher), "remote-status",
         "--mode", "canary", "--identity-sha256", identity(canary_id),
         "--state-dir", str(state_dir(canary_id)),
     ]
     return " ".join(shlex.quote(item) for item in args)
 
 
-def wait_complete(canary_id: str, timeout_seconds: float = 25) -> dict[str, Any]:
+def wait_complete(remote_root: Path, canary_id: str, timeout_seconds: float = 25) -> dict[str, Any]:
     end = time.monotonic() + timeout_seconds
     last: dict[str, Any] = {}
     while time.monotonic() < end:
-        result = run_ssh(remote_status_command(canary_id), timeout=15)
+        result = run_ssh(remote_status_command(remote_root, canary_id), timeout=15)
         last = parse_json_result(result)
         if "CANARY_COMPLETE.json" in last.get("markers", {}):
             return last
@@ -145,13 +146,13 @@ def base_record() -> dict[str, Any]:
     }
 
 
-def gate_d() -> dict[str, Any]:
+def gate_d(remote_root: Path) -> dict[str, Any]:
     canary_id = "gate_d_normal_dispatch"
-    first = parse_json_result(run_ssh(remote_dispatch_command(canary_id)))
-    completed = wait_complete(canary_id)
+    first = parse_json_result(run_ssh(remote_dispatch_command(remote_root, canary_id)))
+    completed = wait_complete(remote_root, canary_id)
     accepted_bytes = completed["markers"]["DISPATCH_ACCEPTED.json"]
-    duplicate = parse_json_result(run_ssh(remote_dispatch_command(canary_id)))
-    final = parse_json_result(run_ssh(remote_status_command(canary_id)))
+    duplicate = parse_json_result(run_ssh(remote_dispatch_command(remote_root, canary_id)))
+    final = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id)))
     if first.get("status") != "REMOTE_DISPATCH_ACCEPTED" or not first.get("new_session"):
         raise AssertionError(f"Gate D first dispatch was not newly accepted: {first}")
     if duplicate.get("status") != "ALREADY_ACCEPTED" or duplicate.get("new_session"):
@@ -176,14 +177,14 @@ def gate_d() -> dict[str, Any]:
     }
 
 
-def gate_e_accept_then_disconnect() -> dict[str, Any]:
+def gate_e_accept_then_disconnect(remote_root: Path) -> dict[str, Any]:
     canary_id = "gate_e_accept_then_disconnect"
-    command = remote_dispatch_command(canary_id, response_delay=30, executor_seconds=2.5, hold_seconds=8)
+    command = remote_dispatch_command(remote_root, canary_id, response_delay=30, executor_seconds=2.5, hold_seconds=8)
     client = subprocess.Popen(ssh_argv(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     accepted = None
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
-        status = parse_json_result(run_ssh(remote_status_command(canary_id), timeout=15))
+        status = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id), timeout=15))
         marker = status.get("markers", {}).get("DISPATCH_ACCEPTED.json")
         if marker is not None:
             accepted = status
@@ -200,9 +201,9 @@ def gate_e_accept_then_disconnect() -> dict[str, Any]:
     except subprocess.TimeoutExpired:
         client.kill()
         client.wait(timeout=5)
-    completed = wait_complete(canary_id)
-    duplicate = parse_json_result(run_ssh(remote_dispatch_command(canary_id)))
-    final = parse_json_result(run_ssh(remote_status_command(canary_id)))
+    completed = wait_complete(remote_root, canary_id)
+    duplicate = parse_json_result(run_ssh(remote_dispatch_command(remote_root, canary_id)))
+    final = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id)))
     complete = final.get("markers", {}).get("CANARY_COMPLETE.json", {})
     if duplicate.get("status") != "ALREADY_ACCEPTED" or duplicate.get("new_session"):
         raise AssertionError(f"case 1 duplicate dispatch was not blocked: {duplicate}")
@@ -224,21 +225,21 @@ def gate_e_accept_then_disconnect() -> dict[str, Any]:
     }
 
 
-def gate_e_preaccept_failure_then_transport_retry() -> dict[str, Any]:
+def gate_e_preaccept_failure_then_transport_retry(remote_root: Path) -> dict[str, Any]:
     canary_id = "gate_e_preaccept_failure_then_retry"
-    baseline = parse_json_result(run_ssh(remote_status_command(canary_id)))
+    baseline = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id)))
     if baseline.get("status") != "NOT_ACCEPTED" or baseline.get("markers"):
         raise AssertionError(f"case 2 canary namespace was not absent before test: {baseline}")
-    failed = run_ssh(remote_dispatch_command(canary_id), timeout=15, proxy_failure=True)
+    failed = run_ssh(remote_dispatch_command(remote_root, canary_id), timeout=15, proxy_failure=True)
     if failed.returncode == 0:
         raise AssertionError("case 2 intentional pre-accept transport failure unexpectedly succeeded")
-    after_failure = parse_json_result(run_ssh(remote_status_command(canary_id)))
+    after_failure = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id)))
     if after_failure.get("status") != "NOT_ACCEPTED" or after_failure.get("markers") or after_failure.get("blockers"):
         raise AssertionError(f"remote state appeared before acceptance: {after_failure}")
-    accepted = parse_json_result(run_ssh(remote_dispatch_command(canary_id)))
-    completed = wait_complete(canary_id)
-    duplicate = parse_json_result(run_ssh(remote_dispatch_command(canary_id)))
-    final = parse_json_result(run_ssh(remote_status_command(canary_id)))
+    accepted = parse_json_result(run_ssh(remote_dispatch_command(remote_root, canary_id)))
+    completed = wait_complete(remote_root, canary_id)
+    duplicate = parse_json_result(run_ssh(remote_dispatch_command(remote_root, canary_id)))
+    final = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id)))
     complete = final.get("markers", {}).get("CANARY_COMPLETE.json", {})
     if accepted.get("status") != "REMOTE_DISPATCH_ACCEPTED" or not accepted.get("new_session"):
         raise AssertionError(f"case 2 transport retry did not dispatch once: {accepted}")
@@ -270,15 +271,16 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gate", choices=("d", "e-accepted", "e-preaccept"), required=True)
     parser.add_argument("--output-dir", type=Path, default=TASK04_EVIDENCE / "status")
+    parser.add_argument("--remote-root", type=Path, default=Path("/mnt/data/ywj/formal_v23_task04_transport169"))
     args = parser.parse_args()
     if args.gate == "d":
-        result = gate_d()
+        result = gate_d(args.remote_root)
         name = "task04_lr_low_recovery169_gate_d_normal_canary.json"
     elif args.gate == "e-accepted":
-        result = gate_e_accept_then_disconnect()
+        result = gate_e_accept_then_disconnect(args.remote_root)
         name = "task04_lr_low_recovery169_gate_e_accepted_disconnect.json"
     else:
-        result = gate_e_preaccept_failure_then_transport_retry()
+        result = gate_e_preaccept_failure_then_transport_retry(args.remote_root)
         name = "task04_lr_low_recovery169_gate_e_preaccept_retry.json"
     output = args.output_dir / name
     write_record(output, result)

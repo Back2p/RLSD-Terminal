@@ -115,11 +115,31 @@ class Recovery169BundleTests(unittest.TestCase):
         )
 
     def test_inventory_excludes_self_and_requires_protocol169_sources(self):
-        from build_task04_recovery169_bundle_inventory import EXACT_FILES, INVENTORY_RELATIVE, included
+        from build_task04_recovery169_bundle_inventory import (
+            EXACT_FILES,
+            INVENTORY_RELATIVE,
+            TASK03_TEST_DEPENDENCY_FILES,
+            included,
+        )
 
         self.assertIn("scripts/formal_v23/task04_lr_low_recovery169_dispatcher.py", EXACT_FILES)
         self.assertIn("docs/169_TASK04_LR_LOW_TRANSPORT_SAFE_DISPATCH_RECOVERY.md", EXACT_FILES)
         self.assertFalse(included(INVENTORY_RELATIVE))
+        self.assertEqual(len(TASK03_TEST_DEPENDENCY_FILES), 6)
+        self.assertTrue(all(included(path) for path in TASK03_TEST_DEPENDENCY_FILES))
+
+    def test_inventory_covers_frozen_task03_test_inputs(self):
+        from build_task04_recovery169_bundle_inventory import TASK03_TEST_DEPENDENCY_FILES
+
+        expected = {
+            "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/configs/task03_resolved.json",
+            "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_premodel_manifest.json",
+            "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_rollout_seed_map.json",
+            "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_training_schedule.json",
+            "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/task03_eval.py",
+            "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+        }
+        self.assertEqual(TASK03_TEST_DEPENDENCY_FILES, expected)
 
     def test_gate_a_runner_is_unittest_only_and_model_free(self):
         source = (SCRIPTS / "run_task04_recovery169_gate_a.py").read_text(encoding="utf-8")
@@ -128,6 +148,8 @@ class Recovery169BundleTests(unittest.TestCase):
         self.assertNotIn("import torch", source)
         self.assertNotIn("import ray", source)
         self.assertNotIn("import vllm", source)
+        self.assertIn("os.O_EXCL", source)
+        self.assertIn("os.fsync", source)
 
 
 class Recovery169DispatcherTests(unittest.TestCase):
@@ -221,6 +243,12 @@ class Recovery169DispatcherTests(unittest.TestCase):
 
     def test_dispatch_source_disables_scientific_v5_execution(self):
         self.assertFalse(dispatcher.V5_EXECUTION_ENABLED)
+
+    def test_dispatch_root_is_confined_to_transport_root_or_isolated_child(self):
+        source = (SCRIPTS / "task04_lr_low_recovery169_dispatcher.py").read_text(encoding="utf-8")
+        self.assertIn("--transport-root", source)
+        self.assertIn("transport_base not in transport_root.parents", source)
+        self.assertIn("transport_root not in wrapper.parents", source)
 
     def test_wrong_file_sha_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:

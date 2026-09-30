@@ -1595,6 +1595,17 @@ Execute only `docs/169_TASK04_LR_LOW_TRANSPORT_SAFE_DISPATCH_RECOVERY.md`:
 4. Commit all Protocol169 evidence, reverse-fetch from GitHub `main`, and
    verify hashes. Then stop and report.
 
+The first 83-file remote Gate A package attempt ran 65 tests and had 7
+errors because the exact frozen TASK03 test-input dependency files were not
+included. This is a bundle-closure repair, not a scientific/runtime failure.
+Its full runner JSON is preserved at
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery169_gate_a_initial_raw_output.json`
+(SHA256 `9031c26fda01b5ad0a911e67fb4d4397d15ee7d978c8f5e6cd7d7eeb85383dd0`).
+Preserve the first remote package and its original inventory/attestation;
+create a new versioned isolated transfer root with the six test-input files
+bound in a new inventory, then rerun Gate A there. Do not overwrite the first
+attempt or mistake it for a Gate A pass.
+
 This task does **not** authorize creation or installation of
 `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, a V5 scientific launcher, Qwen/model
 loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,

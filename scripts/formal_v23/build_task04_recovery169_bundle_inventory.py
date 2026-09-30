@@ -13,7 +13,7 @@ from typing import Any
 
 
 EVIDENCE_PREFIX = "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/"
-INVENTORY_RELATIVE = EVIDENCE_PREFIX + "manifests/task04_execution_bundle_recovery169_sha256.json"
+INVENTORY_RELATIVE = EVIDENCE_PREFIX + "manifests/task04_execution_bundle_recovery169_dependency_closure_sha256.json"
 EXACT_FILES = {
     "codex/CURRENT_TASK.md",
     "docs/167_TASK04_LR_LOW_MODEL_FREE_RESOURCE_GATE_RECOVERY.md",
@@ -31,6 +31,14 @@ EXACT_FILES = {
     "tests/test_task04_lr_low_recovery166.py",
     "tests/test_task04_grpo_lr_model_free.py",
 }
+TASK03_TEST_DEPENDENCY_FILES = {
+    "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/configs/task03_resolved.json",
+    "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_premodel_manifest.json",
+    "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_rollout_seed_map.json",
+    "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_training_schedule.json",
+    "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/task03_eval.py",
+    "docs/evidence/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -44,6 +52,7 @@ def sha256_file(path: Path) -> str:
 def included(path: str) -> bool:
     return path != INVENTORY_RELATIVE and (
         path in EXACT_FILES
+        or path in TASK03_TEST_DEPENDENCY_FILES
         or path.startswith("scripts/formal_v23/")
         or path.startswith(EVIDENCE_PREFIX)
     )
@@ -58,6 +67,9 @@ def build_inventory(repo: Path, source_commit: str, bundle_root: str) -> dict[st
     if not EXACT_FILES.issubset(paths):
         missing = sorted(EXACT_FILES - set(paths))
         raise ValueError(f"Protocol169 source set is incomplete in source commit: {missing}")
+    if not TASK03_TEST_DEPENDENCY_FILES.issubset(paths):
+        missing = sorted(TASK03_TEST_DEPENDENCY_FILES - set(paths))
+        raise ValueError(f"frozen TASK03 test dependency set is incomplete in source commit: {missing}")
     files = []
     for rel in paths:
         path = repo / rel
