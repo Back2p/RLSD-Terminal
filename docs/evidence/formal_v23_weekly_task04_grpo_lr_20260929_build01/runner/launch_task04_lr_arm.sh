@@ -58,8 +58,10 @@ sha = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
 auth = json.loads(auth_path.read_text(encoding="utf-8"))
 manifest_path = root / "manifests/task04_premodel_manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-if auth.get("status") != "TASK04_MODEL_CALL_AUTHORIZED":
-    raise SystemExit("missing TASK04_MODEL_CALL_AUTHORIZED status")
+if auth.get("status") != "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2":
+    raise SystemExit("missing TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2 status")
+if arm != "lr_low":
+    raise SystemExit("V2 authorization is LR-LOW-only; LR-HIGH is not authorized")
 if sha(auth_path) != expected_auth_sha:
     raise SystemExit("authorization SHA256 differs from externally reverse-verified value")
 if auth.get("binding_hashes", {}).get("task04_premodel_manifest_sha256") != sha(manifest_path):
@@ -67,8 +69,8 @@ if auth.get("binding_hashes", {}).get("task04_premodel_manifest_sha256") != sha(
 expected_arm = {"lr_low": ("LR-LOW", 5e-7), "lr_high": ("LR-HIGH", 2e-6)}[arm]
 if not any(item.get("name") == expected_arm[0] and float(item.get("learning_rate")) == expected_arm[1] for item in auth.get("arms", [])):
     raise SystemExit("requested arm is not explicitly authorized")
-if auth.get("execution_order") != ["LR-LOW", "LR-HIGH"] or auth.get("one_shot", {}).get("no_retry_or_resume") is not True:
-    raise SystemExit("authorization sequencing/one-shot rule is missing")
+if auth.get("execution_order") != ["LR-LOW"] or auth.get("one_shot", {}).get("no_retry_or_resume") is not True:
+    raise SystemExit("LR-LOW-only authorization sequencing/one-shot rule is missing")
 if manifest.get("status") != "TASK04_MODEL_FREE_INPUTS_BUILT_NO_MODEL_AUTHORIZATION":
     raise SystemExit("unexpected frozen TASK04 input manifest status")
 config = json.loads(Path(config_path).read_text(encoding="utf-8"))
