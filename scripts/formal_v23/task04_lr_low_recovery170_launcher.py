@@ -248,7 +248,7 @@ def validate_v5_inputs(bundle: Path, expected_auth_sha: str) -> dict[str, Any]:
     )
     from verify_task04_recovery171_bundle import verify_bundle
 
-    inventory_path = evidence / "manifests/task04_execution_bundle_recovery172_v5_enabled_sha256.json"
+    inventory_path = evidence / "manifests/task04_execution_bundle_recovery172_v5_enabled_r2_sha256.json"
     config_path = evidence / "configs/lr_low_recovery170_v5_resolved.json"
     inventory = verify_bundle(bundle, inventory_path, expected_source_commit=None)
     actual_bindings = real_v5_bindings(bundle)

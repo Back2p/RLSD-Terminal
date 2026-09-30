@@ -138,7 +138,7 @@ def real_v5_bindings(bundle_root: Path) -> dict[str, str]:
     task04 = TASK04_ROOT
     paths = {
         "recovery_resolved_config_sha256": evidence / "configs/lr_low_recovery170_v5_resolved.json",
-        "execution_bundle_inventory_sha256": evidence / "manifests/task04_execution_bundle_recovery172_v5_enabled_sha256.json",
+        "execution_bundle_inventory_sha256": evidence / "manifests/task04_execution_bundle_recovery172_v5_enabled_r2_sha256.json",
         "task04_train_parquet_sha256": task04 / "data/task04_train_seed17_first10.parquet",
         "rollout_seed_map_sha256": task04 / "manifests/task04_rollout_seed_map.json",
         "endpoint_manifest_sha256": task03 / "manifests/task03_eval_manifest.json",

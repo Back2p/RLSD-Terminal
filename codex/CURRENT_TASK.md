@@ -1940,3 +1940,34 @@ run the single frozen 40-trajectory endpoint. Seal either success or accepted
 hard-stop evidence to GitHub and reverse-verify. Stop after the result seal;
 LR-HIGH/V6, all other training, extra seeds, cleanup, blind, and Terminal-
 Bench remain unauthorized.
+
+### Protocol172 pre-claim import repair addendum — 2026-10-01
+
+The prior V5 authorization `83ff7fa93f8028ff6d786f055ab188e548a76b23e291d132fd521be2d346f1e2`
+was installed but no `DISPATCH_CLAIM` was created. It is preserved as a
+pre-claim superseded authorization and must not be used with changed source.
+The relocation copy under `formal_v23_task04_transport170/` passed its
+1,894-file inventory and all 23 existing binding checks. Its read-only
+launcher preflight exposed that the contract did not export
+`V5_DISPATCH_ROOT`; do not dispatch that bundle.
+
+Goal Mode authorizes the narrow pre-claim repair: the Protocol170 contract
+exports `V5_DISPATCH_ROOT = TASK04_ROOT / "status/v5_dispatch"`, matching the
+unchanged dispatcher; tests cover contract/dispatcher path identity and
+model-free imports of dispatcher, wrapper, and launcher. The repaired source
+uses a new immutable inventory filename
+`task04_execution_bundle_recovery172_v5_enabled_r2_sha256.json`; keep the
+original Protocol172 inventory and original relocation bundle unchanged.
+Build a unique new source bundle directly under
+`/mnt/data/ywj/formal_v23_task04_transport170/protocol172_v5_execution_<SOURCE_SHA>/`,
+seal and reverse-verify its inventory, run full pinned-Python model-free
+qualification, then compute a replacement LOW-only V5 authorization from
+`real_v5_bindings` of that exact bundle. Preserve the previous V5 auth bytes
+and GitHub commit; install replacement bytes only after GitHub reverse
+verification. Keep all scientific inputs, runtime versions/order, output
+roots, and one-shot semantics unchanged.
+
+Do not dispatch until the repaired bundle, replacement authorization, full
+pre-dispatch validation, and fresh live host/GPU/process/disk audit all pass.
+The sole consumption boundary remains exclusive fsynced `DISPATCH_CLAIM`;
+after it appears, no source/auth change, second dispatch, retry, resume, or V6.
