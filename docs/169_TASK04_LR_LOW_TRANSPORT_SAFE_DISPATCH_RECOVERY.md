@@ -1,0 +1,173 @@
+# Protocol 169 — TASK04 LR-LOW transport-safe dispatch recovery
+
+**Status: model-free engineering authorization only.** This protocol does not
+authorize a V5 authorization record, V5 runtime installation, scientific
+launcher, model load, generation, optimizer update, endpoint, cleanup, or any
+other experiment. The V4 slot remains retired and its evidence is immutable.
+
+Authoritative starting `main`: `a009cbd662e24d7a81659978bb05bcae4d2f70d4`.
+
+## Incident and objective
+
+The V4 client invoked the frozen recovery launcher once. SSH then closed
+without a client-visible result, while postchecks found no resource-preflight,
+run root, `RUN_STARTED`, runner, exit record, or model activity. This was
+correctly sealed as a pre-model transport/session ambiguity, not a scientific
+run. The engineering defect was treating a local SSH command invocation as
+the one-shot consumption event even though that does not establish whether
+the remote host accepted a detached job.
+
+Protocol 169 separates four events:
+
+```text
+client transport attempt
+  → remote atomic dispatch claim (acceptance boundary)
+  → fixed detached tmux session / wrapper receipt
+  → future scientific launcher (not authorized here)
+```
+
+A transport failure before the remote claim/session/receipt/run evidence may
+be retried as transport only. Once an exclusive remote claim or fixed remote
+session exists, the dispatch is accepted and a second launcher is forbidden,
+even if the client never receives the response. A failed/ambiguous accepted
+dispatch is terminal for that future authorization; no automatic V6 or
+scientific retry is permitted.
+
+## Implementation contract
+
+The Protocol169 dispatcher and wrapper are standard-library-only. Importing
+or querying them must not import Torch, Ray, or vLLM. V5 scientific execution
+is hard-disabled in this implementation.
+
+For future V5 only, a session name is deterministically derived from the
+canonical authorization identity:
+
+```text
+task04_lr_low_v5_<first-16-hex-of-authorization-sha256>
+```
+
+Canaries use a separate `task04_p169_canary_<identity-prefix>` namespace.
+The V5 durable namespace is `status/v5_dispatch/<identity>/`; canary state is
+separate under `status/protocol169_canary/<canary-id>/`. Neither canary may
+write a V5 authorization or scientific output.
+
+Remote acceptance uses an `O_EXCL` claim marker, written and fsynced on the
+remote host before creating the unique tmux session. The wrapper then writes
+`DISPATCH_ACCEPTED.json` and `LAUNCHER_ENTERED.json` via same-directory
+temporary file, fsync, atomic hard-link publication (which cannot overwrite),
+and directory fsync. The wrapper must verify the claim identity and session
+before it records acceptance. A partial/ambiguous claim, marker, fixed
+session, resource-preflight, `RUN_STARTED`, output root, or matching process
+blocks every subsequent dispatch. Repeated requests are read-only status
+queries; they never invoke a second session or launcher.
+
+The local SSH request is not the source of truth. Remote durable state is.
+`DISPATCH_CLAIM` is the acceptance point; the detached wrapper's
+`DISPATCH_ACCEPTED` receipt confirms it ran. If a claim exists without the
+wrapper receipt, fail closed and do not re-dispatch.
+
+### Prepared future V5 contract (not an authorization)
+
+The validator in `scripts/formal_v23/task04_lr_low_recovery169_contract.py`
+defines a future V5-only LOW contract and rejects V1/V2/V3/V4. It requires
+all of these flags to be exactly true:
+
+```json
+{
+  "one_scientific_dispatch": true,
+  "transport_dispatch_is_idempotent": true,
+  "transport_failure_before_remote_acceptance_does_not_consume_run": true,
+  "no_retry_after_remote_acceptance": true,
+  "no_resume": true,
+  "no_high": true,
+  "fresh_initialization": true
+}
+```
+
+The frozen scientific scope remains Qwen3-8B, LR `5e-7`, seed 17, H8, four
+rollouts per prompt, ten optimizer updates, 160 training rollouts,
+final-only U10, and the frozen 40-trajectory endpoint. This contract file
+does not create a V5 authorization. A later authorization requires separate
+Supervisor approval and a later protocol; this protocol explicitly stops
+before it.
+
+## Gates
+
+### Gate A — source and regression
+
+- Reverse-fetch the authoritative starting `main` and verify source hashes.
+- Run the full pinned TASK04 model-free suite plus Protocol169 tests.
+- Cover deterministic session identity; rejection of retired V1–V4;
+  duplicate dispatch; existing claim/session/launcher/resource/run/process
+  evidence; wrong hashes; exclusive non-overwriting markers; model-free
+  imports; V5-disabled behavior; and frozen scientific config.
+- Preserve the Protocol167 two-argument disk projection contract and its
+  equivalence/guard tests.
+
+### Gate B — bundle and scientific invariance
+
+- Build a Git-bound Protocol169 bundle inventory without staging unrelated
+  scratch files.
+- Recheck the frozen recovery167 resolved config against the base config and
+  its exact operational-only allowlist. Model path, LR, seed, data/seed map,
+  H8, rollouts, update count, optimizer/sampling, final-only U10, and no-resume
+  semantics must remain unchanged.
+- The only additions are Protocol169 transport code, canary/audit evidence,
+  the V5 contract schema, and operational/bundle bindings.
+
+### Gate C — fresh live model-free host audit
+
+On `lh4090-node031`, confirm eight idle RTX 4090s, empty NVIDIA compute list,
+no TASK03/TASK04 scientific process, V2/V3/V4 evidence unchanged, all future
+V5 auth/output roots absent, the Protocol167 LOW resource projection and
+1.1 TB guard, and zero model-related activity. Do not clean up storage. Record
+but do not stop unrelated processes or tmux sessions.
+
+### Gate D — normal detached canary
+
+Using the actual SSH host and the same Protocol169 dispatcher/session/marker
+code as the future transport boundary, dispatch a standard-library sleep
+canary once. Verify a unique remote claim/session, accepted and entered
+receipts, one completion marker with `execution_count=1`, then invoke the
+same dispatch again. The second call must return existing state and must not
+create a session, marker, or second execution.
+
+### Gate E — transport-disconnect canaries
+
+1. **Remote accepted, client disconnects:** start a detached canary while the
+   remote dispatcher intentionally delays its response. After a separate SSH
+   query observes remote acceptance, terminate only the local SSH client.
+   Reconnect; verify accepted state survives, the canary completes once, and
+   the same dispatch returns existing state only.
+2. **Transport fails before acceptance:** use an SSH proxy that fails before
+   remote execution. Reconnect and verify that the unique canary has no
+   session, claim, process, marker, or started evidence. Resubmit that same
+   model-free canary identity; it must execute exactly once, after which a
+   repeated request is query-only.
+
+This demonstrates that transport retry is distinct from scientific retry.
+No model authorization, scientific launcher, model/runtime import, generation,
+optimizer, critic, teacher, endpoint, or evaluation is involved.
+
+## Evidence and stop condition
+
+Commit the code, Protocol169/CURRENT_TASK update, bundle inventory, test output,
+fresh live Gate C audit, Gate D result, and both Gate E results. Fetch the
+commit back from GitHub `main` and verify each changed blob and file SHA256.
+Then stop. Do not create or install V5, and do not invoke any scientific
+launcher.
+
+Report the current `main` SHA; dispatcher/wrapper hashes; full test count;
+Gate D session/execution counts; each Gate E outcome; the remote acceptance
+semantics; disk free/reservation/projected/guard; GPU/process state; immutable
+V2/V3/V4 hashes; and all model-related counters (which must remain zero).
+
+## Incident learning
+
+The first divergence was at the control-plane boundary: the client recorded
+that it had sent an SSH command, but there was no durable remote receipt for
+whether the host had accepted it. Fix the boundary with a remote exclusive
+claim and detached, queryable session; do not infer remote state from a local
+socket result. The canaries deliberately exercise both sides of that
+boundary, and an accepted-but-incomplete claim remains fail-closed rather
+than being “repaired” by a duplicate launch.

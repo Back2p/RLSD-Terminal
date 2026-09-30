@@ -1569,3 +1569,35 @@ spent: do not invoke the launcher again, do not resume, and do not create V5.
 Preserve the V4 auth and hard-stop record; stop pending any new explicit
 Supervisor authorization. Full postcheck and immutable V2/V3 verification:
 `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery167_v4_launcher_transport_hard_stop.json`.
+
+## 2026-09-30 — Protocol 169 transport-safe recovery (model-free only)
+
+Current authoritative starting `main` is `a009cbd662e24d7a81659978bb05bcae4d2f70d4`.
+V4 remains retired; its only SSH launcher invocation ended before any
+scientific process or model activity. Preserve V2/V3/V4 authorizations and
+hard-stop evidence unchanged.
+
+Execute only `docs/169_TASK04_LR_LOW_TRANSPORT_SAFE_DISPATCH_RECOVERY.md`:
+
+1. Implement and test the stdlib-only, idempotent detached dispatcher/wrapper
+   and the future V5-only authorization contract. The remote exclusive
+   `DISPATCH_CLAIM` is the conservative acceptance/consumption boundary;
+   `DISPATCH_ACCEPTED.json` is written by the detached wrapper before any
+   future launcher. An existing claim, fixed session, receipt, resource
+   preflight, `RUN_STARTED`, output root, or matching process blocks all
+   duplicate dispatches.
+2. Pass Gates A and B, reseal the Git-bound bundle, and freshly pass Gate C
+   on `lh4090-node031` without cleanup. Leave unrelated processes/sessions
+   untouched.
+3. Pass Gate D and both Gate E transport canaries using actual SSH. The
+   canaries may run only a harmless stdlib operation; no scientific runtime
+   is allowed.
+4. Commit all Protocol169 evidence, reverse-fetch from GitHub `main`, and
+   verify hashes. Then stop and report.
+
+This task does **not** authorize creation or installation of
+`TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, a V5 scientific launcher, Qwen/model
+loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,
+retry of V2/V3/V4, cleanup, or any other experiment. Do not invoke the V4 or
+Protocol167 scientific launcher. Expected model-related counts throughout
+Protocol169 are all zero.
