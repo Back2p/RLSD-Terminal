@@ -1,0 +1,37 @@
+{
+  "allowed_json_pointer_paths": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "base_config_sha256": "5225bcaabd8f142548d76e0f973d35263186b8d0008e7537af7f2bea276d343d",
+  "exact_allowlist_match": true,
+  "observed_json_pointer_diff": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "recovery_config_sha256": "62274782ad2a099cc35d84f259242ddd1e7186d91edb1c33b3caf7fc97b9cdc7",
+  "recovery_namespace": "lr_low_recovery166",
+  "scientific_identity": {
+    "checkpoint_steps": [
+      10
+    ],
+    "learning_rate": 5e-07,
+    "max_turns": 8,
+    "rollouts_per_prompt": 4,
+    "seed": 17,
+    "train_data": [
+      "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/data/task04_train_seed17_first10.parquet"
+    ]
+  },
+  "status": "TASK04_RECOVERY166_CONFIG_ALLOWLIST_PASS"
+}
