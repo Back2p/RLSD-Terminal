@@ -10,6 +10,7 @@ import re
 import socket
 import subprocess
 import sys
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from pathlib import Path
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--attestation", type=Path)
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
     env = dict(os.environ)
@@ -45,7 +47,20 @@ def main() -> int:
         "teacher_forwards": 0,
         "evaluation": 0,
     }
-    print(json.dumps(payload, sort_keys=True))
+    encoded = (json.dumps(payload, sort_keys=True, indent=2) + "\n").encode()
+    if args.attestation:
+        args.attestation.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(args.attestation, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+        dirfd = os.open(args.attestation.parent, os.O_RDONLY)
+        try:
+            os.fsync(dirfd)
+        finally:
+            os.close(dirfd)
+    print(json.dumps({**payload, "attestation_sha256": hashlib.sha256(encoded).hexdigest()}, sort_keys=True))
     return 0 if payload["status"].endswith("PASS") else 1
 
 
