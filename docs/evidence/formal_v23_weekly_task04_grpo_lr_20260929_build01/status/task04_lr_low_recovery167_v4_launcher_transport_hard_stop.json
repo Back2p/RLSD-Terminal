@@ -1,0 +1,84 @@
+{
+  "status": "TASK04_LR_LOW_RECOVERY167_V4_SINGLE_LAUNCH_TRANSPORT_HARD_STOP_PRE_MODEL",
+  "protocol": 167,
+  "authorization": {
+    "status": "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V4",
+    "github_commit": "b0df52c5cd4e19c23cf7fe528e2b5312ddfee0ec",
+    "sha256": "d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f",
+    "server_copy_hash_verified": true,
+    "authorized_run_count": 1,
+    "launcher_command_attempt_count": 1
+  },
+  "launcher": {
+    "path": "/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery167_c0cca57/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_low_recovery167.sh",
+    "sha256": "87b2928a7083407934d2f6b8e099f144739ab4aa7d8e96004b4113cfa93a2a43",
+    "preflight_helper_sha256": "e83f2d14c8ad50243876e45aca4e45fe2ce4c45fbc521d4754c33c39f5be8264",
+    "resolved_config_sha256": "a374bd9dc5aaddd5a25a99bb6eb3bfa7dc63b9718af46112834aa6f43196cebc",
+    "bundle_inventory_sha256": "009fa1cfd4343ebc78c2aa90af80a286860dfd9aa9ed782172ed5bcd49950f63"
+  },
+  "invocation_result": {
+    "ssh_command_exit_code": 1,
+    "ssh_output": "Connection to 120.221.130.26 closed.",
+    "launcher_exit_code": null,
+    "launcher_output": "",
+    "exact_invocation_start_utc": null,
+    "time_note": "Client-side exact start timestamp was not captured; immediate remote read-only postcheck observed 2026-09-30T12:36:13Z.",
+    "remote_launcher_progress_observable": false,
+    "classification": "transport/session close before any persisted pre-model or run evidence; cannot distinguish close before remote exec from pre-model early exit"
+  },
+  "postcheck": {
+    "utc": "2026-09-30T12:36:13Z",
+    "host": "lh4090-node031",
+    "v4_runtime_auth_sha256": "d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f",
+    "resource_preflight_absent": true,
+    "run_root_absent": true,
+    "run_started_absent": true,
+    "runner_log_absent": true,
+    "exit_record_absent": true,
+    "endpoint_root_absent": true,
+    "compatibility_root_absent": true,
+    "task03_task04_processes": [],
+    "nvidia_compute_processes": [],
+    "gpus": [
+      {"index": 0, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 1, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 2, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 3, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 4, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 5, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 6, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 7, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0, "utilization_percent": 1}
+    ],
+    "disk_free_bytes": 1544189775872,
+    "disk_reservation_bytes": 409625000000,
+    "projected_free_bytes": 1134564775872,
+    "disk_guard_bytes": 1100000000000
+  },
+  "v2_v3_preservation": {
+    "verified_after_attempt": true,
+    "v2_authorization_evidence_sha256": "eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994",
+    "v2_hard_stop_record_sha256": "48c336e280edef68a110ec41a315c4d51eaecde0aede3e2930db3c8f75948590",
+    "v2_raw_artifacts_all_match": true,
+    "v3_authorization_evidence_and_runtime_sha256": "eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096",
+    "v3_hard_stop_record_sha256": "ecf39f12dd59a5c1445f806eab3c626d8634f64a604599dd8122925666d4d97b"
+  },
+  "counters": {
+    "model_calls": 0,
+    "generation_requests": 0,
+    "fresh_rollouts": 0,
+    "optimizer_updates": 0,
+    "optimizer_event_sequence": [],
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "evaluation_trajectories": 0,
+    "checkpoint_exports": []
+  },
+  "disposition": {
+    "v4_one_shot_slot_treated_as_spent": true,
+    "retry_or_resume_permitted": false,
+    "v5_permitted": false,
+    "lr_high_permitted": false,
+    "cleanup_performed": false,
+    "next_action": "preserve evidence and stop pending fresh explicit Supervisor authorization"
+  }
+}

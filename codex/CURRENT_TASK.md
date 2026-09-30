@@ -1553,3 +1553,19 @@ final read-only checks. If all pass, invoke the Protocol167 launcher exactly
 once. Any hard gate failure is terminal: preserve evidence and do not retry,
 resume, or create V5. After the single run, complete only the authorized U10
 export, compatibility copy, frozen endpoint, and result seal; then stop.
+
+## 2026-09-30 — V4 single launcher attempt hard-stopped before model work
+
+V4 authorization commit `b0df52c5cd4e19c23cf7fe528e2b5312ddfee0ec` and
+payload SHA256 `d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f`
+were reverse-verified, and the exact bytes were installed at the distinct
+server V4 auth path. The single authorized SSH launcher command returned
+exit 1 with `Connection to 120.221.130.26 closed.` and no launcher output.
+Postchecks found no recovery resource-preflight file, run root, `RUN_STARTED`,
+runner log, exit record, TASK03/TASK04 process, or NVIDIA compute process;
+all GPU memory remained 0 MiB. Thus no model behavior is evidenced. Because
+this is a one-shot authorization, conservatively treat its launch slot as
+spent: do not invoke the launcher again, do not resume, and do not create V5.
+Preserve the V4 auth and hard-stop record; stop pending any new explicit
+Supervisor authorization. Full postcheck and immutable V2/V3 verification:
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery167_v4_launcher_transport_hard_stop.json`.
