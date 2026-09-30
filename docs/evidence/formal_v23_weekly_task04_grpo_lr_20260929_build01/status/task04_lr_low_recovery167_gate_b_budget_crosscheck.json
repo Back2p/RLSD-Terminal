@@ -1,0 +1,30 @@
+{
+  "base_config_sha256": "5225bcaabd8f142548d76e0f973d35263186b8d0008e7537af7f2bea276d343d",
+  "canonical_training_trajectories_per_arm": 160,
+  "checkpoint_steps": [
+    10
+  ],
+  "critic_calls": 0,
+  "evaluation": 0,
+  "generation": 0,
+  "host": "lh4090-node031",
+  "model_calls": 0,
+  "optimizer_unchanged": true,
+  "optimizer_updates": 0,
+  "protocol": 167,
+  "recovery_config_sha256": "a374bd9dc5aaddd5a25a99bb6eb3bfa7dc63b9718af46112834aa6f43196cebc",
+  "rollouts_per_task": 4,
+  "sampling_unchanged": true,
+  "schedule_manifest_sha256": "a9f6b9cc1c25bc51bba71bbca19c0479197e0d034759f76871316f68344d1d3a",
+  "seed_entries": 1280,
+  "seed_map_sha256": "2a74b6db1cc67e3d3dd0b834eaccbc9e4a2b98f587b2e30cc126f039cd17c695",
+  "status": "TASK04_RECOVERY167_GATE_B_SCHEDULE_BUDGET_CROSSCHECK_PASS",
+  "tasks_per_update": 4,
+  "teacher_forwards": 0,
+  "total_task_presentations": 40,
+  "train_rows_manifest_sha256": "a3467d49285d3ebafd4c7446e401ff63758afca12b95e6c54731b5aa87efde6a",
+  "trajectories_per_update": 16,
+  "unique_request_seeds": 1280,
+  "updates": 10,
+  "utc_time": "2026-09-30T12:04:30.515802+00:00"
+}

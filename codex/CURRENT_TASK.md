@@ -1511,3 +1511,26 @@ stop and report. **Do not create/install/consume V4 authorization; do not
 launch LR-LOW or any other model work.** No V2 resume, V3 reuse/retry,
 LR-HIGH, cleanup, extra seed/LR, blind, Terminal-Bench, or other training or
 evaluation is authorized.
+
+## Protocol 167 execution status — 2026-09-30
+
+Protocol167 source repair is committed as
+`bb29236cc9695741e519c9dc2ec8234f16226608`; its 65-file execution bundle
+inventory is committed as `a15b7e12e9994630456422394c30740f3818abce`.
+Gates A-D have passed: pinned model-free suite 41/41; the resource-gate
+regression executes the real shared helper and confirms the LOW wrapper's
+two-argument call and equivalence to the base projection; Gate B preserves all
+scientific fields; fresh remote Gate C and launcher-equivalent Gate D pass.
+Five remote Gate A/B/C/D attestations were re-hashed on the server and match
+the local evidence byte-for-byte. The final evidence commit and GitHub
+reverse-fetch verification are the only remaining actions in scope.
+
+At the final read-only server check, free bytes were
+`1,544,189,825,024`; reserved bytes `409,625,000,000`; projected free bytes
+`1,134,564,825,024`; guard `1,100,000,000,000`. All GPUs reported 0 MiB and
+no compute processes; an unrelated detached legacy AgentWorld/TerminalBench
+starter was observed and left untouched. V2/V3 evidence remains immutable;
+the recovery run root and V4 authorization are absent. All model/runtime
+counters remain zero. After the evidence commit is fetched back and
+hash-verified, report and stop. No V4 authorization or model-work launch is
+authorized by Protocol167.

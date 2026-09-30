@@ -1,0 +1,253 @@
+{
+  "active_task_processes": [],
+  "authorization_read_or_consumed": false,
+  "bundle_file_count": 65,
+  "bundle_files_verified": [
+    "codex/CURRENT_TASK.md",
+    "docs/167_TASK04_LR_LOW_MODEL_FREE_RESOURCE_GATE_RECOVERY.md",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_high_resolved.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_low_recovery166_resolved.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_low_recovery167_resolved.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_low_resolved.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/data/task04_train_seed17_first10.parquet",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_MODEL_CALL_AUTHORIZED.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_PRELAUNCH_HASHES_5b77276.txt",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_PRELAUNCH_HASHES_927e1ae.txt",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_auth_schema_repair_gate_a.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_execution_bundle_0e00368_sha256.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_execution_bundle_165_sha256.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_execution_bundle_47b599_sha256.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_execution_bundle_recovery166_final_sha256.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_fresh_model_free_prelaunch_audit_5b77276.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_live_model_free_prelaunch_audit_0e00368.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_live_model_free_prelaunch_audit_165.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_recovery166_config_diff.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_recovery167_config_diff.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_v2_one_shot_hard_stop_20260930.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_premodel_manifest.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_recovery166_gate_a.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_recovery166_gate_b.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_remote_model_free_preflight.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_rollout_seed_map.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_train_rows_manifest.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_training_schedule.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_v2_auth_contract_gate_a_0e00368.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_walltime_forecast_5b77276.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_arm.sh",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_low_recovery166.sh",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_low_recovery167.sh",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/lr_high/task03_optimizer_contract.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/lr_low/task03_optimizer_contract.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_eval_dispatch.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_lr_low_optimizer_contract.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_lr_low_recovery166_contract.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_lr_low_recovery167_contract.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_lr_low_recovery167_preflight.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_optimizer_contract.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_train_bootstrap.py",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/lr_low_recovery166_live_prelaunch_audit.json",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery166_v3_prelaunch_hard_stop.json",
+    "scripts/formal_v23/build_task02_profile_assets.py",
+    "scripts/formal_v23/build_task04_grpo_lr_premodel.py",
+    "scripts/formal_v23/build_task04_lr_low_recovery166_config.py",
+    "scripts/formal_v23/build_task04_lr_low_recovery167_config.py",
+    "scripts/formal_v23/build_task04_recovery166_bundle_inventory.py",
+    "scripts/formal_v23/build_task04_recovery167_bundle_inventory.py",
+    "scripts/formal_v23/run_task04_lr_low_recovery167_gate_d.py",
+    "scripts/formal_v23/seal_task02_profile.py",
+    "scripts/formal_v23/task03_compat_eval_162.py",
+    "scripts/formal_v23/task03_compat_eval_followups_162.py",
+    "scripts/formal_v23/task03_compat_recovery_162.py",
+    "scripts/formal_v23/task03_compat_recovery_followups_162.py",
+    "scripts/formal_v23/task03_vllm_load_only_162.py",
+    "scripts/formal_v23/verify_task04_live_premodel.py",
+    "scripts/formal_v23/verify_task04_lr_low_recovery166_prelaunch.py",
+    "scripts/formal_v23/verify_task04_lr_low_recovery167_prelaunch.py",
+    "tests/test_task04_grpo_lr_model_free.py",
+    "tests/test_task04_lr_low_recovery166.py",
+    "tests/test_task04_lr_low_recovery167.py"
+  ],
+  "bundle_inventory_sha256": "009fa1cfd4343ebc78c2aa90af80a286860dfd9aa9ed782172ed5bcd49950f63",
+  "bundle_root": "/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery167_c0cca57",
+  "config_allowlist_exact": true,
+  "config_diff": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "config_diff_sha256": "56fbf553e769a264f31f5f58ada8379559787670b22545f93f1b690dbb41703d",
+  "critic_calls": 0,
+  "derived_artifacts": [
+    "configs/lr_high_resolved.json",
+    "configs/lr_low_resolved.json",
+    "data/task04_train_seed17_first10.parquet",
+    "manifests/task04_rollout_seed_map.json",
+    "manifests/task04_train_rows_manifest.json",
+    "manifests/task04_training_schedule.json"
+  ],
+  "derived_row_count": 40,
+  "disk_free_bytes": 1544189861888,
+  "disk_guard_bytes": 1100000000000,
+  "disk_reservation_bytes": 409625000000,
+  "evaluation": 0,
+  "frozen_source_hashes": {
+    "base_model_config": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "environment_adapter": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+    "evaluation_manifest": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "evaluator_source": "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476",
+    "n20_training_parquet": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "resolved_config": "2a2b777056df69a0763490f51dd14803de30b6620d666d6b6679e167bf2bf7d3",
+    "rollout_seed_map": "df11628ac9430e4b0b481d60211f16b822a03d33a6949bd42fd6e81cdcea7c91",
+    "task03_premodel_manifest": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11",
+    "train_parquet": "7d7a2ecc1f86b893f4615656745dda47e6dcc13af10bc6c12e78caea173fe993",
+    "trainer_source": "fbd06f09062680a70f6a5f98b5d339978ae6343bc4138a1348a45f45909a456d",
+    "training_schedule": "bcd749501f15d3bedfcc7b8a77a3f4a416e1599faac0674a88fac49ef9e403d4"
+  },
+  "future_arm_pairs": 1,
+  "generation": 0,
+  "generation_requests": 0,
+  "gpus": [
+    {
+      "index": 0,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 1,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 2,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 3,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 4,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 5,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 6,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 7,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    }
+  ],
+  "host": "lh4090-node031",
+  "inventory_and_frozen_bindings_verified": true,
+  "launcher_path": "/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery167_c0cca57/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_low_recovery167.sh",
+  "launcher_sha256": "87b2928a7083407934d2f6b8e099f144739ab4aa7d8e96004b4113cfa93a2a43",
+  "model_calls": 0,
+  "model_instantiated": false,
+  "model_loader_bytes": 16397431693,
+  "model_loader_files": 12,
+  "model_runtime_imported": [],
+  "nvidia_smi_compute_processes": "",
+  "optimizer_updates": 0,
+  "output_root_absent_count": 9,
+  "output_roots_absent": [
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery167",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery167_endpoint",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/lr_low_recovery167_update10",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/lr_low_recovery167_train_start_resource_preflight.json",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery167/status/RUN_STARTED.json",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery166",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery166_endpoint",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/lr_low_recovery166_update10",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/lr_low_recovery166_train_start_resource_preflight.json"
+  ],
+  "preflight_helper_path": "/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery167_c0cca57/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_lr_low_recovery167_preflight.py",
+  "preflight_helper_sha256": "e83f2d14c8ad50243876e45aca4e45fe2ce4c45fbc521d4754c33c39f5be8264",
+  "preflight_purpose": "gate_c",
+  "projected_free_bytes": 1134564861888,
+  "projection_signature_positional_parameters": [
+    "free_disk_bytes",
+    "completed"
+  ],
+  "protocol": 167,
+  "recovery_config_sha256": "a374bd9dc5aaddd5a25a99bb6eb3bfa7dc63b9718af46112834aa6f43196cebc",
+  "run_root_created": false,
+  "run_started_written": false,
+  "source_git_commit": "bb29236cc9695741e519c9dc2ec8234f16226608",
+  "status": "TASK04_RECOVERY167_GATE_C_LIVE_HOST_AUDIT_PASS",
+  "task04_premodel_manifest_sha256": "a2daea90e706ae0b13236b4376bef8cbc686a875bd2399a1af00515566d86248",
+  "teacher_forwards": 0,
+  "utc_time": "2026-09-30T12:03:00.273736+00:00",
+  "v2_v3_preservation": {
+    "v2_authorization_evidence_sha256": "eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994",
+    "v2_raw_artifacts": [
+      {
+        "bytes": 273,
+        "path": "runs/lr_low/status/RUN_STARTED.json",
+        "sha256": "d584fafdc19b4d5e0ece0b970cf068271ce7bf6a534b8c57a9c2606a820b142e"
+      },
+      {
+        "bytes": 2,
+        "path": "runs/lr_low/status/exit_code",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      {
+        "bytes": 33,
+        "path": "runs/lr_low/status/end_time",
+        "sha256": "a11740b9b7fb2c9adb32492f76f652594012fc1bf710c04d033dbb8793c0f8ba"
+      },
+      {
+        "bytes": 21351,
+        "path": "runs/lr_low/metrics/accounting.jsonl",
+        "sha256": "04af7742af9734bd9bb816d4e80681647c2cdaa446ecf329d30da4d0981a5221"
+      },
+      {
+        "bytes": 163,
+        "path": "runs/lr_low/metrics/optimizer_steps.jsonl",
+        "sha256": "caf75c93903a29b61922891401dfff7f7654825f2050a522e6131a3acb05820a"
+      },
+      {
+        "bytes": 775906,
+        "path": "runs/lr_low/metrics/provenance.jsonl",
+        "sha256": "6e8ba7433daef1a6881ce66269003f2ac713b4c3653fc386fee85f48a9168fa6"
+      },
+      {
+        "bytes": 104111,
+        "path": "runs/lr_low/runner.log",
+        "sha256": "e000aafe52303cc22e995e3dbcfaa64da6cf9fef6a72026a10b42298ce59402b"
+      },
+      {
+        "bytes": 67335,
+        "path": "runs/lr_low/gpu_telemetry.csv",
+        "sha256": "b31577e1dc3145d0891908be445d99e547c05ea586c9a8718fa6375f115421d2"
+      },
+      {
+        "bytes": 1438,
+        "path": "status/lr_low_train_start_resource_preflight.json",
+        "sha256": "737d30db96d8e78d246f37412cb4f8f3563dfdd24e199942c9f4c85527163096"
+      }
+    ],
+    "v2_record_sha256": "48c336e280edef68a110ec41a315c4d51eaecde0aede3e2930db3c8f75948590",
+    "v2_v3_evidence_preserved": true,
+    "v3_authorization_evidence_sha256": "eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096",
+    "v3_authorization_runtime_sha256": "eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096",
+    "v3_hard_stop_record_sha256": "ecf39f12dd59a5c1445f806eab3c626d8634f64a604599dd8122925666d4d97b"
+  },
+  "wrapper_projection_equals_base_contract": true
+}

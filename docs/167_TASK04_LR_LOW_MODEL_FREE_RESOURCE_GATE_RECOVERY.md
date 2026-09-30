@@ -150,3 +150,79 @@ No V4 authorization creation/installation, no fresh LR-LOW run, no V2
 resume, no V3 reuse/retry, no LR-HIGH, no extra LR/seed, no cleanup, no
 blind/Terminal-Bench, and no other training/evaluation. If any gate fails,
 preserve the evidence and report the exact blocker; do not broaden scope.
+
+## 5. Execution record — 2026-09-30
+
+Source repair commit `bb29236cc9695741e519c9dc2ec8234f16226608` was pushed to
+`main` and reverse-fetched; all 12 changed source blobs matched. Bundle
+inventory commit `a15b7e12e9994630456422394c30740f3818abce` was also fetched
+back. Its inventory SHA256 is
+`009fa1cfd4343ebc78c2aa90af80a286860dfd9aa9ed782172ed5bcd49950f63` and it
+binds 65 files to source commit `bb29236cc9695741e519c9dc2ec8234f16226608`.
+The server-side copy matched all 65 SHA256 values.
+
+Gate A passed on the pinned server Python 3.12.14: **41/41 tests passed**,
+including the executable two-argument projection, base-contract equivalence,
+full projection/guard boundary, and one-byte-below-guard rejection. Its
+attestation SHA256 is
+`26ac01c87ed1fe126f97077d36ee12a7bd2f1aa5045bde7afc295b4c3a0626b4`.
+
+Gate B passed. The only config differences are the seven allowlisted
+operational path/run-label pointers. Scientific fields remain unchanged:
+Qwen3-8B, LR `5e-7`, seed 17, frozen N20 task/data/schedule, H8, four
+rollouts per prompt, 10 updates / 160 canonical training trajectories,
+optimizer/sampling, final-only U10, and resume disabled. The resolved config
+SHA256 is `a374bd9dc5aaddd5a25a99bb6eb3bfa7dc63b9718af46112834aa6f43196cebc`.
+The separate schedule/budget cross-check attests 10 updates, 40 task
+presentations, 16 trajectories/update, 160 trajectories total, and 1,280
+unique request seeds. Gate B attestation SHA256:
+`3a2917edd4a650b4f97bf0bbea4a46d6afd07502518588d53807c8d1cbc0a3ef`;
+budget cross-check SHA256:
+`60f6ff57c2b4c2b1900ba79926799d2f9ddcb82e2dfd99397ee2563af50a1d8e`.
+
+Gate C and Gate D both passed on `lh4090-node031` through the same helper.
+The exact shared preflight helper SHA256 is
+`e83f2d14c8ad50243876e45aca4e45fe2ce4c45fbc521d4754c33c39f5be8264`; the
+Protocol 167 launcher SHA256 is
+`87b2928a7083407934d2f6b8e099f144739ab4aa7d8e96004b4113cfa93a2a43`.
+Gate D genuinely invoked `project_resource_guard()` and the two-argument
+LOW wrapper, and confirmed equivalence with the frozen base contract:
+
+- Gate C snapshot: free `1,544,189,861,888` bytes; reservation
+  `409,625,000,000`; projected free `1,134,564,861,888`; guard
+  `1,100,000,000,000` bytes.
+- Gate D snapshot: free `1,544,189,845,504` bytes; reservation
+  `409,625,000,000`; projected free `1,134,564,845,504`; guard
+  `1,100,000,000,000` bytes.
+- Both snapshots: 8/8 RTX 4090 at 0 MiB, empty compute/process scans, all
+  nine relevant output paths absent, no model/runtime imports, no run root,
+  and no `RUN_STARTED`.
+
+Immutable earlier evidence matched throughout Gate C/D:
+
+- V2 authorization evidence SHA256:
+  `eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994`;
+  V2 hard-stop record SHA256:
+  `48c336e280edef68a110ec41a315c4d51eaecde0aede3e2930db3c8f75948590`;
+  all nine V2 raw artifacts matched their frozen sizes/hashes.
+- V3 authorization SHA256, both committed evidence and server runtime copy:
+  `eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096`;
+  V3 hard-stop record SHA256:
+  `ecf39f12dd59a5c1445f806eab3c626d8634f64a604599dd8122925666d4d97b`.
+
+At Gates A/B/C/D: model calls=0, generation=0, generation requests=0,
+optimizer updates=0, critic=0, teacher=0, evaluation=0. No V4 authorization
+was created, installed, read, or consumed. No training/evaluation was
+started; no cleanup occurred. Final Gate C/D attestations are committed in
+the Protocol 167 evidence seal and reverse-verified from GitHub `main`.
+
+Final read-only server recheck before evidence sealing again matched all five
+attestation SHA256 values byte-for-byte. `/mnt/data` had `1,544,189,825,024`
+free bytes; subtracting the unchanged `409,625,000,000`-byte reservation gives
+`1,134,564,825,024` projected free bytes, `34,564,825,024` above the
+`1,100,000,000,000`-byte guard. All eight RTX 4090s reported 0 MiB; one showed
+1% instantaneous utilization, and `nvidia-smi` listed no compute processes.
+The read-only process listing also found an unrelated detached legacy
+AgentWorld/TerminalBench starter (`aw_tb_20260901`, PID 1297595, elapsed
+29 days); it was not stopped or modified and is not a TASK03/TASK04 process.
+The Protocol167 recovery run root and V4 authorization remained absent.
