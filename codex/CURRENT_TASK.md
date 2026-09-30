@@ -1489,3 +1489,25 @@ Per Protocol 166, the V3 one-shot authorization is consumed by this hard-stop
 invocation. Preserve the V2 and V3 authorization/failure evidence and stop:
 **do not rerun the launcher, resume, create V4, or start LR-HIGH**. Any further
 attempt requires a new explicit authorization after separate review.
+
+## 2026-09-30 Protocol 167 — model-free resource-gate repair only
+
+This section supersedes the Protocol 166 next-action language above. Current
+authoritative starting main is `c0cca5726f62b5c74e18272d2cb64b1b95d919cb`.
+The single V3 launcher invocation is consumed and hard-stopped before model
+behavior on the wrong-arity call to the frozen LOW disk-projection wrapper.
+Preserve all V2/V3 records and raw evidence unchanged.
+
+Protocol 167 (`docs/167_TASK04_LR_LOW_MODEL_FREE_RESOURCE_GATE_RECOVERY.md`)
+authorizes model-free repair, executable regression, config/bundle reseal,
+Gates A/B/C/D, evidence commit, and GitHub reverse verification only.
+Unify Gate C, Gate D, and future launcher resource checks through the shared
+preflight helper; the LOW wrapper remains the exact two-argument API, with
+`MILESTONE_STEPS=(10,)` and `FUTURE_ARM_PAIRS=1`. Do not alter reservation,
+guard, estimates, or scientific fields.
+
+After Gates A-D pass, commit and reverse-fetch/hash-verify the evidence, then
+stop and report. **Do not create/install/consume V4 authorization; do not
+launch LR-LOW or any other model work.** No V2 resume, V3 reuse/retry,
+LR-HIGH, cleanup, extra seed/LR, blind, Terminal-Bench, or other training or
+evaluation is authorized.

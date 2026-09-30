@@ -1,0 +1,96 @@
+{
+  "allowed_json_pointer_paths": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "base_config_sha256": "5225bcaabd8f142548d76e0f973d35263186b8d0008e7537af7f2bea276d343d",
+  "exact_allowlist_match": true,
+  "observed_json_pointer_diff": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "protocol": 167,
+  "recovery_config_sha256": "a374bd9dc5aaddd5a25a99bb6eb3bfa7dc63b9718af46112834aa6f43196cebc",
+  "recovery_namespace": "lr_low_recovery167",
+  "scientific_identity": {
+    "checkpoint_steps": [
+      10
+    ],
+    "learning_rate": 5e-07,
+    "max_turns": 8,
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "optimizer": {
+      "adam_betas": [
+        0.9,
+        0.999
+      ],
+      "lr": 5e-07,
+      "max_grad_norm": 1.0,
+      "num_warmup_steps": 0,
+      "offload_after_step": true,
+      "weight_decay": 0.01
+    },
+    "rollouts_per_prompt": 4,
+    "sampling": {
+      "async_engine": true,
+      "backend": "vllm",
+      "batched": false,
+      "enable_chunked_prefill": true,
+      "enable_prefix_caching": false,
+      "enforce_eager": true,
+      "eval_n_samples_per_prompt": 1,
+      "eval_sampling_params": {
+        "max_generate_length": 4096,
+        "min_p": 0.0,
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "gpu_memory_utilization": 0.4,
+      "inference_engine_tensor_parallel_size": 4,
+      "max_input_length": 36608,
+      "max_num_batched_tokens": 4096,
+      "max_num_seqs": 4,
+      "max_turns": 8,
+      "model_dtype": "bfloat16",
+      "n_samples_per_prompt": 4,
+      "num_inference_engines": 1,
+      "override_existing_update_group": "auto",
+      "remote_inference_engine_urls": [
+        "127.0.0.1:8001"
+      ],
+      "run_engines_locally": true,
+      "sampling_params": {
+        "include_stop_str_in_output": true,
+        "max_generate_length": 4096,
+        "min_p": 0.0,
+        "stop": [
+          "</command>",
+          "</action>"
+        ],
+        "temperature": 0.7,
+        "top_k": -1,
+        "top_p": 0.95
+      },
+      "use_conversation_multi_turn": true,
+      "vllm_v1_disable_multiproc": true,
+      "weight_sync_backend": "nccl",
+      "zero_reward_on_non_stop": false
+    },
+    "seed": 17,
+    "train_data": [
+      "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/data/task04_train_seed17_first10.parquet"
+    ]
+  },
+  "status": "TASK04_RECOVERY167_CONFIG_ALLOWLIST_PASS"
+}
