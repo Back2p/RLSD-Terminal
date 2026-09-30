@@ -77,6 +77,16 @@ identity; status-query processes must never match.
   Tests also prove a pre-accept transport failure may be retried only while no
   remote state exists, while a post-accept fake failure may not be retried.
 
+### Marker-order evidence and filesystem timestamp resolution
+
+Filesystem `mtime_ns` is an ordering cross-check, not a unique event sequence:
+adjacent atomic marker writes may receive equal timestamps on the server
+filesystem. Accept only nondecreasing marker mtimes, report every adjacent tie,
+and verify the exact hash-bound dispatcher/wrapper source call order
+(`DISPATCH_CLAIM` before tmux; then accepted, entered, executor, exit, complete).
+Never infer reversed order from equal timestamps, and never rerun an accepted
+fixture merely to obtain distinct timestamps.
+
 ## Explicit prohibitions and stop
 
 Do not create or install `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`; do not set

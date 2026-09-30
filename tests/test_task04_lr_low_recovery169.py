@@ -513,7 +513,10 @@ class Recovery170BridgeTests(unittest.TestCase):
             "FAKE_EXECUTOR_EXECUTION.json", "EXECUTOR_EXIT.json", "CANARY_COMPLETE.json",
         )
         verify_marker_order({"marker_mtime_ns": dict(zip(names, range(100, 106)))}, names)
-        with self.assertRaisesRegex(AssertionError, "not strictly increasing"):
+        tied = verify_marker_order({"marker_mtime_ns": dict(zip(names, (100, 101, 101, 102, 103, 103)))}, names)
+        self.assertTrue(tied["filesystem_mtime_nondecreasing"])
+        self.assertEqual(len(tied["equal_adjacent_mtime_pairs_due_to_filesystem_resolution"]), 2)
+        with self.assertRaisesRegex(AssertionError, "not nondecreasing"):
             verify_marker_order({"marker_mtime_ns": dict(zip(names, reversed(range(100, 106))))}, names)
 
     def test_real_v5_dispatch_and_wrapper_hard_stop_before_state_mutation(self):

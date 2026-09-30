@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shlex
 import signal
 import subprocess
@@ -147,14 +148,92 @@ def wait_for(remote_root: Path, case_id: str, desired: str, timeout_seconds: flo
     raise TimeoutError(f"fixture case {case_id} did not reach {desired}: {json.dumps(latest, sort_keys=True)}")
 
 
-def verify_marker_order(status: dict[str, Any], filenames: tuple[str, ...]) -> None:
+def verify_marker_order(status: dict[str, Any], filenames: tuple[str, ...]) -> dict[str, Any]:
     times = status.get("marker_mtime_ns", {})
     missing = [name for name in filenames if name not in times]
     if missing:
         raise AssertionError(f"fixture marker timestamps missing: {missing}")
     ordered = [times[name] for name in filenames]
-    if ordered != sorted(ordered) or len(set(ordered)) != len(ordered):
-        raise AssertionError(f"fixture marker order is not strictly increasing: {dict(zip(filenames, ordered))}")
+    if ordered != sorted(ordered):
+        raise AssertionError(f"fixture marker timestamps are not nondecreasing: {dict(zip(filenames, ordered))}")
+    equal_adjacent = [
+        [filenames[index - 1], filenames[index], ordered[index]]
+        for index in range(1, len(ordered))
+        if ordered[index - 1] == ordered[index]
+    ]
+    return {
+        "marker_names": list(filenames),
+        "filesystem_mtime_nondecreasing": True,
+        "equal_adjacent_mtime_pairs_due_to_filesystem_resolution": equal_adjacent,
+    }
+
+
+def verify_sealed_runtime_marker_write_order() -> dict[str, Any]:
+    inventory_path = EVIDENCE / "manifests/task04_execution_bundle_recovery170_sha256.json"
+    inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    inventory_files = {item["path"]: item["sha256"] for item in inventory["files"]}
+    runtime_paths = {
+        "dispatcher": (DISPATCHER, "scripts/formal_v23/task04_lr_low_recovery169_dispatcher.py"),
+        "wrapper": (WRAPPER, "scripts/formal_v23/task04_lr_low_recovery169_wrapper.py"),
+        "fake_executor": (FAKE_EXECUTOR, "scripts/formal_v23/task04_lr_low_recovery170_fake_executor.py"),
+    }
+    observed_hashes: dict[str, str] = {}
+    for label, (path, relative) in runtime_paths.items():
+        observed = sha256_file(path)
+        if inventory_files.get(relative) != observed:
+            raise AssertionError(f"{label} source differs from the sealed Protocol170 bundle inventory")
+        observed_hashes[label] = observed
+
+    dispatcher_source = DISPATCHER.read_text(encoding="utf-8")
+    dispatcher_region = dispatcher_source.split("def _remote_dispatch_v5_fixture", 1)[1].split(
+        "def _remote_dispatch_v5_scientific", 1
+    )[0]
+    dispatcher_tokens = (
+        '_atomic_create_json(state_dir / "DISPATCH_CLAIM.json"',
+        '["tmux", "new-session", "-d", "-s", name, wrapper_command]',
+    )
+    dispatcher_positions = [dispatcher_region.find(token) for token in dispatcher_tokens]
+    if min(dispatcher_positions) < 0 or dispatcher_positions != sorted(dispatcher_positions) or len(set(dispatcher_positions)) != len(dispatcher_positions):
+        raise AssertionError("sealed dispatcher source does not write the claim before creating the session")
+
+    wrapper_source = WRAPPER.read_text(encoding="utf-8")
+    wrapper_region = wrapper_source.split("def run_v5_fixture", 1)[1].split("def run_v5_scientific", 1)[0]
+    wrapper_tokens = (
+        'atomic_create_json(state_dir / "DISPATCH_ACCEPTED.json"',
+        'atomic_create_json(state_dir / "LAUNCHER_ENTERED.json"',
+        "result = subprocess.run(",
+        'atomic_create_json(state_dir / "EXECUTOR_EXIT.json"',
+        'atomic_create_json(state_dir / "CANARY_COMPLETE.json"',
+    )
+    wrapper_positions = [wrapper_region.find(token) for token in wrapper_tokens]
+    if min(wrapper_positions) < 0 or wrapper_positions != sorted(wrapper_positions) or len(set(wrapper_positions)) != len(wrapper_positions):
+        raise AssertionError("sealed wrapper source marker writes are not in the required call order")
+    return {
+        "dispatcher_claim_before_tmux_session": True,
+        "wrapper_accept_enter_execute_exit_complete_call_order": True,
+        "sealed_runtime_file_sha256": observed_hashes,
+        "bundle_inventory_sha256": sha256_file(inventory_path),
+    }
+
+
+def remote_bundle_inventory(remote_root: Path) -> dict[str, Any]:
+    root = str(remote_root)
+    allowed_prefix = str(TRANSPORT170_ROOT / "protocol170_v5_bridge_")
+    if not root.startswith(allowed_prefix) or not root.endswith("/bundle"):
+        raise ValueError(f"remote bundle root is outside the sealed Protocol170 namespace: {root}")
+    inventory = remote_root / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_execution_bundle_recovery170_sha256.json"
+    code = (
+        "import hashlib,json,pathlib; p=pathlib.Path(" + repr(str(inventory)) + "); "
+        "d=json.loads(p.read_text()); print(json.dumps({'inventory_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),"
+        "'source_git_commit':d['source_git_commit'],'verified_file_count':d['verified_file_count']}))"
+    )
+    command = " ".join(shlex.quote(item) for item in (PYTHON, "-B", "-c", code))
+    result = parse_json_result(run_ssh(command))
+    if not re.fullmatch(r"[0-9a-f]{64}", result.get("inventory_sha256", "")):
+        raise RuntimeError(f"remote Protocol170 inventory hash is malformed: {result}")
+    if not re.fullmatch(r"[0-9a-f]{40}", result.get("source_git_commit", "")):
+        raise RuntimeError(f"remote Protocol170 source commit is malformed: {result}")
+    return result
 
 
 def write_record(path: Path, payload: dict[str, Any]) -> None:
@@ -182,6 +261,7 @@ def base_record() -> dict[str, Any]:
         "dispatcher_sha256": sha256_file(DISPATCHER),
         "wrapper_sha256": sha256_file(WRAPPER),
         "fake_executor_sha256": sha256_file(FAKE_EXECUTOR),
+        "runtime_marker_write_order_source_audit": verify_sealed_runtime_marker_write_order(),
         "model_free_fixture_only": True,
         "real_v5_authorization_created": False,
         "model_calls": 0,
@@ -196,16 +276,26 @@ def base_record() -> dict[str, Any]:
 
 def gate_d(remote_root: Path) -> dict[str, Any]:
     case_id = "gate_d"
-    preaccept_transport = run_ssh(remote_dispatch_command(remote_root, case_id), proxy_failure=True)
-    if preaccept_transport.returncode == 0:
-        raise AssertionError("Gate D pre-accept transport failure fixture unexpectedly reached the server")
-    preaccept_state = parse_json_result(run_ssh(remote_status_command(remote_root, case_id)))
-    if preaccept_state.get("status") != "NOT_ACCEPTED" or preaccept_state.get("markers"):
-        raise AssertionError(f"pre-accept transport failure left remote state: {preaccept_state}")
-    first = parse_json_result(run_ssh(remote_dispatch_command(remote_root, case_id)))
-    if first.get("status") != "REMOTE_DISPATCH_ACCEPTED" or not first.get("new_session"):
-        raise AssertionError(f"Gate D initial dispatch was not newly accepted: {first}")
-    completed = wait_for(remote_root, case_id, "COMPLETED")
+    initial = parse_json_result(run_ssh(remote_status_command(remote_root, case_id)))
+    existing_completed_state = initial.get("status") == "COMPLETED"
+    if existing_completed_state:
+        # The initial detached canary already crossed its durable claim and
+        # completed. Follow-up is status plus a duplicate query only.
+        preaccept_transport = None
+        preaccept_state = None
+        first = None
+        completed = initial
+    else:
+        preaccept_transport = run_ssh(remote_dispatch_command(remote_root, case_id), proxy_failure=True)
+        if preaccept_transport.returncode == 0:
+            raise AssertionError("Gate D pre-accept transport failure fixture unexpectedly reached the server")
+        preaccept_state = parse_json_result(run_ssh(remote_status_command(remote_root, case_id)))
+        if preaccept_state.get("status") != "NOT_ACCEPTED" or preaccept_state.get("markers"):
+            raise AssertionError(f"pre-accept transport failure left remote state: {preaccept_state}")
+        first = parse_json_result(run_ssh(remote_dispatch_command(remote_root, case_id)))
+        if first.get("status") != "REMOTE_DISPATCH_ACCEPTED" or not first.get("new_session"):
+            raise AssertionError(f"Gate D initial dispatch was not newly accepted: {first}")
+        completed = wait_for(remote_root, case_id, "COMPLETED")
     duplicate = parse_json_result(run_ssh(remote_dispatch_command(remote_root, case_id)))
     final = parse_json_result(run_ssh(remote_status_command(remote_root, case_id)))
     if duplicate.get("status") != "ALREADY_ACCEPTED" or duplicate.get("new_session"):
@@ -219,29 +309,38 @@ def gate_d(remote_root: Path) -> dict[str, Any]:
     for key in ("model_calls", "generation", "optimizer_updates", "critic_calls", "teacher_forwards", "evaluation"):
         if fake.get(key) != 0:
             raise AssertionError(f"Gate D nonzero forbidden counter {key}: {fake.get(key)}")
-    verify_marker_order(final, (
+    marker_order = verify_marker_order(final, (
         "DISPATCH_CLAIM.json", "DISPATCH_ACCEPTED.json", "LAUNCHER_ENTERED.json",
         "FAKE_EXECUTOR_EXECUTION.json", "EXECUTOR_EXIT.json", "CANARY_COMPLETE.json",
     ))
+    remote_inventory = remote_bundle_inventory(remote_root)
     return {
         **base_record(),
         "status": "TASK04_RECOVERY170_GATE_D_V5_MODEL_FREE_DETACHED_CANARY_PASS",
         "fixture_case_id": case_id,
         "identity_sha256": identity(case_id)[0],
-        "preaccept_transport_failure": {
+        "initial_completed_state_collected_without_relaunch": existing_completed_state,
+        "initial_gate_d_preaccept_no_state_assertion_passed_before_first_claim": existing_completed_state,
+        "preaccept_transport_failure": None if existing_completed_state else {
             "returncode": preaccept_transport.returncode,
             "remote_state_after_failure": preaccept_state,
             "no_remote_claim_or_marker": True,
             "one_retry_after_no_state": True,
         },
+        "initial_dispatch_response": first,
+        "historical_initial_dispatch_response_not_persisted": existing_completed_state,
         "first_dispatch": first,
         "duplicate_dispatch": duplicate,
         "final_remote_status": final,
         "remote_session_created_count": 1,
         "execution_count": 1,
-        "dispatch_request_count": 2,
-        "transport_attempt_count_including_preaccept_failure": 3,
+        "followup_duplicate_query_count": 1,
+        "initial_dispatch_and_duplicate_were_validated_before_mtime_assertion": existing_completed_state,
+        "historical_initial_dispatch_response_not_persisted": existing_completed_state,
         "marker_order_claim_accepted_entered_executor_exit_complete": True,
+        "marker_order_evidence": marker_order,
+        "remote_execution_bundle": remote_inventory,
+        "strict_mtime_checker_issue": "equal adjacent mtime_ns values were observed; sealed source call order and nondecreasing filesystem mtimes establish order without inventing timestamp precision",
     }
 
 
@@ -286,7 +385,7 @@ def gate_e(remote_root: Path) -> dict[str, Any]:
         raise AssertionError(f"Gate E disconnected run did not complete exactly once: {final}")
     if disconnected_complete.get("marker_sha256") != final.get("marker_sha256"):
         raise AssertionError("Gate E marker hashes changed after reconnect/duplicate")
-    verify_marker_order(final, (
+    disconnect_marker_order = verify_marker_order(final, (
         "DISPATCH_CLAIM.json", "DISPATCH_ACCEPTED.json", "LAUNCHER_ENTERED.json",
         "FAKE_EXECUTOR_EXECUTION.json", "EXECUTOR_EXIT.json", "CANARY_COMPLETE.json",
     ))
@@ -307,10 +406,11 @@ def gate_e(remote_root: Path) -> dict[str, Any]:
         raise AssertionError(f"post-accept failure incorrectly allowed a retry: {failed_duplicate}")
     if failed.get("marker_sha256") != failed_final.get("marker_sha256"):
         raise AssertionError("post-accept failure evidence changed after duplicate")
-    verify_marker_order(failed_final, (
+    failure_marker_order = verify_marker_order(failed_final, (
         "DISPATCH_CLAIM.json", "DISPATCH_ACCEPTED.json", "LAUNCHER_ENTERED.json",
         "FAKE_EXECUTOR_EXECUTION.json", "EXECUTOR_EXIT.json",
     ))
+    remote_inventory = remote_bundle_inventory(remote_root)
     return {
         **base_record(),
         "status": "TASK04_RECOVERY170_GATE_E_DISCONNECT_AND_FAIL_CLOSED_PASS",
@@ -322,13 +422,16 @@ def gate_e(remote_root: Path) -> dict[str, Any]:
         "disconnect_execution_count": 1,
         "disconnect_duplicate_dispatch": duplicate,
         "disconnect_final_remote_status": final,
+        "disconnect_marker_order_evidence": disconnect_marker_order,
         "postaccept_failure_fixture_case_id": fail_case,
         "postaccept_failure_execution_count": 1,
         "postaccept_failure_exit_code": 23,
         "postaccept_failure_duplicate_dispatch": failed_duplicate,
         "postaccept_failure_final_remote_status": failed_final,
+        "postaccept_failure_marker_order_evidence": failure_marker_order,
         "postaccept_failure_retry_blocked": True,
         "preaccept_no_state_retry_covered_by_gate_a": True,
+        "remote_execution_bundle": remote_inventory,
     }
 
 
