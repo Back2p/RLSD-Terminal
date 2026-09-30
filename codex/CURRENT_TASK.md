@@ -1445,3 +1445,25 @@ V3 runtime auth path, verify SHA256, and launch the fresh LR-LOW replacement
 once through the Protocol166 recovery launcher. Never resume V2, never use
 the old V1/V2 auth slot, and never start LR-HIGH. Any fresh launcher hard gate
 failure is terminal; do not issue V4.
+
+## 2026-09-30 Protocol166 V3 authorization prepared
+
+After the Gate A-C evidence commit `0827dd296cc6a8192591517f2f698104d187ebc2`
+was fetched back from GitHub main and its tree/hash-checked, the new
+LR-LOW-only V3 payload was prepared at
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json`.
+Its canonical authorization SHA256 is
+`eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096`.
+The payload binds the exact Protocol166 bootstrap and unique contract, the
+49-file bundle inventory, resolved recovery config, frozen Parquet/seed/
+endpoint/premodel hashes, TASK03 trainer, and fresh Gate C/disk audit. It
+contains only `execution_order=["LR-LOW"]`, LR `5e-7`, fresh Qwen3-8B seed17,
+10 updates/160 rollouts, and the three unique recovery output roots. Its
+one-shot flags prohibit retry/resume and HIGH.
+
+This V3 payload is authorization for one fresh replacement only. Before
+launch, commit it with this update, fetch back from GitHub main and verify the
+canonical/raw SHA, copy the exact bytes to the distinct runtime path
+`status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json`, verify its SHA, then
+invoke the Protocol166 recovery launcher once. Do not resume V2, use the old
+V1/V2 auth slot, or launch HIGH. Any launcher hard-gate failure is terminal.
