@@ -171,6 +171,7 @@ class Recovery166LauncherTests(unittest.TestCase):
         self.assertIn("TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json", source)
         self.assertIn("TASK04_AUTH_SHA256", source)
         self.assertIn("formal_v23_task04_execution_bundle_recovery166_34fab12", source)
+        self.assertIn("task04_execution_bundle_recovery166_fresh_sha256.json", source)
         self.assertIn("lr_low_recovery166", source)
         self.assertNotIn("launch_task04_lr_arm.sh LR-HIGH", source)
         self.assertIn("resume_mode\"] != \"none\"", source)
