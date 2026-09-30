@@ -15,6 +15,7 @@ PROTOCOL = 170
 V5_EXECUTION_ENABLED = True
 TASK04_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 TASK03_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04")
+V5_DISPATCH_ROOT = TASK04_ROOT / "status/v5_dispatch"
 TRANSPORT170_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport170")
 FIXTURE_ROOT = TRANSPORT170_ROOT / "protocol170_v5_bridge_fixture"
 FIXTURE_AUTH_REL = Path("tests/fixtures/task04_recovery170_v5_bridge_auth")

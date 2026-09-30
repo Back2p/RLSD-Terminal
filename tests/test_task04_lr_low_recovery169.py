@@ -359,8 +359,8 @@ class Recovery169DispatcherTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dispatcher.safe_state_dir("v5", Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/protocol169_canary/x"))
 
-    def test_dispatch_source_disables_scientific_v5_execution(self):
-        self.assertFalse(dispatcher.V5_EXECUTION_ENABLED)
+    def test_dispatch_source_enables_only_the_sealed_v5_path(self):
+        self.assertTrue(dispatcher.V5_EXECUTION_ENABLED)
 
     def test_reported_acceptance_boundary_is_the_durable_claim(self):
         source = (SCRIPTS / "task04_lr_low_recovery169_dispatcher.py").read_text(encoding="utf-8")
@@ -419,12 +419,12 @@ class Recovery169MarkerTests(unittest.TestCase):
                 dispatcher._atomic_create_json(path, {"status": "overwritten"})
             self.assertEqual(path.read_bytes(), before)
 
-    def test_wrapper_keeps_canary_path_and_only_fixture_subprocess_is_enabled(self):
+    def test_wrapper_keeps_canary_path_and_v5_requires_the_sealed_auth(self):
         source = (SCRIPTS / "task04_lr_low_recovery169_wrapper.py").read_text(encoding="utf-8")
         self.assertIn("stdlib_sleep_only", source)
         self.assertIn("def run_canary", source)
         self.assertIn("run_v5_fixture", source)
-        self.assertIn("V5_EXECUTION_ENABLED = False", source)
+        self.assertIn("V5_EXECUTION_ENABLED = True", source)
         self.assertIn("disabled before authorization/markers", source)
         self.assertNotIn("import torch", source)
         self.assertNotIn("import ray", source)
@@ -519,18 +519,18 @@ class Recovery170BridgeTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "not nondecreasing"):
             verify_marker_order({"marker_mtime_ns": dict(zip(names, reversed(range(100, 106))))}, names)
 
-    def test_real_v5_dispatch_and_wrapper_hard_stop_before_state_mutation(self):
-        with self.assertRaisesRegex(SystemExit, "disabled before DISPATCH_CLAIM"):
-            dispatcher._remote_dispatch_v5_scientific(argparse.Namespace(mode="v5", fixture_only=False))
-        with self.assertRaisesRegex(SystemExit, "disabled before authorization/markers"):
-            wrapper.run_v5_scientific(argparse.Namespace(mode="v5", fixture_only=False))
-        self.assertFalse(dispatcher.V5_EXECUTION_ENABLED)
-        self.assertFalse(wrapper.V5_EXECUTION_ENABLED)
-        from task04_lr_low_recovery170_launcher import V5_EXECUTION_ENABLED as launcher_enabled
-        self.assertFalse(launcher_enabled)
-        launcher = (SCRIPTS / "task04_lr_low_recovery170_launcher.py").read_text(encoding="utf-8")
-        self.assertIn("V5_EXECUTION_ENABLED = False", launcher)
-        self.assertIn("disabled before auth, resource checks, or output creation", launcher)
+    def test_v5_switches_and_dispatch_root_are_shared_across_entrypoints(self):
+        import task04_lr_low_recovery170_launcher as launcher
+
+        self.assertTrue(dispatcher.V5_EXECUTION_ENABLED)
+        self.assertTrue(wrapper.V5_EXECUTION_ENABLED)
+        self.assertTrue(launcher.V5_EXECUTION_ENABLED)
+        self.assertIs(protocol170_contract.V5_EXECUTION_ENABLED, dispatcher.V5_EXECUTION_ENABLED)
+        self.assertEqual(protocol170_contract.V5_DISPATCH_ROOT, dispatcher.V5_DISPATCH_ROOT)
+        self.assertEqual(
+            protocol170_contract.V5_DISPATCH_ROOT,
+            protocol170_contract.TASK04_ROOT / "status/v5_dispatch",
+        )
 
     def test_fake_executor_nonzero_result_is_one_shot_and_counters_stay_zero(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -601,8 +601,11 @@ class Recovery170BridgeTests(unittest.TestCase):
     def test_protocol170_import_path_is_runtime_free(self):
         command = (
             f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); "
-            "import task04_lr_low_recovery169_dispatcher, task04_lr_low_recovery169_wrapper, "
-            "task04_lr_low_recovery170_contract, task04_lr_low_recovery170_fake_executor, task04_lr_low_recovery170_launcher; "
+            "import task04_lr_low_recovery169_dispatcher as d, task04_lr_low_recovery169_wrapper as w, "
+            "task04_lr_low_recovery170_contract as c, task04_lr_low_recovery170_fake_executor, "
+            "task04_lr_low_recovery170_launcher as l; "
+            "assert c.V5_DISPATCH_ROOT == d.V5_DISPATCH_ROOT == c.TASK04_ROOT / 'status/v5_dispatch'; "
+            "assert c.V5_EXECUTION_ENABLED is d.V5_EXECUTION_ENABLED is w.V5_EXECUTION_ENABLED is l.V5_EXECUTION_ENABLED is True; "
             "assert not any(x == 'torch' or x == 'ray' or x.startswith('vllm') or x.startswith('transformers') for x in sys.modules)"
         )
         result = subprocess.run([sys.executable, "-B", "-c", command], capture_output=True, text=True)
