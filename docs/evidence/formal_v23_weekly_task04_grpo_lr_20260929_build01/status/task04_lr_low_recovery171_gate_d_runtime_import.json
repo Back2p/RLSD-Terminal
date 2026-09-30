@@ -1,0 +1,82 @@
+{
+  "bundle_inventory_sha256": "e7004f96383dcbed953dd8471604b2917499e497b66559d4545e9a4f8e9f409a",
+  "bundle_verified_file_count": 1887,
+  "command": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-B",
+    "-c",
+    "\nimport ast, importlib, importlib.util, inspect, json, os, runpy, sys\nfrom pathlib import Path\n\ntask04_root = Path(\"/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01\")\ntask03_root = Path(\"/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04\")\nbundle = Path(os.environ[\"TASK04_PROTOCOL171_BUNDLE_ROOT\"]).resolve(strict=True)\nevidence_runtime = bundle / \"docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime\"\nbootstrap = evidence_runtime / \"task04_train_bootstrap.py\"\ntrainer_source = task03_root / \"runtime/turn_credit_pilot_train.py\"\nif Path.cwd() != task04_root:\n    raise RuntimeError(f\"wrong working directory: {Path.cwd()}\")\nexpected_pythonpath = [str(evidence_runtime), str(task03_root / \"runtime\"), str(task03_root / \"runtime/terminal_overlay\"),\n    \"/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train\",\n    \"/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts\",\n    \"/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts\",\n    \"/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src\",\n    \"/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train\",\n    \"/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym\"]\nobserved_pythonpath = os.environ[\"PYTHONPATH\"].split(os.pathsep)\nif observed_pythonpath != expected_pythonpath:\n    raise RuntimeError(\"effective PYTHONPATH differs from the frozen ordered Protocol167 contract\")\nif any(not Path(path).is_dir() for path in observed_pythonpath):\n    missing = [path for path in observed_pythonpath if not Path(path).is_dir()]\n    raise RuntimeError(f\"one or more frozen PYTHONPATH entries are missing: {missing}\")\nif os.environ.get(\"PYTORCH_CUDA_ALLOC_CONF\") != \"expandable_segments:True\" or os.environ.get(\"PYTHONUNBUFFERED\") != \"1\" or os.environ.get(\"TASK04_LR_ARM\") != \"LR-LOW\":\n    raise RuntimeError(\"frozen V5 trainer environment variables differ\")\nif os.environ.get(\"TASK03_TRAINER_SOURCE\") != str(trainer_source):\n    raise RuntimeError(\"TASK03_TRAINER_SOURCE differs from frozen source path\")\n\n# Match script execution's sys.path[0], then reproduce bootstrap's exact\n# common-runtime insertion before resolving the unique LOW contract.\nif not sys.path:\n    raise RuntimeError(\"Python import path is unexpectedly empty\")\nsys.path[0] = str(evidence_runtime)\nbootstrap_ns = runpy.run_path(str(bootstrap), run_name=\"task04_protocol171_bootstrap_probe\")\nsys.path.insert(0, str(evidence_runtime))\ncontract = importlib.import_module(\"task04_lr_low_optimizer_contract\")\ncontract_path = evidence_runtime / \"task04_lr_low_optimizer_contract.py\"\nif Path(contract.__file__).resolve(strict=True) != contract_path.resolve(strict=True):\n    raise RuntimeError(f\"unique LOW contract resolved from the wrong path: {contract.__file__}\")\nparameters = [p for p in inspect.signature(contract.projected_free_bytes).parameters.values()\n    if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)]\nif len(parameters) != 2 or tuple(contract.MILESTONE_STEPS) != (10,) or contract.FUTURE_ARM_PAIRS != 1:\n    raise RuntimeError(\"unique LOW optimizer/reservation contract changed\")\n\ntrainer_spec = importlib.util.find_spec(\"turn_credit_pilot_train\")\nif trainer_spec is None or trainer_spec.origin is None or Path(trainer_spec.origin).resolve(strict=True) != trainer_source.resolve(strict=True):\n    raise RuntimeError(f\"TASK03 trainer module resolves from an unexpected path: {None if trainer_spec is None else trainer_spec.origin}\")\ntrainer_tree = ast.parse(trainer_source.read_text(encoding=\"utf-8\"), filename=str(trainer_source))\ntop_level_imports = []\nfor node in trainer_tree.body:\n    if isinstance(node, ast.Import):\n        top_level_imports.extend(alias.name.split(\".\")[0] for alias in node.names)\n    elif isinstance(node, ast.ImportFrom) and node.module:\n        top_level_imports.append(node.module.split(\".\")[0])\nnon_stdlib = sorted(set(name for name in top_level_imports if name not in sys.stdlib_module_names and name != \"__future__\"))\nif non_stdlib:\n    raise RuntimeError(f\"unexpected non-stdlib top-level trainer imports: {non_stdlib}\")\ntrainer = importlib.import_module(\"turn_credit_pilot_train\")\nif Path(trainer.__file__).resolve(strict=True) != trainer_source.resolve(strict=True):\n    raise RuntimeError(\"TASK03 trainer import was shadowed\")\n\n# Confirm deferred runtime dependency names resolve against the full frozen\n# path without importing/initializing any model/runtime package.\nruntime_modules = (\"torch\", \"ray\", \"vllm\", \"torchdata\", \"omegaconf\", \"hydra\", \"skyrl_train\", \"skyrl_gym\", \"terminal_rlsd\", \"formal_v22_stage0a_action_format\")\nresolution = {}\nfor name in runtime_modules:\n    spec = importlib.util.find_spec(name)\n    resolution[name] = None if spec is None else (spec.origin or next(iter(spec.submodule_search_locations or []), None))\nmissing = sorted(name for name, origin in resolution.items() if origin is None)\nif missing:\n    raise RuntimeError(f\"frozen runtime modules are unresolved: {missing}\")\n\nheavy = sorted(name for name in (\"torch\", \"ray\", \"vllm\", \"transformers\") if name in sys.modules)\nif heavy:\n    raise RuntimeError(f\"model/runtime modules were imported during Gate D: {heavy}\")\ncompat_builder = bootstrap_ns.get(\"build_lr_low_compat_trainer_bytes\")\nif not callable(compat_builder):\n    raise RuntimeError(\"frozen bootstrap compatibility builder is absent\")\ncompat_bytes = compat_builder(trainer_source.read_bytes())\nif compat_bytes.count(b\"from task04_lr_low_optimizer_contract import\") != 2 or b\"from task03_optimizer_contract import\" in compat_bytes:\n    raise RuntimeError(\"exact-two trainer contract import replacement changed\")\nprint(json.dumps({\"status\":\"TASK04_RECOVERY171_GATE_D_RUNTIME_IMPORT_PROBE_PASS\",\"cwd\":str(Path.cwd()),\n    \"pythonpath\":observed_pythonpath,\"pythonpath_count\":len(observed_pythonpath),\"bootstrap\":str(bootstrap),\n    \"bootstrap_loaded_without_main\":True,\"optimizer_contract_path\":str(Path(contract.__file__).resolve()),\n    \"optimizer_contract_positional_parameters\":len(parameters),\"milestone_steps\":list(contract.MILESTONE_STEPS),\n    \"future_arm_pairs\":contract.FUTURE_ARM_PAIRS,\"task03_trainer_path\":str(Path(trainer.__file__).resolve()),\n    \"trainer_top_level_imports\":sorted(set(top_level_imports)),\"runtime_module_resolution\":resolution,\n    \"compat_trainer_sha256\":__import__(\"hashlib\").sha256(compat_bytes).hexdigest(),\n    \"compat_import_replacements\":2,\"heavy_modules_loaded\":heavy},sort_keys=True))\n"
+  ],
+  "critic_calls": 0,
+  "cwd": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01",
+  "evaluation": 0,
+  "generation": 0,
+  "host": "lh4090-node031",
+  "model_calls": 0,
+  "model_free": true,
+  "optimizer_updates": 0,
+  "pinned_python_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "protocol": 171,
+  "python": "3.12.14",
+  "run_root_created": false,
+  "runtime_environment_report_sha256": "abadc6027bdf6b3df034f5f5c18f4684a378b348e76d59a4d7b936b35fffc673",
+  "runtime_environment_status": "TASK04_RECOVERY171_RUNTIME_ENVIRONMENT_PARITY_PASS",
+  "runtime_probe": {
+    "bootstrap": "/mnt/data/ywj/formal_v23_task04_protocol171_bundle_c7e984d/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_train_bootstrap.py",
+    "bootstrap_loaded_without_main": true,
+    "compat_import_replacements": 2,
+    "compat_trainer_sha256": "add421b41ac8806499e43b5f3d4aaede7ebd31763fdf9a99353e5e1dc89c7402",
+    "cwd": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01",
+    "future_arm_pairs": 1,
+    "heavy_modules_loaded": [],
+    "milestone_steps": [
+      10
+    ],
+    "optimizer_contract_path": "/mnt/data/ywj/formal_v23_task04_protocol171_bundle_c7e984d/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_lr_low_optimizer_contract.py",
+    "optimizer_contract_positional_parameters": 2,
+    "pythonpath": [
+      "/mnt/data/ywj/formal_v23_task04_protocol171_bundle_c7e984d/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime",
+      "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime",
+      "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+    ],
+    "pythonpath_count": 9,
+    "runtime_module_resolution": {
+      "formal_v22_stage0a_action_format": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/formal_v22_stage0a_action_format.py",
+      "hydra": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/hydra/__init__.py",
+      "omegaconf": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/omegaconf/__init__.py",
+      "ray": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/ray/__init__.py",
+      "skyrl_gym": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym/skyrl_gym/__init__.py",
+      "skyrl_train": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train/skyrl_train/__init__.py",
+      "terminal_rlsd": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay/terminal_rlsd/__init__.py",
+      "torch": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/__init__.py",
+      "torchdata": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torchdata/__init__.py",
+      "vllm": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/__init__.py"
+    },
+    "status": "TASK04_RECOVERY171_GATE_D_RUNTIME_IMPORT_PROBE_PASS",
+    "task03_trainer_path": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py",
+    "trainer_top_level_imports": [
+      "__future__",
+      "argparse",
+      "asyncio",
+      "copy",
+      "hashlib",
+      "json",
+      "math",
+      "os",
+      "pathlib",
+      "typing",
+      "uuid"
+    ]
+  },
+  "source_git_commit": "c7e984d1c52b22c2ac652e9996c2bda9f9be5f13",
+  "status": "TASK04_RECOVERY171_GATE_D_RUNTIME_IMPORT_PASS",
+  "teacher_forwards": 0,
+  "utc": "2026-09-30T17:28:45.802353+00:00",
+  "v5_authorization_created": false
+}

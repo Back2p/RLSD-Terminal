@@ -1865,6 +1865,24 @@ or cleanup. All model counters must remain zero. Once Gates A–E pass and every
 changed GitHub blob/SHA has been reverse-verified, report the source/evidence
 hashes and stop for separate Supervisor authorization.
 
+### Protocol171 closeout status
+
+The repaired exact-main bundle passed Protocol171 Gates A–E on
+`lh4090-node031`; see the execution closeout in
+`docs/171_TASK04_LR_LOW_V5_REAL_PATH_MODEL_FREE_QUALIFICATION.md` and the five
+status attestations under the TASK04 evidence directory. Gate A: 94/94 pinned
+Python 3.12.14 tests. Gate B: 1,887 files, exactly seven operational config
+pointers and zero runtime environment differences. Gate C real-path synthetic
+preflight PASS. Gate D exact runtime/import qualification PASS. Gate E fresh
+host audit PASS with projected free `1134346520512` bytes above the
+`1100000000000`-byte guard; eight GPUs idle and no TASK03/TASK04 process.
+V2/V3/V4 evidence is unchanged; all model/generation/update/critic/teacher/
+evaluation counters remain zero. Preserve the first Gate A failure record and
+both untracked Recovery166 manifests. Commit and reverse-verify this closeout
+against GitHub `main`, then stop. Protocol171 does not authorize V5 auth
+creation/installation, a switch change, V5 dispatch, model loading, training,
+evaluation, resume, HIGH/V6, or cleanup; those require separate authorization.
+
 ### Protocol171 Gate A platform repair
 
 The first pinned-host Gate A attempt on source `452261d18f84dc4714c259e28e94f08d47fbd3a3` ran 94 tests but had 7 setup errors: the new test hard-coded macOS `/private/tmp`, which is absent on Linux. Preserve its failed attestation; do not overwrite it or call it a pass. Use the platform-default temporary directory, preserve the old inventory as immutable history, and build a separately named requalified inventory for the repaired source before rerunning Gates A–E on a fresh exact-main bundle. This remains model-free Protocol171 work only; all V5/model actions stay unauthorized.

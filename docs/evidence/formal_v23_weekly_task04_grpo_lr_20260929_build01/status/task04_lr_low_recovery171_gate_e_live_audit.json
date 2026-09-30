@@ -1,0 +1,134 @@
+{
+  "cleanup_performed": false,
+  "critic_calls": 0,
+  "disk_free_bytes": 1543971520512,
+  "disk_guard_bytes": 1100000000000,
+  "disk_reservation_bytes": 409625000000,
+  "evaluation": 0,
+  "future_arm_pairs": 1,
+  "generation": 0,
+  "gpus": [
+    {
+      "index": 0,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 1,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 2,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 3,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 4,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 5,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 6,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "index": 7,
+      "memory_used_mib": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    }
+  ],
+  "host": "lh4090-node031",
+  "matching_task_processes": [],
+  "model_calls": 0,
+  "model_runtime_imports": [],
+  "nvidia_compute_processes": "",
+  "official_v5_auth_dispatch_output_resource_paths_absent": [
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5.json",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_dispatch",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/lr_low_recovery170_v5_train_start_resource_preflight.json",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/lr_low_recovery169_v5_update10"
+  ],
+  "optimizer_updates": 0,
+  "projected_free_at_or_above_guard": true,
+  "projected_free_bytes": 1134346520512,
+  "protocol": 171,
+  "status": "TASK04_RECOVERY171_GATE_E_FRESH_HOST_AUDIT_PASS",
+  "teacher_forwards": 0,
+  "tmux_sessions_observed_not_modified": [
+    "docker_registry_proxy_20260901"
+  ],
+  "unrelated_proxy_session_left_untouched": true,
+  "utc": "2026-09-30T17:29:12.498272+00:00",
+  "v2_v3_immutable_verification": {
+    "v2_authorization_evidence_sha256": "eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994",
+    "v2_raw_artifacts": [
+      {
+        "bytes": 273,
+        "path": "runs/lr_low/status/RUN_STARTED.json",
+        "sha256": "d584fafdc19b4d5e0ece0b970cf068271ce7bf6a534b8c57a9c2606a820b142e"
+      },
+      {
+        "bytes": 2,
+        "path": "runs/lr_low/status/exit_code",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      {
+        "bytes": 33,
+        "path": "runs/lr_low/status/end_time",
+        "sha256": "a11740b9b7fb2c9adb32492f76f652594012fc1bf710c04d033dbb8793c0f8ba"
+      },
+      {
+        "bytes": 21351,
+        "path": "runs/lr_low/metrics/accounting.jsonl",
+        "sha256": "04af7742af9734bd9bb816d4e80681647c2cdaa446ecf329d30da4d0981a5221"
+      },
+      {
+        "bytes": 163,
+        "path": "runs/lr_low/metrics/optimizer_steps.jsonl",
+        "sha256": "caf75c93903a29b61922891401dfff7f7654825f2050a522e6131a3acb05820a"
+      },
+      {
+        "bytes": 775906,
+        "path": "runs/lr_low/metrics/provenance.jsonl",
+        "sha256": "6e8ba7433daef1a6881ce66269003f2ac713b4c3653fc386fee85f48a9168fa6"
+      },
+      {
+        "bytes": 104111,
+        "path": "runs/lr_low/runner.log",
+        "sha256": "e000aafe52303cc22e995e3dbcfaa64da6cf9fef6a72026a10b42298ce59402b"
+      },
+      {
+        "bytes": 67335,
+        "path": "runs/lr_low/gpu_telemetry.csv",
+        "sha256": "b31577e1dc3145d0891908be445d99e547c05ea586c9a8718fa6375f115421d2"
+      },
+      {
+        "bytes": 1438,
+        "path": "status/lr_low_train_start_resource_preflight.json",
+        "sha256": "737d30db96d8e78d246f37412cb4f8f3563dfdd24e199942c9f4c85527163096"
+      }
+    ],
+    "v2_record_sha256": "48c336e280edef68a110ec41a315c4d51eaecde0aede3e2930db3c8f75948590",
+    "v2_v3_evidence_preserved": true,
+    "v3_authorization_evidence_sha256": "eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096",
+    "v3_authorization_runtime_sha256": "eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096",
+    "v3_hard_stop_record_sha256": "ecf39f12dd59a5c1445f806eab3c626d8634f64a604599dd8122925666d4d97b"
+  },
+  "v4_authorization_sha256": "d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f",
+  "v4_hard_stop_sha256": "540f11b234658bdd0459eace45e33ba6860c8bd71f0c088ad1acb6786ca30b26",
+  "v5_switches_false": true
+}

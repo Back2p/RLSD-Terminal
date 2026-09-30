@@ -198,3 +198,61 @@ create/install `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, set any execution
 switch true, or launch/dispatch V5. V2/V3/V4 stay retired and immutable; no
 resume, HIGH/V6, cleanup, model call, generation, optimizer update, critic,
 teacher, or evaluation is authorized by Protocol171.
+
+## Execution closeout (2026-10-01)
+
+The first source commit `452261d18f84dc4714c259e28e94f08d47fbd3a3` exposed a
+Gate A test-harness portability defect, not a scientific/runtime failure. Its
+94-test attempt had 7 setup errors because `/private/tmp` does not exist on
+Linux. The failed record was preserved and committed at
+`status/task04_lr_low_recovery171_gate_a_attempt1_failed.json` (SHA256
+`25d673768a2c73aa7192c56faf1f8df82b175c747030b8645b3b07a6b5306c87`). The
+test now uses a resolved platform-default temporary directory; the Gate A
+runner records parsed failure counts. The repaired source commit is
+`c7e984d1c52b22c2ac652e9996c2bda9f9be5f13`; its separately named requalified
+inventory was committed at `2047aff9ab45389dbe933f5cf88b0d18bf0f2cee`.
+
+On the exact `2047aff` GitHub-main archive at `lh4090-node031`, all final gates
+passed:
+
+- **Gate A:** Python 3.12.14, 94/94 model-free tests, zero failures; attestation
+  SHA256 `e1f3adc6ae2d6aa326fdb5f6b4e4e24df7dc8720edc9e718c135de1d375fa60a`.
+- **Gate B:** 1,887 inventoried files verified; the original seven operational
+  config pointers only; runtime diff empty; nine ordered `PYTHONPATH` entries;
+  attestation SHA256
+  `5567887f1086e9100f43eb09c3cc527e53e5bdeee08d1c1a51d1d9f71b8c09e3`.
+- **Gate C:** exact shared real-launcher validator accepted the three synthetic
+  auth-bound markers in an isolated namespace while all official V5 auth,
+  dispatch, run, endpoint, compatibility, resource-preflight and `RUN_STARTED`
+  paths remained absent; attestation SHA256
+  `8f2f490b2f69a64e2e6000d0bb59cc476cf6dc7fcae5d51f98b1ff79e61c96de`.
+- **Gate D:** pinned runtime, exact environment/bootstrap/TASK03 trainer path,
+  two-argument LOW projection API, `(10,)` milestone, and one future arm pair
+  verified. Trainer import was non-shadowed; deferred module specs resolved;
+  `torch`, Ray, vLLM, and transformers were not imported. Attestation SHA256
+  `c72cac4684360abad3ff51f635dcc05ea03d4bb7294123de0fd5a12f7dec2767`.
+- **Gate E:** fresh host audit passed: eight RTX4090s at 0 MiB, no NVIDIA
+  compute/TASK03/TASK04 process, no official V5 authorization/dispatch/output
+  paths, and the unrelated `docker_registry_proxy_20260901` session was only
+  observed. Free bytes `1543971520512`; reservation `409625000000`; projected
+  free `1134346520512`; guard `1100000000000`. Attestation SHA256
+  `27bd3a2a33850a8bb6d801b6b5f48e2b028767e35a0cafe3b74cfbb52f92944e`.
+
+The five final attestations were copied back byte-for-byte; local and remote
+SHA256 values matched. V2/V3 immutable hashes remained
+`48c336e280edef68a110ec41a315c4d51eaecde0aede3e2930db3c8f75948590` (V2
+record), `eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994`
+(V2 authorization), `eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096`
+(V3 authorization), and
+`ecf39f12dd59a5c1445f806eab3c626d8634f64a604599dd8122925666d4d97b` (V3
+hard stop). Retired V4 authorization and hard-stop hashes remained
+`d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f` and
+`540f11b234658bdd0459eace45e33ba6860c8bd71f0c088ad1acb6786ca30b26`.
+
+Across Gates A–E: model calls, generation, optimizer updates, critic calls,
+teacher forwards, and evaluation are all **0**; no checkpoint/export was
+created. All V5 execution switches remain `False`; no V5 authorization was
+created or installed. No assets were cleaned, and the two untracked
+Recovery166 manifests remain untouched. After this closeout is committed and
+reverse-verified, Protocol171 is complete and the workflow stops pending a
+separate Supervisor authorization.
