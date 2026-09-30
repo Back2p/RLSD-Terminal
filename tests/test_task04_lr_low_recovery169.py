@@ -16,6 +16,7 @@ sys.path.insert(0, str(SCRIPTS))
 import task04_lr_low_recovery169_contract as contract  # noqa: E402
 import task04_lr_low_recovery169_dispatcher as dispatcher  # noqa: E402
 import task04_lr_low_recovery169_wrapper as wrapper  # noqa: E402
+import audit_task04_recovery169_remote as remote_audit  # noqa: E402
 import verify_task04_recovery169_bundle as bundle_verifier  # noqa: E402
 
 
@@ -127,6 +128,67 @@ class Recovery169BundleTests(unittest.TestCase):
         self.assertFalse(included(INVENTORY_RELATIVE))
         self.assertEqual(len(TASK03_TEST_DEPENDENCY_FILES), 6)
         self.assertTrue(all(included(path) for path in TASK03_TEST_DEPENDENCY_FILES))
+
+
+class Recovery169GateCCanaryHistoryTests(unittest.TestCase):
+    def historical_gate_d_record(self):
+        path = ROOT / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery169_gate_d_normal_canary.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def materialize_historical_canary(self, root: Path, record: dict[str, object]) -> None:
+        state = root / "gate_d_normal_dispatch"
+        state.mkdir(parents=True)
+        markers = record["final_remote_status"]["markers"]
+        for filename, payload in markers.items():
+            (state / filename).write_text(json.dumps(payload, sort_keys=True) + "\n", encoding="utf-8")
+
+    def test_gate_c_accepts_only_exact_completed_historical_gate_d(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "protocol169_canary"
+            record = self.historical_gate_d_record()
+            self.materialize_historical_canary(root, record)
+            result = remote_audit.audit_canary_history(root, record, set())
+            self.assertTrue(result["canary_namespace_matches_sealed_history"])
+            self.assertEqual(result["historical_completed_canaries"][0]["canary_id"], "gate_d_normal_dispatch")
+            self.assertEqual(result["historical_completed_canaries"][0]["execution_count"], 1)
+            self.assertEqual(result["pending_canary_ids_absent"], list(remote_audit.PENDING_CANARY_IDS))
+
+    def test_gate_c_rejects_unknown_canary_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "protocol169_canary"
+            self.materialize_historical_canary(root, self.historical_gate_d_record())
+            (root / "unrecognized_canary").mkdir()
+            with self.assertRaisesRegex(SystemExit, "unexpected Protocol169 canary history"):
+                remote_audit.audit_canary_history(root, self.historical_gate_d_record(), set())
+
+    def test_gate_c_rejects_historical_marker_mutation_or_live_session(self):
+        record = self.historical_gate_d_record()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "protocol169_canary"
+            self.materialize_historical_canary(root, record)
+            marker = root / "gate_d_normal_dispatch/CANARY_COMPLETE.json"
+            payload = json.loads(marker.read_text(encoding="utf-8"))
+            payload["execution_count"] = 2
+            marker.write_text(json.dumps(payload, sort_keys=True) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "differs from sealed record"):
+                remote_audit.audit_canary_history(root, record, set())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "protocol169_canary"
+            self.materialize_historical_canary(root, record)
+            with self.assertRaisesRegex(SystemExit, "session is still active"):
+                remote_audit.audit_canary_history(
+                    root, record,
+                    {record["final_remote_status"]["session_name"]},
+                )
+
+    def test_gate_c_rejects_pending_canary_session_even_when_state_root_is_absent(self):
+        canary_id = remote_audit.PENDING_CANARY_IDS[0]
+        identity = remote_audit.canary_identity(canary_id)
+        session = f"task04_p169_canary_{identity[:16]}"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "protocol169_canary"
+            with self.assertRaisesRegex(SystemExit, "pending Protocol169 canary session already exists"):
+                remote_audit.audit_canary_history(root, None, {session})
 
     def test_inventory_covers_frozen_task03_test_inputs(self):
         from build_task04_recovery169_bundle_inventory import TASK03_TEST_DEPENDENCY_FILES

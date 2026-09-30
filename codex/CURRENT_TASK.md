@@ -1634,6 +1634,20 @@ The claim-observer bundle root is
 `/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_claim_observer_20260930`
 with inventory `task04_execution_bundle_recovery169_claim_observer_sha256.json`.
 
+The claim-observer Gate C attempt found the already-completed historical
+`gate_d_normal_dispatch` canary and stopped because its audit incorrectly
+required the whole canary status root to be absent. Preserve that completed
+Gate D evidence; do not rerun or remove it. Protocol169 now permits a narrow
+model-free Gate C correction: accept only that exact historical child after
+comparing all four remote markers to the sealed Gate D record, verifying
+`execution_count=1`, stdlib-only completion, zero model counters, and absent
+session/process. All unknown or changed canary state and any pending Gate D v2
+or Gate E canary state must still fail closed. Reseal source/inventory in a
+new isolated transfer root `/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_c_history_20260930`
+using inventory `task04_execution_bundle_recovery169_gate_c_history_sha256.json`,
+rerun Gates A/B/C, then continue the already authorized model-free Gate D v2
+and Gate E canaries. V5 remains unauthorized.
+
 This task does **not** authorize creation or installation of
 `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, a V5 scientific launcher, Qwen/model
 loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,

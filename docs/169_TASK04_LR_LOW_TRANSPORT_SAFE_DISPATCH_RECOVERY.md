@@ -174,6 +174,27 @@ V5 auth/output roots absent, the Protocol167 LOW resource projection and
 1.1 TB guard, and zero model-related activity. Do not clean up storage. Record
 but do not stop unrelated processes or tmux sessions.
 
+#### Gate C historical-canary audit correction
+
+The first claim-observer bundle had already completed the original
+`gate_d_normal_dispatch` canary before its later Gate C audit. That audit's
+blanket requirement that the entire canary root be absent therefore rejected
+the known successful, model-free history. The root is not a V5 output root.
+The corrected Gate C must accept only that one historical child when all four
+remote markers exactly match the already sealed Gate D record, completion
+reports `execution_count=1` and `stdlib_sleep_only`, all model-related counters
+are zero, and its fixed tmux session/process is absent. It must reject any
+unknown child, changed/missing marker, live historical session, or any
+pre-existing state for the pending Gate D v2 / Gate E canary identities. The
+unrelated existing tmux session remains observed but untouched. This is an
+audit-scope correction only; it does not recreate or rerun the historical
+canary and does not authorize scientific execution.
+
+The fresh corrected package is transferred under the isolated child root
+`/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_c_history_20260930`.
+Gate C reads the sealed historical D record from that verified package, not
+from a mutable checkout or an earlier transfer root.
+
 ### Gate D — normal detached canary
 
 Using the actual SSH host and the same Protocol169 dispatcher/session/marker

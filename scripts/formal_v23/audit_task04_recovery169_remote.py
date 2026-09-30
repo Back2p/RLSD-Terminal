@@ -15,10 +15,23 @@ from pathlib import Path
 
 TASK04_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 BUNDLE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery167_c0cca57")
+PROTOCOL169_BUNDLE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_c_history_20260930")
 EVIDENCE_REL = Path("docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 V4_AUTH_SHA256 = "d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f"
 V4_STOP_SHA256 = "540f11b234658bdd0459eace45e33ba6860c8bd71f0c088ad1acb6786ca30b26"
 TRANSPORT_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169")
+HISTORICAL_CANARY_ID = "gate_d_normal_dispatch"
+PENDING_CANARY_IDS = (
+    "gate_d_normal_dispatch_claim_boundary_v2",
+    "gate_e_accept_then_disconnect",
+    "gate_e_preaccept_failure_then_retry",
+)
+CANARY_MARKERS = (
+    "DISPATCH_CLAIM.json",
+    "DISPATCH_ACCEPTED.json",
+    "LAUNCHER_ENTERED.json",
+    "CANARY_COMPLETE.json",
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -60,6 +73,118 @@ def active_task_processes() -> list[dict[str, object]]:
         if any(needle in cmd for needle in needles):
             matches.append({"pid": int(entry.name), "cmdline": cmd[:500]})
     return matches
+
+
+def canary_identity(canary_id: str) -> str:
+    payload = (json.dumps(
+        {"protocol": 169, "canary_id": canary_id},
+        sort_keys=True, separators=(",", ":"),
+    ) + "\n").encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def audit_canary_history(
+    canary_root: Path,
+    gate_d: dict[str, object] | None,
+    existing_sessions: set[str],
+) -> dict[str, object]:
+    """Accept only the sealed, completed pre-audit D canary; reject surprises."""
+    if canary_root.is_symlink():
+        raise SystemExit(f"Protocol169 canary status root must not be a symlink: {canary_root}")
+    children = list(canary_root.iterdir()) if canary_root.exists() else []
+    names = sorted(child.name for child in children)
+    if names not in ([], [HISTORICAL_CANARY_ID]):
+        raise SystemExit(f"unexpected Protocol169 canary history entries: {names}")
+
+    historical: list[dict[str, object]] = []
+    if names:
+        state_dir = canary_root / HISTORICAL_CANARY_ID
+        if state_dir.is_symlink() or not state_dir.is_dir():
+            raise SystemExit(f"historical Gate D canary path is not a regular directory: {state_dir}")
+        marker_entries = sorted(path.name for path in state_dir.iterdir())
+        if marker_entries != sorted(CANARY_MARKERS):
+            raise SystemExit(f"historical Gate D marker set differs from sealed completion: {marker_entries}")
+        if not isinstance(gate_d, dict):
+            raise SystemExit("sealed historical Gate D record is missing or unreadable")
+
+        identity = canary_identity(HISTORICAL_CANARY_ID)
+        if (
+            gate_d.get("status") != "TASK04_RECOVERY169_GATE_D_NORMAL_DETACHED_CANARY_PASS"
+            or gate_d.get("canary_id") != HISTORICAL_CANARY_ID
+            or gate_d.get("identity_sha256") != identity
+            or gate_d.get("execution_count") != 1
+            or gate_d.get("remote_session_created_count") != 1
+            or gate_d.get("model_free_canary_only") is not True
+        ):
+            raise SystemExit("sealed historical Gate D record is not an exact one-execution PASS")
+        zero_counters = (
+            "model_calls", "generation", "optimizer_updates", "critic_calls",
+            "teacher_forwards", "evaluation",
+        )
+        if any(gate_d.get(name) != 0 for name in zero_counters):
+            raise SystemExit("sealed historical Gate D record contains nonzero scientific counters")
+
+        final_status = gate_d.get("final_remote_status")
+        expected_markers = final_status.get("markers") if isinstance(final_status, dict) else None
+        session_name = final_status.get("session_name") if isinstance(final_status, dict) else None
+        if (
+            not isinstance(expected_markers, dict)
+            or set(expected_markers) != set(CANARY_MARKERS)
+            or final_status.get("status") != "COMPLETED"
+            or final_status.get("identity_sha256") != identity
+            or session_name != f"task04_p169_canary_{identity[:16]}"
+        ):
+            raise SystemExit("sealed historical Gate D final status/marker contract is incomplete")
+        if session_name in existing_sessions:
+            raise SystemExit(f"historical Gate D canary session is still active: {session_name}")
+
+        marker_hashes: dict[str, str] = {}
+        for filename in CANARY_MARKERS:
+            marker_path = state_dir / filename
+            if marker_path.is_symlink() or not marker_path.is_file():
+                raise SystemExit(f"historical Gate D marker is missing or unsafe: {marker_path}")
+            marker = json.loads(marker_path.read_text(encoding="utf-8"))
+            if marker != expected_markers[filename]:
+                raise SystemExit(f"historical Gate D marker differs from sealed record: {filename}")
+            if (
+                marker.get("protocol") != 169
+                or marker.get("mode") != "model_free_canary"
+                or marker.get("host") != "lh4090-node031"
+                or marker.get("canary_identity_sha256") != identity
+                or marker.get("dispatch_identity_sha256") != identity
+                or marker.get("fixed_session_name") != session_name
+                or any(marker.get(name) != 0 for name in zero_counters)
+            ):
+                raise SystemExit(f"historical Gate D marker violates the model-free identity contract: {filename}")
+            if filename == "CANARY_COMPLETE.json" and (
+                marker.get("execution_count") != 1
+                or marker.get("operation") != "stdlib_sleep_only"
+            ):
+                raise SystemExit("historical Gate D completion marker is not exactly one stdlib-only execution")
+            marker_hashes[filename] = sha256_file(marker_path)
+        historical.append({
+            "canary_id": HISTORICAL_CANARY_ID,
+            "identity_sha256": identity,
+            "execution_count": 1,
+            "session_absent": True,
+            "marker_sha256": marker_hashes,
+        })
+
+    pending_absent = []
+    for canary_id in PENDING_CANARY_IDS:
+        pending_identity = canary_identity(canary_id)
+        pending_session = f"task04_p169_canary_{pending_identity[:16]}"
+        if (canary_root / canary_id).exists() or (canary_root / canary_id).is_symlink():
+            raise SystemExit(f"pending Protocol169 canary already has remote state: {canary_id}")
+        if pending_session in existing_sessions:
+            raise SystemExit(f"pending Protocol169 canary session already exists: {pending_session}")
+        pending_absent.append(canary_id)
+
+    return {
+        "historical_completed_canaries": historical,
+        "pending_canary_ids_absent": pending_absent,
+        "canary_namespace_matches_sealed_history": True,
+    }
 
 
 def main() -> int:
@@ -104,9 +229,6 @@ def main() -> int:
         TASK04_ROOT / "status/lr_low_recovery169_v5_train_start_resource_preflight.json",
     ]
     collisions = [str(path) for path in future_paths if path.exists() or path.is_symlink()]
-    canary_root = TASK04_ROOT / "status/protocol169_canary"
-    if canary_root.exists() or canary_root.is_symlink():
-        raise SystemExit(f"Protocol169 canary status root unexpectedly already exists: {canary_root}")
     if collisions:
         raise SystemExit(f"future V5 output/auth paths must remain absent: {collisions}")
     if len(gpus) != 8 or any(gpu["name"] != "NVIDIA GeForce RTX 4090" or gpu["memory_used_mib"] != 0 for gpu in gpus):
@@ -114,6 +236,18 @@ def main() -> int:
     if compute or processes:
         raise SystemExit(f"compute or TASK04 process is active: compute={compute!r} processes={processes!r}")
     tmux = subprocess.run(["tmux", "list-sessions", "-F", "#{session_name}"], capture_output=True, text=True)
+    if tmux.returncode not in (0, 1):
+        raise SystemExit(f"could not read tmux session inventory: {tmux.stderr.strip()}")
+    existing_sessions = set(tmux.stdout.strip().splitlines()) if tmux.returncode == 0 else set()
+    gate_d_record_path = PROTOCOL169_BUNDLE_ROOT / EVIDENCE_REL / "status/task04_lr_low_recovery169_gate_d_normal_canary.json"
+    if gate_d_record_path.is_symlink() or not gate_d_record_path.is_file():
+        raise SystemExit(f"sealed historical Gate D record is missing or unsafe: {gate_d_record_path}")
+    gate_d_record = json.loads(gate_d_record_path.read_text(encoding="utf-8"))
+    canary_history = audit_canary_history(
+        TASK04_ROOT / "status/protocol169_canary",
+        gate_d_record,
+        existing_sessions,
+    )
 
     result = {
         "status": "TASK04_RECOVERY169_GATE_C_LIVE_MODEL_FREE_AUDIT_PASS",
@@ -123,6 +257,7 @@ def main() -> int:
         "retired_v4_authorization_sha256": sha256_file(v4_auth),
         "retired_v4_authorization_evidence_sha256": sha256_file(v4_auth_evidence),
         "v4_hard_stop_sha256": sha256_file(v4_stop),
+        "historical_gate_d_record_sha256": sha256_file(gate_d_record_path),
         "v2_v3_immutable_verification": preserved,
         "gpus": gpus,
         "nvidia_compute_processes": compute,
@@ -130,7 +265,7 @@ def main() -> int:
         "tmux_sessions_observed_not_modified": tmux.stdout.strip().splitlines() if tmux.returncode == 0 else [],
         "future_v5_paths_absent": [str(path) for path in future_paths],
         "future_v5_path_collision_count": 0,
-        "canary_status_root_absent_before_gates_d_e": True,
+        **canary_history,
         **disk,
         "projected_free_at_or_above_guard": disk["projected_free_bytes"] >= disk["disk_guard_bytes"],
         "model_calls": 0,
