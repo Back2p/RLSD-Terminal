@@ -1,0 +1,29 @@
+{
+  "status": "TASK04_166_UNIQUE_CONTRACT_MODEL_FREE_PASS",
+  "protocol": 166,
+  "source_main_commit": "c78716fc046107efc8a775f1f4752ca9a4c7d8bc",
+  "github_main_reverse_verified": true,
+  "remote_host": "lh4090-node031",
+  "remote_python": "3.12.14",
+  "remote_staging_root": "/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166_c06f91a",
+  "remote_test_command": "TASK04_TASK03_EVIDENCE_ROOT=/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04 PYTHONDONTWRITEBYTECODE=1 /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python -B -m unittest discover -s tests -p test_task04*.py",
+  "remote_tests_run": 31,
+  "remote_tests_passed": 31,
+  "remote_tests_failed": 0,
+  "checks": {
+    "frozen_task03_trainer_sha256": "fbd06f09062680a70f6a5f98b5d339978ae6343bc4138a1348a45f45909a456d",
+    "exact_contract_import_replacements": 2,
+    "no_other_trainer_byte_changes": true,
+    "unique_contract_resolves_with_task03_runtime_first": true,
+    "milestone_steps": [10],
+    "future_arm_pairs": 1,
+    "v1_v2_authorizations_rejected": true,
+    "v3_low_only_contract_model_free_tested": true
+  },
+  "model_calls": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluations": 0
+}

@@ -1,0 +1,33 @@
+{
+  "status": "TASK04_RECOVERY166_CONFIG_ALLOWLIST_PASS",
+  "protocol": 166,
+  "source_main_commit": "c78716fc046107efc8a775f1f4752ca9a4c7d8bc",
+  "recomputed_from_frozen_base_config": true,
+  "base_config_sha256": "5225bcaabd8f142548d76e0f973d35263186b8d0008e7537af7f2bea276d343d",
+  "recovery_config_sha256": "62274782ad2a099cc35d84f259242ddd1e7186d91edb1c33b3caf7fc97b9cdc7",
+  "recomputed_diff_sha256": "be2557f8341b12e636d8eb990cf4325d32d9c5b7f29c37175e2ddd1e9ad9896e",
+  "committed_diff_sha256": "be2557f8341b12e636d8eb990cf4325d32d9c5b7f29c37175e2ddd1e9ad9896e",
+  "allowed_json_pointer_paths": [
+    "/trainer/ckpt_path",
+    "/trainer/export_path",
+    "/trainer/project_name",
+    "/trainer/run_name",
+    "/trainer/turn_credit/accounting_path",
+    "/trainer/turn_credit/optimizer_event_path",
+    "/trainer/turn_credit/provenance_path"
+  ],
+  "observed_json_pointer_diff_exact_match": true,
+  "frozen_scientific_identity": {
+    "learning_rate": 5e-7,
+    "seed": 17,
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "horizon": 8,
+    "rollouts_per_prompt": 4,
+    "optimizer_updates": 10,
+    "training_rollouts": 160,
+    "checkpoint_steps": [10],
+    "resume_mode": "none"
+  },
+  "model_calls": 0,
+  "optimizer_updates": 0
+}

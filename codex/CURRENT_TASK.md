@@ -1396,3 +1396,52 @@ After that distinct V3 authorization is verified, exactly one fresh replacement 
 The failed V2 U1 run is never resumed or merged into this replacement. Any hard gate failure after V3 launch stops execution; do not automatically issue V4.
 
 **LR-HIGH remains unauthorized.** No HIGH, extra LR/seed, TASK03 rerun, LoRA/framework, Hindsight/RLSD/SFT/flagship, Batch3, blind, Terminal-Bench, retry/resume, or cleanup is allowed.
+
+## 2026-09-30 Protocol166 Gates A-C passed; V3 only after evidence reverse-verification
+
+The exact Protocol166 source bundle is pinned to code commit
+`c78716fc046107efc8a775f1f4752ca9a4c7d8bc`, which was fetched back from
+GitHub `main` before transfer. Its 49-file execution inventory is
+`task04_execution_bundle_recovery166_final_sha256.json`, SHA256
+`e5acc37f8a2906106b07ef8784e3c7d0ef3d1f68b5106179dd426ec0e85f1fd8`.
+The pinned Python 3.12.14 server suite passed 31/31 at
+`/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166_c06f91a`.
+This includes exact-two-import replacement/byte-diff proof, unique contract
+resolution with TASK03 runtime earlier on `PYTHONPATH`, `(10,)` final-only
+milestone and one future arm-pair reservation, plus rejection of V1/V2 auth.
+See `task04_recovery166_gate_a.json`.
+
+Gate B rebuilt the recovery config from the frozen base config. The exact
+seven-path operational JSON-pointer diff and both file hashes match the
+committed config/diff; LR=`5e-7`, seed17, Qwen3-8B, H8, 4 rollouts/prompt,
+10 updates, 160 rollouts, final-only U10, and no resume are unchanged. See
+`task04_recovery166_gate_b.json`.
+
+Gate C passed on `lh4090-node031` at
+`2026-09-30T11:06:07.117319+00:00`. It verified all 11 frozen source hashes,
+the 12-file/16,397,431,693-byte model-loader identity, six derived artifacts,
+the exact 40-row TASK03 prefix, the complete 49-file bundle inventory, and
+all nine V2 raw artifacts without modification. All six recovery output/auth
+paths were absent; all eight RTX 4090s were at 0 MiB; compute-app and
+TASK03/TASK04 process scans were empty. `/mnt/data` free was
+1,544,191,455,232 bytes; the frozen reservation was 409,625,000,000 bytes;
+projected free was 1,134,566,455,232 bytes, 34,566,455,232 bytes above the
+1.1 TB guard. Model/runtime import and instantiation, model calls, generation,
+updates, critic, teacher, and evaluation counters were all zero. The live
+audit is `status/lr_low_recovery166_live_prelaunch_audit.json`, SHA256
+`c9f7ed2238845cb2a9374ca1e9350b550e6a6770d16dd424308bda730e0c0fdf`.
+
+Two earlier model-free Gate C invocations stopped before writing an audit
+because the verifier looked for the sealed V2 record/config-diff in the wrong
+server-root location. The corrected verifier reads both from the sealed
+bundle; the final clean bundle and fresh audit above pass. No V2 artifact was
+changed and no model call occurred during either stopped invocation.
+
+Gate A, B, C evidence and this status update are committed together and must
+be fetched back from GitHub `main` with every changed blob/hash verified before
+creating V3. Only then create and reverse-verify one
+`TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3`, copy its exact bytes to the distinct
+V3 runtime auth path, verify SHA256, and launch the fresh LR-LOW replacement
+once through the Protocol166 recovery launcher. Never resume V2, never use
+the old V1/V2 auth slot, and never start LR-HIGH. Any fresh launcher hard gate
+failure is terminal; do not issue V4.
