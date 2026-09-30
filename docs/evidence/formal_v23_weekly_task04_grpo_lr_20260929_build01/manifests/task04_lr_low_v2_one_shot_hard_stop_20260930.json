@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "status": "TASK04_LR_LOW_ONE_SHOT_HARD_STOP_INCOMPLETE_AFTER_U1",
+  "classification": "Engineering/config-contract failure after authorized training began; not an LR efficacy result.",
+  "recorded_at_utc": "2026-09-30T10:01:04Z",
+  "github_main_before_launch": "0a2168c3d70c8a99c689faa5aa8bcca3cb119d40",
+  "authorization": {
+    "status": "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2",
+    "runtime_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/TASK04_MODEL_CALL_AUTHORIZED.json",
+    "sha256": "eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994",
+    "retired_v1_archive_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/retired/TASK04_MODEL_CALL_AUTHORIZED_V1_4b6ac867.json",
+    "retired_v1_sha256": "4b6ac8676549083a19dafa63f2f9d9c772518aaad1583430a3ea2772608d261e"
+  },
+  "execution": {
+    "host": "lh4090-node031",
+    "launcher": "/mnt/data/ywj/formal_v23_task04_execution_bundle/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_arm.sh",
+    "invocation_count": 1,
+    "arm": "LR-LOW",
+    "learning_rate": 5e-7,
+    "initialization": "fresh Qwen3-8B",
+    "seed": 17,
+    "started_at_utc": "2026-09-30T06:05:53.733250Z",
+    "ended_at_utc": "2026-09-30T06:21:52.517540Z",
+    "launcher_exit_code": 1,
+    "resource_preflight_status": "PASS",
+    "resource_preflight_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/lr_low_train_start_resource_preflight.json",
+    "resource_preflight_sha256": "737d30db96d8e78d246f37412cb4f8f3563dfdd24e199942c9f4c85527163096",
+    "free_bytes_at_resource_preflight": 1544200273920,
+    "projected_free_after_reservation_bytes": 1134575273920,
+    "disk_guard_bytes": 1100000000000
+  },
+  "observed": {
+    "target_model_generation_request_attempts": 99,
+    "target_model_reward_rollouts": 16,
+    "planned_training_rollouts": 160,
+    "rollout_batch_mean_raw_reward": 0.5,
+    "rollout_batch_pass_at_4": 0.75,
+    "optimizer_updates_completed": 1,
+    "optimizer_step_event": {
+      "event": "optimizer_step_success",
+      "global_step": 1,
+      "local_microbatch_index": 7,
+      "accumulation_steps": 8,
+      "finite": true,
+      "raw_grad_norm": 143893.625
+    },
+    "critic_model_call_attempts": 0,
+    "teacher_forwards": 0,
+    "endpoint_trajectories": 0,
+    "final_u10_checkpoint": false,
+    "final_export": false
+  },
+  "hard_stop": {
+    "exception": "RuntimeError: TASK03 checkpoint schedule changed: (10,)",
+    "run_configured_checkpoint_steps": [
+      10
+    ],
+    "shared_task03_contract_milestone_steps": [
+      5,
+      10,
+      20
+    ],
+    "thrown_after": "policy_train and train_critic_and_policy returned; global_step=1 optimizer_step_success was already fsync-recorded.",
+    "effect": "runner exited 1 before checkpoint decision/save; training incomplete.",
+    "no_retry_or_resume": true,
+    "no_endpoint": true,
+    "no_lr_high": true,
+    "no_new_authorization_issued": true
+  },
+  "post_exit_snapshot": {
+    "tmux_session_active": false,
+    "matching_task03_task04_processes": 0,
+    "gpu_memory_used_mib": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "free_disk_bytes": 1544197550080
+  },
+  "remote_artifacts": [
+    {
+      "path": "runs/lr_low/status/RUN_STARTED.json",
+      "sha256": "d584fafdc19b4d5e0ece0b970cf068271ce7bf6a534b8c57a9c2606a820b142e",
+      "bytes": 273
+    },
+    {
+      "path": "runs/lr_low/status/exit_code",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "bytes": 2
+    },
+    {
+      "path": "runs/lr_low/status/end_time",
+      "sha256": "a11740b9b7fb2c9adb32492f76f652594012fc1bf710c04d033dbb8793c0f8ba",
+      "bytes": 33
+    },
+    {
+      "path": "runs/lr_low/metrics/accounting.jsonl",
+      "sha256": "04af7742af9734bd9bb816d4e80681647c2cdaa446ecf329d30da4d0981a5221",
+      "bytes": 21351
+    },
+    {
+      "path": "runs/lr_low/metrics/optimizer_steps.jsonl",
+      "sha256": "caf75c93903a29b61922891401dfff7f7654825f2050a522e6131a3acb05820a",
+      "bytes": 163
+    },
+    {
+      "path": "runs/lr_low/metrics/provenance.jsonl",
+      "sha256": "6e8ba7433daef1a6881ce66269003f2ac713b4c3653fc386fee85f48a9168fa6",
+      "bytes": 775906
+    },
+    {
+      "path": "runs/lr_low/runner.log",
+      "sha256": "e000aafe52303cc22e995e3dbcfaa64da6cf9fef6a72026a10b42298ce59402b",
+      "bytes": 104111
+    },
+    {
+      "path": "runs/lr_low/gpu_telemetry.csv",
+      "sha256": "b31577e1dc3145d0891908be445d99e547c05ea586c9a8718fa6375f115421d2",
+      "bytes": 67335
+    },
+    {
+      "path": "status/lr_low_train_start_resource_preflight.json",
+      "sha256": "737d30db96d8e78d246f37412cb4f8f3563dfdd24e199942c9f4c85527163096",
+      "bytes": 1438
+    }
+  ],
+  "preservation_note": "All listed raw artifacts remain on the server under /mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01; no run/evidence files were deleted. The original V1 auth bytes were copied to the retired archive and SHA-verified before V2 occupied the frozen launcher slot."
+}
