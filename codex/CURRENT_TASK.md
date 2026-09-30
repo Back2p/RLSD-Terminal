@@ -1218,3 +1218,34 @@ If that fresh gate passes, it may start the single frozen 10-update arm. If
 any gate fails, preserve evidence and stop; do not retry. At this status,
 TASK04 model calls, generation requests, optimizer updates, endpoints, critic
 calls, and teacher forwards remain **zero**.
+
+
+## 2026-09-30 TASK04 LR-LOW authorization-contract recovery — Protocol 165
+
+The failed LR-LOW launcher invocation is classified as a pre-model engineering authorization-schema failure. It created no run directory or RUN_STARTED record and produced zero model calls, rollout/generation requests, optimizer updates, critic calls, teacher forwards, and endpoint trajectories. It is not a scientific run.
+
+Root cause is confirmed: the authorization JSON stores the manifest hash under `binding_hashes.task04_premodel_manifest_sha256` and the one-shot flag under `one_shot.no_retry_or_resume`, while the launcher incorrectly read both from the top level.
+
+The narrow engineering repair has been applied on GitHub main:
+- launcher nested-field fix commit `50f68bff927c9094179fe2c2273f976ea16abf7a`
+- regression assertion commit `d4876f61978b13236d15bbfd8a3d4eebe7d7b3fa`
+- recovery protocol `docs/165_TASK04_LR_LOW_AUTH_CONTRACT_RECOVERY.md`, commit `79167c685ec9a27d642baafc944fab5cfe31cbe5`
+
+The previous TASK04 authorization at `7aefd1133a51a78bf97a6529ba39101a4d1373bb` is retired for execution and must not be reused.
+
+Continue without waiting for another Supervisor response through Protocol 165's **model-free** Gates A/B/C:
+1. reverse-fetch/hash-verify the repaired launcher/test/protocol;
+2. run the pinned model-free TASK04 suite;
+3. refresh/reseal only the execution bundle/inventory mechanically required by the repair;
+4. prove LR configs, train Parquet, seed map, endpoint manifest, TASK03 trainer, and model-loader inputs remain frozen;
+5. perform a fresh live server GPU/process/disk/hash audit.
+
+If and only if those gates pass and projected free disk remains >=1.1 TB, create a **new LR-LOW-only** authorization payload `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2`, bind it to the repaired launcher/bundle and fresh audit, commit it to main, reverse-fetch exact bytes, copy those exact bytes to the required server status path, and verify SHA256.
+
+After that distinct V2 authorization is fully verified, execute exactly one LR-LOW launch (LR=5e-7, seed17, fresh Qwen3-8B, 10 updates, 160 fresh canonical training rollouts, final-only U10). Then apply the Protocol 164 metadata-only compatibility-copy path and exactly one frozen 40-key endpoint evaluation. Seal and reverse-verify LR-LOW.
+
+Any new gate failure after V2 authorization is a hard stop; do not issue another authorization automatically.
+
+**LR-HIGH remains unauthorized.** Do not start it after LR-LOW automatically. Report/seal LR-LOW first, refresh disk/time/resource budget, then wait for/record a separate LR-HIGH authorization.
+
+All other prohibitions remain: no TASK03 rerun, no LR=5e-6, extra seed, LoRA/framework, Hindsight/RLSD/SFT/flagship, Batch3, blind, Terminal-Bench, cleanup, retry, or resume.
