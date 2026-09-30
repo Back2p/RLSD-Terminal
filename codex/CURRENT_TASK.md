@@ -1971,3 +1971,27 @@ Do not dispatch until the repaired bundle, replacement authorization, full
 pre-dispatch validation, and fresh live host/GPU/process/disk audit all pass.
 The sole consumption boundary remains exclusive fsynced `DISPATCH_CLAIM`;
 after it appears, no source/auth change, second dispatch, retry, resume, or V6.
+
+### Protocol172 R2 inventory and pinned model-free qualification — 2026-10-01
+
+The repaired source is pinned to `3d9f43c1e18fae2da0caf85088fff5311f92f649`.
+Its R2 inventory was committed as
+`1b29f64edfc2a07e8c5b33011d3c3f90075692b2`, pushed to `main`, and
+reverse-fetched byte-for-byte. Inventory SHA256 is
+`6a044b3b22eee2048f12bc66621414f9d206c93b168e8f1e3da2c5c8472608a4`.
+The new transport170 materialization verifies all 1,897 inventoried source
+files; including the inventory sidecar it contains 1,898 regular files, no
+symlinks, and no `__pycache__` additions. The pinned server Python 3.12.14
+model-free suite passed 94/94. The enabled smoke passed: all three entrypoint
+switches are `True`, the dispatcher observes the contract switch object, the
+runtime-environment diff is empty with nine ordered PYTHONPATH entries, the
+config has exactly the seven operational-pointer differences, and the LOW
+contract is `MILESTONE_STEPS=(10,)`, `FUTURE_ARM_PAIRS=1`. No torch/Ray/vLLM/
+transformers imports occurred. These results are recorded in
+`status/task04_recovery172_r2_model_free_smoke.json`.
+
+The previous V5 authorization remains untouched and superseded pre-claim
+evidence. Next: compute and validate a fresh V5 authorization against all 23
+R2 bundle bindings, commit/reverse-verify its uniquely named manifest, then
+install those exact bytes only after verifying the original server bytes have
+been preserved. No dispatch claim or model/runtime activity exists yet.
