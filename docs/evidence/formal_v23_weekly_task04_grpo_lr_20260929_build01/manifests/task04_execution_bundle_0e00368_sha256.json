@@ -1,0 +1,94 @@
+{
+  "status": "TASK04_EXECUTION_BUNDLE_V2_LOW_ONLY_OVERLAY_HASH_VERIFIED",
+  "bundle_root": "/mnt/data/ywj/formal_v23_task04_execution_bundle",
+  "base_inventory": "task04_execution_bundle_47b599_sha256.json",
+  "base_commit": "47b59999c83bbad501c33420eadf73e34aa0160d",
+  "overlay_main_commit": "0e00368fd0605b7eec809af7cb7803bfe55a2a11",
+  "overlay_source_commits": {
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_arm.sh": "10f34b89a3c3987084a46b714c616b4c28437064",
+    "tests/test_task04_grpo_lr_model_free.py": "12aebea8b88720394b7332064c35c59633e8a235",
+    "scripts/formal_v23/verify_task04_live_premodel.py": "5b77276e6c607aa03d5e72baa861755f2203d079"
+  },
+  "verification": "Fresh stable-bundle SHA256s: 16 unchanged files match the reverse-verified Protocol163/164 base inventory; three overlay paths match their source commits on authoritative main (0e00368 plus the unchanged verifier). Model-free suite passed 19/19 under pinned server Python 3.12.14. Scientific inputs/config/data/seed/endpoint/trainer/model-loader files unchanged.",
+  "verified_file_count": 19,
+  "unchanged_base_file_count": 16,
+  "mismatches": 0,
+  "files": [
+    {
+      "path": "codex/CURRENT_TASK.md",
+      "sha256": "3d812a5698bc3089cfdac7af506ae49c792d31a7bc8978178214d3cd6f820aa9"
+    },
+    {
+      "path": "docs/164_TASK04_FINAL_ONLY_CHECKPOINT_AND_COMPATIBILITY_ADDENDUM.md",
+      "sha256": "8613cf881149bfb1034f7fceb92a7079b2ee83183572cb2eb55c6ae8e56e3e7a"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_high_resolved.json",
+      "sha256": "a5da7aa90d41bc0aec57ac5e49fb474e3c3c97ef7c6ddb38b8e49860e23ea1b5"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_low_resolved.json",
+      "sha256": "5225bcaabd8f142548d76e0f973d35263186b8d0008e7537af7f2bea276d343d"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/data/task04_train_seed17_first10.parquet",
+      "sha256": "14451d32feb9a80320e328b01263d60fef2a32063592c5ccdf4404a27ca4fe2c"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_premodel_manifest.json",
+      "sha256": "a2daea90e706ae0b13236b4376bef8cbc686a875bd2399a1af00515566d86248"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_remote_model_free_preflight.json",
+      "sha256": "91cf8da4e261321868cdfb6cd804f99d0b145c14dc5a32a363838bcadb729f9f"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_rollout_seed_map.json",
+      "sha256": "2a74b6db1cc67e3d3dd0b834eaccbc9e4a2b98f587b2e30cc126f039cd17c695"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_train_rows_manifest.json",
+      "sha256": "a3467d49285d3ebafd4c7446e401ff63758afca12b95e6c54731b5aa87efde6a"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_training_schedule.json",
+      "sha256": "a9f6b9cc1c25bc51bba71bbca19c0479197e0d034759f76871316f68344d1d3a"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_arm.sh",
+      "sha256": "534daf5be31b22b1bfc170881f9f9531f096aeab230a5359a86bb9a8cb8c3e2e"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/lr_high/task03_optimizer_contract.py",
+      "sha256": "48ee81a49d5aa5684e4d454ca823fe9901cba8b190adc9e17ae2eb51957e498b"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/lr_low/task03_optimizer_contract.py",
+      "sha256": "2b2f4681b260473627c16868b154885edac2f399f2aff61911726d9c2fab2b5c"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_eval_dispatch.py",
+      "sha256": "aaeecb0dcb9731975b8cc305ac6cd81cc8ec05ba20a1945aa5867e5fd9450d52"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_optimizer_contract.py",
+      "sha256": "2a0889d3b150995e4e8588b2474cebb454b5e429d1f8069d084f9410c77ec26c"
+    },
+    {
+      "path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_train_bootstrap.py",
+      "sha256": "9790b01e40a0423c6ac09f41ecc1322bef8bce2a425b7b24df48ebadc6875db3"
+    },
+    {
+      "path": "scripts/formal_v23/build_task04_grpo_lr_premodel.py",
+      "sha256": "6e35dc0dd75e9eaab9e8be91697a854aa7b100a3133382c8a2499f83832ef684"
+    },
+    {
+      "path": "tests/test_task04_grpo_lr_model_free.py",
+      "sha256": "86035d77d3178d942a71bf9e8d85442452a7913d996f8c1b01626b2d23405491"
+    },
+    {
+      "path": "scripts/formal_v23/verify_task04_live_premodel.py",
+      "sha256": "d6f42c9db3d24a1a01351c2a1531b0b63697ed62f0410aa5db4bc364f063b207"
+    }
+  ]
+}

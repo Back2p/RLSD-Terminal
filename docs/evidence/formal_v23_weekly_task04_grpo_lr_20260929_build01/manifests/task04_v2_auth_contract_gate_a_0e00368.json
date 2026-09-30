@@ -1,0 +1,47 @@
+{
+  "status": "TASK04_V2_AUTH_CONTRACT_GATE_A_PASS",
+  "protocol": 165,
+  "authoritative_main_commit": "0e00368fd0605b7eec809af7cb7803bfe55a2a11",
+  "repair_commits": {
+    "launcher": "10f34b89a3c3987084a46b714c616b4c28437064",
+    "regression_test": "12aebea8b88720394b7332064c35c59633e8a235",
+    "current_task": "0e00368fd0605b7eec809af7cb7803bfe55a2a11"
+  },
+  "reverse_verified_git_blob_shas": {
+    "codex/CURRENT_TASK.md": "f3426f0f10dbe9ff255f9dcaed9dedf98d48a54a",
+    "docs/165_TASK04_LR_LOW_AUTH_CONTRACT_RECOVERY.md": "ee019a2249f7e20a1ca93868a71d15eeb240c759",
+    "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runner/launch_task04_lr_arm.sh": "8ba7e69a8b714dd25fce752cf8fdaa996aafc76b",
+    "tests/test_task04_grpo_lr_model_free.py": "c43a01d76ee3b90399ce2fce3729ebc8272b07b3"
+  },
+  "model_free_tests": {
+    "local_python": "3.14.6",
+    "local_passed": 19,
+    "local_total": 19,
+    "pinned_remote_python": "3.12.14",
+    "remote_passed": 19,
+    "remote_total": 19,
+    "remote_staging_root": "/mnt/data/ywj/formal_v23_task04_auth165_gateA_0e00368",
+    "tracked_source_count": 25,
+    "changed_main_path_blob_hashes_verified": 4,
+    "source_mismatches": 0,
+    "initial_isolated_stage_attempt": {
+      "passed": false,
+      "cause": "The isolated staging directory initially lacked the externally referenced frozen TASK03 evidence root."
+    },
+    "corrected_test_environment": "TASK04_TASK03_EVIDENCE_ROOT=/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04"
+  },
+  "tested_sha256": {
+    "launcher_sha256": "534daf5be31b22b1bfc170881f9f9531f096aeab230a5359a86bb9a8cb8c3e2e",
+    "regression_test_sha256": "86035d77d3178d942a71bf9e8d85442452a7913d996f8c1b01626b2d23405491",
+    "protocol_165_sha256": "b4c45dde7386c6d834b1f98a5604b26412bb535d0a9cc64176b5a90dd61fe68",
+    "live_premodel_verifier_sha256": "d6f42c9db3d24a1a01351c2a1531b0b63697ed62f0410aa5db4bc364f063b207"
+  },
+  "scientific_inputs_changed": false,
+  "model_instantiated": false,
+  "model_calls": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluations": 0
+}

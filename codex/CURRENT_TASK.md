@@ -1323,3 +1323,19 @@ Only after the refreshed evidence is committed and reverse-verified may a new LR
 Then sync/hash the exact V2 bytes on the server and launch LR-LOW exactly once. No automatic third authorization after any subsequent hard gate failure.
 
 LR-HIGH remains unauthorized and must not be present in the V2 payload.
+
+## 2026-09-30 TASK04 V2 re-seal Gates A/B — 0e00368
+
+Authoritative GitHub `main` was verified at `0e00368fd0605b7eec809af7cb7803bfe55a2a11`; it already contains the V2-only, LR-LOW-only launcher and regression test. No additional code/protocol repair was made.
+
+Gate A passed against those exact current-main bytes:
+- local model-free suite: 19/19;
+- remote pinned Python 3.12.14 suite: 19/19;
+- latest-main Git blob identities match for CURRENT_TASK, Protocol 165, launcher, and regression test;
+- isolated remote staging root: `/mnt/data/ywj/formal_v23_task04_auth165_gateA_0e00368`;
+- the first isolated-stage run lacked the frozen TASK03 evidence root; rerunning with the test's supported `TASK04_TASK03_EVIDENCE_ROOT` pointed to the existing frozen source made the complete suite pass. No source/test failure was observed.
+- Gate A record: `task04_v2_auth_contract_gate_a_0e00368.json`.
+
+Gate B passed after updating only the stable execution bundle's launcher and test to exact main bytes. The live bundle inventory check passed 19/19: 16 baseline files unchanged and three source overlays bound, zero mismatches. Scientific configurations, data, seeds, endpoint, trainer, and model-loader inputs remain unchanged. The inventory is `task04_execution_bundle_0e00368_sha256.json`.
+
+Gate C has not yet run against this resealed bundle. Do not create the V2 authorization or start LR-LOW until a fresh Gate C audit passes, the A/B/C evidence is committed to main, and GitHub reverse verification succeeds. Current V2 authorization, LR-LOW outputs, and TASK04 processes remain absent; model/generation/update/critic/teacher/evaluation counters remain zero. LR-HIGH remains unauthorized.
