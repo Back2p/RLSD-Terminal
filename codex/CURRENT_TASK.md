@@ -1295,3 +1295,31 @@ LR-LOW remains unstarted; no V2 authorization has been created yet. After
 those records are committed and reverse-verified, create and reverse-verify
 one V2 authorization, copy exact bytes to the server, re-hash, then launch
 LR-LOW once. LR-HIGH remains unauthorized.
+
+
+## 2026-09-30 TASK04 V2 authorization-status contract correction
+
+A second pre-model contract mismatch was identified before creating the V2 authorization: Protocol 165 requires status `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2`, while the launcher still accepted only retired V1 status `TASK04_MODEL_CALL_AUTHORIZED`. The same launcher also still expected the old two-arm execution order, which is incompatible with Protocol 165's LR-LOW-only V2 scope.
+
+The narrow engineering correction is now on main:
+- `10f34b89a3c3987084a46b714c616b4c28437064`: launcher accepts only `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2`, explicitly rejects LR-HIGH, and requires `execution_order == ["LR-LOW"]`;
+- `12aebea8b88720394b7332064c35c59633e8a235`: regression coverage verifies V2-only status, LOW-only sequencing, retired V1 rejection, and the prior nested-field fixes;
+- Protocol 165 addendum commit `bc6cdb416d1598405cd62069ed9f22afa2249b9b`.
+
+The Gates A/B/C seal at `4b99f2f9f574b52c5b026fd89dd745a2c8ca912a` remains valid historical model-free evidence but is **not sufficient to authorize launch after launcher bytes changed**. Re-run the affected model-free verification against current main:
+1. reverse-fetch/hash-verify launcher/test/protocol;
+2. run full pinned model-free suite;
+3. refresh/reseal stable execution bundle and inventory with current launcher/test/support files;
+4. prove all scientific configs/data/seed/endpoint/trainer/model-loader inputs remain byte-identical;
+5. run a fresh live GPU/process/disk/hash audit.
+
+Only after the refreshed evidence is committed and reverse-verified may a new LR-LOW-only V2 authorization be created. It must use:
+- status `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2`;
+- `execution_order: ["LR-LOW"]`;
+- only the LR-LOW arm;
+- nested one-shot fields required by Protocol 165;
+- bindings to the repaired launcher SHA, refreshed bundle inventory, fresh live audit, frozen premodel/task03/endpoint manifests.
+
+Then sync/hash the exact V2 bytes on the server and launch LR-LOW exactly once. No automatic third authorization after any subsequent hard gate failure.
+
+LR-HIGH remains unauthorized and must not be present in the V2 payload.
