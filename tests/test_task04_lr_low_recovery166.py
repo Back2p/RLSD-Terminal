@@ -5,6 +5,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -60,16 +61,38 @@ class Recovery166ConfigTests(unittest.TestCase):
 
 class Recovery166BundleInventoryTests(unittest.TestCase):
     def test_inventory_is_git_bound_and_excludes_its_own_hash(self):
-        source_commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-        record = inventory_builder.build_inventory(
-            ROOT, source_commit, "/tmp/formal-v23-task04-recovery166-test-bundle"
-        )
+        with tempfile.TemporaryDirectory(prefix="task04-recovery166-inventory-test-") as temp:
+            repo = Path(temp)
+            fixture_files = {
+                "codex/CURRENT_TASK.md": b"current task fixture\n",
+                "docs/166_TASK04_LR_LOW_FINAL_ONLY_CONTRACT_RECOVERY.md": b"protocol fixture\n",
+                "tests/test_task04_grpo_lr_model_free.py": b"baseline test fixture\n",
+                "tests/test_task04_lr_low_recovery166.py": b"recovery test fixture\n",
+                "scripts/formal_v23/build_task04_recovery166_bundle_inventory.py": b"builder fixture\n",
+                "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/configs/lr_low_recovery166_resolved.json": b"config fixture\n",
+                inventory_builder.INVENTORY_RELATIVE: b"self-reference placeholder\n",
+            }
+            for relative, data in fixture_files.items():
+                path = repo / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=Task04 Test", "-c", "user.email=task04-test@example.invalid", "commit", "-qm", "fixture"],
+                cwd=repo,
+                check=True,
+            )
+            source_commit = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=repo,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            record = inventory_builder.build_inventory(
+                repo, source_commit, "/tmp/formal-v23-task04-recovery166-test-bundle"
+            )
         paths = {item["path"] for item in record["files"]}
         self.assertEqual(record["status"], "TASK04_RECOVERY166_EXECUTION_BUNDLE_HASH_VERIFIED")
         self.assertEqual(record["source_git_commit"], source_commit)
