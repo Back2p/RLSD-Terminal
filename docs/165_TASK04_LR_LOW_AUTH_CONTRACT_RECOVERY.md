@@ -204,3 +204,27 @@ Do not:
 ## Interpretation
 
 This recovery only fixes the launcher-to-authorization schema contract. It does not alter or rescue a scientific result because no LR-LOW model call occurred in the failed attempt.
+
+
+## 2026-09-30 V2 authorization-status contract correction
+
+A second model-free contract mismatch was identified before any V2 authorization was created: the launcher still accepted only the retired V1 status `TASK04_MODEL_CALL_AUTHORIZED`, while this protocol requires `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2`.
+
+The launcher is therefore narrowed further:
+
+- accept only `status == "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2"`;
+- explicitly reject LR-HIGH under this V2 authorization;
+- require `execution_order == ["LR-LOW"]`;
+- continue requiring the nested `binding_hashes.task04_premodel_manifest_sha256`;
+- continue requiring nested `one_shot.no_retry_or_resume == true`;
+- reject the retired V1 status.
+
+This is an engineering authorization-schema correction only. No scientific input or runtime setting changes.
+
+Repair commits:
+- launcher V2/LOW-only contract: `10f34b89a3c3987084a46b714c616b4c28437064`
+- regression coverage: `12aebea8b88720394b7332064c35c59633e8a235`
+
+Because the launcher bytes changed after Gates A–C were sealed at `4b99f2f`, those gates are no longer sufficient launch evidence by themselves. Re-run the affected model-free source/bundle/live-audit gates against the new launcher bytes before creating V2 authorization. Do not reuse the previous 19-file bundle inventory as the final V2 binding without resealing it.
+
+No V2 authorization exists yet; model/training/evaluation counters remain zero until a fresh V2 payload is created, committed, reverse-verified, synced, and hashed on the server.
