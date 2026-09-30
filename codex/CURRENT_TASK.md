@@ -2039,3 +2039,37 @@ It has not yet been replaced; no dispatch claim exists. Next: preserve those
 old server bytes under an exclusive immutable archival name, install only
 the reverse-verified new bytes at the official V5 path, and run the actual
 launcher read-only preflight immediately before the one authorized dispatch.
+
+### Protocol172 fresh pre-claim audit and authorization installation — 2026-10-01
+
+The old official server auth was first preserved without modification at
+`status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5_SUPERSEDED_PRECLAIM_83ff7fa9.json`
+(mode `0444`, raw SHA256 `157d2df1d40cf75280e86f3803a94ac61f89431836b0c4a204c550d6221698dd`,
+canonical SHA256 `83ff7fa93f8028ff6d786f055ab188e548a76b23e291d132fd521be2d346f1e2`).
+Only then were the exact GitHub-reverse-fetched replacement bytes installed
+at the official V5 path; the installed raw/canonical hashes are
+`11a1d1f83ea46d32618b847de988bb62bd0bf3a22e2cc944be382c37fcac0a4d` and
+`78c4f32dedf559f9092f479aae65d39c26c2a37a804099dae15bbb0ea2ba03fe`.
+
+The fresh read-only launcher audit passed at
+`2026-09-30T19:51:22.520679+00:00`; its report is
+`status/task04_recovery172_r2_pre_dispatch_audit.json`. It ran the actual
+`validate_v5_inputs` against the exact bundle and installed auth, while an
+in-memory-only adapter represented the expected pre-claim absence of the
+dispatch root/state and asserted every scientific output path absent. This
+adapter created no marker. The first direct call without that adapter stopped
+at the expected missing-dispatch-root check and wrote nothing. Real dispatch
+marker validation remains unchanged and was covered by the 94/94 pinned test
+suite; the real launcher invokes it after dispatcher acceptance. The audit
+also reverified immutable V2/V3/V4 hashes, eight idle RTX4090s with no compute
+process, no TASK03/TASK04 processes or task tmux sessions, and disk:
+free `1543762956288`, reservation `409625000000`, projected
+`1134137956288`, guard `1100000000000` (margin `34137956288`). The unrelated
+`docker_registry_proxy_20260901` session was observed and left untouched.
+No cleanup occurred and all model/runtime counters remain zero.
+
+After this audit record is committed/reverse-verified and copied byte-for-byte
+to the server, perform one last fresh resource/absence check and the single
+authorized V5 dispatch. Do not rerun any preflight that requires post-claim
+markers before dispatch; the wrapper/launcher will perform that validation
+inside the accepted one-shot session.

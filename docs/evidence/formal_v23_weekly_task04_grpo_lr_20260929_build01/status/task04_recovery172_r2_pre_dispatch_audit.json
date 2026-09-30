@@ -1,0 +1,64 @@
+{
+  "status": "TASK04_V5_PRECLAIM_LIVE_AUDIT_PASS",
+  "protocol": 172,
+  "utc": "2026-09-30T19:51:22.520679+00:00",
+  "host": "lh4090-node031",
+  "pinned_python": "3.12.14",
+  "source_commit": "3d9f43c1e18fae2da0caf85088fff5311f92f649",
+  "bundle_root": "/mnt/data/ywj/formal_v23_task04_transport170/protocol172_v5_execution_3d9f43c1e18fae2da0caf85088fff5311f92f649",
+  "inventory_sha256": "6a044b3b22eee2048f12bc66621414f9d206c93b168e8f1e3da2c5c8472608a4",
+  "inventory_verified_file_count": 1897,
+  "authorization_raw_sha256": "11a1d1f83ea46d32618b847de988bb62bd0bf3a22e2cc944be382c37fcac0a4d",
+  "authorization_canonical_sha256": "78c4f32dedf559f9092f479aae65d39c26c2a37a804099dae15bbb0ea2ba03fe",
+  "old_authorization_archive": {
+    "path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5_SUPERSEDED_PRECLAIM_83ff7fa9.json",
+    "raw_sha256": "157d2df1d40cf75280e86f3803a94ac61f89431836b0c4a204c550d6221698dd",
+    "canonical_sha256": "83ff7fa93f8028ff6d786f055ab188e548a76b23e291d132fd521be2d346f1e2",
+    "mode": "0444"
+  },
+  "launcher_preflight": {
+    "function": "task04_lr_low_recovery170_launcher.validate_v5_inputs",
+    "ran_on_actual_bundle_and_installed_auth": true,
+    "preclaim_state_adapter": "in-memory only; asserted dispatch root/state absent and output collisions absent; did not create markers",
+    "postclaim_marker_validation": "covered by the 94/94 pinned model-free test suite and remains in the real wrapper/launcher path"
+  },
+  "live_resources": {
+    "gpus": [
+      {"index": 0, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 1, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 2, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 3, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 4, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 5, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 6, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 7, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0}
+    ],
+    "nvidia_compute_processes": [],
+    "matching_task_processes": [],
+    "task_tmux_sessions": [],
+    "unrelated_tmux_sessions_observed_not_modified": ["docker_registry_proxy_20260901"],
+    "disk_free_bytes": 1543762956288,
+    "disk_reservation_bytes": 409625000000,
+    "projected_free_bytes": 1134137956288,
+    "disk_guard_bytes": 1100000000000,
+    "projected_margin_bytes": 34137956288,
+    "cleanup_performed": false
+  },
+  "absent_before_claim": {
+    "dispatch_root": true,
+    "identity_state_directory": true,
+    "run_root": true,
+    "run_started": true,
+    "resource_preflight": true,
+    "endpoint_root": true,
+    "compatibility_root": true
+  },
+  "model_counters": {
+    "model_calls": 0,
+    "generation": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "evaluation": 0
+  }
+}
