@@ -138,6 +138,22 @@ before it.
   and inventory
   `task04_execution_bundle_recovery169_claim_boundary_sha256.json`. Do not
   dispatch canaries from either historical transfer root.
+- The first case-1 Gate E controller waited for the later wrapper
+  `DISPATCH_ACCEPTED` marker rather than the earlier acceptance-boundary
+  `DISPATCH_CLAIM`. Its timed-out client was terminated locally; a fresh
+  read-only remote query showed no claim, session, marker, or matching process,
+  so no remote dispatch was accepted. That pre-accept transport attempt is
+  recorded and does not consume the canary identity. The corrected observer
+  waits for `DISPATCH_CLAIM`, also detects an early client exit, and records
+  transport diagnostics before any same-identity transport retry.
+  The pre-acceptance attempt and post-timeout query are preserved at
+  `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery169_gate_e_case1_preaccept_attempt.json`.
+- Gate D is re-run on the corrected controller under the distinct canary
+  identity `gate_d_normal_dispatch_claim_boundary_v2`; its output is kept in
+  a separate status directory so the earlier D pass remains immutable.
+- The corrected claim-observer bundle uses a new isolated child root
+  `/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_claim_observer_20260930`
+  and inventory `task04_execution_bundle_recovery169_claim_observer_sha256.json`.
 
 ### Gate B — bundle and scientific invariance
 

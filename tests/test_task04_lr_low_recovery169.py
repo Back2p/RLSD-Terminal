@@ -151,6 +151,17 @@ class Recovery169BundleTests(unittest.TestCase):
         self.assertIn("os.O_EXCL", source)
         self.assertIn("os.fsync", source)
 
+    def test_gate_e_acceptance_observer_uses_remote_claim(self):
+        import run_task04_recovery169_canaries as canaries
+
+        claim = {"status": "PROTOCOL169_REMOTE_DISPATCH_CLAIMED", "remote_pid": 123}
+        self.assertEqual(canaries.remote_acceptance_claim({"markers": {"DISPATCH_CLAIM.json": claim}}), claim)
+        self.assertIsNone(canaries.remote_acceptance_claim({"markers": {"DISPATCH_ACCEPTED.json": claim}}))
+        self.assertEqual(
+            canaries.base_record()["controller_sha256"],
+            hashlib.sha256(Path(canaries.__file__).read_bytes()).hexdigest(),
+        )
+
 
 class Recovery169DispatcherTests(unittest.TestCase):
     def test_session_identity_is_deterministic_and_mode_scoped(self):

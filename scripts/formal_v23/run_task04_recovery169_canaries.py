@@ -100,6 +100,12 @@ def remote_status_command(remote_root: Path, canary_id: str) -> str:
     return " ".join(shlex.quote(item) for item in args)
 
 
+def remote_acceptance_claim(status: dict[str, Any]) -> dict[str, Any] | None:
+    """The remote exclusive claim—not a later wrapper marker—is acceptance."""
+    marker = status.get("markers", {}).get("DISPATCH_CLAIM.json")
+    return marker if isinstance(marker, dict) else None
+
+
 def wait_complete(remote_root: Path, canary_id: str, timeout_seconds: float = 25) -> dict[str, Any]:
     end = time.monotonic() + timeout_seconds
     last: dict[str, Any] = {}
@@ -133,6 +139,7 @@ def base_record() -> dict[str, Any]:
         "utc": datetime.now(timezone.utc).isoformat(),
         "host": "lh4090-node031",
         "transport": "ssh -p 56015",
+        "controller_sha256": sha256_file(Path(__file__).resolve()),
         "dispatcher_sha256": sha256_file(DISPATCHER),
         "wrapper_sha256": sha256_file(WRAPPER),
         "model_free_canary_only": True,
@@ -147,7 +154,7 @@ def base_record() -> dict[str, Any]:
 
 
 def gate_d(remote_root: Path) -> dict[str, Any]:
-    canary_id = "gate_d_normal_dispatch"
+    canary_id = "gate_d_normal_dispatch_claim_boundary_v2"
     first = parse_json_result(run_ssh(remote_dispatch_command(remote_root, canary_id)))
     completed = wait_complete(remote_root, canary_id)
     accepted_bytes = completed["markers"]["DISPATCH_ACCEPTED.json"]
@@ -185,15 +192,31 @@ def gate_e_accept_then_disconnect(remote_root: Path) -> dict[str, Any]:
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
         status = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id), timeout=15))
-        marker = status.get("markers", {}).get("DISPATCH_ACCEPTED.json")
+        marker = remote_acceptance_claim(status)
         if marker is not None:
             accepted = status
             break
+        if client.poll() is not None:
+            stdout, stderr = client.communicate()
+            raise RuntimeError(
+                "Gate E case 1 dispatcher client exited before remote acceptance: "
+                + json.dumps({"returncode": client.returncode, "stdout": stdout, "stderr": stderr, "last_status": status}, sort_keys=True)
+            )
         time.sleep(0.35)
     if accepted is None:
-        client.terminate()
-        client.wait(timeout=5)
-        raise TimeoutError("Gate E case 1 did not observe remote acceptance before disconnect")
+        if client.poll() is None:
+            client.terminate()
+            try:
+                client.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                client.kill()
+                client.wait(timeout=5)
+        stdout, stderr = client.communicate()
+        last_status = parse_json_result(run_ssh(remote_status_command(remote_root, canary_id), timeout=15))
+        raise TimeoutError(
+            "Gate E case 1 did not observe DISPATCH_CLAIM before local disconnect: "
+            + json.dumps({"returncode": client.returncode, "stdout": stdout, "stderr": stderr, "last_status": last_status}, sort_keys=True)
+        )
     # Intentionally terminate only this local SSH transport process after remote acceptance.
     client.send_signal(signal.SIGTERM)
     try:
@@ -216,7 +239,9 @@ def gate_e_accept_then_disconnect(remote_root: Path) -> dict[str, Any]:
         "identity_sha256": identity(canary_id),
         "client_disconnected_after_remote_acceptance": True,
         "client_transport_exit_after_disconnect": client.returncode,
-        "remote_acceptance_observed_before_disconnect": True,
+        "remote_acceptance_boundary": "DISPATCH_CLAIM_exclusive_fsync",
+        "remote_acceptance_claim": accepted.get("markers", {}).get("DISPATCH_CLAIM.json"),
+        "remote_acceptance_observed_before_disconnect": remote_acceptance_claim(accepted) is not None,
         "accepted_state_survived_reconnect": bool(completed.get("markers", {}).get("DISPATCH_ACCEPTED.json")),
         "duplicate_dispatch": duplicate,
         "final_remote_status": final,

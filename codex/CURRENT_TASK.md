@@ -1618,6 +1618,22 @@ Use only corrected-source root
 with inventory `task04_execution_bundle_recovery169_claim_boundary_sha256.json`.
 The earlier transfer roots remain preserved and must not dispatch Gate D/E.
 
+The first Gate E case-1 controller polled the wrapper's later
+`DISPATCH_ACCEPTED` marker rather than the earlier remote acceptance claim.
+It timed out and terminated only the local SSH client; a subsequent
+read-only query confirmed no claim/session/marker/process, so the canary was
+not remotely accepted. Preserve that attempt. The corrected controller polls
+`DISPATCH_CLAIM`, records early-exit diagnostics, and may retry that same
+model-free canary identity only while remote acceptance evidence remains
+absent. Re-run A/B/C on the corrected bundle before canary work.
+The pre-acceptance attempt/query record is preserved at
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_lr_low_recovery169_gate_e_case1_preaccept_attempt.json`.
+Re-run Gate D using canary identity `gate_d_normal_dispatch_claim_boundary_v2`
+and a separate output directory; do not reuse/overwrite the earlier D record.
+The claim-observer bundle root is
+`/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_claim_observer_20260930`
+with inventory `task04_execution_bundle_recovery169_claim_observer_sha256.json`.
+
 This task does **not** authorize creation or installation of
 `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, a V5 scientific launcher, Qwen/model
 loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,
