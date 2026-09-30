@@ -1995,3 +1995,27 @@ evidence. Next: compute and validate a fresh V5 authorization against all 23
 R2 bundle bindings, commit/reverse-verify its uniquely named manifest, then
 install those exact bytes only after verifying the original server bytes have
 been preserved. No dispatch claim or model/runtime activity exists yet.
+
+### Protocol172 replacement V5 authorization prepared — 2026-10-01
+
+After the R2 model-free smoke passed, a fresh LOW-only V5 authorization was
+derived from the exact 23 `real_v5_bindings` of the R2 bundle and validated
+against the unchanged Protocol169 authorization contract. The new, uniquely
+named evidence artifact is
+`manifests/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5_RECOVERY172_R2_20261001.json`.
+Its canonical authorization SHA256 is
+`78c4f32dedf559f9092f479aae65d39c26c2a37a804099dae15bbb0ea2ba03fe`; raw
+file SHA256 is
+`11a1d1f83ea46d32618b847de988bb62bd0bf3a22e2cc944be382c37fcac0a4d`.
+Compared with the superseded pre-claim V5, exactly two binding values differ:
+the R2 inventory SHA and the repaired scientific Python launcher SHA; the
+other 21 bindings match. The status/scope remains one LR-LOW arm at `5e-7`,
+Qwen3-8B, seed17, H8, 10 updates/160 rollouts, final-only U10, no resume,
+and one frozen 40-trajectory endpoint. The prior standard V5 manifest and
+the server's existing V5 authorization bytes remain unchanged at this point.
+
+Next: commit/push and reverse-verify this exact new manifest and CURRENT_TASK
+record; then preserve the old server authorization under a unique immutable
+path, install only the reverse-verified replacement bytes at the official
+path, and perform the fresh pre-dispatch read-only validation. No
+`DISPATCH_CLAIM` exists and all model/runtime counters remain zero.
