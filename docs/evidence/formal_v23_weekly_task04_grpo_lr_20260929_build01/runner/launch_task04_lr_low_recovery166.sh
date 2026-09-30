@@ -7,7 +7,7 @@ if [[ $# -ne 0 ]]; then
 fi
 
 ROOT="/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01"
-BUNDLE="/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166"
+BUNDLE="/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166_34fab12"
 EVIDENCE="$BUNDLE/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01"
 TASK03_ROOT="/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04"
 PYTHON="/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
