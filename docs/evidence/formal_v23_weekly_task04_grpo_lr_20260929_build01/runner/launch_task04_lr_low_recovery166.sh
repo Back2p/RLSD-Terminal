@@ -7,7 +7,7 @@ if [[ $# -ne 0 ]]; then
 fi
 
 ROOT="/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01"
-BUNDLE="/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166_34fab12"
+BUNDLE="/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery166_c06f91a"
 EVIDENCE="$BUNDLE/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01"
 TASK03_ROOT="/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04"
 PYTHON="/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
@@ -17,7 +17,7 @@ CONTRACT="$EVIDENCE/runtime/task04_lr_low_optimizer_contract.py"
 AUTH="$ROOT/status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json"
 AUTH_SHA="${TASK04_AUTH_SHA256:-}"
 CONFIG="$EVIDENCE/configs/lr_low_recovery166_resolved.json"
-INVENTORY="$EVIDENCE/manifests/task04_execution_bundle_recovery166_fresh_sha256.json"
+INVENTORY="$EVIDENCE/manifests/task04_execution_bundle_recovery166_final_sha256.json"
 AUDIT="$ROOT/status/lr_low_recovery166_live_prelaunch_audit.json"
 RUN="$ROOT/runs/lr_low_recovery166"
 ENDPOINT="$ROOT/runs/lr_low_recovery166_endpoint"

@@ -172,7 +172,7 @@ def verify(bundle_root: Path, bundle_commit: str, inventory_path: Path, output: 
 
     base_config_path = root / "configs/lr_low_resolved.json"
     recovery_config_path = evidence / "configs/lr_low_recovery166_resolved.json"
-    config_diff_path = root / "manifests/task04_lr_low_recovery166_config_diff.json"
+    config_diff_path = evidence / "manifests/task04_lr_low_recovery166_config_diff.json"
     base_config = json.loads(base_config_path.read_text(encoding="utf-8"))
     recovery_config = json.loads(recovery_config_path.read_text(encoding="utf-8"))
     if sha256_file(base_config_path) != EXPECTED_BASE_CONFIG_SHA256:
