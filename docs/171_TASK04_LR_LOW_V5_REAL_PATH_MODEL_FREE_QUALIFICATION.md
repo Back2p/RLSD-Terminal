@@ -121,6 +121,16 @@ negative dispatch-state cases, runtime environment parity, disabled-switch,
 transport fixture, and existing recovery regressions. Attestation:
 `status/task04_lr_low_recovery171_gate_a.json`.
 
+#### Gate A portability note (2026-10-01)
+
+The first pinned-host attempt used source commit `452261d18f84dc4714c259e28e94f08d47fbd3a3` and ran 94 tests: 87 passed and 7 errored during test setup because the new test hard-coded macOS-only `/private/tmp`, absent on Linux. No model/runtime activity occurred. Its failed attestation is preserved as
+`status/task04_lr_low_recovery171_gate_a_attempt1_failed.json` (SHA256
+`25d673768a2c73aa7192c56faf1f8df82b175c747030b8645b3b07a6b5306c87`).
+The test now uses the resolved platform-default temporary directory (so the
+synthetic path itself has no symlink component), the Gate A runner records
+parsed failure counts, and subsequent Gate A evidence must be written from a
+new source/bundle without overwriting this failure record.
+
 ### Gate B — execution bundle, config, and environment parity
 
 Rebuild and verify the Protocol171 source inventory against its recorded Git
@@ -129,6 +139,12 @@ diff remains exactly the original seven operational pointers and the
 Protocol167 runtime comparison has zero differences other than normalized
 bundle-root relocation. Attestation:
 `status/task04_lr_low_recovery171_gate_b.json`.
+
+The first source inventory remains immutable at
+`manifests/task04_execution_bundle_recovery171_sha256.json`. After the Gate A
+portability correction, the final requalified source uses the separately
+named `manifests/task04_execution_bundle_recovery171_requalified_sha256.json`;
+the historical inventory is itself included and hash-bound in the new one.
 
 ### Gate C — real-path dry validation, synthetic namespace only
 

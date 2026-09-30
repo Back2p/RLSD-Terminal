@@ -28,9 +28,9 @@ from task04_lr_low_recovery171_runtime_env import (  # noqa: E402
 
 class Recovery171RealPathTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.temp = tempfile.TemporaryDirectory(dir="/private/tmp")
+        self.temp = tempfile.TemporaryDirectory(dir=Path(tempfile.gettempdir()).resolve(strict=True))
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve(strict=True)
         self.dispatch_root = self.root / "status/v5_dispatch"
         self.auth = hashlib.sha256(b"synthetic authorization identity").hexdigest()
         self.state = self.dispatch_root / self.auth[:16]

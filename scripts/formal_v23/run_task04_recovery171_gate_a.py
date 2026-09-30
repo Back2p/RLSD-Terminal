@@ -53,8 +53,12 @@ def main() -> int:
     output = (result.stdout + result.stderr).strip()
     match = re.search(r"Ran (\d+) tests?", output)
     count = int(match.group(1)) if match else None
+    failure_match = re.search(r"FAILED \(([^)]*)\)", output)
+    failure_summary = failure_match.group(1) if failure_match else None
+    failure_counts = [int(value) for value in re.findall(r"(?:failures|errors)=(\d+)", failure_summary or "")]
+    failed_count = sum(failure_counts) if failure_summary is not None else (0 if result.returncode == 0 else None)
     payload = {
-        "status": "TASK04_RECOVERY171_GATE_A_MODEL_FREE_TESTS_PASS" if result.returncode == 0 and count else "TASK04_RECOVERY171_GATE_A_MODEL_FREE_TESTS_FAIL",
+        "status": "TASK04_RECOVERY171_GATE_A_MODEL_FREE_TESTS_PASS" if result.returncode == 0 and count and failed_count == 0 else "TASK04_RECOVERY171_GATE_A_MODEL_FREE_TESTS_FAIL",
         "protocol": 171,
         "utc": datetime.now(timezone.utc).isoformat(),
         "host": socket.gethostname(),
@@ -64,7 +68,8 @@ def main() -> int:
         "command": command,
         "returncode": result.returncode,
         "tests_run": count,
-        "tests_failed": 0 if result.returncode == 0 and count is not None else None,
+        "tests_failed": failed_count,
+        "failure_summary": failure_summary,
         "unittest_output": output,
         "model_free": True,
         "authorization_created": False,

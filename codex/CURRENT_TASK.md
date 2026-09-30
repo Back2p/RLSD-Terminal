@@ -1864,3 +1864,7 @@ training, optimizer, critic, teacher, endpoint/evaluation, LR-HIGH/V6, resume,
 or cleanup. All model counters must remain zero. Once Gates A–E pass and every
 changed GitHub blob/SHA has been reverse-verified, report the source/evidence
 hashes and stop for separate Supervisor authorization.
+
+### Protocol171 Gate A platform repair
+
+The first pinned-host Gate A attempt on source `452261d18f84dc4714c259e28e94f08d47fbd3a3` ran 94 tests but had 7 setup errors: the new test hard-coded macOS `/private/tmp`, which is absent on Linux. Preserve its failed attestation; do not overwrite it or call it a pass. Use the platform-default temporary directory, preserve the old inventory as immutable history, and build a separately named requalified inventory for the repaired source before rerunning Gates A–E on a fresh exact-main bundle. This remains model-free Protocol171 work only; all V5/model actions stay unauthorized.
