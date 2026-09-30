@@ -1532,6 +1532,24 @@ At the final read-only server check, free bytes were
 no compute processes; an unrelated detached legacy AgentWorld/TerminalBench
 starter was observed and left untouched. V2/V3 evidence remains immutable;
 the recovery run root and V4 authorization are absent. All model/runtime
-counters remain zero. After recording this closeout status, push it and
-reverse-fetch/hash-verify the final main commit, then report and stop. No V4
-authorization or model-work launch is authorized by Protocol167.
+counters remain zero.
+
+## 2026-09-30 — separate Supervisor authorization: TASK04 LR-LOW V4
+
+The user supplied a new explicit Supervisor authorization after Protocol 167
+closeout. This is the separate authorization required by Protocol 167 and
+supersedes its earlier no-V4 boundary only for this exact one-shot scope. The
+canonical V4 payload is
+`docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V4.json`,
+SHA256 `d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f`.
+
+It binds the sealed Protocol167 package, Gate C/D attestations, frozen N20
+inputs and unique recovery167 roots; scope is LR-LOW only, `5e-7`, pristine
+Qwen3-8B, seed17, 10 updates, 160 fresh rollouts and one frozen 40-key
+endpoint. Resume/retry, HIGH and any other training/evaluation remain
+forbidden. Commit and reverse-verify this payload, install/hash-verify the
+exact bytes at the distinct server V4 auth path, then perform the prescribed
+final read-only checks. If all pass, invoke the Protocol167 launcher exactly
+once. Any hard gate failure is terminal: preserve evidence and do not retry,
+resume, or create V5. After the single run, complete only the authorized U10
+export, compatibility copy, frozen endpoint, and result seal; then stop.
