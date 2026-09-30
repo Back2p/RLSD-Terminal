@@ -25,7 +25,7 @@ RECOVERY_ROOT = TASK04_ROOT / "runs/lr_low_recovery166"
 ENDPOINT_ROOT = TASK04_ROOT / "runs/lr_low_recovery166_endpoint"
 COMPAT_ROOT = TASK04_ROOT / "compat/lr_low_recovery166_update10"
 V3_AUTH_RUNTIME = TASK04_ROOT / "status/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V3.json"
-V2_RECORD = EVIDENCE_RELATIVE / "manifests/task04_lr_low_v2_one_shot_hard_stop_20260930.json"
+V2_RECORD_NAME = "task04_lr_low_v2_one_shot_hard_stop_20260930.json"
 
 
 def sha256_file(path: Path) -> str:
@@ -134,7 +134,12 @@ def verify(bundle_root: Path, bundle_commit: str, inventory_path: Path, output: 
     if model_identity != manifest["frozen_model_file_identity"]:
         raise RuntimeError("live Qwen3-8B loader identity differs from frozen TASK04 manifest")
 
-    old_v2 = json.loads((root / V2_RECORD).read_text(encoding="utf-8"))
+    # The evidence record is in the GitHub/recovery bundle; its artifact paths
+    # are relative to the live TASK04 root. Do not expect a second copy of the
+    # manifest under the server run root.
+    old_v2 = json.loads(
+        (evidence / "manifests" / V2_RECORD_NAME).read_text(encoding="utf-8")
+    )
     if old_v2.get("status") != "TASK04_LR_LOW_ONE_SHOT_HARD_STOP_INCOMPLETE_AFTER_U1":
         raise RuntimeError("preserved V2 failure record status changed")
     if old_v2["hard_stop"].get("no_retry_or_resume") is not True:

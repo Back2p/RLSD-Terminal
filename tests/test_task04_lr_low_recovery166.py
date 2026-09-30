@@ -175,6 +175,13 @@ class Recovery166LauncherTests(unittest.TestCase):
         self.assertIn("resume_mode\"] != \"none\"", source)
         self.assertIn("task04_lr_low_recovery166_contract", source)
 
+    def test_prelaunch_verifier_reads_v2_record_from_sealed_bundle(self):
+        verifier = ROOT / "scripts/formal_v23/verify_task04_lr_low_recovery166_prelaunch.py"
+        source = verifier.read_text(encoding="utf-8")
+        self.assertIn('evidence / "manifests" / V2_RECORD_NAME', source)
+        self.assertNotIn("root / V2_RECORD", source)
+        self.assertIn('V2_RECORD_NAME = "task04_lr_low_v2_one_shot_hard_stop_20260930.json"', source)
+
     def test_recovery_code_is_model_free_at_import(self):
         code = (
             f"import sys; sys.path[:0] = [{str(ROOT / 'scripts/formal_v23')!r}, {str(EVIDENCE / 'runtime')!r}]; "
