@@ -1678,3 +1678,75 @@ loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,
 retry of V2/V3/V4, cleanup, or any other experiment. Do not invoke the V4 or
 Protocol167 scientific launcher. Expected model-related counts throughout
 Protocol169 are all zero.
+
+## 2026-09-30 — Protocol 169 Gates A–E final closeout (model-free only)
+
+Protocol169 Gates A–E passed on the corrected, isolated bundle rooted at
+`/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_e_process_match_20260930`.
+Source repair was committed and reverse-verified at
+`a2e1a9880ec8d2e21cee36e824e0b966e26f9c4a`; the 106-file bundle inventory
+was committed and reverse-verified at
+`2fe958d84fb9c9bca19ce4467811b80b7ee9086a` (inventory SHA256
+`1fdc8a5887cbc9b1da568375f69540e867d81ea032910bf3d4aa87ac3668b053`).
+
+- Gate A: PASS, 74/74 pinned model-free tests, 0 failures, Python 3.12.14
+  on `lh4090-node031`. Attestation SHA256:
+  `183bdb3fc3cb9eeaa0ee24e063f47ac04830d2cd4127aebf8ff9dfc4260f1500f`.
+- Gate B: PASS, all 106 inventory files verified; Qwen3-8B, LR `5e-7`,
+  seed17, H8, 4 rollouts/task, 10 updates, 160 training rollouts,
+  final-only U10, and no-resume are unchanged. Endpoint manifest SHA256 is
+  `c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864`;
+  config-diff SHA256 is
+  `56fbf553e769a264f31f5f58ada8379559787670b22545f93f1b690dbb41703d`.
+  Attestation SHA256:
+  `392ea8869665c00487c7ad8c15386183967793dc5cdcedb55f516d327ef31ec1`.
+- Gate C: PASS, fresh live audit at `2026-09-30T14:39:22Z`. Free bytes
+  `1544175902720`; reservation `409625000000`; projected free
+  `1134550902720`; guard `1100000000000` (margin `34550902720`). Eight
+  RTX4090s idle; no compute apps or TASK03/TASK04 processes; V5 paths absent;
+  no cleanup. Attestation SHA256:
+  `59219d83f73c945c6cb2be38716080a6fc3a8158868ef3a21f9cd61fa98d955c`.
+- Gate D: both distinct normal-canary records are preserved and pass with
+  exactly one detached session and one `stdlib_sleep_only` execution each;
+  duplicate dispatches were query-only. D1 record SHA256
+  `58ac154077d8fbd6023044697349060eaf0ec04461e3c558bf97f3165c832ed2`;
+  D2 record SHA256
+  `0352fc317064b7d8ffd77cf5ba895b23128f5bea168d5c65e732d73bdc8013a4`.
+- Gate E1: PASS, remote acceptance survived intentional client disconnect;
+  reconnect found the same completed state and duplicate dispatch was
+  `ALREADY_ACCEPTED`, with one execution. Record SHA256
+  `7faad5dafea74a5ef21bd2204a6eee5d114299d75994aad7bebf9683f0afb07d`.
+- Gate E2: PASS, a pre-accept SSH transport failure left no remote state;
+  retrying that same transport identity then completed exactly once, and a
+  duplicate was blocked. This was a model-free transport retry, not a
+  scientific retry. Record SHA256
+  `436332cf3a0ada98e50ec6ad1f57b512f546f0494e621a1b70260ca858eade08`.
+
+The independently reread remote E1/E2 marker bytes match their sealed records.
+Their respective `DISPATCH_CLAIM`, `DISPATCH_ACCEPTED`, `LAUNCHER_ENTERED`,
+and `CANARY_COMPLETE` SHA256s are preserved in the corresponding Gate E
+attestations. The initial E1 false-positive process match was preserved; a
+read-only follow-up confirmed it had no remote acceptance, after which only
+the same unaccepted model-free canary identity was retried.
+
+Post-E read-only host snapshot at `2026-09-30T14:41:43Z`: `/mnt/data` free
+`1544175853568` bytes; using the same frozen reservation, projected free is
+`1134550853568` bytes, still `34550853568` bytes above the 1.1 TB guard. All
+eight RTX4090s showed 0 MiB allocated, NVIDIA compute-process listing and
+TASK03/TASK04/recovery169 process scan were empty, and the only tmux session
+was the unrelated `docker_registry_proxy_20260901`, left untouched. V5
+authorization and output roots remain absent.
+
+Immutable prior evidence remains bound by Gate C: V2 authorization evidence
+`eaefaee7cbc3394ba402be33e5c1407656ce1000208e8b39c2ada1418a715994`, V3
+authorization evidence `eb16eb2f0fce0e6a4af9d064b0998b7348d89dd82b7b2ff089b5423f7ad64096`
+and V3 hard-stop `ecf39f12dd59a5c1445f806eab3c626d8634f64a604599dd8122925666d4d97b`,
+and retired V4 authorization `d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f`
+and V4 hard-stop `540f11b234658bdd0459eace45e33ba6860c8bd71f0c088ad1acb6786ca30b26`.
+
+All Protocol169 model-related counters are zero: model calls 0, generation 0,
+optimizer updates 0, critic 0, teacher 0, evaluation 0, and no checkpoint or
+export. Commit the Gate A/B/C attestations, D/E evidence, and this closeout;
+reverse-fetch from GitHub `main`, verify every changed blob/hash, then stop.
+Do not create/install V5 authorization or launcher and do not start any
+scientific run without a separate future authorization.
