@@ -226,3 +226,9 @@ The read-only process listing also found an unrelated detached legacy
 AgentWorld/TerminalBench starter (`aw_tb_20260901`, PID 1297595, elapsed
 29 days); it was not stopped or modified and is not a TASK03/TASK04 process.
 The Protocol167 recovery run root and V4 authorization remained absent.
+The A-D evidence/status seal commit
+`66e465d621702bce6616631b94738a9b7b3cda23` was pushed to `main`, fetched
+back, and verified: all seven changed files have identical local and GitHub
+content SHA256 values. No V4 authorization was created and no model work was
+started; stop after recording the final status update and reverse-verifying
+that closeout commit.

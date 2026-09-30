@@ -1522,8 +1522,9 @@ regression executes the real shared helper and confirms the LOW wrapper's
 two-argument call and equivalence to the base projection; Gate B preserves all
 scientific fields; fresh remote Gate C and launcher-equivalent Gate D pass.
 Five remote Gate A/B/C/D attestations were re-hashed on the server and match
-the local evidence byte-for-byte. The final evidence commit and GitHub
-reverse-fetch verification are the only remaining actions in scope.
+the local evidence byte-for-byte. Evidence/status seal commit
+`66e465d621702bce6616631b94738a9b7b3cda23` was pushed and reverse-fetched;
+all seven changed file SHA256 values match GitHub `main`.
 
 At the final read-only server check, free bytes were
 `1,544,189,825,024`; reserved bytes `409,625,000,000`; projected free bytes
@@ -1531,6 +1532,6 @@ At the final read-only server check, free bytes were
 no compute processes; an unrelated detached legacy AgentWorld/TerminalBench
 starter was observed and left untouched. V2/V3 evidence remains immutable;
 the recovery run root and V4 authorization are absent. All model/runtime
-counters remain zero. After the evidence commit is fetched back and
-hash-verified, report and stop. No V4 authorization or model-work launch is
-authorized by Protocol167.
+counters remain zero. After recording this closeout status, push it and
+reverse-fetch/hash-verify the final main commit, then report and stop. No V4
+authorization or model-work launch is authorized by Protocol167.
