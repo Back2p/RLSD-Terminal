@@ -1,0 +1,76 @@
+{
+  "status": "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2",
+  "authorized_at_utc": "2026-09-30T05:49:21Z",
+  "authorization_scope": "Exactly one LR-LOW arm only under Protocol 165; no LR-HIGH or optional work is authorized.",
+  "protocols": [
+    163,
+    164,
+    165
+  ],
+  "prepared_from_main_commit": "77fb75899ef118bef3cbad585c9d42f09c4a7e9f",
+  "gate_evidence_commits": [
+    "d9e8ee20ea566f948ba4167c985da65f41f7084f",
+    "77fb75899ef118bef3cbad585c9d42f09c4a7e9f"
+  ],
+  "binding_hashes": {
+    "launcher_sha256": "534daf5be31b22b1bfc170881f9f9531f096aeab230a5359a86bb9a8cb8c3e2e",
+    "task04_execution_bundle_inventory_sha256": "a6973f94c6cb06048c14b9cde8f6a13044f87e332f7a594d6c2c63a43016ba79",
+    "task04_premodel_manifest_sha256": "a2daea90e706ae0b13236b4376bef8cbc686a875bd2399a1af00515566d86248",
+    "fresh_model_free_prelaunch_audit_sha256": "fd2cb3cfe795c4be946b82630e9aa74ae0e632c7c7e0d7b39e1a0bc58e974133",
+    "walltime_forecast_sha256": "462f505ce5cca11c1007dc6ffc2eedc0b99dacf33337bc03716b5e982ffccfd8",
+    "task03_source_premodel_manifest_sha256": "924665ae364442cbfef457b6d62763aa7368df900a93a66953f6c07d0e561a11",
+    "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "gate_a_record_sha256": "07aec1e6505047e844617f8c892ac6bdf0f90e7c7bc6412ea3dab3c693802c02",
+    "gate_c_record_sha256": "fd2cb3cfe795c4be946b82630e9aa74ae0e632c7c7e0d7b39e1a0bc58e974133"
+  },
+  "pinned_assets": {
+    "model": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "model_loader_files": 12,
+    "model_loader_bytes": 16397431693,
+    "task_pool_and_seed_schedule": "Exact TASK03 first-ten-update N20 task/rollout schedule; 40 first-prefix training rows; 1,280 unique request/turn seeds.",
+    "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864"
+  },
+  "server_runtime_authorization_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/TASK04_MODEL_CALL_AUTHORIZED.json",
+  "canonical_authorization_artifact_path": "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V2.json",
+  "arms": [
+    {
+      "name": "LR-LOW",
+      "learning_rate": 5e-7,
+      "updates": 10,
+      "fresh_training_rollouts": 160,
+      "endpoint_keys": 40
+    }
+  ],
+  "execution_order": [
+    "LR-LOW"
+  ],
+  "low_arm_gate": "This V2 authorizes LR-LOW only. LR-HIGH is absent and requires a separate future authorization after LR-LOW is sealed, reverse-verified, and a fresh resource review passes.",
+  "initialization": "Start from the pristine frozen Qwen3-8B; never initialize from another TASK04 arm.",
+  "one_shot": {
+    "no_retry_or_resume": true,
+    "no_overwrite": true,
+    "stop_on_any_hard_gate_or_incomplete_run": true,
+    "endpoint_optimizer_updates": 0,
+    "endpoint_critic_calls": 0,
+    "endpoint_teacher_forwards": 0
+  },
+  "operational_limits": {
+    "checkpoint_export": "Final U10 only; no U5 or intermediate saves. One metadata-only compatibility copy under Protocol 164.",
+    "disk_guard_bytes": 1100000000000,
+    "no_cleanup": true,
+    "preserve_unrelated_processes": true,
+    "fresh_training_rollouts_only": true
+  },
+  "forbidden_scope": [
+    "LR-HIGH",
+    "LR 5e-6",
+    "extra seeds",
+    "retries or resume",
+    "blind evaluation",
+    "Terminal-Bench",
+    "Batch-3",
+    "LoRA or other frameworks",
+    "Hindsight/RLSD/SFT/flagship-model experiments",
+    "additional endpoints or optional studies"
+  ]
+}
