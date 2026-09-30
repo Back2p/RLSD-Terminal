@@ -1,0 +1,62 @@
+{
+  "arms": [
+    {
+      "learning_rate": 5e-7,
+      "name": "LR-LOW"
+    }
+  ],
+  "binding_hashes": {
+    "dispatcher_sha256": "c009b6d2fed367288c52a6d04fc3e99e25991e683bc209853d45c8e5c30cae0a",
+    "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "execution_bundle_inventory_sha256": "4deee67a2b653f5d79a3794d85834c216c1606a7ec540d08bba1dcb4de760c70",
+    "gate_a_attestation_sha256": "e1f3adc6ae2d6aa326fdb5f6b4e4e24df7dc8720edc9e718c135de1d375fa60a",
+    "gate_b_attestation_sha256": "5567887f1086e9100f43eb09c3cc527e53e5bdeee08d1c1a51d1d9f71b8c09e3",
+    "gate_c_audit_sha256": "ed5aff50df5b6b146d9d7d9b8a837fca39bb6985975a1deb6ace33f851c616f2",
+    "gate_c_real_path_preflight_sha256": "8f2f490b2f69a64e2e6000d0bb59cc476cf6dc7fcae5d51f98b1ff79e61c96de",
+    "gate_d_canary_sha256": "6f6864b02e58127ac01aac9ce13ea1102a6ed986b5d4e08d94f87d3962e7419b",
+    "gate_d_runtime_import_sha256": "c72cac4684360abad3ff51f635dcc05ea03d4bb7294123de0fd5a12f7dec2767",
+    "gate_e_canary_sha256": "f10b664484ab74e14ea01d9e3af718edb5466f14e68bfb0c7f339e150a83a00b",
+    "gate_e_live_audit_sha256": "27bd3a2a33850a8bb6d801b6b5f48e2b028767e35a0cafe3b74cfbb52f92944e",
+    "premodel_manifest_sha256": "a2daea90e706ae0b13236b4376bef8cbc686a875bd2399a1af00515566d86248",
+    "protocol169_sha256": "6b1973b98dd97c01f4689239cefd72b2837f2a458ce6eafd46b1c24bbe4cb21d",
+    "protocol170_sha256": "98b954475f86dc1858d3dc9091f514783a59e557fdf74b99f378593a1151eacb",
+    "protocol171_sha256": "1428f84eaa3ffdea5042a05f85b822017e9bb4798b1ec418c3b1c5b1841a0e5c",
+    "recovery_resolved_config_sha256": "0b5962097f843612ddce74b256ba41086d3f2f86786451169ff12b567ea15031",
+    "rollout_seed_map_sha256": "2a74b6db1cc67e3d3dd0b834eaccbc9e4a2b98f587b2e30cc126f039cd17c695",
+    "runtime_environment_contract_sha256": "abadc6027bdf6b3df034f5f5c18f4684a378b348e76d59a4d7b936b35fffc673",
+    "scientific_launcher_python_sha256": "303d5eaa31bde5a21475b1fe3e0560f6e5cbad5aea039503224012ba785478d5",
+    "scientific_launcher_sha256": "74b542c3ab6e1187bc4ace4b9852abea42867ceb19e00b1835c83a65167828d7",
+    "task03_trainer_sha256": "fbd06f09062680a70f6a5f98b5d339978ae6343bc4138a1348a45f45909a456d",
+    "task04_train_parquet_sha256": "14451d32feb9a80320e328b01263d60fef2a32063592c5ccdf4404a27ca4fe2c",
+    "wrapper_sha256": "69ab569c161b5b4fed3e052f6c21ef359285c8d994e4a88b80fb1bdbe5a550d9"
+  },
+  "execution_order": [
+    "LR-LOW"
+  ],
+  "one_shot": {
+    "fresh_initialization": true,
+    "no_high": true,
+    "no_resume": true,
+    "no_retry_after_remote_acceptance": true,
+    "one_scientific_dispatch": true,
+    "transport_dispatch_is_idempotent": true,
+    "transport_failure_before_remote_acceptance_does_not_consume_run": true
+  },
+  "output_roots": {
+    "compatibility_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/lr_low_recovery169_v5_update10",
+    "endpoint_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint",
+    "run_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5"
+  },
+  "scope": {
+    "checkpoint_policy": "final_only_u10",
+    "endpoint_trajectories": 40,
+    "horizon": "H8",
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "optimizer_updates": 10,
+    "resume": "none",
+    "rollouts_per_prompt": 4,
+    "seed": 17,
+    "training_rollouts": 160
+  },
+  "status": "TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5"
+}
