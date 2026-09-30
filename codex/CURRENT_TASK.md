@@ -1763,3 +1763,70 @@ fixture must use a namespace separate from official V5 auth/output roots and
 be rejected by the real authorization validator. After evidence is committed
 and reverse-verified from GitHub `main`, stop. Preserve the two untracked
 Recovery166 inventory files; do not stage or alter them.
+
+### Protocol170 Gates A–E closeout (2026-10-01)
+
+All authorized Protocol170 work is complete; do not create/install V5 auth,
+enable the V5 switch, or launch any scientific path. The implementation/source
+bundle is sealed by commits `7706abe706e239818ee76ee4558193928cc8fd7c`
+(Protocol170 V5 bridge) and `fcd04e0cf77f9b2269ed7314bdfde4998ee5d2ec`
+(inventory); the marker-timestamp evidence clarification is in
+`fefddfacdd54bd1f0e0c147130483cec133f2267`.
+
+- **Gate A:** the pinned `lh4090-node031` Python 3.12.14 suite passed 85/85
+  on the sealed bundle (attestation SHA256
+  `794f468524357cf7e6dc2904b1ebc1f0268560a740e02b48d1f42be3578c9a7e`).
+  After correcting the audit-only `mtime_ns` uniqueness assumption, the
+  updated full suite again passed 85/85 (attestation SHA256
+  `73930bbb0d6d757d9d5a32c4aa77f39cec92d24353f549b5d48b544d173fe444`).
+- **Gate B:** exact bundle/config verification passed: source commit
+  `7706abe706e239818ee76ee4558193928cc8fd7c`, 1,865 inventoried files,
+  inventory SHA256
+  `5a22e51e79846a93eaec986b8bb27676904bfde21bc4cd5c8b8c392a6b4fa79b`.
+  Resolved config SHA256 is
+  `0b5962097f843612ddce74b256ba41086d3f2f86786451169ff12b567ea15031`;
+  only the seven allowlisted operational output paths/labels differ from the
+  frozen Recovery167 config. Qwen3-8B, LR=5e-7, seed17, data, H8, four
+  rollouts, ten updates, final-only U10, and no-resume semantics are unchanged.
+- **Gate C:** fresh pre-canary host audit passed (attestation SHA256
+  `ed5aff50df5b6b146d9d7d9b8a837fca39bb6985975a1deb6ace33f851c616f2`).
+  At audit time free bytes were `1544108916736`; reservation
+  `409625000000`; projected free `1134483916736`, above the
+  `1100000000000` guard. All eight RTX4090s were idle; no NVIDIA compute or
+  TASK03/TASK04 process was present. Only the unrelated
+  `docker_registry_proxy_20260901` tmux session was observed and left alone.
+  V2/V3/V4 immutable evidence hashes were verified unchanged.
+- **Gate D:** one detached synthetic-auth fixture session and exactly one
+  stdlib fake execution; duplicate dispatch returned query-only
+  `ALREADY_ACCEPTED`. Attestation SHA256
+  `6f6864b02e58127ac01aac9ce13ea1102a6ed986b5d4e08d94f87d3962e7419b`.
+  The first local checker stopped after observing the completed remote fixture
+  because it incorrectly required distinct `mtime_ns` for every adjacent
+  marker. No accepted fixture was relaunched: follow-up was read-only status
+  plus a duplicate query. Equal adjacent timestamps are now handled as
+  nondecreasing filesystem times, cross-checked against the hash-bound
+  dispatcher/wrapper source call order. The original pre-accept no-state
+  assertion had passed before the first claim.
+- **Gate E:** client disconnect after durable claim, reconnect to the same
+  completed state, one execution, duplicate blocked; the separate synthetic
+  post-accept executor exit 23 was recorded once and could not be retried.
+  Attestation SHA256
+  `f10b664484ab74e14ea01d9e3af718edb5466f14e68bfb0c7f339e150a83a00b`.
+- **Post-Gate-E read-only host snapshot:** `2026-09-30T16:12:51Z`; free
+  `1544042139648`, projected `1134417139648` (still above the 1.1 TB guard);
+  8/8 GPUs at 0 MiB, no NVIDIA compute/TASK03/TASK04 process, no official V5
+  auth/output roots, and only the unrelated proxy tmux session. Snapshot SHA256
+  `2020360eaaeb15bcabb36113c6cd30650adda44895b5fffa465b66e84f0a0ac0`.
+
+Gate files are under `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/`.
+Across all attestations and the postflight snapshot, model calls, generation,
+optimizer updates, critic calls, teacher forwards, and evaluation are all zero;
+no checkpoint/export was created. `V5_EXECUTION_ENABLED` remains `False` in
+the contract, dispatcher, wrapper, and launcher. Do not resume V2/V3/V4 or
+start V5/HIGH without a separate future authorization.
+
+Next: commit only this closeout and Protocol170 Gate A/B/C/D/E evidence, push
+the branch as a fast-forward to `main` only if its base is still the recorded
+starting commit, then reverse-fetch `main` and verify every changed blob/SHA.
+Never stage or alter the two untracked Recovery166 inventory files. Stop after
+GitHub reverse verification.
