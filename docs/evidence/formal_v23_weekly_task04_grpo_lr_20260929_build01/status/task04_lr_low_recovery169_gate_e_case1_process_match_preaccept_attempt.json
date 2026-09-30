@@ -1,0 +1,39 @@
+{
+  "protocol": 169,
+  "gate": "E-case1",
+  "status": "TASK04_RECOVERY169_GATE_E_CASE1_PREACCEPT_PROCESS_MATCH_BLOCK",
+  "canary_id": "gate_e_accept_then_disconnect",
+  "identity_sha256": "5ef664bb7ae6e0793fbb08ea1283d6907083f2d06d45d89b6dc6f0d248637525",
+  "client_dispatch_result": {
+    "returncode": 0,
+    "status": "ALREADY_ACCEPTED",
+    "new_session": false,
+    "blockers": ["matching_process"],
+    "markers": {}
+  },
+  "last_remote_status": {
+    "status": "ALREADY_ACCEPTED",
+    "blockers": ["matching_process"],
+    "markers": {},
+    "matching_processes": []
+  },
+  "independent_read_only_followup": {
+    "canary_state_directory_present": false,
+    "claim_or_acceptance_marker_present": false,
+    "matching_tmux_session_present": false,
+    "matching_wrapper_processes": [],
+    "unrelated_tmux_session_observed_not_modified": "docker_registry_proxy_20260901"
+  },
+  "acceptance_boundary_reached": false,
+  "same_identity_model_free_transport_retry_permitted": true,
+  "likely_control_plane_defect": "raw identity substring process scan may match concurrent remote-status argv carrying the same identity; confirm/fix with exact wrapper-argv regression",
+  "model_calls": 0,
+  "generation": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluation": 0,
+  "checkpoint_or_export": false,
+  "cleanup_performed": false,
+  "scientific_launcher_invoked": false
+}

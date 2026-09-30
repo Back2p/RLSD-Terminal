@@ -1648,6 +1648,30 @@ using inventory `task04_execution_bundle_recovery169_gate_c_history_sha256.json`
 rerun Gates A/B/C, then continue the already authorized model-free Gate D v2
 and Gate E canaries. V5 remains unauthorized.
 
+Gate D v2 then passed once (one session, one execution, duplicate query-only).
+Gate E case 1 initially returned `ALREADY_ACCEPTED` with a lone
+`matching_process` blocker while its concurrent remote status query carried
+the same identity hash. The independent follow-up found no E1 directory,
+claim/marker, matching tmux session, or wrapper process; therefore no remote
+acceptance occurred. Preserve this pre-accept transport attempt. The likely
+defect is substring-based process matching mistaking the concurrent status
+query for the wrapper. Fix it to match the exact wrapper argv and exact mode/
+identity flags, add regression tests, and update Gate C to accept only the
+two completed sealed Gate D canaries (D1 and D2) while rejecting all unknown
+state and any E1/E2 state/session. Seal a new bundle under
+`/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_e_process_match_20260930`
+with inventory `task04_execution_bundle_recovery169_gate_e_process_match_sha256.json`;
+rerun A/B/C, then retry the same E1 transport identity only because the
+read-only audit confirmed it was never accepted, and run E2 once. D is not
+rerun. V5 remains unauthorized.
+
+One model-free Gate C command was initially routed through the Protocol167
+preflight wrapper with a Protocol169 inventory argument and exited on the
+inventory schema check before running the host audit or writing an attestation.
+The correct Protocol169 host-audit entry point was then run and passed; the
+misrouted invocation changed no remote state and caused no model/runtime
+activity.
+
 This task does **not** authorize creation or installation of
 `TASK04_LR_LOW_MODEL_CALL_AUTHORIZED_V5`, a V5 scientific launcher, Qwen/model
 loading, generation, optimizer updates, endpoint/evaluation, LR-HIGH, resume,

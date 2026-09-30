@@ -186,9 +186,30 @@ def _ancestor_pids() -> set[int]:
     return result
 
 
+def is_matching_wrapper_process(cmdline: str, identity_sha256: str) -> bool:
+    """Match only the detached canary wrapper, never a status query carrying the hash."""
+    try:
+        argv = shlex.split(cmdline)
+    except ValueError:
+        return False
+    wrapper_positions = [
+        index for index, value in enumerate(argv)
+        if Path(value).name == "task04_lr_low_recovery169_wrapper.py"
+    ]
+    if len(wrapper_positions) != 1:
+        return False
+
+    def flag_values(flag: str) -> list[str]:
+        return [argv[index + 1] for index, value in enumerate(argv[:-1]) if value == flag]
+
+    return (
+        flag_values("--mode") == ["canary"]
+        and flag_values("--identity-sha256") == [identity_sha256]
+    )
+
+
 def matching_dispatch_processes(identity_sha256: str) -> list[dict[str, object]]:
     ancestors = _ancestor_pids()
-    needles = (identity_sha256, "task04_lr_low_recovery169_wrapper.py")
     matches: list[dict[str, object]] = []
     proc = Path("/proc")
     for entry in proc.iterdir():
@@ -198,7 +219,7 @@ def matching_dispatch_processes(identity_sha256: str) -> list[dict[str, object]]
             cmdline = entry.joinpath("cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
         except (OSError, ProcessLookupError):
             continue
-        if any(needle in cmdline for needle in needles):
+        if is_matching_wrapper_process(cmdline, identity_sha256):
             matches.append({"pid": int(entry.name), "cmdline": cmdline[:500]})
     return matches
 

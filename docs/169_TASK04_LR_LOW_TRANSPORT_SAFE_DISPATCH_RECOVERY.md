@@ -195,6 +195,31 @@ The fresh corrected package is transferred under the isolated child root
 Gate C reads the sealed historical D record from that verified package, not
 from a mutable checkout or an earlier transfer root.
 
+#### Gate E pre-accept process-match correction
+
+During Gate E case 1, the in-flight dispatch and a concurrent remote-status
+query shared the same canary identity. The dispatcher process scan searched
+for the raw identity substring in every process command line, so the status
+query could be mistaken for the detached wrapper and cause a false
+`ALREADY_ACCEPTED` before any claim was written. The observed E1 client
+returned `ALREADY_ACCEPTED` with only a `matching_process` blocker and no
+markers; the immediate independent server inventory found no E1 state
+directory, claim, session, or wrapper process. This was pre-acceptance and did
+not consume the model-free canary identity.
+
+The regression fix must match only the exact
+`task04_lr_low_recovery169_wrapper.py` argv plus its exact `--mode canary` and
+`--identity-sha256` values; a `remote-status` process carrying the same hash
+must not count. Model-free tests cover both commands. Preserve both completed
+Gate D canaries and their marker evidence. The next fresh Gate C must accept
+exactly those two sealed D records/remote marker sets, and still require the
+two E identities to have no state/session. After a new bundle and A/B/C pass,
+retry only the same model-free E1 transport identity because no remote
+acceptance occurred, then run E2 once. Do not rerun D or any scientific path.
+
+The corresponding isolated package root is
+`/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_e_process_match_20260930`.
+
 ### Gate D — normal detached canary
 
 Using the actual SSH host and the same Protocol169 dispatcher/session/marker

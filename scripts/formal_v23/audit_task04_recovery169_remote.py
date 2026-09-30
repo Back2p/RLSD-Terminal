@@ -15,14 +15,17 @@ from pathlib import Path
 
 TASK04_ROOT = Path("/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 BUNDLE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_execution_bundle_recovery167_c0cca57")
-PROTOCOL169_BUNDLE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_c_history_20260930")
+PROTOCOL169_BUNDLE_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169/reseal_protocol169_gate_e_process_match_20260930")
 EVIDENCE_REL = Path("docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01")
 V4_AUTH_SHA256 = "d8f4dff854cc2aa8b4c1f975c3e4244019fe7423f14f3538cb0bf5848a8b640f"
 V4_STOP_SHA256 = "540f11b234658bdd0459eace45e33ba6860c8bd71f0c088ad1acb6786ca30b26"
 TRANSPORT_ROOT = Path("/mnt/data/ywj/formal_v23_task04_transport169")
 HISTORICAL_CANARY_ID = "gate_d_normal_dispatch"
+HISTORICAL_CANARY_RECORDS = {
+    "gate_d_normal_dispatch": "status/task04_lr_low_recovery169_gate_d_normal_canary.json",
+    "gate_d_normal_dispatch_claim_boundary_v2": "status/protocol169_gate_c_history_canaries/task04_lr_low_recovery169_gate_d_normal_canary.json",
+}
 PENDING_CANARY_IDS = (
-    "gate_d_normal_dispatch_claim_boundary_v2",
     "gate_e_accept_then_disconnect",
     "gate_e_preaccept_failure_then_retry",
 )
@@ -85,42 +88,43 @@ def canary_identity(canary_id: str) -> str:
 
 def audit_canary_history(
     canary_root: Path,
-    gate_d: dict[str, object] | None,
+    gate_d_records: dict[str, dict[str, object]],
     existing_sessions: set[str],
 ) -> dict[str, object]:
-    """Accept only the sealed, completed pre-audit D canary; reject surprises."""
+    """Accept only sealed completed D canaries; reject surprises and pending state."""
     if canary_root.is_symlink():
         raise SystemExit(f"Protocol169 canary status root must not be a symlink: {canary_root}")
     children = list(canary_root.iterdir()) if canary_root.exists() else []
     names = sorted(child.name for child in children)
-    if names not in ([], [HISTORICAL_CANARY_ID]):
+    expected_names = sorted(HISTORICAL_CANARY_RECORDS)
+    if names != expected_names:
         raise SystemExit(f"unexpected Protocol169 canary history entries: {names}")
+    if sorted(gate_d_records) != expected_names:
+        raise SystemExit("sealed historical Gate D record set is incomplete")
 
     historical: list[dict[str, object]] = []
-    if names:
-        state_dir = canary_root / HISTORICAL_CANARY_ID
+    zero_counters = (
+        "model_calls", "generation", "optimizer_updates", "critic_calls",
+        "teacher_forwards", "evaluation",
+    )
+    for canary_id in expected_names:
+        state_dir = canary_root / canary_id
         if state_dir.is_symlink() or not state_dir.is_dir():
             raise SystemExit(f"historical Gate D canary path is not a regular directory: {state_dir}")
         marker_entries = sorted(path.name for path in state_dir.iterdir())
         if marker_entries != sorted(CANARY_MARKERS):
             raise SystemExit(f"historical Gate D marker set differs from sealed completion: {marker_entries}")
-        if not isinstance(gate_d, dict):
-            raise SystemExit("sealed historical Gate D record is missing or unreadable")
-
-        identity = canary_identity(HISTORICAL_CANARY_ID)
+        gate_d = gate_d_records[canary_id]
+        identity = canary_identity(canary_id)
         if (
             gate_d.get("status") != "TASK04_RECOVERY169_GATE_D_NORMAL_DETACHED_CANARY_PASS"
-            or gate_d.get("canary_id") != HISTORICAL_CANARY_ID
+            or gate_d.get("canary_id") != canary_id
             or gate_d.get("identity_sha256") != identity
             or gate_d.get("execution_count") != 1
             or gate_d.get("remote_session_created_count") != 1
             or gate_d.get("model_free_canary_only") is not True
         ):
             raise SystemExit("sealed historical Gate D record is not an exact one-execution PASS")
-        zero_counters = (
-            "model_calls", "generation", "optimizer_updates", "critic_calls",
-            "teacher_forwards", "evaluation",
-        )
         if any(gate_d.get(name) != 0 for name in zero_counters):
             raise SystemExit("sealed historical Gate D record contains nonzero scientific counters")
 
@@ -163,7 +167,7 @@ def audit_canary_history(
                 raise SystemExit("historical Gate D completion marker is not exactly one stdlib-only execution")
             marker_hashes[filename] = sha256_file(marker_path)
         historical.append({
-            "canary_id": HISTORICAL_CANARY_ID,
+            "canary_id": canary_id,
             "identity_sha256": identity,
             "execution_count": 1,
             "session_absent": True,
@@ -239,13 +243,17 @@ def main() -> int:
     if tmux.returncode not in (0, 1):
         raise SystemExit(f"could not read tmux session inventory: {tmux.stderr.strip()}")
     existing_sessions = set(tmux.stdout.strip().splitlines()) if tmux.returncode == 0 else set()
-    gate_d_record_path = PROTOCOL169_BUNDLE_ROOT / EVIDENCE_REL / "status/task04_lr_low_recovery169_gate_d_normal_canary.json"
-    if gate_d_record_path.is_symlink() or not gate_d_record_path.is_file():
-        raise SystemExit(f"sealed historical Gate D record is missing or unsafe: {gate_d_record_path}")
-    gate_d_record = json.loads(gate_d_record_path.read_text(encoding="utf-8"))
+    gate_d_records = {}
+    gate_d_record_hashes = {}
+    for canary_id, rel_path in HISTORICAL_CANARY_RECORDS.items():
+        gate_d_record_path = PROTOCOL169_BUNDLE_ROOT / EVIDENCE_REL / rel_path
+        if gate_d_record_path.is_symlink() or not gate_d_record_path.is_file():
+            raise SystemExit(f"sealed historical Gate D record is missing or unsafe: {gate_d_record_path}")
+        gate_d_records[canary_id] = json.loads(gate_d_record_path.read_text(encoding="utf-8"))
+        gate_d_record_hashes[canary_id] = sha256_file(gate_d_record_path)
     canary_history = audit_canary_history(
         TASK04_ROOT / "status/protocol169_canary",
-        gate_d_record,
+        gate_d_records,
         existing_sessions,
     )
 
@@ -257,7 +265,7 @@ def main() -> int:
         "retired_v4_authorization_sha256": sha256_file(v4_auth),
         "retired_v4_authorization_evidence_sha256": sha256_file(v4_auth_evidence),
         "v4_hard_stop_sha256": sha256_file(v4_stop),
-        "historical_gate_d_record_sha256": sha256_file(gate_d_record_path),
+        "historical_gate_d_record_sha256": gate_d_record_hashes,
         "v2_v3_immutable_verification": preserved,
         "gpus": gpus,
         "nvidia_compute_processes": compute,
