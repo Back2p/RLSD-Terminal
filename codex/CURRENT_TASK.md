@@ -1,3 +1,44 @@
+# LATEST TASK04 Protocol174 EXECUTION UPDATE — 2026-10-01
+
+This supersedes the earlier Protocol174 "Next: create and reverse-verify forensic artifacts" status below; those forensic artifacts are now already committed on main. Protocol172 training remains closed and immutable. This update is still **pre-claim** and does not consume endpoint evaluation.
+
+## Model-free Protocol174 runtime package candidate
+
+Against parent main `4d364815aae842d1c76238b57fbec8253a4d9e5d`, the following new LOW-only recovery sources and regression suite are being sealed:
+
+- `scripts/formal_v23/task04_v5_build_compatibility_copy_protocol174.py`
+- `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_v5_endpoint_recovery_dispatch_protocol174.py`
+- `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_v5_endpoint_recovery_launcher_protocol174.py`
+- `tests/test_task04_v5_endpoint_protocol174.py`
+
+A disposable candidate copy under `/tmp/task04_protocol174_candidate_20261001_0705` passed **18/18** Python standard-library tests using the pinned remote Python. The suite checks no model-runtime imports/instantiation, LOW-only authorization, exact frozen 20-task × 2-slot manifest and seed formula, canonical row identity and summary aggregation, zero forbidden activity counters, authorization rejection when scope widens, exact metadata-only architecture transformation, evaluator path binding, symlink policy, exclusive claim creation with parent-directory fsync, and CLI rejection of training/HIGH/resume modes. No model, generation, optimizer, critic, teacher, or evaluation was invoked; no execution authorization or claim was created.
+
+Candidate source SHA256 values (also checked on the server):
+- builder: `721cffadb460c8136e76570e69cbbc463c7daae385aba8bbbc74912b9337a950`
+- wrapper: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
+- launcher: `dbe90f4ec6e95857f6c6e2b9f35420a7ebb4f52153da856efa3d029465acfbb6`
+- tests: `c78eb1ed6ddc5ea5f6ba4c0624efcac0d7bb23466ede269694e0b20ae7f7b24c`
+
+The only one-shot boundary remains the exclusive `ENDPOINT_EVAL_CLAIM`; the launcher has no training, resume, retry, HIGH, blind, or Terminal-Bench execution mode. The launcher revalidates the Protocol172/173/174 identities, corrected inventory, compatibility provenance, exact endpoint manifest, installed-vs-candidate authorization bytes, fresh disk/GPU/process state, and 40-row result identities. Claim creation now fsyncs the new claim-parent hierarchy before and after the exclusive marker.
+
+## Fresh server state before any compatibility copy
+
+At 2026-10-01 06:59:28 UTC on `lh4090-node031`: disk available `1,412,665,675,776` bytes (312,665,675,776 above the 1.1 TB guard); all 8 RTX 4090s at 0 MiB. The original U10 export exists. Compatibility policy/root, Protocol174 status root, endpoint root, Protocol174 authorization, and claim are absent. No TASK03/TASK04/evaluator process was found. Existing AgentWorld and docker registry-proxy processes remain untouched.
+
+## Next gates
+
+After this source/test commit is pushed and all files are reverse-fetched and hash-verified from GitHub main:
+1. Materialize only the exact Protocol174 code and already committed immutable Protocol172/173/174 records into the new Protocol174 status/runtime paths using exclusive create and fsync.
+2. Re-run the full model-free suite against those exact committed/deployed bytes.
+3. Requalify corrected U10 inventory 17/17, then create the metadata-only compatibility copy (only `config.json.architectures` changes); verify all weights/tokenizer/index files byte-identical and seal provenance.
+4. Seal inputs; run pinned evaluator `--preflight-only`; require zero model/generation/training/critic/teacher/evaluation counters and endpoint root/claim absent.
+5. Build and reverse-verify one LOW-only endpoint authorization, install the exact bytes, and make a fresh host/disk/GPU/process audit.
+6. Only if every preclaim gate passes, execute the single frozen 40-trajectory endpoint once. After claim, any failure is fail-closed: no retry, resume, source changes, HIGH, or V6.
+
+Batch-3/blind/Terminal-Bench/cleanup remain forbidden. Preserve every prior Protocol172/173 artifact and all unrelated processes.
+
+---
+
 ## Protocol174 forensic artifacts — PASS
 
 Fresh server-side forensic correction evidence was created with exclusive-create and fsync, then the corrected U10 inventory was independently requalified against the original export: **17/17 size/SHA/file-set PASS**, no symlinks, total 32,778,904,174 bytes. The only historical record defect is the invalid 62-character `special_tokens_map.json` value; the independently corroborated actual value and omission are documented in the Protocol174 erratum.
