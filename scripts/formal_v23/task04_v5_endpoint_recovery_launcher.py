@@ -45,7 +45,7 @@ INPUT_DIGEST = RECOVERY_DIR / "task04_v5_endpoint_recovery_inputs_sha256.json"
 PREFLIGHT_ATTESTATION = RECOVERY_DIR / "task04_v5_endpoint_recovery_preflight.json"
 AUTH_PATH = TASK04_ROOT / "status/TASK04_V5_U10_ENDPOINT_RECOVERY_AUTHORIZED.json"
 AUTH_DIGEST = TASK04_ROOT / "status/TASK04_V5_U10_ENDPOINT_RECOVERY_AUTHORIZED.sha256.json"
-RECOVERY_WRAPPER = TASK04_ROOT / "runtime/task04_v5_endpoint_recovery_dispatch.py"
+RECOVERY_WRAPPER = TASK04_ROOT / "runtime/v5_endpoint_recovery/task04_v5_endpoint_recovery_dispatch.py"
 RUNTIME_ENV_SOURCE = BUNDLE_ROOT / EVIDENCE_ROOT / "runtime/task04_lr_low_recovery171_runtime_env.py"
 TASK03_PREFLIGHT = TASK04_ROOT / "preflight/task04_grpo_lr_low_u10_preflight.json"
 
