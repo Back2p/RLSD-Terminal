@@ -1,3 +1,19 @@
+# CURRENT TASK — TASK04 V5 U10 endpoint recovery closeout
+
+## Terminal state: FAIL-CLOSED before endpoint claim
+
+The single Protocol173 recovery attempt stopped at the immutable U10 export inventory check. The frozen inventory and Protocol172 fail-closed record both contain a 62-character expected value for `special_tokens_map.json`; the current 613-byte U10 source file hashes to a different 64-character SHA256. This is an unresolved integrity-binding mismatch.
+
+- Closeout evidence: `docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/task04_v5_u10_endpoint_recovery_fail_closed.json`
+- Evidence commit: `6d5035212b6347b8c59192dbca334ea722fe1bf4`
+- Launcher bundle-path repair: `0c00f69ee2d500920024f3aa278c9e286ff1da01`; 10/10 model-free tests passed.
+- Compatibility-copy builder exited before creating a staging directory. No compatibility copy, endpoint root, preflight, recovery authorization, or `ENDPOINT_EVAL_CLAIM` exists.
+- No endpoint evaluator or model inference was invoked. Recovery counters remain zero.
+
+**Do not repair or rewrite the frozen inventory, replace the U10 file, create endpoint authorization/claim, or retry under Protocol173.** Any further evaluation requires a separately reviewed evidence-correction protocol and fresh authorization. The prior V5 training artifacts and claims remain unchanged.
+
+---
+
 # CURRENT TASK — Report-First N20 with Untrained BASE
 
 ## TASK02_PROFILE_RUN_COMPLETE — single authorized profile closed (2026-09-28 07:03 UTC)
