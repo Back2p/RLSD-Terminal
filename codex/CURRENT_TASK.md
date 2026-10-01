@@ -1,22 +1,29 @@
-# Protocol174 versioned runtime r2 — 2026-10-01
+# Protocol174 r2 deployed and requalified — 2026-10-01 07:26 UTC
 
-The config-size correction passed 20/20 on a disposable server candidate. To preserve all earlier source bytes, the final runtime package is versioned in a new runtime/v5_endpoint_recovery_protocol174_r2/ directory; the first candidate runtime directory and partial compatibility staging directory remain untouched. The r2 launcher binds the r2 builder and wrapper by exact path.
+The exact r2 runtime files are now materialized on `lh4090-node031` at:
+`/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/v5_endpoint_recovery_protocol174_r2/`
 
-- r2 builder: 2ebc4c75de4655127c8707e784398f2350f661de53d27dc5701b29239b9b9fc2
-- r2 wrapper (same LOW-only wrapper bytes): 6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835
-- r2 launcher (binds the r2 builder/wrapper paths): af124d473c5c8ec0390341f1c16cea99ed49852dc96fa2c5d31c1c252d110217
-- r2 tests: ba91a4fb51c5eb8a438c32cae62033f91ac3da450c538b55ba0c9eeb4a558505
+Remote SHA256 values match the reverse-verified GitHub bytes exactly:
+- builder: `2ebc4c75de4655127c8707e784398f2350f661de53d27dc5701b29239b9b9fc2`
+- wrapper: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
+- launcher: `af124d473c5c8ec0390341f1c16cea99ed49852dc96fa2c5d31c1c252d110217`
+- tests: `ba91a4fb51c5eb8a438c32cae62033f91ac3da450c538b55ba0c9eeb4a558505`
 
-Pinned remote Python suite: **20/20 PASS**. The added synthetic-file test accepts only the config.json.architectures metadata rewrite despite its 4-byte size reduction, and a companion test fails on any non-config byte mutation. The correction changes no evaluator, model weights, task/seed manifest, endpoint semantics, or model budget.
+The full model-free test suite against these exact deployed r2 bytes passes **20/20**.
 
-This commit remains preclaim:
-- no compatibility final root;
-- no Protocol174 endpoint auth/candidate/claim;
-- no evaluator invocation;
-- all model/generation/optimizer/critic/teacher/evaluation counters remain zero.
-- First partial stage remains preserved at compat/.lr_low_recovery169_v5_update10.stage.ey47zkel.
+Fresh read-only server audit at 2026-10-01 07:26:20 UTC:
+- host: `lh4090-node031`
+- `/mnt/data` available: **1,412,665,339,904 bytes**
+- Protocol174 disk guard: **1,100,000,000,000 bytes**; margin **312,665,339,904 bytes**
+- all 8 RTX 4090 GPUs: **0 MiB used**
+- no TASK04 runner, vLLM, or Ray training process observed; the previously known AgentWorld tmux session remains unrelated and untouched
+- final compatibility root remains absent
+- earlier partial compatibility staging directory remains preserved
+- no model/runtime/evaluator invocation, authorization, endpoint root, or endpoint claim has been created; all model/generation/optimizer/critic/teacher/evaluation counters remain **0**
 
-Next: commit and reverse-verify the r2 package; materialize it into the new server r2 runtime directory using exclusive-create/fsync; rerun 20/20 against exact deployed bytes; rerun corrected inventory qualification; invoke r2 builder once to a fresh unique staging directory and verify the resulting metadata-only copy/provenance. Then continue only through Protocol174 claim-free gates.
+Next: requalify the corrected original U10 inventory using the deployed r2 builder, then invoke the compatibility builder once only if the complete 17/17 source inventory passes. Preserve all existing stages; do not create authorization/claim or run endpoint before every Protocol174 preclaim gate passes.
+
+---
 
 ---
 
