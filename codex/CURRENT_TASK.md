@@ -1,3 +1,29 @@
+# CURRENT TASK — TASK04 V5 U10 endpoint recovery under Protocol174
+
+This active addendum supersedes Protocol173's terminal stop only for the independently authorized evidence-correction and one-shot endpoint-only path described in [Protocol174](/docs/174_TASK04_V5_U10_EVIDENCE_CORRECTION_AND_ENDPOINT_ONLY_RECOVERY.md). Protocol172 training remains closed and immutable; Protocol173 fail-closed evidence remains unchanged.
+
+Protocol174 source attachment SHA256: `b0bf744f88506c6a3ba5200272cd0d5428f875d2ea62ddcc26e6461a04ca84e9`.
+Starting GitHub main: `103770b35f5d4966ed844eeba9dc7d2f308c4851`.
+
+## Protocol174 forensic gate status
+
+Read-only forensic checks passed before any compatibility copy or endpoint authorization:
+
+- Rehashed all 17 U10 export files: exact file set, no symlinks, all sizes match, 16/16 other file SHA256 values match the old frozen inventory; the only discrepancy is its 62-character `special_tokens_map.json` record.
+- Actual U10 `special_tokens_map.json`: 613 bytes; SHA256 `76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd`. The historical 62-character string is exactly this value with `a0` removed at zero-based offset 40.
+- A pre-existing sealed TASK03 U10 original export inventory records this exact 613-byte SHA. Its corresponding server file is regular, different inode, link count 1, and byte-identical to U10. A separate TASK02 final export is also byte-identical. The pristine base model has no `special_tokens_map.json`; that absence is recorded and is not itself a failure.
+- U10 file mtime and ctime both match the original export write time `2026-09-30T22:57:50.636136513Z`, about 14.8 seconds before the recorded V5 runner end; Protocol173 also recorded the same mtime. No post-export modification evidence was found.
+
+The detailed erratum, freshly recomputed corrected inventory, digest, and source-byte hashes must be created as **new** evidence and reverse-verified. Do not alter Protocol172 closeout, Protocol173 inventory/digest/fail-closed record, U10 export, or training dispatch evidence.
+
+## Current boundary
+
+No compatibility copy, Protocol174 endpoint authorization, Protocol174 claim, endpoint root, or evaluator invocation exists. Model/generation/training/optimizer/critic/teacher/evaluation counters remain zero. Preserve the unrelated AgentWorld loopback proxy and docker registry-proxy tmux session; do not stop them.
+
+Next: create and GitHub-reverse-verify the Protocol174 erratum and corrected inventory; independently qualify corrected inventory 17/17; make the metadata-only compatibility copy; build and reverse-verify the one-shot endpoint authorization; run all claim-free checks. Only after every Protocol174 preclaim gate passes may the single `ENDPOINT_EVAL_CLAIM` be created and the frozen 40-key LR-LOW endpoint be evaluated once. After claim, any error is fail-closed; no retry. No training, resume, HIGH/V6, extra seeds, blind, Terminal-Bench, or cleanup.
+
+---
+
 # CURRENT TASK — TASK04 V5 U10 endpoint recovery closeout
 
 ## Terminal state: FAIL-CLOSED before endpoint claim
