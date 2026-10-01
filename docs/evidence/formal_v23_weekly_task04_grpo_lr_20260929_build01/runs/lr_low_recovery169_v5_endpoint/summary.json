@@ -1,0 +1,23 @@
+{
+  "blind_evaluation_trajectories": 0,
+  "completed_trajectories": 40,
+  "condition": "TASK04_GRPO_LR_LOW_U10",
+  "critic_calls": 0,
+  "evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "formal_evaluation_trajectories": 0,
+  "mean_turns": 6.5,
+  "model_calls": 260,
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "optimizer_updates": 0,
+  "parser_failure_count": 18,
+  "runtime_failure_count": 0,
+  "scope": "IN_POOL_PRELIMINARY_TASK03_ENDPOINT",
+  "status": "TASK04_GRPO_LR_LOW_U10_EVAL_COMPLETE",
+  "success_count": 18,
+  "success_rate": 0.45,
+  "target_trajectories": 40,
+  "teacher_forwards": 0,
+  "terminal_bench_trajectories": 0,
+  "timeout_count": 0,
+  "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
+}

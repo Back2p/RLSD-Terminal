@@ -1,0 +1,81 @@
+{
+  "schema": "TASK04_V5_ENDPOINT_POSTRUN_AUDIT_PROTOCOL175_V1",
+  "protocol": 175,
+  "status": "TASK04_V5_U10_ENDPOINT_FAIL_CLOSED_PROTOCOL175",
+  "classification": "endpoint_result_not_available",
+  "failure_classification": "canonical-output contract violation; not a model-performance conclusion",
+  "source_commit_sha": "7f6cf6df0b4c939cb48d50da10f2027b4ce09e6d",
+  "github_main_before_evidence_commit": "19bcd1bc62dbdcabd992643e5e669a078f927b95",
+  "authorization": {
+    "canonical_sha256": "d117fdca487ed2e29aa6d3bc0bd2a176c890da83d8fd08cfe401bc4153d45a19",
+    "raw_sha256": "6d8e8c8fa09f90b5ab1fc8cf1ef0705303feb040c71d2ea33f2a16940f491c98"
+  },
+  "ready_attestation_sha256": "aa3d54408c3ff95dfe1f615948787d6ed24e2bb77483223affaf53b052e52e51",
+  "claim": {
+    "created_at_utc": "2026-10-01T10:27:58Z",
+    "count": 1,
+    "sha256": "7933e476bdb0e4603e1502993faa4721b2e8eb7fb357711bcaf7e0186c705c1f",
+    "retry_resume_or_second_dispatch": false
+  },
+  "evaluator": {
+    "started": true,
+    "normal_exit": true,
+    "exit_code": 0,
+    "completed_trajectories_reported": 40,
+    "expected_trajectories": 40,
+    "model_calls": 260,
+    "parser_failure_count": 18,
+    "runtime_failure_count": 0,
+    "timeout_count": 0,
+    "mean_turns": 6.5,
+    "raw_summary_success_count": 18,
+    "raw_summary_success_rate": 0.45,
+    "raw_summary_is_accepted_endpoint_result": false
+  },
+  "canonical_validation": {
+    "status": "FAIL",
+    "error": "RuntimeError: endpoint canonical trajectory row count is 41, expected 40",
+    "trajectories_jsonl_nonempty_rows": 41,
+    "nontrajectory_event_marker_rows": 1,
+    "first_row": {"event": "file_created"},
+    "canonical_identity_rows": 40,
+    "frozen_manifest_rows": 40,
+    "unique_identity_rows": 40,
+    "duplicate_keys": [],
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "canonical_identity_order_matches_manifest": true,
+    "verifier_report_created": false
+  },
+  "counters": {
+    "training_rollouts": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "blind_evaluation_trajectories": 0,
+    "formal_evaluation_trajectories": 0,
+    "terminal_bench_trajectories": 0
+  },
+  "final_host_audit": {
+    "observed_at_utc": "2026-10-01T11:43:31Z",
+    "host": "lh4090-node031",
+    "task03_task04_matching_processes": [],
+    "gpus": "8 x RTX 4090; 0 MiB allocated on all devices",
+    "disk_free_bytes": 1314323951616,
+    "disk_guard_bytes": 1100000000000,
+    "disk_margin_bytes": 214323951616
+  },
+  "frozen_evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "artifact_sha256": {
+    "ready_attestation": "aa3d54408c3ff95dfe1f615948787d6ed24e2bb77483223affaf53b052e52e51",
+    "claim": "7933e476bdb0e4603e1502993faa4721b2e8eb7fb357711bcaf7e0186c705c1f",
+    "endpoint_result": "719902439fd5644d01f990f02cec3e0bfe9e2d9a14de9acd1501f73ce6855cf4",
+    "dispatch_log": "307e755c82d4a4e286675db021d31d34d971264f7fbf82f04ec737b75a52c411",
+    "summary": "87a2f6fd4f8e34d32dcde31f6806f4aa3f0272132be5c919442d96870f815ed6",
+    "events": "f27bffa7e9c1122bcf7cb9b39f202d144819daf974b072baa775632176e70a7e",
+    "trajectories": "1e7c7ed9179d50df17cd0087f106883585559f26f07505d6daec7cba2a88efba",
+    "assistant_outputs": "c2d6a52d205878437ee5d463ae6916685a6b2219b5f02b26ed78b4bc494d9dd4"
+  },
+  "artifact_policy": "Claim, READY, result, dispatch log, summary, event ledger, trajectories, and assistant outputs were copied byte-for-byte from the server and SHA256-verified. Per-episode runtime files remain preserved on the server; no cleanup or modification was performed.",
+  "terminal_rule": "Protocol175 is consumed and closed as FAIL-CLOSED. No repair, rerun, resume, second claim, V6, or endpoint-score substitution."
+}

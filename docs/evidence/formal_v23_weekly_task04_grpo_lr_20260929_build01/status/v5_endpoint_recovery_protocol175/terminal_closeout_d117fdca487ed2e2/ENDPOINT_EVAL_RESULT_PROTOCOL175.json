@@ -1,0 +1,172 @@
+{
+  "armed_child_pid": 1415252,
+  "authorization_canonical_sha256": "d117fdca487ed2e29aa6d3bc0bd2a176c890da83d8fd08cfe401bc4153d45a19",
+  "authorization_raw_sha256": "6d8e8c8fa09f90b5ab1fc8cf1ef0705303feb040c71d2ea33f2a16940f491c98",
+  "blind_evaluation_trajectories": 0,
+  "canonical_trajectory_rows_observed": 41,
+  "canonical_validation": null,
+  "canonical_validation_error": "RuntimeError: endpoint canonical trajectory row count is 41, expected 40",
+  "claim_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol175/claims/d117fdca487ed2e2/ENDPOINT_EVAL_CLAIM_PROTOCOL175.json",
+  "claim_sha256": "7933e476bdb0e4603e1502993faa4721b2e8eb7fb357711bcaf7e0186c705c1f",
+  "critic_calls": 0,
+  "dispatch_error": null,
+  "dispatch_log_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol175/logs/endpoint_eval_dispatch_protocol175_d117fdca487ed2e2.log",
+  "dispatch_log_sha256": "307e755c82d4a4e286675db021d31d34d971264f7fbf82f04ec737b75a52c411",
+  "endpoint_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint",
+  "endpoint_root_exists": true,
+  "evaluator_exec_error": null,
+  "evaluator_exec_succeeded": true,
+  "evaluator_exit_code": 0,
+  "evaluator_started": true,
+  "execution_descriptor_sha256": "1c7a7c86852477a55182f91d6cbbb88c544aa200849b2e85833fbb586c82c897",
+  "formal_evaluation_trajectories": 0,
+  "host_after": {
+    "allowed_pids": [
+      1414809
+    ],
+    "conflicting_processes": [],
+    "disk_free_bytes": 1314323959808,
+    "disk_guard_bytes": 1100000000000,
+    "disk_margin_bytes": 214323959808,
+    "endpoint_root_absent": false,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      }
+    ],
+    "host": "lh4090-node031",
+    "observed_at_utc": "2026-10-01T11:36:31Z"
+  },
+  "host_after_error": null,
+  "host_ready": {
+    "allowed_pids": [
+      1414809,
+      1415252
+    ],
+    "conflicting_processes": [],
+    "disk_free_bytes": 1314326941696,
+    "disk_guard_bytes": 1100000000000,
+    "disk_margin_bytes": 214326941696,
+    "endpoint_root_absent": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      }
+    ],
+    "host": "lh4090-node031",
+    "observed_at_utc": "2026-10-01T10:27:58Z"
+  },
+  "model_calls": 260,
+  "optimizer_updates": 0,
+  "protocol": 175,
+  "ready_attestation_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol175/ready_to_evaluate/READY_TO_EVALUATE_PROTOCOL175_d117fdca487ed2e2.json",
+  "ready_attestation_sha256": "aa3d54408c3ff95dfe1f615948787d6ed24e2bb77483223affaf53b052e52e51",
+  "retry_resume_or_second_dispatch": false,
+  "schema": "TASK04_V5_U10_ENDPOINT_RESULT_PROTOCOL175_V1",
+  "source_commit_sha": "7f6cf6df0b4c939cb48d50da10f2027b4ce09e6d",
+  "status": "TASK04_V5_U10_ENDPOINT_FAIL_CLOSED_PROTOCOL175",
+  "summary": {
+    "blind_evaluation_trajectories": 0,
+    "completed_trajectories": 40,
+    "condition": "TASK04_GRPO_LR_LOW_U10",
+    "critic_calls": 0,
+    "evaluation_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "formal_evaluation_trajectories": 0,
+    "mean_turns": 6.5,
+    "model_calls": 260,
+    "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "optimizer_updates": 0,
+    "parser_failure_count": 18,
+    "runtime_failure_count": 0,
+    "scope": "IN_POOL_PRELIMINARY_TASK03_ENDPOINT",
+    "status": "TASK04_GRPO_LR_LOW_U10_EVAL_COMPLETE",
+    "success_count": 18,
+    "success_rate": 0.45,
+    "target_trajectories": 40,
+    "teacher_forwards": 0,
+    "terminal_bench_trajectories": 0,
+    "timeout_count": 0,
+    "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
+  },
+  "summary_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint/summary.json",
+  "summary_sha256": "87a2f6fd4f8e34d32dcde31f6806f4aa3f0272132be5c919442d96870f815ed6",
+  "teacher_forwards": 0,
+  "terminal_bench_trajectories": 0,
+  "training_rollouts": 0,
+  "trajectories_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint/trajectories.jsonl",
+  "trajectories_sha256": "1e7c7ed9179d50df17cd0087f106883585559f26f07505d6daec7cba2a88efba"
+}
