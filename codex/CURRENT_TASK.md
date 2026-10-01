@@ -1,3 +1,22 @@
+# CURRENT TASK — Protocol175 TASK04 V5 LR-LOW U10 Endpoint-Only Final Recovery
+
+Status: IN PROGRESS — pre-claim implementation and model-free qualification.
+
+Authoritative starting GitHub main: `733e1f8908eeb344107e740c2a469f1ec929494a`.
+Protocol: [`docs/175_TASK04_V5_LR_LOW_U10_ENDPOINT_ONLY_FINAL_RECOVERY.md`](../docs/175_TASK04_V5_LR_LOW_U10_ENDPOINT_ONLY_FINAL_RECOVERY.md).
+
+The sole objective is one frozen 40-trajectory H8 endpoint evaluation using the existing immutable V5 LR-LOW U10 export. Protocol174 is permanently closed; preserve its claim and fail-closed evidence. Do not retrain, resume, retry, create V6, run LR-HIGH, blind, Terminal-Bench, or cleanup.
+
+Pre-claim Goal Mode permits only engineering/runtime repairs that preserve all frozen scientific inputs. Required order: implement/seal Protocol175 source and tests → GitHub reverse verification → deploy exact bytes → pinned-Python model-free tests → verify existing U10/compatibility/evaluator/manifest/parquet bindings → seal a private exact execution descriptor and redacted public digest → real-command armed-child rehearsal with READY then ABORT and no claim/GO/evaluator/model/CUDA/output → seal and reverse-verify one Protocol175 endpoint-only authorization → install exact auth bytes → fresh GPU/process/disk/output audit → launch armed child with exact descriptor → persist READY_TO_EVALUATE → final audit → exclusive Protocol175 claim followed immediately by one GO byte and `os.execve`.
+
+After claim: any error is FAIL-CLOSED; no repair, retry, resume, second claim, or alternate endpoint root. Seal either SUCCESS (40/40 exact manifest identities and complete verifier/summary) or FAIL-CLOSED evidence to GitHub and stop. Report endpoint score only if canonical evaluation completes; otherwise report NOT AVAILABLE, never 0/40.
+
+Frozen identity: `TASK04_GRPO_LR_LOW_U10`, existing Qwen3-8B U10 compatibility policy, 20 tasks × 2 slots = 40 keys, H8, evaluator SHA256 `f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476`, manifest SHA256 `c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864`, and training parquet SHA256 `bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff`.
+
+All model/training/evaluation counters must remain zero through authorization and preclaim gates. Stop after GitHub reverse verification of terminal evidence.
+
+---
+
 # Protocol174 endpoint attempt fail-closed — 2026-10-01 08:30 UTC
 
 The single exclusive endpoint claim was consumed at `2026-10-01T08:30:09Z`; the launcher then exited 2 before opening the dispatch log or invoking TASK03 evaluator. At source line 855, after `create_endpoint_claim(...)`, it references local name `claim_root` that is undefined in `dispatch()`.
