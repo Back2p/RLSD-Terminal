@@ -13,6 +13,14 @@ After claim: any error is FAIL-CLOSED; no repair, retry, resume, second claim, o
 
 Frozen identity: `TASK04_GRPO_LR_LOW_U10`, existing Qwen3-8B U10 compatibility policy, 20 tasks × 2 slots = 40 keys, H8, evaluator SHA256 `f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476`, manifest SHA256 `c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864`, and training parquet SHA256 `bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff`.
 
+## Protocol175 implementation source seal
+
+Implementation commit: `99411b19ee1fc4016a250990359a5b3560b793fc`; GitHub `main` was reverse-fetched to the same SHA and all five changed source/task files matched byte-for-byte. The executable model-free suite passed **15/15** locally, `py_compile` passed for both runtime sources, and `git diff --check` passed. Source-seal record: [`task04_v5_endpoint_protocol175_source_seal.json`](../docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol175/task04_v5_endpoint_protocol175_source_seal.json), raw SHA256 `52120b1a988462127c1a5d152ca872830251677f6a117d7efde9d728774e9539`; it binds Protocol175 source commit `99411b19ee1fc4016a250990359a5b3560b793fc` and the exact P174 r5 helper/wrapper bytes. The armed child checks descriptor SHA before READY; a post-claim exception drains only the same child and is forced to FAIL-CLOSED.
+
+Fresh remote audit at `lh4090-node031`, `2026-10-01T09:21:18Z`: `/mnt/data` free `1,314,327,568,384` bytes (margin `214,327,568,384` above the `1,100,000,000,000` guard); all 8 RTX4090 GPUs at 0 MiB; no conflicting TASK03/TASK04 process found; Protocol174 endpoint output root and Protocol175 status root were absent. No model, generation, optimizer, critic, teacher, or evaluation activity occurred.
+
+Next: reverse-verify the source-seal commit, deploy only those exact bytes to the new Protocol175 server paths, run the pinned-Python 15-test suite, seal the private descriptor, and complete the real-command READY→ABORT rehearsal. Do not create authorization or claim until those pre-claim gates and a fresh live audit pass.
+
 All model/training/evaluation counters must remain zero through authorization and preclaim gates. Stop after GitHub reverse verification of terminal evidence.
 
 ---
