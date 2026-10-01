@@ -47,6 +47,7 @@ AUTH_PATH = TASK04_ROOT / "status/TASK04_V5_U10_ENDPOINT_RECOVERY_AUTHORIZED.jso
 AUTH_DIGEST = TASK04_ROOT / "status/TASK04_V5_U10_ENDPOINT_RECOVERY_AUTHORIZED.sha256.json"
 RECOVERY_WRAPPER = TASK04_ROOT / "runtime/v5_endpoint_recovery/task04_v5_endpoint_recovery_dispatch.py"
 RUNTIME_ENV_SOURCE = BUNDLE_ROOT / EVIDENCE_ROOT / "runtime/task04_lr_low_recovery171_runtime_env.py"
+RUNTIME_ENV_CONTRACT = BUNDLE_ROOT / EVIDENCE_ROOT / "manifests/task04_lr_low_recovery171_runtime_environment_diff.json"
 TASK03_PREFLIGHT = TASK04_ROOT / "preflight/task04_grpo_lr_low_u10_preflight.json"
 
 CONDITION = "TASK04_GRPO_LR_LOW_U10"
@@ -188,7 +189,8 @@ def verify_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
         ("endpoint_manifest", ENDPOINT_MANIFEST, ENDPOINT_MANIFEST_SHA256),
         ("training_parquet", TRAIN_PARQUET, TRAIN_PARQUET_SHA256),
         ("recovery_wrapper", RECOVERY_WRAPPER, inputs["binding_hashes"]["recovery_wrapper_sha256"]),
-        ("runtime_environment_contract", RUNTIME_ENV_SOURCE, inputs["binding_hashes"]["runtime_environment_contract_sha256"]),
+        ("runtime_environment_builder", RUNTIME_ENV_SOURCE, inputs["binding_hashes"]["runtime_environment_builder_sha256"]),
+        ("runtime_environment_contract", RUNTIME_ENV_CONTRACT, inputs["binding_hashes"]["runtime_environment_contract_sha256"]),
         ("training_authorization", TRAIN_AUTH, inputs["binding_hashes"]["training_authorization_raw_sha256"]),
         ("training_dispatch_claim", TRAIN_DISPATCH_CLAIM, inputs["binding_hashes"]["training_dispatch_claim_sha256"]),
     ):
