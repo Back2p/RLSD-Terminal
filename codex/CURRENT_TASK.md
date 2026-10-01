@@ -1,3 +1,16 @@
+# Protocol174 source seal and reverse-verification — 2026-10-01
+
+This supersedes the prior candidate-package status immediately below it.
+
+- Source/test commit: `25c7d92904f79f71280d2bac500ad2255308e687`; this was current `main` after the update.
+- Reverse-fetched all four new source/test files and the updated `codex/CURRENT_TASK.md` from that exact commit. Content comparisons were exact: **5/5**. New Git blob IDs: builder `45901226d90e4af00e5ed09c3ecd8212c6b9ada1`; wrapper `cbe911bba3ef4334276590b81174d0e43620eb53`; launcher `eb160125a9d2afe942c637328283eb23be494fcb`; tests `8baf5df6fece73f82595532698a1a8752da1744e`; CURRENT_TASK `238b48767e9cfaf28a441e79b995555012d3643a`.
+- Exact raw SHA256s: builder `721cffadb460c8136e76570e69cbbc463c7daae385aba8bbbc74912b9337a950`; wrapper `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`; launcher `dbe90f4ec6e95857f6c6e2b9f35420a7ebb4f52153da856efa3d029465acfbb6`; tests `c78eb1ed6ddc5ea5f6ba4c0624efcac0d7bb23466ede269694e0b20ae7f7b24c`.
+- Pinned Python model-free suite: **18/18 PASS**. All model/generation/training/optimizer/critic/teacher/evaluation counters are zero.
+- This commit does not create/install endpoint authorization and does not create a claim. It only seals Protocol174 operational source/tests and the verified status.
+- Next: stage those exact committed bytes plus immutable Protocol172/173/174 documents and corrected forensic files in the new Protocol174 paths with exclusive-create/fsync; rerun tests there; qualify the inventory; only then build the metadata-only compatibility copy and proceed through claim-free checks.
+
+---
+
 # LATEST TASK04 Protocol174 EXECUTION UPDATE — 2026-10-01
 
 This supersedes the earlier Protocol174 "Next: create and reverse-verify forensic artifacts" status below; those forensic artifacts are now already committed on main. Protocol172 training remains closed and immutable. This update is still **pre-claim** and does not consume endpoint evaluation.
