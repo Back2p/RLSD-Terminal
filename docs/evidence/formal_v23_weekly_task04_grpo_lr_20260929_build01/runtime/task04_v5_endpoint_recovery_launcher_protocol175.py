@@ -29,11 +29,10 @@ P174_LAUNCHER_SHA256 = "33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a
 P174_WRAPPER_SHA256 = "6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835"
 
 EVIDENCE_ROOT = Path("docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01")
-P175_RUNTIME = TASK04_ROOT / "runtime/v5_endpoint_recovery_protocol175"
+P175_RUNTIME = Path(__file__).resolve().parent
 P175_ROOT = TASK04_ROOT / "status/v5_endpoint_recovery_protocol175"
-P175_DOCUMENT = P175_ROOT / "Protocol175.md"
+P175_DOCUMENT = P175_RUNTIME / "Protocol175.md"
 SOURCE_SEAL = P175_ROOT / "task04_v5_endpoint_protocol175_source_seal.json"
-DESCRIPTOR_PUBLIC = P175_ROOT / "TASK04_V5_ENDPOINT_EXECUTION_DESCRIPTOR_PROTOCOL175_PUBLIC.json"
 DESCRIPTOR_STEM = "TASK04_V5_ENDPOINT_EXECUTION_DESCRIPTOR_PROTOCOL175"
 REHEARSAL_STEM = "REAL_COMMAND_ARMED_REHEARSAL_PROTOCOL175"
 DISK_GUARD_BYTES = 1_100_000_000_000
@@ -157,38 +156,54 @@ def load_p174_helper() -> Any:
 def source_seal_path_for_commit(commit_sha: str) -> Path:
     if len(commit_sha) != 40 or any(ch not in "0123456789abcdef" for ch in commit_sha):
         raise RuntimeError("source commit SHA must be 40 lowercase hex characters")
-    return P175_ROOT / f"TASK04_V5_ENDPOINT_EXECUTION_DESCRIPTOR_PROTOCOL175_{commit_sha[:12]}.json"
+    return P175_ROOT / f"task04_v5_endpoint_protocol175_source_seal_{commit_sha[:12]}.json"
+
+
+def descriptor_public_path_for_commit(commit_sha: str) -> Path:
+    if len(commit_sha) != 40 or any(ch not in "0123456789abcdef" for ch in commit_sha):
+        raise RuntimeError("source commit SHA must be 40 lowercase hex characters")
+    return P175_ROOT / f"{DESCRIPTOR_STEM}_PUBLIC_{commit_sha[:12]}.json"
 
 
 def verify_source_seal() -> dict[str, Any]:
-    seal = read_json(SOURCE_SEAL)
-    if seal.get("schema") != "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_SEAL_V1":
-        raise RuntimeError("Protocol175 source seal schema mismatch")
-    if seal.get("status") != "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_REVERSE_VERIFIED":
-        raise RuntimeError("Protocol175 source seal is not reverse-verified")
-    if seal.get("repository") != "Back2p/RLSD-Terminal" or seal.get("branch") != "main":
-        raise RuntimeError("Protocol175 source seal repo/branch mismatch")
-    commit = seal.get("source_commit_sha")
-    if not isinstance(commit, str) or len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit):
-        raise RuntimeError("Protocol175 source seal commit SHA is malformed")
-    records = seal.get("files")
-    if not isinstance(records, dict) or set(records) != set(SOURCE_FILES):
-        raise RuntimeError("Protocol175 source seal file set mismatch")
-    actual = {}
-    for key, (path, expected_name) in SOURCE_FILES.items():
-        row = records[key]
-        if not isinstance(row, dict) or row.get("server_filename") != expected_name:
-            raise RuntimeError(f"Protocol175 source seal filename mismatch: {key}")
-        expected_sha = row.get("sha256")
-        if not isinstance(expected_sha, str) or len(expected_sha) != 64:
-            raise RuntimeError(f"Protocol175 source seal SHA malformed: {key}")
-        if path.is_symlink() or not path.is_file():
-            raise RuntimeError(f"Protocol175 sealed source missing or symlinked: {key}")
-        actual_sha = sha256_file(path)
-        if actual_sha != expected_sha:
-            raise RuntimeError(f"Protocol175 source seal mismatch: {key}")
-        actual[key] = actual_sha
-    return {"source_commit_sha": commit, "files": actual, "source_seal_sha256": sha256_file(SOURCE_SEAL)}
+    seal_paths = []
+    if SOURCE_SEAL.exists() or SOURCE_SEAL.is_symlink():
+        seal_paths.append(SOURCE_SEAL)
+    seal_paths.extend(sorted(P175_ROOT.glob("task04_v5_endpoint_protocol175_source_seal_*.json")))
+    matches = []
+    for seal_path in seal_paths:
+        seal = read_json(seal_path)
+        if seal.get("schema") != "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_SEAL_V1":
+            raise RuntimeError(f"Protocol175 source seal schema mismatch: {seal_path}")
+        if seal.get("status") != "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_REVERSE_VERIFIED":
+            raise RuntimeError(f"Protocol175 source seal is not reverse-verified: {seal_path}")
+        if seal.get("repository") != "Back2p/RLSD-Terminal" or seal.get("branch") != "main":
+            raise RuntimeError(f"Protocol175 source seal repo/branch mismatch: {seal_path}")
+        commit = seal.get("source_commit_sha")
+        if not isinstance(commit, str) or len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit):
+            raise RuntimeError(f"Protocol175 source commit SHA is malformed: {seal_path}")
+        records = seal.get("files")
+        if not isinstance(records, dict) or set(records) != set(SOURCE_FILES):
+            raise RuntimeError(f"Protocol175 source seal file set mismatch: {seal_path}")
+        actual = {}
+        matches_current_sources = True
+        for key, (path, expected_name) in SOURCE_FILES.items():
+            row = records[key]
+            if not isinstance(row, dict) or row.get("server_filename") != expected_name:
+                raise RuntimeError(f"Protocol175 source seal filename mismatch: {key}")
+            expected_sha = row.get("sha256")
+            if not isinstance(expected_sha, str) or len(expected_sha) != 64:
+                raise RuntimeError(f"Protocol175 source seal SHA malformed: {key}")
+            if path.is_symlink() or not path.is_file():
+                raise RuntimeError(f"Protocol175 sealed source missing or symlinked: {key}")
+            actual_sha = sha256_file(path)
+            actual[key] = actual_sha
+            matches_current_sources = matches_current_sources and actual_sha == expected_sha
+        if matches_current_sources:
+            matches.append({"source_commit_sha": commit, "files": actual, "source_seal_sha256": sha256_file(seal_path), "source_seal_path": str(seal_path)})
+    if len(matches) != 1:
+        raise RuntimeError(f"Protocol175 requires exactly one source seal matching the deployed bytes; matches={len(matches)}")
+    return matches[0]
 
 
 def verify_p174_history(helper: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
@@ -483,7 +498,8 @@ def seal_descriptor() -> dict[str, Any]:
     if (P175_ROOT / "claims").exists() or endpoint_root().exists():
         raise RuntimeError("Protocol175 claim/output state exists before descriptor seal")
     path = descriptor_path(source["source_commit_sha"])
-    if path.exists() or path.is_symlink() or DESCRIPTOR_PUBLIC.exists() or DESCRIPTOR_PUBLIC.is_symlink():
+    public_path = descriptor_public_path_for_commit(source["source_commit_sha"])
+    if path.exists() or path.is_symlink() or public_path.exists() or public_path.is_symlink():
         raise RuntimeError("Protocol175 descriptor or public digest already exists; preserve and stop")
     payload = build_descriptor_payload(helper, source, history)
     raw = (json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
@@ -510,7 +526,7 @@ def seal_descriptor() -> dict[str, Any]:
         "host_audit": host,
         "private_environment_values_uploaded": False,
     }
-    public_sha = write_exclusive_json(DESCRIPTOR_PUBLIC, public)
+    public_sha = write_exclusive_json(public_path, public)
     return {"status": public["status"], "descriptor_path": str(path), "descriptor_sha256": public["descriptor_sha256"], "public_record_sha256": public_sha, "host_audit": host}
 
 
@@ -721,7 +737,9 @@ def validate_auth(auth: dict[str, Any], helper: Any, source: dict[str, Any], des
     if auth.get("source_commit_sha") != source["source_commit_sha"]:
         raise RuntimeError("Protocol175 authorization source commit mismatch")
     raw = (json.dumps(auth, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-    return sha256_bytes(raw), {"canonical_sha256": canonical_sha256(auth), "raw_sha256": sha256_bytes(raw)}
+    raw_sha = sha256_bytes(raw)
+    canonical = canonical_sha256(auth)
+    return canonical, {"canonical_sha256": canonical, "raw_sha256": raw_sha}
 
 
 def seal_auth_candidate() -> dict[str, Any]:

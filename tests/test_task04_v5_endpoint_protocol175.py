@@ -10,17 +10,20 @@ import subprocess
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve()
-if HERE.parent.name == "v5_endpoint_recovery_protocol175":
+if HERE.parent.name.startswith("v5_endpoint_recovery_protocol175"):
     P175_RUNTIME = HERE.parent
     P174_RUNTIME = P175_RUNTIME.parent / "v5_endpoint_recovery_protocol174_r5"
+    CANONICAL_PROTOCOL_PATH = P175_RUNTIME / "Protocol175.md"
 else:
     REPO = next(parent for parent in HERE.parents if (parent / "docs/175_TASK04_V5_LR_LOW_U10_ENDPOINT_ONLY_FINAL_RECOVERY.md").is_file())
     P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
     P174_RUNTIME = P175_RUNTIME
+    CANONICAL_PROTOCOL_PATH = REPO / "docs/175_TASK04_V5_LR_LOW_U10_ENDPOINT_ONLY_FINAL_RECOVERY.md"
 LAUNCHER_PATH = P175_RUNTIME / "task04_v5_endpoint_recovery_launcher_protocol175.py"
 ARMED_PATH = P175_RUNTIME / "task04_v5_endpoint_armed_exec_protocol175.py"
 P174_LAUNCHER_PATH = P174_RUNTIME / "task04_v5_endpoint_recovery_launcher_protocol174_r5.py"
@@ -40,6 +43,10 @@ launcher = import_source("task04_protocol175_test_launcher", LAUNCHER_PATH)
 
 
 class Protocol175ModelFreeTests(unittest.TestCase):
+    def test_runtime_protocol_copy_matches_canonical_repository_protocol(self):
+        runtime_protocol = P175_RUNTIME / "Protocol175.md"
+        self.assertEqual(runtime_protocol.read_bytes(), CANONICAL_PROTOCOL_PATH.read_bytes())
+
     def test_sources_parse_and_have_no_heavy_model_runtime_imports(self):
         forbidden = {"torch", "ray", "vllm", "transformers"}
         for path in (LAUNCHER_PATH, ARMED_PATH, P174_LAUNCHER_PATH):
@@ -312,7 +319,10 @@ class Protocol175ModelFreeTests(unittest.TestCase):
     def test_authorization_requires_repository_host_and_zero_counter_identity(self):
         auth, helper, source = self._valid_auth_fixture()
         with patch.object(launcher, "expected_bindings", return_value={}):
-            launcher.validate_auth(auth, helper, source, "d" * 64, "e" * 64)
+            canonical, digests = launcher.validate_auth(auth, helper, source, "d" * 64, "e" * 64)
+            self.assertEqual(canonical, launcher.canonical_sha256(auth))
+            self.assertEqual(digests["canonical_sha256"], launcher.canonical_sha256(auth))
+            self.assertNotEqual(digests["raw_sha256"], digests["canonical_sha256"])
             for key, value in (("repository", "wrong/repo"), ("host_snapshot", {"host": "wrong-host"})):
                 bad = dict(auth)
                 bad[key] = value
@@ -322,6 +332,48 @@ class Protocol175ModelFreeTests(unittest.TestCase):
             bad["counters_at_authorization"] = dict(auth["counters_at_authorization"], model_calls=1)
             with self.assertRaises(RuntimeError):
                 launcher.validate_auth(bad, helper, source, "d" * 64, "e" * 64)
+
+    def test_source_seal_selects_exactly_one_matching_versioned_record(self):
+        with tempfile.TemporaryDirectory(prefix="task04-p175-source-seal-") as temporary:
+            root = Path(temporary)
+            source_files = {}
+            records = {}
+            stale_records = {}
+            for key, (_, filename) in launcher.SOURCE_FILES.items():
+                path = root / filename
+                raw = f"current-source-{key}".encode()
+                path.write_bytes(raw)
+                source_files[key] = (path, filename)
+                records[key] = {"server_filename": filename, "sha256": launcher.sha256_bytes(raw)}
+                stale_records[key] = {"server_filename": filename, "sha256": launcher.sha256_bytes(f"stale-{key}".encode())}
+
+            def seal(commit: str, files: dict[str, dict[str, str]]) -> dict[str, Any]:
+                return {
+                    "schema": "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_SEAL_V1",
+                    "status": "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_REVERSE_VERIFIED",
+                    "repository": "Back2p/RLSD-Terminal",
+                    "branch": "main",
+                    "source_commit_sha": commit,
+                    "files": files,
+                }
+
+            stale_commit = "a" * 40
+            active_commit = "b" * 40
+            (root / f"task04_v5_endpoint_protocol175_source_seal_{stale_commit[:12]}.json").write_text(json.dumps(seal(stale_commit, stale_records)), encoding="utf-8")
+            active_path = launcher.source_seal_path_for_commit(active_commit)
+            active_path = root / active_path.name
+            active_path.write_text(json.dumps(seal(active_commit, records)), encoding="utf-8")
+            with patch.object(launcher, "P175_ROOT", root), patch.object(launcher, "SOURCE_SEAL", root / "legacy_source_seal.json"), patch.object(launcher, "SOURCE_FILES", source_files):
+                selected = launcher.verify_source_seal()
+            self.assertEqual(selected["source_commit_sha"], active_commit)
+            self.assertEqual(Path(selected["source_seal_path"]), active_path)
+
+    def test_descriptor_public_record_is_versioned_by_source_commit(self):
+        first = launcher.descriptor_public_path_for_commit("a" * 40)
+        second = launcher.descriptor_public_path_for_commit("b" * 40)
+        self.assertNotEqual(first, second)
+        self.assertIn("aaaaaaaaaaaa", first.name)
+        self.assertIn("bbbbbbbbbbbb", second.name)
 
 
 if __name__ == "__main__":

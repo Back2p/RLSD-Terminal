@@ -43,6 +43,16 @@ claims/<AUTH_SHA_PREFIX>/ENDPOINT_EVAL_CLAIM_PROTOCOL175.json
 
 The Protocol175 authorization must bind the Protocol172 training closeout; Protocol173 fail-closed record; Protocol174 forensic correction, corrected U10 inventory, compatibility provenance, post-claim fail-close record, Protocol174 auth and claim hashes; Protocol175 launcher, armed executor, wrapper, source seal, execution descriptor, and real-command rehearsal; plus the exact evaluator, endpoint manifest, training parquet, runtime contract, and model identity. Scope is one endpoint evaluation, 40 keys, H8; training, resume, training retry, LR-HIGH, blind, and Terminal-Bench are false.
 
+Each repaired runtime source set is deployed to a fresh source-commit-versioned runtime directory; never overwrite an earlier deployed source set. Source seals, private descriptors, redacted descriptor records, rehearsals, and authorization files are likewise versioned by the sealed source commit/auth identity. Never overwrite an earlier pre-claim record; a repair uses a new source commit and a new artifact namespace while preserving old bytes. The authorization validator returns the canonical JSON digest separately from the raw-byte SHA256, and regressions cover both identities.
+
+The Protocol175 launcher and its exact `Protocol175.md` runtime copy live together in that versioned runtime directory. The runtime copy must be byte-identical to this canonical repository document. Source-seal verification scans the preserved legacy seal and versioned seals, checks their schema and bindings, and requires exactly one seal whose file hashes match the currently deployed source bytes. It does not overwrite earlier seals or descriptors.
+
+### 2026-10-01 pre-claim authorization-digest repair
+
+The first official `--dispatch` invocation stopped before READY, dispatch-log creation, claim creation, or evaluator start because `validate_auth()` returned the raw-byte SHA in a position that `verify_auth_files()` treats as the canonical JSON SHA. A read-only audit confirmed that Protocol175 READY, claim, result, summary, trajectories, and endpoint root were absent; all GPUs remained idle and model/generation/update/critic/teacher/evaluation counters remained zero. Therefore the single Protocol175 endpoint claim was not consumed.
+
+The repair returns canonical and raw digests in their explicitly named fields and adds regressions for both values. It also makes source-seal and descriptor-public paths source-commit-versioned, deploys the revised launcher and exact protocol copy in a fresh runtime directory, and preserves all prior Protocol175 descriptors, rehearsals, authorization candidate/installation, and Protocol174 evidence unchanged. Because the source bytes change, the old authorization does not authorize the revised source; a new descriptor, rehearsal, and authorization must be sealed and reverse-verified before the still-unconsumed single endpoint claim may be attempted.
+
 Authorization and digest sidecar are exclusive-created, fsynced, committed to GitHub main, and reverse-verified before exact bytes are installed on the server. Do not dispatch if source, authorization, or any frozen input differs.
 
 ## Official dispatch sequence
