@@ -1,3 +1,19 @@
+# Protocol174 r5 model-free evaluator preflight PASS — 2026-10-01 08:11 UTC
+
+The r5 sealed-input manifest/digest and CURRENT_TASK were committed and reverse-verified at `dc36ef8e59faf95c0943d75641ff8d0dd5084d7b`. The exact r5 launcher `--preflight` completed on `lh4090-node031` at `2026-10-01T08:11:49Z`.
+
+- Pinned TASK03 evaluator preflight: `TASK03_EVAL_MODEL_FREE_PREFLIGHT_PASS`; raw SHA256 `edea635221fc8e221a078ab8546acdc6aa29623c7566c821af287edd8dd31e2a`.
+- Protocol174 preflight: `TASK04_V5_U10_ENDPOINT_RECOVERY_PREFLIGHT_PROTOCOL174_PASS`; raw SHA256 `60d7edc9009f740e09a05e9069fb8ec38879f1ec09461b29240913704616134e`.
+- Frozen endpoint: 20 tasks × 2 slots = 40 trajectories, H8; frozen manifest SHA256 `c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864`.
+- Compatibility model identity is the frozen Qwen3-8B U10 copy; 17/17 files verified. All 20 task source-tree/SIF hashes verified.
+- Fresh host audit: disk free `1314327695360` bytes; guard `1100000000000`; margin `214327695360`; eight RTX4090 GPUs each at 0 MiB; no conflicting TASK03/TASK04 processes.
+- Claim root and endpoint root were absent. No authorization candidate or installed endpoint authorization existed before preflight.
+- Counters remain zero: model calls, generation trajectories, optimizer updates, critic calls, teacher forwards, evaluation trajectories.
+
+The two exact model-free records are committed below. Next, after reverse verification, the r5 launcher may seal the one-shot endpoint authorization candidate. No endpoint claim or model evaluation has occurred.
+
+---
+
 # Protocol174 r5 sealed inputs — 2026-10-01 08:07 UTC
 
 The r5 launcher and bundle paths passed the 24/24 pinned remote model-free suite, including explicit builder/wrapper/input-root binding checks. GitHub main r5 source commit is `0944687626ab76c907ca88a0c390adf121c7e201`, reverse-verified 6/6; deployed builder/launcher/wrapper/test bytes match their recorded SHA256s.
