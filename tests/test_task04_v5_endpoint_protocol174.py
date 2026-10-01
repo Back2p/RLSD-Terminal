@@ -27,9 +27,9 @@ def load_module(name: str, path: Path):
     return module
 
 
-builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r2.py")
-wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r2.py")
-launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r2.py")
+builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r3.py")
+wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r3.py")
+launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r3.py")
 
 
 def frozen_manifest():
@@ -117,9 +117,9 @@ def valid_summary(rows):
 class Protocol174ModelFreeTests(unittest.TestCase):
     def test_all_sources_parse_and_have_no_model_runtime_imports(self):
         for path in (
-            HERE / "task04_v5_build_compatibility_copy_protocol174_r2.py",
-            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r2.py",
-            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r2.py",
+            HERE / "task04_v5_build_compatibility_copy_protocol174_r3.py",
+            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r3.py",
+            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r3.py",
         ):
             source = path.read_text(encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
@@ -214,6 +214,43 @@ class Protocol174ModelFreeTests(unittest.TestCase):
             )
             self.assertEqual(report["file_count"], 17)
             self.assertEqual(len(report["files"]), 17)
+
+    def test_copy_inventory_files_keeps_config_digest_after_later_files(self):
+        with tempfile.TemporaryDirectory(prefix="task04-p174-config-digest-") as temp:
+            root = Path(temp)
+            source_root = root / "source"
+            target_root = root / "target"
+            source_root.mkdir()
+            target_root.mkdir()
+            names = [f"a-{i:02d}.bin" for i in range(8)] + ["config.json"] + [f"z-{i:02d}.bin" for i in range(8)]
+            source_config = {"architectures": ["FSDPQwen3ForCausalLM"], "model_type": "qwen3"}
+            rows = []
+            for index, name in enumerate(names):
+                source = source_root / name
+                raw = ((json.dumps(source_config, sort_keys=True, indent=2) + "\n").encode()
+                       if name == "config.json" else bytes([index]) * (index + 5))
+                source.write_bytes(raw)
+                rows.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+            copied, config_sha = builder.copy_inventory_files(rows, source_root, target_root)
+            actual_config_sha = hashlib.sha256((target_root / "config.json").read_bytes()).hexdigest()
+            self.assertEqual(config_sha, actual_config_sha)
+            self.assertEqual(len(copied), 17)
+            for name in names:
+                if name != "config.json":
+                    self.assertEqual((source_root / name).read_bytes(), (target_root / name).read_bytes())
+
+    def test_builder_help_never_materializes_or_writes(self):
+        with patch.object(builder, "materialize") as materialize:
+            with self.assertRaises(SystemExit) as raised:
+                builder.main(["--help"])
+            self.assertEqual(raised.exception.code, 0)
+            materialize.assert_not_called()
+        with patch.object(builder, "materialize") as materialize:
+            with self.assertRaises(SystemExit) as raised:
+                builder.main([])
+            self.assertEqual(raised.exception.code, 2)
+            materialize.assert_not_called()
+
 
     def test_file_inventory_rejects_nonconfig_byte_change(self):
         with tempfile.TemporaryDirectory(prefix="task04-p174-copy-bad-") as temp:

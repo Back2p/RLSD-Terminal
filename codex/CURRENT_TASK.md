@@ -1,27 +1,22 @@
-# Protocol174 r2 deployed and requalified — 2026-10-01 07:26 UTC
+# Protocol174 r3 builder repair — 2026-10-01
 
-The exact r2 runtime files are now materialized on `lh4090-node031` at:
-`/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/v5_endpoint_recovery_protocol174_r2/`
+The r2 compatibility builder exposed a preclaim plumbing defect: after copying the frozen `config.json` and retaining its transformed SHA, the next ordinary-file iteration reset that digest to `None`. The builder therefore raised `RuntimeError: compatibility config was not materialized` before writing provenance or atomically publishing the final compatibility root.
 
-Remote SHA256 values match the reverse-verified GitHub bytes exactly:
-- builder: `2ebc4c75de4655127c8707e784398f2350f661de53d27dc5701b29239b9b9fc2`
-- wrapper: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
-- launcher: `af124d473c5c8ec0390341f1c16cea99ed49852dc96fa2c5d31c1c252d110217`
-- tests: `ba91a4fb51c5eb8a438c32cae62033f91ac3da450c538b55ba0c9eeb4a558505`
+Two staging directories were produced and are preserved as evidence:
+- `.lr_low_recovery169_v5_update10.stage.ey47zkel` from the earlier invocation;
+- `.lr_low_recovery169_v5_update10.stage.o_ilm4b4` from the explicit r2 invocation.
 
-The full model-free test suite against these exact deployed r2 bytes passes **20/20**.
+Each contains the 17 copied policy files but no compatibility provenance. The final root `compat/lr_low_recovery169_v5_update10` remains absent. No authorization, endpoint claim, evaluator invocation, or model/runtime activity occurred. No stage was deleted or reused.
 
-Fresh read-only server audit at 2026-10-01 07:26:20 UTC:
-- host: `lh4090-node031`
-- `/mnt/data` available: **1,412,665,339,904 bytes**
-- Protocol174 disk guard: **1,100,000,000,000 bytes**; margin **312,665,339,904 bytes**
-- all 8 RTX 4090 GPUs: **0 MiB used**
-- no TASK04 runner, vLLM, or Ray training process observed; the previously known AgentWorld tmux session remains unrelated and untouched
-- final compatibility root remains absent
-- earlier partial compatibility staging directory remains preserved
-- no model/runtime/evaluator invocation, authorization, endpoint root, or endpoint claim has been created; all model/generation/optimizer/critic/teacher/evaluation counters remain **0**
+Protocol174 permits preclaim operational/plumbing repairs. The versioned r3 repair:
+- factors the byte-copy loop into `copy_inventory_files()` and retains the architecture-only transformed config SHA across later files;
+- requires explicit `--materialize` so running `--help` or no arguments cannot write;
+- adds regressions for config-digest retention after later files and for the no-write CLI behavior;
+- versions launcher/builder/wrapper paths to r3 without changing the pinned evaluator, endpoint manifest, model, tasks, seeds, weights, or evaluation semantics.
 
-Next: requalify the corrected original U10 inventory using the deployed r2 builder, then invoke the compatibility builder once only if the complete 17/17 source inventory passes. Preserve all existing stages; do not create authorization/claim or run endpoint before every Protocol174 preclaim gate passes.
+The r3 source/test commit is the current source of truth. Deployment and the full pinned-Python model-free suite must pass before another fresh compatibility stage is created. All one-shot evaluation boundaries remain unused; all model/generation/optimizer/critic/teacher/evaluation counters remain zero.
+
+---
 
 ---
 
