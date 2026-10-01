@@ -176,6 +176,76 @@ class Protocol174ModelFreeTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             builder.transform_config({"architectures": ["Unexpected"]})
 
+
+    def test_file_inventory_accepts_architecture_only_config_size_delta(self):
+        with tempfile.TemporaryDirectory(prefix="task04-p174-copy-") as temp:
+            root = Path(temp)
+            source_root = root / "source"
+            target_root = root / "target"
+            source_root.mkdir()
+            target_root.mkdir()
+            source_config = {
+                "architectures": ["FSDPQwen3ForCausalLM"],
+                "model_type": "qwen3",
+                "nested": {"preserve": [1, 2, 3]},
+            }
+            source_raw = (json.dumps(source_config, sort_keys=True, indent=2) + "\n").encode()
+            (source_root / "config.json").write_bytes(source_raw)
+            names = ["config.json"] + [f"asset-{i:02d}.bin" for i in range(16)]
+            rows = []
+            for index, name in enumerate(names):
+                source = source_root / name
+                if name != "config.json":
+                    source.write_bytes(bytes([index]) * (index + 3))
+                raw = source.read_bytes()
+                rows.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+                target = target_root / name
+                if name == "config.json":
+                    transformed = builder.transform_config(json.loads(raw.decode()))
+                    target_raw = (json.dumps(transformed, sort_keys=True, indent=2) + "\n").encode()
+                    target.write_bytes(target_raw)
+                else:
+                    target.write_bytes(raw)
+            target_config_sha = hashlib.sha256((target_root / "config.json").read_bytes()).hexdigest()
+            self.assertNotEqual((source_root / "config.json").stat().st_size,
+                                (target_root / "config.json").stat().st_size)
+            report = launcher.verify_file_inventory(
+                {"files": rows}, source_root, target_root, target_config_sha
+            )
+            self.assertEqual(report["file_count"], 17)
+            self.assertEqual(len(report["files"]), 17)
+
+    def test_file_inventory_rejects_nonconfig_byte_change(self):
+        with tempfile.TemporaryDirectory(prefix="task04-p174-copy-bad-") as temp:
+            root = Path(temp)
+            source_root = root / "source"
+            target_root = root / "target"
+            source_root.mkdir()
+            target_root.mkdir()
+            names = ["config.json"] + [f"asset-{i:02d}.bin" for i in range(16)]
+            rows = []
+            source_config = {"architectures": ["FSDPQwen3ForCausalLM"], "model_type": "qwen3"}
+            for index, name in enumerate(names):
+                source = source_root / name
+                if name == "config.json":
+                    raw = (json.dumps(source_config, sort_keys=True, indent=2) + "\n").encode()
+                else:
+                    raw = bytes([index]) * (index + 3)
+                source.write_bytes(raw)
+                rows.append({"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+                if name == "config.json":
+                    transformed = builder.transform_config(json.loads(raw.decode()))
+                    target_raw = (json.dumps(transformed, sort_keys=True, indent=2) + "\n").encode()
+                else:
+                    target_raw = raw
+                (target_root / name).write_bytes(target_raw)
+            (target_root / "asset-03.bin").write_bytes(b"mutated")
+            target_config_sha = hashlib.sha256((target_root / "config.json").read_bytes()).hexdigest()
+            with self.assertRaises(RuntimeError):
+                launcher.verify_file_inventory(
+                    {"files": rows}, source_root, target_root, target_config_sha
+                )
+
     def test_builder_rejects_old_inventory_schema(self):
         inventory = {"schema": "TASK04_V5_U10_EXPORT_INVENTORY_V1", "status": "TASK04_V5_U10_EXPORT_INVENTORY_FROZEN"}
         with self.assertRaises(RuntimeError):

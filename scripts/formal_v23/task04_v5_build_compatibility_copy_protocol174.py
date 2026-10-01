@@ -131,10 +131,11 @@ def materialize() -> dict[str, Any]:
                     os.fsync(stream.fileno())
                 config_sha = None
             target_sha = sha256_file(target_file)
-            if target_file.stat().st_size != int(row["bytes"]):
-                raise RuntimeError(f"copied file size differs from source: {name}")
-            if name != "config.json" and target_sha != row["sha256"]:
-                raise RuntimeError(f"copied file bytes differ from source: {name}")
+            if name != "config.json":
+                if target_file.stat().st_size != int(row["bytes"]):
+                    raise RuntimeError(f"copied file size differs from source: {name}")
+                if target_sha != row["sha256"]:
+                    raise RuntimeError(f"copied file bytes differ from source: {name}")
             copied.append({"path": name, "bytes": target_file.stat().st_size, "source_sha256": row["sha256"], "compatibility_sha256": target_sha})
         if config_sha is None:
             raise RuntimeError("compatibility config was not materialized")

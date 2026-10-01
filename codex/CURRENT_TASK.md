@@ -1,3 +1,35 @@
+# Protocol174 metadata-only compatibility size-check repair — 2026-10-01
+
+This is the latest execution state and supersedes the earlier status below that said the compatibility builder had not yet been run.
+
+The first Protocol174 compatibility-builder invocation failed before publishing `compat/lr_low_recovery169_v5_update10`, before any model/runtime/evaluator import, and before any authorization or claim. The error was purely an overly strict size assertion on the one explicitly allowlisted metadata file:
+
+- source `config.json`: 1,574 bytes, architecture `FSDPQwen3ForCausalLM`
+- generated compatibility `config.json`: 1,570 bytes, architecture `Qwen3ForCausalLM`
+- all non-architecture config fields are equal.
+
+The builder correctly preserved its unique partial staging directory and did not delete or overwrite anything:
+`/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/.lr_low_recovery169_v5_update10.stage.ey47zkel`.
+It contains only `added_tokens.json` (707 bytes), `chat_template.jinja` (4,168 bytes), and the transformed `config.json` (1,570 bytes); the first two match the source byte-for-byte. It contains no model weight shards. The final compatibility root is still absent. The attempt did not create an endpoint root, auth, claim, or evaluator invocation.
+
+Protocol174 explicitly permits preclaim operational/plumbing corrections when the evaluator, model, manifest, tasks, seeds, and semantics remain unchanged. Accordingly, the source correction is limited to exempting `config.json` from source-size equality while continuing to:
+- compare the source config against the corrected inventory's exact size/SHA;
+- require the target config SHA to match the sealed compatibility provenance;
+- prove the parsed JSON differs only in the exact allowlisted `architectures` field;
+- enforce exact source-size and byte identity for every other file.
+
+The builder and launcher corrections plus two synthetic 17-file regressions were tested on the pinned server Python: **20/20 PASS**. The tests demonstrate that the allowlisted config size delta is accepted and any non-config byte mutation is rejected. No model/runtime import was performed.
+
+New candidate raw SHA256s:
+- builder `2ebc4c75de4655127c8707e784398f2350f661de53d27dc5701b29239b9b9fc2`
+- wrapper unchanged `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
+- launcher `006f5ebba48c0ed1ef18317b8220c5a7bdac92ae2fa575b279095dcc072fd323`
+- tests `cdfc7bfbe6ff12a512394c5395f60a24d1a44aff97c2c3a5459f8cfe65ece897`
+
+The preserved partial staging directory remains evidence; it is not an endpoint root and does not consume an endpoint claim. Continue only after this code update reaches main and is reverse-verified. Because the final compatibility root is absent, the corrected builder may run once to a fresh unique staging directory; never reuse or delete the prior partial stage. All preclaim/one-shot boundaries remain unchanged.
+
+---
+
 # Protocol174 source seal and reverse-verification — 2026-10-01
 
 This supersedes the prior candidate-package status immediately below it.

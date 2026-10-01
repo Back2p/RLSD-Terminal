@@ -233,8 +233,6 @@ def verify_file_inventory(
         if src.stat().st_size != int(row["bytes"]) or sha256_file(src) != row["sha256"]:
             raise RuntimeError(f"immutable U10 source mismatch: {name}")
         target_sha = sha256_file(dst)
-        if dst.stat().st_size != int(row["bytes"]):
-            raise RuntimeError(f"compatibility copy size mismatch: {name}")
         if name == "config.json":
             verify_config_architecture_only(
                 json.loads(src.read_text(encoding="utf-8")),
@@ -242,8 +240,11 @@ def verify_file_inventory(
             )
             if not compatibility_config_sha256 or target_sha != compatibility_config_sha256:
                 raise RuntimeError("compatibility config SHA256 differs from frozen provenance")
-        elif target_sha != row["sha256"]:
-            raise RuntimeError(f"compatibility file is not byte-identical to U10 source: {name}")
+        else:
+            if dst.stat().st_size != int(row["bytes"]):
+                raise RuntimeError(f"compatibility copy size mismatch: {name}")
+            if target_sha != row["sha256"]:
+                raise RuntimeError(f"compatibility file is not byte-identical to U10 source: {name}")
         observed.append({"path": name, "bytes": dst.stat().st_size, "source_sha256": row["sha256"], "compatibility_sha256": target_sha})
     return {"file_count": len(observed), "files": observed}
 
