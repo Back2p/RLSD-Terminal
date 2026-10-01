@@ -3,7 +3,7 @@
   "status": "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_REVERSE_VERIFIED",
   "repository": "Back2p/RLSD-Terminal",
   "branch": "main",
-  "source_commit_sha": "99411b19ee1fc4016a250990359a5b3560b793fc",
+  "source_commit_sha": "b47814c370ffc8e504c3b42c5c5f645aad7287ca",
   "files": {
     "protocol": {
       "server_filename": "Protocol175.md",
@@ -19,7 +19,7 @@
     },
     "tests": {
       "server_filename": "test_task04_v5_endpoint_protocol175.py",
-      "sha256": "e2b524e1a443ed97f62b82c7ed8af4649b80ec0d39baf676fd13fac1ee3009bd"
+      "sha256": "de98b36ef537f98e1a7e4d31ac9575b206a2e7f779c8aeb878a8b5c6fe9cc9e3"
     },
     "p174_launcher": {
       "server_filename": "task04_v5_endpoint_recovery_launcher_protocol174_r5.py",
