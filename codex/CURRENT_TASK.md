@@ -1,3 +1,23 @@
+# CURRENT TASK — Protocol178 Offline Endpoint Adjudication — COMPLETE
+
+Status: **COMPLETE — offline adjudication PASS; STOP.** This closeout supersedes the stale Protocol175 “in progress” header below. It does not rewrite the historical Protocol175 status.
+
+Authoritative starting GitHub `main`: `1b70f63df4b4023e146373f9494677371fcbe51c`. Protocol: [`docs/178_TASK04_V5_LR_LOW_ENDPOINT_OFFLINE_ADJUDICATION.md`](../docs/178_TASK04_V5_LR_LOW_ENDPOINT_OFFLINE_ADJUDICATION.md).
+
+Protocol175 remains `TASK04_V5_U10_ENDPOINT_FAIL_CLOSED_PROTOCOL175` because its online verifier counted the evaluator-defined `file_created` header as a trajectory row. Protocol176 did not reach adjudication and left no durable result. No Protocol175/176 artifacts were changed, and no hash erratum was created.
+
+Protocol178 verified all Git-tracked Protocol175 artifact SHA256s against the committed Protocol175 audit, the frozen evaluator SHA256 `f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476`, and the frozen 40-key manifest SHA256 `c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864`. The evaluator's source writes the exact `{"event":"file_created"}` marker to `trajectories.jsonl` before canonical rows.
+
+The standard-library-only offline adjudicator and regression suite passed **20/20**. Independent verification: 41 raw trajectory rows = one exact metadata marker + 40 canonical rows; 40/40 unique manifest identities in order; no duplicate/missing/unexpected keys. Independently recomputed aggregates match the immutable summary and event ledger: **18/40 = 45.0%**, 260 model calls in the historical endpoint, 18 parser failures across turns, 0 runtime failures, 0 timeouts, mean 6.5 turns. Assistant output ledger is complete: 261 rows including marker and 260 responses. Protocol175 audit consistency passed.
+
+Accepted scope: **single seed17, N20, in-pool, preliminary**—not held-out/generalization evidence, statistical significance, or proof that LR `5e-7` caused a decline. The 18 parser failures are not paired to the 18 successful trajectories.
+
+New immutable result: [`OFFLINE_ADJUDICATION_PROTOCOL178.json`](../docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol175/terminal_closeout_d117fdca487ed2e2/OFFLINE_ADJUDICATION_PROTOCOL178.json), SHA256 `3861e78a2714ae7bdb650574de072dc4a6a55ff1628723cb9f8ea23abaea70eb`. Protocol doc SHA256 `c4b1d67ef4e0a83806175e9a329a252292190f6e0980f81dac65c8c088d98ce1`; adjudicator SHA256 `30a65169a82045285064fe3dd774f8567f7aff4284c05a96690f0be0961832f8`; tests SHA256 `e5a2a49706294ff7de163f72a54cdd507b67017588178d5255b5666089b8e109`.
+
+Protocol178 new model calls, generation, endpoint evaluations, optimizer updates, critic calls, and teacher forwards: **0**. Do not run another evaluation, create a claim, or resume training. After commit/push and exact GitHub reverse verification of these files, stop.
+
+---
+
 # CURRENT TASK — Protocol175 TASK04 V5 LR-LOW U10 Endpoint-Only Final Recovery
 
 Status: IN PROGRESS — pre-claim implementation and model-free qualification.

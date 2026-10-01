@@ -1,0 +1,69 @@
+{
+  "accepted_endpoint": {
+    "success_count": 18,
+    "success_rate": 0.45,
+    "total": 40
+  },
+  "assistant_finish_reason_counts": {
+    "length": 6,
+    "stop": 254
+  },
+  "assistant_output_nonempty_rows": 261,
+  "assistant_outputs_completeness": "PASS",
+  "assistant_response_rows": 260,
+  "canonical_trajectory_rows": 40,
+  "duplicate": [],
+  "events_consistency": "PASS",
+  "format_metadata_rows": 1,
+  "frozen_evaluator_metadata_contract": "PASS",
+  "frozen_evaluator_sha256": "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476",
+  "frozen_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "identities": "40/40",
+  "metadata_marker_exact": true,
+  "missing": [],
+  "new_model_activity": {
+    "critic_calls": 0,
+    "endpoint_evaluation": 0,
+    "generation": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "teacher_forwards": 0
+  },
+  "order_match": true,
+  "protocol": 178,
+  "protocol175_artifact_sha256": {
+    "assistant_outputs": "c2d6a52d205878437ee5d463ae6916685a6b2219b5f02b26ed78b4bc494d9dd4",
+    "claim": "7933e476bdb0e4603e1502993faa4721b2e8eb7fb357711bcaf7e0186c705c1f",
+    "dispatch_log": "307e755c82d4a4e286675db021d31d34d971264f7fbf82f04ec737b75a52c411",
+    "endpoint_result": "719902439fd5644d01f990f02cec3e0bfe9e2d9a14de9acd1501f73ce6855cf4",
+    "events": "f27bffa7e9c1122bcf7cb9b39f202d144819daf974b072baa775632176e70a7e",
+    "ready_attestation": "aa3d54408c3ff95dfe1f615948787d6ed24e2bb77483223affaf53b052e52e51",
+    "summary": "87a2f6fd4f8e34d32dcde31f6806f4aa3f0272132be5c919442d96870f815ed6",
+    "trajectories": "1e7c7ed9179d50df17cd0087f106883585559f26f07505d6daec7cba2a88efba"
+  },
+  "protocol175_audit_consistency": "PASS",
+  "protocol175_audit_sha256": "3bc9597ba7b5f2666334fc84f0c74b4ec4b8c653593c1a6955604bd12b93728c",
+  "protocol175_historical_status": "TASK04_V5_U10_ENDPOINT_FAIL_CLOSED_PROTOCOL175",
+  "protocol175_interpretation": "evaluator execution completed; original online verifier failed on metadata row count",
+  "protocol175_result_sha256": "719902439fd5644d01f990f02cec3e0bfe9e2d9a14de9acd1501f73ce6855cf4",
+  "protocol176_durable_adjudication_result": "none",
+  "protocol178_adjudicator_sha256": "30a65169a82045285064fe3dd774f8567f7aff4284c05a96690f0be0961832f8",
+  "protocol178_document_sha256": "c4b1d67ef4e0a83806175e9a329a252292190f6e0980f81dac65c8c088d98ce1",
+  "protocol178_tests_sha256": "e5a2a49706294ff7de163f72a54cdd507b67017588178d5255b5666089b8e109",
+  "raw_trajectory_rows": 41,
+  "recomputed": {
+    "mean_turns": 6.5,
+    "model_calls": 260,
+    "parser_failure_count": 18,
+    "runtime_failure_count": 0,
+    "success_count": 18,
+    "success_rate": 0.45,
+    "timeout_count": 0
+  },
+  "scope": "single seed17; N20; in-pool preliminary; not held-out/generalization/significance",
+  "source_commit": "1b70f63df4b4023e146373f9494677371fcbe51c",
+  "status": "TASK04_V5_LR_LOW_ENDPOINT_OFFLINE_ADJUDICATION_PROTOCOL178_PASS",
+  "summary_consistency": "PASS",
+  "unexpected": [],
+  "unique_identity_count": 40
+}
