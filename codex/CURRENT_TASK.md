@@ -1,17 +1,18 @@
-# Protocol174 r5 runtime-path repair — 2026-10-01 08:05 UTC
+# Protocol174 r5 sealed inputs — 2026-10-01 08:07 UTC
 
-The r4 launcher unit suite passed, but the real `--seal-inputs` run failed before writing an input manifest: its builder/wrapper constants combined an r3 directory with r4 filenames. The r4 failure record is preserved at `seal_inputs_r4_blocked.json`. The r3 sealed inputs remain unchanged; neither `sealed_inputs_r4` nor any evaluator/preflight output was created. No model/runtime activity occurred.
+The r5 launcher and bundle paths passed the 24/24 pinned remote model-free suite, including explicit builder/wrapper/input-root binding checks. GitHub main r5 source commit is `0944687626ab76c907ca88a0c390adf121c7e201`, reverse-verified 6/6; deployed builder/launcher/wrapper/test bytes match their recorded SHA256s.
 
-A versioned r5 candidate now binds builder, launcher, wrapper, and input paths consistently under `runtime/v5_endpoint_recovery_protocol174_r5/` and `sealed_inputs_r5/`. It includes an executable regression asserting all three paths and the r5 input-root identity. The counter validator still requires the four core counters and rejects every non-integer or nonzero value, while accepting additional integer-zero fields.
+The r5 launcher `--seal-inputs` now succeeds and has created the separate immutable `sealed_inputs_r5/` pair:
+- manifest raw SHA256: `ea6c60a04b08da4c2d0d31ac64e79fc5f981d4a56ce80657ab2e0c707a6d29aa`
+- manifest canonical SHA256: `975a9a0707083e0170976ae39fae124444ad28865c9625fc051c79235af0c2d6`
+- digest raw SHA256: `e5b715605676aebb2926a36376731e293439fd1d718b6865736da6494b870fdb`
+- recovery launcher binding: `33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679`
 
-The pinned remote suite passes **24/24** on the exact deployed r5 candidate. Deployed SHA256s:
-- builder: `c9013b54a91bb78ceb3c2e25d84b609d492de1866c5f9f0ebace5c397f3b5d8f`
-- launcher: `33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679`
-- wrapper: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
-- test candidate: `64477151604b4780dd85d361281910b1ff3e733bdc6145dc51e9f3d3aaf2c36c`
-- preserved r4 failure record: `3189e260c8abcd17dc6a739f0d105bb4ce0c5489b31ea0fb0cee6ddd01136536`
+Seal-time host snapshot: `lh4090-node031`; disk free **1,314,327,711,744 bytes**, guard **1,100,000,000,000**, margin **214,327,711,744**; all 8 RTX 4090 GPUs at 0 MiB; no conflicting TASK03/TASK04 process; claim root and endpoint root absent.
 
-This commit adds the r5 source/test and the exact r4 seal-input failure record. After GitHub reverse verification, run r5 `--seal-inputs` into its new path; do not touch r3 inputs. Then proceed only if the manifest and subsequent model-free preflight pass and are reverse-verified. No endpoint authorization, endpoint claim, evaluator preflight, or endpoint evaluation exists yet; model/generation/optimizer/critic/teacher/evaluation counters remain **0**.
+This commit adds the exact r5 manifest/digest and task status. After reverse verification, the next step is the r5 pinned TASK03 `--preflight-only` call; it must emit only model-free evidence with zero counters. No authorization candidate or endpoint claim exists. No endpoint/model/runtime evaluation has occurred; all model/generation/optimizer/critic/teacher/evaluation counters remain **0**.
+
+---
 
 ---
 
