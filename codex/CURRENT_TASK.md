@@ -1,3 +1,17 @@
+# Protocol174 fresh pre-dispatch audit PASS — 2026-10-01 08:28 UTC
+
+The authorization candidate was reverse-verified at `93500494ca4907f2f38a307bd7a16f6d93918d46`, then its exact bytes and digest sidecar were installed exclusively at the official server paths; the candidate copy remains preserved. A fresh audit using the pinned launcher helpers passed on `lh4090-node031` at `2026-10-01T08:28:03Z`.
+
+- Audit record raw SHA256: `200fdf847defb6675437e406c94ff54a10d1927c393d1c27171a7ffcb7a70180`.
+- Installed auth raw/canonical SHA256: `9c13f4e6344744c488e8bcf30ebc1767f425a8c02693bf2871e01d98b78adb22` / `5bac94731bc8a73b1b74eacc5c149cb569faeb15a700eb9ab222e81eefd25058`; installed auth exactly equals the sealed candidate.
+- Endpoint manifest: 20 tasks × 2 slots = 40 trajectories, H8; manifest SHA256 `c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864`.
+- Host: disk free `1314327592960` bytes, guard `1100000000000`, margin `214327592960`; all 8 RTX4090 GPUs at 0 MiB; no conflicting TASK03/TASK04 process.
+- Claim root and endpoint root absent; all heavy imports absent; all model/generation/optimizer/critic/teacher/evaluation counters zero.
+
+This audit record is being committed and reverse-verified. Next is the single authorized Protocol174 dispatch; the launcher performs its own final checks before writing the exclusive claim. No retry or second claim is permitted.
+
+---
+
 # Protocol174 endpoint-only authorization candidate sealed — 2026-10-01 08:19 UTC
 
 After the r5 model-free preflight passed and its records were committed/reverse-verified at `e0a979f0a77a41296f45bce6952602ae48316a04`, the exact r5 launcher sealed a LOW-only endpoint authorization candidate on `lh4090-node031` at `2026-10-01T08:19:21Z`. This is an authorization candidate, not yet installed; no endpoint claim or evaluator run exists.
