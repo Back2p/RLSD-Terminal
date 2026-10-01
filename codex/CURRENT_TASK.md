@@ -1,20 +1,30 @@
-# Protocol174 r3 builder repair — 2026-10-01
+# Protocol174 r3 compatibility copy PASS — 2026-10-01 07:50 UTC
 
-The r2 compatibility builder exposed a preclaim plumbing defect: after copying the frozen `config.json` and retaining its transformed SHA, the next ordinary-file iteration reset that digest to `None`. The builder therefore raised `RuntimeError: compatibility config was not materialized` before writing provenance or atomically publishing the final compatibility root.
+The r3 source/test commit `e23c3b1264c96b600e79a248dce40f47aec16b73` is reverse-verified on main. Exact deployed r3 SHA256s:
+- builder: `c9013b54a91bb78ceb3c2e25d84b609d492de1866c5f9f0ebace5c397f3b5d8f`
+- launcher: `56132accfd8f4e4ffe66a4c6da30f7ac1ebc04f549492d10a274cdff3406718f`
+- wrapper: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
+- model-free tests: `2e63b01125b1f45a364b232b8269429b9cbba43de9eb07371faed87273864736`
 
-Two staging directories were produced and are preserved as evidence:
-- `.lr_low_recovery169_v5_update10.stage.ey47zkel` from the earlier invocation;
-- `.lr_low_recovery169_v5_update10.stage.o_ilm4b4` from the explicit r2 invocation.
+The pinned remote Python suite passes **22/22** on those exact bytes. The corrected source U10 inventory was requalified **17/17**, total **32,778,904,174 bytes**, raw SHA `9e9832dcf6bfd590b2f97bb903801f093673aed3f5e1fa3ea01444c85b252bf8`, canonical SHA `cd49e536afa81382ea97202a06ab8122804436d6f89ef70cdf6d20d1de157b3c`.
 
-Each contains the 17 copied policy files but no compatibility provenance. The final root `compat/lr_low_recovery169_v5_update10` remains absent. No authorization, endpoint claim, evaluator invocation, or model/runtime activity occurred. No stage was deleted or reused.
+The explicit r3 `--materialize` build completed and atomically published:
+`compat/lr_low_recovery169_v5_update10/policy`.
+Independent pinned-Python verification passed **17/17** source/target entries, exact file set/no symlinks, inventory and provenance SHA bindings, and the sole JSON difference (`config.json.architectures`). The 16 non-config files are byte-identical; config target SHA is `ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393`; builder SHA in provenance matches the r3 builder. No model/runtime imports were loaded by the verifier.
 
-Protocol174 permits preclaim operational/plumbing repairs. The versioned r3 repair:
-- factors the byte-copy loop into `copy_inventory_files()` and retains the architecture-only transformed config SHA across later files;
-- requires explicit `--materialize` so running `--help` or no arguments cannot write;
-- adds regressions for config-digest retention after later files and for the no-write CLI behavior;
-- versions launcher/builder/wrapper paths to r3 without changing the pinned evaluator, endpoint manifest, model, tasks, seeds, weights, or evaluation semantics.
+Preserved failed stages (do not reuse/delete):
+- `.lr_low_recovery169_v5_update10.stage.ey47zkel` — 14,637 bytes;
+- `.lr_low_recovery169_v5_update10.stage.o_ilm4b4` — 32,778,912,362 bytes;
+- `.lr_low_recovery169_v5_update10.stage.j19xvh68` — 32,778,912,362 bytes.
+They contain no compatibility provenance. The final compatibility root is separate and verified.
 
-The r3 source/test commit is the current source of truth. Deployment and the full pinned-Python model-free suite must pass before another fresh compatibility stage is created. All one-shot evaluation boundaries remain unused; all model/generation/optimizer/critic/teacher/evaluation counters remain zero.
+Fresh server snapshot at 2026-10-01 07:50 UTC: `lh4090-node031`, free bytes **1,314,328,158,208** (guard 1,100,000,000,000; margin **214,328,158,208**), all 8 RTX 4090 GPUs at 0 MiB. No TASK04/evaluator process, auth, auth candidate, Protocol174 claim, or endpoint root observed. The previously known AgentWorld process remains untouched.
+
+No evaluator/model call, authorization, or claim has occurred; model/generation/optimizer/critic/teacher/evaluation counters remain **0**.
+
+Next, continue Protocol174 claim-free gates using only the verified r3 launcher: seal inputs; commit/reverse-verify the input manifest/digest; run frozen evaluator preflight and record zero counters; commit/reverse-verify attestations; seal and reverse-verify the one LOW-only auth candidate; install exact bytes; perform a fresh host/resource audit; only then consume the single endpoint claim and evaluate exactly the frozen 40 keys. Any post-claim error is terminal—no retry.
+
+---
 
 ---
 
