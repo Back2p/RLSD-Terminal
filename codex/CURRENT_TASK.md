@@ -1,3 +1,19 @@
+# Protocol174 endpoint attempt fail-closed — 2026-10-01 08:30 UTC
+
+The single exclusive endpoint claim was consumed at `2026-10-01T08:30:09Z`; the launcher then exited 2 before opening the dispatch log or invoking TASK03 evaluator. At source line 855, after `create_endpoint_claim(...)`, it references local name `claim_root` that is undefined in `dispatch()`.
+
+- Claim raw SHA256: `27104af32e43b5d37cb82db02c8feb8d8bdd78a1cc6cc593afbd8ac41e208a30`; authorization raw/canonical SHA256: `9c13f4e6344744c488e8bcf30ebc1767f425a8c02693bf2871e01d98b78adb22` / `5bac94731bc8a73b1b74eacc5c149cb569faeb15a700eb9ab222e81eefd25058`.
+- Exact launcher stdout is preserved in the erratum: `TASK04_V5_U10_ENDPOINT_RECOVERY_PROTOCOL174_BLOCKED: NameError: name 'claim_root' is not defined`.
+- Pinned r5 launcher SHA256: `33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679`; failing source line: 855.
+- Evaluator subprocess invoked: **false**. Dispatch log, endpoint root, summary, trajectories, and canonical endpoint result are absent. Therefore there is **no x/40 endpoint score**.
+- Fail-closed record SHA256: `c6aaafd8d2136bcc72cf467ee1dc49d6c3007fec9347b0ce2e5644512921a9de`; exact-error erratum SHA256: `5fad1cd5683053b1fefcfbd313dffd849b1691f1ba908e94dfbdd8d080e0f941`.
+- Counters: model calls 0; generation 0; training rollouts/optimizer updates/critic/teacher 0; evaluation trajectories 0; blind/formal/Terminal-Bench 0.
+- Post-claim host audit at `2026-10-01T08:33:16Z`: all 8 RTX4090 GPUs at 0 MiB; no conflicting TASK03/TASK04 process; disk free `1314327576576` bytes versus `1100000000000` guard; endpoint root absent.
+
+Protocol174 stop is binding: this claim is consumed. **No retry, resume, second claim, source repair followed by dispatch, or V6.** Preserve this evidence and stop.
+
+---
+
 # Protocol174 fresh pre-dispatch audit PASS — 2026-10-01 08:28 UTC
 
 The authorization candidate was reverse-verified at `93500494ca4907f2f38a307bd7a16f6d93918d46`, then its exact bytes and digest sidecar were installed exclusively at the official server paths; the candidate copy remains preserved. A fresh audit using the pinned launcher helpers passed on `lh4090-node031` at `2026-10-01T08:28:03Z`.

@@ -1,0 +1,14 @@
+{
+  "evaluator_subprocess_invoked": false,
+  "exact_launcher_stdout": "TASK04_V5_U10_ENDPOINT_RECOVERY_PROTOCOL174_BLOCKED: NameError: name 'claim_root' is not defined",
+  "field_corrected": "exact_launcher_stdout",
+  "launcher_source_sha256": "33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679",
+  "normalized_original_dispatch_error": "NameError: name claim_root is not defined",
+  "original_record_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol174/claims/5bac94731bc8a73b/POST_CLAIM_FAIL_CLOSED_PROTOCOL174.json",
+  "original_record_sha256": "c6aaafd8d2136bcc72cf467ee1dc49d6c3007fec9347b0ce2e5644512921a9de",
+  "recorded_at_utc": "2026-10-01T08:33:16Z",
+  "retry_resume_or_second_dispatch": false,
+  "schema": "TASK04_V5_U10_ENDPOINT_POST_CLAIM_FAIL_CLOSED_ERRATUM_PROTOCOL174_V1",
+  "source_line": 855,
+  "status": "TASK04_V5_U10_ENDPOINT_FAIL_CLOSED_ERRATUM_PROTOCOL174"
+}
