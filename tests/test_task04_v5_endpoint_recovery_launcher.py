@@ -13,6 +13,16 @@ import task04_v5_build_compatibility_copy as compatibility_builder
 
 
 class RecoveryLauncherTests(unittest.TestCase):
+    def test_runtime_builder_uses_the_frozen_bundle_script_path(self) -> None:
+        self.assertEqual(
+            launcher.RUNTIME_ENV_SOURCE.relative_to(launcher.BUNDLE_ROOT),
+            Path("scripts/formal_v23/task04_lr_low_recovery171_runtime_env.py"),
+        )
+        self.assertEqual(
+            launcher.RUNTIME_ENV_CONTRACT.relative_to(launcher.BUNDLE_ROOT),
+            Path("docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/manifests/task04_lr_low_recovery171_runtime_environment_diff.json"),
+        )
+
     def test_config_compatibility_changes_only_architecture(self) -> None:
         source = {"model_type": "qwen3", "architectures": ["FSDPQwen3ForCausalLM"], "vocab_size": 151936}
         target = {"model_type": "qwen3", "architectures": ["Qwen3ForCausalLM"], "vocab_size": 151936}
