@@ -2073,3 +2073,33 @@ to the server, perform one last fresh resource/absence check and the single
 authorized V5 dispatch. Do not rerun any preflight that requires post-claim
 markers before dispatch; the wrapper/launcher will perform that validation
 inside the accepted one-shot session.
+
+
+## 2026-10-01 — Protocol173: V5 LR-LOW U10 frozen endpoint recovery
+
+The SHA-bound user attachment is stored at
+`docs/173_TASK04_V5_LR_LOW_U10_ENDPOINT_RECOVERY.md`. This narrow
+authorization supersedes Protocol172's endpoint path hard stop only for one
+frozen evaluation of the existing V5 LR-LOW U10 export. Protocol172 training
+outputs and dispatch evidence remain immutable.
+
+Permitted: metadata-only compatibility copy; a new recovery wrapper differing
+from the pinned TASK04 wrapper only in the two LOW filesystem mappings;
+independent one-shot authorization and model-free preflight; one exclusive
+fsynced `ENDPOINT_EVAL_CLAIM`; and exactly one frozen 40-key evaluation
+using the pinned TASK03 evaluator/manifest. After claim, any error is
+fail-closed; no endpoint retry.
+
+Forbidden: training, optimizer, training rollouts, resume, a new training
+dispatch, HIGH/V6, extra seeds, endpoint retry, blind, Terminal-Bench,
+cleanup, or any other experiment.
+
+The existing TASK04 wrapper establishes the compatibility model layout
+`compat/lr_low_update10/policy`; create the new authorization-bound
+compatibility root with `policy/` as its child. Change only
+`config.json.architectures` from `FSDPQwen3ForCausalLM` to
+`Qwen3ForCausalLM`; all weights and other files remain byte-identical.
+The old wrapper, TASK03 evaluator, and endpoint manifest are immutable.
+
+Stop after SUCCESS (40/40 canonical) or sealed FAIL-CLOSED evidence and
+GitHub reverse verification.
