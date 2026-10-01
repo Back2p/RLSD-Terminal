@@ -1,3 +1,25 @@
+# Protocol174 versioned runtime r2 — 2026-10-01
+
+The config-size correction passed 20/20 on a disposable server candidate. To preserve all earlier source bytes, the final runtime package is versioned in a new runtime/v5_endpoint_recovery_protocol174_r2/ directory; the first candidate runtime directory and partial compatibility staging directory remain untouched. The r2 launcher binds the r2 builder and wrapper by exact path.
+
+- r2 builder: 2ebc4c75de4655127c8707e784398f2350f661de53d27dc5701b29239b9b9fc2
+- r2 wrapper (same LOW-only wrapper bytes): 6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835
+- r2 launcher (binds the r2 builder/wrapper paths): af124d473c5c8ec0390341f1c16cea99ed49852dc96fa2c5d31c1c252d110217
+- r2 tests: ba91a4fb51c5eb8a438c32cae62033f91ac3da450c538b55ba0c9eeb4a558505
+
+Pinned remote Python suite: **20/20 PASS**. The added synthetic-file test accepts only the config.json.architectures metadata rewrite despite its 4-byte size reduction, and a companion test fails on any non-config byte mutation. The correction changes no evaluator, model weights, task/seed manifest, endpoint semantics, or model budget.
+
+This commit remains preclaim:
+- no compatibility final root;
+- no Protocol174 endpoint auth/candidate/claim;
+- no evaluator invocation;
+- all model/generation/optimizer/critic/teacher/evaluation counters remain zero.
+- First partial stage remains preserved at compat/.lr_low_recovery169_v5_update10.stage.ey47zkel.
+
+Next: commit and reverse-verify the r2 package; materialize it into the new server r2 runtime directory using exclusive-create/fsync; rerun 20/20 against exact deployed bytes; rerun corrected inventory qualification; invoke r2 builder once to a fresh unique staging directory and verify the resulting metadata-only copy/provenance. Then continue only through Protocol174 claim-free gates.
+
+---
+
 # Protocol174 metadata-only compatibility size-check repair — 2026-10-01
 
 This is the latest execution state and supersedes the earlier status below that said the compatibility builder had not yet been run.

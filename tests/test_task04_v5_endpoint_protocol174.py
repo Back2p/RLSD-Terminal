@@ -27,9 +27,9 @@ def load_module(name: str, path: Path):
     return module
 
 
-builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174.py")
-wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174.py")
-launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174.py")
+builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r2.py")
+wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r2.py")
+launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r2.py")
 
 
 def frozen_manifest():
@@ -117,9 +117,9 @@ def valid_summary(rows):
 class Protocol174ModelFreeTests(unittest.TestCase):
     def test_all_sources_parse_and_have_no_model_runtime_imports(self):
         for path in (
-            HERE / "task04_v5_build_compatibility_copy_protocol174.py",
-            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174.py",
-            HERE / "task04_v5_endpoint_recovery_launcher_protocol174.py",
+            HERE / "task04_v5_build_compatibility_copy_protocol174_r2.py",
+            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r2.py",
+            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r2.py",
         ):
             source = path.read_text(encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
