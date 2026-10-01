@@ -13,10 +13,17 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 
-REPO = Path(__file__).resolve().parents[1]
-LAUNCHER_PATH = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_v5_endpoint_recovery_launcher_protocol175.py"
-ARMED_PATH = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_v5_endpoint_armed_exec_protocol175.py"
-P174_LAUNCHER_PATH = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/task04_v5_endpoint_recovery_launcher_protocol174_r5.py"
+HERE = Path(__file__).resolve()
+if HERE.parent.name == "v5_endpoint_recovery_protocol175":
+    P175_RUNTIME = HERE.parent
+    P174_RUNTIME = P175_RUNTIME.parent / "v5_endpoint_recovery_protocol174_r5"
+else:
+    REPO = next(parent for parent in HERE.parents if (parent / "docs/175_TASK04_V5_LR_LOW_U10_ENDPOINT_ONLY_FINAL_RECOVERY.md").is_file())
+    P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
+    P174_RUNTIME = P175_RUNTIME
+LAUNCHER_PATH = P175_RUNTIME / "task04_v5_endpoint_recovery_launcher_protocol175.py"
+ARMED_PATH = P175_RUNTIME / "task04_v5_endpoint_armed_exec_protocol175.py"
+P174_LAUNCHER_PATH = P174_RUNTIME / "task04_v5_endpoint_recovery_launcher_protocol174_r5.py"
 
 
 def import_source(name: str, path: Path):
@@ -140,7 +147,7 @@ class Protocol175ModelFreeTests(unittest.TestCase):
             original_runtime = launcher.P175_RUNTIME
             try:
                 launcher.PINNED_PYTHON = Path(sys.executable)
-                launcher.P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
+                launcher.P175_RUNTIME = P175_RUNTIME
                 handle = launcher.spawn_armed_child(descriptor, json.loads(descriptor.read_text(encoding="utf-8")))
                 self.assertTrue(handle["process"].poll() is None)
                 self.assertEqual(launcher.abort_armed_child(handle), 0)
@@ -162,7 +169,7 @@ class Protocol175ModelFreeTests(unittest.TestCase):
             original_runtime = launcher.P175_RUNTIME
             try:
                 launcher.PINNED_PYTHON = Path(sys.executable)
-                launcher.P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
+                launcher.P175_RUNTIME = P175_RUNTIME
                 handle = launcher.spawn_armed_child(descriptor, descriptor_value)
                 self.assertEqual(os.write(handle["go_fd"], b"G"), 1)
                 os.close(handle["go_fd"])
@@ -185,7 +192,7 @@ class Protocol175ModelFreeTests(unittest.TestCase):
             original_runtime = launcher.P175_RUNTIME
             try:
                 launcher.PINNED_PYTHON = Path(sys.executable)
-                launcher.P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
+                launcher.P175_RUNTIME = P175_RUNTIME
                 handle = launcher.spawn_armed_child(descriptor, descriptor_value)
                 os.write(handle["go_fd"], b"G")
                 os.close(handle["go_fd"])
@@ -207,7 +214,7 @@ class Protocol175ModelFreeTests(unittest.TestCase):
             original_runtime = launcher.P175_RUNTIME
             try:
                 launcher.PINNED_PYTHON = Path(sys.executable)
-                launcher.P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
+                launcher.P175_RUNTIME = P175_RUNTIME
                 handle = launcher.spawn_armed_child(descriptor, descriptor_value)
                 with patch.object(launcher, "atomic_create_claim", side_effect=OSError("synthetic claim failure")):
                     with self.assertRaises(OSError):
@@ -230,7 +237,7 @@ class Protocol175ModelFreeTests(unittest.TestCase):
             original_runtime = launcher.P175_RUNTIME
             try:
                 launcher.PINNED_PYTHON = Path(sys.executable)
-                launcher.P175_RUNTIME = REPO / "docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime"
+                launcher.P175_RUNTIME = P175_RUNTIME
                 handle = launcher.spawn_armed_child(descriptor, descriptor_value)
                 exec_ok, exec_error, exit_code = launcher.post_claim_wait(handle, go_sent=False)
                 self.assertFalse(exec_ok)
