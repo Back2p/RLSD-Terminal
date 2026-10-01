@@ -1,0 +1,55 @@
+{
+  "schema": "TASK04_V5_U10_ENDPOINT_RECOVERY_PREFLIGHT_BLOCKED_PROTOCOL174_R1",
+  "status": "TASK04_V5_U10_ENDPOINT_RECOVERY_MODEL_FREE_PREFLIGHT_BLOCKED",
+  "protocol": 174,
+  "source_main_before_repair": "b3932db7cfcf1b3f998f4e7abdb000665e283b8e",
+  "launcher_path": "runtime/v5_endpoint_recovery_protocol174_r3/task04_v5_endpoint_recovery_launcher_protocol174_r3.py",
+  "launcher_sha256": "56132accfd8f4e4ffe66a4c6da30f7ac1ebc04f549492d10a274cdff3406718f",
+  "input_manifest_raw_sha256": "991ff044a2170ab503f38e479a7c2b83364cb11c7ddc8401a7cb24a41871e786",
+  "input_digest_raw_sha256": "6a7d2e82d5d4837bb5a758a3f5b950c64d41a65f8ab12b1d59ea8f3de96064b3",
+  "failure": {
+    "stage": "Protocol174 verify_inputs before TASK03 evaluator preflight subprocess",
+    "exit_code": 2,
+    "error": "Protocol174 preclaim fail-closed counters are not all zero",
+    "finding": "The historical Protocol173 fail-closed record has all counters equal to integer zero. Its counters map contains additional zero-valued fields beyond the four core fields; r3 incorrectly required exact dictionary equality.",
+    "validator_expected_exact_map": {
+      "model_calls": 0,
+      "optimizer_updates": 0,
+      "critic_calls": 0,
+      "teacher_forwards": 0
+    },
+    "actual_counters": {
+      "model_calls": 0,
+      "generation_requests": 0,
+      "training_rollouts": 0,
+      "optimizer_updates": 0,
+      "critic_calls": 0,
+      "teacher_forwards": 0,
+      "endpoint_trajectories": 0,
+      "blind_evaluations": 0,
+      "terminal_bench_trajectories": 0
+    },
+    "historical_fail_closed_record_raw_sha256": "e1f098100df958f590de03ede4b2d177ece180d01581f468c1fb65929929af6f",
+    "evaluator_subprocess_started": false
+  },
+  "observation": {
+    "interval_start_utc": "2026-10-01T07:51:43Z",
+    "subsequent_fresh_audit_utc": "2026-10-01T07:56:44Z",
+    "exact_failure_timestamp_emitted": false,
+    "endpoint_root_absent": true,
+    "endpoint_claim_absent": true,
+    "authorization_absent": true,
+    "authorization_candidate_absent": true,
+    "task03_evaluator_preflight_absent": true,
+    "protocol174_preflight_attestation_absent": true
+  },
+  "counters": {
+    "model_calls": 0,
+    "generation": 0,
+    "optimizer_updates": 0,
+    "critic": 0,
+    "teacher": 0,
+    "evaluation": 0
+  },
+  "classification": "preclaim validator field-contract false positive; no scientific/runtime execution"
+}

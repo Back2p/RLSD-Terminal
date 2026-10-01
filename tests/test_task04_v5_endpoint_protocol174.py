@@ -27,9 +27,9 @@ def load_module(name: str, path: Path):
     return module
 
 
-builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r3.py")
-wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r3.py")
-launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r3.py")
+builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r4.py")
+wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r4.py")
+launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r4.py")
 
 
 def frozen_manifest():
@@ -117,9 +117,9 @@ def valid_summary(rows):
 class Protocol174ModelFreeTests(unittest.TestCase):
     def test_all_sources_parse_and_have_no_model_runtime_imports(self):
         for path in (
-            HERE / "task04_v5_build_compatibility_copy_protocol174_r3.py",
-            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r3.py",
-            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r3.py",
+            HERE / "task04_v5_build_compatibility_copy_protocol174_r4.py",
+            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r4.py",
+            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r4.py",
         ):
             source = path.read_text(encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
@@ -282,6 +282,26 @@ class Protocol174ModelFreeTests(unittest.TestCase):
                 launcher.verify_file_inventory(
                     {"files": rows}, source_root, target_root, target_config_sha
                 )
+
+    def test_protocol173_fail_closed_allows_additional_zero_counters_only(self):
+        record = {
+            "status": "TASK04_V5_U10_ENDPOINT_FAIL_CLOSED_PRECLAIM_INTEGRITY_MISMATCH",
+            "counters": {
+                "model_calls": 0, "optimizer_updates": 0, "critic_calls": 0, "teacher_forwards": 0,
+                "generation_requests": 0, "training_rollouts": 0, "endpoint_trajectories": 0,
+                "blind_evaluations": 0, "terminal_bench_trajectories": 0,
+            },
+        }
+        launcher.validate_protocol173_zero_counters(record)
+        bad = json.loads(json.dumps(record))
+        bad["counters"]["endpoint_trajectories"] = 1
+        with self.assertRaises(RuntimeError):
+            launcher.validate_protocol173_zero_counters(bad)
+        missing = json.loads(json.dumps(record))
+        del missing["counters"]["critic_calls"]
+        with self.assertRaises(RuntimeError):
+            launcher.validate_protocol173_zero_counters(missing)
+
 
     def test_builder_rejects_old_inventory_schema(self):
         inventory = {"schema": "TASK04_V5_U10_EXPORT_INVENTORY_V1", "status": "TASK04_V5_U10_EXPORT_INVENTORY_FROZEN"}

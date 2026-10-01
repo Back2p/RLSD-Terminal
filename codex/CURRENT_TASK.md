@@ -1,15 +1,29 @@
-# Protocol174 sealed inputs prepared — 2026-10-01 07:51 UTC
+# Protocol174 r4 preflight counter-contract repair — 2026-10-01 08:00 UTC
 
-The r3 compatibility builder now succeeds after the provenance-digest fix. The verified compatibility root and provenance are in place, with 17/17 source/target files checked and the architecture-only config change validated. The source U10 inventory remains 17/17 at raw SHA `9e9832dcf6bfd590b2f97bb903801f093673aed3f5e1fa3ea01444c85b252bf8` / canonical SHA `cd49e536afa81382ea97202a06ab8122804436d6f89ef70cdf6d20d1de157b3c`.
+The Protocol174 r3 model-free `--preflight` stopped in `verify_inputs()`, before the pinned TASK03 evaluator subprocess. The r3 validator compared the historical Protocol173 counter map for exact dictionary equality with only four keys. The immutable Protocol173 record actually contains nine counters, all integer zero; extra zero-valued fields caused a false block. No TASK03 preflight file or Protocol174 preflight attestation was created. The failure record is preserved at `preflight_r3_fail_closed.json`; r3 sealed inputs and the r3 failure remain unchanged.
 
-The r3 launcher completed Protocol174 `--seal-inputs` on `lh4090-node031`; it recorded a fresh host audit and sealed:
-- input manifest raw SHA256: `991ff044a2170ab503f38e479a7c2b83364cb11c7ddc8401a7cb24a41871e786`
-- input manifest canonical SHA256: `61405be2735924e2fb82cbb56c97b53a29ffb239cfcff8cc944a1ce4979865f4`
-- input digest raw SHA256: `6a7d2e82d5d4837bb5a758a3f5b950c64d41a65f8ab12b1d59ea8f3de96064b3`
+The source repair is preclaim-only and evidence-contract preserving:
+- require `model_calls`, `optimizer_updates`, `critic_calls`, and `teacher_forwards` to exist;
+- require every counter in the historical counter map to be an integer zero (so no additional nonzero key is ignored);
+- preserve r3 sealed-input files and use a new immutable `sealed_inputs_r4/` manifest/digest binding the r4 launcher.
 
-Seal-time snapshot (2026-10-01 07:51:43 UTC): host correct; free disk **1,314,328,158,208 bytes**, guard **1,100,000,000,000**, margin **214,328,158,208**; eight RTX 4090s idle; no conflicting TASK03/TASK04 processes; endpoint root and claim root absent.
+Versioned r4 source candidate is deployed on the server:
+- builder SHA256: `c9013b54a91bb78ceb3c2e25d84b609d492de1866c5f9f0ebace5c397f3b5d8f`
+- launcher SHA256: `29da8ad60732d90d1246a82c76fc405bffc0c559a8041355782b7793356b9426`
+- wrapper SHA256: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
+- corrected test candidate SHA256: `25baeae334ff7da1651f21060cdaa45a0fd2c361ecd42769cd3042b16a8c5c8c`
 
-This commit adds the exact sealed input manifest/digest to GitHub. After reverse verification, the next permitted step is the pinned evaluator's model-free preflight; it must leave endpoint root and claim absent and all counters zero. No authorization candidate is sealed or installed yet. No endpoint model call has occurred; model/generation/optimizer/critic/teacher/evaluation counters remain **0**.
+The pinned remote test suite passes **23/23** on the corrected test candidate and r4 source. An initial invocation of the first r4 test file failed only because its fixture still referenced r3 filenames; that harness path was corrected in the candidate test and the full suite then passed. No model/runtime import or model behavior occurred.
+
+The recorded r3 preflight failure shows:
+- evaluator subprocess started: **false**;
+- TASK03 evaluator preflight and Protocol174 preflight attestation: absent;
+- endpoint/auth/auth-candidate/claim roots: absent;
+- all model/generation/optimizer/critic/teacher/evaluation counters: **0**.
+
+This commit records the r3 preflight block, adds the r4 source/test revision, and keeps the endpoint workflow preclaim. After reverse verification of the commit and exact server bytes, run r4 `--seal-inputs` into the new r4 input directory, then the model-free preflight. Do not install authorization or create the endpoint claim until the exact r4 preflight and all required evidence are committed/reverse-verified.
+
+---
 
 ---
 
