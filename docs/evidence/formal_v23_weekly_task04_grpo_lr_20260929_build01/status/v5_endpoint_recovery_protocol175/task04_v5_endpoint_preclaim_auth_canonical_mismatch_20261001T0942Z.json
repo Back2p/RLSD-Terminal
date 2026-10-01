@@ -1,0 +1,49 @@
+{
+  "schema": "TASK04_V5_ENDPOINT_PRECLAIM_BLOCK_PROTOCOL175_V1",
+  "status": "PRECLAIM_BLOCKED_CLAIM_NOT_CONSUMED",
+  "protocol": 175,
+  "observed_at_utc": "2026-10-01T09:59:06Z",
+  "dispatch_attempted_at_utc_approx": "2026-10-01T09:42:00Z",
+  "host": "lh4090-node031",
+  "source_commit_sha": "b47814c370ffc8e504c3b42c5c5f645aad7287ca",
+  "authorization_candidate_raw_sha256": "eb78d4e66ce23e20e2bfa06e35a52f09d56487dbc5a3281998dedbefd625383c",
+  "authorization_candidate_canonical_sha256": "618f9f2f2b397a4b062d54eab62bac4d80caa58a823f22706274165fc6d5a149",
+  "error": "RuntimeError: Protocol175 authorization canonical SHA mismatch",
+  "failure_layer": "preclaim authorization digest return-value contract",
+  "claim_consumed": false,
+  "evaluator_started": false,
+  "endpoint_root_present": false,
+  "artifacts_present": {
+    "ready": false,
+    "dispatch_log": false,
+    "claim": false,
+    "result": false,
+    "summary": false,
+    "trajectories": false
+  },
+  "host_snapshot": {
+    "disk_free_bytes": 1314327236608,
+    "disk_guard_bytes": 1100000000000,
+    "disk_margin_bytes": 214327236608,
+    "gpus": [
+      {"index": 0, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 1, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 2, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 3, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 4, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 5, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 6, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 7, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0}
+    ],
+    "unrelated_process_observed": "tmux session aw_tb_20260901 invoking start_agentworld_vllm.sh; left untouched; no GPU memory observed"
+  },
+  "counters": {
+    "model_calls": 0,
+    "generation": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "evaluation_trajectories": 0
+  },
+  "decision": "preserve this preclaim attempt; source repair requires new source-commit namespace and new descriptor/rehearsal/authorization; do not reuse prior source authorization"
+}

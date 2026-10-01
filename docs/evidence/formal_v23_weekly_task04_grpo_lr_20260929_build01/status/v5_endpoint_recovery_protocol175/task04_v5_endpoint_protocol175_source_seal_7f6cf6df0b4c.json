@@ -1,0 +1,33 @@
+{
+  "schema": "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_SEAL_V1",
+  "status": "TASK04_V5_ENDPOINT_PROTOCOL175_SOURCE_REVERSE_VERIFIED",
+  "repository": "Back2p/RLSD-Terminal",
+  "branch": "main",
+  "source_commit_sha": "7f6cf6df0b4c939cb48d50da10f2027b4ce09e6d",
+  "files": {
+    "protocol": {
+      "server_filename": "Protocol175.md",
+      "sha256": "20024581d34113691a331d1bf75bbeb81047bf84877409b9836f92c7a99388c8"
+    },
+    "launcher": {
+      "server_filename": "task04_v5_endpoint_recovery_launcher_protocol175.py",
+      "sha256": "f80eae7b7623f0f5d0a08d0f59e10e5bd2d63a3198c0d43f3e7168383d2635f7"
+    },
+    "armed_executor": {
+      "server_filename": "task04_v5_endpoint_armed_exec_protocol175.py",
+      "sha256": "599fb712927dd3bc0c720204106431ddf2c11d1bfc613029303aeacb048b373e"
+    },
+    "tests": {
+      "server_filename": "test_task04_v5_endpoint_protocol175.py",
+      "sha256": "ef58b6d750c11bd5a385635997c8e0e9994ccc83cfca12c73f3e09436e9c0848"
+    },
+    "p174_launcher": {
+      "server_filename": "task04_v5_endpoint_recovery_launcher_protocol174_r5.py",
+      "sha256": "33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679"
+    },
+    "p174_wrapper": {
+      "server_filename": "task04_v5_endpoint_recovery_dispatch_protocol174_r5.py",
+      "sha256": "6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835"
+    }
+  }
+}
