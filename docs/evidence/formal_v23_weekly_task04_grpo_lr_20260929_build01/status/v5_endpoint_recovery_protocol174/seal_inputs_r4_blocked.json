@@ -1,0 +1,34 @@
+{
+  "schema": "TASK04_V5_U10_ENDPOINT_RECOVERY_SEAL_INPUTS_BLOCKED_PROTOCOL174_R1",
+  "status": "TASK04_V5_U10_ENDPOINT_RECOVERY_SEAL_INPUTS_BLOCKED_NO_MODEL_ACTIVITY",
+  "protocol": 174,
+  "source_main": "2b522d1e32f47b762a08af35eb04ab551250ee2d",
+  "launcher_sha256": "29da8ad60732d90d1246a82c76fc405bffc0c559a8041355782b7793356b9426",
+  "attempt": {
+    "command": "pinned_python task04_v5_endpoint_recovery_launcher_protocol174_r4.py --seal-inputs",
+    "result": "TASK04_V5_U10_ENDPOINT_RECOVERY_PROTOCOL174_BLOCKED: RuntimeError: Protocol174 bound input missing or symlinked (compatibility_builder): /mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/v5_endpoint_recovery_protocol174_r3/task04_v5_build_compatibility_copy_protocol174_r4.py",
+    "stage": "expected input binding-hash calculation before sealed-input staging directory creation",
+    "evaluator_subprocess_started": false
+  },
+  "observed_interval_utc": [
+    "2026-10-01T08:02:27Z",
+    "2026-10-01T08:03:52Z"
+  ],
+  "files": {
+    "r3_sealed_inputs_preserved": true,
+    "r4_input_root_created": false,
+    "r5_input_root_absent_at_audit": true,
+    "task03_preflight_absent": true,
+    "protocol174_preflight_attestation_absent": true,
+    "compatibility_root_verified": true
+  },
+  "counters": {
+    "model_calls": 0,
+    "generation": 0,
+    "optimizer_updates": 0,
+    "critic": 0,
+    "teacher": 0,
+    "evaluation": 0
+  },
+  "classification": "preclaim versioned path mismatch; no scientific or model/runtime execution"
+}

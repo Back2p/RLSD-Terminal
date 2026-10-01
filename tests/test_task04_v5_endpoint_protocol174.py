@@ -27,9 +27,9 @@ def load_module(name: str, path: Path):
     return module
 
 
-builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r4.py")
-wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r4.py")
-launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r4.py")
+builder = load_module("task04_p174_builder_test", HERE / "task04_v5_build_compatibility_copy_protocol174_r5.py")
+wrapper = load_module("task04_p174_wrapper_test", HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r5.py")
+launcher = load_module("task04_p174_launcher_test", HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r5.py")
 
 
 def frozen_manifest():
@@ -117,9 +117,9 @@ def valid_summary(rows):
 class Protocol174ModelFreeTests(unittest.TestCase):
     def test_all_sources_parse_and_have_no_model_runtime_imports(self):
         for path in (
-            HERE / "task04_v5_build_compatibility_copy_protocol174_r4.py",
-            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r4.py",
-            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r4.py",
+            HERE / "task04_v5_build_compatibility_copy_protocol174_r5.py",
+            HERE / "task04_v5_endpoint_recovery_dispatch_protocol174_r5.py",
+            HERE / "task04_v5_endpoint_recovery_launcher_protocol174_r5.py",
         ):
             source = path.read_text(encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
@@ -301,6 +301,15 @@ class Protocol174ModelFreeTests(unittest.TestCase):
         del missing["counters"]["critic_calls"]
         with self.assertRaises(RuntimeError):
             launcher.validate_protocol173_zero_counters(missing)
+
+
+    def test_r5_launcher_binds_its_builder_wrapper_and_input_root_to_r5(self):
+        runtime = launcher.TASK04_ROOT / "runtime/v5_endpoint_recovery_protocol174_r5"
+        self.assertEqual(launcher.COMPATIBILITY_BUILDER, runtime / "task04_v5_build_compatibility_copy_protocol174_r5.py")
+        self.assertEqual(launcher.RECOVERY_WRAPPER, runtime / "task04_v5_endpoint_recovery_dispatch_protocol174_r5.py")
+        self.assertEqual(launcher.INPUTS_DIR.name, "sealed_inputs_r5")
+        self.assertIn("_r5.json", launcher.INPUT_MANIFEST.name)
+        self.assertIn("_r5_sha256.json", launcher.INPUT_DIGEST.name)
 
 
     def test_builder_rejects_old_inventory_schema(self):

@@ -1,27 +1,19 @@
-# Protocol174 r4 preflight counter-contract repair — 2026-10-01 08:00 UTC
+# Protocol174 r5 runtime-path repair — 2026-10-01 08:05 UTC
 
-The Protocol174 r3 model-free `--preflight` stopped in `verify_inputs()`, before the pinned TASK03 evaluator subprocess. The r3 validator compared the historical Protocol173 counter map for exact dictionary equality with only four keys. The immutable Protocol173 record actually contains nine counters, all integer zero; extra zero-valued fields caused a false block. No TASK03 preflight file or Protocol174 preflight attestation was created. The failure record is preserved at `preflight_r3_fail_closed.json`; r3 sealed inputs and the r3 failure remain unchanged.
+The r4 launcher unit suite passed, but the real `--seal-inputs` run failed before writing an input manifest: its builder/wrapper constants combined an r3 directory with r4 filenames. The r4 failure record is preserved at `seal_inputs_r4_blocked.json`. The r3 sealed inputs remain unchanged; neither `sealed_inputs_r4` nor any evaluator/preflight output was created. No model/runtime activity occurred.
 
-The source repair is preclaim-only and evidence-contract preserving:
-- require `model_calls`, `optimizer_updates`, `critic_calls`, and `teacher_forwards` to exist;
-- require every counter in the historical counter map to be an integer zero (so no additional nonzero key is ignored);
-- preserve r3 sealed-input files and use a new immutable `sealed_inputs_r4/` manifest/digest binding the r4 launcher.
+A versioned r5 candidate now binds builder, launcher, wrapper, and input paths consistently under `runtime/v5_endpoint_recovery_protocol174_r5/` and `sealed_inputs_r5/`. It includes an executable regression asserting all three paths and the r5 input-root identity. The counter validator still requires the four core counters and rejects every non-integer or nonzero value, while accepting additional integer-zero fields.
 
-Versioned r4 source candidate is deployed on the server:
-- builder SHA256: `c9013b54a91bb78ceb3c2e25d84b609d492de1866c5f9f0ebace5c397f3b5d8f`
-- launcher SHA256: `29da8ad60732d90d1246a82c76fc405bffc0c559a8041355782b7793356b9426`
-- wrapper SHA256: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
-- corrected test candidate SHA256: `25baeae334ff7da1651f21060cdaa45a0fd2c361ecd42769cd3042b16a8c5c8c`
+The pinned remote suite passes **24/24** on the exact deployed r5 candidate. Deployed SHA256s:
+- builder: `c9013b54a91bb78ceb3c2e25d84b609d492de1866c5f9f0ebace5c397f3b5d8f`
+- launcher: `33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679`
+- wrapper: `6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835`
+- test candidate: `64477151604b4780dd85d361281910b1ff3e733bdc6145dc51e9f3d3aaf2c36c`
+- preserved r4 failure record: `3189e260c8abcd17dc6a739f0d105bb4ce0c5489b31ea0fb0cee6ddd01136536`
 
-The pinned remote test suite passes **23/23** on the corrected test candidate and r4 source. An initial invocation of the first r4 test file failed only because its fixture still referenced r3 filenames; that harness path was corrected in the candidate test and the full suite then passed. No model/runtime import or model behavior occurred.
+This commit adds the r5 source/test and the exact r4 seal-input failure record. After GitHub reverse verification, run r5 `--seal-inputs` into its new path; do not touch r3 inputs. Then proceed only if the manifest and subsequent model-free preflight pass and are reverse-verified. No endpoint authorization, endpoint claim, evaluator preflight, or endpoint evaluation exists yet; model/generation/optimizer/critic/teacher/evaluation counters remain **0**.
 
-The recorded r3 preflight failure shows:
-- evaluator subprocess started: **false**;
-- TASK03 evaluator preflight and Protocol174 preflight attestation: absent;
-- endpoint/auth/auth-candidate/claim roots: absent;
-- all model/generation/optimizer/critic/teacher/evaluation counters: **0**.
-
-This commit records the r3 preflight block, adds the r4 source/test revision, and keeps the endpoint workflow preclaim. After reverse verification of the commit and exact server bytes, run r4 `--seal-inputs` into the new r4 input directory, then the model-free preflight. Do not install authorization or create the endpoint claim until the exact r4 preflight and all required evidence are committed/reverse-verified.
+---
 
 ---
 
