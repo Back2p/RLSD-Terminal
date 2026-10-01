@@ -1,0 +1,215 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime/v5_endpoint_recovery_protocol174_r5/task04_v5_endpoint_recovery_dispatch_protocol174_r5.py",
+    "--condition",
+    "TASK04_GRPO_LR_LOW_U10",
+    "--run-eval"
+  ],
+  "condition": "TASK04_GRPO_LR_LOW_U10",
+  "cwd": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01",
+  "descriptor_filename": "TASK04_V5_ENDPOINT_EXECUTION_DESCRIPTOR_PROTOCOL175_b47814c370ff.json",
+  "descriptor_sha256": "a83e8240377118e580bab45d97a0084c94ef1703b15c100015c3dcd6bfb4ba98",
+  "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+  "endpoint_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint",
+  "endpoint_trajectories": 0,
+  "environment_metadata": {
+    "canonical_sha256": "04ef6821bcfa25fd60cda3ead78789d0d07639442f980b9750174f556b8b8036",
+    "entries": {
+      "DBUS_SESSION_BUS_ADDRESS": {
+        "byte_length": 28,
+        "sha256": "7bf3e155d4a5db4c2f95b9e40d55d5c08481676d8287a18a5cf14850191244fd"
+      },
+      "HOME": {
+        "byte_length": 13,
+        "sha256": "b42afb6dbcdde023cdb501aaa0fa82a5554acc3cf32e5b801af4721f44a61a95",
+        "value": "/mnt/data/ywj"
+      },
+      "LANG": {
+        "byte_length": 11,
+        "sha256": "65ce8c93514741c928d27fcdbe7b0a754dfcaebcb2292111cd60305dc983f51f",
+        "value": "en_US.UTF-8"
+      },
+      "LC_ALL": {
+        "byte_length": 7,
+        "sha256": "99fed2d548c2eb1022f4067f97fe838a2c3ea60ee0e0f53086788505c3ababad",
+        "value": "C.UTF-8"
+      },
+      "LC_CTYPE": {
+        "byte_length": 7,
+        "sha256": "99fed2d548c2eb1022f4067f97fe838a2c3ea60ee0e0f53086788505c3ababad"
+      },
+      "LOGNAME": {
+        "byte_length": 3,
+        "sha256": "24f578d5fe4ca348e6a726f0167fc8fbf3d4c79bd94512b9818696e474dbdc85"
+      },
+      "MOTD_SHOWN": {
+        "byte_length": 3,
+        "sha256": "ee96e48ac867ab59efb688ad1eaef6ef54d06bc565785570164bd9bbb03d67e3"
+      },
+      "PATH": {
+        "byte_length": 98,
+        "sha256": "f5a00065660f4ba15c80ff30175de9613f3def42dfbb702d707014bc162fe79c",
+        "value": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
+      },
+      "PWD": {
+        "byte_length": 13,
+        "sha256": "b42afb6dbcdde023cdb501aaa0fa82a5554acc3cf32e5b801af4721f44a61a95"
+      },
+      "PYTHONPATH": {
+        "byte_length": 959,
+        "sha256": "91011cd9a2a02e40237d5500463523d028364322db365ea01db238a8be17b7c1",
+        "value": "/mnt/data/ywj/formal_v23_task04_transport170/protocol172_v5_execution_3d9f43c1e18fae2da0caf85088fff5311f92f649/docs/evidence/formal_v23_weekly_task04_grpo_lr_20260929_build01/runtime:/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime:/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/terminal_overlay:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/row_alignment_recovery_143_v1/skyrl-train:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts:/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src:/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train:/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+      },
+      "PYTHONUNBUFFERED": {
+        "byte_length": 1,
+        "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "value": "1"
+      },
+      "PYTORCH_CUDA_ALLOC_CONF": {
+        "byte_length": 24,
+        "sha256": "508ccad36b1d6dedbe52323b670765e18fbd395e5314ca573181e730858f06fb",
+        "value": "expandable_segments:True"
+      },
+      "SHELL": {
+        "byte_length": 9,
+        "sha256": "b1fd29aea4dad2af84fad34e1f3c7fc8e2b7844731f14944381baeb581c333b6"
+      },
+      "SHLVL": {
+        "byte_length": 1,
+        "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+      },
+      "SSH_CLIENT": {
+        "byte_length": 21,
+        "sha256": "5b2c4d6bf2ede64b019f8a92fd2bdd55a85e28066b0cbc1f4dfc430a0ff836d4"
+      },
+      "SSH_CONNECTION": {
+        "byte_length": 33,
+        "sha256": "0e4f70093fbaae3b2c9efc577da6106dda5774a9e40bc42ad4e78a3f51f0b34a"
+      },
+      "TASK03_TRAINER_SOURCE": {
+        "byte_length": 102,
+        "sha256": "00e48f718ed67d70b1bcd45253fbd41a0ddec6bef4b5e71a8c650a3e3654d353",
+        "value": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/runtime/turn_credit_pilot_train.py"
+      },
+      "TASK04_LR_ARM": {
+        "byte_length": 6,
+        "sha256": "ea09b53c61bfb3738c4b9f4ee36d0bb77da586a22b90498b979a6f94ef594ad0",
+        "value": "LR-LOW"
+      },
+      "USER": {
+        "byte_length": 3,
+        "sha256": "24f578d5fe4ca348e6a726f0167fc8fbf3d4c79bd94512b9818696e474dbdc85"
+      },
+      "XDG_RUNTIME_DIR": {
+        "byte_length": 14,
+        "sha256": "f9a12c6caeda3de448751cd1c12f3950f28a2b9560621c6a98c71ed962964b87"
+      },
+      "XDG_SESSION_CLASS": {
+        "byte_length": 4,
+        "sha256": "04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb"
+      },
+      "XDG_SESSION_ID": {
+        "byte_length": 5,
+        "sha256": "eb014cc984457240e798645d9f5e15cd83b5b1735a8df741a406a421f6991822"
+      },
+      "XDG_SESSION_TYPE": {
+        "byte_length": 3,
+        "sha256": "544996b31a8aa7a9e58ab3f43eacffd8510d1cc7cb1d3404bf9caaea638bda99"
+      },
+      "_": {
+        "byte_length": 53,
+        "sha256": "b45723687869cf83e5b3ae4ea3d2968b550053ea4c464d4fb052e186fe672ed1"
+      }
+    },
+    "keys": [
+      "DBUS_SESSION_BUS_ADDRESS",
+      "HOME",
+      "LANG",
+      "LC_ALL",
+      "LC_CTYPE",
+      "LOGNAME",
+      "MOTD_SHOWN",
+      "PATH",
+      "PWD",
+      "PYTHONPATH",
+      "PYTHONUNBUFFERED",
+      "PYTORCH_CUDA_ALLOC_CONF",
+      "SHELL",
+      "SHLVL",
+      "SSH_CLIENT",
+      "SSH_CONNECTION",
+      "TASK03_TRAINER_SOURCE",
+      "TASK04_LR_ARM",
+      "USER",
+      "XDG_RUNTIME_DIR",
+      "XDG_SESSION_CLASS",
+      "XDG_SESSION_ID",
+      "XDG_SESSION_TYPE",
+      "_"
+    ]
+  },
+  "environment_sha256": "04ef6821bcfa25fd60cda3ead78789d0d07639442f980b9750174f556b8b8036",
+  "executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "host_audit": {
+    "allowed_pids": [
+      1409684
+    ],
+    "conflicting_processes": [],
+    "disk_free_bytes": 1314327310336,
+    "disk_guard_bytes": 1100000000000,
+    "disk_margin_bytes": 214327310336,
+    "endpoint_root_absent": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      }
+    ],
+    "host": "lh4090-node031",
+    "observed_at_utc": "2026-10-01T09:30:55Z"
+  },
+  "model_calls": 0,
+  "model_path": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/lr_low_recovery169_v5_update10/policy",
+  "private_environment_values_uploaded": false,
+  "schema": "TASK04_V5_ENDPOINT_EXECUTION_DESCRIPTOR_PROTOCOL175_PUBLIC_V1",
+  "source_commit_sha": "b47814c370ffc8e504c3b42c5c5f645aad7287ca",
+  "status": "TASK04_V5_ENDPOINT_EXECUTION_DESCRIPTOR_PROTOCOL175_PUBLIC_HASH_SEALED",
+  "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
+}
