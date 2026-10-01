@@ -1,3 +1,18 @@
+# Protocol174 endpoint-only authorization candidate sealed — 2026-10-01 08:19 UTC
+
+After the r5 model-free preflight passed and its records were committed/reverse-verified at `e0a979f0a77a41296f45bce6952602ae48316a04`, the exact r5 launcher sealed a LOW-only endpoint authorization candidate on `lh4090-node031` at `2026-10-01T08:19:21Z`. This is an authorization candidate, not yet installed; no endpoint claim or evaluator run exists.
+
+- Candidate status: `TASK04_V5_U10_ENDPOINT_RECOVERY_AUTHORIZED_PROTOCOL174`; scope: `one_frozen_endpoint_evaluation_only`; condition: `TASK04_GRPO_LR_LOW_U10`.
+- Frozen budget: 40 canonical trajectories, H8, one endpoint evaluation; training, training rollouts, optimizer, critic, teacher, HIGH, retry, blind, and Terminal-Bench are all forbidden.
+- Candidate raw SHA256: `9c13f4e6344744c488e8bcf30ebc1767f425a8c02693bf2871e01d98b78adb22`; canonical SHA256: `5bac94731bc8a73b1b74eacc5c149cb569faeb15a700eb9ab222e81eefd25058`.
+- Candidate digest sidecar raw SHA256: `be5ced070e5ab0ac8ea05324f9197e430efe2e10f81f6b0358d857329e8e83f8`.
+- Host snapshot: disk free `1314327621632` bytes, guard `1100000000000`, margin `214327621632`; eight RTX4090 GPUs at 0 MiB; no conflicting TASK03/TASK04 process.
+- Claim root and endpoint root were absent at candidate sealing. Model/generation/optimizer/critic/teacher/evaluation counters remain zero.
+
+The candidate, digest sidecar, and this status are being committed and reverse-verified before installation. After that, install only the exact verified authorization bytes, perform the final fresh pre-dispatch audit, then use the single authorized dispatch. No second dispatch or retry.
+
+---
+
 # Protocol174 r5 model-free evaluator preflight PASS — 2026-10-01 08:11 UTC
 
 The r5 sealed-input manifest/digest and CURRENT_TASK were committed and reverse-verified at `dc36ef8e59faf95c0943d75641ff8d0dd5084d7b`. The exact r5 launcher `--preflight` completed on `lh4090-node031` at `2026-10-01T08:11:49Z`.

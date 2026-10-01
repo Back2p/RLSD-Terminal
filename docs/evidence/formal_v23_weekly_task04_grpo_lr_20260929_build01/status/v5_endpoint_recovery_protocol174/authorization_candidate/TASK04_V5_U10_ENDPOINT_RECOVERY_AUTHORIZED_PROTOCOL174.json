@@ -1,0 +1,114 @@
+{
+  "binding_hashes": {
+    "compatibility_builder_sha256": "c9013b54a91bb78ceb3c2e25d84b609d492de1866c5f9f0ebace5c397f3b5d8f",
+    "compatibility_provenance_sha256": "aeda4e25b0b751baa8076433e279b03d79eecc5f4aa48cf87ef9c0e84abe3a63",
+    "endpoint_manifest_sha256": "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216cfc4c0edd3d5d1dc0a1864",
+    "input_digest_raw_sha256": "e5b715605676aebb2926a36376731e293439fd1d718b6865736da6494b870fdb",
+    "input_manifest_canonical_sha256": "975a9a0707083e0170976ae39fae124444ad28865c9625fc051c79235af0c2d6",
+    "input_manifest_raw_sha256": "ea6c60a04b08da4c2d0d31ac64e79fc5f981d4a56ce80657ab2e0c707a6d29aa",
+    "pinned_python_sha256": "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526",
+    "preflight_attestation_sha256": "60d7edc9009f740e09a05e9069fb8ec38879f1ec09461b29240913704616134e",
+    "protocol172_document_sha256": "7c4af73ffe733cb6ef2a5e70c4e4d5bcd895099606e36f23bdc326324de61a86",
+    "protocol172_training_closeout_sha256": "eb8eeb5c33b730275e53e957b87f8acf6b74535ce549db1dfd3640dc78041fd7",
+    "protocol173_document_sha256": "d8bc7ea35ea731942fa6f7a9284ffe28073b5068552e7387163078b150b426e3",
+    "protocol173_fail_closed_sha256": "e1f098100df958f590de03ede4b2d177ece180d01581f468c1fb65929929af6f",
+    "protocol173_inventory_digest_sha256": "7ebda1041cd30729d68eb27f140de05207026176d6eb8c1051fb9a0b895f9c88",
+    "protocol173_inventory_sha256": "ce9da8e14f69539cf475e8f93ade96ef7a6a5316e8c15ee41ccb8c1965ca143b",
+    "protocol174_document_sha256": "b0bf744f88506c6a3ba5200272cd0d5428f875d2ea62ddcc26e6461a04ca84e9",
+    "protocol174_erratum_sha256": "e565c509152df29294902a4fbdfecbd3e93679e6d56c3570b63213fa9c48b932",
+    "recovery_launcher_sha256": "33e587708169a95b45145126ee139a83ea0a607eed64c4ee14538b1a463a6679",
+    "recovery_wrapper_sha256": "6d65404312f97e327b644d94801cf95c01af895a5d6956f8d9aee54ff858d835",
+    "runtime_environment_builder_sha256": "eec118487f8186dabab41e5867df01dec6111ea02cbac681262329566b121870",
+    "runtime_environment_contract_sha256": "abadc6027bdf6b3df034f5f5c18f4684a378b348e76d59a4d7b936b35fffc673",
+    "task03_evaluator_preflight_sha256": "edea635221fc8e221a078ab8546acdc6aa29623c7566c821af287edd8dd31e2a",
+    "task03_evaluator_sha256": "f93b649863b0c9707d64cb61b7ddfdeade274ffd2c3ff5159d5dfb75d8db0476",
+    "training_authorization_sha256": "11a1d1f83ea46d32618b847de988bb62bd0bf3a22e2cc944be382c37fcac0a4d",
+    "training_dispatch_claim_sha256": "b4ee9006fbca43024e31e78ed5024036a31e9fd820b3bbe367f4c19e14916461",
+    "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "u10_inventory_digest_sha256": "d400628913f5991aaad78ae21a35a9393d785e928f2efcf5a6283b30cad6e9e8",
+    "u10_inventory_sha256": "9e9832dcf6bfd590b2f97bb903801f093673aed3f5e1fa3ea01444c85b252bf8"
+  },
+  "budget": {
+    "canonical_trajectories": 40,
+    "endpoint_evaluations": 1,
+    "horizon_turns": 8
+  },
+  "condition": "TASK04_GRPO_LR_LOW_U10",
+  "forbidden_or_zero": {
+    "blind": false,
+    "critic": false,
+    "high": false,
+    "optimizer_updates": false,
+    "resume": false,
+    "retry": false,
+    "teacher": false,
+    "terminal_bench": false,
+    "training": false,
+    "training_dispatch": false,
+    "training_rollouts": false
+  },
+  "host_snapshot": {
+    "claim_root_absent": true,
+    "conflicting_processes": [],
+    "disk_free_bytes": 1314327621632,
+    "disk_guard_bytes": 1100000000000,
+    "disk_margin_bytes": 214327621632,
+    "endpoint_root_absent": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090"
+      }
+    ],
+    "host": "lh4090-node031",
+    "observed_at_utc": "2026-10-01T08:19:21Z"
+  },
+  "paths": {
+    "claim_root_pattern": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/status/v5_endpoint_recovery_protocol174/claims/AUTH_SHA256_PREFIX",
+    "condition": "TASK04_GRPO_LR_LOW_U10",
+    "endpoint_manifest": "/mnt/data/ywj/formal_v23_weekly_task03_grpo_length_20260928_build04/manifests/task03_eval_manifest.json",
+    "endpoint_root": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5_endpoint",
+    "model": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/compat/lr_low_recovery169_v5_update10/policy",
+    "source_u10_export": "/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01/runs/lr_low_recovery169_v5/exports/global_step_10/policy"
+  },
+  "protocol": 174,
+  "schema": "TASK04_V5_U10_ENDPOINT_RECOVERY_AUTH_PROTOCOL174_V1",
+  "scope": "one_frozen_endpoint_evaluation_only",
+  "status": "TASK04_V5_U10_ENDPOINT_RECOVERY_AUTHORIZED_PROTOCOL174"
+}
