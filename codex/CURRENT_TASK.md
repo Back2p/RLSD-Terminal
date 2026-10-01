@@ -1,3 +1,15 @@
+## Protocol174 forensic artifacts — PASS
+
+Fresh server-side forensic correction evidence was created with exclusive-create and fsync, then the corrected U10 inventory was independently requalified against the original export: **17/17 size/SHA/file-set PASS**, no symlinks, total 32,778,904,174 bytes. The only historical record defect is the invalid 62-character `special_tokens_map.json` value; the independently corroborated actual value and omission are documented in the Protocol174 erratum.
+
+- Erratum raw SHA256: `e565c509152df29294902a4fbdfecbd3e93679e6d56c3570b63213fa9c48b932`
+- Corrected inventory raw SHA256: `9e9832dcf6bfd590b2f97bb903801f093673aed3f5e1fa3ea01444c85b252bf8`
+- Corrected inventory canonical SHA256: `cd49e536afa81382ea97202a06ab8122804436d6f89ef70cdf6d20d1de157b3c`
+- Inventory digest sidecar raw SHA256: `d400628913f5991aaad78ae21a35a9393d785e928f2efcf5a6283b30cad6e9e8`
+
+No compatibility copy, endpoint authorization, Protocol174 claim, endpoint root, or evaluator invocation exists. All model-related counters remain zero. Next: commit these new records, reverse-fetch and verify them, then proceed with metadata-only compatibility preparation and fresh claim-free checks. The original Protocol172/173 evidence and U10 bytes remain untouched.
+---
+
 # CURRENT TASK — TASK04 V5 U10 endpoint recovery under Protocol174
 
 This active addendum supersedes Protocol173's terminal stop only for the independently authorized evidence-correction and one-shot endpoint-only path described in [Protocol174](/docs/174_TASK04_V5_U10_EVIDENCE_CORRECTION_AND_ENDPOINT_ONLY_RECOVERY.md). Protocol172 training remains closed and immutable; Protocol173 fail-closed evidence remains unchanged.

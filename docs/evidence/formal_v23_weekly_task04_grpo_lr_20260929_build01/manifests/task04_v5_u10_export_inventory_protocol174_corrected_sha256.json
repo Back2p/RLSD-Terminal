@@ -1,0 +1,9 @@
+{
+  "canonical_sha256": "cd49e536afa81382ea97202a06ab8122804436d6f89ef70cdf6d20d1de157b3c",
+  "file_count": 17,
+  "forensic_record_raw_sha256": "e565c509152df29294902a4fbdfecbd3e93679e6d56c3570b63213fa9c48b932",
+  "path": "task04_v5_u10_export_inventory_protocol174_corrected.json",
+  "protocol": "Protocol174",
+  "raw_sha256": "9e9832dcf6bfd590b2f97bb903801f093673aed3f5e1fa3ea01444c85b252bf8",
+  "schema": "TASK04_V5_U10_EXPORT_INVENTORY_DIGEST_PROTOCOL174_V1"
+}
