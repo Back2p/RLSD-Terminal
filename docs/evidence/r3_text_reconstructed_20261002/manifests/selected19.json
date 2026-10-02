@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_SELECTED19_BEFORE_R3_MATERIALIZATION",
+  "repository": "Back2p/RLSD-Terminal",
+  "base_commit": "ff0b7d9c29677f00e2ee6d634c2b17c5460ed285",
+  "scope": "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_SUPERVISION_DIAGNOSTIC",
+  "selection_rule": "N20 task order; frozen successful and every-turn-parser-valid candidate; earliest first environment-journal timestamp, rollout_id tie break; at most one per task; no refill, balancing, or outcome-based reselection",
+  "source_mix": {
+    "GRPO": 15,
+    "HINDSIGHT": 2,
+    "PURE_RLSD": 1,
+    "HINDSIGHT_RLSD": 1
+  },
+  "task_count": 19,
+  "candidate_source_ledger": "docs/evidence/r3_text_reconstructed_20261002/source/02_R3_SFT_候选选择账本与上下文预检_20261002.md",
+  "candidate_source_ledger_sha256": "246d218ace0ffe7703dd3c3576e70a00d12d9b10ffe3ebd395fd71b258fc5d10",
+  "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "entries": [
+    {"n20_order": 2, "task_id": "task_000000_1ae11682", "source_arm": "GRPO", "update": 1, "sample_index": 2, "rollout_id": "2d3c8e29d12c42bd89b583e80db60f5f", "turns": 2},
+    {"n20_order": 3, "task_id": "task_000000_7a8866ec", "source_arm": "GRPO", "update": 1, "sample_index": 1, "rollout_id": "8ac3eb82817845bf8912e750b0d4ad15", "turns": 8},
+    {"n20_order": 4, "task_id": "task_000000_d4f2a584", "source_arm": "GRPO", "update": 1, "sample_index": 0, "rollout_id": "77ac2cdefc1941c3a18a49ebce8b537d", "turns": 8},
+    {"n20_order": 5, "task_id": "task_000000_952b8148", "source_arm": "HINDSIGHT", "update": 2, "sample_index": 3, "rollout_id": "21875a03f7e04d239799c81b2337103c", "turns": 4},
+    {"n20_order": 6, "task_id": "task_000000_15ad2bda", "source_arm": "GRPO", "update": 2, "sample_index": 0, "rollout_id": "661012011ef64f07a8c0a100fd771bc0", "turns": 8},
+    {"n20_order": 7, "task_id": "task_000000_f4786414", "source_arm": "GRPO", "update": 2, "sample_index": 0, "rollout_id": "559dc7dbd348485ba6a43ba9e042a415", "turns": 4},
+    {"n20_order": 8, "task_id": "task_000000_4ad2b6d1", "source_arm": "GRPO", "update": 2, "sample_index": 0, "rollout_id": "d9d1bd2399864e02ba4228562bbb911d", "turns": 7},
+    {"n20_order": 9, "task_id": "task_000000_99eebca3", "source_arm": "GRPO", "update": 3, "sample_index": 0, "rollout_id": "aa76e9ca48f04750a6d8bcbeaa012273", "turns": 4},
+    {"n20_order": 10, "task_id": "task_000000_ed4f1aa3", "source_arm": "PURE_RLSD", "update": 3, "sample_index": 1, "rollout_id": "f6408d1180814a22b6fcc2e0fe417525", "turns": 8},
+    {"n20_order": 11, "task_id": "task_000000_08d6deda", "source_arm": "HINDSIGHT", "update": 3, "sample_index": 0, "rollout_id": "a2397611045047bb96b60adc7a22ea15", "turns": 6},
+    {"n20_order": 12, "task_id": "task_000000_cc48ff40", "source_arm": "GRPO", "update": 3, "sample_index": 2, "rollout_id": "6e4822085fc94b25880d3ced6eba3a63", "turns": 8},
+    {"n20_order": 13, "task_id": "task_000000_a01cdd99", "source_arm": "GRPO", "update": 4, "sample_index": 3, "rollout_id": "89529992ddf94d328012964cf5a19358", "turns": 8},
+    {"n20_order": 14, "task_id": "task_000000_1d4e5ca1", "source_arm": "GRPO", "update": 4, "sample_index": 1, "rollout_id": "fa0fce0a0e39487d8eed9168a7f1f342", "turns": 8},
+    {"n20_order": 15, "task_id": "task_000000_665388ba", "source_arm": "GRPO", "update": 4, "sample_index": 0, "rollout_id": "cc3a1bdb8e3b4cae9d26e48405cb8620", "turns": 3},
+    {"n20_order": 16, "task_id": "task_000000_3e3b1919", "source_arm": "GRPO", "update": 4, "sample_index": 0, "rollout_id": "6bce931dd83c4c55886332c2e44ee558", "turns": 6},
+    {"n20_order": 17, "task_id": "task_000000_4b4baeb2", "source_arm": "GRPO", "update": 5, "sample_index": 3, "rollout_id": "9be08f88cac04fcfbe5f8918b48dec2e", "turns": 4},
+    {"n20_order": 18, "task_id": "task_000000_6943a3e3", "source_arm": "HINDSIGHT_RLSD", "update": 5, "sample_index": 2, "rollout_id": "f20281b521814ee0bf8ece52a87e5fe7", "turns": 4},
+    {"n20_order": 19, "task_id": "task_000000_a539b78a", "source_arm": "GRPO", "update": 5, "sample_index": 3, "rollout_id": "b96a9661fbf74909a42e3866122c65ce", "turns": 4},
+    {"n20_order": 20, "task_id": "task_000000_bee558b4", "source_arm": "GRPO", "update": 5, "sample_index": 0, "rollout_id": "a48fc6fdb6d2489781b1b1e4bf329a59", "turns": 8}
+  ]
+}
