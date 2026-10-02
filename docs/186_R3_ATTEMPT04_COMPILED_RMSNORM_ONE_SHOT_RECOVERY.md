@@ -39,7 +39,11 @@ The existing `flash_attention_2` backend and `PYTORCH_CUDA_ALLOC_CONF=expandable
 - FP32 parameters/optimizer state; BF16 forward/backward and gradient reduction; FULL_SHARD FSDP; CPU parameter offload; non-reentrant activation checkpointing; no packing or truncation; final-only U15 export.
 - Paired endpoint: same frozen 40-key manifest, task/slot/seed mapping, evaluator, verifier, timeouts, decoding and source/SIF identities. No endpoint-based checkpoint selection.
 
-Required immutable identities: training JSONL `ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507`; training manifest `e3bd0a7db32c46d2454a76d2b9ac5c632efc18eddae4e63e03f52934d3b4336`; endpoint manifest `4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4`; model inventory `3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d`; model config `f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30`; R3 source commit `35cd6df836a0ded088a5f9dc01c8762868f8e60a`.
+Required immutable identities: training JSONL `ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507`; training manifest `e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336`; endpoint manifest `4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4`; model inventory `3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d`; model config `f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30`; R3 source commit `35cd6df836a0ded088a5f9dc01c8762868f8e60a`.
+
+### Prelaunch manifest-hash binding correction
+
+The first attempt04 `train-preflight` invocation stopped before any attempt04 status/run root or model activity. The executor and this document contained the same malformed 63-character training-manifest digest. The actual frozen manifest bytes, the tracked copy, and the already sealed `sft_train_preflight.json` all agree on the 64-character identity above. Protocol186 permits correction of a prelaunch engineering defect; only this digest literal is corrected. The selected examples, JSONL, manifest bytes, configuration, and all other scientific inputs remain unchanged. The rejected invocation is recorded in `docs/evidence/r3_text_reconstructed_20261002/sft_attempt04_compiled_rmsnorm/prelaunch_manifest_hash_gate_rejection.json`.
 
 ## Gates before attempt04
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -42,8 +44,21 @@ class R3SFTAttempt04CompiledRMSNormExecutorTests(unittest.TestCase):
     def test_attempt04_uses_only_the_frozen_r3_training_budget(self):
         self.assertEqual(executor.EXPECTED_R3_EXECUTION_COMMIT, "35cd6df836a0ded088a5f9dc01c8762868f8e60a")
         self.assertEqual(executor.EXPECTED_TRAINING_JSONL_SHA256, "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507")
-        self.assertEqual(executor.EXPECTED_TRAINING_MANIFEST_SHA256, "e3bd0a7db32c46d2454a76d2b9ac5c632efc18eddae4e63e03f52934d3b4336")
+        self.assertEqual(executor.EXPECTED_TRAINING_MANIFEST_SHA256, "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336")
         self.assertEqual(executor.EXPECTED_ENDPOINT_MANIFEST_SHA256, "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4")
+
+    def test_training_manifest_hash_matches_frozen_bytes_and_prior_preflight(self):
+        data_dir = (
+            Path(__file__).resolve().parents[1]
+            / "docs/evidence/r3_text_reconstructed_20261002/training_data/data"
+        )
+        manifest_bytes = (data_dir / "training_manifest.json").read_bytes()
+        manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+        preflight = json.loads((data_dir / "sft_train_preflight.json").read_text())
+
+        self.assertEqual(len(manifest_sha256), 64)
+        self.assertEqual(manifest_sha256, executor.EXPECTED_TRAINING_MANIFEST_SHA256)
+        self.assertEqual(preflight["training_manifest_sha256"], manifest_sha256)
 
     def test_allocator_contract_is_unchanged_and_strict(self):
         executor.require_allocator_environment(
