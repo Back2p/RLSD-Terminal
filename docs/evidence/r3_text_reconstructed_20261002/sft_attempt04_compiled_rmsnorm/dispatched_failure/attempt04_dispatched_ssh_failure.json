@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "R3_SFT_ATTEMPT04_DISPATCHED_FAIL_CLOSED",
+  "protocol": "Protocol186",
+  "branch": "research/r3-text-reconstructed-prep",
+  "source_commit_at_dispatch": "7d9021547e49591513e93b74d76ed58de1b4129e",
+  "executor_sha256": "c0f573f2d9355835f97236b5849d8913f65e09895bbb2f44fe80e8075fb16603",
+  "host": "lh4090-node031",
+  "dispatch": {
+    "started_utc": "2026-10-02T17:16:19.721380+00:00",
+    "transport": "ssh -o BatchMode=yes -p 56015 ywj@120.221.130.26",
+    "remote_command": "cd /mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source/repo && PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=/tmp/r3_attempt04_bundle/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source/repo/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source/repo/src /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node=4 --max_restarts=0 /tmp/r3_attempt04_bundle/scripts/r3_sft_attempt04_compiled_rmsnorm_executor.py train-run",
+    "stdout_observation": "The standard OMP_NUM_THREADS torchrun warning was emitted.",
+    "ssh_exit_code": 255,
+    "stderr": "Connection to 120.221.130.26 closed by remote host.",
+    "post_failure_snapshot_utc": "2026-10-02T17:22:58Z"
+  },
+  "immutable_run_started": {
+    "remote_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_attempt04_compiled_rmsnorm_seed17_3epoch/RUN_STARTED.json",
+    "sha256": "9236b6be4fa1e64ee186af4df284f2734e1d8fb6770bb13304a79faeecc83a30",
+    "copied_file_sha256": "9236b6be4fa1e64ee186af4df284f2734e1d8fb6770bb13304a79faeecc83a30",
+    "durable_start_marker_counters": {
+      "generation_requests": 0,
+      "optimizer_updates": 0,
+      "critic_calls": 0,
+      "teacher_forwards": 0,
+      "endpoint_trajectories": 0
+    }
+  },
+  "post_failure_read_only_audit": {
+    "hostname": "lh4090-node031",
+    "related_training_processes_found": 0,
+    "run_root_exists": true,
+    "run_root_files": ["RUN_STARTED.json"],
+    "endpoint_root_exists": false,
+    "status_root_files": [
+      "attempt_binding.json",
+      "training_launch_audit.json",
+      "training_preflight.json"
+    ],
+    "rank_model_load_attestations": "absent",
+    "model_load_or_forward_occurrence": "not established by durable post-dispatch evidence",
+    "gpu_snapshot": [
+      {"index": 0, "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 1, "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 2, "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 3, "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 4, "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 5, "memory_used_mib": 0, "utilization_percent": 0},
+      {"index": 6, "memory_used_mib": 0, "utilization_percent": 2},
+      {"index": 7, "memory_used_mib": 0, "utilization_percent": 2}
+    ],
+    "disk": {
+      "free_bytes": 1314166820864,
+      "reserve_bytes": 50000000000,
+      "projected_free_bytes": 1264166820864,
+      "guard_bytes": 1100000000000,
+      "margin_over_guard_bytes": 164166820864
+    }
+  },
+  "preserved_prior_attempt_hashes": {
+    "attempt01_run_started_sha256": "4fff90de9c7bbbdf22bbfab1123fadfcea146fb4c84a8870106ea00c70b2f57a",
+    "attempt02_run_started_sha256": "f915adb3062b87c7e0db58dae2a600f9d171fe403837ba754ebf75705f946eca",
+    "attempt03_run_started_sha256": "b0452434bd685c07e92c203d591e73e6f0dbf06be3bb4603aa01c03a1c6de0a7",
+    "attempt03_launcher_log_sha256": "7d5786e5ac0996b5941b8d6dc3ffddf1b560f02b74ac49ab38d5c92069f81941",
+    "attempt03_rank_attestations": {
+      "rank0.json": "7e50e0670651fc49cdb985cb5aa9546fca4f74ac706a6f8ce17ea076eeef9b26",
+      "rank1.json": "c3dd4f73681af3c052c808218991edd601af164a1fac08f6caa7d4e899677812",
+      "rank2.json": "29876aa471e8d091bcb1670f542ff2a56be7f0d04d37238f1abc2cf15bf4c1be",
+      "rank3.json": "ea9e98ac013c51d213b5ad5b6f1a5d33b40c3a23f80ef82ac2ad81bfef9ced14"
+    }
+  },
+  "disposition": {
+    "one_shot_consumed_at_dispatch": true,
+    "attempt04_closed": true,
+    "retry_resume_or_attempt05_permitted": false,
+    "endpoint_result": "NOT_AVAILABLE",
+    "cleanup_performed": false
+  }
+}
