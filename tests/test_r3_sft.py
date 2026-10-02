@@ -16,6 +16,7 @@ from terminal_rlsd.r3_sft import (
     GENERATION_MODE,
     LABEL_IGNORE_INDEX,
     build_projected_sft_examples,
+    canonical_sha,
     causal_next_token_targets,
     collate_action_only_batch,
     deterministic_epoch_batches,
@@ -33,6 +34,7 @@ sys.path.insert(0, str(_SCRIPTS_DIR))
 try:
     import r3_eval_endpoint
     import r3_freeze_endpoint_manifest
+    import r3_materialize_sft_data
     import r3_train_sft
 finally:
     sys.path.remove(str(_SCRIPTS_DIR))
@@ -92,6 +94,16 @@ def _candidate_row(task_id="t1", rollout_id="r1", update=2, sample=0):
 
 
 class R3SFTTests(unittest.TestCase):
+    def test_materializer_imports_shared_canonical_hash_contract(self):
+        value = {"b": "é", "a": [1, 2]}
+        expected = hashlib.sha256(
+            json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+                "utf-8"
+            )
+        ).hexdigest()
+        self.assertEqual(canonical_sha(value), expected)
+        self.assertEqual(r3_materialize_sft_data.canonical_sha(value), expected)
+
     def test_r3_storage_estimate_accounts_for_fp32_export_and_reserve(self):
         estimate = r3_train_sft.storage_estimate(
             {

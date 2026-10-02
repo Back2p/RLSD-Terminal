@@ -14,6 +14,8 @@ prompt-token parity.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+import json
 from operator import index as exact_integer
 import random
 from typing import Any, Callable, Mapping, Protocol, Sequence, TypeVar
@@ -24,6 +26,16 @@ from .provenance import TrajectoryProvenance, validate_provenance
 GENERATION_MODE = "template_default_no_override"
 PREFIX_ADD_GENERATION_PROMPT = False
 LABEL_IGNORE_INDEX = -100
+
+
+def canonical_sha(value: Any) -> str:
+    """Hash a JSON value with the canonical serialization used by R3 manifests."""
+
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+        "utf-8"
+    )
+    return hashlib.sha256(raw).hexdigest()
+
 
 _PROMPT_ROLES = frozenset({"system", "user"})
 _TRANSCRIPT_ROLES = frozenset({"system", "user", "assistant"})
