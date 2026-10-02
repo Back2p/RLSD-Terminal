@@ -1,0 +1,14 @@
+{
+  "attempt_id": "r3_sft_attempt03_flash_attention2",
+  "attention_backend": "flash_attention_2",
+  "critic_calls": 0,
+  "endpoint_trajectories": 0,
+  "generation_requests": 0,
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "model_type": "qwen3",
+  "optimizer_updates": 0,
+  "rank": 1,
+  "status": "R3_SFT_ATTEMPT03_FLASH_ATTENTION2_MODEL_LOAD_PASS",
+  "teacher_forwards": 0,
+  "world_size": 4
+}
