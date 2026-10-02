@@ -1,4 +1,20 @@
-# CURRENT TASK — Protocol178 Offline Endpoint Adjudication — COMPLETE
+# CURRENT TASK — R3 Text-Reconstructed N20 SFT vs BASE — Protocol186
+
+Status: **IN PROGRESS — all corrected model-free prelaunch gates are sealed; perform one fresh immediate host audit, then execute the single authorized attempt04 if it still passes.**
+
+This is the active task on branch `research/r3-text-reconstructed-prep`; do not confuse it with the completed Protocol178 TASK04 endpoint adjudication recorded below. Do not update or merge `main` as part of this run. Research priority is the Oct 2–11 two-week line: test learnability of the frozen text-reconstructed N20 demonstrations under bounded Qwen3-8B SFT, paired with the already sealed BASE 22/40 result. This is single-seed/in-pool preliminary evidence, not a credit-method comparison or generalization claim.
+
+Protocol: [`docs/186_R3_ATTEMPT04_COMPILED_RMSNORM_ONE_SHOT_RECOVERY.md`](../docs/186_R3_ATTEMPT04_COMPILED_RMSNORM_ONE_SHOT_RECOVERY.md). One isolated attempt04 only; attempt01/02/03 are closed and immutable. The only runtime intervention is the pre-load `torch.compile(fullgraph=True, dynamic=True)` wrapper around the unchanged pinned Qwen3RMSNorm.forward; all scientific fields remain frozen.
+
+Latest verified branch commits: `3576e0cf17f6d9c57839ab3de85b218c2a7187a2` corrected the malformed training-manifest SHA binding and recorded its prelaunch rejection; `c7252a4e780b003bbe3200bd138ffae34401d8ba` sealed the corrected pinned-host preflight, binding, and launch audit. The exact executor SHA is `c0f573f2d9355835f97236b5849d8913f65e09895bbb2f44fe80e8075fb16603`; attempt04 model-free executor tests pass 9/9 and the full R3 suite passes 61/61. The pinned host preflight and launch audit pass with zero model loads/forwards, generation, optimizer, critic, teacher, or endpoint activity. The training/endpoint output roots are still absent.
+
+**Next action:** immediately recheck `lh4090-node031`, 8×RTX4090 idle, no related processes, exact attempt01/02/03 evidence hashes, attempt04 output roots absent, current free disk and Protocol186 reserve/guard. If any check fails, do not dispatch. If all pass, invoke the exact pinned attempt04 `train-run` once with the bound executor/runtime and `--max_restarts=0`. Dispatch consumes the one-shot. Any post-dispatch failure permanently closes attempt04: preserve evidence; no resume, retry, or attempt05.
+
+After a successful 15/15-update run, validate and seal final-only U15 export/loadability. Only then run the one frozen 40-key paired endpoint once with the BASE/default allocator profile; seal the result and stop. No extra seed/LR, checkpoint selection, cleanup, blind, Terminal-Bench, Batch3, or unrelated experiment.
+
+---
+
+# HISTORICAL COMPLETE TASK — Protocol178 Offline Endpoint Adjudication
 
 Status: **COMPLETE — offline adjudication PASS; STOP.** This closeout supersedes the stale Protocol175 “in progress” header below. It does not rewrite the historical Protocol175 status.
 
