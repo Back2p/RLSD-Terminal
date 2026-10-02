@@ -41,6 +41,7 @@ SOURCE_LEDGER = PROJECT_ROOT / (
 MODEL_ROOT = r3_train_sft.MODEL_DIR
 EXPECTED_PARQUET_SHA256 = "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
 EXPECTED_N20_MANIFEST_SHA256 = "c5d9770377fd320c9771a415905ae19ed49820a8f8b6d3f07c1c1d37df5bf3c4"
+EXPECTED_N20_SOURCE_MANIFEST_SHA256 = "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea"
 EXPECTED_N20_CANONICAL_SHA256 = "0124b2a6b58fd874c5e053bd7f45daee86ce999145f4e2ce51904a2c1ae9e53f"
 EXPECTED_CANDIDATE_LEDGER_SHA256 = "246d218ace0ffe7703dd3c3576e70a00d12d9b10ffe3ebd395fd71b258fc5d10"
 PROVENANCE = {
@@ -71,6 +72,15 @@ def sha_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def validate_frozen_n20_manifest_identity(n20_manifest: dict) -> None:
+    """Validate the nested source-manifest hashes bound by the execution manifest."""
+
+    if n20_manifest.get("frozen_n20_manifest_sha256") != EXPECTED_N20_SOURCE_MANIFEST_SHA256:
+        raise RuntimeError("frozen N20 source-manifest file SHA256 mismatch")
+    if n20_manifest.get("frozen_n20_manifest_canonical_sha256") != EXPECTED_N20_CANONICAL_SHA256:
+        raise RuntimeError("frozen N20 source-manifest canonical SHA256 mismatch")
+
+
 def write_new(path: Path, content: bytes) -> None:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
     with os.fdopen(fd, "wb") as handle:
@@ -96,8 +106,7 @@ def main() -> None:
     if sha_file(N20_MANIFEST) != EXPECTED_N20_MANIFEST_SHA256:
         raise RuntimeError("frozen N20 execution manifest file SHA256 mismatch")
     n20_manifest = json.loads(N20_MANIFEST.read_text(encoding="utf-8"))
-    if canonical_sha(n20_manifest) != EXPECTED_N20_CANONICAL_SHA256:
-        raise RuntimeError("frozen N20 execution manifest canonical digest mismatch")
+    validate_frozen_n20_manifest_identity(n20_manifest)
     selected = json.loads(SELECTED_MANIFEST.read_text(encoding="utf-8"))
     if selected.get("status") != "FROZEN_SELECTED19_BEFORE_R3_MATERIALIZATION":
         raise RuntimeError("selected-19 identity manifest is not frozen")

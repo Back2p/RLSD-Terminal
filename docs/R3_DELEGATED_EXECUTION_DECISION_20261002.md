@@ -82,7 +82,7 @@ The pinned venv reports Python 3.12.14, PyTorch 2.7.0+cu128, Transformers
 4.53.0, safetensors 0.5.3, vLLM 0.9.2, PyArrow 20.0.0, and tokenizers 0.21.2.
 Preserve unrelated services; do not stop them or reclaim historical assets.
 
-Local and remote implementations have 31/31 R3 CPU tests passing and six R3 Python files
+Local and remote implementations have 32/32 R3 CPU tests passing and six R3 Python files
 compile. A read-only seed-overlap audit scanned 566 JSON and 173 JSONL evidence
 files, found 44 prior unique evaluation seeds, and found no overlap with the
 40 proposed R3 seeds. One malformed historical JSON copy is allowed only by
@@ -91,9 +91,11 @@ evidence fails closed. Remote tokenizer/data preflights from earlier preparation
 supporting evidence, not a pass for the new trainer/evaluator integration. No
 R3 data pack, paired manifest, training, or endpoint has run on the server;
 model/generation/update/critic/teacher/evaluation counters remain zero. The
-first remote materializer invocation exposed a missing shared canonical JSON
-SHA helper before writing any output; the helper and an import/hash regression
-were added, and the repaired pinned-runtime suite passes 31/31. The local
+first remote materializer invocations exposed a missing shared canonical JSON
+SHA helper and a check comparing the nested survivor digest with the full
+execution-manifest object, both before writing any output. The helper and exact
+nested raw/canonical hash checks were added, and the repaired pinned-runtime
+suite passes 32/32. The local
 full-suite attempt was incomplete because optional test dependencies are
 absent and one archived test references a missing historical helper; no
 dependencies were installed.

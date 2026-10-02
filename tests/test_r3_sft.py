@@ -104,6 +104,29 @@ class R3SFTTests(unittest.TestCase):
         self.assertEqual(canonical_sha(value), expected)
         self.assertEqual(r3_materialize_sft_data.canonical_sha(value), expected)
 
+    def test_materializer_binds_nested_frozen_n20_manifest_hashes(self):
+        valid = {
+            "frozen_n20_manifest_sha256": r3_materialize_sft_data.EXPECTED_N20_SOURCE_MANIFEST_SHA256,
+            "frozen_n20_manifest_canonical_sha256": r3_materialize_sft_data.EXPECTED_N20_CANONICAL_SHA256,
+        }
+        r3_materialize_sft_data.validate_frozen_n20_manifest_identity(valid)
+        for field, value, message in (
+            (
+                "frozen_n20_manifest_sha256",
+                "0" * 64,
+                "source-manifest file SHA256 mismatch",
+            ),
+            (
+                "frozen_n20_manifest_canonical_sha256",
+                "1" * 64,
+                "source-manifest canonical SHA256 mismatch",
+            ),
+        ):
+            invalid = dict(valid)
+            invalid[field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, message):
+                r3_materialize_sft_data.validate_frozen_n20_manifest_identity(invalid)
+
     def test_r3_storage_estimate_accounts_for_fp32_export_and_reserve(self):
         estimate = r3_train_sft.storage_estimate(
             {
