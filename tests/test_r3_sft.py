@@ -132,8 +132,25 @@ class R3SFTTests(unittest.TestCase):
         self.assertEqual(identity["packages"], r3_train_sft.EXPECTED_RUNTIME_PACKAGES)
 
     def test_runtime_identity_rejects_the_generic_project_venv(self):
-        with self.assertRaisesRegex(RuntimeError, "runtime identity mismatch"):
-            r3_train_sft.runtime_identity()
+        # Keep this regression deterministic on the pinned runtime too: it
+        # must reject the generic project environment regardless of which
+        # interpreter happens to execute the test suite.
+        with (
+            patch.object(
+                r3_train_sft.sys,
+                "executable",
+                "/mnt/data/ywj/rlsd_reproduction_20260907/venv/bin/python",
+            ),
+            patch.object(
+                r3_train_sft.sys,
+                "prefix",
+                "/mnt/data/ywj/rlsd_reproduction_20260907/venv",
+            ),
+            patch.object(r3_train_sft.sys, "version_info", (3, 10, 0)),
+            patch("importlib.metadata.version", return_value="generic-project-version"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "runtime identity mismatch"):
+                r3_train_sft.runtime_identity()
 
     def test_prior_seed_scan_includes_nested_json_and_jsonl(self):
         with tempfile.TemporaryDirectory() as temp_dir:
