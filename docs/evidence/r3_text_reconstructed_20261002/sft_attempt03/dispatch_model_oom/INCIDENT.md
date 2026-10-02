@@ -41,6 +41,21 @@ frozen 19-example batch
 
 The confirmed failure layer is GPU memory during the first training forward. The exact tensor/activation contribution that exhausted memory is not isolated by this run. The FlashAttention-2 dtype/CPU-initialization messages are preserved in the log as load-time warnings; they are not by themselves established as the OOM cause.
 
+## Post-stop CPU-only first-batch reconstruction
+
+After preserving the run, the frozen JSONL and manifest hashes were rechecked (`ad0f284b...f707507` and `e3bd0a7d...3b4336`). The pinned `deterministic_epoch_batches(19, seed=17, epoch_index=0, global_batch_size=4)` function yields first-batch indices `[7, 6, 18, 17]`. The per-rank sequence/action-token lengths are:
+
+| Rank | Frozen row index | Input tokens | Action-label tokens |
+|---:|---:|---:|---:|
+| 0 | 7 | 1,417 | 428 |
+| 1 | 6 | 3,903 | 2,099 |
+| 2 | 18 | 1,942 | 787 |
+| 3 | 17 | 1,368 | 292 |
+
+Manifest row 6 binds to `task_000000_4ad2b6d1`, N20 order 8, GRPO source update 2/sample 0, seven turns. Rank1 therefore received the longest sequence in this first global batch. This is the same task/3,903-token sample identified in the prior attempt02 SDPA OOM record; attempt02 failed in `query.contiguous()`, while attempt03 (with the attested FlashAttention-2 backend) failed later at `post_attention_layernorm`. The frozen dataset's overall maximum is 5,269 tokens, so the failed row is not the dataset maximum.
+
+This deterministic CPU reconstruction strengthens the association between the first-batch long row and rank1's memory failure, but it does **not** prove that sequence length alone caused either OOM, identify exact activation allocations, or justify changing sequence, batch, precision, or checkpointing. No model/runtime package was imported for this reconstruction, and no training/evaluation action was performed.
+
 ## Attempts and verification
 
 | Attempt | Hypothesis / intervention | Result |
