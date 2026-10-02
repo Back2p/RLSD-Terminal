@@ -1,0 +1,91 @@
+{
+  "status": "R3_COMPILED_RMSNORM_FSDP_PREFLIGHT_PASS",
+  "host": "lh4090-node031",
+  "runtime": {
+    "python": "3.12.14",
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0",
+    "world_size": 4,
+    "gpu_model": "NVIDIA GeForce RTX 4090"
+  },
+  "preflight_source": {
+    "path": "scripts/r3_compiled_rmsnorm_fsdp_preflight.py",
+    "sha256": "bcc93b98263320ecf13a74f3d0cd2945b3ae13d1dff5338ae356b3488d2abb8d",
+    "remote_copy_sha256": "bcc93b98263320ecf13a74f3d0cd2945b3ae13d1dff5338ae356b3488d2abb8d"
+  },
+  "qwen3_rmsnorm_source_sha256": "c65e07bf21e00faee9b53d8599b5bfd4608174597320f359e0aa714e80ff51ff",
+  "checkpoint_weight": {
+    "key": "model.layers.0.input_layernorm.weight",
+    "dtype": "bfloat16",
+    "shape": [4096],
+    "sha256": "00695bad97c2abc77a9d1ce57e4d4a5e5c2b574387fcb4029ef5ce12239b2530"
+  },
+  "compile": {
+    "function": "unchanged installed Qwen3RMSNorm.forward",
+    "fullgraph": true,
+    "dynamic": true,
+    "dynamo_unique_graphs_per_rank": 2,
+    "sequence_lengths": [3903, 5269],
+    "numeric_tolerances": {
+      "max_output_abs_diff": 0.0006,
+      "mean_output_abs_diff": 0.000015,
+      "max_input_grad_abs_diff": 1e-10,
+      "max_weight_grad_abs_diff": 1e-7
+    }
+  },
+  "numeric_results_by_rank": {
+    "0": [
+      {"sequence_length": 3903, "max_output_abs_diff": 0.0002525821328163147, "mean_output_abs_diff": 0.000012660526408581063, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 2.002707333303988e-9},
+      {"sequence_length": 5269, "max_output_abs_diff": 0.00023622065782546997, "mean_output_abs_diff": 0.000012766191503033042, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 1.7143975128419697e-9}
+    ],
+    "1": [
+      {"sequence_length": 3903, "max_output_abs_diff": 0.00023644417524337769, "mean_output_abs_diff": 0.000012747055734505736, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 1.972239260794595e-9},
+      {"sequence_length": 5269, "max_output_abs_diff": 0.0003035739064216614, "mean_output_abs_diff": 0.000012766791761722565, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 1.9226717995479703e-9}
+    ],
+    "2": [
+      {"sequence_length": 3903, "max_output_abs_diff": 0.0002321675419807434, "mean_output_abs_diff": 0.000012788405911123846, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 1.813532435335219e-9},
+      {"sequence_length": 5269, "max_output_abs_diff": 0.0002496764063835144, "mean_output_abs_diff": 0.000012785583749065429, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 1.5661498764529824e-9}
+    ],
+    "3": [
+      {"sequence_length": 3903, "max_output_abs_diff": 0.00023615360260009766, "mean_output_abs_diff": 0.000012840385352319572, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 1.9172148313373327e-9},
+      {"sequence_length": 5269, "max_output_abs_diff": 0.00029734522104263306, "mean_output_abs_diff": 0.000012748210248278446, "max_input_grad_abs_diff": 1.8189894035458565e-12, "max_weight_grad_abs_diff": 2.2864696802571416e-9}
+    ]
+  },
+  "fsdp_topology": {
+    "synthetic_decoder_layers": 36,
+    "rmsnorm_modules_per_layer": 2,
+    "rmsnorm_module_instances": 72,
+    "sharding": "FULL_SHARD",
+    "mixed_precision": "BF16 parameters/reductions/buffers",
+    "cpu_parameter_offload": true,
+    "use_orig_params": true,
+    "activation_checkpointing": "non-reentrant",
+    "per_rank_peak_allocated_bytes": {
+      "3903": 2653791232,
+      "5269": 3646571520
+    },
+    "finite_forward_and_backward_all_ranks": true
+  },
+  "live_postcheck": {
+    "disk_free_bytes": 1314166923264,
+    "disk_guard_bytes": 1100000000000,
+    "all_eight_gpus_memory_used_mib": 0,
+    "matching_training_or_distributed_processes": 0,
+    "attempt04_train_root_absent": true,
+    "attempt04_endpoint_root_absent": true
+  },
+  "activity_counters": {
+    "full_model_loads": 0,
+    "full_model_forward_calls": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_trajectories": 0
+  },
+  "limitations": [
+    "Synthetic RMSNorm/FSDP topology only; the full Qwen3-8B transformer was not loaded or forwarded.",
+    "Does not prove complete training-step memory fit, optimizer behavior, or training-trajectory equivalence.",
+    "Compiled BF16 output is numerically close within the predeclared bounds, not bit-identical."
+  ]
+}

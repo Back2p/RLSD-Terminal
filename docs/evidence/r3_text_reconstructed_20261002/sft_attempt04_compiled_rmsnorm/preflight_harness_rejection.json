@@ -1,0 +1,19 @@
+{
+  "status": "R3_COMPILED_RMSNORM_FSDP_PREFLIGHT_HARNESS_ERROR",
+  "scope": "model-free preflight harness only; not a training attempt",
+  "source_sha256": "0c58dd47482008011786987eef016cc25142aff987418b5c12abe6ebef776e81",
+  "failure_layer": "synthetic numerical-reference placement",
+  "exception": "RuntimeError: expected all tensors to be on the same device, but found CUDA input and CPU RMSNorm weight",
+  "cause": "the eager/compiled numeric comparison modules had not been moved to each rank's local CUDA device",
+  "corrective_change": "move both synthetic reference modules to cuda:LOCAL_RANK before comparison",
+  "full_model_loaded": false,
+  "full_model_forward_calls": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "endpoint_trajectories": 0,
+  "attempt04_run_started_created": false,
+  "attempt04_output_roots_created": false,
+  "post_exit_gpu_memory_used_mib": 0
+}
