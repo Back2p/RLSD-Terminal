@@ -1,0 +1,15 @@
+{
+  "condition": "R3_BASE_QWEN3_8B_ZERO_UPDATE",
+  "critic_calls": 0,
+  "evaluation_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+  "immediate_prelaunch_attestation_sha256": "7f301f1b9b45e9ae85f73b60d8d759918c870ef5533d692d37a80514521ea62c",
+  "max_turns": 8,
+  "model_calls": 0,
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "optimizer_updates": 0,
+  "started_unix": 1790934749.0533469,
+  "teacher_forwards": 0,
+  "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "trajectory_target": 40
+}
