@@ -127,6 +127,38 @@ class R3SFTTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, message):
                 r3_materialize_sft_data.validate_frozen_n20_manifest_identity(invalid)
 
+    def test_materializer_flattens_nested_rollouts_and_skips_task_sidecars(self):
+        first = _record(task_id="t1", rollout_id="r1").to_dict()
+        second = _record(task_id="t2", rollout_id="r2").to_dict()
+        sidecar = {"task_id": "t1", "role": "TRAIN36", "row_index": 0}
+        update_row = {"global_step": 1, "trajectories": [first, second]}
+
+        self.assertEqual(list(r3_materialize_sft_data.iter_trajectory_records(sidecar)), [])
+        self.assertEqual(
+            list(r3_materialize_sft_data.iter_trajectory_records(update_row)), [first, second]
+        )
+        self.assertEqual(list(r3_materialize_sft_data.iter_trajectory_records(first)), [first])
+        self.assertEqual(
+            r3_materialize_sft_data.PROVENANCE_CONDITION_BY_ARM,
+            {
+                "GRPO": "grpo",
+                "HINDSIGHT": "hindsight",
+                "PURE_RLSD": "pure_rlsd",
+                "HINDSIGHT_RLSD": "hierarchical",
+            },
+        )
+
+    def test_materializer_rejects_ambiguous_or_incomplete_nested_rollouts(self):
+        trajectory = _record().to_dict()
+        with self.assertRaisesRegex(RuntimeError, "both flat and nested"):
+            list(
+                r3_materialize_sft_data.iter_trajectory_records(
+                    {"task_id": "t1", "rollout_id": "r1", "trajectories": [trajectory]}
+                )
+            )
+        with self.assertRaisesRegex(RuntimeError, "missing task_id or rollout_id"):
+            list(r3_materialize_sft_data.iter_trajectory_records({"trajectories": [{}]}))
+
     def test_r3_storage_estimate_accounts_for_fp32_export_and_reserve(self):
         estimate = r3_train_sft.storage_estimate(
             {

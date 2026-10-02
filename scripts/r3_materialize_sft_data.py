@@ -62,6 +62,12 @@ PROVENANCE = {
         "sha256": "4f20c34e3429b516e9b7ad6f35ab97e86243dea0e2b35782e470e79fe3145f36",
     },
 }
+PROVENANCE_CONDITION_BY_ARM = {
+    "GRPO": "grpo",
+    "HINDSIGHT": "hindsight",
+    "PURE_RLSD": "pure_rlsd",
+    "HINDSIGHT_RLSD": "hierarchical",
+}
 
 
 def sha_file(path: Path) -> str:
@@ -79,6 +85,36 @@ def validate_frozen_n20_manifest_identity(n20_manifest: dict) -> None:
         raise RuntimeError("frozen N20 source-manifest file SHA256 mismatch")
     if n20_manifest.get("frozen_n20_manifest_canonical_sha256") != EXPECTED_N20_CANONICAL_SHA256:
         raise RuntimeError("frozen N20 source-manifest canonical SHA256 mismatch")
+
+
+def iter_trajectory_records(source_record: dict):
+    """Yield full trajectory provenance from a frozen JSONL source row.
+
+    N20 provenance files contain task-level sidecars and per-update records
+    whose full rollout provenance is nested under ``trajectories``.  A row
+    with only task identity is not itself a rollout; silently indexing it as
+    ``('', '')`` would both lose the nested records and create false
+    duplicates.  Flat trajectory rows remain supported for compatibility.
+    """
+
+    if not isinstance(source_record, dict):
+        raise TypeError("provenance source row must be a JSON object")
+    nested = source_record.get("trajectories")
+    has_flat_identity = bool(source_record.get("task_id") and source_record.get("rollout_id"))
+    if nested is not None:
+        if has_flat_identity:
+            raise RuntimeError("provenance row ambiguously contains both flat and nested trajectories")
+        if not isinstance(nested, list):
+            raise TypeError("nested provenance trajectories must be a list")
+        for trajectory in nested:
+            if not isinstance(trajectory, dict):
+                raise TypeError("nested trajectory provenance must be a JSON object")
+            if not trajectory.get("task_id") or not trajectory.get("rollout_id"):
+                raise RuntimeError("nested trajectory provenance is missing task_id or rollout_id")
+            yield trajectory
+        return
+    if has_flat_identity:
+        yield source_record
 
 
 def write_new(path: Path, content: bytes) -> None:
@@ -125,14 +161,22 @@ def main() -> None:
         if observed != item["sha256"]:
             raise RuntimeError(f"frozen {arm} provenance SHA256 mismatch")
         observed_provenance_hashes[arm] = observed
+        source_trajectory_count = 0
         for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
             if not line:
                 continue
             record = json.loads(line)
-            key = (str(record.get("task_id", "")), str(record.get("rollout_id", "")))
-            if key in provenance_by_identity:
-                raise RuntimeError(f"duplicate provenance identity across source arms: {key}")
-            provenance_by_identity[key] = (arm, record)
+            for trajectory in iter_trajectory_records(record):
+                key = (str(trajectory["task_id"]), str(trajectory["rollout_id"]))
+                if key in provenance_by_identity:
+                    raise RuntimeError(f"duplicate provenance identity across source arms: {key}")
+                provenance_by_identity[key] = (arm, trajectory)
+                source_trajectory_count += 1
+        if source_trajectory_count != 80:
+            raise RuntimeError(
+                f"frozen {arm} source must contain 80 full trajectory records; "
+                f"observed {source_trajectory_count}"
+            )
 
     chosen = selected.get("entries")
     if not isinstance(chosen, list) or len(chosen) != 19:
@@ -154,7 +198,7 @@ def main() -> None:
         if observed_arm != item["source_arm"]:
             raise RuntimeError("selected candidate source arm differs from provenance file")
         provenance = TrajectoryProvenance.from_dict(record)
-        if provenance.condition != observed_arm:
+        if provenance.condition != PROVENANCE_CONDITION_BY_ARM[observed_arm]:
             raise RuntimeError("selected candidate source arm differs from provenance condition")
         if provenance.metadata.get("schedule_update") != identity.schedule_update:
             raise RuntimeError("selected schedule_update differs from frozen provenance")
