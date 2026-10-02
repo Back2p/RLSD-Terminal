@@ -35,6 +35,18 @@ The failing first batch was deterministically recomputed from the frozen data an
 
 The attempted allocator setting did not make this batch fit. PyTorch documents expandable segments as an experimental allocator option intended to help some varying-allocation fragmentation patterns; it is not a guarantee against genuine capacity pressure ([PyTorch 2.7 CUDA semantics](https://docs.pytorch.org/docs/2.7/notes/cuda.html)).
 
+## CPU-only sequence-length audit
+
+After the stop, a read-only audit recomputed lengths and the frozen deterministic epoch shuffles from `selected19_sft.jsonl` (SHA256 above) and `src/terminal_rlsd/r3_sft.py` (SHA256 `b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329`). Across 19 examples, input lengths are min 1,175, median 1,942, max 5,269 tokens. The failing first update's four lengths are `[1417, 3903, 1942, 1368]`; rank 1 receives the 3,903-token row. The per-update longest row across each four-rank batch is:
+
+| Epoch | Update 1–5 maximum sequence lengths |
+| --- | --- |
+| 1 | 3903, 2152, 2548, 5269, 3621 |
+| 2 | 3903, 3621, 5269, 2152, 1703 |
+| 3 | 3644, 2152, 5269, 3903, 2118 |
+
+This shows the frozen run also contains later 5,269-token batches. It is a planning constraint for any newly reviewed memory design, not evidence that those batches were attempted or that sequence length alone caused this OOM.
+
 ## Counters and preserved evidence
 
 - SFT optimizer updates: **0/15**; no `update_metrics.jsonl`, U15 checkpoint/export, or `RUN_COMPLETE.json`.
