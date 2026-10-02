@@ -35,6 +35,12 @@ ATTEMPT02_RUN_STARTED_SHA256 = (
 ATTEMPT02_ALLOCATOR_SMOKE_SHA256 = (
     "62caca7732391c300344b06f947df13c5589281b8e5e5e35f6b9458631e83cb9"
 )
+INITIAL_PREFLIGHT_DIR = R3_ROOT / "status_sft_attempt03_flashattn"
+INITIAL_PREFLIGHT_SHAS = {
+    "training_preflight.json": "a01fe8fc4c436d10fc5dcda680da4b2cc80543b29fcca378006d7917db571ad9",
+    "attempt_binding.json": "2cb170005101be528bb8554b77e43606c0709163335c1bd96524aae497d2f049",
+    "training_launch_audit.json": "085cc404b95daa13f3b8aef808a66dac8f5a4804592922f668a840974a7ce962",
+}
 
 
 @dataclass(frozen=True)
@@ -52,7 +58,7 @@ class AttemptPaths:
 
 def attempt_paths(root: Path = R3_ROOT) -> AttemptPaths:
     root = Path(root)
-    status_dir = root / "status_sft_attempt03_flashattn"
+    status_dir = root / "status_sft_attempt03_flashattn_recheck1"
     return AttemptPaths(
         train_run=root / "runs/sft_attempt03_flashattn_seed17_3epoch",
         train_preflight=status_dir / "training_preflight.json",
@@ -61,7 +67,9 @@ def attempt_paths(root: Path = R3_ROOT) -> AttemptPaths:
         allocator_smoke=(
             root / "status_sft_attempt02/allocator_smoke.json"
         ),
-        flash_attention_smoke=status_dir / "flash_attention_smoke.json",
+        flash_attention_smoke=(
+            root / "status_sft_attempt03_flashattn/flash_attention_smoke.json"
+        ),
         model_load_dir=status_dir / "model_load_attestations",
         endpoint_run=root / "runs/endpoint_sft_attempt03_flashattn_u15_seed17_eval40",
         status_dir=status_dir,
@@ -104,6 +112,18 @@ def ensure_prior_attempts_preserved(root: Path = R3_ROOT) -> tuple[str, str]:
     first = common.ensure_attempt01_preserved(root)
     second = attempt02_marker_sha(root)
     return first, second
+
+
+def verify_initial_preflight_preserved(root: Path = R3_ROOT) -> dict[str, str]:
+    observed: dict[str, str] = {}
+    for name, expected in INITIAL_PREFLIGHT_SHAS.items():
+        path = Path(root) / "status_sft_attempt03_flashattn" / name
+        if path.is_symlink() or not path.is_file():
+            raise RuntimeError(f"initial attempt03 gate evidence is missing or unsafe: {name}")
+        observed[name] = common.sha_file(path)
+        if observed[name] != expected:
+            raise RuntimeError(f"initial attempt03 gate evidence changed: {name}")
+    return observed
 
 
 def flash_attention_smoke(paths: AttemptPaths) -> dict[str, Any]:
@@ -212,6 +232,7 @@ def train_preflight(paths: AttemptPaths, project_root: Path = PROJECT_ROOT) -> d
     require_allocator_environment()
     ensure_fresh_attempt(paths, allow_smokes=True)
     attempt01_sha, attempt02_sha = ensure_prior_attempts_preserved(paths.train_run.parents[1])
+    initial_preflight_shas = verify_initial_preflight_preserved(paths.train_run.parents[1])
     if not paths.allocator_smoke.is_file() or common.sha_file(paths.allocator_smoke) != ATTEMPT02_ALLOCATOR_SMOKE_SHA256:
         raise RuntimeError("immutable attempt02 allocator smoke evidence is absent or changed")
     if not paths.flash_attention_smoke.is_file() or paths.flash_attention_smoke.is_symlink():
@@ -272,6 +293,7 @@ def train_preflight(paths: AttemptPaths, project_root: Path = PROJECT_ROOT) -> d
         "executor_sha256": common.sha_file(Path(__file__).resolve()),
         "attempt01_run_started_sha256": attempt01_sha,
         "attempt02_run_started_sha256": attempt02_sha,
+        "initial_preflight_evidence_sha256": initial_preflight_shas,
         "training_manifest_sha256": common.sha_file(trainer.MANIFEST),
         "training_jsonl_sha256": common.sha_file(trainer.JSONL),
         "paired_endpoint_manifest_sha256": common.sha_file(trainer.ENDPOINT_MANIFEST),
@@ -321,6 +343,8 @@ def training_launch_audit(paths: AttemptPaths, project_root: Path = PROJECT_ROOT
         raise RuntimeError("attempt01 marker changed after attempt03 preflight")
     if binding.get("attempt02_run_started_sha256") != attempt02_marker_sha(paths.train_run.parents[1]):
         raise RuntimeError("attempt02 marker changed after attempt03 preflight")
+    if binding.get("initial_preflight_evidence_sha256") != verify_initial_preflight_preserved(paths.train_run.parents[1]):
+        raise RuntimeError("initial preflight evidence changed after attempt03 requalification")
     runtime_profile = binding.get("runtime_profile", {})
     if runtime_profile.get("flash_attention_smoke_sha256") != common.sha_file(paths.flash_attention_smoke):
         raise RuntimeError("attempt03 FlashAttention smoke changed after preflight")
@@ -376,6 +400,8 @@ def verify_train_launch(paths: AttemptPaths, project_root: Path = PROJECT_ROOT) 
         raise RuntimeError("attempt01 marker changed after attempt03 preflight")
     if binding.get("attempt02_run_started_sha256") != prior_attempt_shas[1]:
         raise RuntimeError("attempt02 marker changed after attempt03 preflight")
+    if binding.get("initial_preflight_evidence_sha256") != verify_initial_preflight_preserved(paths.train_run.parents[1]):
+        raise RuntimeError("initial preflight evidence changed after attempt03 requalification")
     runtime_profile = binding.get("runtime_profile", {})
     if runtime_profile.get("transformers_attention_backend") != ATTENTION_BACKEND:
         raise RuntimeError("attempt03 attention backend binding is not FlashAttention-2")
@@ -424,7 +450,11 @@ def train_run(paths: AttemptPaths, project_root: Path = PROJECT_ROOT) -> None:
 
 def train_with_flash_attention2(trainer: Any, paths: AttemptPaths) -> None:
     """Run the pinned trainer while injecting only the frozen FA2 backend."""
-    model_class = trainer.AutoModelForCausalLM
+    # r3_train_sft imports AutoModelForCausalLM locally inside train(), so patch
+    # the shared Transformers class before that function executes its import.
+    from transformers import AutoModelForCausalLM
+
+    model_class = AutoModelForCausalLM
     original_from_pretrained = model_class.from_pretrained
 
     def checked_loader(*args: Any, **kwargs: Any) -> Any:

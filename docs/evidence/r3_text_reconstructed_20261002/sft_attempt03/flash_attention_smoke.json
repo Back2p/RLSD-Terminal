@@ -1,0 +1,52 @@
+{
+  "allocated_after_release_bytes": 0,
+  "allocator_environment": {
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  },
+  "attempt_id": "r3_sft_attempt03_flash_attention2",
+  "attention_backend": "flash_attention_2",
+  "attention_backend_registered": true,
+  "causal": true,
+  "created_utc": "2026-10-02T14:30:34.485970+00:00",
+  "critic_calls": 0,
+  "device_name": "NVIDIA GeForce RTX 4090",
+  "dropout_p": 0.0,
+  "dtype": "torch.bfloat16",
+  "endpoint_trajectories": 0,
+  "flash_attn_version": "2.8.0.post2",
+  "frozen_max_sequence_length": 5269,
+  "frozen_training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+  "generation_requests": 0,
+  "host": "lh4090-node031",
+  "model_forward_calls": 0,
+  "model_loads": 0,
+  "model_weights_loaded": false,
+  "optimizer_updates": 0,
+  "peak_allocated_mib": 205.82,
+  "qwen3_class_supports_flash_attn_2": true,
+  "qwen3_config": {
+    "head_dim": 128,
+    "hidden_size": 4096,
+    "max_position_embeddings": 40960,
+    "model_type": "qwen3",
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "use_sliding_window": false
+  },
+  "status": "R3_SFT_ATTEMPT03_FLASH_ATTENTION2_SYNTHETIC_SMOKE_PASS",
+  "synthetic_kv_shape": [
+    1,
+    5269,
+    8,
+    128
+  ],
+  "synthetic_q_shape": [
+    1,
+    5269,
+    32,
+    128
+  ],
+  "teacher_forwards": 0,
+  "torch_version": "2.7.0+cu128",
+  "transformers_version": "4.53.0"
+}

@@ -5,6 +5,8 @@ import tempfile
 import unittest
 import os
 import json
+import hashlib
+import types
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -30,7 +32,11 @@ class R3SFTAttempt03FlashAttentionExecutorTests(unittest.TestCase):
             self.assertNotEqual(paths.train_run, root / "runs/sft_seed17_3epoch")
             self.assertNotEqual(paths.train_run, root / "runs/sft_attempt02_seed17_3epoch")
             self.assertNotEqual(paths.endpoint_run, root / "runs/endpoint_sft_attempt02_u15_seed17_eval40")
-            self.assertEqual(paths.status_dir, root / "status_sft_attempt03_flashattn")
+            self.assertEqual(paths.status_dir, root / "status_sft_attempt03_flashattn_recheck1")
+            self.assertEqual(
+                paths.flash_attention_smoke,
+                root / "status_sft_attempt03_flashattn/flash_attention_smoke.json",
+            )
             self.assertEqual(paths.model_load_dir.parent, paths.status_dir)
 
     def test_attempt03_keeps_attempt02_allocator_and_unsets_alias(self):
@@ -137,16 +143,22 @@ class R3SFTAttempt03FlashAttentionExecutorTests(unittest.TestCase):
             original_descriptor = FakeModelClass.__dict__["from_pretrained"]
 
             class FakeTrainer:
-                AutoModelForCausalLM = FakeModelClass
                 MODEL_DIR = model_dir
 
                 def train(self):
-                    self.loaded = self.AutoModelForCausalLM.from_pretrained(
+                    from transformers import AutoModelForCausalLM
+
+                    self.loaded = AutoModelForCausalLM.from_pretrained(
                         str(self.MODEL_DIR), local_files_only=True
                     )
 
             trainer = FakeTrainer()
-            with patch.dict(os.environ, {"RANK": "2"}):
+            fake_transformers = types.ModuleType("transformers")
+            fake_transformers.AutoModelForCausalLM = FakeModelClass
+            with (
+                patch.dict(os.environ, {"RANK": "2"}),
+                patch.dict(sys.modules, {"transformers": fake_transformers}),
+            ):
                 executor.train_with_flash_attention2(trainer, paths)
 
             self.assertEqual(
@@ -183,6 +195,28 @@ class R3SFTAttempt03FlashAttentionExecutorTests(unittest.TestCase):
             paths.train_run.mkdir(parents=True)
             with self.assertRaises(FileExistsError):
                 executor.ensure_fresh_attempt(paths)
+
+    def test_initial_preflight_evidence_is_hash_pinned_and_preserved(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            status = root / "status_sft_attempt03_flashattn"
+            status.mkdir()
+            contents = {
+                "training_preflight.json": b"preflight\n",
+                "attempt_binding.json": b"binding\n",
+                "training_launch_audit.json": b"audit\n",
+            }
+            expected = {
+                name: hashlib.sha256(raw).hexdigest()
+                for name, raw in contents.items()
+            }
+            for name, raw in contents.items():
+                (status / name).write_bytes(raw)
+            with patch.object(executor, "INITIAL_PREFLIGHT_SHAS", expected):
+                self.assertEqual(executor.verify_initial_preflight_preserved(root), expected)
+                (status / "training_preflight.json").write_bytes(b"changed\n")
+                with self.assertRaisesRegex(RuntimeError, "evidence changed"):
+                    executor.verify_initial_preflight_preserved(root)
 
 
 if __name__ == "__main__":
