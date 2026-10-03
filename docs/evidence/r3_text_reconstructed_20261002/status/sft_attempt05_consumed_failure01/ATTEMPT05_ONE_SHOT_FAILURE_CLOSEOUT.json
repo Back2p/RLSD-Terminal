@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "protocol": "Protocol187",
+  "attempt": "sft_attempt05_selective_logits_seed17_3epoch",
+  "status": "ATTEMPT05_ONE_SHOT_ENGINEERING_FAILURE_CLOSED_STOP",
+  "closed_utc": "2026-10-03T18:41:35Z",
+  "authority": {
+    "source_base_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
+    "research_branch": "research/r3-text-reconstructed-prep",
+    "research_head_before_closeout": "c7b9da0ca1cd78075ce0a58949bedc3f1a62d843",
+    "main_commit_at_closeout": "ff0b7d9c29677f00e2ee6d634c2b17c5460ed285"
+  },
+  "one_shot": {
+    "training_dispatch_claim_created": true,
+    "claim_sha256": "83a0062fd25a2077b7c53c51981364dc8c31450b847be8814dc2046ec74148b1",
+    "child_exit_code": 1,
+    "retry_permitted": false,
+    "resume_permitted": false,
+    "attempt06_permitted_under_protocol187": false,
+    "required_disposition": "preserve all attempt05 evidence; commit and reverse-verify this terminal closeout; stop"
+  },
+  "failure": {
+    "classification": "engineering/runtime shared-output-root check race; not a scientific SFT outcome",
+    "failing_rank": 3,
+    "exception": "FileExistsError",
+    "message": "R3 SFT output already exists; refusing resume/overwrite: /mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_attempt05_selective_logits_seed17_3epoch",
+    "source_file": "scripts/r3_train_sft.py",
+    "source_file_sha256_at_frozen_base": "3c7fcbd343c9d0f47eb624009e2e0d93c4e3bc3205dae334053336bf24cc765f",
+    "relevant_lines": {
+      "all_ranks_check_shared_run_dir": "556-559",
+      "rank_zero_creates_run_dir_and_RUN_STARTED": "586-620",
+      "distributed_error_broadcast": "620-623",
+      "tokenizer_and_target_model_loads_begin_after_barrier": "625-626"
+    },
+    "causal_sequence": "rank 0 created the shared RUN_DIR and RUN_STARTED; slower rank 3 then evaluated RUN_DIR.exists() before the code's rank-zero-only claim section and raised FileExistsError; torch.distributed terminated sibling workers. The guard runs before the tokenizer/Qwen3-8B from_pretrained calls in the frozen trainer source.",
+    "training_stdout_stderr_sha256": "e0f5d75588ab019d3bdce9a283d6b0df38983486068da194065686bdd31d2d49",
+    "child_elapsed_seconds": 41.62635645456612
+  },
+  "artifacts": {
+    "training_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_attempt05_selective_logits_seed17_3epoch",
+    "training_root_observed_files": ["RUN_STARTED.json"],
+    "run_started_sha256": "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677",
+    "endpoint_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_attempt05_u15_seed17_eval40",
+    "endpoint_root_absent": true,
+    "optimizer_update_ledger_present": false,
+    "checkpoint_or_export_present": false,
+    "training_completion_seal_present": false,
+    "canonical_endpoint_result_present": false
+  },
+  "model_activity_counters": {
+    "target_qwen3_8b_loads": 0,
+    "target_model_forward_calls": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_trajectories": 0,
+    "blind_evaluations": 0,
+    "terminal_bench_runs": 0
+  },
+  "post_failure_read_only_host_audit": {
+    "host": "lh4090-node031",
+    "observed_utc": "2026-10-03T18:41:35Z",
+    "disk_free_bytes": 1313904852992,
+    "disk_reserve_bytes": 50000000000,
+    "disk_projected_free_bytes": 1263904852992,
+    "disk_guard_bytes": 1100000000000,
+    "projected_margin_above_guard_bytes": 163904852992,
+    "gpus": [
+      {"index": 0, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 1, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 2, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 3, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 4, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 5, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 6, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0},
+      {"index": 7, "name": "NVIDIA GeForce RTX 4090", "memory_used_mib": 0}
+    ],
+    "related_training_processes": [],
+    "process_scan_note": "the read-only pgrep command matched its own SSH audit shell text; no trainer/worker process was present",
+    "unrelated_tmux_session_preserved": "docker_registry_proxy_20260901"
+  },
+  "evidence_sha256": {
+    "claim": "83a0062fd25a2077b7c53c51981364dc8c31450b847be8814dc2046ec74148b1",
+    "dispatch": "68313c883817d0186f5e949ad94727f7f9fd203a5620a5ad64e25eb09dabd305",
+    "child_launch_requested": "8d812f15208582cf67433c13c56d97cf79e20238195e70e67187dec32768061d",
+    "child_process_started": "1bcae526bf777b4b69ff582ac1a1493f839e238ba40a18d5f14af73d93688ba4",
+    "child_exit": "e21cf954681f58af625b106c5f3b490fd31cd82956fc7ee79e28401eb07c4b3b",
+    "tmux_submission_attempted": "a7c356cf54b41f8a6a935809eae3b6a3d2cd0a18adec9084ae8cc7087b8e5c08",
+    "supervisor_claim_lock": "4c0674c37133e8911ebf449f9d62cd3f387f66e5e105e5dc5319209dbacefda1",
+    "training_dispatch_audit": "f8e68d2f76e9b3e0094518fab8ba31f9a0ef713260254eff8da78ee691ef1e60",
+    "RUN_STARTED": "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677",
+    "stdout_stderr_log": "e0f5d75588ab019d3bdce9a283d6b0df38983486068da194065686bdd31d2d49"
+  },
+  "scientific_interpretation": {
+    "sft_endpoint_status": "NOT_AVAILABLE",
+    "success_count": null,
+    "not_zero_of_40": true,
+    "attempt_is_scientific_model_result": false,
+    "future_sft_attempt_requires_distinct_protocol_and_authorization": true
+  }
+}

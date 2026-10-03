@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=4",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol187_source.saMZu5/checkout/scripts/r3_sft_attempt05_executor.py",
+    "train-run"
+  ],
+  "created_utc": "2026-10-03T18:33:33.905950+00:00",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol187_source.saMZu5/checkout",
+  "dispatch_result_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_sft_attempt05_selective_logits_qualification02/r3_sft_attempt05_training_seed17.dispatch.json",
+  "endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+  "environment": {
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONPATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol187_source.saMZu5/checkout/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol187_source.saMZu5/checkout/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  },
+  "environment_sha256": "001a1775edf8a09d7a3d6c99269ceef4c595e2325a423a65b9981353683fd0c2",
+  "job_id": "r3_sft_attempt05_training_seed17",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "session_name": "r3_sft_attempt05_training_seed17",
+  "stage": "training",
+  "status": "R3_JOB_DISPATCH_CLAIMED",
+  "stdout_stderr_log": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_sft_attempt05_selective_logits_qualification02/r3_sft_attempt05_training_seed17.stdout_stderr.log",
+  "supervisor_sha256": "2716260d2b4b5d6167752198deb972b5d622a37ce5ce7cd68e1dc9b382c62446",
+  "training_execution_manifest_sha256": "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae",
+  "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=4",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol187_source.saMZu5/checkout/scripts/r3_sft_attempt05_executor.py",
+    "train-run"
+  ],
+  "argv_sha256": "6a0da72716a24c8a519d723189044424d58906e4cc3c97dce158398a773e0969",
+  "claim_sha256": "83a0062fd25a2077b7c53c51981364dc8c31450b847be8814dc2046ec74148b1",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol187_source.saMZu5/checkout",
+  "environment_sha256": "001a1775edf8a09d7a3d6c99269ceef4c595e2325a423a65b9981353683fd0c2",
+  "job_id": "r3_sft_attempt05_training_seed17",
+  "log_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_sft_attempt05_selective_logits_qualification02/r3_sft_attempt05_training_seed17.stdout_stderr.log",
+  "requested_utc": "2026-10-03T18:33:34.000909+00:00",
+  "status": "R3_JOB_CHILD_LAUNCH_REQUESTED"
+}

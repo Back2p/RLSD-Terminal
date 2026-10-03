@@ -2,6 +2,20 @@
 
 Date: 2026-10-04 (Asia/Shanghai)
 
+## Terminal closeout — attempt05 one-shot engineering failure
+
+Status: **CLOSED — `ATTEMPT05_ONE_SHOT_ENGINEERING_FAILURE_CLOSED_STOP`.** The single Protocol187 training dispatch claim was created, so the attempt is consumed. The child exited with code 1 on local rank 3 after 41.63 seconds. Do not retry, resume, overwrite, or create attempt06 under Protocol187.
+
+The failure is an engineering/runtime race, not an SFT model result. The frozen trainer checks the shared `RUN_DIR.exists()` on every rank at lines 556–559, before distributed rank setup. Rank 0 subsequently creates that shared directory and `RUN_STARTED.json` in its rank-zero claim section (lines 586–620). In this dispatch, rank 0 created the root first and slower rank 3 then raised `FileExistsError` at line 557. The distributed launcher terminated the sibling workers. This guard is before tokenizer and Qwen3-8B `from_pretrained` at lines 625–626. The trainer source at frozen base `35cd6df836a0ded088a5f9dc01c8762868f8e60a` has SHA256 `3c7fcbd343c9d0f47eb624009e2e0d93c4e3bc3205dae334053336bf24cc765f`.
+
+The claim SHA256 is `83a0062fd25a2077b7c53c51981364dc8c31450b847be8814dc2046ec74148b1`; the child-exit record reports return code 1. The attempt05 training root contains only `RUN_STARTED.json` (SHA256 `3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677`); there is no update ledger, checkpoint/export, or training completion seal. The endpoint root is absent. Exact SHA256s for the claim, dispatch, child lifecycle records, log, lock, dispatch audit, and RUN_STARTED marker are recorded in [`ATTEMPT05_ONE_SHOT_FAILURE_CLOSEOUT.json`](evidence/r3_text_reconstructed_20261002/status/sft_attempt05_consumed_failure01/ATTEMPT05_ONE_SHOT_FAILURE_CLOSEOUT.json); each copied file was re-hashed against its server source before closeout.
+
+The post-failure read-only audit at `2026-10-03T18:41:35Z` found all eight RTX4090s at 0 MiB, no related trainer/worker process, and `/mnt/data` free `1,313,904,852,992` bytes. After the frozen 50,000,000,000-byte reserve, projected free space was `1,263,904,852,992` bytes, `163,904,852,992` above the `1,100,000,000,000` guard. The unrelated `docker_registry_proxy_20260901` tmux session was left untouched. No cleanup was performed.
+
+Activity counters from the dispatch audit, RUN_STARTED record, failure trace, and read-only host audit: target Qwen3-8B loads 0; target-model forwards 0; generation 0; examples processed 0; optimizer updates 0; critic calls 0; teacher forwards 0; endpoint trajectories 0; blind evaluations 0; Terminal-Bench runs 0. Therefore the paired SFT endpoint is **NOT AVAILABLE**, not 0/40, and this attempt is not an efficacy result. The BASE 22/40 evidence remains unchanged and cannot be contrasted with an SFT endpoint that was never evaluated.
+
+Local research-branch terminal evidence must be committed and pushed only to `research/r3-text-reconstructed-prep`, then reverse-fetched and hash-verified. `main` remains unchanged. Once that exact verification passes, Protocol187 is complete and work stops. Any future SFT training would require a distinct protocol and fresh authorization; this closeout does not grant one.
+
 ## Research-line objective and interpretation boundary
 
 This protocol continues the Oct 2–11 two-week research line: test whether the already frozen, text-reconstructed N20 demonstrations are learnable by the bounded Qwen3-8B SFT path, against the already sealed same-interface BASE condition. This is one single-seed, in-pool diagnostic. It is not a credit-method comparison, held-out generalization result, significance test, or estimate of the model's general capability.
