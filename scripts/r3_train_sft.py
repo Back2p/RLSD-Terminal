@@ -22,20 +22,24 @@ from terminal_rlsd.r3_sft import (
     global_token_loss_scale,
     rank_training_arrays,
 )
+from r3_sft_selective_logits import selective_action_token_loss
 
 
 MODEL_DIR = Path("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
 DATA_DIR = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/data")
-RUN_DIR = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_seed17_3epoch")
+RUN_DIR = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_attempt05_selective_logits_seed17_3epoch")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_INVENTORY = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/manifests/qwen3_8b_model_inventory.json"
 MANIFEST = DATA_DIR / "training_manifest.json"
+PROTOCOL187_EXECUTION_MANIFEST = DATA_DIR / "execution_manifest_protocol187.json"
 JSONL = DATA_DIR / "selected19_sft.jsonl"
-PREFLIGHT = DATA_DIR / "sft_train_preflight.json"
+PREFLIGHT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_sft_attempt05_selective_logits/training_preflight.json")
 ENDPOINT_MANIFEST = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/manifests/paired_n20_endpoint_manifest.json"
 BASE_ENDPOINT_SUMMARY = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_base_seed17_eval40/summary.json")
 BASE_ENDPOINT_SEAL = BASE_ENDPOINT_SUMMARY.parent / "R3_ENDPOINT_SEAL.json"
-SFT_ENDPOINT_RUN = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_u15_seed17_eval40")
+BASE_ENDPOINT_TRAJECTORIES = BASE_ENDPOINT_SUMMARY.parent / "trajectories.jsonl"
+BASE_ENDPOINT_ASSISTANT_OUTPUTS = BASE_ENDPOINT_SUMMARY.parent / "assistant_outputs.jsonl"
+SFT_ENDPOINT_RUN = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_attempt05_u15_seed17_eval40")
 DISK_GUARD_BYTES = 1_100_000_000_000
 DISK_RESERVE_BYTES = 50_000_000_000
 ANCILLARY_OUTPUT_BOUND_BYTES = 1_000_000_000
@@ -55,9 +59,19 @@ EXPECTED_RUNTIME_PACKAGES = {
     "skyrl-train": "0.1.0",
     "skyrl-gym": "0.1.1",
 }
+EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256 = {
+    "summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+    "seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+    "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619",
+    "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+}
 EXPECTED_GPU_COUNT = 8
 MAX_IDLE_GPU_UTILIZATION = 5
-RELATED_PROCESS_RE = re.compile(r"(?i)(task03_grpo|task04_lr|task04_|r3_train_sft\.py\s+--run|r3_eval_endpoint)")
+RELATED_PROCESS_RE = re.compile(
+    r"(?i)(task03_grpo|task04_lr|task04_|r3_train_sft\.py\s+--run|r3_eval_endpoint|"
+    r"r3_sft_attempt05_executor\.py\s+train-run|"
+    r"r3_sft_job_supervisor\.py\s+run-claimed-job)"
+)
 SEED = 17
 EPOCHS = 3
 GLOBAL_BATCH = 4
@@ -98,6 +112,11 @@ def sha_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def require_regular_file(path: Path, label: str) -> None:
+    if path.is_symlink() or not path.is_file():
+        raise RuntimeError(f"{label} must be a regular non-symlink file: {path}")
+
+
 def canonical_sha(value: object) -> str:
     raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     return hashlib.sha256(raw).hexdigest()
@@ -106,10 +125,57 @@ def canonical_sha(value: object) -> str:
 def execution_source_hashes() -> dict[str, str]:
     return {
         "materializer": sha_file(PROJECT_ROOT / "scripts/r3_materialize_sft_data.py"),
+        "selective_logits": sha_file(PROJECT_ROOT / "scripts/r3_sft_selective_logits.py"),
         "trainer": sha_file(Path(__file__).resolve()),
         "serializer": sha_file(PROJECT_ROOT / "src/terminal_rlsd/r3_sft.py"),
         "provenance_validator": sha_file(PROJECT_ROOT / "src/terminal_rlsd/provenance.py"),
     }
+
+
+def frozen_base_execution_source_hashes(manifest: dict) -> dict[str, str]:
+    """Recheck the original training manifest against its frozen Git blobs.
+
+    Protocol187 overlays are separately bound below; the historical R3 data
+    manifest remains byte-for-byte unchanged and its original source contract
+    is verified from the base commit, not confused with the overlay trainer.
+    """
+    commit = str(manifest.get("r3_execution_commit", ""))
+    expected_paths = {
+        "materializer": "scripts/r3_materialize_sft_data.py",
+        "provenance_validator": "src/terminal_rlsd/provenance.py",
+        "serializer": "src/terminal_rlsd/r3_sft.py",
+        "trainer": "scripts/r3_train_sft.py",
+    }
+    hashes: dict[str, str] = {}
+    for name, relative_path in expected_paths.items():
+        result = subprocess.run(
+            ["git", "show", f"{commit}:{relative_path}"],
+            cwd=PROJECT_ROOT,
+            check=True,
+            capture_output=True,
+        )
+        hashes[name] = hashlib.sha256(result.stdout).hexdigest()
+    return hashes
+
+
+def load_protocol187_execution_binding(manifest: dict) -> dict:
+    if PROTOCOL187_EXECUTION_MANIFEST.is_symlink() or not PROTOCOL187_EXECUTION_MANIFEST.is_file():
+        raise RuntimeError("Protocol187 execution binding is missing or unsafe")
+    binding = json.loads(PROTOCOL187_EXECUTION_MANIFEST.read_text(encoding="utf-8"))
+    if (
+        binding.get("status") != "R3_PROTOCOL187_EXECUTION_BINDING_FROZEN"
+        or binding.get("protocol") != "Protocol187"
+        or binding.get("original_training_manifest_sha256") != sha_file(MANIFEST)
+        or binding.get("training_jsonl_sha256") != sha_file(JSONL)
+        or binding.get("model_inventory_sha256") != sha_file(MODEL_INVENTORY)
+        or binding.get("endpoint_manifest_sha256") != sha_file(ENDPOINT_MANIFEST)
+        or binding.get("base_endpoint_evidence_sha256") != EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256
+        or binding.get("r3_execution_commit") != manifest.get("r3_execution_commit")
+        or binding.get("training_config") != TRAINING_CONFIG
+        or binding.get("execution_source_sha256") != execution_source_hashes()
+    ):
+        raise RuntimeError("Protocol187 execution binding differs from exact frozen inputs/runtime sources")
+    return binding
 
 
 def storage_estimate(inventory: dict) -> dict:
@@ -259,7 +325,31 @@ def live_host_audit() -> dict:
     }
 
 
+def verify_base_endpoint_evidence() -> dict[str, str]:
+    paths = {
+        "summary": BASE_ENDPOINT_SUMMARY,
+        "seal": BASE_ENDPOINT_SEAL,
+        "trajectories": BASE_ENDPOINT_TRAJECTORIES,
+        "assistant_outputs": BASE_ENDPOINT_ASSISTANT_OUTPUTS,
+    }
+    for name, path in paths.items():
+        require_regular_file(path, f"frozen paired BASE endpoint {name}")
+    observed = {name: sha_file(path) for name, path in paths.items()}
+    if observed != EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256:
+        raise RuntimeError("R3 paired BASE endpoint evidence differs from its frozen 22/40 result")
+    return observed
+
+
 def load_data() -> tuple[dict, list[dict]]:
+    for path, label in (
+        (MANIFEST, "frozen training manifest"),
+        (JSONL, "frozen training JSONL"),
+        (MODEL_INVENTORY, "frozen model inventory"),
+        (MODEL_DIR / "config.json", "frozen Qwen3-8B config"),
+        (ENDPOINT_MANIFEST, "frozen endpoint manifest"),
+        (PROTOCOL187_EXECUTION_MANIFEST, "Protocol187 execution binding"),
+    ):
+        require_regular_file(path, label)
     manifest_bytes = MANIFEST.read_bytes()
     manifest = json.loads(manifest_bytes)
     if manifest.get("status") != "R3_SELECTED19_TRAINING_DATA_FROZEN":
@@ -270,8 +360,9 @@ def load_data() -> tuple[dict, list[dict]]:
         ["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT, check=True, capture_output=True, text=True
     ).stdout.strip():
         raise RuntimeError("R3 training manifest is bound to a different code commit")
-    if manifest.get("execution_source_sha256") != execution_source_hashes():
-        raise RuntimeError("R3 execution source hashes differ from the frozen data manifest")
+    if manifest.get("execution_source_sha256") != frozen_base_execution_source_hashes(manifest):
+        raise RuntimeError("original R3 source bindings differ from their frozen Git blobs")
+    load_protocol187_execution_binding(manifest)
     if manifest.get("runtime_identity") != runtime_identity():
         raise RuntimeError("R3 materialization runtime differs from this pinned executable")
     if sha_file(JSONL) != manifest.get("training_jsonl_sha256"):
@@ -322,14 +413,16 @@ def load_data() -> tuple[dict, list[dict]]:
 def preflight() -> None:
     if not MODEL_DIR.is_dir() or MODEL_DIR.is_symlink():
         raise RuntimeError("Qwen3-8B model directory is missing or symlinked")
-    if not (MODEL_DIR / "model.safetensors.index.json").is_file():
+    if (MODEL_DIR / "model.safetensors.index.json").is_symlink() or not (MODEL_DIR / "model.safetensors.index.json").is_file():
         raise RuntimeError("Qwen3-8B safetensors index is missing")
     manifest, rows = load_data()
+    execution_binding = load_protocol187_execution_binding(manifest)
     endpoint_manifest = json.loads(ENDPOINT_MANIFEST.read_text(encoding="utf-8"))
     if endpoint_manifest.get("status") != "FROZEN_BEFORE_FIRST_R3_MODEL_CALL":
         raise RuntimeError("paired R3 endpoint manifest is not frozen")
     if endpoint_manifest.get("evaluation", {}).get("scope") != "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_PAIRED_ENDPOINT":
         raise RuntimeError("paired R3 endpoint manifest scope mismatch")
+    base_endpoint_hashes = verify_base_endpoint_evidence()
     if RUN_DIR.exists():
         raise FileExistsError(f"R3 SFT output already exists; refusing resume/overwrite: {RUN_DIR}")
     if SFT_ENDPOINT_RUN.exists() or SFT_ENDPOINT_RUN.is_symlink():
@@ -348,8 +441,11 @@ def preflight() -> None:
         "training_jsonl_sha256": sha_file(JSONL),
         "training_manifest_sha256": sha_file(MANIFEST),
         "paired_endpoint_manifest_sha256": sha_file(ENDPOINT_MANIFEST),
+        "base_endpoint_evidence_sha256": base_endpoint_hashes,
         "r3_execution_commit": manifest["r3_execution_commit"],
         "execution_source_sha256": execution_source_hashes(),
+        "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
+        "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
         "examples": len(rows),
         "action_label_tokens": sum(row["action_token_count"] for row in rows),
         "training_config": TRAINING_CONFIG,
@@ -378,7 +474,8 @@ def preflight() -> None:
 def launch_audit_only() -> None:
     """Repeat the resource and immutable-input gate immediately before torchrun."""
     runtime = runtime_identity()
-    _, rows = load_data()
+    manifest, rows = load_data()
+    execution_binding = load_protocol187_execution_binding(manifest)
     if not PREFLIGHT.is_file():
         raise RuntimeError("durable R3 SFT preflight missing before launch")
     gate = json.loads(PREFLIGHT.read_text(encoding="utf-8"))
@@ -397,6 +494,8 @@ def launch_audit_only() -> None:
         "runtime_identity": runtime,
         "training_manifest_sha256": sha_file(MANIFEST),
         "training_jsonl_sha256": sha_file(JSONL),
+        "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
+        "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
         "model_inventory_sha256": sha_file(MODEL_INVENTORY),
         "examples": len(rows),
         "target_optimizer_updates": EPOCHS * ((len(rows) + GLOBAL_BATCH - 1) // GLOBAL_BATCH),
@@ -415,6 +514,7 @@ def launch_audit_only() -> None:
 def train() -> None:
     runtime = runtime_identity()
     manifest, rows = load_data()
+    execution_binding = load_protocol187_execution_binding(manifest)
     if not PREFLIGHT.is_file():
         raise RuntimeError("durable R3 SFT model-free preflight missing")
     gate = json.loads(PREFLIGHT.read_text(encoding="utf-8"))
@@ -427,10 +527,7 @@ def train() -> None:
         or gate.get("paired_endpoint_manifest_sha256") != sha_file(ENDPOINT_MANIFEST)
     ):
         raise RuntimeError("training data changed after R3 SFT preflight")
-    if not BASE_ENDPOINT_SUMMARY.is_file():
-        raise RuntimeError("R3 paired BASE endpoint must finish before SFT model initialization")
-    if not BASE_ENDPOINT_SEAL.is_file() or BASE_ENDPOINT_SEAL.is_symlink():
-        raise RuntimeError("R3 paired BASE canonical 40-key seal is missing or unsafe")
+    observed_base_evidence = verify_base_endpoint_evidence()
     base_summary = json.loads(BASE_ENDPOINT_SUMMARY.read_text(encoding="utf-8"))
     base_seal = json.loads(BASE_ENDPOINT_SEAL.read_text(encoding="utf-8"))
     if (
@@ -449,8 +546,8 @@ def train() -> None:
         or base_seal.get("condition") != "R3_BASE_QWEN3_8B_ZERO_UPDATE"
         or base_seal.get("paired_manifest_sha256") != sha_file(ENDPOINT_MANIFEST)
         or base_seal.get("summary_sha256") != sha_file(BASE_ENDPOINT_SUMMARY)
-        or base_seal.get("trajectories_sha256") != sha_file(BASE_ENDPOINT_SEAL.parent / "trajectories.jsonl")
-        or base_seal.get("assistant_outputs_sha256") != sha_file(BASE_ENDPOINT_SEAL.parent / "assistant_outputs.jsonl")
+        or base_seal.get("trajectories_sha256") != observed_base_evidence["trajectories"]
+        or base_seal.get("assistant_outputs_sha256") != observed_base_evidence["assistant_outputs"]
         or base_seal.get("success_count") != base_summary.get("success_count")
         or base_seal.get("model_calls") != base_summary.get("model_calls")
         or base_seal.get("runtime_identity") != runtime
@@ -464,7 +561,6 @@ def train() -> None:
     import random
     import torch
     import torch.distributed as dist
-    import torch.nn.functional as F
     from torch.distributed.fsdp import (
         CPUOffload,
         FullyShardedDataParallel as FSDP,
@@ -502,9 +598,12 @@ def train() -> None:
                 "r3_execution_commit": manifest["r3_execution_commit"],
                 "runtime_identity": runtime,
                 "training_manifest_sha256": sha_file(MANIFEST),
+                "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
+                "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
                 "training_jsonl_sha256": sha_file(JSONL),
                 "model_config_sha256": manifest["model_config_sha256"],
                 "model_inventory_sha256": sha_file(MODEL_INVENTORY),
+                "base_endpoint_evidence_sha256": observed_base_evidence,
                 "world_size": world_size,
                 "seed": SEED,
                 "training_config": TRAINING_CONFIG,
@@ -591,13 +690,11 @@ def train() -> None:
                 raise RuntimeError("effective batch contains no active action labels")
 
             optimizer.zero_grad(set_to_none=True)
-            output = fsdp_model(input_ids=input_tensor, attention_mask=attention, use_cache=False)
-            logits = output.logits[:, :-1, :].contiguous().float()
-            local_loss_sum = F.cross_entropy(
-                logits.reshape(-1, logits.shape[-1]),
-                targets.reshape(-1),
-                ignore_index=-100,
-                reduction="sum",
+            local_loss_sum, output, selective_positions = selective_action_token_loss(
+                fsdp_model,
+                input_ids=input_tensor,
+                attention_mask=attention,
+                causal_targets=targets,
             )
             loss_scale = global_token_loss_scale(world_size, int(global_tokens.item()))
             loss = local_loss_sum * loss_scale
@@ -631,6 +728,7 @@ def train() -> None:
                     "real_examples": real_count,
                     "distributed_zero_loss_pad_rows": GLOBAL_BATCH - real_count,
                     "active_action_tokens": int(global_tokens.item()),
+                    "local_selective_logit_positions_rank0": int(selective_positions.numel()),
                     "global_loss_normalization": "sum_all_rank_action_tokens",
                     "local_rank_loss_scale": loss_scale,
                     "mean_action_token_loss": float((loss_sum_all / global_tokens).item()),
@@ -650,7 +748,7 @@ def train() -> None:
                     handle.write(json.dumps(record, sort_keys=True) + "\n")
                     handle.flush()
                     os.fsync(handle.fileno())
-            del output, logits, targets, local_loss_sum, loss, input_tensor, attention
+            del output, selective_positions, targets, local_loss_sum, loss, input_tensor, attention
             dist.barrier()
 
     if update_index != 15:
@@ -697,6 +795,8 @@ def train() -> None:
             "base_model_inventory_sha256": sha_file(MODEL_INVENTORY),
             "training_config": TRAINING_CONFIG,
             "training_manifest_sha256": sha_file(MANIFEST),
+            "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
+            "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
             "r3_execution_commit": manifest["r3_execution_commit"],
             "runtime_identity": runtime,
             "training_jsonl_sha256": sha_file(JSONL),
