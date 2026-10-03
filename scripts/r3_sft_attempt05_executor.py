@@ -30,7 +30,7 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 R3_ROOT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002")
 DATA_DIR = R3_ROOT / "data"
-STATUS_DIR = R3_ROOT / "status_sft_attempt05_selective_logits"
+STATUS_DIR = R3_ROOT / "status_sft_attempt05_selective_logits_qualification02"
 RUN_DIR = R3_ROOT / "runs/sft_attempt05_selective_logits_seed17_3epoch"
 ENDPOINT_RUN = R3_ROOT / "runs/endpoint_sft_attempt05_u15_seed17_eval40"
 TRAINING_MANIFEST = DATA_DIR / "training_manifest.json"
@@ -47,6 +47,12 @@ EXPECTED_MODEL_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d5997972
 EXPECTED_RMSNORM_SOURCE_SHA256 = "c65e07bf21e00faee9b53d8599b5bfd4608174597320f359e0aa714e80ff51ff"
 EXPECTED_TRAINING_CONFIG_SHA256 = "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5"
 EXPECTED_FROZEN_ENDPOINT_MANIFEST_SHA256 = EXPECTED_ENDPOINT_MANIFEST_SHA256
+EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256 = {
+    "summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+    "seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+    "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619",
+    "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+}
 EXPECTED_ATTEMPT04_RUN_STARTED_SHA256 = "9236b6be4fa1e64ee186af4df284f2734e1d8fb6770bb13304a79faeecc83a30"
 EXPECTED_ATTEMPT03_RUN_STARTED_SHA256 = "b0452434bd685c07e92c203d591e73e6f0dbf06be3bb4603aa01c03a1c6de0a7"
 EXPECTED_ATTEMPT03_LAUNCHER_LOG_SHA256 = "7d5786e5ac0996b5941b8d6dc3ffddf1b560f02b74ac49ab38d5c92069f81941"

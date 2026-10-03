@@ -183,6 +183,109 @@ def check_protocol187_frozen_input_binding() -> dict[str, Any]:
     }
 
 
+def check_executor_base_endpoint_binding_is_defined_and_exercised() -> dict[str, Any]:
+    executor = load_module(
+        "r3_attempt05_base_endpoint_binding_under_test",
+        ROOT / "scripts/r3_sft_attempt05_executor.py",
+    )
+    manifest = load_module(
+        "r3_attempt05_base_endpoint_manifest_under_test",
+        ROOT / "scripts/r3_sft_attempt05_manifest.py",
+    )
+    expected = manifest.EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256
+    if executor.EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256 != expected:
+        raise AssertionError("executor BASE endpoint evidence hashes differ from the frozen manifest contract")
+    if set(expected) != {"summary", "seal", "trajectories", "assistant_outputs"}:
+        raise AssertionError("executor BASE endpoint binding does not cover the four frozen evidence artifacts")
+
+    old_status_dir = executor.STATUS_DIR
+    old_sha256_file = executor.sha256_file
+    old_verify_frozen_inputs = executor.verify_frozen_inputs
+    old_ensure_roots_absent = executor.ensure_attempt05_roots_absent
+    with tempfile.TemporaryDirectory(prefix="r3_attempt05_base_binding_") as temp:
+        status_dir = Path(temp)
+        executor.STATUS_DIR = status_dir
+        fake_hashes = {
+            "executor": "a" * 64,
+            "supervisor": "b" * 64,
+            "execution_manifest": "c" * 64,
+            "training_manifest": "d" * 64,
+            "training_jsonl": "e" * 64,
+            "endpoint_manifest": "f" * 64,
+            "model_inventory": "0" * 64,
+        }
+
+        def fake_sha256_file(path: Path) -> str:
+            path = Path(path)
+            if path == Path(executor.__file__).resolve():
+                return fake_hashes["executor"]
+            if path == executor.JOB_SUPERVISOR:
+                return fake_hashes["supervisor"]
+            if path == executor.EXECUTION_MANIFEST:
+                return fake_hashes["execution_manifest"]
+            if path == executor.TRAINING_MANIFEST:
+                return fake_hashes["training_manifest"]
+            if path == executor.TRAINING_JSONL:
+                return fake_hashes["training_jsonl"]
+            if path == executor.ENDPOINT_MANIFEST:
+                return fake_hashes["endpoint_manifest"]
+            if path == executor.MODEL_INVENTORY:
+                return fake_hashes["model_inventory"]
+            return old_sha256_file(path)
+
+        execution_binding = {"synthetic": "protocol187-binding"}
+        execution_sources = {"trainer": "synthetic-source-hash"}
+        training_config = {"seed": 17, "optimizer": "AdamW"}
+
+        class FakeTrainer:
+            TRAINING_CONFIG = training_config
+
+            @staticmethod
+            def execution_source_hashes() -> dict[str, str]:
+                return execution_sources
+
+        binding = {
+            "status": "R3_SFT_ATTEMPT05_PROTOCOL187_MODEL_FREE_PREFLIGHT_PASS",
+            "executor_sha256": fake_hashes["executor"],
+            "job_supervisor_sha256": fake_hashes["supervisor"],
+            "protocol187_execution_manifest_sha256": fake_hashes["execution_manifest"],
+            "protocol187_execution_manifest_canonical_sha256": executor.canonical_sha(execution_binding),
+            "original_training_manifest_sha256": fake_hashes["training_manifest"],
+            "training_jsonl_sha256": fake_hashes["training_jsonl"],
+            "endpoint_manifest_sha256": fake_hashes["endpoint_manifest"],
+            "base_endpoint_evidence_sha256": expected,
+            "model_inventory_sha256": fake_hashes["model_inventory"],
+            "execution_source_sha256": execution_sources,
+            "training_config": training_config,
+            "training_root_absent": True,
+            "endpoint_root_absent": True,
+        }
+        executor.write_new_json(status_dir / "attempt_binding.json", binding)
+        executor.sha256_file = fake_sha256_file
+        executor.verify_frozen_inputs = lambda _trainer: ({}, [], execution_binding)
+        executor.ensure_attempt05_roots_absent = lambda: None
+        try:
+            _, observed = executor.verify_binding(FakeTrainer())
+        finally:
+            executor.STATUS_DIR = old_status_dir
+            executor.sha256_file = old_sha256_file
+            executor.verify_frozen_inputs = old_verify_frozen_inputs
+            executor.ensure_attempt05_roots_absent = old_ensure_roots_absent
+    if observed.get("base_endpoint_evidence_sha256") != expected:
+        raise AssertionError("real verify_binding path did not validate frozen BASE endpoint hashes")
+    if executor.STATUS_DIR.name != "status_sft_attempt05_selective_logits_qualification02":
+        raise AssertionError("fresh qualification evidence is not isolated from the preserved first preflight")
+    return {
+        "status": "R3_ATTEMPT05_BASE_ENDPOINT_BINDING_REGRESSION_PASS",
+        "verify_binding_path_executed": True,
+        "frozen_base_endpoint_artifacts_bound": sorted(expected),
+        "prior_qualification_evidence_overwritten": False,
+        "model_loads": 0,
+        "generation_requests": 0,
+        "optimizer_updates": 0,
+    }
+
+
 def check_endpoint_completion_seal_binding() -> dict[str, Any]:
     executor = load_module("r3_attempt05_endpoint_seal_under_test", ROOT / "scripts/r3_sft_attempt05_executor.py")
     with tempfile.TemporaryDirectory(prefix="r3_attempt05_endpoint_seal_") as temp:
@@ -354,6 +457,7 @@ def main() -> None:
     ]
     symlink = check_supervisor_rejects_symlink_before_resolve()
     input_binding = check_protocol187_frozen_input_binding()
+    base_endpoint_binding = check_executor_base_endpoint_binding_is_defined_and_exercised()
     endpoint_seal = check_endpoint_completion_seal_binding()
     allowlists = check_runtime_source_and_evidence_allowlists()
     heavyweight_imports = {
@@ -367,6 +471,7 @@ def main() -> None:
             "cases": cases,
             "supervisor_symlink_case": symlink,
             "input_binding_case": input_binding,
+            "base_endpoint_binding_case": base_endpoint_binding,
             "endpoint_completion_seal_case": endpoint_seal,
             "runtime_evidence_allowlist_case": allowlists,
             "heavyweight_imports_after_model_free_tests": heavyweight_imports,
