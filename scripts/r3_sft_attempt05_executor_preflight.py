@@ -284,6 +284,68 @@ def check_endpoint_completion_seal_binding() -> dict[str, Any]:
     }
 
 
+def check_runtime_source_and_evidence_allowlists() -> dict[str, Any]:
+    executor = load_module("r3_attempt05_runtime_allowlist_under_test", ROOT / "scripts/r3_sft_attempt05_executor.py")
+    expected_status = {
+        **executor.APPROVED_RUNTIME_SOURCE_STATUS,
+        executor.FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH: "??",
+    }
+    with tempfile.TemporaryDirectory(prefix="r3_attempt05_runtime_allowlist_") as temp:
+        root = Path(temp)
+        manifest_path = root / executor.FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH
+        manifest_path.parent.mkdir(parents=True)
+        frozen_bytes = (
+            ROOT / executor.FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH
+        ).read_bytes()
+        manifest_path.write_bytes(frozen_bytes)
+        status_lines = [f"{state} {path}" for path, state in expected_status.items()]
+        observed = executor.validate_runtime_worktree_status(root, status_lines)
+        if (
+            observed.get("status") != "R3_PROTOCOL187_RUNTIME_AND_FROZEN_EVIDENCE_ALLOWLIST_PASS"
+            or observed.get("frozen_evidence_sha256") != executor.EXPECTED_FROZEN_ENDPOINT_MANIFEST_SHA256
+            or len(observed.get("runtime_source_overlay_paths", [])) != 4
+        ):
+            raise AssertionError("exact Protocol187 source/evidence allowlist did not pass")
+
+        try:
+            executor.validate_runtime_worktree_status(root, status_lines + ["?? scripts/unexpected.py"])
+        except RuntimeError as exc:
+            if "exact runtime/evidence allowlists" not in str(exc):
+                raise
+        else:
+            raise AssertionError("Protocol187 allowlist accepted an unexpected source path")
+
+        manifest_path.write_bytes(b"tampered\n")
+        try:
+            executor.validate_runtime_worktree_status(root, status_lines)
+        except RuntimeError as exc:
+            if "SHA256 mismatch" not in str(exc):
+                raise
+        else:
+            raise AssertionError("Protocol187 evidence allowlist accepted changed manifest bytes")
+
+        manifest_path.unlink()
+        manifest_path.symlink_to(ROOT / executor.FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH)
+        try:
+            executor.validate_runtime_worktree_status(root, status_lines)
+        except RuntimeError as exc:
+            if "missing or unsafe" not in str(exc):
+                raise
+        else:
+            raise AssertionError("Protocol187 evidence allowlist accepted a symlinked manifest")
+
+    return {
+        "status": "R3_ATTEMPT05_RUNTIME_EVIDENCE_ALLOWLIST_PASS",
+        "runtime_source_overlay_count": 4,
+        "frozen_evidence_materialization_count": 1,
+        "unexpected_path_rejected": True,
+        "wrong_hash_rejected": True,
+        "symlink_rejected": True,
+        "target_model_loaded": False,
+        "optimizer_updates": 0,
+    }
+
+
 def main() -> None:
     cases = [
         check_wrapped_classmethod(inherited=False, callback_raises=False),
@@ -293,6 +355,7 @@ def main() -> None:
     symlink = check_supervisor_rejects_symlink_before_resolve()
     input_binding = check_protocol187_frozen_input_binding()
     endpoint_seal = check_endpoint_completion_seal_binding()
+    allowlists = check_runtime_source_and_evidence_allowlists()
     heavyweight_imports = {
         name: name in sys.modules for name in ("torch", "ray", "vllm", "transformers")
     }
@@ -305,6 +368,7 @@ def main() -> None:
             "supervisor_symlink_case": symlink,
             "input_binding_case": input_binding,
             "endpoint_completion_seal_case": endpoint_seal,
+            "runtime_evidence_allowlist_case": allowlists,
             "heavyweight_imports_after_model_free_tests": heavyweight_imports,
             "target_model_loaded": False,
             "training": False,

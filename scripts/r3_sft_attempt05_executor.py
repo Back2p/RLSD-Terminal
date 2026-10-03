@@ -46,6 +46,7 @@ EXPECTED_MODEL_INVENTORY_SHA256 = "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff8
 EXPECTED_MODEL_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
 EXPECTED_RMSNORM_SOURCE_SHA256 = "c65e07bf21e00faee9b53d8599b5bfd4608174597320f359e0aa714e80ff51ff"
 EXPECTED_TRAINING_CONFIG_SHA256 = "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5"
+EXPECTED_FROZEN_ENDPOINT_MANIFEST_SHA256 = EXPECTED_ENDPOINT_MANIFEST_SHA256
 EXPECTED_ATTEMPT04_RUN_STARTED_SHA256 = "9236b6be4fa1e64ee186af4df284f2734e1d8fb6770bb13304a79faeecc83a30"
 EXPECTED_ATTEMPT03_RUN_STARTED_SHA256 = "b0452434bd685c07e92c203d591e73e6f0dbf06be3bb4603aa01c03a1c6de0a7"
 EXPECTED_ATTEMPT03_LAUNCHER_LOG_SHA256 = "7d5786e5ac0996b5941b8d6dc3ffddf1b560f02b74ac49ab38d5c92069f81941"
@@ -61,6 +62,15 @@ ALLOCATOR_ENV = "PYTORCH_CUDA_ALLOC_CONF"
 ALLOCATOR_VALUE = "expandable_segments:True"
 JOB_SUPERVISOR = PROJECT_ROOT / "scripts/r3_sft_job_supervisor.py"
 ATTEMPT_ID = "r3_sft_attempt05_selective_logits_seed17"
+APPROVED_RUNTIME_SOURCE_STATUS = {
+    "scripts/r3_train_sft.py": " M",
+    "scripts/r3_sft_selective_logits.py": "??",
+    "scripts/r3_sft_attempt05_executor.py": "??",
+    "scripts/r3_sft_job_supervisor.py": "??",
+}
+FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH = (
+    "docs/evidence/r3_text_reconstructed_20261002/manifests/paired_n20_endpoint_manifest.json"
+)
 
 
 def utc_now() -> str:
@@ -240,26 +250,48 @@ def require_runtime_base() -> None:
     ).stdout.strip()
     if head != BASE_COMMIT:
         raise RuntimeError(f"isolated Protocol187 source worktree must remain at frozen base {BASE_COMMIT}; got {head}")
-    approved = {
-        "scripts/r3_train_sft.py",
-        "scripts/r3_sft_selective_logits.py",
-        "scripts/r3_sft_attempt05_executor.py",
-        "scripts/r3_sft_job_supervisor.py",
-    }
     status = subprocess.run(
         ["git", "status", "--porcelain", "--untracked-files=all"],
         cwd=PROJECT_ROOT, check=True, capture_output=True, text=True,
     ).stdout.splitlines()
-    observed: set[str] = set()
-    for line in status:
+    validate_runtime_worktree_status(PROJECT_ROOT, status)
+
+
+def validate_runtime_worktree_status(project_root: Path, status_lines: list[str]) -> dict[str, Any]:
+    """Permit only four executable overlays plus one hash-pinned frozen manifest materialization."""
+    observed: dict[str, str] = {}
+    for line in status_lines:
         if len(line) < 4:
             raise RuntimeError(f"unparseable source worktree status row: {line!r}")
         path = line[3:]
         if " -> " in path:
             raise RuntimeError(f"source worktree rename is not allowed: {line!r}")
-        observed.add(path)
-    if observed != approved:
-        raise RuntimeError(f"source worktree contains non-allowlisted modifications: {sorted(observed ^ approved)}")
+        if path in observed:
+            raise RuntimeError(f"duplicate source worktree status path: {path}")
+        observed[path] = line[:2]
+    expected = {
+        **APPROVED_RUNTIME_SOURCE_STATUS,
+        FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH: "??",
+    }
+    if observed != expected:
+        raise RuntimeError(
+            "source worktree status differs from the exact runtime/evidence allowlists: "
+            f"unexpected={sorted(set(observed) - set(expected))}, "
+            f"missing={sorted(set(expected) - set(observed))}, "
+            f"status_mismatch={sorted(path for path in set(observed) & set(expected) if observed[path] != expected[path])}"
+        )
+    manifest_path = Path(project_root) / FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        raise RuntimeError("frozen paired endpoint manifest materialization is missing or unsafe")
+    observed_hash = sha256_file(manifest_path)
+    if observed_hash != EXPECTED_FROZEN_ENDPOINT_MANIFEST_SHA256:
+        raise RuntimeError("frozen paired endpoint manifest materialization SHA256 mismatch")
+    return {
+        "status": "R3_PROTOCOL187_RUNTIME_AND_FROZEN_EVIDENCE_ALLOWLIST_PASS",
+        "runtime_source_overlay_paths": sorted(APPROVED_RUNTIME_SOURCE_STATUS),
+        "frozen_evidence_materialization": FROZEN_ENDPOINT_MANIFEST_RELATIVE_PATH,
+        "frozen_evidence_sha256": observed_hash,
+    }
 
 
 def load_modules() -> tuple[Any, Any]:
