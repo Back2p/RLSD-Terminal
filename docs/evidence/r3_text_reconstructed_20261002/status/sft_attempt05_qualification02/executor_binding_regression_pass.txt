@@ -1,0 +1,1 @@
+{'status': 'R3_ATTEMPT05_BASE_ENDPOINT_BINDING_REGRESSION_PASS', 'verify_binding_path_executed': True, 'frozen_base_endpoint_artifacts_bound': ['assistant_outputs', 'seal', 'summary', 'trajectories'], 'prior_qualification_evidence_overwritten': False, 'model_loads': 0, 'generation_requests': 0, 'optimizer_updates': 0}
