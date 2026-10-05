@@ -29,11 +29,20 @@ EXPECTED_RUNTIME = "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
 R3_ROOT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002")
 P187_RUN_ROOT = R3_ROOT / "runs/sft_attempt05_selective_logits_seed17_3epoch"
 P187_RUN_STARTED_SHA256 = "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677"
+P187_BINDING_SHA256 = "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae"
 P189_RUN_ROOT = R3_ROOT / "runs/sft_protocol189_selective_logits_seed17_3epoch"
 P189_ENDPOINT_ROOT = R3_ROOT / "runs/endpoint_sft_protocol189_u15_seed17_eval40"
 P189_STATUS_ROOT = R3_ROOT / "status_protocol189_premodel_20261005"
 P189_SCRATCH_RUN_ROOT = P189_STATUS_ROOT / "dryrun_scratch_run_root"
+P189_EXECUTION_BINDING = (
+    R3_ROOT / "protocol189_premodel_20261005/execution_manifest_protocol189.json"
+)
 PINNED_PROJECT_SOURCE = R3_ROOT / "source"
+EXPECTED_TRAINING_MANIFEST_SHA256 = "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
+EXPECTED_TRAINING_JSONL_SHA256 = "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507"
+EXPECTED_MODEL_INVENTORY_SHA256 = "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d"
+EXPECTED_MODEL_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+EXPECTED_ENDPOINT_MANIFEST_SHA256 = "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4"
 
 
 def sha256_file(path: Path) -> str:
@@ -67,6 +76,99 @@ def write_new_json(path: Path, payload: dict[str, Any]) -> None:
         os.fsync(dir_fd)
     finally:
         os.close(dir_fd)
+
+
+def require_exact_binding(observed: dict[str, Any], expected: dict[str, Any]) -> None:
+    if observed != expected:
+        mismatches = sorted(
+            key for key in set(observed) | set(expected) if observed.get(key) != expected.get(key)
+        )
+        raise RuntimeError(f"Protocol189 operational binding differs at keys: {mismatches}")
+
+
+def build_protocol189_binding(trainer: Any, legacy_binding_path: Path) -> dict[str, Any]:
+    if legacy_binding_path.is_symlink() or not legacy_binding_path.is_file():
+        raise RuntimeError("preserved Protocol187 binding is missing or unsafe")
+    legacy_sha = sha256_file(legacy_binding_path)
+    if legacy_sha != P187_BINDING_SHA256:
+        raise RuntimeError("preserved Protocol187 sidecar hash differs from its immutable record")
+
+    for path, expected, label in (
+        (trainer.MANIFEST, EXPECTED_TRAINING_MANIFEST_SHA256, "training manifest"),
+        (trainer.JSONL, EXPECTED_TRAINING_JSONL_SHA256, "training JSONL"),
+        (trainer.MODEL_INVENTORY, EXPECTED_MODEL_INVENTORY_SHA256, "Qwen3-8B inventory"),
+        (trainer.MODEL_DIR / "config.json", EXPECTED_MODEL_CONFIG_SHA256, "Qwen3-8B config"),
+        (trainer.ENDPOINT_MANIFEST, EXPECTED_ENDPOINT_MANIFEST_SHA256, "endpoint manifest"),
+    ):
+        if path.is_symlink() or not path.is_file() or sha256_file(path) != expected:
+            raise RuntimeError(f"frozen {label} is missing, unsafe, or has changed bytes")
+
+    manifest = json.loads(trainer.MANIFEST.read_text(encoding="utf-8"))
+    if manifest.get("r3_execution_commit") != EXPECTED_BASE_COMMIT:
+        raise RuntimeError("training manifest does not retain the frozen Protocol187 base commit")
+    if manifest.get("training_config") != trainer.TRAINING_CONFIG:
+        raise RuntimeError("Protocol189 training configuration differs from the frozen training manifest")
+    if trainer.canonical_sha(trainer.TRAINING_CONFIG) != "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5":
+        raise RuntimeError("Protocol189 training configuration canonical hash changed")
+    if manifest.get("execution_source_sha256") != trainer.frozen_base_execution_source_hashes(manifest):
+        raise RuntimeError("frozen base-source hashes differ from the original manifest")
+    base_evidence = trainer.verify_base_endpoint_evidence()
+    runtime = trainer.runtime_identity()
+    source_hashes = trainer.execution_source_hashes()
+    return {
+        "status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN",
+        "protocol": "Protocol189",
+        "base_commit": EXPECTED_BASE_COMMIT,
+        "legacy_protocol187_binding_sha256": legacy_sha,
+        "original_training_manifest_sha256": EXPECTED_TRAINING_MANIFEST_SHA256,
+        "training_jsonl_sha256": EXPECTED_TRAINING_JSONL_SHA256,
+        "model_inventory_sha256": EXPECTED_MODEL_INVENTORY_SHA256,
+        "model_config_sha256": EXPECTED_MODEL_CONFIG_SHA256,
+        "endpoint_manifest_sha256": EXPECTED_ENDPOINT_MANIFEST_SHA256,
+        "base_endpoint_evidence_sha256": base_evidence,
+        "training_config": trainer.TRAINING_CONFIG,
+        "training_config_canonical_sha256": trainer.canonical_sha(trainer.TRAINING_CONFIG),
+        "runtime_identity": runtime,
+        "execution_source_sha256": source_hashes,
+        "premodel_executor_sha256": sha256_file(Path(__file__)),
+        "premodel_worker_sha256": sha256_file(Path(__file__).with_name("r3_sft_protocol189_premodel_worker.py")),
+    }
+
+
+def attach_protocol189_binding(trainer: Any) -> dict[str, Any]:
+    """Bind the unchanged trainer to a new, exact Protocol189 sidecar.
+
+    The legacy Protocol187 sidecar stays untouched. This adapter is only for
+    the Protocol189 rehearsal process; it is not a training authorization.
+    """
+    legacy_path = Path(trainer.PROTOCOL187_EXECUTION_MANIFEST)
+    if P189_EXECUTION_BINDING.is_symlink() or not P189_EXECUTION_BINDING.is_file():
+        raise RuntimeError("Protocol189 execution sidecar is missing or unsafe")
+    expected = build_protocol189_binding(trainer, legacy_path)
+    observed = json.loads(P189_EXECUTION_BINDING.read_text(encoding="utf-8"))
+    require_exact_binding(observed, expected)
+    trainer.PROTOCOL187_EXECUTION_MANIFEST = P189_EXECUTION_BINDING
+
+    def validate_binding(manifest: dict[str, Any]) -> dict[str, Any]:
+        current = build_protocol189_binding(trainer, legacy_path)
+        stored = json.loads(P189_EXECUTION_BINDING.read_text(encoding="utf-8"))
+        require_exact_binding(stored, current)
+        if manifest.get("r3_execution_commit") != EXPECTED_BASE_COMMIT:
+            raise RuntimeError("Protocol189 binding received a manifest for another base commit")
+        return stored
+
+    trainer.load_protocol187_execution_binding = validate_binding
+    return observed
+
+
+def create_protocol189_binding(trainer: Any) -> dict[str, Any]:
+    """Create the distinct operational binding once; never rewrite it."""
+    legacy_path = Path(trainer.PROTOCOL187_EXECUTION_MANIFEST)
+    if P189_EXECUTION_BINDING.is_symlink() or P189_EXECUTION_BINDING.exists():
+        raise FileExistsError("Protocol189 execution binding already exists; refusing overwrite")
+    binding = build_protocol189_binding(trainer, legacy_path)
+    write_new_json(P189_EXECUTION_BINDING, binding)
+    return attach_protocol189_binding(trainer)
 
 
 def load_trainer(project_root: Path) -> Any:
@@ -123,8 +225,28 @@ def immutable_preflight(project_root: Path) -> dict[str, Any]:
     ):
         raise RuntimeError("frozen model or seed identity differs from Protocol187")
 
-    # This is the same read-only frozen-data verifier reached by train(). It
-    # hashes files but never deserializes model weights or constructs a model.
+    # The old Protocol187 sidecar is immutable, but Protocol188 added the
+    # run-root helper to the runtime source hash contract. Protocol189 seals a
+    # distinct exact binding instead of weakening or rewriting the old one.
+    legacy_binding_path = Path(trainer.PROTOCOL187_EXECUTION_MANIFEST)
+    if legacy_binding_path.is_symlink() or not legacy_binding_path.is_file():
+        raise RuntimeError("preserved Protocol187 sidecar is missing or unsafe")
+    if sha256_file(legacy_binding_path) != P187_BINDING_SHA256:
+        raise RuntimeError("preserved Protocol187 sidecar hash changed")
+
+    require_absent(P189_EXECUTION_BINDING, "new Protocol189 execution binding")
+    original_run_dir = trainer.RUN_DIR
+    trainer.RUN_DIR = P189_RUN_ROOT
+    try:
+        host_audit = trainer.live_host_audit()
+    finally:
+        trainer.RUN_DIR = original_run_dir
+    if not host_audit.get("output_root_absent"):
+        raise RuntimeError("Protocol189 training output root is not absent in the fresh host audit")
+
+    binding = create_protocol189_binding(trainer)
+    # This is the same full frozen-data verifier reached by train(). It hashes
+    # the inventory-listed Qwen files but never loads/deserializes weights.
     manifest, rows = trainer.load_data()
     if len(rows) != 19:
         raise RuntimeError(f"expected the frozen 19-row training set, got {len(rows)}")
@@ -152,22 +274,14 @@ def immutable_preflight(project_root: Path) -> dict[str, Any]:
     require_absent(P189_ENDPOINT_ROOT, "new Protocol189 endpoint root")
     require_absent(P189_STATUS_ROOT, "new Protocol189 model-free status root")
 
-    original_run_dir = trainer.RUN_DIR
-    trainer.RUN_DIR = P189_RUN_ROOT
-    try:
-        host_audit = trainer.live_host_audit()
-    finally:
-        trainer.RUN_DIR = original_run_dir
-    if not host_audit.get("output_root_absent"):
-        raise RuntimeError("Protocol189 training output root is not absent in the fresh host audit")
-
     observed_inputs = {
         "training_manifest_sha256": trainer.sha_file(trainer.MANIFEST),
         "training_jsonl_sha256": trainer.sha_file(trainer.JSONL),
         "model_inventory_sha256": trainer.sha_file(trainer.MODEL_INVENTORY),
         "model_config_sha256": trainer.sha_file(trainer.MODEL_DIR / "config.json"),
         "endpoint_manifest_sha256": trainer.sha_file(trainer.ENDPOINT_MANIFEST),
-        "protocol187_binding_sha256": trainer.sha_file(trainer.PROTOCOL187_EXECUTION_MANIFEST),
+        "protocol189_execution_binding_sha256": sha256_file(P189_EXECUTION_BINDING),
+        "legacy_protocol187_binding_sha256": P187_BINDING_SHA256,
         "base_endpoint_evidence_sha256": base_hashes,
     }
     return {
@@ -182,6 +296,7 @@ def immutable_preflight(project_root: Path) -> dict[str, Any]:
         "training_config_canonical_sha256": canonical_sha(trainer.TRAINING_CONFIG),
         "training_examples": len(rows),
         "frozen_inputs": observed_inputs,
+        "protocol189_execution_binding": binding,
         "preserved_protocol187_preflight_sha256": sha256_file(trainer.PREFLIGHT),
         "preserved_protocol187_run_root_entries": old_entries,
         "preserved_protocol187_empty_subdirectories": ["exports", "metrics"],

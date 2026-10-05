@@ -51,6 +51,18 @@ class Protocol189PremodelDryrunTests(unittest.TestCase):
         self.assertIn("protocol189", executor.P189_ENDPOINT_ROOT.name)
         self.assertIn("protocol189", executor.P189_STATUS_ROOT.name)
 
+    def test_protocol189_binding_is_new_and_never_rewrites_legacy_sidecar(self):
+        executor = load_lightweight_executor()
+        self.assertNotEqual(executor.P189_EXECUTION_BINDING, executor.R3_ROOT / "data/execution_manifest_protocol187.json")
+        self.assertEqual(
+            executor.P187_BINDING_SHA256,
+            "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae",
+        )
+        binding = {"status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN", "helper": "a" * 64}
+        executor.require_exact_binding(binding, dict(binding))
+        with self.assertRaises(RuntimeError):
+            executor.require_exact_binding(binding, {**binding, "helper": "b" * 64})
+
     def test_real_trainer_has_claim_then_tokenizer_then_model_boundary(self):
         trainer_path = ROOT / "scripts/r3_train_sft.py"
         tree = ast.parse(trainer_path.read_text(encoding="utf-8"))
@@ -85,6 +97,7 @@ class Protocol189PremodelDryrunTests(unittest.TestCase):
         self.assertIn("trainer", names)
         self.assertIn("train", attrs)
         self.assertIn("PremodelBoundaryReached", names)
+        self.assertIn("attach_protocol189_binding", names)
         self.assertIn('kwargs["backend"] = "gloo"', source)
         self.assertIn("AutoTokenizer.from_pretrained", source)
         self.assertIn("AutoModelForCausalLM.from_pretrained", source)

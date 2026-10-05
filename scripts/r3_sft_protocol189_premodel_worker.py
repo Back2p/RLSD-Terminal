@@ -104,7 +104,9 @@ def main() -> None:
     trainer_path = Path(__file__).resolve().parents[1] / "scripts/r3_train_sft.py"
     sys.path.insert(0, str(trainer_path.parent))
     import r3_train_sft as trainer
+    from r3_sft_protocol189_premodel import attach_protocol189_binding
 
+    protocol189_binding = attach_protocol189_binding(trainer)
     trainer.RUN_DIR = scratch_run_root
     trainer.SFT_ENDPOINT_RUN = args.intended_endpoint_root
 
@@ -201,6 +203,10 @@ def main() -> None:
                 "local_rank": local_rank,
                 "world_size": world_size,
                 "trainer_sha256": trainer.sha_file(trainer_path),
+                "protocol189_binding_sha256": sha256_file(
+                    Path(trainer.PROTOCOL187_EXECUTION_MANIFEST)
+                ),
+                "protocol189_binding_status": protocol189_binding.get("status"),
                 "first_loader_line": boundary_line,
                 "first_loader_owner": boundary_owner,
                 "source_boundary_reached": True,

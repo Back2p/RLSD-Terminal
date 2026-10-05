@@ -26,6 +26,17 @@ read-only audit found its historical directory contains exactly
 and the marker has the previously recorded exact SHA256. All three entries
 are immutable and it is never a Protocol189 scratch directory.
 
+The first Protocol189 pre-model invocation stopped before status-root
+creation: the legacy Protocol187 sidecar hash was intact, but its
+`execution_source_sha256` lacked the Protocol188 `run_root_claim` key and
+still named the pre-repair trainer hash. The trainer rejected that mismatch
+before torchrun, worker startup, or any run output. No model/runtime activity
+occurred. Protocol189 therefore creates a separate exact operational binding
+at `/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol189_premodel_20261005/execution_manifest_protocol189.json`.
+The Protocol187 sidecar remains byte-identical; a process-local adapter routes
+the unchanged trainer verifier to the new sidecar and requires exact
+field-for-field equality. It does not weaken or skip the source/input checks.
+
 Protocol189 uses new, disjoint paths:
 
 - intended training root:
@@ -52,8 +63,10 @@ Protocol189 does not execute any of those model or optimization operations.
 The rehearsal must run from a new isolated server checkout detached at base
 commit `35cd6df836a0ded088a5f9dc01c8762868f8e60a`, with the byte-identical
 Protocol188 trainer, selective-logits helper, and run-root helper overlays.
-The existing `execution_manifest_protocol187.json` remains unchanged and
-must still match those runtime source bytes. Use only
+The existing `execution_manifest_protocol187.json` remains unchanged as
+historical evidence; Protocol188's added helper binding makes it unsuitable
+for current runtime verification. The new Protocol189 binding must exactly
+match current runtime source bytes. Use only
 `/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python` (Python 3.12.14) and
 the frozen input artifacts already validated by the trainer.
 
