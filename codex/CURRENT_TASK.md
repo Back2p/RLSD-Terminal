@@ -1,6 +1,6 @@
 # CURRENT TASK — R3 N20 SFT-vs-BASE, Protocol188 shared run-root repair candidate
 
-Status: **MODEL-FREE ENGINEERING CANDIDATE; NOT A RUN AUTHORIZATION.** Protocol187 remains permanently closed after its one-shot attempt05 exited before Qwen3-8B loading because of the distributed shared-root race. Attempt05 endpoint is **NOT AVAILABLE**, not 0/40. No Protocol187 retry, resume, or attempt06 is permitted.
+Status: **MODEL-FREE ENGINEERING CANDIDATE SEALED AND REVERSE-VERIFIED; NOT A RUN AUTHORIZATION.** Protocol187 remains permanently closed after its one-shot attempt05 exited before Qwen3-8B loading because of the distributed shared-root race. Attempt05 endpoint is **NOT AVAILABLE**, not 0/40. No Protocol187 retry, resume, or attempt06 is permitted.
 
 Research priority remains the Oct 2–11 two-week line: test whether the frozen text-reconstructed N20 demonstrations are learnable under bounded Qwen3-8B SFT, paired against the same-interface BASE. This is a single-seed, in-pool preliminary diagnostic, not a credit-method comparison, held-out generalization result, or significance test. Do not drift into TASK04, R4, extra seeds, blind, Terminal-Bench, or cleanup. Do not update or merge `main`.
 
@@ -8,7 +8,9 @@ Protocol187 and its immutable terminal evidence remain [`docs/187_R3_SELECTIVE_L
 
 The next engineering step is the Protocol188 run-root ownership repair candidate: [`docs/188_R3_SHARED_RUN_ROOT_RACE_REPAIR_CANDIDATE.md`](../docs/188_R3_SHARED_RUN_ROOT_RACE_REPAIR_CANDIDATE.md). The source-order/config regression suite passed 37/37 locally and on pinned server Python; the four-process CPU/Gloo regression passed 3/3 on `lh4090-node031`. These are engineering checks only: no model load, generation, optimizer update, or endpoint occurred. Candidate evidence/logs are under `docs/evidence/r3_text_reconstructed_20261002/status/protocol188_run_root_claim_candidate/`.
 
-Next: review the exact candidate diff and hashes, commit only this repair candidate, tests, raw logs, Protocol188 candidate record, and this task update to `research/r3-text-reconstructed-prep`; push and reverse-fetch to verify exact bytes. Then stop. Do **not** dispatch training, run endpoint evaluation, resume/retry any prior attempt, or reuse the Protocol187 executor/sidecar. Any future SFT run needs a separate protocol, new unique roots and bindings, and fresh explicit model-call authorization.
+The Protocol188 candidate, tests, raw logs, and task record were committed as `ec1cd593daa3b31e3c374d46107caa6e956f5b83` on `research/r3-text-reconstructed-prep`, pushed, then fetched back from GitHub. The fetched commit and all ten tracked file hashes matched the local commit. GitHub `main` remained `ff0b7d9c29677f00e2ee6d634c2b17c5460ed285`; no merge or update to `main` occurred.
+
+**STOP HERE.** Do not dispatch training, run endpoint evaluation, resume/retry any prior attempt, or reuse the Protocol187 executor/sidecar. Any future SFT run needs a separate protocol, new unique roots and bindings, and fresh explicit model-call authorization.
 
 Frozen science, paths, expected identities, loss-equivalence boundary, storage guard, and close conditions are specified in Protocol187. Initial remote audit at `2026-10-03T17:34:39Z` showed 8×RTX4090 idle, no related process, `/mnt/data` free 1,314,166,820,864 bytes and projected-after-reserve 1,264,166,820,864 bytes (164,166,820,864 bytes above the 1.1 TB guard); attempt05 roots and Protocol187 sidecar were absent. This is not a live dispatch gate; recheck after deployment and immediately before any claim.
 
