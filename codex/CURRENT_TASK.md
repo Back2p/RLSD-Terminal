@@ -12,7 +12,7 @@ Protocol189 roots are distinct from the consumed Protocol187 paths: future train
 
 **STOP after Protocol189 evidence commit and reverse verification.** This task does not authorize a training claim, a `RUN_STARTED` in a real run root, a model load, generation, optimizer update, endpoint, resume, or retry. Any subsequent SFT run requires a distinct reviewed protocol and separate explicit model-call authorization.
 
-Initial read-only `lh4090-node031` snapshot at `2026-10-05T07:05:21Z`: 8×RTX4090 at 0 MiB (one device briefly 2% utilization); `/mnt/data` available `1,313,904,852,992` bytes; no related trainer/evaluator process. The old Protocol187 run root exists and is preserved; its endpoint root is absent; the Protocol187 data sidecar remains present. This snapshot is contextual, not a live model-run gate.
+Initial read-only `lh4090-node031` snapshot at `2026-10-05T07:05:21Z`: 8×RTX4090 at 0 MiB (one device briefly 2% utilization); `/mnt/data` available `1,313,904,852,992` bytes; no related trainer/evaluator process. A second read-only inspection at `2026-10-05T07:06Z` corrected the old-root inventory: Protocol187 attempt05 contains `RUN_STARTED.json` plus empty `metrics/` and `exports/`; the marker SHA256 remains `3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677`. Its endpoint root is absent, and the Protocol187 data sidecar/preflight remain present. This snapshot is contextual, not a live model-run gate.
 
 Protocol186/attempt04 and attempts01–04 remain preserved. The Protocol187 execution-binding sidecar is not to be rewritten. Protocol178 and all TASK04 historical adjudications below remain closed/historical.
 

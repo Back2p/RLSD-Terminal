@@ -138,8 +138,12 @@ def immutable_preflight(project_root: Path) -> dict[str, Any]:
     if P187_RUN_ROOT.is_symlink() or not P187_RUN_ROOT.is_dir():
         raise RuntimeError("preserved Protocol187 attempt05 root is missing or unsafe")
     old_entries = sorted(path.name for path in P187_RUN_ROOT.iterdir())
-    if old_entries != ["RUN_STARTED.json"]:
-        raise RuntimeError(f"Protocol187 attempt05 root differs from its preserved one-marker state: {old_entries}")
+    if old_entries != ["RUN_STARTED.json", "exports", "metrics"]:
+        raise RuntimeError(f"Protocol187 attempt05 root differs from its preserved sealed tree: {old_entries}")
+    for directory_name in ("exports", "metrics"):
+        directory = P187_RUN_ROOT / directory_name
+        if directory.is_symlink() or not directory.is_dir() or any(directory.iterdir()):
+            raise RuntimeError(f"Protocol187 historical {directory_name} directory is not empty/regular")
     old_marker = P187_RUN_ROOT / "RUN_STARTED.json"
     if old_marker.is_symlink() or sha256_file(old_marker) != P187_RUN_STARTED_SHA256:
         raise RuntimeError("Protocol187 attempt05 RUN_STARTED marker changed")
@@ -180,6 +184,7 @@ def immutable_preflight(project_root: Path) -> dict[str, Any]:
         "frozen_inputs": observed_inputs,
         "preserved_protocol187_preflight_sha256": sha256_file(trainer.PREFLIGHT),
         "preserved_protocol187_run_root_entries": old_entries,
+        "preserved_protocol187_empty_subdirectories": ["exports", "metrics"],
         "preserved_protocol187_run_started_sha256": P187_RUN_STARTED_SHA256,
         "protocol189_run_root_absent": True,
         "protocol189_endpoint_root_absent": True,

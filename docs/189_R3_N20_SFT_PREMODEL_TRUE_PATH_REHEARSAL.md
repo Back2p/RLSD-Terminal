@@ -20,10 +20,11 @@ seeds, blind evaluation, Terminal-Bench, or cleanup.
 ## Immutable prior attempt and distinct roots
 
 Protocol187 attempt05 is permanently closed after its consumed pre-model
-failure. Preserve its run directory and all prior evidence. The server's
-historical attempt05 directory is expected to contain only the exact
-`RUN_STARTED.json` marker recorded in this protocol's closeout; it is never a
-Protocol189 scratch directory.
+failure. Preserve its run directory and all prior evidence. The fresh
+read-only audit found its historical directory contains exactly
+`RUN_STARTED.json`, `metrics/`, and `exports/`; both subdirectories are empty,
+and the marker has the previously recorded exact SHA256. All three entries
+are immutable and it is never a Protocol189 scratch directory.
 
 Protocol189 uses new, disjoint paths:
 
