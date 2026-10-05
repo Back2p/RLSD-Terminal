@@ -23,6 +23,7 @@ from terminal_rlsd.r3_sft import (
     rank_training_arrays,
 )
 from r3_sft_selective_logits import selective_action_token_loss
+from r3_sft_run_root import claim_shared_run_root
 
 
 MODEL_DIR = Path("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
@@ -126,6 +127,7 @@ def execution_source_hashes() -> dict[str, str]:
     return {
         "materializer": sha_file(PROJECT_ROOT / "scripts/r3_materialize_sft_data.py"),
         "selective_logits": sha_file(PROJECT_ROOT / "scripts/r3_sft_selective_logits.py"),
+        "run_root_claim": sha_file(PROJECT_ROOT / "scripts/r3_sft_run_root.py"),
         "trainer": sha_file(Path(__file__).resolve()),
         "serializer": sha_file(PROJECT_ROOT / "src/terminal_rlsd/r3_sft.py"),
         "provenance_validator": sha_file(PROJECT_ROOT / "src/terminal_rlsd/provenance.py"),
@@ -423,7 +425,7 @@ def preflight() -> None:
     if endpoint_manifest.get("evaluation", {}).get("scope") != "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_PAIRED_ENDPOINT":
         raise RuntimeError("paired R3 endpoint manifest scope mismatch")
     base_endpoint_hashes = verify_base_endpoint_evidence()
-    if RUN_DIR.exists():
+    if RUN_DIR.exists() or RUN_DIR.is_symlink():
         raise FileExistsError(f"R3 SFT output already exists; refusing resume/overwrite: {RUN_DIR}")
     if SFT_ENDPOINT_RUN.exists() or SFT_ENDPOINT_RUN.is_symlink():
         raise FileExistsError(f"R3 SFT endpoint root already exists; refusing a guaranteed collision: {SFT_ENDPOINT_RUN}")
@@ -553,8 +555,6 @@ def train() -> None:
         or base_seal.get("runtime_identity") != runtime
     ):
         raise RuntimeError("R3 paired BASE endpoint completion contract failed")
-    if RUN_DIR.exists():
-        raise FileExistsError(f"R3 SFT output already exists; refusing resume/overwrite: {RUN_DIR}")
     if SFT_ENDPOINT_RUN.exists() or SFT_ENDPOINT_RUN.is_symlink():
         raise FileExistsError(f"R3 SFT endpoint root already exists; refusing a guaranteed collision: {SFT_ENDPOINT_RUN}")
 
@@ -583,44 +583,40 @@ def train() -> None:
     torch.manual_seed(SEED + rank)
     random.seed(SEED + rank)
 
-    # Only rank 0 claims the no-overwrite root; all ranks receive the same result.
-    claim = [None]
-    if rank == 0:
-        try:
-            RUN_DIR.mkdir(parents=True, exist_ok=False)
-            (RUN_DIR / "metrics").mkdir()
-            (RUN_DIR / "exports").mkdir()
-            run_started = {
-                "status": "R3_SFT_RUN_STARTED",
-                "started_utc": datetime.now(timezone.utc).isoformat(),
-                "host": __import__("socket").gethostname(),
-                "base_commit": manifest["base_commit"],
-                "r3_execution_commit": manifest["r3_execution_commit"],
-                "runtime_identity": runtime,
-                "training_manifest_sha256": sha_file(MANIFEST),
-                "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
-                "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
-                "training_jsonl_sha256": sha_file(JSONL),
-                "model_config_sha256": manifest["model_config_sha256"],
-                "model_inventory_sha256": sha_file(MODEL_INVENTORY),
-                "base_endpoint_evidence_sha256": observed_base_evidence,
-                "world_size": world_size,
-                "seed": SEED,
-                "training_config": TRAINING_CONFIG,
-                "target_optimizer_updates": EPOCHS * ((len(rows) + GLOBAL_BATCH - 1) // GLOBAL_BATCH),
-                "generation_requests": 0,
-                "critic_calls": 0,
-                "teacher_forwards": 0,
-                "endpoint_trajectories": 0,
-            }
-            write_new_json(RUN_DIR / "RUN_STARTED.json", run_started)
-            claim[0] = {"ok": True}
-        except Exception as exc:
-            claim[0] = {"ok": False, "error_type": type(exc).__name__, "error": str(exc)}
-    dist.broadcast_object_list(claim, src=0)
-    if not claim[0]["ok"]:
-        raise RuntimeError(f"R3 run-root claim failed on rank 0: {claim[0]}")
-    dist.barrier()
+    def initialize_run_root(run_root: Path) -> None:
+        (run_root / "metrics").mkdir()
+        (run_root / "exports").mkdir()
+        run_started = {
+            "status": "R3_SFT_RUN_STARTED",
+            "started_utc": datetime.now(timezone.utc).isoformat(),
+            "host": __import__("socket").gethostname(),
+            "base_commit": manifest["base_commit"],
+            "r3_execution_commit": manifest["r3_execution_commit"],
+            "runtime_identity": runtime,
+            "training_manifest_sha256": sha_file(MANIFEST),
+            "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
+            "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
+            "training_jsonl_sha256": sha_file(JSONL),
+            "model_config_sha256": manifest["model_config_sha256"],
+            "model_inventory_sha256": sha_file(MODEL_INVENTORY),
+            "base_endpoint_evidence_sha256": observed_base_evidence,
+            "world_size": world_size,
+            "seed": SEED,
+            "training_config": TRAINING_CONFIG,
+            "target_optimizer_updates": EPOCHS * ((len(rows) + GLOBAL_BATCH - 1) // GLOBAL_BATCH),
+            "generation_requests": 0,
+            "critic_calls": 0,
+            "teacher_forwards": 0,
+            "endpoint_trajectories": 0,
+        }
+        write_new_json(run_root / "RUN_STARTED.json", run_started)
+
+    claim_shared_run_root(
+        RUN_DIR,
+        rank=rank,
+        distributed=dist,
+        initialize_root=initialize_run_root,
+    )
 
     tokenizer = AutoTokenizer.from_pretrained(str(MODEL_DIR), local_files_only=True, trust_remote_code=False)
     model = AutoModelForCausalLM.from_pretrained(

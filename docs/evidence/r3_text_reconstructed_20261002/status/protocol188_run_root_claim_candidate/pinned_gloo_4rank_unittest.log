@@ -1,0 +1,8 @@
+test_preexisting_root_fails_all_ranks_without_modification (test_r3_protocol188_distributed_run_root.R3Protocol188DistributedRunRootTests.test_preexisting_root_fails_all_ranks_without_modification) ... ok
+test_rank_skew_claim_initializes_shared_root_once (test_r3_protocol188_distributed_run_root.R3Protocol188DistributedRunRootTests.test_rank_skew_claim_initializes_shared_root_once) ... ok
+test_rank_zero_initializer_error_reaches_all_ranks_without_hang (test_r3_protocol188_distributed_run_root.R3Protocol188DistributedRunRootTests.test_rank_zero_initializer_error_reaches_all_ranks_without_hang) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.238s
+
+OK

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import sys
 import os
 import subprocess
@@ -35,6 +36,7 @@ try:
     import r3_eval_endpoint
     import r3_freeze_endpoint_manifest
     import r3_materialize_sft_data
+    import r3_sft_run_root
     import r3_train_sft
 finally:
     sys.path.remove(str(_SCRIPTS_DIR))
@@ -94,6 +96,68 @@ def _candidate_row(task_id="t1", rollout_id="r1", update=2, sample=0):
 
 
 class R3SFTTests(unittest.TestCase):
+    def test_r3_scientific_training_config_remains_frozen(self):
+        self.assertEqual(
+            r3_train_sft.canonical_sha(r3_train_sft.TRAINING_CONFIG),
+            "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5",
+        )
+
+    def test_execution_binding_tracks_distributed_run_root_helper(self):
+        bound = r3_train_sft.execution_source_hashes()
+        helper = Path(r3_sft_run_root.__file__).resolve()
+        self.assertEqual(bound["run_root_claim"], r3_train_sft.sha_file(helper))
+
+    def test_train_uses_collective_claim_before_model_load_without_per_rank_root_probe(self):
+        source = Path(r3_train_sft.__file__).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        train = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "train")
+
+        def call_line(function_name, attribute_name=None):
+            calls = [node for node in ast.walk(train) if isinstance(node, ast.Call)]
+            matches = []
+            for call in calls:
+                function = call.func
+                if isinstance(function, ast.Name) and function.id == function_name:
+                    matches.append(call.lineno)
+                elif (
+                    attribute_name is not None
+                    and isinstance(function, ast.Attribute)
+                    and function.attr == attribute_name
+                    and isinstance(function.value, ast.Name)
+                    and function.value.id == function_name
+                ):
+                    matches.append(call.lineno)
+            self.assertTrue(matches, f"missing call {function_name}.{attribute_name or ''}")
+            return min(matches)
+
+        per_rank_run_dir_probes = [
+            node
+            for node in ast.walk(train)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "exists"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "RUN_DIR"
+        ]
+        self.assertEqual(per_rank_run_dir_probes, [])
+        preflight = next(
+            node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "preflight"
+        )
+        preflight_run_dir_guard = any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "exists"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "RUN_DIR"
+            for node in ast.walk(preflight)
+        )
+        self.assertTrue(preflight_run_dir_guard)
+        init_line = call_line("dist", "init_process_group")
+        claim_line = call_line("claim_shared_run_root")
+        model_load_line = call_line("AutoTokenizer", "from_pretrained")
+        self.assertLess(init_line, claim_line)
+        self.assertLess(claim_line, model_load_line)
+
     def test_materializer_imports_shared_canonical_hash_contract(self):
         value = {"b": "é", "a": [1, 2]}
         expected = hashlib.sha256(
