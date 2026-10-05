@@ -1,0 +1,7 @@
+{
+  "claim_sha256": "c601fd0449f158f4df16385194a4290f2571c00b86af66e9391f1c9a0d73d905",
+  "job_id": "r3_sft_protocol190_training_seed17",
+  "status": "R3_JOB_SUPERVISOR_CLAIMED",
+  "supervisor_pid": 1781848,
+  "supervisor_started_utc": "2026-10-05T17:17:48.949552+00:00"
+}

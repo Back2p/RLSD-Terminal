@@ -1,0 +1,18 @@
+{
+  "claim_sha256": "c601fd0449f158f4df16385194a4290f2571c00b86af66e9391f1c9a0d73d905",
+  "job_id": "r3_sft_protocol190_training_seed17",
+  "session_name": "r3_sft_protocol190_training_seed17",
+  "status": "R3_JOB_TMUX_SUBMITTED",
+  "stderr": "",
+  "stdout": "",
+  "submitted_utc": "2026-10-05T17:17:48.843754+00:00",
+  "supervisor_argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_sft_job_supervisor.py",
+    "run-claimed-job",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol190_20261005/r3_sft_protocol190_training_seed17.claim.json"
+  ],
+  "supervisor_sha256": "73a9c328c9f4c01da26c124c850ed8114293d1e9fe9f64abf3d5b2a57c853f6b",
+  "tmux_command_sha256": "98b105dce3d56d675008bcd5013a205f5e2839d06896e98cb1cd5d4cd4346885",
+  "tmux_returncode": 0
+}

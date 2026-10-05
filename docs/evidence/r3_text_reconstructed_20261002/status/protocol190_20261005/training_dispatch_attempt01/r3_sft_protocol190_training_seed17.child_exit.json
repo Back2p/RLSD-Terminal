@@ -1,0 +1,12 @@
+{
+  "claim_sha256": "c601fd0449f158f4df16385194a4290f2571c00b86af66e9391f1c9a0d73d905",
+  "elapsed_seconds": 19.27284228336066,
+  "exited_utc": "2026-10-05T17:18:08.223516+00:00",
+  "job_id": "r3_sft_protocol190_training_seed17",
+  "process_started_sha256": "da4583f443943e6f9d201c2691ba3a2cdf9660dc769304e5b12aed121ea09f46",
+  "return_code": 1,
+  "signal": null,
+  "status": "R3_JOB_CHILD_EXITED",
+  "stdout_stderr_log": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol190_20261005/r3_sft_protocol190_training_seed17.stdout_stderr.log",
+  "stdout_stderr_log_sha256": "b0ce3108f30abc182c630ede199ca41ce1268c26b5bf6fb45608db665b121b5c"
+}

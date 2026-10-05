@@ -1,0 +1,95 @@
+{"argv": ["/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "-m", "torch.distributed.run", "--standalone", "--nnodes=1", "--nproc_per_node=4", "--max_restarts=0", "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", "training-child"], "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout", "environment_sha256": "c6ac5cec09bbaa4ada55e8845c9270a364620248c03b05769c1eb9c6eaa82ae3", "event": "R3_CHILD_PROCESS_STARTING", "job_id": "r3_sft_protocol190_training_seed17", "utc": "2026-10-05T17:17:48.950595+00:00"}
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 894, in <module>
+    main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 873, in main
+    training_child()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 664, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 666, in train
+    dispatch_evidence = require_protocol190_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 323, in require_protocol190_training_dispatch
+    raise RuntimeError("Protocol190 tmux submission marker does not bind the exact one-shot claim")
+RuntimeError: Protocol190 tmux submission marker does not bind the exact one-shot claim
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 894, in <module>
+    main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 873, in main
+    training_child()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 664, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 666, in train
+    dispatch_evidence = require_protocol190_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 323, in require_protocol190_training_dispatch
+    raise RuntimeError("Protocol190 tmux submission marker does not bind the exact one-shot claim")
+RuntimeError: Protocol190 tmux submission marker does not bind the exact one-shot claim
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 894, in <module>
+    main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 873, in main
+    training_child()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 664, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 666, in train
+    dispatch_evidence = require_protocol190_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 323, in require_protocol190_training_dispatch
+    raise RuntimeError("Protocol190 tmux submission marker does not bind the exact one-shot claim")
+RuntimeError: Protocol190 tmux submission marker does not bind the exact one-shot claim
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 894, in <module>
+    main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 873, in main
+    training_child()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py", line 664, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 666, in train
+    dispatch_evidence = require_protocol190_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_train_sft.py", line 323, in require_protocol190_training_dispatch
+    raise RuntimeError("Protocol190 tmux submission marker does not bind the exact one-shot claim")
+RuntimeError: Protocol190 tmux submission marker does not bind the exact one-shot claim
+W1005 17:18:06.945000 1781851 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1781918 closing signal SIGTERM
+W1005 17:18:06.947000 1781851 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1781920 closing signal SIGTERM
+W1005 17:18:06.948000 1781851 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1781921 closing signal SIGTERM
+E1005 17:18:07.722000 1781851 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 1 (pid: 1781919) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol190_selected19_20261005/checkout/scripts/r3_protocol190_executor.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-05_17:18:06
+  host      : lh4090-node031
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 1781919)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+{"elapsed_seconds": 19.269851410761476, "event": "R3_CHILD_PROCESS_EXITED", "job_id": "r3_sft_protocol190_training_seed17", "return_code": 1, "utc": "2026-10-05T17:18:08.220446+00:00"}

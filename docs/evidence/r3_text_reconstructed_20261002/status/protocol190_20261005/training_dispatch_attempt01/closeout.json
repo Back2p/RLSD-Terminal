@@ -1,0 +1,94 @@
+{
+  "status": "R3_PROTOCOL190_TRAINING_HARD_STOP_BEFORE_MODEL_LOAD",
+  "protocol": "Protocol190",
+  "job_id": "r3_sft_protocol190_training_seed17",
+  "host": "lh4090-node031",
+  "claim_created_utc": "2026-10-05T17:17:48.835180+00:00",
+  "tmux_submission_attempted_utc": "2026-10-05T17:17:48.843754+00:00",
+  "child_exited_utc": "2026-10-05T17:18:08.223516+00:00",
+  "read_only_status_observed_utc": "2026-10-05T17:22:36Z",
+  "claim_sha256": "c601fd0449f158f4df16385194a4290f2571c00b86af66e9391f1c9a0d73d905",
+  "claim_attestation_sha256": "f815871fa7b3e8ee2bcf7c73e31c211fa6e40be90f3977e99a32c92e8b6c1f80",
+  "authorization_sha256": "0d34e30531309ba79b202fe4a4c8fd9faf99bd836e49cfeebde662124d1f53a4",
+  "execution_binding_sha256": "98fc1d1697c456640547f5d3bd1957f6d5b358b34ed69d4dc91e126a11761ef6",
+  "submission_marker_sha256": "ab633c84317d540af96f75899f7bdb0f395b0c9221498471705638a86e261ee3",
+  "dispatch_result_sha256": "e516728a85e4808217ca6cfbf9df2b3c5daf9a28436af20882e17c3affe2fd4a",
+  "child_exit_sha256": "a2751cf1708e241978cc509a5d80aa1dae3705f713c9aee4cc58bc108fc31fa0",
+  "child_process_started_sha256": "da4583f443943e6f9d201c2691ba3a2cdf9660dc769304e5b12aed121ea09f46",
+  "child_launch_requested_sha256": "5001d5f8a0b4035540324550469d271e4cb3e6e26c4189a787ac27c2888928c8",
+  "supervisor_claim_lock_sha256": "48da9f5c42389ad3a05270f8e70b8af68787b2c077ce84ab7350a8178b47b15d",
+  "stdout_stderr_log_sha256": "b0ce3108f30abc182c630ede199ca41ce1268c26b5bf6fb45608db665b121b5c",
+  "exit": {
+    "return_code": 1,
+    "elapsed_seconds": 19.27284228336066,
+    "tmux_session_exists_at_status_check": false,
+    "failure_type": "RuntimeError",
+    "failure_message": "Protocol190 tmux submission marker does not bind the exact one-shot claim",
+    "failure_site": "scripts/r3_train_sft.py::require_protocol190_training_dispatch"
+  },
+  "diagnosis": {
+    "claim_hash_matches_submission_marker": true,
+    "job_id_matches": true,
+    "status_matches": true,
+    "retry_permitted_is_false": true,
+    "resume_permitted_expected_false": true,
+    "resume_permitted_marker_field_present": false,
+    "resume_permitted_marker_field_value": null,
+    "root_cause": "The supervisor's durable tmux submission marker omits resume_permitted, while the trainer's dispatch validator requires submission.get('resume_permitted') is False. All other validated marker fields match the exact claimed dispatch."
+  },
+  "failure_boundary": {
+    "trainer_function_entered": true,
+    "dispatch_evidence_guard_passed": false,
+    "training_data_loaded": false,
+    "model_weights_loaded": false,
+    "tokenizer_weights_loaded": false,
+    "training_forward_or_backward_started": false,
+    "first_optimizer_step_reached": false
+  },
+  "counters": {
+    "training_claims_created": 1,
+    "training_dispatches_submitted": 1,
+    "canonical_training_examples_consumed": 0,
+    "model_weight_loads": 0,
+    "tokenizer_weight_loads": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_claims_created": 0,
+    "endpoint_trajectories": 0,
+    "evaluations": 0,
+    "checkpoints_or_exports": 0
+  },
+  "output_roots": {
+    "training_run_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_protocol190_selected19_seed17_3epoch",
+    "training_run_root_absent": true,
+    "endpoint_run_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_protocol190_u15_seed17_eval40",
+    "endpoint_run_root_absent": true
+  },
+  "host_snapshot": {
+    "observed_utc": "2026-10-05T17:22:36Z",
+    "gpu_model": "8x NVIDIA GeForce RTX 4090",
+    "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0],
+    "related_training_or_evaluation_processes": 0,
+    "unrelated_process_note": "An existing AgentWorld/Terminal-Bench tmux process was visible and left untouched.",
+    "mnt_data_free_bytes": 1313736015872,
+    "disk_guard_bytes": 1100000000000
+  },
+  "preserved_raw_artifacts": {
+    "directory": "docs/evidence/r3_text_reconstructed_20261002/status/protocol190_20261005/training_dispatch_attempt01/",
+    "files": [
+      "r3_sft_protocol190_training_seed17.claim.json",
+      "r3_sft_protocol190_training_seed17.claim_attestation.json",
+      "r3_sft_protocol190_training_seed17.tmux_submission_attempted.json",
+      "r3_sft_protocol190_training_seed17.dispatch.json",
+      "r3_sft_protocol190_training_seed17.child_launch_requested.json",
+      "r3_sft_protocol190_training_seed17.child_process_started.json",
+      "r3_sft_protocol190_training_seed17.child_exit.json",
+      "r3_sft_protocol190_training_seed17.supervisor_claim.lock",
+      "r3_sft_protocol190_training_seed17.stdout_stderr.log"
+    ]
+  },
+  "scientific_interpretation": "Engineering hard stop before model loading; no SFT result was produced. The paired endpoint is NOT AVAILABLE, not 0/40. The one-shot training claim is consumed. No retry, resume, alternate root, replacement authorization, or endpoint dispatch is permitted by Protocol190.",
+  "next_step": "Commit and GitHub-reverse-verify this fail-closed evidence, then stop. Any further run requires a separately scoped protocol and authorization."
+}
