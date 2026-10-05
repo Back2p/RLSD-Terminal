@@ -174,6 +174,7 @@ def submit_tmux_supervisor(claim_path: Path, supervisor_path: Path) -> dict[str,
         "tmux_command_sha256": hashlib.sha256(command.encode()).hexdigest(),
         "submission_attempted_utc": launched_utc,
         "retry_permitted": False,
+        "resume_permitted": False,
     }
     # This O_EXCL+fsync write must precede the side effect. Even if SSH or the
     # tmux client loses its response after server acceptance, no second submit

@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import types
@@ -207,14 +208,35 @@ def frozen_fixture():
 
 
 class Protocol190BindingIntegrationTests(unittest.TestCase):
-    def test_committed_binding_authorization_and_frozen_manifest_match_current_bytes(self):
+    def test_consumed_binding_authorization_match_immutable_execution_revision(self):
         with frozen_fixture() as fixture:
             status = DATA_EVIDENCE / "status/protocol190_20261005"
             binding_path = status / "execution_manifest_protocol190.json"
             authorization_path = status / "R3_PROTOCOL190_MODEL_CALL_AUTHORIZED.json"
             binding = json.loads(binding_path.read_text(encoding="utf-8"))
             authorization = json.loads(authorization_path.read_text(encoding="utf-8"))
-            expected_sources = fixture.trainer.execution_source_hashes()
+            # The consumed authorization stays immutable when repair candidates
+            # change current source. Verify every bound byte at its executed seal.
+            executed_revision = "2d1ec91a6582a3bdf1fd969f475325e598ace7f7"
+            source_paths = {
+                "materializer": "scripts/r3_materialize_sft_data.py",
+                "selective_logits": "scripts/r3_sft_selective_logits.py",
+                "run_root_claim": "scripts/r3_sft_run_root.py",
+                "trainer": "scripts/r3_train_sft.py",
+                "serializer": "src/terminal_rlsd/r3_sft.py",
+                "provenance_validator": "src/terminal_rlsd/provenance.py",
+                "endpoint_wrapper": "scripts/r3_eval_endpoint.py",
+                "job_supervisor": "scripts/r3_sft_job_supervisor.py",
+                "protocol190_document": "docs/190_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md",
+                "protocol190_executor": "scripts/r3_protocol190_executor.py",
+            }
+            expected_sources = {
+                key: hashlib.sha256(subprocess.run(
+                    ["git", "show", f"{executed_revision}:{path}"],
+                    cwd=ROOT, check=True, capture_output=True,
+                ).stdout).hexdigest()
+                for key, path in source_paths.items()
+            }
             manifest_path = DATA_EVIDENCE / "training_data/data/training_manifest.json"
             actual_manifest_sha = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
             actual_auth_sha = hashlib.sha256(authorization_path.read_bytes()).hexdigest()
