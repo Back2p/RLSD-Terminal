@@ -162,6 +162,61 @@ class Protocol190ExecutorTests(unittest.TestCase):
         self.assertIn('"R3_PROTOCOL190_ENDPOINT_MODEL_FREE_PREFLIGHT_PASS"', source)
         self.assertIn('"R3_PROTOCOL190_SFT_15_UPDATES_VALIDATED"', source)
 
+    def test_training_dispatch_runs_launch_audit_once_before_claim(self):
+        executor = load_executor()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            status_root = root / "status"
+            status_root.mkdir()
+            (status_root / "protocol190_training_preflight_attestation.json").write_text(
+                "{}\n", encoding="utf-8"
+            )
+            auth_path = root / "auth.json"
+            auth_path.write_text("{}\n", encoding="utf-8")
+            binding_path = root / "binding.json"
+            binding_path.write_text("{}\n", encoding="utf-8")
+            supervisor_path = root / "supervisor.py"
+            supervisor_path.write_text("# test supervisor\n", encoding="utf-8")
+            audit = {
+                "host": executor.EXPECTED_HOST,
+                "gpu_idle": True,
+                "disk_projected_free_bytes": executor.DISK_GUARD + 100,
+                "related_processes": [],
+                "gpus": [
+                    {"index": index, "memory_used_mib": 0, "utilization_percent": 0}
+                    for index in range(8)
+                ],
+            }
+            trainer = types.SimpleNamespace(live_host_audit=lambda: audit)
+            supervisor = types.SimpleNamespace(
+                submit_tmux_supervisor=lambda claim, path: {"status": "R3_JOB_TMUX_SUBMITTED"}
+            )
+            launch_audit_calls = []
+
+            def write_launch_audit_once():
+                launch_audit_calls.append(True)
+                executor.write_new_json(status_root / "protocol190_training_launch_audit.json", {"status": "PASS"})
+                return {"status": "PASS"}
+
+            with (
+                patch.object(executor, "STATUS_ROOT", status_root),
+                patch.object(executor, "RUN_ROOT", root / "run"),
+                patch.object(executor, "ENDPOINT_ROOT", root / "endpoint"),
+                patch.object(executor, "REPO_ROOT", root),
+                patch.object(executor, "AUTHORIZATION", auth_path),
+                patch.object(executor, "EXECUTION_BINDING", binding_path),
+                patch.object(executor, "SUPERVISOR_PATH", supervisor_path),
+                patch.object(executor, "import_runtime_modules", return_value=(trainer, object(), supervisor)),
+                patch.object(executor, "validate_binding_and_authorization", return_value=({}, {})),
+                patch.object(executor, "safe_job_environment", return_value={}),
+                patch.object(executor, "launch_audit", side_effect=write_launch_audit_once),
+            ):
+                result = executor.dispatch("training")
+
+            self.assertEqual(result["status"], "R3_PROTOCOL190_JOB_SUBMITTED")
+            self.assertEqual(launch_audit_calls, [True])
+            self.assertTrue((status_root / "r3_sft_protocol190_training_seed17.claim.json").is_file())
+
     def test_child_entry_requires_exact_one_shot_claim_and_submission(self):
         executor = load_executor()
         with tempfile.TemporaryDirectory() as temp:

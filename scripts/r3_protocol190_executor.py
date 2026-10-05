@@ -506,10 +506,6 @@ def dispatch(stage: str) -> dict[str, Any]:
     log_path = STATUS_ROOT / f"{job_id}.stdout_stderr.log"
     submission_path = STATUS_ROOT / f"{job_id}.tmux_submission_attempted.json"
     require_absent(claim_path, result_path, log_path, submission_path)
-    launch_audit_path = STATUS_ROOT / "protocol190_training_launch_audit.json"
-    if stage == "training":
-        require_absent(launch_audit_path)
-        launch_audit()
     environment = safe_job_environment()
     environment.update(
         {

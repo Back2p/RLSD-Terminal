@@ -1,5 +1,5 @@
 {
-  "authorization_sha256": "f9d4fdc46784998ac84a88e524a6975297bdda60434f53287b4efba8ba0b2a9a",
+  "authorization_sha256": "56b38266cb3ddbfb89a0bbcb633b53b6a49bc788d4dcb96b6bd826ec3ec861b8",
   "base_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
   "base_endpoint_evidence_sha256": {
     "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
@@ -14,7 +14,7 @@
     "job_supervisor": "73a9c328c9f4c01da26c124c850ed8114293d1e9fe9f64abf3d5b2a57c853f6b",
     "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
     "protocol190_document": "3e13c3f060f86d01b62b48f8c5f2e9d23343e2a84ad5f1bfdb6f77ff0d4d5255",
-    "protocol190_executor": "b9f61f975fb19b5ea71e1dc3c4518c2700d057f49cb4020fb1b60a39ff1e44d0",
+    "protocol190_executor": "e3831f56ca3b601cf90fb1aff010f7045f2bffb6eae0c98b5bd9a143a9d2c3da",
     "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
     "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
     "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
