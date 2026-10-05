@@ -1,5 +1,5 @@
 {
-  "authorization_sha256": "56b38266cb3ddbfb89a0bbcb633b53b6a49bc788d4dcb96b6bd826ec3ec861b8",
+  "authorization_sha256": "0d34e30531309ba79b202fe4a4c8fd9faf99bd836e49cfeebde662124d1f53a4",
   "base_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
   "base_endpoint_evidence_sha256": {
     "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
@@ -13,19 +13,19 @@
     "endpoint_wrapper": "ea86e2f9218922ce684c833aeb4792364925685756a2b79c93b004fab6bda383",
     "job_supervisor": "73a9c328c9f4c01da26c124c850ed8114293d1e9fe9f64abf3d5b2a57c853f6b",
     "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
-    "protocol190_document": "3e13c3f060f86d01b62b48f8c5f2e9d23343e2a84ad5f1bfdb6f77ff0d4d5255",
-    "protocol190_executor": "e3831f56ca3b601cf90fb1aff010f7045f2bffb6eae0c98b5bd9a143a9d2c3da",
+    "protocol190_document": "d4866b393f855ead11d884707cbc23a60b2d09b8840199d2f8040a826ef32835",
+    "protocol190_executor": "5443274ba51ead01d41cb21e9b5432012e34618b012d74f03a37621eba97e2e8",
     "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
     "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
     "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
     "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
-    "trainer": "8b95124628ab6285212fea86ad39069b7bff1e0a5855c84e120899fb5c7f2254"
+    "trainer": "9c49d4ee86dbfa29012ecc050ccbf4f0309d8a7889373baaf7f2ac9eba9256e1"
   },
   "legacy_protocol187_execution_manifest_sha256": "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae",
   "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
   "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
   "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
-  "original_training_manifest_sha256": "e3bd0a7db32c46d2454a76b2b9ac5c632efc18edaae4e63e03f52934d3b4336",
+  "original_training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
   "protocol": "Protocol190",
   "r3_execution_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
   "runtime_identity": {

@@ -13,7 +13,7 @@ The next task is not TASK04/LR tuning, R4, more data, another seed, blind evalua
 The following remain byte-identical to the previously frozen R3 package:
 
 - Model: Qwen3-8B at `/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`, inventory SHA256 `3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d`, config SHA256 `f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30`.
-- Selected-19 training manifest SHA256 `e3bd0a7db32c46d2454a76b2b9ac5c632efc18edaae4e63e03f52934d3b4336`; JSONL SHA256 `ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507`.
+- Selected-19 training manifest SHA256 `e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336`; JSONL SHA256 `ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507`.
 - Endpoint manifest: 20 tasks × 2 slots = 40 trajectories, SHA256 `4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4`.
 - Training configuration canonical SHA256 `45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5`: seed 17; 3 epochs; global batch 4; 15 optimizer updates; AdamW at LR `1e-6`; original frozen optimizer, masks, dtype, FULL_SHARD/CPU-offload, gradient-checkpointing, and no packing/truncation; final-only U15 export. Expected total action-label presentations are 48,087 (16,029 per epoch).
 - BASE's already sealed endpoint is 22/40 on that same manifest. Treat it as an observed in-pool reference, not a held-out benchmark.
@@ -31,6 +31,27 @@ Protocol190 changes execution identity and output roots only. The binding and on
 All three Protocol190 roots must be absent before preflight. Every real stage uses its own exclusive, fsynced claim and a unique job/session. The training claim may be consumed once; the endpoint claim may be consumed once after training is validated. Any error after either claim is fail-closed: no retry, resume, alternate root, or replacement run. Never overwrite a status record. Protocol187 and Protocol189 roots/evidence remain untouched.
 
 ## Required pre-model qualification
+
+### 2026-10-06 pre-claim binding correction
+
+The first Protocol190 model-free preflight failed before creating any claim or
+output root. Its preserved failure record is
+`docs/evidence/r3_text_reconstructed_20261002/status/protocol190_20261005/preflight_gate_failure_attempt01.json`.
+That record identified a malformed 63-character manifest digest in the
+Protocol190 binding and an inconsistent source-map contract: the executor
+bound ten sources while the trainer compared a six-source map. The actual
+training manifest remains byte-identical to its historical committed blob.
+
+The authorized pre-claim repair uses the actual 64-character SHA256 and one
+canonical ten-entry source map produced by `r3_train_sft.execution_source_hashes()`;
+the executor delegates to that function. The map verifies every source byte,
+including the executor, endpoint wrapper, job supervisor, and this protocol
+document. Regression coverage must execute both the executor's full
+binding/authorization validator and the trainer's real binding loader. After
+sealing and reverse-verifying the corrected source and binding bytes, run one
+fresh model-free preflight. If it passes, the already authorized one-shot
+Protocol190 training and endpoint dispatches remain limited to their original
+scope. The failed pre-claim attempt remains preserved and consumes no claim.
 
 Before either claim is created:
 

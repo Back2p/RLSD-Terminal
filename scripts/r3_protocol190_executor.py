@@ -38,7 +38,7 @@ ENDPOINT_WRAPPER_PATH = REPO_ROOT / "scripts/r3_eval_endpoint.py"
 SUPERVISOR_PATH = REPO_ROOT / "scripts/r3_sft_job_supervisor.py"
 PYTHON = "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
 BASE_COMMIT = "35cd6df836a0ded088a5f9dc01c8762868f8e60a"
-EXPECTED_TRAIN_MANIFEST = "e3bd0a7db32c46d2454a76b2b9ac5c632efc18edaae4e63e03f52934d3b4336"
+EXPECTED_TRAIN_MANIFEST = "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
 EXPECTED_TRAIN_JSONL = "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507"
 EXPECTED_MODEL_INVENTORY = "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d"
 EXPECTED_ENDPOINT_MANIFEST = "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4"
@@ -181,13 +181,8 @@ def configure_modules(trainer: Any, endpoint: Any) -> None:
 
 
 def source_bindings(trainer: Any) -> dict[str, str]:
-    return {
-        **trainer.execution_source_hashes(),
-        "protocol190_executor": sha_file(Path(__file__).resolve()),
-        "job_supervisor": sha_file(SUPERVISOR_PATH),
-        "endpoint_wrapper": sha_file(ENDPOINT_WRAPPER_PATH),
-        "protocol190_document": sha_file(PROTOCOL_DOC),
-    }
+    """Use the trainer's single canonical hash map in every authorization path."""
+    return trainer.execution_source_hashes()
 
 
 def validate_binding_and_authorization(trainer: Any) -> tuple[dict[str, Any], dict[str, Any]]:

@@ -129,6 +129,7 @@ def canonical_sha(value: object) -> str:
 
 
 def execution_source_hashes() -> dict[str, str]:
+    """Return the canonical source map shared by executor and trainer gates."""
     return {
         "materializer": sha_file(PROJECT_ROOT / "scripts/r3_materialize_sft_data.py"),
         "selective_logits": sha_file(PROJECT_ROOT / "scripts/r3_sft_selective_logits.py"),
@@ -136,6 +137,12 @@ def execution_source_hashes() -> dict[str, str]:
         "trainer": sha_file(Path(__file__).resolve()),
         "serializer": sha_file(PROJECT_ROOT / "src/terminal_rlsd/r3_sft.py"),
         "provenance_validator": sha_file(PROJECT_ROOT / "src/terminal_rlsd/provenance.py"),
+        "endpoint_wrapper": sha_file(PROJECT_ROOT / "scripts/r3_eval_endpoint.py"),
+        "job_supervisor": sha_file(PROJECT_ROOT / "scripts/r3_sft_job_supervisor.py"),
+        "protocol190_document": sha_file(
+            PROJECT_ROOT / "docs/190_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md"
+        ),
+        "protocol190_executor": sha_file(PROJECT_ROOT / "scripts/r3_protocol190_executor.py"),
     }
 
 
