@@ -1,4 +1,23 @@
-# CURRENT TASK — Protocol190 R3 Selected-19 SFT + Paired Endpoint
+# CURRENT TASK — Protocol191 R3 integrated rehearsal and paired diagnostic
+
+The user explicitly resumed continuous Goal Mode on 2026-10-06 after requesting
+review, planning and execution. Follow [Protocol191](../docs/191_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md).
+The existing research goal is unchanged: selected19 direct supervision, one
+15-update seed17 SFT, then the same frozen 40-key endpoint and paired BASE
+analysis. Protocol190 remains closed and immutable.
+
+Current stage: one-field marker repair passed the pinned-server 94-test suite.
+Protocol191 isolated sources and integrated four-worker model-free rehearsal
+are implemented; its expanded suite and live rehearsal are next. Only after
+exact-source qualification may the separate Protocol191 authorization be
+sealed/reverse-verified and used. Preserve scientific inputs and historical
+claims. Ordinary pre-claim engineering repairs proceed autonomously. Report
+hard scientific/resource gates or a terminal failure after a new production
+claim; no silent retry or expansion.
+
+---
+
+# HISTORICAL CLOSEOUT — Protocol190 R3 Selected-19 SFT + Paired Endpoint
 
 Status: **COMPLETE — Protocol190 training claim consumed and hard-stopped before model loading; fail-closed evidence sealed; STOP.** This closeout supersedes the earlier in-progress Protocol190 execution text below. Protocol189 remains complete and immutable; do not alter its checkout/evidence. See [`docs/190_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md`](../docs/190_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md) and the [Protocol190 training dispatch closeout](../docs/evidence/r3_text_reconstructed_20261002/status/protocol190_20261005/training_dispatch_attempt01/closeout.json).
 
