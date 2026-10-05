@@ -1,0 +1,431 @@
+{
+  "actual_trainer_function_executed": true,
+  "base_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
+  "blind_evaluation_trajectories": 0,
+  "command": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=4",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol189_premodel_20261005/checkout/scripts/r3_sft_protocol189_premodel_worker.py",
+    "--status-root",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol189_premodel_20261005",
+    "--scratch-run-root",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol189_premodel_20261005/dryrun_scratch_run_root",
+    "--intended-run-root",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_protocol189_selective_logits_seed17_3epoch",
+    "--intended-endpoint-root",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_protocol189_u15_seed17_eval40"
+  ],
+  "created_utc": "2026-10-05T08:21:47.531405+00:00",
+  "critic_calls": 0,
+  "dispatch_claim_created": false,
+  "dryrun_scratch_entries": [
+    "PREMODEL_DRYRUN_ROOT_CLAIMED.json",
+    "exports",
+    "metrics"
+  ],
+  "dryrun_worker_sha256": "64c7a38b6610d19ef9d0897ce033225a03f5cfc9720315b1f8fd1855fdef95a1",
+  "elapsed_seconds": 27.431495554745197,
+  "endpoint_trajectories": 0,
+  "environment_overrides": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "R3_PROTOCOL189_MODE": "PREMODEL_DRY_RUN_ONLY"
+  },
+  "execution_authorization_created": false,
+  "formal_evaluation_trajectories": 0,
+  "frozen_inputs": {
+    "base_endpoint_evidence_sha256": {
+      "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+      "seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+      "summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+      "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619"
+    },
+    "endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+    "legacy_protocol187_binding_sha256": "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae",
+    "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+    "protocol189_execution_binding_sha256": "8ff6a962c87b6c20c8493814175d220806cf8d846731f1ba19114a74a99f6f5d",
+    "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+    "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
+  },
+  "generation_requests": 0,
+  "host": "lh4090-node031",
+  "host_audit": {
+    "disk_free_bytes": 1313814700032,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1263814700032,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2414020866048,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "model_forwards": 0,
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "post_host_audit": {
+    "disk_free_bytes": 1313814654976,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1263814654976,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2414020911104,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 1
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "preserved_protocol187_empty_subdirectories": [
+    "exports",
+    "metrics"
+  ],
+  "preserved_protocol187_preflight_sha256": "dfb42300c44370fa410b36eb6bece87e8ec309fb9b03361f8e8aa833736940b5",
+  "preserved_protocol187_run_root_entries": [
+    "RUN_STARTED.json",
+    "exports",
+    "metrics"
+  ],
+  "preserved_protocol187_run_started_sha256": "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677",
+  "project_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol189_premodel_20261005/checkout",
+  "protocol": "Protocol189",
+  "protocol189_endpoint_root_absent": true,
+  "protocol189_execution_binding": {
+    "base_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
+    "base_endpoint_evidence_sha256": {
+      "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+      "seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+      "summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+      "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619"
+    },
+    "endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+    "execution_source_sha256": {
+      "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+      "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+      "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+      "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+      "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+      "trainer": "85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f"
+    },
+    "legacy_protocol187_binding_sha256": "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae",
+    "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+    "original_training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
+    "premodel_executor_sha256": "7f8b69c807a784b88dda8361e5956ccecaecae131915710a931d86222e381bce",
+    "premodel_worker_sha256": "64c7a38b6610d19ef9d0897ce033225a03f5cfc9720315b1f8fd1855fdef95a1",
+    "protocol": "Protocol189",
+    "runtime_identity": {
+      "packages": {
+        "hydra-core": "1.3.2",
+        "omegaconf": "2.3.0",
+        "pyarrow": "20.0.0",
+        "ray": "2.44.0",
+        "safetensors": "0.5.3",
+        "skyrl-gym": "0.1.1",
+        "skyrl-train": "0.1.0",
+        "tokenizers": "0.21.2",
+        "torch": "2.7.0+cu128",
+        "transformers": "4.53.0",
+        "vllm": "0.9.2"
+      },
+      "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+      "python_version": "3.12.14"
+    },
+    "status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN",
+    "training_config": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "epochs": 3,
+      "epsilon": 1e-08,
+      "final_checkpoint_update": 15,
+      "forward_backward_compute_dtype": "bfloat16",
+      "fsdp_cpu_offload": true,
+      "fsdp_sharding": "FULL_SHARD",
+      "global_batch_examples": 4,
+      "gradient_accumulation_steps": 1,
+      "gradient_checkpointing": true,
+      "gradient_reduce_dtype": "bfloat16",
+      "gradient_upcast_before_optimizer_step": true,
+      "intermediate_checkpoints": false,
+      "learning_rate": 1e-06,
+      "learning_rate_schedule": "constant",
+      "loss": "causal_next_token_action_only_cross_entropy_global_active_token_mean",
+      "max_grad_norm": 1.0,
+      "optimizer": "AdamW",
+      "parameter_and_optimizer_state_dtype": "float32",
+      "seed": 17,
+      "sequence_packing": false,
+      "sequence_truncation": false,
+      "weight_decay": 0.0
+    },
+    "training_config_canonical_sha256": "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5",
+    "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507"
+  },
+  "protocol189_run_root_absent": true,
+  "protocol189_status_root_absent": true,
+  "python": {
+    "packages": {
+      "hydra-core": "1.3.2",
+      "omegaconf": "2.3.0",
+      "pyarrow": "20.0.0",
+      "ray": "2.44.0",
+      "safetensors": "0.5.3",
+      "skyrl-gym": "0.1.1",
+      "skyrl-train": "0.1.0",
+      "tokenizers": "0.21.2",
+      "torch": "2.7.0+cu128",
+      "transformers": "4.53.0",
+      "vllm": "0.9.2"
+    },
+    "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+    "python_version": "3.12.14"
+  },
+  "qwen_checkpoint_opened": false,
+  "qwen_model_constructed": false,
+  "rank_attestations": [
+    {
+      "actual_backend": "gloo",
+      "critic_calls": 0,
+      "cuda_initialized": false,
+      "cuda_set_device_intercepted": true,
+      "endpoint_trajectories": 0,
+      "first_loader_line": 621,
+      "first_loader_owner": "AutoTokenizer",
+      "generation_requests": 0,
+      "local_rank": 0,
+      "model_forwards": 0,
+      "model_loads": 0,
+      "optimizer_updates": 0,
+      "protocol189_binding_sha256": "8ff6a962c87b6c20c8493814175d220806cf8d846731f1ba19114a74a99f6f5d",
+      "protocol189_binding_status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN",
+      "qwen_from_pretrained_calls": 0,
+      "rank": 0,
+      "real_run_started_marker": false,
+      "requested_backend": "nccl",
+      "run_root_claim_broadcast_passed": true,
+      "source_boundary_reached": true,
+      "status": "R3_SFT_PROTOCOL189_PREMODEL_BOUNDARY_REACHED",
+      "synthetic_root_claim_marker": true,
+      "teacher_forwards": 0,
+      "tokenizer_from_pretrained_calls": 0,
+      "trainer_sha256": "85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f",
+      "world_size": 4
+    },
+    {
+      "actual_backend": "gloo",
+      "critic_calls": 0,
+      "cuda_initialized": false,
+      "cuda_set_device_intercepted": true,
+      "endpoint_trajectories": 0,
+      "first_loader_line": 621,
+      "first_loader_owner": "AutoTokenizer",
+      "generation_requests": 0,
+      "local_rank": 1,
+      "model_forwards": 0,
+      "model_loads": 0,
+      "optimizer_updates": 0,
+      "protocol189_binding_sha256": "8ff6a962c87b6c20c8493814175d220806cf8d846731f1ba19114a74a99f6f5d",
+      "protocol189_binding_status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN",
+      "qwen_from_pretrained_calls": 0,
+      "rank": 1,
+      "real_run_started_marker": false,
+      "requested_backend": "nccl",
+      "run_root_claim_broadcast_passed": true,
+      "source_boundary_reached": true,
+      "status": "R3_SFT_PROTOCOL189_PREMODEL_BOUNDARY_REACHED",
+      "synthetic_root_claim_marker": true,
+      "teacher_forwards": 0,
+      "tokenizer_from_pretrained_calls": 0,
+      "trainer_sha256": "85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f",
+      "world_size": 4
+    },
+    {
+      "actual_backend": "gloo",
+      "critic_calls": 0,
+      "cuda_initialized": false,
+      "cuda_set_device_intercepted": true,
+      "endpoint_trajectories": 0,
+      "first_loader_line": 621,
+      "first_loader_owner": "AutoTokenizer",
+      "generation_requests": 0,
+      "local_rank": 2,
+      "model_forwards": 0,
+      "model_loads": 0,
+      "optimizer_updates": 0,
+      "protocol189_binding_sha256": "8ff6a962c87b6c20c8493814175d220806cf8d846731f1ba19114a74a99f6f5d",
+      "protocol189_binding_status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN",
+      "qwen_from_pretrained_calls": 0,
+      "rank": 2,
+      "real_run_started_marker": false,
+      "requested_backend": "nccl",
+      "run_root_claim_broadcast_passed": true,
+      "source_boundary_reached": true,
+      "status": "R3_SFT_PROTOCOL189_PREMODEL_BOUNDARY_REACHED",
+      "synthetic_root_claim_marker": true,
+      "teacher_forwards": 0,
+      "tokenizer_from_pretrained_calls": 0,
+      "trainer_sha256": "85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f",
+      "world_size": 4
+    },
+    {
+      "actual_backend": "gloo",
+      "critic_calls": 0,
+      "cuda_initialized": false,
+      "cuda_set_device_intercepted": true,
+      "endpoint_trajectories": 0,
+      "first_loader_line": 621,
+      "first_loader_owner": "AutoTokenizer",
+      "generation_requests": 0,
+      "local_rank": 3,
+      "model_forwards": 0,
+      "model_loads": 0,
+      "optimizer_updates": 0,
+      "protocol189_binding_sha256": "8ff6a962c87b6c20c8493814175d220806cf8d846731f1ba19114a74a99f6f5d",
+      "protocol189_binding_status": "R3_PROTOCOL189_EXECUTION_BINDING_FROZEN",
+      "qwen_from_pretrained_calls": 0,
+      "rank": 3,
+      "real_run_started_marker": false,
+      "requested_backend": "nccl",
+      "run_root_claim_broadcast_passed": true,
+      "source_boundary_reached": true,
+      "status": "R3_SFT_PROTOCOL189_PREMODEL_BOUNDARY_REACHED",
+      "synthetic_root_claim_marker": true,
+      "teacher_forwards": 0,
+      "tokenizer_from_pretrained_calls": 0,
+      "trainer_sha256": "85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f",
+      "world_size": 4
+    }
+  ],
+  "rank_count": 4,
+  "run_root_helper_sha256": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+  "status": "R3_SFT_PROTOCOL189_REAL_TRAIN_PATH_PREMODEL_DRYRUN_PASS",
+  "stop_boundary": "immediately before AutoTokenizer.from_pretrained in r3_train_sft.train",
+  "teacher_forwards": 0,
+  "terminal_bench_trajectories": 0,
+  "tokenizer_loaded": false,
+  "torchrun_output_sha256": "557e4f99a03be317c836f9511cfb0d0e93e81268a7ec0a60a4f482d59470a5a1",
+  "trainer_sha256": "85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f",
+  "training_config": {
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epochs": 3,
+    "epsilon": 1e-08,
+    "final_checkpoint_update": 15,
+    "forward_backward_compute_dtype": "bfloat16",
+    "fsdp_cpu_offload": true,
+    "fsdp_sharding": "FULL_SHARD",
+    "global_batch_examples": 4,
+    "gradient_accumulation_steps": 1,
+    "gradient_checkpointing": true,
+    "gradient_reduce_dtype": "bfloat16",
+    "gradient_upcast_before_optimizer_step": true,
+    "intermediate_checkpoints": false,
+    "learning_rate": 1e-06,
+    "learning_rate_schedule": "constant",
+    "loss": "causal_next_token_action_only_cross_entropy_global_active_token_mean",
+    "max_grad_norm": 1.0,
+    "optimizer": "AdamW",
+    "parameter_and_optimizer_state_dtype": "float32",
+    "seed": 17,
+    "sequence_packing": false,
+    "sequence_truncation": false,
+    "weight_decay": 0.0
+  },
+  "training_config_canonical_sha256": "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5",
+  "training_examples": 19
+}

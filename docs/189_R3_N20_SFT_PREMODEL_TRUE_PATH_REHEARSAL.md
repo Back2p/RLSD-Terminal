@@ -141,6 +141,73 @@ teacher, endpoint trajectories, blind/formal evaluation, and Terminal-Bench.
 It must explicitly say: `training_authorization_created=false`,
 `dispatch_claim_created=false`, and `endpoint_result=NOT_AVAILABLE`.
 
+## Execution closeout — 2026-10-05 (UTC)
+
+**Status: PASS — model-free true-path rehearsal complete; STOP.** The repair
+and closeout are on `research/r3-text-reconstructed-prep`, commit
+`93d42a783d7f3c0c5da16ece069dd440802b289e`. GitHub reverse-fetch returned the
+same commit and the same SHA256 for all five changed source, test, protocol,
+and task files. `main` remains `ff0b7d9c29677f00e2ee6d634c2b17c5460ed285`;
+it was not changed or merged.
+
+On `lh4090-node031`, using pinned Python 3.12.14, `py_compile` passed and the
+combined pinned suite passed **46/46** (R3 trainer tests, Protocol188
+four-process run-root tests, and Protocol189 tests). Logs are preserved as
+`pinned_pycompile.log` (SHA256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`) and
+`pinned_unittest.log` (SHA256
+`e6d56cecddfea724ceff173fda7fafb33d1510809dcf1a19c879378488ad3db4`).
+
+One fresh four-rank rehearsal ran at `2026-10-05T08:21:47Z` and completed in
+27.43 seconds. The Protocol189 executor SHA256 is
+`7f8b69c807a784b88dda8361e5956ccecaecae131915710a931d86222e381bce`; the
+worker SHA256 is
+`64c7a38b6610d19ef9d0897ce033225a03f5cfc9720315b1f8fd1855fdef95a1`; the
+unchanged trainer SHA256 is
+`85db9206cf151626d317a053b4bc85d7f788e40c89832bc368fca28e0b4aec0f`. It
+invoked the actual frozen `r3_train_sft.train()` path from
+detached base `35cd6df836a0ded088a5f9dc01c8762868f8e60a`, passed the shared
+run-root claim/broadcast on all four ranks, and stopped at trainer line 621,
+immediately before `AutoTokenizer.from_pretrained`. The requested `nccl`
+initialization was intercepted as CPU/Gloo; CUDA remained uninitialized on
+all ranks. Each rank attested the same boundary, zero tokenizer/Qwen loader
+calls, no real `RUN_STARTED`, and zero model loads/forwards, generation,
+optimizer updates, critic, teacher, or endpoint trajectories.
+
+The Protocol189 execution sidecar SHA256 is
+`8ff6a962c87b6c20c8493814175d220806cf8d846731f1ba19114a74a99f6f5d`. The
+combined parent attestation SHA256 is
+`29dffd0365cf7c3e680b8a8daa029f280da54925a13eb3d3a90ab2c475660b01`; the
+raw torchrun output SHA256 is
+`557e4f99a03be317c836f9511cfb0d0e93e81268a7ec0a60a4f482d59470a5a1`. Four
+rank records are separately retained: rank0 `abf970cd48795c707ea0cca423cc8bce58beec74f55220e37cbf8a8f881c2ec6`,
+rank1 `26fee035cf5ae951cb56fbbe77c5225375c6388d2e3b47d179dca5c325facc41`,
+rank2 `8871b3dc2944347a00c96346c6b42e4918e89d4abeead15ad2e10d6bc2304afd`,
+rank3 `5bc85a7816ea2ed915a3aa321d802d9e63fadd878376a75b714a9614981e1ceb`.
+The synthetic-only scratch marker SHA256 is
+`c2fb62fde7af6e91a4158e2fb340597ef9996b5dfa7a1c38646741caad907183`. The
+Protocol187 sidecar remains byte-identical at SHA256
+`bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae`, and its
+historical `RUN_STARTED.json` remains at SHA256
+`3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677`.
+
+The preflight audit recorded `/mnt/data` free bytes `1,313,814,700,032`,
+reservation `50,000,000,000`, projected free `1,263,814,700,032`, and guard
+`1,100,000,000,000`; the post-rehearsal audit recorded free
+`1,313,814,654,976` and projected `1,263,814,654,976`. A later read-only
+snapshot after tests recorded free `1,313,814,638,592`. All eight RTX4090s
+were at 0 MiB; the related-process list was empty; the real Protocol189
+training and endpoint roots remained absent. The exact byte-copied evidence is in
+[`docs/evidence/r3_text_reconstructed_20261002/status/protocol189_premodel_20261005/`](evidence/r3_text_reconstructed_20261002/status/protocol189_premodel_20261005/).
+
+This establishes the four-rank shared-root claim and pre-model stop boundary
+under CPU/Gloo only. It does **not** qualify NCCL/GPU behavior, Qwen loading,
+memory fit, optimizer execution, SFT quality, or endpoint capability. The
+closeout explicitly records `training_authorization_created=false`,
+`execution_authorization_created=false`, `dispatch_claim_created=false`, and
+`endpoint_result=NOT_AVAILABLE`. Protocol189 is closed, and any future SFT
+run requires a distinct reviewed protocol and separate explicit authorization.
+
 ## Incident-to-asset note
 
 The Protocol187 incident was a shared-filesystem ownership race: every rank
