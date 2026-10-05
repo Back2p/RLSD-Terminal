@@ -1,4 +1,18 @@
-# CURRENT TASK — R3 N20 SFT, Protocol189 true-path pre-model rehearsal
+# CURRENT TASK — Protocol190 R3 Selected-19 SFT + Paired Endpoint
+
+Status: **IN PROGRESS — Protocol190 is the active bounded execution.** This top-level entry supersedes the historical Protocol189 `STOP` text below because the user subsequently directed continuation of the same R3 research line. Protocol189 itself remains complete and immutable; do not alter its checkout/evidence. See [`docs/190_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md`](../docs/190_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md).
+
+Two-week research-line check: finish the bounded R3 supervision diagnostic—frozen selected-19 text demonstrations → one fixed Qwen3-8B seed17 SFT → paired BASE/SFT results on the identical frozen 40-key N20 endpoint. This is single-seed, in-pool, preliminary evidence, not a credit-method comparison, held-out generalization, causal proof, or significance test. Do not drift into TASK04, R4, more data/seeds, blind, Terminal-Bench, or cleanup.
+
+Protocol190 is authorized for exactly one fresh 15-update SFT and, only after its U15 export is validated, one 40-key endpoint. Before creating either one-shot claim: finish model-free tests; commit and GitHub-reverse-verify source/protocol/binding/auth bytes on the research branch; deploy exact bytes into a new isolated server checkout detached at `35cd6df836a0ded088a5f9dc01c8762868f8e60a`; verify frozen data/model/runtime/BASE evidence and prior Protocol187/189 hashes; pass fresh GPU/process/disk checks and pinned-Python preflight. Never touch the dirty Protocol189 checkout. No cleanup to make space.
+
+Frozen identity: exact Qwen3-8B `/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B`; selected19 manifest SHA `e3bd0a7db32c46d2454a76b2b9ac5c632efc18edaae4e63e03f52934d3b4336`; training JSONL SHA `ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507`; 40-key endpoint manifest SHA `4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4`; config SHA `45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5`; seed17, 3 epochs, global batch4, 15 updates, LR1e-6, 48,087 action-label presentations, final-only U15. BASE is 22/40 on this same manifest. Preserve consumed Protocol187 attempt05 and all earlier roots/evidence.
+
+Run Protocol190's disjoint paths only. If any preflight, hash, runtime, GPU, disk, or test gate fails, stop before claims. Once the training claim is created, no retry/resume or alternate output root; accept only 15/15 ordered updates and a valid U15 export. Then run the model-free endpoint preflight and consume the endpoint claim once. Seal only 40 unique exact manifest identities; otherwise report endpoint **NOT AVAILABLE**, never 0/40. Preserve failure artifacts. Commit result evidence and reverse-verify GitHub bytes, then STOP. All forbidden branches remain forbidden.
+
+---
+
+# HISTORICAL CLOSEOUT — Protocol189 true-path pre-model rehearsal
 
 Status: **COMPLETE — Protocol189 true-path CPU/Gloo pre-model rehearsal PASS; STOP.** No training or endpoint authorization was created. Protocol187 attempt05 remains permanently closed after its consumed pre-model failure; preserve its run root, single historical `RUN_STARTED.json`, and all failure evidence. Its endpoint remains **NOT AVAILABLE**, not 0/40. Never resume, retry, or relabel that attempt.
 

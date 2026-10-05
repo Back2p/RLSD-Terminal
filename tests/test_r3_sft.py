@@ -102,6 +102,17 @@ class R3SFTTests(unittest.TestCase):
             "45c04daf65af7ab236da9d183558f27835a5dc751b4582096f78d51b41fdbbf5",
         )
 
+    def test_direct_training_requires_protocol190_one_shot_child_environment(self):
+        names = (
+            "R3_PROTOCOL190_STAGE",
+            "R3_PROTOCOL190_JOB_ID",
+            "R3_PROTOCOL190_CLAIM_PATH",
+            "R3_PROTOCOL190_AUTHORIZATION_SHA256",
+        )
+        with patch.dict(os.environ, {name: "" for name in names}):
+            with self.assertRaisesRegex(RuntimeError, "exact one-shot dispatched child environment"):
+                r3_train_sft.require_protocol190_training_dispatch()
+
     def test_execution_binding_tracks_distributed_run_root_helper(self):
         bound = r3_train_sft.execution_source_hashes()
         helper = Path(r3_sft_run_root.__file__).resolve()

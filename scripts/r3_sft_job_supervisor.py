@@ -78,6 +78,10 @@ def session_exists(session_name: str) -> bool:
     return result.returncode == 0
 
 
+def approved_session_name(session_name: str) -> bool:
+    return isinstance(session_name, str) and session_name.startswith("r3_sft_protocol190_")
+
+
 def submit_tmux_supervisor(claim_path: Path, supervisor_path: Path) -> dict[str, Any]:
     """Submit a previously O_EXCL-created claim at most once to tmux.
 
@@ -142,8 +146,8 @@ def submit_tmux_supervisor(claim_path: Path, supervisor_path: Path) -> dict[str,
         raise FileExistsError("one-shot tmux submission was already attempted; will not resubmit")
 
     session_name = claim["session_name"]
-    if not isinstance(session_name, str) or not session_name.startswith("r3_sft_attempt05_"):
-        raise RuntimeError("job tmux session name is outside the Protocol187 namespace")
+    if not approved_session_name(session_name):
+        raise RuntimeError("job tmux session name is outside an approved R3 one-shot namespace")
     if session_exists(session_name):
         raise RuntimeError(f"one-shot tmux session already exists; will not resubmit: {session_name}")
     log_path = Path(claim["stdout_stderr_log"])

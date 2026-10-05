@@ -28,19 +28,21 @@ from r3_sft_run_root import claim_shared_run_root
 
 MODEL_DIR = Path("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
 DATA_DIR = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/data")
-RUN_DIR = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_attempt05_selective_logits_seed17_3epoch")
+RUN_DIR = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/sft_protocol190_selected19_seed17_3epoch")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_INVENTORY = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/manifests/qwen3_8b_model_inventory.json"
 MANIFEST = DATA_DIR / "training_manifest.json"
-PROTOCOL187_EXECUTION_MANIFEST = DATA_DIR / "execution_manifest_protocol187.json"
+LEGACY_PROTOCOL187_EXECUTION_MANIFEST = DATA_DIR / "execution_manifest_protocol187.json"
+PROTOCOL190_EXECUTION_MANIFEST = DATA_DIR / "execution_manifest_protocol190.json"
+PROTOCOL190_AUTHORIZATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol190_20261005/R3_PROTOCOL190_MODEL_CALL_AUTHORIZED.json"
 JSONL = DATA_DIR / "selected19_sft.jsonl"
-PREFLIGHT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_sft_attempt05_selective_logits/training_preflight.json")
+PREFLIGHT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol190_20261005/training_preflight.json")
 ENDPOINT_MANIFEST = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/manifests/paired_n20_endpoint_manifest.json"
 BASE_ENDPOINT_SUMMARY = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_base_seed17_eval40/summary.json")
 BASE_ENDPOINT_SEAL = BASE_ENDPOINT_SUMMARY.parent / "R3_ENDPOINT_SEAL.json"
 BASE_ENDPOINT_TRAJECTORIES = BASE_ENDPOINT_SUMMARY.parent / "trajectories.jsonl"
 BASE_ENDPOINT_ASSISTANT_OUTPUTS = BASE_ENDPOINT_SUMMARY.parent / "assistant_outputs.jsonl"
-SFT_ENDPOINT_RUN = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_attempt05_u15_seed17_eval40")
+SFT_ENDPOINT_RUN = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/runs/endpoint_sft_protocol190_u15_seed17_eval40")
 DISK_GUARD_BYTES = 1_100_000_000_000
 DISK_RESERVE_BYTES = 50_000_000_000
 ANCILLARY_OUTPUT_BOUND_BYTES = 1_000_000_000
@@ -66,6 +68,9 @@ EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256 = {
     "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619",
     "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
 }
+EXPECTED_PROTOCOL187_EXECUTION_MANIFEST_SHA256 = "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae"
+EXPECTED_MODEL_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+PROTOCOL190_TRAINING_JOB_ID = "r3_sft_protocol190_training_seed17"
 EXPECTED_GPU_COUNT = 8
 MAX_IDLE_GPU_UTILIZATION = 5
 RELATED_PROCESS_RE = re.compile(
@@ -160,24 +165,160 @@ def frozen_base_execution_source_hashes(manifest: dict) -> dict[str, str]:
     return hashes
 
 
-def load_protocol187_execution_binding(manifest: dict) -> dict:
-    if PROTOCOL187_EXECUTION_MANIFEST.is_symlink() or not PROTOCOL187_EXECUTION_MANIFEST.is_file():
-        raise RuntimeError("Protocol187 execution binding is missing or unsafe")
-    binding = json.loads(PROTOCOL187_EXECUTION_MANIFEST.read_text(encoding="utf-8"))
+def load_protocol190_execution_binding(manifest: dict) -> dict:
     if (
-        binding.get("status") != "R3_PROTOCOL187_EXECUTION_BINDING_FROZEN"
-        or binding.get("protocol") != "Protocol187"
+        LEGACY_PROTOCOL187_EXECUTION_MANIFEST.is_symlink()
+        or not LEGACY_PROTOCOL187_EXECUTION_MANIFEST.is_file()
+        or sha_file(LEGACY_PROTOCOL187_EXECUTION_MANIFEST) != EXPECTED_PROTOCOL187_EXECUTION_MANIFEST_SHA256
+    ):
+        raise RuntimeError("immutable Protocol187 execution binding is missing, unsafe, or changed")
+    if PROTOCOL190_EXECUTION_MANIFEST.is_symlink() or not PROTOCOL190_EXECUTION_MANIFEST.is_file():
+        raise RuntimeError("Protocol190 execution binding is missing or unsafe")
+    binding = json.loads(PROTOCOL190_EXECUTION_MANIFEST.read_text(encoding="utf-8"))
+    if (
+        binding.get("status") != "R3_PROTOCOL190_EXECUTION_BINDING_FROZEN"
+        or binding.get("protocol") != "Protocol190"
+        or binding.get("legacy_protocol187_execution_manifest_sha256") != EXPECTED_PROTOCOL187_EXECUTION_MANIFEST_SHA256
+        or binding.get("training_run_root") != str(RUN_DIR)
+        or binding.get("endpoint_run_root") != str(SFT_ENDPOINT_RUN)
+        or binding.get("model_path") != str(MODEL_DIR)
+        or binding.get("status_root") != str(PREFLIGHT.parent)
         or binding.get("original_training_manifest_sha256") != sha_file(MANIFEST)
         or binding.get("training_jsonl_sha256") != sha_file(JSONL)
         or binding.get("model_inventory_sha256") != sha_file(MODEL_INVENTORY)
+        or binding.get("model_config_sha256") != EXPECTED_MODEL_CONFIG_SHA256
         or binding.get("endpoint_manifest_sha256") != sha_file(ENDPOINT_MANIFEST)
         or binding.get("base_endpoint_evidence_sha256") != EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256
         or binding.get("r3_execution_commit") != manifest.get("r3_execution_commit")
         or binding.get("training_config") != TRAINING_CONFIG
+        or binding.get("runtime_identity") != runtime_identity()
         or binding.get("execution_source_sha256") != execution_source_hashes()
     ):
-        raise RuntimeError("Protocol187 execution binding differs from exact frozen inputs/runtime sources")
+        raise RuntimeError("Protocol190 execution binding differs from exact frozen inputs/runtime sources")
+    if PROTOCOL190_AUTHORIZATION.is_symlink() or not PROTOCOL190_AUTHORIZATION.is_file():
+        raise RuntimeError("Protocol190 training authorization is missing or unsafe")
+    if sha_file(PROTOCOL190_AUTHORIZATION) != binding.get("authorization_sha256"):
+        raise RuntimeError("Protocol190 authorization bytes are not bound by the execution manifest")
+    authorization = json.loads(PROTOCOL190_AUTHORIZATION.read_text(encoding="utf-8"))
+    expected_authorization = {
+        "status": "R3_PROTOCOL190_MODEL_CALL_AUTHORIZED",
+        "protocol": "Protocol190",
+        "scope": "one_fresh_selected19_sft_and_one_frozen_40_key_endpoint",
+        "base_commit": manifest.get("r3_execution_commit"),
+        "training_config": TRAINING_CONFIG,
+        "training_manifest_sha256": sha_file(MANIFEST),
+        "training_jsonl_sha256": sha_file(JSONL),
+        "model_inventory_sha256": sha_file(MODEL_INVENTORY),
+        "model_config_sha256": EXPECTED_MODEL_CONFIG_SHA256,
+        "endpoint_manifest_sha256": sha_file(ENDPOINT_MANIFEST),
+        "legacy_protocol187_execution_manifest_sha256": EXPECTED_PROTOCOL187_EXECUTION_MANIFEST_SHA256,
+        "base_endpoint_evidence_sha256": EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256,
+        "runtime_identity": runtime_identity(),
+        "source_bindings": binding.get("execution_source_sha256"),
+        "training_run_root": str(RUN_DIR),
+        "endpoint_run_root": str(SFT_ENDPOINT_RUN),
+        "status_root": str(PREFLIGHT.parent),
+        "one_shot": {"training_dispatches": 1, "endpoint_dispatches": 1, "resume": False, "retry": False},
+        "forbidden": ["TASK04", "R4", "extra_seed", "blind", "Terminal-Bench", "credit_experiments", "cleanup"],
+    }
+    if set(authorization) != set(expected_authorization) or authorization != expected_authorization:
+        raise RuntimeError("Protocol190 authorization does not exactly cover the frozen one-run scope")
     return binding
+
+
+def require_protocol190_training_dispatch() -> dict:
+    """Reject direct trainer --run unless the unique Protocol190 claim was submitted."""
+    if (
+        os.environ.get("R3_PROTOCOL190_STAGE") != "training"
+        or os.environ.get("R3_PROTOCOL190_JOB_ID") != PROTOCOL190_TRAINING_JOB_ID
+        or os.environ.get("R3_PROTOCOL190_CLAIM_PATH") != str(PREFLIGHT.parent / f"{PROTOCOL190_TRAINING_JOB_ID}.claim.json")
+        or os.environ.get("R3_PROTOCOL190_AUTHORIZATION_SHA256") != sha_file(PROTOCOL190_AUTHORIZATION)
+    ):
+        raise RuntimeError("Protocol190 training requires its exact one-shot dispatched child environment")
+    claim_path = Path(os.environ["R3_PROTOCOL190_CLAIM_PATH"])
+    if claim_path.parent != PREFLIGHT.parent:
+        raise RuntimeError("Protocol190 claim is outside the frozen status root")
+    if claim_path.is_symlink() or not claim_path.is_file():
+        raise RuntimeError("Protocol190 one-shot training claim is missing or unsafe")
+    claim = json.loads(claim_path.read_text(encoding="utf-8"))
+    expected_claim_fields = {
+        "status": "R3_JOB_DISPATCH_CLAIMED",
+        "protocol": "Protocol190",
+        "stage": "training",
+        "job_id": PROTOCOL190_TRAINING_JOB_ID,
+        "session_name": "r3_sft_protocol190_training_seed17",
+        "cwd": str(PROJECT_ROOT),
+        "authorization_sha256": os.environ["R3_PROTOCOL190_AUTHORIZATION_SHA256"],
+        "execution_binding_sha256": sha_file(PROTOCOL190_EXECUTION_MANIFEST),
+        "supervisor_sha256": sha_file(PROJECT_ROOT / "scripts/r3_sft_job_supervisor.py"),
+        "retry_permitted": False,
+        "resume_permitted": False,
+    }
+    if any(claim.get(key) != value for key, value in expected_claim_fields.items()):
+        raise RuntimeError("Protocol190 training dispatch claim is not the exact authorized claim")
+    expected_argv = [
+        EXPECTED_RUNTIME_EXECUTABLE,
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=4",
+        "--max_restarts=0",
+        str(PROJECT_ROOT / "scripts/r3_protocol190_executor.py"),
+        "training-child",
+    ]
+    if claim.get("argv") != expected_argv or claim.get("environment_sha256") != canonical_sha(claim.get("environment")):
+        raise RuntimeError("Protocol190 claim command or environment binding is not exact")
+    environment = claim.get("environment", {})
+    for key in (
+        "R3_PROTOCOL190_STAGE",
+        "R3_PROTOCOL190_JOB_ID",
+        "R3_PROTOCOL190_CLAIM_PATH",
+        "R3_PROTOCOL190_AUTHORIZATION_SHA256",
+        "R3_PROTOCOL190_EXECUTION_BINDING_SHA256",
+    ):
+        if environment.get(key) != os.environ.get(key):
+            raise RuntimeError("Protocol190 child environment does not match its one-shot claim")
+    expected_pythonpath = os.pathsep.join(
+        (str(PROJECT_ROOT / "scripts"), str(DATA_DIR.parent / "source"), str(PROJECT_ROOT / "src"))
+    )
+    for key, expected in (
+        ("CUDA_VISIBLE_DEVICES", "0,1,2,3"),
+        ("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True"),
+        ("PYTHONPATH", expected_pythonpath),
+    ):
+        if environment.get(key) != expected or os.environ.get(key) != expected:
+            raise RuntimeError(f"Protocol190 training child runtime profile mismatch: {key}")
+    claim_attestation_path = claim_path.parent / f"{PROTOCOL190_TRAINING_JOB_ID}.claim_attestation.json"
+    if claim_attestation_path.is_symlink() or not claim_attestation_path.is_file():
+        raise RuntimeError("Protocol190 claim attestation is missing or unsafe")
+    claim_attestation = json.loads(claim_attestation_path.read_text(encoding="utf-8"))
+    if (
+        claim_attestation.get("status") != "R3_PROTOCOL190_TRAINING_DISPATCH_CLAIMED"
+        or claim_attestation.get("claim_sha256") != sha_file(claim_path)
+        or claim_attestation.get("authorization_sha256") != os.environ["R3_PROTOCOL190_AUTHORIZATION_SHA256"]
+        or claim_attestation.get("fresh_host_audit") != claim.get("fresh_host_audit")
+        or claim_attestation.get("retry_permitted") is not False
+        or claim_attestation.get("resume_permitted") is not False
+    ):
+        raise RuntimeError("Protocol190 claim attestation does not bind the exact one-shot claim")
+    submission_path = claim_path.parent / f"{PROTOCOL190_TRAINING_JOB_ID}.tmux_submission_attempted.json"
+    if submission_path.is_symlink() or not submission_path.is_file():
+        raise RuntimeError("Protocol190 durable tmux submission marker is missing or unsafe")
+    submission = json.loads(submission_path.read_text(encoding="utf-8"))
+    if (
+        submission.get("status") != "R3_JOB_TMUX_SUBMISSION_ATTEMPTED"
+        or submission.get("job_id") != PROTOCOL190_TRAINING_JOB_ID
+        or submission.get("claim_sha256") != sha_file(claim_path)
+        or submission.get("retry_permitted") is not False
+        or submission.get("resume_permitted") is not False
+    ):
+        raise RuntimeError("Protocol190 tmux submission marker does not bind the exact one-shot claim")
+    return {
+        "claim_sha256": sha_file(claim_path),
+        "claim_attestation_sha256": sha_file(claim_attestation_path),
+        "submission_sha256": sha_file(submission_path),
+    }
 
 
 def storage_estimate(inventory: dict) -> dict:
@@ -349,7 +490,8 @@ def load_data() -> tuple[dict, list[dict]]:
         (MODEL_INVENTORY, "frozen model inventory"),
         (MODEL_DIR / "config.json", "frozen Qwen3-8B config"),
         (ENDPOINT_MANIFEST, "frozen endpoint manifest"),
-        (PROTOCOL187_EXECUTION_MANIFEST, "Protocol187 execution binding"),
+        (LEGACY_PROTOCOL187_EXECUTION_MANIFEST, "immutable Protocol187 execution binding"),
+        (PROTOCOL190_EXECUTION_MANIFEST, "Protocol190 execution binding"),
     ):
         require_regular_file(path, label)
     manifest_bytes = MANIFEST.read_bytes()
@@ -364,7 +506,7 @@ def load_data() -> tuple[dict, list[dict]]:
         raise RuntimeError("R3 training manifest is bound to a different code commit")
     if manifest.get("execution_source_sha256") != frozen_base_execution_source_hashes(manifest):
         raise RuntimeError("original R3 source bindings differ from their frozen Git blobs")
-    load_protocol187_execution_binding(manifest)
+    load_protocol190_execution_binding(manifest)
     if manifest.get("runtime_identity") != runtime_identity():
         raise RuntimeError("R3 materialization runtime differs from this pinned executable")
     if sha_file(JSONL) != manifest.get("training_jsonl_sha256"):
@@ -418,7 +560,7 @@ def preflight() -> None:
     if (MODEL_DIR / "model.safetensors.index.json").is_symlink() or not (MODEL_DIR / "model.safetensors.index.json").is_file():
         raise RuntimeError("Qwen3-8B safetensors index is missing")
     manifest, rows = load_data()
-    execution_binding = load_protocol187_execution_binding(manifest)
+    execution_binding = load_protocol190_execution_binding(manifest)
     endpoint_manifest = json.loads(ENDPOINT_MANIFEST.read_text(encoding="utf-8"))
     if endpoint_manifest.get("status") != "FROZEN_BEFORE_FIRST_R3_MODEL_CALL":
         raise RuntimeError("paired R3 endpoint manifest is not frozen")
@@ -446,8 +588,8 @@ def preflight() -> None:
         "base_endpoint_evidence_sha256": base_endpoint_hashes,
         "r3_execution_commit": manifest["r3_execution_commit"],
         "execution_source_sha256": execution_source_hashes(),
-        "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
-        "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
+        "protocol190_execution_manifest_sha256": sha_file(PROTOCOL190_EXECUTION_MANIFEST),
+        "protocol190_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
         "examples": len(rows),
         "action_label_tokens": sum(row["action_token_count"] for row in rows),
         "training_config": TRAINING_CONFIG,
@@ -477,7 +619,7 @@ def launch_audit_only() -> None:
     """Repeat the resource and immutable-input gate immediately before torchrun."""
     runtime = runtime_identity()
     manifest, rows = load_data()
-    execution_binding = load_protocol187_execution_binding(manifest)
+    execution_binding = load_protocol190_execution_binding(manifest)
     if not PREFLIGHT.is_file():
         raise RuntimeError("durable R3 SFT preflight missing before launch")
     gate = json.loads(PREFLIGHT.read_text(encoding="utf-8"))
@@ -496,8 +638,8 @@ def launch_audit_only() -> None:
         "runtime_identity": runtime,
         "training_manifest_sha256": sha_file(MANIFEST),
         "training_jsonl_sha256": sha_file(JSONL),
-        "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
-        "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
+        "protocol190_execution_manifest_sha256": sha_file(PROTOCOL190_EXECUTION_MANIFEST),
+        "protocol190_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
         "model_inventory_sha256": sha_file(MODEL_INVENTORY),
         "examples": len(rows),
         "target_optimizer_updates": EPOCHS * ((len(rows) + GLOBAL_BATCH - 1) // GLOBAL_BATCH),
@@ -514,9 +656,10 @@ def launch_audit_only() -> None:
 
 
 def train() -> None:
+    dispatch_evidence = require_protocol190_training_dispatch()
     runtime = runtime_identity()
     manifest, rows = load_data()
-    execution_binding = load_protocol187_execution_binding(manifest)
+    execution_binding = load_protocol190_execution_binding(manifest)
     if not PREFLIGHT.is_file():
         raise RuntimeError("durable R3 SFT model-free preflight missing")
     gate = json.loads(PREFLIGHT.read_text(encoding="utf-8"))
@@ -588,14 +731,15 @@ def train() -> None:
         (run_root / "exports").mkdir()
         run_started = {
             "status": "R3_SFT_RUN_STARTED",
+            "protocol190_training_dispatch_evidence": dispatch_evidence,
             "started_utc": datetime.now(timezone.utc).isoformat(),
             "host": __import__("socket").gethostname(),
             "base_commit": manifest["base_commit"],
             "r3_execution_commit": manifest["r3_execution_commit"],
             "runtime_identity": runtime,
             "training_manifest_sha256": sha_file(MANIFEST),
-            "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
-            "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
+            "protocol190_execution_manifest_sha256": sha_file(PROTOCOL190_EXECUTION_MANIFEST),
+            "protocol190_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
             "training_jsonl_sha256": sha_file(JSONL),
             "model_config_sha256": manifest["model_config_sha256"],
             "model_inventory_sha256": sha_file(MODEL_INVENTORY),
@@ -791,8 +935,8 @@ def train() -> None:
             "base_model_inventory_sha256": sha_file(MODEL_INVENTORY),
             "training_config": TRAINING_CONFIG,
             "training_manifest_sha256": sha_file(MANIFEST),
-            "protocol187_execution_manifest_sha256": sha_file(PROTOCOL187_EXECUTION_MANIFEST),
-            "protocol187_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
+            "protocol190_execution_manifest_sha256": sha_file(PROTOCOL190_EXECUTION_MANIFEST),
+            "protocol190_execution_manifest_canonical_sha256": canonical_sha(execution_binding),
             "r3_execution_commit": manifest["r3_execution_commit"],
             "runtime_identity": runtime,
             "training_jsonl_sha256": sha_file(JSONL),
