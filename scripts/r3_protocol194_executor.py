@@ -37,9 +37,9 @@ PROTOCOL_DOC = REPO_ROOT / "docs/194_R3_SELECTED19_SFT_8RANK_MEMORY_RECOVERY.md"
 TRAINER_PATH = REPO_ROOT / "scripts/r3_train_sft_protocol194.py"
 ENDPOINT_WRAPPER_PATH = REPO_ROOT / "scripts/r3_eval_endpoint_protocol194.py"
 SUPERVISOR_PATH = REPO_ROOT / "scripts/r3_sft_job_supervisor_protocol194.py"
-SOURCE_QUALIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification.json"
-GATE_D_TEST_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_attestation.json"
-GATE_D_TEST_LOG = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_output.txt"
+SOURCE_QUALIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification_v2.json"
+GATE_D_TEST_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_attestation_v2.json"
+GATE_D_TEST_LOG = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_output_v2.txt"
 GATE_E_FINAL_ATTESTATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_e_model_load_only_attestation.json"
 GATE_B_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal.json"
 GATE_C_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_c_qwen3_meta_wrap_audit_final_source.json"
@@ -417,18 +417,33 @@ def run_gate_d_exact_source_tests() -> dict[str, Any]:
     return evidence
 
 
+def source_qualification_identity_fields(source_commit: str, source_branch: str) -> dict[str, str]:
+    return {
+        "status": "R3_PROTOCOL194_GATES_A_D_SOURCE_QUALIFICATION_PASS",
+        "protocol": "Protocol194",
+        "base_commit": BASE_COMMIT,
+        "source_commit": source_commit,
+        "source_branch": source_branch,
+    }
+
+
+def validate_source_qualification_identity(qualification: dict[str, Any]) -> str:
+    source_commit = qualification.get("source_commit")
+    source_branch = qualification.get("source_branch")
+    if not isinstance(source_commit, str) or len(source_commit) != 40:
+        raise RuntimeError("Protocol194 source qualification has no exact source commit")
+    expected = source_qualification_identity_fields(source_commit, "research/r3-text-reconstructed-prep")
+    if any(qualification.get(key) != value for key, value in expected.items()):
+        raise RuntimeError("Protocol194 source qualification identity mismatch")
+    return source_commit
+
+
 def verify_source_qualification(trainer: Any) -> dict[str, Any]:
     qualification = read_json(SOURCE_QUALIFICATION)
     observed_sources = trainer.execution_source_hashes()
     if set(observed_sources) != set(SOURCE_PATHS):
         raise RuntimeError("Protocol194 source hash map roles differ from the frozen source inventory")
-    source_commit = qualification.get("source_commit")
-    if not isinstance(source_commit, str) or len(source_commit) != 40:
-        raise RuntimeError("Protocol194 source qualification has no exact source commit")
-    if qualification.get("status") != "R3_PROTOCOL194_GATES_A_D_SOURCE_QUALIFICATION_PASS":
-        raise RuntimeError("Protocol194 source qualification is not PASS")
-    if qualification.get("protocol") != "Protocol194" or qualification.get("base_commit") != BASE_COMMIT:
-        raise RuntimeError("Protocol194 source qualification identity mismatch")
+    source_commit = validate_source_qualification_identity(qualification)
     if qualification.get("execution_source_sha256") != observed_sources:
         raise RuntimeError("Protocol194 sources changed after qualification")
     if qualification.get("source_paths") != SOURCE_PATHS:
@@ -817,10 +832,7 @@ def seal_source_qualification() -> dict[str, Any]:
     host = trainer.live_host_audit()
     require_expected_host_audit(host)
     payload = {
-        "status": "R3_PROTOCOL194_GATES_A_D_SOURCE_QUALIFICATION_PASS",
-        "protocol": "Protocol194",
-        "source_commit": head,
-        "source_branch": branch,
+        **source_qualification_identity_fields(head, branch),
         "created_utc": utc_now(),
         "runtime_identity": trainer.runtime_identity(),
         "execution_source_sha256": observed_sources,

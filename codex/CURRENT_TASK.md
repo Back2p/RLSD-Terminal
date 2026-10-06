@@ -29,7 +29,10 @@ and committed/reverse-verified at `24eff571760bb40dc86208edf8ae47ad1c4c757f`.
 The source qualification records 12/12 frozen Qwen3-8B model files hash-verified,
 zero weight loads/forwards/generation/updates, and the fresh audit at that time
 reported 8 idle RTX4090s and projected free disk above the 1.1 TB guard. `main`
-remains unchanged. The P193 checkout and all P193 evidence remain immutable.
+remains unchanged. A subsequent Gate E pre-claim check found that the serialized
+record lacks `base_commit`, which the verifier requires. Preserve this V1 record
+as-is, but do not use it for Gate E. The P193 checkout and all P193 evidence
+remain immutable.
 
 There is still no Protocol194 Gate E claim, training authorization, training
 claim, run root, or endpoint root. The next step is a new read-only live
@@ -43,11 +46,29 @@ protocol and must not produce a training claim. After a successful Gate E,
 seal and GitHub-reverse-verify its evidence before the single 15-update
 Protocol194 run; no retry after its claim.
 
+### Protocol194 pre-claim qualification correction
+
+The first `gate-e-preflight` invocation on 2026-10-07 exited before creating
+`status_protocol194_20261007/`, a Gate E claim, or dispatch. The verifier
+required `base_commit` in the source-qualification record, but the serializer
+had omitted that field. No weights, CUDA model load, forward, generation,
+optimizer, critic, teacher, or evaluation ran; the Gate E claim/root and all
+training/endpoint roots remain absent. Preserve the original source-qualification
+record and this failure trace. The remediation is an append-only V2 qualification
+and Gate D evidence path plus an executable identity regression; do not overwrite
+the original record. The V2 serializer now binds the frozen base commit and its
+test rejects missing or mismatched base/branch identity. Run the pinned
+model-free suite, seal and GitHub-reverse-verify the V2 qualification, then
+repeat the fresh host audit before the single actual Gate E load-and-wrap
+dispatch. No training authorization is permitted before Gate E succeeds and its
+evidence is sealed/reverse-verified.
+
 Use only the isolated server checkout
 `/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol194_candidate_20261007/checkout`;
 never modify the dirty Protocol193 checkout or shared source repository. The
-committed source qualification is present in that checkout at the exact hash
-above. Complete the fresh live audit before the one-shot Gate E; do not create
+committed V1 source qualification is present in that checkout at the exact hash
+above; preserve it unchanged. After V2 requalification, use only the exact V2
+record. Complete the fresh live audit before the one-shot Gate E; do not create
 training authorization before Gate E and its evidence are successfully sealed
 and reverse-verified. Only Gates A-E plus reverse verification permit the
 single 15-update Protocol194 run; no retry after its claim.

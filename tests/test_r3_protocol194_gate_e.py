@@ -59,6 +59,22 @@ class Protocol194GateETests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "clean PASS"):
             executor.parse_unittest_summary("tests done but no summary", 0)
 
+    def test_source_qualification_identity_binds_frozen_base_commit(self):
+        identity = executor.source_qualification_identity_fields(
+            "a" * 40, "research/r3-text-reconstructed-prep"
+        )
+        self.assertEqual(identity["base_commit"], executor.BASE_COMMIT)
+        self.assertEqual(executor.validate_source_qualification_identity(identity), "a" * 40)
+
+        for invalid in (
+            {key: value for key, value in identity.items() if key != "base_commit"},
+            dict(identity, base_commit="b" * 40),
+            dict(identity, source_branch="main"),
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(RuntimeError, "identity mismatch"):
+                    executor.validate_source_qualification_identity(invalid)
+
     def test_source_path_inventory_matches_trainer_hash_inventory(self):
         self.assertEqual(set(executor.SOURCE_PATHS), set(trainer.execution_source_hashes()))
         self.assertEqual(executor.SOURCE_PATHS["gate_e_tests"], "tests/test_r3_protocol194_gate_e.py")
