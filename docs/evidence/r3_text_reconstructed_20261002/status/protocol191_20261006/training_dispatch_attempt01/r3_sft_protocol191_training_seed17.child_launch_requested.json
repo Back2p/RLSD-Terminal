@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=4",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py",
+    "training-child"
+  ],
+  "argv_sha256": "0cb9fa3cb15bf6ccb67b9df250cb8fbce3859cca1ba440b9a706fde400fb9362",
+  "claim_sha256": "c60f311fd397703b8182e43e9c0cd0c2cb8bd24b190ca78099c33b00ee7bfd10",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout",
+  "environment_sha256": "f091a072ffc80181df263ef7c1afb448368a71bd894a03906ab91f07c9c56d83",
+  "job_id": "r3_sft_protocol191_training_seed17",
+  "log_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol191_20261006/r3_sft_protocol191_training_seed17.stdout_stderr.log",
+  "requested_utc": "2026-10-06T00:36:00.941266+00:00",
+  "status": "R3_JOB_CHILD_LAUNCH_REQUESTED"
+}

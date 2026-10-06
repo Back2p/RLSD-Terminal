@@ -1,5 +1,14 @@
 # CURRENT TASK — Protocol191 R3 integrated rehearsal and paired diagnostic
 
+**CLOSED / HARD STOP (2026-10-06):** the sole Protocol191 training dispatch
+loaded weights on four ranks, then exited before forward/backward/optimizer at
+the model-load structural guard. The guard hardcodes 73 RMSNorm modules, but
+the pinned Qwen3 implementation includes q_norm and k_norm as well as two
+decoder norms per layer (36*4+1 = 145 by source inspection). No successful
+runtime count attestation was written. Preserve the consumed claim and run
+root; no retry/resume/endpoint. See the Protocol191 dispatch closeout.
+The R3 supervision question remains unresolved; this is not a learning result.
+
 The user explicitly resumed continuous Goal Mode on 2026-10-06 after requesting
 review, planning and execution. Follow [Protocol191](../docs/191_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md).
 The existing research goal is unchanged: selected19 direct supervision, one

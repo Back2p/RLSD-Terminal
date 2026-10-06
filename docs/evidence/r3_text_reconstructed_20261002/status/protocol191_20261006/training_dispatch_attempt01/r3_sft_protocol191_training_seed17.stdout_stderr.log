@@ -1,0 +1,108 @@
+{"argv": ["/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "-m", "torch.distributed.run", "--standalone", "--nnodes=1", "--nproc_per_node=4", "--max_restarts=0", "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", "training-child"], "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout", "environment_sha256": "f091a072ffc80181df263ef7c1afb448368a71bd894a03906ab91f07c9c56d83", "event": "R3_CHILD_PROCESS_STARTING", "job_id": "r3_sft_protocol191_training_seed17", "utc": "2026-10-06T00:36:00.941803+00:00"}
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+Flash Attention 2.0 only supports torch.float16 and torch.bfloat16 dtypes, but the current dype in Qwen3ForCausalLM is torch.float32. You should run training or inference using Automatic Mixed-Precision via the `with torch.autocast(device_type='torch_device'):` decorator, or load the model with the `torch_dtype` argument. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="flash_attention_2", torch_dtype=torch.float16)`
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+Flash Attention 2.0 only supports torch.float16 and torch.bfloat16 dtypes, but the current dype in Qwen3ForCausalLM is torch.float32. You should run training or inference using Automatic Mixed-Precision via the `with torch.autocast(device_type='torch_device'):` decorator, or load the model with the `torch_dtype` argument. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="flash_attention_2", torch_dtype=torch.float16)`
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+Flash Attention 2.0 only supports torch.float16 and torch.bfloat16 dtypes, but the current dype in Qwen3ForCausalLM is torch.float32. You should run training or inference using Automatic Mixed-Precision via the `with torch.autocast(device_type='torch_device'):` decorator, or load the model with the `torch_dtype` argument. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="flash_attention_2", torch_dtype=torch.float16)`
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+Flash Attention 2.0 only supports torch.float16 and torch.bfloat16 dtypes, but the current dype in Qwen3ForCausalLM is torch.float32. You should run training or inference using Automatic Mixed-Precision via the `with torch.autocast(device_type='torch_device'):` decorator, or load the model with the `torch_dtype` argument. Example: `model = AutoModel.from_pretrained("openai/whisper-tiny", attn_implementation="flash_attention_2", torch_dtype=torch.float16)`
+You are attempting to use Flash Attention 2.0 with a model not initialized on GPU. Make sure to move the model to GPU after initializing it on CPU with `model.to('cuda')`.
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:04<00:18,  4.57s/it]Loading checkpoint shards:  20%|██        | 1/5 [00:04<00:18,  4.58s/it]Loading checkpoint shards:  20%|██        | 1/5 [00:04<00:18,  4.59s/it]Loading checkpoint shards:  20%|██        | 1/5 [00:04<00:18,  4.59s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:09<00:13,  4.61s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:09<00:13,  4.63s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:09<00:13,  4.62s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:09<00:13,  4.65s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:14<00:09,  4.68s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:14<00:09,  4.69s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:14<00:09,  4.69s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:13<00:09,  4.68s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:17<00:04,  4.40s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:17<00:04,  4.40s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:17<00:04,  4.40s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:18<00:04,  4.42s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.37s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.90s/it]
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 902, in <module>
+[rank0]:     main()
+[rank0]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 881, in main
+[rank0]:     training_child()
+[rank0]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 672, in training_child
+[rank0]:     trainer.train()
+[rank0]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_train_sft_protocol191.py", line 774, in train
+[rank0]:     model = AutoModelForCausalLM.from_pretrained(
+[rank0]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 649, in checked_loader
+[rank0]:     raise RuntimeError("Qwen3 model-load structural attestation failed")
+[rank0]: RuntimeError: Qwen3 model-load structural attestation failed
+Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.37s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.90s/it]
+Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.37s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.90s/it]
+[rank3]: Traceback (most recent call last):
+[rank3]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 902, in <module>
+[rank3]:     main()
+[rank3]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 881, in main
+[rank3]:     training_child()
+[rank3]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 672, in training_child
+[rank3]:     trainer.train()
+[rank3]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_train_sft_protocol191.py", line 774, in train
+[rank3]:     model = AutoModelForCausalLM.from_pretrained(
+[rank3]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 649, in checked_loader
+[rank3]:     raise RuntimeError("Qwen3 model-load structural attestation failed")
+[rank3]: RuntimeError: Qwen3 model-load structural attestation failed
+[rank2]: Traceback (most recent call last):
+[rank2]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 902, in <module>
+[rank2]:     main()
+[rank2]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 881, in main
+[rank2]:     training_child()
+[rank2]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 672, in training_child
+[rank2]:     trainer.train()
+[rank2]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_train_sft_protocol191.py", line 774, in train
+[rank2]:     model = AutoModelForCausalLM.from_pretrained(
+[rank2]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 649, in checked_loader
+[rank2]:     raise RuntimeError("Qwen3 model-load structural attestation failed")
+[rank2]: RuntimeError: Qwen3 model-load structural attestation failed
+Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.39s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:19<00:00,  3.91s/it]
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 902, in <module>
+[rank1]:     main()
+[rank1]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 881, in main
+[rank1]:     training_child()
+[rank1]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 672, in training_child
+[rank1]:     trainer.train()
+[rank1]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_train_sft_protocol191.py", line 774, in train
+[rank1]:     model = AutoModelForCausalLM.from_pretrained(
+[rank1]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py", line 649, in checked_loader
+[rank1]:     raise RuntimeError("Qwen3 model-load structural attestation failed")
+[rank1]: RuntimeError: Qwen3 model-load structural attestation failed
+[rank0]:[W1006 00:36:59.221456522 ProcessGroupNCCL.cpp:1476] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+W1006 00:37:00.031000 1796870 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1797002 closing signal SIGTERM
+W1006 00:37:00.034000 1796870 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1797003 closing signal SIGTERM
+W1006 00:37:00.035000 1796870 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1797004 closing signal SIGTERM
+E1006 00:37:02.117000 1796870 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 0 (pid: 1797001) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_execution_20261006/checkout/scripts/r3_protocol191_executor.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-06_00:37:00
+  host      : lh4090-node031
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 1797001)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+{"elapsed_seconds": 61.612924999557436, "event": "R3_CHILD_PROCESS_EXITED", "job_id": "r3_sft_protocol191_training_seed17", "return_code": 1, "utc": "2026-10-06T00:37:02.554724+00:00"}
