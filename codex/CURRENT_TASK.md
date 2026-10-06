@@ -35,9 +35,11 @@ test-output SHA256
 It records all 12 frozen model files hash-verified and zero weight loads,
 forwards, generation, optimizer, critic, teacher, or endpoint activity. Its
 fresh host audit reported projected free disk `1,263,141,002,240` bytes versus
-the `1,100,000,000,000` guard. These three V2 evidence files are generated and
-awaiting commit/reverse verification; `main` remains unchanged. The P193
-checkout and all P193 evidence remain immutable.
+the `1,100,000,000,000` guard. These three V2 evidence files were committed
+and GitHub-reverse-verified at
+`810ef78c5e4ad8cad351e792bb5c93f35f0db1b2`; their remote blob hashes match the
+local SHA256 values above. `main` remains unchanged. The P193 checkout and all
+P193 evidence remain immutable.
 
 There is still no Protocol194 Gate E claim, training authorization, training
 claim, run root, or endpoint root. The next step is a new read-only live
