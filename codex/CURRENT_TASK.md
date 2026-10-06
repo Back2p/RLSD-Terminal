@@ -6,9 +6,11 @@ The existing research goal is unchanged: selected19 direct supervision, one
 15-update seed17 SFT, then the same frozen 40-key endpoint and paired BASE
 analysis. Protocol190 remains closed and immutable.
 
-Current stage: one-field marker repair passed the pinned-server 94-test suite.
-Protocol191 isolated sources and integrated four-worker model-free rehearsal
-are implemented; its expanded suite and live rehearsal are next. Only after
+Current stage: pinned-server expanded suite passed 98/98; exact-source four-worker
+CPU/Gloo rehearsal passed 4/4 through the pre-tokenizer boundary with zero model
+loads or updates. Qualification and separate canonical authorization are sealed
+under `docs/evidence/r3_text_reconstructed_20261002/status/protocol191_20261006/`.
+Commit/reverse-verify, deploy exact bindings, and run fresh production preflight before
 exact-source qualification may the separate Protocol191 authorization be
 sealed/reverse-verified and used. Preserve scientific inputs and historical
 claims. Ordinary pre-claim engineering repairs proceed autonomously. Report

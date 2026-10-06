@@ -1,0 +1,96 @@
+{
+  "endpoint_trajectories": 0,
+  "fixture_authorization_not_for_production": true,
+  "generation_requests": 0,
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "production_roots_absent": true,
+  "ranks": [
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "d888fe0334ac49e55babdd6ed15999a4d0828a2ca7238152e488b25532985946",
+        "claim_sha256": "694ec80966b3fcac8387b223c7468316e1f51e230fdaaf18374c3b08eb7f11cc",
+        "submission_sha256": "66bacd34e334516abc368cc2c344a7af2030238c5f5be8ab6f598088a1e0bf1b"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 0,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    },
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "d888fe0334ac49e55babdd6ed15999a4d0828a2ca7238152e488b25532985946",
+        "claim_sha256": "694ec80966b3fcac8387b223c7468316e1f51e230fdaaf18374c3b08eb7f11cc",
+        "submission_sha256": "66bacd34e334516abc368cc2c344a7af2030238c5f5be8ab6f598088a1e0bf1b"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 1,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    },
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "d888fe0334ac49e55babdd6ed15999a4d0828a2ca7238152e488b25532985946",
+        "claim_sha256": "694ec80966b3fcac8387b223c7468316e1f51e230fdaaf18374c3b08eb7f11cc",
+        "submission_sha256": "66bacd34e334516abc368cc2c344a7af2030238c5f5be8ab6f598088a1e0bf1b"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 2,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    },
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "d888fe0334ac49e55babdd6ed15999a4d0828a2ca7238152e488b25532985946",
+        "claim_sha256": "694ec80966b3fcac8387b223c7468316e1f51e230fdaaf18374c3b08eb7f11cc",
+        "submission_sha256": "66bacd34e334516abc368cc2c344a7af2030238c5f5be8ab6f598088a1e0bf1b"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 3,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    }
+  ],
+  "scratch_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol191_rehearsals/qualification01",
+  "source_bindings": {
+    "endpoint_wrapper": "75b2ce35f43d342f2f0348297ad33b4e7e3af55d1c2a6438048c11e1e4a28728",
+    "job_supervisor": "af17f6c64a1cb9218ca89710f534645175b09e5db14e95a42648db8edb2a95a9",
+    "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+    "protocol191_document": "c6b1bf4538bdd0772011a2349b97d7a40b405c898688d2f0235bf53c9fc31288",
+    "protocol191_executor": "5dd7be18efd0b2ad8b1604cbce6ff9e384a162ed8a83dcb7f2758b7450811402",
+    "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+    "rehearsal": "65c88b5b8bc5bf625ba734d0ed950d63da30974e7f3fc6b7540b5f266860202c",
+    "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+    "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+    "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+    "trainer": "4192563f8335fa8403352484fefd8ff3b67ed7d40c2e720c925d2fa69dd52fa2"
+  },
+  "status": "R3_PROTOCOL191_INTEGRATED_PREMODEL_PASS",
+  "transport_description": "real marker writer; tmux replaced by synchronous four-worker CPU launch",
+  "transport_substituted": true,
+  "worker_log_sha256": "557e4f99a03be317c836f9511cfb0d0e93e81268a7ec0a60a4f482d59470a5a1"
+}
