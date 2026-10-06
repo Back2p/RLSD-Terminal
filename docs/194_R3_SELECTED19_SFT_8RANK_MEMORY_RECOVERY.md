@@ -94,6 +94,10 @@ budget. No checkpoint weight reads or CUDA initialization.
 ### Gate D — exact-source and configuration qualification
 
 - Candidate source suite, compilation, and regression tests PASS.
+- The pinned-runtime test attestation records the exact tested Git commit,
+  complete source-path/hash inventory, test count, return code, and SHA256 of
+  the captured verbose test output. The qualification verifier checks the
+  tested commit is an ancestor and re-reads every bound Git blob.
 - Only the allowlisted Protocol194 operational files differ from the frozen
   base; exact source hashes are sealed and reverse-verified on
   `research/r3-text-reconstructed-prep` (never update `main`).
@@ -109,6 +113,11 @@ After Gates A–D and a fresh idle-host audit, execute the exact shared model
 construction/FSDP-wrap helper once on 8 ranks. This preflight loads the exact
 Qwen3-8B weights but performs no input forward, tokenizer/dataset iteration,
 generation, optimizer construction/step, endpoint, critic, or teacher action.
+After the one-shot claim is durably created and before any rank loads weights,
+rank 0 re-hashes every file in the frozen model inventory and broadcasts the
+canonical inventory digest to all ranks; every rank must attest that exact
+digest. The Gate E output also records the hashes of the meta-audit script,
+wrap helper, and all qualified execution sources.
 Persist per-rank allocated/reserved/device-free bytes, FSDP unit inventory,
 and model/config/source hashes; then exit and verify all eight GPUs return to
 idle. Require at least **6 GiB device-free per GPU after wrapping**. This

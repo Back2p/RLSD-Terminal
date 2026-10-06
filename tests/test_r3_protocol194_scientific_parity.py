@@ -1,0 +1,87 @@
+from __future__ import annotations
+
+import json
+import ast
+import inspect
+import sys
+import unittest
+from pathlib import Path
+
+from terminal_rlsd.r3_sft import canonical_sha
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+try:
+    import r3_train_sft_protocol193 as protocol193
+    import r3_train_sft_protocol194 as protocol194
+finally:
+    sys.path.remove(str(SCRIPTS))
+
+
+class Protocol194ScientificParityTests(unittest.TestCase):
+    def test_training_config_is_byte_canonical_identical_to_protocol193(self):
+        self.assertEqual(protocol194.TRAINING_CONFIG, protocol193.TRAINING_CONFIG)
+        self.assertEqual(
+            canonical_sha(protocol194.TRAINING_CONFIG),
+            canonical_sha(protocol193.TRAINING_CONFIG),
+        )
+
+    def test_frozen_scientific_scalar_fields_are_unchanged(self):
+        for name in (
+            "MODEL_DIR",
+            "DATA_DIR",
+            "MANIFEST",
+            "JSONL",
+            "ENDPOINT_MANIFEST",
+            "BASE_ENDPOINT_SUMMARY",
+            "BASE_ENDPOINT_SEAL",
+            "BASE_ENDPOINT_TRAJECTORIES",
+            "BASE_ENDPOINT_ASSISTANT_OUTPUTS",
+            "EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256",
+            "EXPECTED_MODEL_CONFIG_SHA256",
+            "EXPECTED_PROTOCOL187_EXECUTION_MANIFEST_SHA256",
+            "SEED",
+            "EPOCHS",
+            "GLOBAL_BATCH",
+            "LEARNING_RATE",
+            "MAX_GRAD_NORM",
+        ):
+            with self.subTest(field=name):
+                self.assertEqual(getattr(protocol194, name), getattr(protocol193, name))
+
+    def test_only_execution_identity_roots_and_distributed_topology_diverge(self):
+        self.assertEqual(protocol193.EXPECTED_GPU_COUNT, 8)
+        self.assertEqual(protocol194.EXPECTED_GPU_COUNT, 8)
+        self.assertEqual(protocol194.EXPECTED_WORLD_SIZE, 8)
+        self.assertEqual(protocol193.GLOBAL_BATCH, protocol194.GLOBAL_BATCH)
+        self.assertNotEqual(protocol193.RUN_DIR, protocol194.RUN_DIR)
+        self.assertNotEqual(protocol193.SFT_ENDPOINT_RUN, protocol194.SFT_ENDPOINT_RUN)
+        self.assertNotEqual(
+            protocol193.PROTOCOL193_EXECUTION_MANIFEST,
+            protocol194.PROTOCOL194_EXECUTION_MANIFEST,
+        )
+        self.assertNotEqual(protocol193.PREFLIGHT, protocol194.PREFLIGHT)
+
+    def test_scientific_config_canonical_payload_is_json_stable(self):
+        payload = json.dumps(protocol194.TRAINING_CONFIG, sort_keys=True, separators=(",", ":"))
+        self.assertEqual(payload, json.dumps(protocol193.TRAINING_CONFIG, sort_keys=True, separators=(",", ":")))
+
+    def test_training_calls_shared_padding_and_fsdp_helpers(self):
+        tree = ast.parse(inspect.getsource(protocol194.train))
+        calls = {
+            node.func.id
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        }
+        self.assertIn("expand_global_batch_for_world_size", calls)
+        self.assertIn("load_and_wrap_qwen3_for_protocol194", calls)
+
+    def test_dispatch_contract_targets_eight_ranks_and_all_devices(self):
+        self.assertTrue(protocol194.RELATED_PROCESS_RE.search("r3_train_sft_protocol194.py --run"))
+        source = inspect.getsource(protocol194.require_protocol194_training_dispatch)
+        self.assertIn("--nproc_per_node=8", source)
+        self.assertIn("0,1,2,3,4,5,6,7", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

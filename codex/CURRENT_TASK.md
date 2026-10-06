@@ -22,13 +22,19 @@ Next: independently qualify the execution-only memory recovery in
 Its candidate keeps all scientific fields fixed, uses all eight GPUs with
 effective global batch4 via four real rows plus four zero-loss ranks, and splits
 Qwen3 attention/MLP FSDP units. The pure helper has passed 6/6 local tests. Now
-commit/reverse-verify this model-free candidate and run the pinned 8-worker
-CPU/Gloo rehearsal, then the exact-Qwen meta wrap-tree audit. Only after those
-and the exact-source suite pass, run one exact-model load-only FSDP memory gate;
-if any rank has less than 6 GiB free after wrapping, stop before creating a
-training claim. Protocol193 source, claim, and run root remain immutable and
-must not be reused. A distinct Protocol194 one-shot run may proceed only after
-all gates and GitHub reverse verification pass; no retry after its claim.
+commit/reverse-verify the model-free candidate, rerun the pinned 8-worker
+CPU/Gloo rehearsal and exact-Qwen meta wrap-tree audit against those exact
+source bytes, then run the full pinned-runtime exact-source suite. The suite
+must include Gate E rank/source/model-inventory negative checks. Seal its raw
+output and tested commit; source qualification must verify Gate B/C source
+hashes and every test blob. Only after Gates A-D and GitHub reverse verification
+pass may one exact-model load-only FSDP memory gate run. Rank 0 must re-hash the
+full frozen model inventory after the one-shot Gate E claim and broadcast the
+matching digest before any rank loads. If any rank has less than 6 GiB free
+after wrapping, stop before creating a training claim. Protocol193 source,
+claim, and run root remain immutable and must not be reused. A distinct
+Protocol194 one-shot run may proceed only after all gates and GitHub reverse
+verification pass; no retry after its claim.
 
 Two-week research-line constraint: finish only the bounded text-reconstructed
 supervision learnability diagnostic. Any eventual result is single-seed,
