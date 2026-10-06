@@ -20,32 +20,25 @@ result or proof of a sole cause.
 ## Protocol194 current recovery status (2026-10-07)
 
 The exact-source candidate is committed and GitHub reverse-verified on
-`research/r3-text-reconstructed-prep` at `b4b8c008bea10baafea561e4aeb26840d077754c`.
-The original V1 Gates A-D record at `24eff571...` remains preserved but is not
-usable for Gate E because it omitted the required `base_commit` field. An
-append-only V2 correction now writes and validates that identity; the pinned
-server Gate D run passed 32/32 tests and compiled all 17 frozen paths. The V2
-qualification record is
-`docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification_v2.json`
-(SHA256 `7a7db0f656cb1157b42bf3036c6a3551773b370460d0d32910951782256f34cd`),
-with Gate D attestation SHA256
-`cc6f770cb79d1f007143622ff5febcca48071994aea14ffcf1ecc295a9288978` and raw
-test-output SHA256
-`bb4588f1efe6e1468b41a10c0a5b56ce186700347f45603b24268984c44edd3f`.
-It records all 12 frozen model files hash-verified and zero weight loads,
-forwards, generation, optimizer, critic, teacher, or endpoint activity. Its
-fresh host audit reported projected free disk `1,263,141,002,240` bytes versus
-the `1,100,000,000,000` guard. These three V2 evidence files were committed
-and GitHub-reverse-verified at
-`810ef78c5e4ad8cad351e792bb5c93f35f0db1b2`; their remote blob hashes match the
-local SHA256 values above. `main` remains unchanged. The P193 checkout and all
-P193 evidence remain immutable.
+`research/r3-text-reconstructed-prep`. The original V1 Gates A-D record at
+`24eff571...` is preserved but lacks `base_commit`; V2 fixed that identity and
+its pinned Gate D suite passed 32/32, but a read-only qualification-verifier
+probe then found a second contract mismatch: V2 serializes the five frozen
+input hashes under `frozen_input_sha256`, while the verifier incorrectly reads
+them as top-level fields. Preserve V1 and V2 unchanged; neither qualifies for
+Gate E. The V2 record SHA256 is
+`7a7db0f656cb1157b42bf3036c6a3551773b370460d0d32910951782256f34cd`, committed
+with its Gate D attestation and log at `810ef78c5e4ad8cad351e792bb5c93f35f0db1b2`.
+The append-only V3 repair aligns verifier and serializer to the nested frozen
+input schema and adds an executable schema regression. The P193 checkout and
+all P193 evidence remain immutable.
 
 There is still no Protocol194 Gate E claim, training authorization, training
-claim, run root, or endpoint root. The next step is a new read-only live
-host/process/GPU/disk and absent-output audit on the isolated server checkout,
-including preservation checks for P193. If those gates remain clear, invoke
-`gate-e-preflight` exactly once. Gate E alone may load exact Qwen3-8B weights on
+claim, run root, or endpoint root. No model weights have been loaded. Seal and
+GitHub-reverse-verify V3 model-free qualification first, then run a new
+read-only live host/process/GPU/disk and absent-output audit on the isolated
+server checkout, including P193 preservation checks. Only if those gates remain
+clear, invoke `gate-e-preflight` once. Gate E alone may load exact Qwen3-8B weights on
 eight ranks; rank 0 must re-hash the full model inventory after the one-shot
 claim and broadcast the matching digest before any rank loads. Require at least
 6 GiB free on every GPU after wrapping. A failed Gate E is terminal for this
@@ -61,14 +54,15 @@ required `base_commit` in the source-qualification record, but the serializer
 had omitted that field. No weights, CUDA model load, forward, generation,
 optimizer, critic, teacher, or evaluation ran; the Gate E claim/root and all
 training/endpoint roots remain absent. Preserve the original source-qualification
-record and this failure trace. The remediation is an append-only V2 qualification
-and Gate D evidence path plus an executable identity regression; do not overwrite
-the original record. The V2 serializer now binds the frozen base commit and its
-test rejects missing or mismatched base/branch identity. Run the pinned
-model-free suite, seal and GitHub-reverse-verify the V2 qualification, then
-repeat the fresh host audit before the single actual Gate E load-and-wrap
-dispatch. No training authorization is permitted before Gate E succeeds and its
-evidence is sealed/reverse-verified.
+record and both pre-claim failure records. The second read-only probe failed
+before host/GPU checks or claim creation because the V2 nested-input schema did
+not match the verifier's flat-key lookup. V3 keeps the qualification record
+versioned, aligns the checker with the existing nested schema, and tests both
+the valid nested structure and rejection of flattened/incomplete values. Run
+the pinned model-free suite, seal and GitHub-reverse-verify V3, then repeat the
+fresh host audit before the single actual Gate E load-and-wrap dispatch. No
+training authorization is permitted before Gate E succeeds and its evidence
+is sealed/reverse-verified.
 
 Use only the isolated server checkout
 `/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol194_candidate_20261007/checkout`;

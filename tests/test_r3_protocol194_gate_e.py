@@ -75,6 +75,29 @@ class Protocol194GateETests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "identity mismatch"):
                     executor.validate_source_qualification_identity(invalid)
 
+    def test_source_qualification_verifier_matches_nested_frozen_input_schema(self):
+        frozen = {name: f"{index:064x}" for index, name in enumerate(
+            ("training_manifest_sha256", "training_jsonl_sha256", "model_inventory_sha256",
+             "model_config_sha256", "endpoint_manifest_sha256")
+        )}
+        expected = executor.source_qualification_input_fields(
+            frozen,
+            {"seal": "a" * 64},
+            {"claim": "b" * 64},
+            {"python_version": "3.12.14"},
+        )
+        executor.validate_source_qualification_input_fields(expected, expected)
+
+        flattened = dict(expected)
+        flattened.update(flattened.pop("frozen_input_sha256"))
+        with self.assertRaisesRegex(RuntimeError, "frozen inputs/runtime"):
+            executor.validate_source_qualification_input_fields(flattened, expected)
+
+        incomplete = dict(expected, frozen_input_sha256=dict(frozen))
+        incomplete["frozen_input_sha256"].pop("endpoint_manifest_sha256")
+        with self.assertRaisesRegex(RuntimeError, "frozen inputs/runtime"):
+            executor.validate_source_qualification_input_fields(incomplete, expected)
+
     def test_source_path_inventory_matches_trainer_hash_inventory(self):
         self.assertEqual(set(executor.SOURCE_PATHS), set(trainer.execution_source_hashes()))
         self.assertEqual(executor.SOURCE_PATHS["gate_e_tests"], "tests/test_r3_protocol194_gate_e.py")

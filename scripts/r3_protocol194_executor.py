@@ -37,9 +37,9 @@ PROTOCOL_DOC = REPO_ROOT / "docs/194_R3_SELECTED19_SFT_8RANK_MEMORY_RECOVERY.md"
 TRAINER_PATH = REPO_ROOT / "scripts/r3_train_sft_protocol194.py"
 ENDPOINT_WRAPPER_PATH = REPO_ROOT / "scripts/r3_eval_endpoint_protocol194.py"
 SUPERVISOR_PATH = REPO_ROOT / "scripts/r3_sft_job_supervisor_protocol194.py"
-SOURCE_QUALIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification_v2.json"
-GATE_D_TEST_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_attestation_v2.json"
-GATE_D_TEST_LOG = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_output_v2.txt"
+SOURCE_QUALIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification_v3.json"
+GATE_D_TEST_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_attestation_v3.json"
+GATE_D_TEST_LOG = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_d_exact_source_test_output_v3.txt"
 GATE_E_FINAL_ATTESTATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_e_model_load_only_attestation.json"
 GATE_B_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal.json"
 GATE_C_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/gate_c_qwen3_meta_wrap_audit_final_source.json"
@@ -438,6 +438,27 @@ def validate_source_qualification_identity(qualification: dict[str, Any]) -> str
     return source_commit
 
 
+def source_qualification_input_fields(
+    frozen_input_sha256: dict[str, str],
+    base_endpoint_evidence_sha256: dict[str, str],
+    protocol193_immutable_evidence_sha256: dict[str, str],
+    runtime_identity: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "frozen_input_sha256": frozen_input_sha256,
+        "base_endpoint_evidence_sha256": base_endpoint_evidence_sha256,
+        "protocol193_immutable_evidence_sha256": protocol193_immutable_evidence_sha256,
+        "runtime_identity": runtime_identity,
+    }
+
+
+def validate_source_qualification_input_fields(
+    qualification: dict[str, Any], expected_fields: dict[str, Any]
+) -> None:
+    if any(qualification.get(key) != value for key, value in expected_fields.items()):
+        raise RuntimeError("Protocol194 source qualification no longer matches frozen inputs/runtime")
+
+
 def verify_source_qualification(trainer: Any) -> dict[str, Any]:
     qualification = read_json(SOURCE_QUALIFICATION)
     observed_sources = trainer.execution_source_hashes()
@@ -450,18 +471,22 @@ def verify_source_qualification(trainer: Any) -> dict[str, Any]:
         raise RuntimeError("Protocol194 source path inventory changed after qualification")
     if qualification.get("training_config") != trainer.TRAINING_CONFIG:
         raise RuntimeError("Protocol194 training science config changed after qualification")
-    expected_inputs = {
+    expected_frozen_inputs = {
         "training_manifest_sha256": EXPECTED_TRAIN_MANIFEST,
         "training_jsonl_sha256": EXPECTED_TRAIN_JSONL,
         "model_inventory_sha256": EXPECTED_MODEL_INVENTORY,
         "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
         "endpoint_manifest_sha256": EXPECTED_ENDPOINT_MANIFEST,
-        "base_endpoint_evidence_sha256": trainer.verify_base_endpoint_evidence(),
-        "protocol193_immutable_evidence_sha256": verify_protocol193_closed_evidence(),
-        "runtime_identity": trainer.runtime_identity(),
     }
-    if any(qualification.get(key) != value for key, value in expected_inputs.items()):
-        raise RuntimeError("Protocol194 source qualification no longer matches frozen inputs/runtime")
+    validate_source_qualification_input_fields(
+        qualification,
+        source_qualification_input_fields(
+            expected_frozen_inputs,
+            trainer.verify_base_endpoint_evidence(),
+            verify_protocol193_closed_evidence(),
+            trainer.runtime_identity(),
+        ),
+    )
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, check=True, capture_output=True, text=True
     ).stdout.strip()
@@ -834,13 +859,12 @@ def seal_source_qualification() -> dict[str, Any]:
     payload = {
         **source_qualification_identity_fields(head, branch),
         "created_utc": utc_now(),
-        "runtime_identity": trainer.runtime_identity(),
+        **source_qualification_input_fields(
+            observed_input_hashes, base, protocol193, trainer.runtime_identity()
+        ),
         "execution_source_sha256": observed_sources,
         "source_paths": SOURCE_PATHS,
         "training_config": trainer.TRAINING_CONFIG,
-        "frozen_input_sha256": observed_input_hashes,
-        "base_endpoint_evidence_sha256": base,
-        "protocol193_immutable_evidence_sha256": protocol193,
         "prior_closed_evidence_sha256": prior,
         "model_files_verified": model_files,
         "model_file_count": len(model_files),
