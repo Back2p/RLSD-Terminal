@@ -17,24 +17,42 @@ the exact 368.016 MiB BF16 Qwen3 decoder-layer FSDP unit; the 3,903-token first
 batch may be a pressure cofactor. This is engineering attribution, not an SFT
 result or proof of a sole cause.
 
-Next: independently qualify the execution-only memory recovery in
+## Protocol194 current recovery status (2026-10-07)
+
+The exact-source candidate is committed and GitHub reverse-verified on
+`research/r3-text-reconstructed-prep` at
+`76c4e1158a39eddc030b32bacd9dbebf5c87004b`; `main` remains unchanged. The
+candidate suite passes 31/31 locally, with Python compilation and diff checks
+clean. This is not yet the pinned-server Gate D result or a source qualification.
+The earlier Gate B Gloo evidence binds the exact rehearsal/gradient files, but
+must be checked by the final verifier. The earlier Gate C capture is preserved
+as a historical audit; final qualification requires a new exact-source Gate C
+record at the dedicated `_final_source.json` path. There is still no
+Protocol194 training authorization, claim, run root, or endpoint root.
+
+Use only the isolated server checkout
+`/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol194_candidate_20261007/checkout`;
+never modify the dirty Protocol193 checkout or shared source repository.
+Next run the pinned-runtime meta-only Gate C audit and exact-source Gate D
+suite, using the committed runner modes so the audit hashes and raw verbose
+test output are sealed. Recheck all source/input bindings, then seal and
+reverse-verify the model-free A-D qualification before considering Gate E.
+Gate E alone may load exact Qwen3-8B weights on eight ranks; rank 0 must
+re-hash the full model inventory after that one-shot claim and broadcast the
+matching digest before any rank loads. Require at least 6 GiB free on every GPU
+after wrapping. A failed Gate E is terminal for this protocol and must not
+produce a training claim. Only Gates A-E plus reverse verification permit the
+single 15-update Protocol194 run; no retry after its claim.
+
+## Protocol194 design
+
+The execution-only memory recovery is specified in
 [`docs/194_R3_SELECTED19_SFT_8RANK_MEMORY_RECOVERY.md`](../docs/194_R3_SELECTED19_SFT_8RANK_MEMORY_RECOVERY.md).
 Its candidate keeps all scientific fields fixed, uses all eight GPUs with
 effective global batch4 via four real rows plus four zero-loss ranks, and splits
-Qwen3 attention/MLP FSDP units. The pure helper has passed 6/6 local tests. Now
-commit/reverse-verify the model-free candidate, rerun the pinned 8-worker
-CPU/Gloo rehearsal and exact-Qwen meta wrap-tree audit against those exact
-source bytes, then run the full pinned-runtime exact-source suite. The suite
-must include Gate E rank/source/model-inventory negative checks. Seal its raw
-output and tested commit; source qualification must verify Gate B/C source
-hashes and every test blob. Only after Gates A-D and GitHub reverse verification
-pass may one exact-model load-only FSDP memory gate run. Rank 0 must re-hash the
-full frozen model inventory after the one-shot Gate E claim and broadcast the
-matching digest before any rank loads. If any rank has less than 6 GiB free
-after wrapping, stop before creating a training claim. Protocol193 source,
-claim, and run root remain immutable and must not be reused. A distinct
-Protocol194 one-shot run may proceed only after all gates and GitHub reverse
-verification pass; no retry after its claim.
+Qwen3 attention/MLP FSDP units. The exact protocol and all hard-stop boundaries
+remain in force. Protocol193 source, claim, and run root remain immutable and
+must not be reused.
 
 Two-week research-line constraint: finish only the bounded text-reconstructed
 supervision learnability diagnostic. Any eventual result is single-seed,
