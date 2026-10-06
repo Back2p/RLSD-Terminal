@@ -2,13 +2,12 @@
 
 Protocol192 remains a completed model-free candidate and is immutable. Protocol193
 is a separate exact-source execution identity carrying the named 145-norm
-structural check. Its corrected-root candidate passed pinned-server tests and
-four-worker CPU/Gloo rehearsal. A canonical authorization/binding pair is now
-sealed at `docs/evidence/r3_text_reconstructed_20261002/status/protocol193_20261007/`.
-The earlier wrong-date local pair under protocol193_20261006 is superseded and
-must never be installed. Push/reverse-verify the corrected pair, deploy exact
-bytes and sidecar, then run fresh production preflight before one-shot dispatch.
-Do not reuse 191 claims or roots. Every production claim is terminal on failure.
+structural check. Pinned-server tests and four-worker CPU/Gloo rehearsal passed.
+Its corrected authorization/binding pair and fresh live preflight are committed
+and reverse-verified at the 20261007 evidence root. Projected disk after reserve
+was 1.263TB; GPUs idle; related processes absent; scientific/runtime counters 0.
+Next: one authorized `dispatch-training`; any created claim is terminal on failure.
+Do not use the superseded wrong-date pair or reuse 191 claims/roots.
 
 Science stays the bounded selected19 text reconstructed N20 SFT diagnostic:
 Qwen3-8B seed17, 15 updates, final U15, same frozen 40-key endpoint paired with

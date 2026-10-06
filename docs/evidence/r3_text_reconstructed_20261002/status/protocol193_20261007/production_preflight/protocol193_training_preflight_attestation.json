@@ -1,0 +1,234 @@
+{
+  "action_label_token_presentations": 48087,
+  "action_label_tokens_per_epoch": 16029,
+  "authorization_scope": "one_fresh_selected19_sft_and_one_frozen_40_key_endpoint",
+  "created_utc": "2026-10-06T16:49:33.158371+00:00",
+  "critic_calls": 0,
+  "endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+  "endpoint_root_absent": true,
+  "endpoint_trajectories": 0,
+  "examples": 19,
+  "execution_binding_canonical_sha256": "e72b742fcb419b513b3f859ac9e733b1acb9f48cfc4ef0a4076863eb428ea914",
+  "generation_requests": 0,
+  "host": "lh4090-node031",
+  "model_forwards": 0,
+  "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "preserved_prior_evidence": {
+    "protocol187_attempt05_run_started_sha256": "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677",
+    "protocol189_attestation_sha256": "29dffd0365cf7c3e680b8a8daa029f280da54925a13eb3d3a90ab2c475660b01"
+  },
+  "protocol": "Protocol193",
+  "protocol193_authorization_sha256": "ca606632600bfadf5669deaf6f223a9e7f18eef46e3f1c96ee6944009615ab4d",
+  "protocol193_execution_binding_sha256": "68676d0d0895e30a7ef58e1258d5fb6053f5e4fedb3c1458bcfc81b0c85e46a3",
+  "source_bindings": {
+    "endpoint_wrapper": "b8b24dd5bdc2ca90ddc1636f4fbf936e51017569624d95166f3f339f09269004",
+    "job_supervisor": "397a01de0095837245515f04e9ab4d7ecbcd700eca8a3fde4da01f873e79477b",
+    "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+    "protocol193_document": "1048bea8a31a2110c9493d1d4c3c064ce4529bc5f5b22e9d6220a3b6d2ee100a",
+    "protocol193_executor": "e32e3bca9e5d36c826841c0d215137ed6d863cd6c8ff8ed844bc6cc8a1fc66b9",
+    "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+    "rehearsal": "e39a127530571173503a0a17e736062f89b23dfc3ba769826d94359360e8ce6f",
+    "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+    "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+    "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+    "structure_validator": "a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33",
+    "trainer": "cee2fb0ec11c6bde4af1a73aaeb46dc6dcc20e636c3b65a0fe13bcba62dbaab9"
+  },
+  "status": "R3_PROTOCOL193_MODEL_FREE_TRAINING_PREFLIGHT_PASS",
+  "target_optimizer_updates": 15,
+  "teacher_forwards": 0,
+  "trainer_preflight": {
+    "action_label_tokens": 16029,
+    "base_endpoint_evidence_sha256": {
+      "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+      "seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+      "summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+      "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619"
+    },
+    "created_utc": "2026-10-06T16:49:33.151558+00:00",
+    "critic_calls": 0,
+    "disk_free_bytes": 1313250959360,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1263250959360,
+    "disk_reserve_bytes": 50000000000,
+    "endpoint_trajectories": 0,
+    "examples": 19,
+    "execution_source_sha256": {
+      "endpoint_wrapper": "b8b24dd5bdc2ca90ddc1636f4fbf936e51017569624d95166f3f339f09269004",
+      "job_supervisor": "397a01de0095837245515f04e9ab4d7ecbcd700eca8a3fde4da01f873e79477b",
+      "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+      "protocol193_document": "1048bea8a31a2110c9493d1d4c3c064ce4529bc5f5b22e9d6220a3b6d2ee100a",
+      "protocol193_executor": "e32e3bca9e5d36c826841c0d215137ed6d863cd6c8ff8ed844bc6cc8a1fc66b9",
+      "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+      "rehearsal": "e39a127530571173503a0a17e736062f89b23dfc3ba769826d94359360e8ce6f",
+      "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+      "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+      "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+      "structure_validator": "a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33",
+      "trainer": "cee2fb0ec11c6bde4af1a73aaeb46dc6dcc20e636c3b65a0fe13bcba62dbaab9"
+    },
+    "generation_requests": 0,
+    "host": "lh4090-node031",
+    "learning_rate": 1e-06,
+    "live_host_audit": {
+      "disk_free_bytes": 1313250959360,
+      "disk_guard_bytes": 1100000000000,
+      "disk_projected_free_bytes": 1263250959360,
+      "disk_reserve_bytes": 50000000000,
+      "disk_total_bytes": 3927413760000,
+      "disk_used_bytes": 2414584606720,
+      "gpu_idle": true,
+      "gpus": [
+        {
+          "index": 0,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 1,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 2,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 3,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 4,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 5,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 6,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 7,
+          "memory_used_mib": 0,
+          "utilization_percent": 2
+        }
+      ],
+      "host": "lh4090-node031",
+      "output_root_absent": true,
+      "related_processes": []
+    },
+    "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model_forward_calls": 0,
+    "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+    "model_loads": 0,
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "optimizer_updates": 0,
+    "output_root_absent": true,
+    "paired_endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+    "protocol193_execution_manifest_canonical_sha256": "e72b742fcb419b513b3f859ac9e733b1acb9f48cfc4ef0a4076863eb428ea914",
+    "protocol193_execution_manifest_sha256": "68676d0d0895e30a7ef58e1258d5fb6053f5e4fedb3c1458bcfc81b0c85e46a3",
+    "r3_execution_commit": "35cd6df836a0ded088a5f9dc01c8762868f8e60a",
+    "runtime_identity": {
+      "packages": {
+        "hydra-core": "1.3.2",
+        "omegaconf": "2.3.0",
+        "pyarrow": "20.0.0",
+        "ray": "2.44.0",
+        "safetensors": "0.5.3",
+        "skyrl-gym": "0.1.1",
+        "skyrl-train": "0.1.0",
+        "tokenizers": "0.21.2",
+        "torch": "2.7.0+cu128",
+        "transformers": "4.53.0",
+        "vllm": "0.9.2"
+      },
+      "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+      "python_version": "3.12.14"
+    },
+    "status": "R3_SFT_MODEL_FREE_PRELAUNCH_PASS",
+    "storage_estimate": {
+      "configured_disk_reserve_bytes": 50000000000,
+      "final_fp32_export_upper_bound_bytes": 32778948469,
+      "intermediate_checkpoint_upper_bound_bytes": 0,
+      "required_peak_reservation_bytes": 33778948469,
+      "source_model_inventory_bytes": 16397431693,
+      "source_non_weight_bytes": 15914917,
+      "source_weight_bytes": 16381516776,
+      "training_data_logs_and_endpoint_artifact_upper_bound_bytes": 1000000000
+    },
+    "target_optimizer_updates": 15,
+    "teacher_forwards": 0,
+    "training_config": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "epochs": 3,
+      "epsilon": 1e-08,
+      "final_checkpoint_update": 15,
+      "forward_backward_compute_dtype": "bfloat16",
+      "fsdp_cpu_offload": true,
+      "fsdp_sharding": "FULL_SHARD",
+      "global_batch_examples": 4,
+      "gradient_accumulation_steps": 1,
+      "gradient_checkpointing": true,
+      "gradient_reduce_dtype": "bfloat16",
+      "gradient_upcast_before_optimizer_step": true,
+      "intermediate_checkpoints": false,
+      "learning_rate": 1e-06,
+      "learning_rate_schedule": "constant",
+      "loss": "causal_next_token_action_only_cross_entropy_global_active_token_mean",
+      "max_grad_norm": 1.0,
+      "optimizer": "AdamW",
+      "parameter_and_optimizer_state_dtype": "float32",
+      "seed": 17,
+      "sequence_packing": false,
+      "sequence_truncation": false,
+      "weight_decay": 0.0
+    },
+    "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+    "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
+  },
+  "trainer_preflight_sha256": "f7ecb2aa3bc49858d74f78a995140d87f0f11a8354240496128a04ee2715251d",
+  "training_config": {
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epochs": 3,
+    "epsilon": 1e-08,
+    "final_checkpoint_update": 15,
+    "forward_backward_compute_dtype": "bfloat16",
+    "fsdp_cpu_offload": true,
+    "fsdp_sharding": "FULL_SHARD",
+    "global_batch_examples": 4,
+    "gradient_accumulation_steps": 1,
+    "gradient_checkpointing": true,
+    "gradient_reduce_dtype": "bfloat16",
+    "gradient_upcast_before_optimizer_step": true,
+    "intermediate_checkpoints": false,
+    "learning_rate": 1e-06,
+    "learning_rate_schedule": "constant",
+    "loss": "causal_next_token_action_only_cross_entropy_global_active_token_mean",
+    "max_grad_norm": 1.0,
+    "optimizer": "AdamW",
+    "parameter_and_optimizer_state_dtype": "float32",
+    "seed": 17,
+    "sequence_packing": false,
+    "sequence_truncation": false,
+    "weight_decay": 0.0
+  },
+  "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+  "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
+  "training_root_absent": true
+}
