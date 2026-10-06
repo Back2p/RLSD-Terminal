@@ -1,0 +1,97 @@
+{
+  "endpoint_trajectories": 0,
+  "fixture_authorization_not_for_production": true,
+  "generation_requests": 0,
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "production_roots_absent": true,
+  "ranks": [
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "302af98760a6d075f03b6f94604b773f7cd1074139ff54185094260571e730d4",
+        "claim_sha256": "9ce432b9fcfaf90c43f05653f1e28a9b507025a07b3b9e3149f8552605dea759",
+        "submission_sha256": "cf97f70af656b750f69cf54aaff5679704871471cff3dc52d477636619fd19cf"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 0,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    },
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "302af98760a6d075f03b6f94604b773f7cd1074139ff54185094260571e730d4",
+        "claim_sha256": "9ce432b9fcfaf90c43f05653f1e28a9b507025a07b3b9e3149f8552605dea759",
+        "submission_sha256": "cf97f70af656b750f69cf54aaff5679704871471cff3dc52d477636619fd19cf"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 1,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    },
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "302af98760a6d075f03b6f94604b773f7cd1074139ff54185094260571e730d4",
+        "claim_sha256": "9ce432b9fcfaf90c43f05653f1e28a9b507025a07b3b9e3149f8552605dea759",
+        "submission_sha256": "cf97f70af656b750f69cf54aaff5679704871471cff3dc52d477636619fd19cf"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 2,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    },
+    {
+      "backend_calls": [
+        "nccl->gloo"
+      ],
+      "cuda_initialized": false,
+      "dispatch_evidence": {
+        "claim_attestation_sha256": "302af98760a6d075f03b6f94604b773f7cd1074139ff54185094260571e730d4",
+        "claim_sha256": "9ce432b9fcfaf90c43f05653f1e28a9b507025a07b3b9e3149f8552605dea759",
+        "submission_sha256": "cf97f70af656b750f69cf54aaff5679704871471cff3dc52d477636619fd19cf"
+      },
+      "loader_calls": {
+        "model": 0,
+        "tokenizer": 0
+      },
+      "rank": 3,
+      "status": "PREMODEL_BOUNDARY_REACHED"
+    }
+  ],
+  "scratch_root": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol192_rehearsals/qualification01",
+  "source_bindings": {
+    "endpoint_wrapper": "8f89f54428c17bdf1d56a817b353a8a7a11c8a8f46e758a5e7453bb1270349c8",
+    "job_supervisor": "654e394c9b2f54e3057150d05c7417fc17596e3f536347da5e7df9cde4b6518d",
+    "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+    "protocol192_document": "f6e951a5521707cf3090bef19f365e2c9979c309c89dfd0c55e9a0257014ca9e",
+    "protocol192_executor": "65fefb9cc85c6c0d3fecc2591e33ba7ba8420041aa0b16414d19c9d9a7440aeb",
+    "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+    "rehearsal": "97f5da69fd996b8b2791aeafeb6d8be2e42f561308f612a03e111e8bef24b0d0",
+    "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+    "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+    "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+    "structure_validator": "a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33",
+    "trainer": "bc76877232b40bedc25dc0150afbbe80da2dc686916c2cbe49394d5afc213918"
+  },
+  "status": "R3_PROTOCOL192_INTEGRATED_PREMODEL_PASS",
+  "transport_description": "real marker writer; tmux replaced by synchronous four-worker CPU launch",
+  "transport_substituted": true,
+  "worker_log_sha256": "557e4f99a03be317c836f9511cfb0d0e93e81268a7ec0a60a4f482d59470a5a1"
+}

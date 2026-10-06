@@ -1,0 +1,13 @@
+test_actual_checked_loader_accepts_real_meta_structure (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_actual_checked_loader_accepts_real_meta_structure) ... ok
+test_bad_rank_is_persisted (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_bad_rank_is_persisted) ... ok
+test_missing_marker_is_persisted (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_missing_marker_is_persisted) ... ok
+test_wrong_dtype_is_persisted (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_wrong_dtype_is_persisted) ... ok
+test_bad_attestation_never_creates_authorization (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_bad_attestation_never_creates_authorization) ... ok
+test_entire_train_function_has_only_protocol_identity_changes (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_entire_train_function_has_only_protocol_identity_changes) ... ok
+test_production_roots_and_supervisor_namespace_are_distinct (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_production_roots_and_supervisor_namespace_are_distinct) ... ok
+test_scientific_payload_and_endpoint_manifest_are_unchanged (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_scientific_payload_and_endpoint_manifest_are_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 15.365s
+
+OK
