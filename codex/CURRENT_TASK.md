@@ -8,21 +8,27 @@ attestations, and run root. No retry, resume, alternate root, or endpoint under
 Protocol193. The endpoint is **NOT AVAILABLE**, never 0/40. Exact details are in
 [`docs/R3_PROTOCOL193_TRAINING_DISPATCH_CLOSEOUT_20261007.md`](../docs/R3_PROTOCOL193_TRAINING_DISPATCH_CLOSEOUT_20261007.md).
 
-Immediate sequence:
-1. Commit and GitHub-reverse-verify the Protocol193 failure evidence and this
-   closeout on `research/r3-text-reconstructed-prep`; do not update `main`.
-2. Perform CPU-only, read-only memory attribution against the frozen trainer,
-   input lengths/batch assignment, FSDP wrap tree, and pinned runtime. Identify
-   a numerically equivalent execution-only remedy; do not modify Protocol193
-   or launch anything from it.
-3. Write a separate Protocol194 operational recovery identity only if the
-   evidence supports a concrete, testable remedy. Keep the scientific question
-   and inputs fixed: selected19 text demonstrations, exact Qwen3-8B fresh
-   initialization, seed17, 3 epochs/15 updates, action-only globally normalized
-   loss, final-only U15, and the same frozen 40-key endpoint paired with BASE.
-   Qualify and reverse-verify the independent path before any new claim. A new
-   training claim is not authorized by Protocol193 and must never reuse its
-   consumed claim or roots.
+Protocol193 failure evidence and closeout are committed and GitHub-reverse-
+verified at `4a8ef3a27fcf54709fe3ff5e46d18b811ddf6e18`. The 14 copied server
+status files and separate `RUN_STARTED.json` matched their remote SHA256 values.
+The CPU-only OOM attribution is recorded in
+[`docs/R3_PROTOCOL193_FSDP_OOM_ATTRIBUTION_20261007.md`](../docs/R3_PROTOCOL193_FSDP_OOM_ATTRIBUTION_20261007.md): the 370 MiB request closely matches
+the exact 368.016 MiB BF16 Qwen3 decoder-layer FSDP unit; the 3,903-token first
+batch may be a pressure cofactor. This is engineering attribution, not an SFT
+result or proof of a sole cause.
+
+Next: independently qualify the execution-only memory recovery in
+[`docs/194_R3_SELECTED19_SFT_8RANK_MEMORY_RECOVERY.md`](../docs/194_R3_SELECTED19_SFT_8RANK_MEMORY_RECOVERY.md).
+Its candidate keeps all scientific fields fixed, uses all eight GPUs with
+effective global batch4 via four real rows plus four zero-loss ranks, and splits
+Qwen3 attention/MLP FSDP units. The pure helper has passed 6/6 local tests. Now
+commit/reverse-verify this model-free candidate and run the pinned 8-worker
+CPU/Gloo rehearsal, then the exact-Qwen meta wrap-tree audit. Only after those
+and the exact-source suite pass, run one exact-model load-only FSDP memory gate;
+if any rank has less than 6 GiB free after wrapping, stop before creating a
+training claim. Protocol193 source, claim, and run root remain immutable and
+must not be reused. A distinct Protocol194 one-shot run may proceed only after
+all gates and GitHub reverse verification pass; no retry after its claim.
 
 Two-week research-line constraint: finish only the bounded text-reconstructed
 supervision learnability diagnostic. Any eventual result is single-seed,

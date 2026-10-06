@@ -1,0 +1,54 @@
+{
+  "status": "R3_PROTOCOL193_READ_ONLY_QWEN3_META_SIZING_PASS",
+  "purpose": "attribute the preserved FSDP OOM allocation size without loading checkpoint weights",
+  "host": "lh4090-node031",
+  "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "runtime": {
+    "python": "3.12.14",
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0"
+  },
+  "model_source": "Qwen3-8B config.json only; AutoConfig and Qwen3ForCausalLM.from_config; no from_pretrained or checkpoint tensor reads",
+  "parameter_device": "meta",
+  "cuda_initialized": false,
+  "config": {
+    "model_type": "qwen3",
+    "num_hidden_layers": 36,
+    "hidden_size": 4096,
+    "intermediate_size": 12288,
+    "vocab_size": 151936,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "tie_word_embeddings": false
+  },
+  "first_decoder_layer": {
+    "class": "Qwen3DecoderLayer",
+    "parameters": 192946432,
+    "bf16_bytes": 385892864,
+    "bf16_mib": 368.01611328125,
+    "children": {
+      "self_attn": {
+        "class": "Qwen3Attention",
+        "parameters": 41943296,
+        "bf16_mib": 80.00048828125
+      },
+      "mlp": {
+        "class": "Qwen3MLP",
+        "parameters": 150994944,
+        "bf16_mib": 288.0
+      },
+      "input_layernorm_and_post_attention_layernorm": {
+        "parameters": 8192,
+        "bf16_mib": 0.015625
+      }
+    }
+  },
+  "failed_unshard_request_mib": 370.0,
+  "request_minus_meta_layer_mib": 1.98388671875,
+  "interpretation": "strong size match for a padded whole-decoder-layer BF16 unshard; not proof that this was the only source of memory pressure",
+  "target_model_loads": 0,
+  "target_model_forwards": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "endpoint_trajectories": 0
+}
