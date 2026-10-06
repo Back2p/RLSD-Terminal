@@ -1,5 +1,18 @@
 # CURRENT TASK — Protocol191 R3 integrated rehearsal and paired diagnostic
 
+## Latest model-free follow-up (2026-10-06)
+
+The user requested the next bounded structural regression. Completed on the
+pinned server: actual Qwen3 meta construction has 145 named RMSNorm modules;
+old 73 predicate rejects it. New unwired candidate verifies every name/shape,
+with 6/6 unit tests and two real-meta mutation negatives PASS. No weights,
+forward, CUDA initialization, optimizer or endpoint. See
+`docs/R3_QWEN3_STRUCTURE_CANDIDATE_20261006.md` and its probe evidence.
+Protocol191 source/claims remain untouched. No new authorization exists.
+Next: qualify the candidate in a separate recovery execution path, including
+exact marker/rank checks and pre-forward dtype/FSDP assertions; only then seal
+an independently reviewed execution identity. Do not rerun Protocol191.
+
 **CLOSED / HARD STOP (2026-10-06):** the sole Protocol191 training dispatch
 loaded weights on four ranks, then exited before forward/backward/optimizer at
 the model-load structural guard. The guard hardcodes 73 RMSNorm modules, but
