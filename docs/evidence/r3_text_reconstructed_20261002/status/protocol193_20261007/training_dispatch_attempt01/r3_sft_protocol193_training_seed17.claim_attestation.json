@@ -1,0 +1,61 @@
+{
+  "authorization_sha256": "ca606632600bfadf5669deaf6f223a9e7f18eef46e3f1c96ee6944009615ab4d",
+  "claim_sha256": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1313250930688,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1263250930688,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2414584635392,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "status": "R3_PROTOCOL193_TRAINING_DISPATCH_CLAIMED"
+}

@@ -1,0 +1,33 @@
+{
+  "status": "R3_PROTOCOL193_CLOSED_HARD_STOP_CUDA_OOM_BEFORE_FIRST_COMPLETED_FORWARD",
+  "protocol": "193",
+  "host": "lh4090-node031",
+  "job_id": "r3_sft_protocol193_training_seed17",
+  "claim_sha256": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+  "run_started_sha256": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04",
+  "child_exit_sha256": "af02b29fb57ff5b7b06ca46eef22c236553071d7189a9647f7fe38f4357fabbb",
+  "training_log_sha256": "90939c610f3757efd70ed8b7872dbb1363f70c388bfa5034973f535620234a95",
+  "failure_boundary": "FSDP pre-forward unshard allocation in first training batch; no completed forward/loss/backward/optimizer step",
+  "oom": {
+    "rank": 1,
+    "requested_mib": 370.0,
+    "free_mib": 314.56,
+    "gpu_total_gib": 23.52,
+    "process_in_use_gib": 23.16,
+    "pytorch_allocated_gib": 22.48,
+    "pytorch_reserved_unallocated_mib": 100.32
+  },
+  "completed_updates": 0,
+  "target_updates": 15,
+  "dataset_examples": 19,
+  "epochs": 3,
+  "generation_requests": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "endpoint_trajectories": 0,
+  "endpoint_status": "NOT_AVAILABLE",
+  "retry_permitted": false,
+  "resume_permitted": false,
+  "alternate_run_root_permitted": false,
+  "endpoint_permitted": false
+}

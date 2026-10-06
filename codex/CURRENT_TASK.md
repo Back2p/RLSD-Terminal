@@ -1,17 +1,34 @@
-# CURRENT TASK — Protocol193 independent R3 execution qualification
+# CURRENT TASK — Close Protocol193, then independently recover the R3 diagnostic
 
-Protocol192 remains a completed model-free candidate and is immutable. Protocol193
-is a separate exact-source execution identity carrying the named 145-norm
-structural check. Pinned-server tests and four-worker CPU/Gloo rehearsal passed.
-Its corrected authorization/binding pair and fresh live preflight are committed
-and reverse-verified at the 20261007 evidence root. Projected disk after reserve
-was 1.263TB; GPUs idle; related processes absent; scientific/runtime counters 0.
-Next: one authorized `dispatch-training`; any created claim is terminal on failure.
-Do not use the superseded wrong-date pair or reuse 191 claims/roots.
+**Protocol193 is CLOSED / HARD STOP.** Its one-shot training claim was consumed.
+The four-rank run loaded Qwen3-8B and then hit CUDA OOM during the first training
+batch's FSDP parameter unshard, before a completed model forward, loss,
+backward, or optimizer step. Preserve the claim, `RUN_STARTED`, logs, rank
+attestations, and run root. No retry, resume, alternate root, or endpoint under
+Protocol193. The endpoint is **NOT AVAILABLE**, never 0/40. Exact details are in
+[`docs/R3_PROTOCOL193_TRAINING_DISPATCH_CLOSEOUT_20261007.md`](../docs/R3_PROTOCOL193_TRAINING_DISPATCH_CLOSEOUT_20261007.md).
 
-Science stays the bounded selected19 text reconstructed N20 SFT diagnostic:
-Qwen3-8B seed17, 15 updates, final U15, same frozen 40-key endpoint paired with
-BASE. No R4 or additional experiment. Protocol191 and 192 summaries remain below.
+Immediate sequence:
+1. Commit and GitHub-reverse-verify the Protocol193 failure evidence and this
+   closeout on `research/r3-text-reconstructed-prep`; do not update `main`.
+2. Perform CPU-only, read-only memory attribution against the frozen trainer,
+   input lengths/batch assignment, FSDP wrap tree, and pinned runtime. Identify
+   a numerically equivalent execution-only remedy; do not modify Protocol193
+   or launch anything from it.
+3. Write a separate Protocol194 operational recovery identity only if the
+   evidence supports a concrete, testable remedy. Keep the scientific question
+   and inputs fixed: selected19 text demonstrations, exact Qwen3-8B fresh
+   initialization, seed17, 3 epochs/15 updates, action-only globally normalized
+   loss, final-only U15, and the same frozen 40-key endpoint paired with BASE.
+   Qualify and reverse-verify the independent path before any new claim. A new
+   training claim is not authorized by Protocol193 and must never reuse its
+   consumed claim or roots.
+
+Two-week research-line constraint: finish only the bounded text-reconstructed
+supervision learnability diagnostic. Any eventual result is single-seed,
+in-pool, preliminary—not held-out generalization, a credit-method comparison,
+causal proof, or significance. Do not drift into R4, extra seeds, blind,
+Terminal-Bench, or cleanup.
 
 ---
 

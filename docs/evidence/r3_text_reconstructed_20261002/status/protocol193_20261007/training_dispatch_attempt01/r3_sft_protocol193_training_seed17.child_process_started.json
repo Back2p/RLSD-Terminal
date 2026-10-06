@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=4",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol193_candidate_20261007/qualified_checkout/scripts/r3_protocol193_executor.py",
+    "training-child"
+  ],
+  "argv_sha256": "5e3cd83f34804f235ea3d27c515cdd4d8d0a8cc81db372a3f2412d13f4f41d58",
+  "boot_id": "98c3ff51-8335-412f-a085-d93438cd1633",
+  "claim_sha256": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol193_candidate_20261007/qualified_checkout",
+  "environment_sha256": "2693261000cc3d65b0a95735d585d74225d30d3ae4a1e171103dc14ca1853549",
+  "job_id": "r3_sft_protocol193_training_seed17",
+  "pid": 1831950,
+  "process_group_id": 1831950,
+  "started_utc": "2026-10-06T16:51:27.856970+00:00",
+  "status": "R3_JOB_CHILD_RUNNING"
+}

@@ -1,0 +1,97 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=4",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol193_candidate_20261007/qualified_checkout/scripts/r3_protocol193_executor.py",
+    "training-child"
+  ],
+  "authorization_sha256": "ca606632600bfadf5669deaf6f223a9e7f18eef46e3f1c96ee6944009615ab4d",
+  "created_utc": "2026-10-06T16:51:27.744447+00:00",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol193_candidate_20261007/qualified_checkout",
+  "dispatch_result_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol193_20261007/r3_sft_protocol193_training_seed17.dispatch.json",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0,1,2,3",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONPATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol193_candidate_20261007/qualified_checkout/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol193_candidate_20261007/qualified_checkout/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL193_AUTHORIZATION_SHA256": "ca606632600bfadf5669deaf6f223a9e7f18eef46e3f1c96ee6944009615ab4d",
+    "R3_PROTOCOL193_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol193_20261007/r3_sft_protocol193_training_seed17.claim.json",
+    "R3_PROTOCOL193_EXECUTION_BINDING_SHA256": "68676d0d0895e30a7ef58e1258d5fb6053f5e4fedb3c1458bcfc81b0c85e46a3",
+    "R3_PROTOCOL193_JOB_ID": "r3_sft_protocol193_training_seed17",
+    "R3_PROTOCOL193_STAGE": "training"
+  },
+  "environment_sha256": "2693261000cc3d65b0a95735d585d74225d30d3ae4a1e171103dc14ca1853549",
+  "execution_binding_sha256": "68676d0d0895e30a7ef58e1258d5fb6053f5e4fedb3c1458bcfc81b0c85e46a3",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1313250930688,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1263250930688,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2414584635392,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "job_id": "r3_sft_protocol193_training_seed17",
+  "protocol": "Protocol193",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "session_name": "r3_sft_protocol193_training_seed17",
+  "stage": "training",
+  "status": "R3_JOB_DISPATCH_CLAIMED",
+  "stdout_stderr_log": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol193_20261007/r3_sft_protocol193_training_seed17.stdout_stderr.log",
+  "supervisor_sha256": "397a01de0095837245515f04e9ab4d7ecbcd700eca8a3fde4da01f873e79477b"
+}
