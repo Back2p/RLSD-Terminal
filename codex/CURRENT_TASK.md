@@ -30,15 +30,28 @@ Gate E. The V2 record SHA256 is
 `7a7db0f656cb1157b42bf3036c6a3551773b370460d0d32910951782256f34cd`, committed
 with its Gate D attestation and log at `810ef78c5e4ad8cad351e792bb5c93f35f0db1b2`.
 The append-only V3 repair aligns verifier and serializer to the nested frozen
-input schema and adds an executable schema regression. The P193 checkout and
-all P193 evidence remain immutable.
+input schema and adds an executable schema regression. Pinned Gate D V3 passed
+33/33 tests and compiled all 17 frozen paths. The source qualification V3 SHA256
+is `c5ed027da68f0134067b6a17d09dd7d83c15ba3deb1fdf6120059e660ddc60bc`; the
+Gate D attestation SHA256 is
+`3d03346ea4a2154aa3d0e8d7e5abf6e4da6a328af71b4c82980eee099525af3d` and raw
+test-output SHA256 is
+`92bb511ed3e0094cf5b2f29b152d0b5191b45bff1876571e3f6305ce7cb34402`. V3
+records 12/12 model files hashed and all model/runtime activity counters zero.
+The exact verifier passed on the server with no Torch/Ray/Transformers/vLLM
+imports; its fresh host audit reported 8 GPUs idle and projected disk
+`1,263,123,389,440` bytes versus the `1,100,000,000,000` guard, no related R3
+processes, and the training root absent. The three V3 evidence blobs were
+committed and GitHub-reverse-verified at
+`f577da38feea8e31a3e32cfcd2f47f95541f3ff6`. The P193 checkout and all P193
+evidence remain immutable.
 
 There is still no Protocol194 Gate E claim, training authorization, training
-claim, run root, or endpoint root. No model weights have been loaded. Seal and
-GitHub-reverse-verify V3 model-free qualification first, then run a new
-read-only live host/process/GPU/disk and absent-output audit on the isolated
-server checkout, including P193 preservation checks. Only if those gates remain
-clear, invoke `gate-e-preflight` once. Gate E alone may load exact Qwen3-8B weights on
+claim, run root, or endpoint root. No model weights have been loaded. V3 is
+sealed and reverse-verified. Fast-forward the exact closeout to the isolated
+server checkout, then run a fresh read-only host/process/GPU/disk and
+absent-output audit, including P193 preservation checks. Only if those gates
+remain clear, invoke `gate-e-preflight` once. Gate E alone may load exact Qwen3-8B weights on
 eight ranks; rank 0 must re-hash the full model inventory after the one-shot
 claim and broadcast the matching digest before any rank loads. Require at least
 6 GiB free on every GPU after wrapping. A failed Gate E is terminal for this
@@ -58,18 +71,18 @@ record and both pre-claim failure records. The second read-only probe failed
 before host/GPU checks or claim creation because the V2 nested-input schema did
 not match the verifier's flat-key lookup. V3 keeps the qualification record
 versioned, aligns the checker with the existing nested schema, and tests both
-the valid nested structure and rejection of flattened/incomplete values. Run
-the pinned model-free suite, seal and GitHub-reverse-verify V3, then repeat the
-fresh host audit before the single actual Gate E load-and-wrap dispatch. No
-training authorization is permitted before Gate E succeeds and its evidence
-is sealed/reverse-verified.
+the valid nested structure and rejection of flattened/incomplete values. V3
+passes these checks and is reverse-verified; preserve both earlier V1/V2
+fail-closed records. Repeat the fresh host audit immediately before the single
+actual Gate E load-and-wrap dispatch. No training authorization is permitted
+before Gate E succeeds and its evidence is sealed/reverse-verified.
 
 Use only the isolated server checkout
 `/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol194_candidate_20261007/checkout`;
 never modify the dirty Protocol193 checkout or shared source repository. The
-committed V1 source qualification is present in that checkout at the exact hash
-above; preserve it unchanged. After V2 requalification, use only the exact V2
-record. Complete the fresh live audit before the one-shot Gate E; do not create
+committed V1/V2 source qualification records are present in that checkout and
+must remain unchanged. Use only the exact V3 record. Complete the fresh live
+audit before the one-shot Gate E; do not create
 training authorization before Gate E and its evidence are successfully sealed
 and reverse-verified. Only Gates A-E plus reverse verification permit the
 single 15-update Protocol194 run; no retry after its claim.
