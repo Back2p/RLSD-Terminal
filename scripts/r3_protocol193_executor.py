@@ -27,12 +27,12 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 R3_ROOT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002")
 DATA_DIR = R3_ROOT / "data"
-STATUS_ROOT = R3_ROOT / "status_protocol193_20261006"
+STATUS_ROOT = R3_ROOT / "status_protocol193_20261007"
 RUN_ROOT = R3_ROOT / "runs/sft_protocol193_selected19_seed17_3epoch"
 ENDPOINT_ROOT = R3_ROOT / "runs/endpoint_sft_protocol193_u15_seed17_eval40"
-EXECUTION_BINDING = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol193_20261006/execution_manifest_protocol193.json"
-AUTHORIZATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol193_20261006/R3_PROTOCOL193_MODEL_CALL_AUTHORIZED.json"
-PROTOCOL_DOC = REPO_ROOT / "docs/192_R3_STRUCTURE_RECOVERY_CANDIDATE.md"
+EXECUTION_BINDING = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol193_20261007/execution_manifest_protocol193.json"
+AUTHORIZATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol193_20261007/R3_PROTOCOL193_MODEL_CALL_AUTHORIZED.json"
+PROTOCOL_DOC = REPO_ROOT / "docs/193_R3_SELECTED19_SFT_AND_PAIRED_ENDPOINT.md"
 TRAINER_PATH = REPO_ROOT / "scripts/r3_train_sft_protocol193.py"
 ENDPOINT_WRAPPER_PATH = REPO_ROOT / "scripts/r3_eval_endpoint_protocol193.py"
 SUPERVISOR_PATH = REPO_ROOT / "scripts/r3_sft_job_supervisor_protocol193.py"

@@ -44,7 +44,7 @@ def payloads(ex, trainer):
         return json.loads(json.dumps(value).replace("Protocol190", "Protocol193")
                           .replace("PROTOCOL190", "PROTOCOL193")
                           .replace("protocol190", "protocol193")
-                          .replace("protocol193_20261005", "protocol193_20261006"))
+                          .replace("protocol193_20261005", "protocol193_20261007"))
     auth, binding = translate(auth), translate(binding)
     sources = trainer.execution_source_hashes()
     for item in (auth, binding):
@@ -108,7 +108,7 @@ def coordinate(scratch):
         raise RuntimeError("one or more rehearsal ranks failed")
     production_roots = [ex.R3_ROOT / "runs/sft_protocol193_selected19_seed17_3epoch",
                         ex.R3_ROOT / "runs/endpoint_sft_protocol193_u15_seed17_eval40",
-                        ex.R3_ROOT / "status_protocol193_20261006"]
+                        ex.R3_ROOT / "status_protocol193_20261007"]
     ex.require_absent(*production_roots)
     attestation = {
         "status": "R3_PROTOCOL193_INTEGRATED_PREMODEL_PASS",
