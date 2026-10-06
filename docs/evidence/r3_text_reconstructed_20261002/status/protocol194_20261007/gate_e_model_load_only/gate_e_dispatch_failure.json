@@ -1,0 +1,72 @@
+{
+  "schema": "r3_protocol194_gate_e_dispatch_failure_v1",
+  "status": "R3_PROTOCOL194_GATE_E_TERMINAL_HARD_STOP",
+  "observed_utc": "2026-10-06T19:10:02Z",
+  "host": "lh4090-node031",
+  "protocol": "Protocol194",
+  "checkout_head": "e224db3f60714f420773d950cb7ed95fedfbf16d",
+  "qualified_source_commit": "172e4adc92ca906371179ebe6d5d5c8d1cde02f8",
+  "source_qualification_status": "R3_PROTOCOL194_GATES_A_D_SOURCE_QUALIFICATION_PASS",
+  "source_qualification_sha256": "c5ed027da68f0134067b6a17d09dd7d83c15ba3deb1fdf6120059e660ddc60bc",
+  "claim": {
+    "status": "R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED",
+    "created_utc": "2026-10-06T19:08:20.022538+00:00",
+    "sha256": "d77643955976664ffe7c290ac423113e12752af61cd0d842ffb143b27c3d3b32",
+    "attestation_sha256": "802713c774f8945f9bd62400cc209b32103ed7f6b13643fa99164e7e9a4b2f5a",
+    "retry_permitted": false,
+    "resume_permitted": false
+  },
+  "dispatch_failure": {
+    "exception": "RuntimeError",
+    "message": "job dispatch claim status is not the required one-shot state",
+    "executor": "scripts/r3_protocol194_executor.py",
+    "executor_line": 994,
+    "supervisor": "scripts/r3_sft_job_supervisor_protocol194.py",
+    "supervisor_line": 117,
+    "actual_claim_status": "R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED",
+    "required_supervisor_status": "R3_JOB_DISPATCH_CLAIMED",
+    "rejected_before_submission_marker": true,
+    "rejected_before_tmux_new_session": true
+  },
+  "supervisor_status": {
+    "status": "CLAIMED_SUPERVISOR_NOT_CONFIRMED_FAIL_CLOSED",
+    "tmux_session_exists": false,
+    "submission_marker_exists": false,
+    "dispatch_record_exists": false,
+    "rank_attestations_exist": false,
+    "final_attestation_exists": false
+  },
+  "host_audit": {
+    "disk_free_bytes": 1313114587136,
+    "disk_reserve_bytes": 50000000000,
+    "disk_projected_free_bytes": 1263114587136,
+    "disk_guard_bytes": 1100000000000,
+    "gpu_idle": true,
+    "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0],
+    "gpu_utilization_percent": [0, 0, 0, 0, 0, 0, 0, 1],
+    "related_processes": []
+  },
+  "protocol193_immutable_evidence_sha256": {
+    "claim": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+    "run_started": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04",
+    "failure_log": "90939c610f3757efd70ed8b7872dbb1363f70c388bfa5034973f535620234a95"
+  },
+  "output_state": {
+    "gate_e_root_exists_for_immutable_claim_evidence": true,
+    "authorization_absent": true,
+    "execution_binding_absent": true,
+    "training_root_absent": true,
+    "endpoint_root_absent": true
+  },
+  "activity_counters": {
+    "model_weight_loads": 0,
+    "model_forwards": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_trajectories": 0,
+    "evaluations": 0
+  },
+  "disposition": "Protocol194 Gate E one-shot is consumed and terminal. No retry, resume, training authorization, training, endpoint, or cleanup is permitted under Protocol194. A future attempt requires a distinct protocol and separate authorization."
+}

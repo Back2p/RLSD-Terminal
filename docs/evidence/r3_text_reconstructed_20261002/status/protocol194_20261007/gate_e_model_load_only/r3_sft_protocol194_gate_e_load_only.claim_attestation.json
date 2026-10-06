@@ -1,0 +1,61 @@
+{
+  "claim_sha256": "d77643955976664ffe7c290ac423113e12752af61cd0d842ffb143b27c3d3b32",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1313114607616,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1263114607616,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2414720958464,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "source_qualification_sha256": "c5ed027da68f0134067b6a17d09dd7d83c15ba3deb1fdf6120059e660ddc60bc",
+  "status": "R3_PROTOCOL194_GATE_E_LOAD_ONLY_DISPATCH_CLAIMED"
+}

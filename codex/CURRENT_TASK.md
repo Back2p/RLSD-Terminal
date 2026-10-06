@@ -1,4 +1,37 @@
-# CURRENT TASK — Close Protocol193, then independently recover the R3 diagnostic
+# CURRENT TASK — Close Protocol194 Gate E dispatch fail-closed
+
+**Protocol194 is CLOSED / HARD STOP at Gate E.** The single authorized
+`gate-e-preflight` invocation created its immutable load-only claim, then
+stopped in `submit_tmux_supervisor()` before writing a submission marker or
+calling tmux. The claim status was
+`R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED`, while the shared supervisor accepts
+only `R3_JOB_DISPATCH_CLAIMED`; it raised `job dispatch claim status is not the
+required one-shot state`. The claim is consumed for Protocol194: do not edit it,
+retry, resume, dispatch again, create a training authorization, or start SFT.
+
+Read-only adjudication found no tmux session, submission marker, dispatch
+record, child log, rank attestations, training root, or endpoint root. All eight
+RTX4090s were at 0 MiB; the protocol-specific process scan was empty. Model
+weight loads, forwards, generation, optimizer updates, critic calls, teacher
+forwards, and evaluations all remain **0**. This is an engineering hard stop,
+not a training result; the research question remains unresolved and the
+endpoint is **NOT AVAILABLE**, never 0/40. Gate E evidence and exact hashes are
+recorded in
+[`docs/R3_PROTOCOL194_GATE_E_DISPATCH_HARD_STOP_20261007.md`](../docs/R3_PROTOCOL194_GATE_E_DISPATCH_HARD_STOP_20261007.md)
+and `docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/gate_e_model_load_only/`.
+
+The isolated server checkout remains at `e224db3f60714f420773d950cb7ed95fedfbf16d`
+on `research/r3-text-reconstructed-prep`; Protocol193 and its exact evidence
+remain unchanged. Any further Gate E/load attempt requires a distinct protocol
+and a separate narrowly scoped authorization. Do not update `main`, do not
+touch the dirty Protocol193 checkout, and do not clean up unrelated assets.
+
+## Historical checkpoint — Protocol193 closeout and Protocol194 pre-Gate-E state
+
+The text below records the state before the Gate E invocation and is superseded
+by the hard-stop status above.
+
+## Protocol193 closeout
 
 **Protocol193 is CLOSED / HARD STOP.** Its one-shot training claim was consumed.
 The four-rank run loaded Qwen3-8B and then hit CUDA OOM during the first training
@@ -17,7 +50,7 @@ the exact 368.016 MiB BF16 Qwen3 decoder-layer FSDP unit; the 3,903-token first
 batch may be a pressure cofactor. This is engineering attribution, not an SFT
 result or proof of a sole cause.
 
-## Protocol194 current recovery status (2026-10-07)
+## Historical Protocol194 pre-Gate-E qualification status (2026-10-07)
 
 The exact-source candidate is committed and GitHub reverse-verified on
 `research/r3-text-reconstructed-prep`. The original V1 Gates A-D record at
