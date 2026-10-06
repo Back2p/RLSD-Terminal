@@ -82,6 +82,25 @@ SOURCE_PATHS = {
     "scientific_parity_tests": "tests/test_r3_protocol194_scientific_parity.py",
     "gate_e_tests": "tests/test_r3_protocol194_gate_e.py",
 }
+GATE_D_COMPILE_PATHS = (
+    "scripts/r3_protocol194_executor.py",
+    "scripts/r3_train_sft_protocol194.py",
+    "scripts/r3_sft_job_supervisor_protocol194.py",
+    "scripts/r3_eval_endpoint_protocol194.py",
+    "scripts/r3_protocol194_qwen3_meta_wrap_audit.py",
+    "scripts/r3_protocol194_batch_padding_rehearsal.py",
+    "scripts/r3_qwen3_structure_candidate.py",
+    "src/terminal_rlsd/r3_fsdp_wrap.py",
+    "src/terminal_rlsd/r3_model_loading.py",
+    "src/terminal_rlsd/r3_distributed_batch.py",
+    "src/terminal_rlsd/r3_sft.py",
+    "src/terminal_rlsd/provenance.py",
+    "tests/test_r3_protocol194_distributed_batch.py",
+    "tests/test_r3_protocol194_fsdp_wrap.py",
+    "tests/test_r3_protocol194_gate_e.py",
+    "tests/test_r3_protocol194_model_loading.py",
+    "tests/test_r3_protocol194_scientific_parity.py",
+)
 PROTOCOL193_IMMUTABLE_SHA256 = {
     "claim": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
     "run_started": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04",
@@ -323,17 +342,43 @@ def run_gate_d_exact_source_tests() -> dict[str, Any]:
         "test_r3_protocol194*.py",
         "-v",
     ]
+    compile_command = [
+        PYTHON,
+        "-m",
+        "py_compile",
+        *(str(REPO_ROOT / relative_path) for relative_path in GATE_D_COMPILE_PATHS),
+    ]
+    env = safe_job_environment()
+    compile_result = subprocess.run(
+        compile_command,
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    compile_output = compile_result.stdout + compile_result.stderr
+    if compile_result.returncode != 0:
+        failure_log = (
+            "=== PINNED PY_COMPILE ===\n"
+            + compile_output
+            + f"\ncompile_return_code={compile_result.returncode}\n"
+        ).encode("utf-8")
+        write_new_bytes(GATE_D_TEST_LOG, failure_log)
+        raise RuntimeError("Protocol194 pinned exact-source py_compile failed; output preserved")
     result = subprocess.run(
         command,
         cwd=REPO_ROOT,
-        env=safe_job_environment(),
+        env=env,
         capture_output=True,
         text=True,
         timeout=1800,
         check=False,
     )
-    output = result.stdout + result.stderr
-    count = parse_unittest_summary(output, result.returncode)
+    suite_output = result.stdout + result.stderr
+    count = parse_unittest_summary(suite_output, result.returncode)
+    output = "=== PINNED PY_COMPILE ===\n" + compile_output + "\n=== PINNED UNITTEST ===\n" + suite_output
     after = trainer.execution_source_hashes()
     if before != after:
         raise RuntimeError("Protocol194 source bytes changed while Gate D tests were running")
@@ -350,6 +395,10 @@ def run_gate_d_exact_source_tests() -> dict[str, Any]:
         "source_bindings": after,
         "source_paths": SOURCE_PATHS,
         "test_command": command,
+        "compile_command": compile_command,
+        "compile_return_code": compile_result.returncode,
+        "compile_paths": list(GATE_D_COMPILE_PATHS),
+        "runtime_identity": trainer.runtime_identity(),
         "test_count": count,
         "passed_count": count,
         "failed_count": 0,
@@ -679,6 +728,8 @@ def seal_source_qualification() -> dict[str, Any]:
         or test_evidence.get("failed_count") != 0
         or not isinstance(test_evidence.get("test_count"), int)
         or test_evidence.get("source_paths") != SOURCE_PATHS
+        or test_evidence.get("compile_return_code") != 0
+        or test_evidence.get("compile_paths") != list(GATE_D_COMPILE_PATHS)
         or test_evidence.get("test_output_sha256") != sha_file(GATE_D_TEST_LOG)
     ):
         raise RuntimeError("Gate D exact-source tests are not sealed PASS")
@@ -732,6 +783,7 @@ def seal_source_qualification() -> dict[str, Any]:
         or gate_c.get("counters", {}).get("optimizer_updates") != 0
         or gate_c.get("counters", {}).get("weight_loads") != 0
         or test_evidence.get("source_bindings") != observed_sources
+        or test_evidence.get("runtime_identity") != trainer.runtime_identity()
     ):
         raise RuntimeError("Protocol194 Gates B-D evidence does not bind/meet the exact-source contract")
     manifest_path = DATA_DIR / "training_manifest.json"

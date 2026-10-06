@@ -62,6 +62,8 @@ class Protocol194GateETests(unittest.TestCase):
     def test_source_path_inventory_matches_trainer_hash_inventory(self):
         self.assertEqual(set(executor.SOURCE_PATHS), set(trainer.execution_source_hashes()))
         self.assertEqual(executor.SOURCE_PATHS["gate_e_tests"], "tests/test_r3_protocol194_gate_e.py")
+        self.assertIn("scripts/r3_protocol194_executor.py", executor.GATE_D_COMPILE_PATHS)
+        self.assertIn("tests/test_r3_protocol194_gate_e.py", executor.GATE_D_COMPILE_PATHS)
 
     def test_gate_b_and_c_must_bind_the_exact_executed_sources(self):
         sources = {name: f"{index:064x}" for index, name in enumerate(executor.SOURCE_PATHS)}
