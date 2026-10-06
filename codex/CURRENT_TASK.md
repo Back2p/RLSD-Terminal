@@ -20,28 +20,36 @@ result or proof of a sole cause.
 ## Protocol194 current recovery status (2026-10-07)
 
 The exact-source candidate is committed and GitHub reverse-verified on
-`research/r3-text-reconstructed-prep` at
-`76c4e1158a39eddc030b32bacd9dbebf5c87004b`; `main` remains unchanged. The
-candidate suite passes 31/31 locally, with Python compilation and diff checks
-clean. This is not yet the pinned-server Gate D result or a source qualification.
-The earlier Gate B Gloo evidence binds the exact rehearsal/gradient files, but
-must be checked by the final verifier. The earlier Gate C capture is preserved
-as a historical audit; final qualification requires a new exact-source Gate C
-record at the dedicated `_final_source.json` path. There is still no
-Protocol194 training authorization, claim, run root, or endpoint root.
+`research/r3-text-reconstructed-prep`. The pinned-runtime Gate D suite passed
+31/31 with the qualified Python compilation set. The exact-source Gates A-D
+qualification was then sealed as
+`docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification.json`
+(SHA256 `be68af54f08df615d93e7e4b5a88c3016a71eb655221df301643111dd774f397`)
+and committed/reverse-verified at `24eff571760bb40dc86208edf8ae47ad1c4c757f`.
+The source qualification records 12/12 frozen Qwen3-8B model files hash-verified,
+zero weight loads/forwards/generation/updates, and the fresh audit at that time
+reported 8 idle RTX4090s and projected free disk above the 1.1 TB guard. `main`
+remains unchanged. The P193 checkout and all P193 evidence remain immutable.
+
+There is still no Protocol194 Gate E claim, training authorization, training
+claim, run root, or endpoint root. The next step is a new read-only live
+host/process/GPU/disk and absent-output audit on the isolated server checkout,
+including preservation checks for P193. If those gates remain clear, invoke
+`gate-e-preflight` exactly once. Gate E alone may load exact Qwen3-8B weights on
+eight ranks; rank 0 must re-hash the full model inventory after the one-shot
+claim and broadcast the matching digest before any rank loads. Require at least
+6 GiB free on every GPU after wrapping. A failed Gate E is terminal for this
+protocol and must not produce a training claim. After a successful Gate E,
+seal and GitHub-reverse-verify its evidence before the single 15-update
+Protocol194 run; no retry after its claim.
 
 Use only the isolated server checkout
 `/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol194_candidate_20261007/checkout`;
-never modify the dirty Protocol193 checkout or shared source repository.
-Next run the pinned-runtime meta-only Gate C audit and exact-source Gate D
-suite, using the committed runner modes so the audit hashes and raw verbose
-test output are sealed. Recheck all source/input bindings, then seal and
-reverse-verify the model-free A-D qualification before considering Gate E.
-Gate E alone may load exact Qwen3-8B weights on eight ranks; rank 0 must
-re-hash the full model inventory after that one-shot claim and broadcast the
-matching digest before any rank loads. Require at least 6 GiB free on every GPU
-after wrapping. A failed Gate E is terminal for this protocol and must not
-produce a training claim. Only Gates A-E plus reverse verification permit the
+never modify the dirty Protocol193 checkout or shared source repository. The
+committed source qualification is present in that checkout at the exact hash
+above. Complete the fresh live audit before the one-shot Gate E; do not create
+training authorization before Gate E and its evidence are successfully sealed
+and reverse-verified. Only Gates A-E plus reverse verification permit the
 single 15-update Protocol194 run; no retry after its claim.
 
 ## Protocol194 design
