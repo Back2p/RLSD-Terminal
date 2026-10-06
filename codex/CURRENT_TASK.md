@@ -20,19 +20,24 @@ result or proof of a sole cause.
 ## Protocol194 current recovery status (2026-10-07)
 
 The exact-source candidate is committed and GitHub reverse-verified on
-`research/r3-text-reconstructed-prep`. The pinned-runtime Gate D suite passed
-31/31 with the qualified Python compilation set. The exact-source Gates A-D
-qualification was then sealed as
-`docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification.json`
-(SHA256 `be68af54f08df615d93e7e4b5a88c3016a71eb655221df301643111dd774f397`)
-and committed/reverse-verified at `24eff571760bb40dc86208edf8ae47ad1c4c757f`.
-The source qualification records 12/12 frozen Qwen3-8B model files hash-verified,
-zero weight loads/forwards/generation/updates, and the fresh audit at that time
-reported 8 idle RTX4090s and projected free disk above the 1.1 TB guard. `main`
-remains unchanged. A subsequent Gate E pre-claim check found that the serialized
-record lacks `base_commit`, which the verifier requires. Preserve this V1 record
-as-is, but do not use it for Gate E. The P193 checkout and all P193 evidence
-remain immutable.
+`research/r3-text-reconstructed-prep` at `b4b8c008bea10baafea561e4aeb26840d077754c`.
+The original V1 Gates A-D record at `24eff571...` remains preserved but is not
+usable for Gate E because it omitted the required `base_commit` field. An
+append-only V2 correction now writes and validates that identity; the pinned
+server Gate D run passed 32/32 tests and compiled all 17 frozen paths. The V2
+qualification record is
+`docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/qualification/source_qualification_v2.json`
+(SHA256 `7a7db0f656cb1157b42bf3036c6a3551773b370460d0d32910951782256f34cd`),
+with Gate D attestation SHA256
+`cc6f770cb79d1f007143622ff5febcca48071994aea14ffcf1ecc295a9288978` and raw
+test-output SHA256
+`bb4588f1efe6e1468b41a10c0a5b56ce186700347f45603b24268984c44edd3f`.
+It records all 12 frozen model files hash-verified and zero weight loads,
+forwards, generation, optimizer, critic, teacher, or endpoint activity. Its
+fresh host audit reported projected free disk `1,263,141,002,240` bytes versus
+the `1,100,000,000,000` guard. These three V2 evidence files are generated and
+awaiting commit/reverse verification; `main` remains unchanged. The P193
+checkout and all P193 evidence remain immutable.
 
 There is still no Protocol194 Gate E claim, training authorization, training
 claim, run root, or endpoint root. The next step is a new read-only live
