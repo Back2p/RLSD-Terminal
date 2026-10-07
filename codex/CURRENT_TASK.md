@@ -169,3 +169,28 @@ with resealing. Consumed training/endpoint claims never permit retry/resume.
 At this publication: P198 review authorization exists; repair and gates A–D are
 PENDING; executable training authorization has NOT been created. This review
 document cannot be used as a model-call token. All science remains frozen.
+
+### Protocol198 iteration 6 — authorization source-map contract
+
+The v5 Gate D preflight and GitHub receipt passed, but the subsequent
+pre-authorization sealer stopped before writing authorization bytes because it
+compared the complete P198 source-qualification map with the narrower legacy
+P197 source map. Preserve v1–v5 evidence and the failed v5 pre-authorization
+checkout. Do not rerun Gate E or treat this as a consumed training/endpoint
+claim.
+
+Follow [iteration 6](../docs/203_PROTOCOL198_AUTHORIZATION_SOURCE_MAP_CONTRACT_FIX_ITERATION_6.md):
+use one explicit fail-closed check for the complete P198 source map at the
+authorization boundary, while retaining the legacy P197 `source_bindings`
+schema in the machine authorization. No scientific/runtime fields change.
+Requalify Gate A inventory, the full pinned model-free suite with zero skips,
+P198 source qualification, P197 source-delta audit and carry-forward. Commit
+and reverse-verify those bytes, then run Gate D once in a fresh server clone.
+Commit and reverse-verify Gate D evidence before attempting the already
+conditionally authorized single training-authorization seal. No model call,
+training claim, run root or endpoint root may exist before that seal.
+
+At this iteration's start, no P198 training authorization or production claim
+exists; all model-related counters remain zero. After a successful seal,
+continue the existing Protocol198 sequence without another approval request,
+but retain the one-dispatch/no-retry/no-resume boundary.

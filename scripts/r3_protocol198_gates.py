@@ -32,7 +32,7 @@ sys.path.remove(str(REPO_ROOT / "scripts"))
 
 
 P198_ROOT = REPO_ROOT / binding.P198_ROOT
-P198_QUAL = P198_ROOT / "qualification/requalification_v5"
+P198_QUAL = P198_ROOT / "qualification/requalification_v6"
 P198_INVENTORY = P198_QUAL / "original_gate_e_file_inventory.json"
 P198_TEST_ATTESTATION = P198_QUAL / "model_free_suite_attestation.json"
 P198_TEST_LOG = P198_QUAL / "model_free_suite_output.txt"
@@ -55,6 +55,7 @@ EXPECTED_EXECUTOR_ADDED_FUNCTIONS = {
     "protocol198_recovery_binding", "protocol198_training_dispatch_spec",
     "protocol198_dispatch_spec_evidence", "protocol198_require_gate_d_dispatch_spec_match",
     "protocol198_attested_source_bindings", "protocol198_require_source_bindings_match",
+    "protocol198_require_source_qualification_bindings",
     "protocol198_pre_model_helper", "protocol198_gate_d_preflight",
     "verify_protocol198_gate_d_preflight",
 }

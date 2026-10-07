@@ -45,7 +45,7 @@ class Protocol198BindingTests(unittest.TestCase):
         self.assertEqual(executor.P198_TRAINING_AUTH_BINDING, executor.REPO_ROOT / binding.P198_TRAINING_BINDING)
         self.assertEqual(trainer.PROTOCOL197_GATE_E_REVERSE_VERIFICATION, executor.P198_CLOSEOUT_REVERSE_VERIFICATION)
         self.assertEqual(trainer.PROTOCOL198_GATE_D_PREFLIGHT, executor.P198_GATE_D_PREFLIGHT)
-        self.assertIn("qualification/requalification_v5/", str(executor.P198_SOURCE_QUALIFICATION))
+        self.assertIn("qualification/requalification_v6/", str(executor.P198_SOURCE_QUALIFICATION))
 
     def test_protocol198_zero_activity_contract_is_shared_by_gate_and_dispatch_helper(self):
         expected = {
@@ -89,6 +89,15 @@ class Protocol198BindingTests(unittest.TestCase):
         executor.protocol198_require_source_bindings_match(attested, fake)
         with self.assertRaisesRegex(RuntimeError, "complete qualified P198 source map"):
             executor.protocol198_require_source_bindings_match(fake.execution_source_hashes(), fake)
+        executor.protocol198_require_source_qualification_bindings(
+            {"execution_source_sha256": fake.protocol198_source_hashes()}, fake
+        )
+        with self.assertRaisesRegex(RuntimeError, "complete qualified P198 source map"):
+            executor.protocol198_require_source_qualification_bindings(
+                {"execution_source_sha256": fake.execution_source_hashes()}, fake
+            )
+        with self.assertRaisesRegex(RuntimeError, "complete qualified P198 source map"):
+            executor.protocol198_require_source_qualification_bindings({}, fake)
         incomplete = type("Incomplete", (), {
             "protocol198_source_paths": lambda self: {"one": "scripts/one.py"},
             "protocol198_source_hashes": lambda self: {},
@@ -112,6 +121,41 @@ class Protocol198BindingTests(unittest.TestCase):
                 keywords=[],
             ), include_attributes=False),
         )
+
+        sealer_tree = ast.parse(inspect.getsource(executor.seal_training_authorization))
+        sealer_calls = {
+            node.func.id
+            for node in ast.walk(sealer_tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        }
+        self.assertIn("protocol198_require_source_qualification_bindings", sealer_calls)
+        forbidden_compare = ast.dump(ast.parse(
+            "source_qualification.get('execution_source_sha256') != trainer.execution_source_hashes()",
+            mode="eval",
+        ).body, include_attributes=False)
+        observed_compares = {
+            ast.dump(node, include_attributes=False)
+            for node in ast.walk(sealer_tree)
+            if isinstance(node, ast.Compare)
+        }
+        self.assertNotIn(forbidden_compare, observed_compares)
+
+        binding_tree = ast.parse(inspect.getsource(executor.expected_execution_binding_payload))
+        legacy_binding_present = any(
+            isinstance(node, ast.Dict)
+            and any(
+                isinstance(key, ast.Constant)
+                and key.value == "execution_source_sha256"
+                and isinstance(value, ast.Call)
+                and isinstance(value.func, ast.Attribute)
+                and isinstance(value.func.value, ast.Name)
+                and value.func.value.id == "trainer"
+                and value.func.attr == "execution_source_hashes"
+                for key, value in zip(node.keys, node.values)
+            )
+            for node in ast.walk(binding_tree)
+        )
+        self.assertTrue(legacy_binding_present)
 
     def test_gate_d_and_live_training_dispatch_share_one_exact_spec(self):
         runtime_modules_before = {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules)
@@ -303,6 +347,7 @@ class Protocol198BindingTests(unittest.TestCase):
              "protocol198_recovery_binding", "protocol198_training_dispatch_spec",
              "protocol198_dispatch_spec_evidence", "protocol198_require_gate_d_dispatch_spec_match",
              "protocol198_attested_source_bindings", "protocol198_require_source_bindings_match",
+             "protocol198_require_source_qualification_bindings",
              "protocol198_pre_model_helper", "protocol198_gate_d_preflight",
              "verify_protocol198_gate_d_preflight"},
         )

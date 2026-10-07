@@ -77,7 +77,7 @@ GATE_E_FINAL_ATTESTATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_2026
 GATE_E_READY_ATTESTATION = STATUS_ROOT / "gate_e_ready_to_load_attestation.json"
 GATE_E_READY_MIRROR = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_ready_to_load_attestation.json"
 P198_EVIDENCE_ROOT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
-P198_REQUALIFICATION_ROOT = P198_EVIDENCE_ROOT / "qualification/requalification_v5"
+P198_REQUALIFICATION_ROOT = P198_EVIDENCE_ROOT / "qualification/requalification_v6"
 P198_SOURCE_QUALIFICATION = P198_REQUALIFICATION_ROOT / "source_qualification.json"
 P198_SOURCE_DELTA_AUDIT = P198_REQUALIFICATION_ROOT / "source_delta_audit.json"
 P198_CARRY_FORWARD = P198_REQUALIFICATION_ROOT / "carry_forward_certificate.json"
@@ -157,6 +157,7 @@ P198_SOURCE_PATHS = {
     "protocol198_requalification_iteration3_document": "docs/200_PROTOCOL198_GATE_D_ZERO_ACTIVITY_FIX_AND_ITERATION_3.md",
     "protocol198_requalification_iteration4_document": "docs/201_PROTOCOL198_GATE_D_SHARED_ZERO_ACTIVITY_VALIDATOR_FIX_ITERATION_4.md",
     "protocol198_requalification_iteration5_document": "docs/202_PROTOCOL198_GATE_D_SOURCE_BINDING_ATTESTATION_FIX_ITERATION_5.md",
+    "protocol198_requalification_iteration6_document": "docs/203_PROTOCOL198_AUTHORIZATION_SOURCE_MAP_CONTRACT_FIX_ITERATION_6.md",
     "protocol198_binding_tests": "tests/test_r3_protocol198_binding.py",
 }
 GATE_D_COMPILE_PATHS = tuple(sorted({path for path in SOURCE_PATHS.values() if path.endswith(".py")}))
@@ -1589,6 +1590,12 @@ def protocol198_require_source_bindings_match(observed: Any, trainer: Any) -> No
         raise RuntimeError("Protocol198 Gate D source bindings differ from the complete qualified P198 source map")
 
 
+def protocol198_require_source_qualification_bindings(qualification: Any, trainer: Any) -> None:
+    expected = protocol198_attested_source_bindings(trainer)
+    if not isinstance(qualification, dict) or qualification.get("execution_source_sha256") != expected:
+        raise RuntimeError("Protocol198 source qualification differs from the complete qualified P198 source map")
+
+
 def protocol198_pre_model_helper(trainer: Any, *, phase: str) -> dict[str, Any]:
     """Read-only preparation shared by Gate D, authorization, preflight and dispatch."""
     if phase not in {"gate-d", "seal", "training-preflight", "dispatch"}:
@@ -1878,6 +1885,7 @@ def seal_training_authorization() -> dict[str, Any]:
         raise RuntimeError("Protocol197 authorization sealer imported a model/runtime module")
     pre_model = protocol198_pre_model_helper(trainer, phase="seal")
     source_qualification = verify_protocol198_source_qualification(trainer)
+    protocol198_require_source_qualification_bindings(source_qualification, trainer)
     _, gate_e = verified_gate_e_inputs()
     verify_preserved_prior_evidence()
     verify_protocol193_closed_evidence()
@@ -1889,7 +1897,6 @@ def seal_training_authorization() -> dict[str, Any]:
         or sha_file(jsonl_path) != EXPECTED_TRAIN_JSONL
         or sha_file(trainer.MODEL_INVENTORY) != EXPECTED_MODEL_INVENTORY
         or sha_file(trainer.MODEL_DIR / "config.json") != "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
-        or source_qualification.get("execution_source_sha256") != trainer.execution_source_hashes()
         or trainer.TRAINING_CONFIG.get("seed") != 17
     ):
         raise RuntimeError("Protocol197 authorization sealer detected frozen input/source/config drift")
