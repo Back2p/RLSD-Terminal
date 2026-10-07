@@ -57,6 +57,9 @@ DISK_RESERVE = 50_000_000_000
 JOB_TRAIN = "r3_sft_protocol194_training_seed17"
 JOB_ENDPOINT = "r3_sft_protocol194_endpoint_seed17"
 JOB_GATE_E = "r3_sft_protocol194_gate_e_load_only"
+GATE_E_CLAIM_STATUS = "R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED"
+GATE_E_CLAIM_ATTESTATION_STATUS = "R3_PROTOCOL194_GATE_E_LOAD_ONLY_DISPATCH_CLAIMED"
+GATE_E_CHILD_MODE = "gate-e-load-only-child"
 EXPECTED_HOST = "lh4090-node031"
 GATE_E_MIN_FREE_BYTES = 6 * 1024**3
 SOURCE_PATHS = {
@@ -905,6 +908,22 @@ def gate_e_environment(source_qualification_sha256: str) -> dict[str, str]:
     return env
 
 
+def gate_e_child_argv() -> list[str]:
+    """Return the single CLI spelling accepted by the executor parser."""
+
+    return [
+        PYTHON,
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        str(Path(__file__).resolve()),
+        GATE_E_CHILD_MODE,
+    ]
+
+
 def gate_e_preflight_and_dispatch() -> dict[str, Any]:
     """Dispatch the one exact-model, no-forward Gate E load-only probe."""
 
@@ -937,21 +956,11 @@ def gate_e_preflight_and_dispatch() -> dict[str, Any]:
     claim_path = GATE_E_ROOT / f"{JOB_GATE_E}.claim.json"
     dispatch_path = GATE_E_ROOT / f"{JOB_GATE_E}.dispatch.json"
     log_path = GATE_E_ROOT / f"{JOB_GATE_E}.stdout_stderr.log"
-    session_name = "r3_sft_protocol194_gate_e_load_only"
-    argv = [
-        PYTHON,
-        "-m",
-        "torch.distributed.run",
-        "--standalone",
-        "--nnodes=1",
-        "--nproc_per_node=8",
-        "--max_restarts=0",
-        str(Path(__file__).resolve()),
-        "load-only-child",
-    ]
+    session_name = JOB_GATE_E
+    argv = gate_e_child_argv()
     environment = gate_e_environment(source_qualification_sha)
     claim = {
-        "status": "R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED",
+        "status": GATE_E_CLAIM_STATUS,
         "protocol": "Protocol194",
         "stage": "gate-e-load-only",
         "job_id": JOB_GATE_E,
@@ -983,7 +992,7 @@ def gate_e_preflight_and_dispatch() -> dict[str, Any]:
     write_new_json(
         GATE_E_ROOT / f"{JOB_GATE_E}.claim_attestation.json",
         {
-            "status": "R3_PROTOCOL194_GATE_E_LOAD_ONLY_DISPATCH_CLAIMED",
+            "status": GATE_E_CLAIM_ATTESTATION_STATUS,
             "claim_sha256": sha_file(claim_path),
             "source_qualification_sha256": source_qualification_sha,
             "retry_permitted": False,
@@ -1095,12 +1104,9 @@ def require_gate_e_child_claim() -> dict[str, Any]:
         raise RuntimeError("Protocol194 load-only child claim/submission evidence is missing or unsafe")
     claim = read_json(claim_path)
     source_qualification_sha = sha_file(SOURCE_QUALIFICATION)
-    expected_argv = [
-        PYTHON, "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
-        "--nproc_per_node=8", "--max_restarts=0", str(Path(__file__).resolve()), "load-only-child",
-    ]
+    expected_argv = gate_e_child_argv()
     if (
-        claim.get("status") != "R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED"
+        claim.get("status") != GATE_E_CLAIM_STATUS
         or claim.get("argv") != expected_argv
         or claim.get("source_qualification_sha256") != source_qualification_sha
         or claim.get("environment_sha256") != canonical_sha(claim.get("environment"))
@@ -1115,7 +1121,7 @@ def require_gate_e_child_claim() -> dict[str, Any]:
         raise RuntimeError("Protocol194 Gate E model inventory binding mismatch")
     attestation = read_json(attestation_path)
     if (
-        attestation.get("status") != "R3_PROTOCOL194_GATE_E_LOAD_ONLY_DISPATCH_CLAIMED"
+        attestation.get("status") != GATE_E_CLAIM_ATTESTATION_STATUS
         or attestation.get("claim_sha256") != sha_file(claim_path)
         or attestation.get("retry_permitted") is not False
     ):
@@ -1942,7 +1948,7 @@ def status(stage: str) -> dict[str, Any]:
     return {"stage": stage, "job": supervisor.inspect_claim(claim)}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "mode",
@@ -1950,7 +1956,7 @@ def main() -> None:
             "gate-d-tests",
             "seal-source-qualification",
             "gate-e-preflight",
-            "gate-e-load-only-child",
+            GATE_E_CHILD_MODE,
             "gate-e-status",
             "gate-e-validate",
             "preflight",
@@ -1966,14 +1972,14 @@ def main() -> None:
             "seal-endpoint",
         ),
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.mode == "gate-d-tests":
         result = run_gate_d_exact_source_tests()
     elif args.mode == "seal-source-qualification":
         result = seal_source_qualification()
     elif args.mode == "gate-e-preflight":
         result = gate_e_preflight_and_dispatch()
-    elif args.mode == "gate-e-load-only-child":
+    elif args.mode == GATE_E_CHILD_MODE:
         gate_e_load_only_child()
         return
     elif args.mode == "gate-e-status":

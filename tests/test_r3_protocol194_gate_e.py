@@ -2,13 +2,21 @@ from __future__ import annotations
 
 import ast
 import inspect
+import json
+import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
+import time
+import textwrap
 import unittest
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import r3_protocol194_executor as executor
+import r3_sft_job_supervisor_protocol194 as supervisor
 import r3_train_sft_protocol194 as trainer
 sys.path.remove(str(SCRIPTS))
 
@@ -52,6 +60,248 @@ def valid_rank(rank: int) -> dict:
 
 
 class Protocol194GateETests(unittest.TestCase):
+    def test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape(self):
+        self.assertTrue(
+            supervisor.approved_dispatch_claim_status(
+                {
+                    "status": supervisor.GATE_E_DISPATCH_CLAIM_STATUS,
+                    "protocol": supervisor.GATE_E_PROTOCOL,
+                    "stage": supervisor.GATE_E_STAGE,
+                    "job_id": supervisor.GATE_E_JOB_ID,
+                    "session_name": supervisor.GATE_E_SESSION_NAME,
+                    "retry_permitted": False,
+                    "resume_permitted": False,
+                }
+            )
+        )
+        self.assertTrue(
+            supervisor.approved_dispatch_claim_status(
+                {"status": supervisor.GENERIC_DISPATCH_CLAIM_STATUS}
+            )
+        )
+        for field, value in (
+            ("protocol", "Protocol193"),
+            ("stage", "training"),
+            ("job_id", "other-job"),
+            ("session_name", "other-session"),
+            ("retry_permitted", True),
+            ("resume_permitted", True),
+        ):
+            claim = {
+                "status": supervisor.GATE_E_DISPATCH_CLAIM_STATUS,
+                "protocol": supervisor.GATE_E_PROTOCOL,
+                "stage": supervisor.GATE_E_STAGE,
+                "job_id": supervisor.GATE_E_JOB_ID,
+                "session_name": supervisor.GATE_E_SESSION_NAME,
+                "retry_permitted": False,
+                "resume_permitted": False,
+            }
+            claim[field] = value
+            with self.subTest(field=field):
+                self.assertFalse(supervisor.approved_dispatch_claim_status(claim))
+
+    @unittest.skipUnless(Path("/proc/sys/kernel/random/boot_id").is_file(), "supervisor identity check requires Linux /proc")
+    def test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux(self):
+        with tempfile.TemporaryDirectory(prefix="r3_protocol194_dispatch_chain_") as temp:
+            root = Path(temp)
+            state = root / "tmux-state"
+            fake_bin = root / "bin"
+            state.mkdir()
+            fake_bin.mkdir()
+            fake_tmux = fake_bin / "tmux"
+            fake_tmux.write_text(
+                f"#!{sys.executable}\n" + textwrap.dedent(
+                    """\
+                    import json, os, pathlib, shlex, subprocess, sys
+                    state = pathlib.Path(os.environ["R3_TEST_TMUX_STATE"])
+                    args = sys.argv[1:]
+                    with (state / "calls.jsonl").open("a", encoding="utf-8") as handle:
+                        handle.write(json.dumps(args) + "\\n")
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    if args == ["-V"]:
+                        print("tmux fake 1.0")
+                        raise SystemExit(0)
+                    if args[0] == "has-session":
+                        raise SystemExit(0 if (state / (args[-1] + ".session")).exists() else 1)
+                    if args[0] == "new-session":
+                        session = args[3]
+                        (state / (session + ".session")).write_text("accepted", encoding="utf-8")
+                        subprocess.Popen(
+                            shlex.split(args[4]),
+                            cwd=state,
+                            env=os.environ.copy(),
+                            stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                            start_new_session=True,
+                        )
+                        raise SystemExit(0)
+                    raise SystemExit(64)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_tmux.chmod(0o755)
+
+            job_id = supervisor.GATE_E_JOB_ID
+            claim_path = root / f"{job_id}.claim.json"
+            marker = root / "harmless-child-ran.bin"
+            dispatch_path = root / f"{job_id}.dispatch.json"
+            log_path = root / f"{job_id}.stdout_stderr.log"
+            child_code = (
+                "import os,sys; fd=os.open(sys.argv[1],os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600); "
+                "os.write(fd,b'ran'); os.fsync(fd); os.close(fd)"
+            )
+            child_env = {
+                "HOME": os.environ.get("HOME", str(root)),
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "LANG": "C.UTF-8",
+                "PYTHONUNBUFFERED": "1",
+            }
+            claim = {
+                "status": supervisor.GATE_E_DISPATCH_CLAIM_STATUS,
+                "protocol": supervisor.GATE_E_PROTOCOL,
+                "stage": supervisor.GATE_E_STAGE,
+                "job_id": job_id,
+                "session_name": supervisor.GATE_E_SESSION_NAME,
+                "argv": [sys.executable, "-c", child_code, str(marker)],
+                "cwd": str(root),
+                "environment": child_env,
+                "environment_sha256": supervisor.canonical_sha(child_env),
+                "stdout_stderr_log": str(log_path),
+                "supervisor_sha256": supervisor.sha256_file(Path(supervisor.__file__).resolve()),
+                "dispatch_result_path": str(dispatch_path),
+                "retry_permitted": False,
+                "resume_permitted": False,
+            }
+            supervisor.write_new_json(claim_path, claim)
+            process_env = os.environ.copy()
+            process_env["PATH"] = f"{fake_bin}{os.pathsep}{process_env.get('PATH', '/usr/bin:/bin')}"
+            process_env["R3_TEST_TMUX_STATE"] = str(state)
+
+            with mock.patch.dict(os.environ, process_env, clear=True):
+                first = supervisor.submit_tmux_supervisor(
+                    claim_path, Path(supervisor.__file__).resolve()
+                )
+                self.assertEqual(first["status"], "R3_JOB_TMUX_SUBMITTED")
+                deadline = time.monotonic() + 15
+                exit_path = root / f"{job_id}.child_exit.json"
+                while time.monotonic() < deadline and not exit_path.is_file():
+                    time.sleep(0.05)
+                self.assertTrue(exit_path.is_file(), "actual run-claimed-job CLI did not finish")
+                self.assertEqual(json.loads(exit_path.read_text())["return_code"], 0)
+                self.assertEqual(marker.read_bytes(), b"ran")
+                calls_before_duplicate = [
+                    json.loads(line) for line in (state / "calls.jsonl").read_text().splitlines()
+                ]
+                with self.assertRaises(FileExistsError):
+                    supervisor.submit_tmux_supervisor(
+                        claim_path, Path(supervisor.__file__).resolve()
+                    )
+                calls_after_duplicate = [
+                    json.loads(line) for line in (state / "calls.jsonl").read_text().splitlines()
+                ]
+
+            self.assertEqual(calls_before_duplicate, calls_after_duplicate)
+            self.assertEqual(
+                sum(call and call[0] == "new-session" for call in calls_after_duplicate), 1
+            )
+
+    def test_real_executor_cli_validates_gate_e_claim_before_first_torch_import(self):
+        with tempfile.TemporaryDirectory(prefix="r3_protocol194_pre_torch_cli_") as temp:
+            root = Path(temp)
+            qualification_path = root / "source-qualification.json"
+            qualification_path.write_bytes(b"model-free qualification fixture\n")
+            with mock.patch.object(executor, "GATE_E_ROOT", root), mock.patch.object(
+                executor, "SOURCE_QUALIFICATION", qualification_path
+            ):
+                source_sha = executor.sha_file(qualification_path)
+                env = executor.gate_e_environment(source_sha)
+                claim_path = root / f"{executor.JOB_GATE_E}.claim.json"
+                submission_path = root / f"{executor.JOB_GATE_E}.tmux_submission_attempted.json"
+                attestation_path = root / f"{executor.JOB_GATE_E}.claim_attestation.json"
+                claim = {
+                    "status": executor.GATE_E_CLAIM_STATUS,
+                    "protocol": "Protocol194",
+                    "stage": "gate-e-load-only",
+                    "job_id": executor.JOB_GATE_E,
+                    "session_name": executor.JOB_GATE_E,
+                    "argv": executor.gate_e_child_argv(),
+                    "source_qualification_sha256": source_sha,
+                    "environment": env,
+                    "environment_sha256": executor.canonical_sha(env),
+                    "retry_permitted": False,
+                    "resume_permitted": False,
+                    "model_inventory_sha256": executor.EXPECTED_MODEL_INVENTORY,
+                }
+                executor.write_new_json(claim_path, claim)
+                executor.write_new_json(submission_path, {"status": "fixture-only"})
+                executor.write_new_json(
+                    attestation_path,
+                    {
+                        "status": executor.GATE_E_CLAIM_ATTESTATION_STATUS,
+                        "claim_sha256": executor.sha_file(claim_path),
+                        "retry_permitted": False,
+                    },
+                )
+
+            child = textwrap.dedent(
+                """\
+                import builtins, sys
+                from pathlib import Path
+                class TorchImportBoundary(Exception):
+                    pass
+                original_import = builtins.__import__
+                def guarded_import(name, *args, **kwargs):
+                    if name == "torch":
+                        raise TorchImportBoundary()
+                    return original_import(name, *args, **kwargs)
+                builtins.__import__ = guarded_import
+                sys.path.insert(0, sys.argv[1])
+                import r3_protocol194_executor as executor
+                executor.GATE_E_ROOT = Path(sys.argv[2])
+                executor.SOURCE_QUALIFICATION = Path(sys.argv[3])
+                if "torch" in sys.modules:
+                    raise SystemExit("torch was imported before the tested entry point")
+                try:
+                    executor.main([executor.GATE_E_CHILD_MODE])
+                except TorchImportBoundary:
+                    if "torch" in sys.modules:
+                        raise SystemExit("torch import escaped the model-free boundary")
+                    print("GATE_E_CLAIM_VALIDATED_BEFORE_FIRST_TORCH_IMPORT")
+                else:
+                    raise SystemExit("Gate E did not reach the first torch import")
+                """
+            )
+            result = subprocess.run(
+                [sys.executable, "-c", child, str(SCRIPTS), str(root), str(qualification_path)],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=20,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("GATE_E_CLAIM_VALIDATED_BEFORE_FIRST_TORCH_IMPORT", result.stdout)
+            self.assertFalse((root / "RUN_STARTED.json").exists())
+
+    def test_gate_e_producer_and_validator_share_parser_accepted_argv(self):
+        argv = executor.gate_e_child_argv()
+        self.assertEqual(argv[-1], executor.GATE_E_CHILD_MODE)
+        self.assertEqual(executor.GATE_E_CHILD_MODE, "gate-e-load-only-child")
+        for function in (
+            executor.gate_e_preflight_and_dispatch,
+            executor.require_gate_e_child_claim,
+        ):
+            tree = ast.parse(inspect.getsource(function))
+            calls = {
+                node.func.id
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            }
+            self.assertIn("gate_e_child_argv", calls, function.__name__)
+
     def test_gate_d_summary_requires_success_and_reads_exact_test_count(self):
         self.assertEqual(executor.parse_unittest_summary("Ran 30 tests in 0.1s\n\nOK\n", 0), 30)
         with self.assertRaisesRegex(RuntimeError, "clean PASS"):

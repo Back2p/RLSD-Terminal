@@ -1,4 +1,40 @@
-# CURRENT TASK — Close Protocol194 Gate E dispatch fail-closed
+# CURRENT TASK — Protocol195 P194 dispatch repair candidate (model-free only)
+
+**Research-line check:** continue the bounded R3 selected19 text-reconstructed
+supervision diagnostic only. The question remains whether the frozen
+demonstrations support one fixed Qwen3-8B seed17 SFT against the same-interface
+BASE. Any eventual finding is single-seed, in-pool, preliminary; the current
+engineering stop is not a learning result.
+
+## Protocol195 candidate task — no model authorization
+
+Protocol194 remains permanently **CLOSED / HARD STOP at Gate E**. Preserve its
+consumed claim and all evidence exactly; do not edit or retry that claim, resume,
+load model weights, create a training authorization, or start SFT. The current
+bounded task is to repair and model-free-test a candidate dispatch path only.
+
+The source audit identified two independent Gate E dispatch defects: the shared
+supervisor rejected the exact non-retryable Protocol194 Gate E claim status
+before writing the submission marker, and both the executor and its child
+validator used `load-only-child` although the executor parser accepts only
+`gate-e-load-only-child`. The candidate repair must keep generic one-shot claim
+semantics unchanged, admit only the exact Gate E claim shape, and derive the
+producer and validator argv from one helper. Self-test sessions must remain in
+the approved Protocol194 namespace.
+
+Candidate implementation and acceptance details are in
+[`docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md`](../docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md).
+Required checks include the real executor CLI through claim validation up to
+the first attempted Torch import, plus the actual supervisor CLI/dispatch code
+against a temporary fake-tmux transport and a harmless dummy child. A passing
+candidate is not Gate E authorization and does not reopen Protocol194.
+
+**Current boundary:** source/test candidate and isolated model-free tests only.
+Do not run `gate-e-preflight`, create any Gate E claim or authorization, invoke
+Torch/Ray/Transformers/vLLM, load weights, or run training/evaluation. Any future
+model load needs a distinct reviewed protocol and separate scoped authorization.
+
+## Protocol194 terminal closeout (historical, immutable)
 
 **Protocol194 is CLOSED / HARD STOP at Gate E.** The single authorized
 `gate-e-preflight` invocation created its immutable load-only claim, then

@@ -25,6 +25,14 @@ import uuid
 from typing import Any
 
 
+GENERIC_DISPATCH_CLAIM_STATUS = "R3_JOB_DISPATCH_CLAIMED"
+GATE_E_DISPATCH_CLAIM_STATUS = "R3_PROTOCOL194_GATE_E_LOAD_ONLY_CLAIMED"
+GATE_E_PROTOCOL = "Protocol194"
+GATE_E_STAGE = "gate-e-load-only"
+GATE_E_JOB_ID = "r3_sft_protocol194_gate_e_load_only"
+GATE_E_SESSION_NAME = "r3_sft_protocol194_gate_e_load_only"
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -82,6 +90,22 @@ def approved_session_name(session_name: str) -> bool:
     return isinstance(session_name, str) and session_name.startswith("r3_sft_protocol194_")
 
 
+def approved_dispatch_claim_status(claim: dict[str, Any]) -> bool:
+    """Accept ordinary jobs or the one exact Protocol194 Gate E claim shape."""
+
+    if claim.get("status") == GENERIC_DISPATCH_CLAIM_STATUS:
+        return True
+    return (
+        claim.get("status") == GATE_E_DISPATCH_CLAIM_STATUS
+        and claim.get("protocol") == GATE_E_PROTOCOL
+        and claim.get("stage") == GATE_E_STAGE
+        and claim.get("job_id") == GATE_E_JOB_ID
+        and claim.get("session_name") == GATE_E_SESSION_NAME
+        and claim.get("retry_permitted") is False
+        and claim.get("resume_permitted") is False
+    )
+
+
 def submit_tmux_supervisor(claim_path: Path, supervisor_path: Path) -> dict[str, Any]:
     """Submit a previously O_EXCL-created claim at most once to tmux.
 
@@ -113,7 +137,7 @@ def submit_tmux_supervisor(claim_path: Path, supervisor_path: Path) -> dict[str,
     }
     if not required.issubset(claim):
         raise RuntimeError(f"dispatch claim lacks fields: {sorted(required - set(claim))}")
-    if claim["status"] != "R3_JOB_DISPATCH_CLAIMED":
+    if not approved_dispatch_claim_status(claim):
         raise RuntimeError("job dispatch claim status is not the required one-shot state")
     job_id = claim["job_id"]
     if not isinstance(job_id, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", job_id) is None:
@@ -214,7 +238,7 @@ def run_claimed_job(claim_path: Path, supervisor_path: Path) -> int:
         raise RuntimeError("dispatch claim or its containing directory must not be a symlink")
     claim_path = claim_path.resolve(strict=True)
     claim = read_json(claim_path)
-    if claim.get("status") != "R3_JOB_DISPATCH_CLAIMED":
+    if not approved_dispatch_claim_status(claim):
         raise RuntimeError("refusing to run without the immutable dispatch claim")
     job_id = claim.get("job_id")
     if not isinstance(job_id, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", job_id) is None:
@@ -440,7 +464,7 @@ def self_test() -> dict[str, Any]:
         root = Path(temp)
         for label, code in (("success", 0), ("nonzero", 23), ("disconnect_reconnect", 0)):
             job_id = f"selftest_{label}_{uuid.uuid4().hex[:10]}"
-            session = f"r3_sft_attempt05_test_{uuid.uuid4().hex[:10]}"
+            session = f"r3_sft_protocol194_selftest_{uuid.uuid4().hex[:10]}"
             marker = root / f"{job_id}.count"
             log = root / f"{job_id}.log"
             claim_path = root / f"{job_id}.claim.json"
@@ -526,7 +550,7 @@ def self_test() -> dict[str, Any]:
         # must make the subsequent call fail before another `new-session`.
         label = "accepted_then_ack_lost"
         job_id = f"selftest_{label}_{uuid.uuid4().hex[:10]}"
-        session = f"r3_sft_attempt05_test_{uuid.uuid4().hex[:10]}"
+        session = f"r3_sft_protocol194_selftest_{uuid.uuid4().hex[:10]}"
         marker = root / f"{job_id}.count"
         log = root / f"{job_id}.log"
         claim_path = root / f"{job_id}.claim.json"
