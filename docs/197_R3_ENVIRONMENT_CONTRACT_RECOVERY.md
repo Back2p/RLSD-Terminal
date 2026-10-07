@@ -7,6 +7,9 @@ The reviewed decision authorizes this independent, conditional recovery without
 another routine Supervisor approval. Protocol196 remains permanently retired;
 its consumed claim and all evidence must remain byte-identical. This document
 is NOT an executable model-call token and does not establish gate PASS.
+The authorized operational source branch is
+`research/r3-protocol197-recovery`; frozen scientific input identity remains
+bound to the separate base commit recorded below and in the manifests.
 
 ## Verified cause, not a scientific result
 
@@ -33,6 +36,11 @@ model-load/forward/generation/update/critic/teacher/endpoint counts were zero.
    verify module origins rather than relying on an incidental shell PYTHONPATH.
 5. Complete fallible command/environment/path checks before READY and claim.
 6. Add executable positive/negative regressions and reseal source/bundle/evidence.
+7. The Gate E parent must bind the exact Python child file path in `argv`; the
+   child must revalidate that argv and every READY mirror field (actual sealed
+   environment, source/model inventories, fresh host/storage records, output
+   roots absent, writable-evidence probe and all pre-load zero counters) before
+   its first torch import.
 
 No numerical helper, model, data, optimizer, loss, precision, batching, seed,
 sampling, checkpoint policy, runtime package version or endpoint changes.
