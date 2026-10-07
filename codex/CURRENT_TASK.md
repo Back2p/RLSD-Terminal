@@ -217,3 +217,57 @@ in the protocol; explicitly retire the old unused endpoint slot. Do not resume
 or reuse P198. A post-claim failure is terminal; no successor authorization.
 Seal the result, label it single-seed/in-pool/preliminary, then STOP. This review
 turn creates no executable authorization and launches no model activity.
+
+### Protocol204 source eligibility and lifecycle errata
+
+The previously mentioned candidate `67950786d70fbd6cc29e410c677feb5ae68589f9`
+is not eligible for execution because it changes Protocol197-pinned sources.
+Keep the P197 files identical to the `e680ba4` lineage and implement this
+recovery only in versioned P204 files. Gate A must prove that exact diff.
+
+Store all review, qualification, and GitHub reverse-verification artifacts in
+the tracked `docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/`
+tree. Do not create the runtime status root until the authorization and binding
+have been committed and reverse-verified and exact authorization installation
+begins. Gate D and later live readiness must invoke the same production
+`prepare(stage, ...)` helper.
+
+The pinned P197 supervisor is the sole writer of canonical dispatch/submission/
+child lifecycle records. P204 verifies its `R3_JOB_TMUX_SUBMITTED` record and
+matching claim hash; it must not rewrite the dispatch file. Its approved tmux
+namespace requires the session prefix `r3_sft_protocol197_`; P204 job IDs and
+all evidence remain P204-specific. The endpoint wrapper writes its own
+`R3_ENDPOINT_SEAL.json`; P204 closeout only compares that file with independent
+validation and never overwrites it. Before endpoint dispatch, validate the
+durable paired40 preflight and READY bindings as specified in Protocol204.
+
+These are engineering/evidence-boundary corrections only. They do not authorize
+any model activity before all fresh Gates A–D and source/server reverse
+verification pass. After that, continue exactly the existing conditional
+one-training/one-endpoint Protocol204 chain, with no retry/resume or unrelated
+experiments.
+
+Gate D must call the same `prepare()` helper as live dispatch and then run the
+pinned-Python two-case, eight-rank CPU torchrun probe under the exact prepared
+dispatch environment. The positive case traverses the real P204 trainer/child
+to the production loader override and stops at an inert sentinel before
+optimizer construction. The negative environment-tampering case must reject
+before torch/Transformers imports. Forward, generation, optimizer, backward,
+endpoint evaluation and CUDA-init tripwires must remain zero. Bind the source,
+environment and normalized dispatch-template hashes; retain every rank record,
+loader attestation and test log in a closed-world inventory and include the
+full tree in GitHub reverse verification. Gates A-D and exact GitHub/server
+verification are required before any machine authorization; there is no retry
+or resume after a production claim.
+
+Gate-B model-free pytest evidence is attempt-scoped and append-only. Each run
+must fsync a unique start record and retain its complete output, exit status,
+summary or timeout/error details. Failed pre-claim tests may be repaired and
+rerun only in a fresh attempt directory; never overwrite/delete attempts. A
+Gate-B PASS exists only after all discovered tests pass with zero skips,
+failures, and errors, and it binds the successful attempt's start/output
+hashes. Record the exact environment digest plus a credential-redacted map.
+The source reverse-verification file list must include Gate A/B and every
+Gate-B attempt file. The Gate-D reverse-verification list must include Gates
+A-D, the source receipt, all Gate-B attempt files, and the complete Gate-D
+probe/log tree before authorization can be sealed.

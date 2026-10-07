@@ -15,7 +15,10 @@ single-seed, in-pool preliminary diagnostic. No R4 or new experiment is included
 
 ## Reviewed facts and limits
 
-- Candidate repair commit: `67950786d70fbd6cc29e410c677feb5ae68589f9`.
+- Previously reviewed candidate repair commit:
+  `67950786d70fbd6cc29e410c677feb5ae68589f9` (historical candidate only; it
+  modifies Protocol197-pinned files and is therefore **not eligible** for the
+  Protocol204 execution branch).
 - Retired attempt evidence commit: `e680ba41a4a7770f90c4cb39c63750786c2fbe14`.
 - GitHub research branch observed during this review: the same `e680ba41...`.
 - GitHub main observed: `ff0b7d9c29677f00e2ee6d634c2b17c5460ed285`.
@@ -169,3 +172,94 @@ the result and STOP at `R3_SELECTED19_U15_AND_PAIRED40_SEALED`.
 Pending/absent evaluation stays NOT AVAILABLE. No R4, extra seeds, credit arms,
 blind, Terminal-Bench, cleanup or unrelated process changes. No further human
 confirmation is needed within these conditions; a hard blocker ends execution.
+
+## Protocol204 implementation errata — isolated overlays and evidence lifecycle
+
+The 6795078 candidate is rejected for execution because its five-file diff
+changes Protocol197-pinned runtime sources. The authorized recovery must keep
+the Protocol197 source blobs byte-identical to the `e680ba4` lineage and add
+Protocol204-only source files instead. Any implementation that edits a pinned
+P197 file fails Gate A and must not be copied to the server or used to authorize
+execution.
+
+Protocol204 operational review and qualification records, including Gates A–D,
+source/GitHub reverse-verification receipts, machine authorization, and its
+binding, are stored under the tracked repository evidence directory
+`docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/`.
+The runtime status directory
+`/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008`
+must remain absent through Gate D. It may be created only after the machine
+authorization bytes and reverse-verification receipt have been committed and
+verified, when the exact authorization is installed.
+
+Gate D and both live readiness checks call the same `prepare(stage, ...)`
+production helper. It performs the exact source/input, host/process/GPU/disk,
+cache, import-path, argv/environment and output-root checks. Gate D is allowed
+to persist only diagnostic qualification evidence; it must not create the
+runtime status root, READY, claim, dispatch, run root, model object or model
+activity. The production training adapter is a Protocol204-only file. Its
+numerical batch/update/loss/export statements must be AST-compared to the
+unchanged Protocol197 trainer, with only protocol metadata and output/status
+path bindings differing.
+
+The Protocol204 executor exposes independent `gate-a`, `gate-b`, `gate-c`, and
+`gate-d` modes so each receipt is produced only after its own check. Gate D
+first calls the same `prepare("training", require_status_root_absent=True)`
+used by live dispatch, then runs the pinned-Python eight-rank probe under the
+exact prepared dispatch environment. One eight-rank case enters the real
+Protocol204 `training_child()` and real Protocol204 training adapter, invokes
+the production model-loader override/attestation path, and stops at a test
+sentinel before optimizer construction. Its sentinel loader contains no model-
+weight file read and returns an inert model object. Forward, generation, AdamW
+construction, optimizer step, backward, endpoint evaluation, and CUDA
+initialization are instrumented tripwires and must remain untouched. A second
+eight-rank case tampers with a bound environment variable and must be rejected
+before importing torch or Transformers and before the loader boundary. The
+probe independently binds source hashes, the canonical dispatch environment,
+and normalized dispatch-template hash to the Gate-D `prepare` output. All
+per-rank records, production loader attestations, fixture inputs, stdout/stderr,
+and a closed-world probe-tree inventory are retained and included in the
+GitHub reverse-verification file list. If the probe or its evidence-tree check
+fails, no Gate-D PASS is written and no machine authorization can be sealed.
+
+The pinned Protocol197 supervisor is the sole writer of the canonical
+`<job_id>.dispatch.json`, submission marker, child log and exit record. The
+Protocol204 dispatcher creates the exclusive claim and pre-dispatch claim
+attestation, calls the supervisor once, then verifies (rather than rewrites)
+the supervisor's result. Child validation requires the supervisor's actual
+`R3_JOB_TMUX_SUBMITTED` result and matching claim hash. The pinned supervisor
+accepts only the `r3_sft_protocol197_` tmux session namespace, so P204 job IDs
+remain Protocol204-specific while its two session names use the required
+`r3_sft_protocol197_protocol204_...` prefix.
+
+The endpoint wrapper itself writes `R3_ENDPOINT_SEAL.json` after successful
+validation. Protocol204 closeout must compare that existing seal to the
+independently revalidated seal and must never attempt to replace it. Before
+endpoint dispatch, the READY record must bind the exact model-free preflight,
+paired40 manifest hash, completed U15 training seal, zero evaluation-side
+training/critic/teacher counters, and an absent endpoint root.
+
+These errata change no scientific input or training/evaluation parameter.
+They are source/evidence lifecycle requirements and must be included in the
+fresh Gate A/B qualification and exact GitHub/server byte verification.
+
+### Gate B retry-safe evidence contract
+
+Each Gate-B invocation creates a new exclusive attempt directory, fsyncs an
+`attempt_started.json` binding before pytest, and retains stdout/stderr, exit
+status, parsed summary (when present), and timeout/launch-error details in
+that attempt. A failed or timed-out attempt does not create the final Gate-B
+PASS record and does not block a later model-free qualification attempt; no
+prior attempt may be overwritten or deleted. The final Gate-B record is
+created only after the complete discovered suite passes with zero skips,
+failures, and errors, and binds the successful attempt's start/output hashes.
+The exact test environment SHA256 is retained with a redacted value map so
+credentials are not published.
+
+The source GitHub reverse-verification receipt covers all qualified P204/P197
+source blobs, Gate-A and Gate-B attestations, and every file present in the
+Gate-B attempt tree. Before Gate D can qualify machine authorization, its
+GitHub reverse-verification receipt additionally covers Gate A–D, the source
+reverse-verification receipt, all Gate-B attempt files, Gate-D logs, and the
+closed-world eight-rank probe tree. Both successful and failed model-free test
+attempts are therefore included in the immutable publication record.

@@ -1,7 +1,7 @@
 {
   "status": "R3_PROTOCOL204_REVIEW_AND_CONDITIONAL_REPLACEMENT_AUTHORIZED",
   "protocol": "Protocol204",
-  "protocol_sha256": "0e64de7af454a7c422fe378ccb507ffff111934a2dc9d5c8b12fc72c1ef5d0e6",
+  "protocol_sha256": "81893941014786cc034805d49d7e97449bae832e3d1228cc83c34c2f9ac1906d",
   "authority": "User requested review and next authorization after Protocol198 retirement",
   "candidate_commit": "67950786d70fbd6cc29e410c677feb5ae68589f9",
   "retired_evidence_commit": "e680ba41a4a7770f90c4cb39c63750786c2fbe14",
