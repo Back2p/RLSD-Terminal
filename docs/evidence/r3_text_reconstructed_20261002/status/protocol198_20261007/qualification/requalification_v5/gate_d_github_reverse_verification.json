@@ -1,0 +1,35 @@
+{
+  "branch": "research/r3-protocol197-recovery",
+  "created_utc": "2026-10-07T13:44:49.121646+00:00",
+  "fetch_stdout": "",
+  "file_paths": [
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/original_gate_e_file_inventory.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/model_free_suite_attestation.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/model_free_suite_output.txt",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/source_qualification.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/source_delta_audit.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/carry_forward_certificate.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_e_closeout_github_reverse_verification.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_d_live_premodel_preflight.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_d_live_premodel_preflight_output.json"
+  ],
+  "file_sha256": {
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/carry_forward_certificate.json": "34a1def0a2ecf70b6b63aa26e5e513ab197f51138744d3e6826718487e7246ef",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_d_live_premodel_preflight.json": "ba4945714324ec6804e12470438b9a5b8a5a9a54b0d0a7f25d4b408f9193dc2f",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_d_live_premodel_preflight_output.json": "30f3eba49ca1b2df07adbad5e115a6e184708beff80050e0cffc5009c747ed3d",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_e_closeout_github_reverse_verification.json": "daf741757d871d0dded5440bb1b496caa29ffe733d979453bb39e5a81939d92e",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/model_free_suite_attestation.json": "433573df15f5f6e611551982568d94ab3ae0614ddbaa413ad72e4f7d12edbc61",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/model_free_suite_output.txt": "a578ac52258d5fbeb19c353995ff5216e7e7d4cb737a8620665a85d4fa4e3333",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/original_gate_e_file_inventory.json": "f28ce0ac8baf0be28b879534bf774a7a866aecefc9820b2743c3d35073e8c87f",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/source_delta_audit.json": "fab2653fc0c32b8a17e95b0a3386c678b6a1a4316441439615b6719241492795",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/source_qualification.json": "4084dde7da170113161fcca14787134921f4abec275e66cce3b107453cf2c7cd"
+  },
+  "local_head_at_verification": "197eb375249d3fd428d647477e79e4586cadc4cf",
+  "protocol": "Protocol198",
+  "remote_ref": "refs/remotes/origin/research/r3-protocol197-recovery",
+  "repository": "git@github.com:Back2p/RLSD-Terminal.git",
+  "stage": "protocol198-gate-d",
+  "status": "R3_PROTOCOL198_GATE_D_GITHUB_REVERSE_VERIFIED",
+  "verification_method": "fetch GitHub branch; compare every listed git blob byte-for-byte with local evidence",
+  "verified_commit": "197eb375249d3fd428d647477e79e4586cadc4cf"
+}
