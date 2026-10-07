@@ -10,6 +10,7 @@ from typing import Any
 from .r3_fsdp_wrap import (
     qwen3_attention_mlp_classes,
     wrap_qwen3_for_protocol194_fsdp,
+    wrap_qwen3_for_protocol196_fsdp,
 )
 
 EXPECTED_QWEN3_RMSNORM_SOURCE_SHA256 = (
@@ -103,4 +104,51 @@ def load_and_wrap_qwen3_for_protocol194(
     del model
     if inventory["qwen3_attention_units"] != 36 or inventory["qwen3_mlp_units"] != 36:
         raise RuntimeError(f"Protocol194 FSDP wrap inventory mismatch: {inventory}")
+    return fsdp_model, inventory
+
+
+def load_qwen3_for_protocol196(
+    auto_model_class: Any,
+    model_path: str | Path,
+    *,
+    torch_module: Any,
+) -> Any:
+    """Protocol196 namespace alias for the unchanged, qualified Qwen3 loader."""
+
+    return load_qwen3_for_protocol194(
+        auto_model_class,
+        model_path,
+        torch_module=torch_module,
+    )
+
+
+def load_and_wrap_qwen3_for_protocol196(
+    auto_model_class: Any,
+    model_path: str | Path,
+    *,
+    torch_module: Any,
+    device_id: Any,
+) -> tuple[Any, dict[str, Any]]:
+    """Use Protocol196 names while preserving the exact qualified model path."""
+
+    model = load_qwen3_for_protocol196(
+        auto_model_class,
+        model_path,
+        torch_module=torch_module,
+    )
+    wrap_classes = qwen3_attention_mlp_classes(model)
+    attention_count = sum(
+        1 for layer in model.model.layers if type(layer.self_attn) in wrap_classes
+    )
+    mlp_count = sum(1 for layer in model.model.layers if type(layer.mlp) in wrap_classes)
+    fsdp_model = wrap_qwen3_for_protocol196_fsdp(model, device_id=device_id)
+    inventory = {
+        "qwen3_decoder_layers": 36,
+        "qwen3_attention_units": attention_count,
+        "qwen3_mlp_units": mlp_count,
+        "wrap_class_names": sorted(cls.__name__ for cls in wrap_classes),
+    }
+    del model
+    if inventory["qwen3_attention_units"] != 36 or inventory["qwen3_mlp_units"] != 36:
+        raise RuntimeError(f"Protocol196 FSDP wrap inventory mismatch: {inventory}")
     return fsdp_model, inventory

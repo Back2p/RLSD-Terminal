@@ -81,3 +81,9 @@ def wrap_qwen3_for_protocol194_fsdp(model: Any, *, device_id: Any) -> Any:
         use_orig_params=True,
         limit_all_gathers=True,
     )
+
+
+def wrap_qwen3_for_protocol196_fsdp(model: Any, *, device_id: Any) -> Any:
+    """Protocol196 namespace alias for the unchanged qualified FSDP topology."""
+
+    return wrap_qwen3_for_protocol194_fsdp(model, device_id=device_id)
