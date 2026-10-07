@@ -194,3 +194,26 @@ At this iteration's start, no P198 training authorization or production claim
 exists; all model-related counters remain zero. After a successful seal,
 continue the existing Protocol198 sequence without another approval request,
 but retain the one-dispatch/no-retry/no-resume boundary.
+
+## Protocol204 addendum — current review-authorized next task
+
+Protocol198 is CLOSED: its training claim was consumed, and the child failed
+before weight loading on unbound TORCHINDUCTOR_CACHE_DIR. Preserve the exact
+e680ba4 evidence and all historical claims. The older pending-state text above
+is historical and grants no further P198 dispatch.
+
+The user's new review/authorization request grants the conditional replacement
+defined in [Protocol204](../docs/204_R3_BOOTSTRAP_REVIEW_AND_CONDITIONAL_REPLACEMENT.md).
+Candidate repair is 67950786d70fbd6cc29e410c677feb5ae68589f9. First complete
+Gates A–D, including full P197/P198/new tests, durable eight-rank evidence,
+actual-child loader-boundary interception, source/science parity, cache safety,
+GitHub reverse verification and fresh live preparation. Existing 56-test output
+does not itself qualify the new execution. All four gates currently PENDING.
+
+After all gates and exact GitHub/server verification, automatically seal one
+P204 machine authorization, verify/install it, and perform one fresh selected19
+U15 training then one frozen paired40 endpoint. Use only P204 identities listed
+in the protocol; explicitly retire the old unused endpoint slot. Do not resume
+or reuse P198. A post-claim failure is terminal; no successor authorization.
+Seal the result, label it single-seed/in-pool/preliminary, then STOP. This review
+turn creates no executable authorization and launches no model activity.

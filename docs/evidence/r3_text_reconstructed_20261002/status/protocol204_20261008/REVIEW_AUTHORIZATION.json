@@ -1,0 +1,18 @@
+{
+  "status": "R3_PROTOCOL204_REVIEW_AND_CONDITIONAL_REPLACEMENT_AUTHORIZED",
+  "protocol": "Protocol204",
+  "protocol_sha256": "0e64de7af454a7c422fe378ccb507ffff111934a2dc9d5c8b12fc72c1ef5d0e6",
+  "authority": "User requested review and next authorization after Protocol198 retirement",
+  "candidate_commit": "67950786d70fbd6cc29e410c677feb5ae68589f9",
+  "retired_evidence_commit": "e680ba41a4a7770f90c4cb39c63750786c2fbe14",
+  "retired_training_claim_sha256": "da1bf995b30145319178165caf12aa7ea53bbf8ed3722f3c3fee98876dafb834",
+  "executable_model_call_authorization": false,
+  "gates": {"A": "PENDING", "B": "PENDING", "C": "PENDING", "D": "PENDING"},
+  "conditional_budget": {"training_dispatches": 1, "endpoint_dispatches": 1},
+  "resume_allowed": false,
+  "post_claim_retry_allowed": false,
+  "automatic_successor_authorization_allowed": false,
+  "gate_e_repetition_allowed": false,
+  "automatic_progression_after_all_gates_and_reverse_verification": true,
+  "completion": "R3_SELECTED19_U15_AND_PAIRED40_SEALED"
+}
