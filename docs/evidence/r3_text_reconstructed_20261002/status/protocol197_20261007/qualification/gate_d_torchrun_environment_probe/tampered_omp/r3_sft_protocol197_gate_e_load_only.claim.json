@@ -1,0 +1,75 @@
+{
+  "allowed_model_actions": [
+    "load_exact_qwen3_8b_weights_on_eight_ranks"
+  ],
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/rlsd_terminal_protocol197_20261007_cf30c1c9/scripts/r3_protocol197_executor.py",
+    "gate-e-load-only-child"
+  ],
+  "created_utc": "fixture",
+  "cwd": "/mnt/data/ywj/rlsd_terminal_protocol197_20261007_cf30c1c9",
+  "dispatch_result_path": "/tmp/r3-p197-env-audit-1926185-1791363816021934522/tampered_omp/r3_sft_protocol197_gate_e_load_only.dispatch.json",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "/mnt/data/ywj/rlsd_terminal_protocol197_20261007_cf30c1c9/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/rlsd_terminal_protocol197_20261007_cf30c1c9/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL197_CLAIM_PATH": "/tmp/r3-p197-env-audit-1926185-1791363816021934522/tampered_omp/r3_sft_protocol197_gate_e_load_only.claim.json",
+    "R3_PROTOCOL197_GATE_E_ROOT": "/tmp/r3-p197-env-audit-1926185-1791363816021934522/tampered_omp",
+    "R3_PROTOCOL197_JOB_ID": "r3_sft_protocol197_gate_e_load_only",
+    "R3_PROTOCOL197_SOURCE_QUALIFICATION_SHA256": "82cf02fd78a7df96172fc321edf2c66a460f359f92a64adb0ea4dd4038b469fa",
+    "R3_PROTOCOL197_STAGE": "gate-e-load-only",
+    "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+  },
+  "environment_sha256": "b270281f62a91cf29d16b40fe3c3049dc258d97d64e3a817f99414da0bc7aaa7",
+  "forbidden_model_actions": [
+    "forward",
+    "generation",
+    "optimizer",
+    "endpoint"
+  ],
+  "fresh_host_audit": {
+    "fixture": "host-audit"
+  },
+  "frozen_training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+  "frozen_training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
+  "job_id": "r3_sft_protocol197_gate_e_load_only",
+  "model_file_inventory_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+  "preserved_prior_closed_evidence_sha256": {
+    "fixture": "prior-closed"
+  },
+  "preserved_protocol193_evidence_sha256": {
+    "fixture": "p193"
+  },
+  "protocol": "Protocol197",
+  "ready_attestation_sha256": "a2c4e4928822df1d18a09eecffdd5b4aa4d7b710c05d75e787a05ce55de4e785",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "session_name": "r3_sft_protocol197_gate_e_load_only",
+  "source_bindings": {
+    "fixture": "bound"
+  },
+  "source_commit": "fixture-commit",
+  "source_qualification_sha256": "82cf02fd78a7df96172fc321edf2c66a460f359f92a64adb0ea4dd4038b469fa",
+  "stage": "gate-e-load-only",
+  "status": "R3_PROTOCOL197_GATE_E_LOAD_ONLY_CLAIMED",
+  "stdout_stderr_log": "/tmp/r3-p197-env-audit-1926185-1791363816021934522/tampered_omp/r3_sft_protocol197_gate_e_load_only.stdout_stderr.log",
+  "storage_estimate": {
+    "fixture": "storage-estimate"
+  },
+  "supervisor_sha256": "b7ebe704983a77b7729bd8c7208a874f50e101a255261ea61bea60d306f6d0ad"
+}

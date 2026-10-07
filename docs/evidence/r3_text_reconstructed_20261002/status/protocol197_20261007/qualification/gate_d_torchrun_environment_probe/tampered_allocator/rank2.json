@@ -1,0 +1,28 @@
+{
+  "actual_allocator": "max_split_size_mb:64",
+  "actual_omp_num_threads": "1",
+  "actual_torch_nccl_async_error_handling": "1",
+  "case": "tampered_allocator",
+  "critic_calls": 0,
+  "cuda_visible_devices": "",
+  "endpoint_trajectories": 0,
+  "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+  "generation_requests": 0,
+  "model_forwards": 0,
+  "model_weight_loads": 0,
+  "observed": "REJECT_ENVIRONMENT_MISMATCH",
+  "optimizer_updates": 0,
+  "rank": 2,
+  "teacher_forwards": 0,
+  "torchrun_metadata": {
+    "GROUP_RANK": "0",
+    "GROUP_WORLD_SIZE": "1",
+    "ROLE_NAME": "default",
+    "ROLE_RANK": "2",
+    "ROLE_WORLD_SIZE": "8",
+    "TORCHELASTIC_MAX_RESTARTS": "0",
+    "TORCHELASTIC_RESTART_COUNT": "0"
+  },
+  "worker_forbidden_imports": [],
+  "world_size": 8
+}
