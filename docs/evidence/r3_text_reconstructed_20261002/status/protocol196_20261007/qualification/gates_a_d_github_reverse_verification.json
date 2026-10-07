@@ -1,0 +1,33 @@
+{
+  "branch": "research/r3-protocol196-execution",
+  "created_utc": "2026-10-07T07:03:13.167634+00:00",
+  "fetch_stdout": "",
+  "file_paths": [
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/source_qualification_v3.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal_output.txt",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_c_qwen3_meta_wrap_audit_final_source.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_c_qwen3_meta_wrap_audit_output.txt",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_d_exact_source_test_attestation_v3.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_d_exact_source_test_output_v3.txt",
+    "docs/196_R3_SELECTED19_SFT_U15_PAIRED40_EXECUTION.md"
+  ],
+  "file_sha256": {
+    "docs/196_R3_SELECTED19_SFT_U15_PAIRED40_EXECUTION.md": "13f12522796147e95f047937542ee1a66bee86080edf68220b9630536530f524",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal.json": "ac3d8d90b1f5c58557485528d34ce99dd32877ae9bdc825e5c848d5bd7b46d4b",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal_output.txt": "af725c4db41134f5f3038194537c4f7f04fc3e923a5e27363e22e675b71df21e",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_c_qwen3_meta_wrap_audit_final_source.json": "4bbf598d64db7160eccbe01ca17bf6bd4e7923739f15b115c1f97e8ad625d888",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_c_qwen3_meta_wrap_audit_output.txt": "f82e2f0d73a1250592bc71113d3e2552871d13797410a5f25a9067542ffbceca",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_d_exact_source_test_attestation_v3.json": "eaf4d13426c18fb63e793cc1504a77f964baf9f83568b870c9b2fc26c36adf57",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/gate_d_exact_source_test_output_v3.txt": "b2d5943b629ac2c171e46d52aafa7ecab4ca9586e9f06ecd249ecfac48ebbc8c",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol196_20261007/qualification/source_qualification_v3.json": "7b136783309f7ea98c8c9eec88e401daf38980163141c52a776958ea1fe97c4d"
+  },
+  "local_head_at_verification": "c548e890cb101a9fa0b495c0a31bfdfbe5782ee8",
+  "protocol": "Protocol196",
+  "remote_ref": "refs/remotes/origin/research/r3-protocol196-execution",
+  "repository": "git@github.com:Back2p/RLSD-Terminal.git",
+  "stage": "gates-a-d",
+  "status": "R3_PROTOCOL196_GATES_A_D_GITHUB_REVERSE_VERIFIED",
+  "verification_method": "fetch GitHub branch; compare every listed git blob byte-for-byte with local evidence",
+  "verified_commit": "c548e890cb101a9fa0b495c0a31bfdfbe5782ee8"
+}
