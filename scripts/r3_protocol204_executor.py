@@ -55,16 +55,17 @@ AUTH_EVIDENCE = AUTH_EVIDENCE_ROOT / "R3_PROTOCOL204_MODEL_CALL_AUTHORIZED.json"
 AUTH_BINDING_EVIDENCE = AUTH_EVIDENCE_ROOT / "training_execution_binding.json"
 AUTH_SEAL_EVIDENCE = AUTH_EVIDENCE_ROOT / "machine_authorization_seal_attestation.json"
 GATE_ROOT = AUTH_EVIDENCE_ROOT / "qualification"
-GATE_A = GATE_ROOT / "gate_a_source_input_audit.json"
-GATE_B = GATE_ROOT / "gate_b_model_free_suite_attestation.json"
-GATE_B_ATTEMPTS = GATE_ROOT / "gate_b_attempts"
-GATE_C = GATE_ROOT / "gate_c_github_reverse_verification.json"
-GATE_D = GATE_ROOT / "gate_d_ready_to_train.json"
-GATE_D_LOG = GATE_ROOT / "gate_d_live_preflight_output.json"
+QUALIFICATION_ITERATION_ROOT = GATE_ROOT / "iterations" / "gate_d_environment_template_alias_fix_20261008"
+GATE_A = QUALIFICATION_ITERATION_ROOT / "gate_a_source_input_audit.json"
+GATE_B = QUALIFICATION_ITERATION_ROOT / "gate_b_model_free_suite_attestation.json"
+GATE_B_ATTEMPTS = QUALIFICATION_ITERATION_ROOT / "gate_b_attempts"
+GATE_C = QUALIFICATION_ITERATION_ROOT / "gate_c_github_reverse_verification.json"
+GATE_D = QUALIFICATION_ITERATION_ROOT / "gate_d_ready_to_train.json"
+GATE_D_LOG = QUALIFICATION_ITERATION_ROOT / "gate_d_live_preflight_output.json"
 TRAINING_CHILD_PROBE = REPO_ROOT / "tests/probes/r3_protocol204_training_child_probe.py"
-SOURCE_REVERSE = GATE_ROOT / "source_github_reverse_verification.json"
-GATE_D_REVERSE = GATE_ROOT / "gate_d_github_reverse_verification.json"
-AUTH_REVERSE = GATE_ROOT / "authorization_github_reverse_verification.json"
+SOURCE_REVERSE = QUALIFICATION_ITERATION_ROOT / "source_github_reverse_verification.json"
+GATE_D_REVERSE = QUALIFICATION_ITERATION_ROOT / "gate_d_github_reverse_verification.json"
+AUTH_REVERSE = QUALIFICATION_ITERATION_ROOT / "authorization_github_reverse_verification.json"
 TRAIN_READY = STATUS_ROOT / "READY_TO_TRAIN.json"
 ENDPOINT_READY = STATUS_ROOT / "READY_TO_ENDPOINT.json"
 TRAIN_CLAIM = STATUS_ROOT / f"{TRAIN_JOB}.claim.json"
@@ -407,6 +408,9 @@ def dispatch_spec(stage: str, authorization_sha256: str, binding_sha256: str, p1
 
 def normalized_dispatch_template(spec: dict[str, Any]) -> dict[str, Any]:
     value = {key: spec[key] for key in ("stage", "job_id", "session_name", "argv", "cwd", "environment")}
+    # Environment is nested and otherwise aliases the production dispatch spec.
+    # Redacting the template must never mutate the exact environment sent to a child.
+    value["environment"] = dict(spec["environment"])
     value["claim_path"] = str(spec["claim_path"])
     value["dispatch_path"] = str(spec["dispatch_path"])
     value["log_path"] = str(spec["log_path"])
@@ -663,7 +667,7 @@ def write_gate_a() -> dict[str, Any]:
         "teacher_forwards": 0,
         "endpoint_trajectories": 0,
     }
-    GATE_ROOT.mkdir(parents=True, exist_ok=True)
+    GATE_A.parent.mkdir(parents=True, exist_ok=True)
     write_new_json(GATE_A, payload)
     return payload
 
@@ -829,7 +833,7 @@ def write_gate_c() -> dict[str, Any]:
         "teacher_forwards": 0,
         "endpoint_trajectories": 0,
     }
-    GATE_ROOT.mkdir(parents=True, exist_ok=True)
+    GATE_C.parent.mkdir(parents=True, exist_ok=True)
     write_new_json(GATE_C, payload)
     return payload
 
@@ -902,7 +906,8 @@ def write_gate_d() -> dict[str, Any]:
     require_source_reverse_verification()
     prepared = prepare("training", require_status_root_absent=True)
     GATE_ROOT.mkdir(parents=True, exist_ok=True)
-    probe_root = GATE_ROOT / f"gate_d_training_child_probe_{time.time_ns()}"
+    GATE_D.parent.mkdir(parents=True, exist_ok=True)
+    probe_root = GATE_D.parent / f"gate_d_training_child_probe_{time.time_ns()}"
     if probe_root.exists() or probe_root.is_symlink():
         raise FileExistsError(f"Protocol204 Gate D probe evidence collision: {probe_root}")
     probe_argv = [

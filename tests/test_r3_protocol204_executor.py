@@ -207,6 +207,75 @@ class Protocol204ExecutorTests(unittest.TestCase):
         self.assertIn("live_host_audit(stage)", prepare_source)
         self.assertIn("dispatch_spec(stage", prepare_source)
 
+    def test_prepare_keeps_exact_child_environment_when_normalizing_template(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            p197_executor = types.SimpleNamespace(
+                safe_job_environment=lambda: {"PATH": "/usr/bin"},
+                SUPERVISOR_PATH=root / "supervisor.py",
+            )
+            status_root = root / "status"
+            train_root = root / "training"
+            endpoint_root = root / "endpoint"
+            absent_paths = {
+                name: root / name
+                for name in (
+                    "train-claim", "train-dispatch", "train-log", "train-submission",
+                    "endpoint-claim", "endpoint-dispatch", "endpoint-log", "endpoint-submission",
+                )
+            }
+            host_audit = {
+                "host": executor.EXPECTED_HOST,
+                "gpus": [],
+                "related_processes": [],
+                "disk_free_bytes": 0,
+                "disk_reserve_bytes": 0,
+                "disk_projected_free_bytes": 0,
+                "disk_guard_bytes": 0,
+                "training_root_absent": True,
+                "endpoint_root_absent": True,
+            }
+            with (
+                patch.object(executor, "require_model_free_imports"),
+                patch.object(
+                    executor,
+                    "load_runtime_modules",
+                    return_value=(p197_executor, object(), object(), object(), object()),
+                ),
+                patch.object(executor, "p198_binding", return_value={}),
+                patch.object(executor, "input_hashes", return_value=({}, {})),
+                patch.object(executor, "source_hashes", return_value={}),
+                patch.object(executor, "validate_torchinductor_cache_path", return_value={}),
+                patch.object(executor, "live_host_audit", return_value=host_audit),
+                patch.object(executor, "STATUS_ROOT", status_root),
+                patch.object(executor, "TRAIN_ROOT", train_root),
+                patch.object(executor, "ENDPOINT_ROOT", endpoint_root),
+                patch.object(executor, "TRAIN_CLAIM", absent_paths["train-claim"]),
+                patch.object(executor, "TRAIN_DISPATCH", absent_paths["train-dispatch"]),
+                patch.object(executor, "TRAIN_LOG", absent_paths["train-log"]),
+                patch.object(executor, "TRAIN_SUBMISSION", absent_paths["train-submission"]),
+                patch.object(executor, "ENDPOINT_CLAIM", absent_paths["endpoint-claim"]),
+                patch.object(executor, "ENDPOINT_DISPATCH", absent_paths["endpoint-dispatch"]),
+                patch.object(executor, "ENDPOINT_LOG", absent_paths["endpoint-log"]),
+                patch.object(executor, "ENDPOINT_SUBMISSION", absent_paths["endpoint-submission"]),
+            ):
+                prepared = executor.prepare("training", require_status_root_absent=True)
+            environment = prepared["dispatch_spec"]["environment"]
+            self.assertEqual(environment["R3_PROTOCOL204_AUTHORIZATION_SHA256"], executor.P204_ZERO)
+            self.assertEqual(environment["R3_PROTOCOL204_EXECUTION_BINDING_SHA256"], executor.P204_ZERO)
+            self.assertEqual(
+                prepared["dispatch_template"]["environment"]["R3_PROTOCOL204_AUTHORIZATION_SHA256"],
+                "<AUTHORIZATION_SHA256>",
+            )
+            self.assertEqual(
+                prepared["dispatch_template"]["environment"]["R3_PROTOCOL204_EXECUTION_BINDING_SHA256"],
+                "<EXECUTION_BINDING_SHA256>",
+            )
+            self.assertIsNot(environment, prepared["dispatch_template"]["environment"])
+            self.assertFalse(status_root.exists())
+            self.assertFalse(train_root.exists())
+            self.assertFalse(endpoint_root.exists())
+
     def test_gate_d_probe_tree_is_closed_world_and_includes_every_rank_artifact(self):
         with temporary_directory() as directory:
             repo_root = Path(directory) / "repo"

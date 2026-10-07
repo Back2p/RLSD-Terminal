@@ -271,3 +271,27 @@ The source reverse-verification file list must include Gate A/B and every
 Gate-B attempt file. The Gate-D reverse-verification list must include Gates
 A-D, the source receipt, all Gate-B attempt files, and the complete Gate-D
 probe/log tree before authorization can be sealed.
+
+### Current execution update — Gate-D template alias repair (2026-10-08)
+
+Two Gate-D attempts stopped before torchrun/model behavior. Preserve both
+attempts and their complete logs. The first was contaminated by a concurrent
+diagnostic process matching the strict process inventory; the second exposed
+an in-scope model-free bug: `normalized_dispatch_template()` shallow-copied the
+dispatch spec, then replaced two nested environment values with display
+placeholders. This mutated the exact environment returned by `prepare()`, so
+the child correctly rejected the placeholder values against its reconstructed
+64-character zero bindings. The failure is in evidence/template isolation,
+not host drift or model/runtime behavior.
+
+The repair may only make the normalized template's nested environment an
+independent copy and add an executable regression through `prepare()`. Do not
+change the authorization values, environment contract, launcher, trainer,
+scientific inputs, or one-shot rules. Re-run fresh Gates A-C and Gate D against
+the repaired exact bytes. Store this qualification in the append-only
+`qualification/iterations/gate_d_environment_template_alias_fix_20261008/`
+tree; never overwrite the original Gate A-C records, either failed Gate-D
+probe, or any earlier evidence. Requalify and reverse-verify the complete new
+source/test/evidence bytes before any machine authorization is created. Until
+all new Gates A-D and reverse verification pass, model and training activity
+must remain zero and no authorization/claim/run root may be created.
