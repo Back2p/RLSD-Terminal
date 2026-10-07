@@ -55,7 +55,7 @@ AUTH_EVIDENCE = AUTH_EVIDENCE_ROOT / "R3_PROTOCOL204_MODEL_CALL_AUTHORIZED.json"
 AUTH_BINDING_EVIDENCE = AUTH_EVIDENCE_ROOT / "training_execution_binding.json"
 AUTH_SEAL_EVIDENCE = AUTH_EVIDENCE_ROOT / "machine_authorization_seal_attestation.json"
 GATE_ROOT = AUTH_EVIDENCE_ROOT / "qualification"
-QUALIFICATION_ITERATION_ROOT = GATE_ROOT / "iterations" / "gate_d_probe_shared_fixture_race_fix_20261008"
+QUALIFICATION_ITERATION_ROOT = GATE_ROOT / "iterations" / "gate_d_dispatch_hash_fixture_fix_20261008"
 GATE_A = QUALIFICATION_ITERATION_ROOT / "gate_a_source_input_audit.json"
 GATE_B = QUALIFICATION_ITERATION_ROOT / "gate_b_model_free_suite_attestation.json"
 GATE_B_ATTEMPTS = QUALIFICATION_ITERATION_ROOT / "gate_b_attempts"
@@ -561,6 +561,9 @@ def gate_d_probe_relative_paths(probe_root: Path) -> set[str]:
             expected.add(f"{case_root}/paired_manifest.json")
             expected.add(f"{case_root}/base_endpoint_summary.json")
             expected.add(f"{case_root}/base_endpoint_seal.json")
+            expected.add(f"{case_root}/status-placeholder/training.claim.json")
+            expected.add(f"{case_root}/status-placeholder/training.authorization.json")
+            expected.add(f"{case_root}/status-placeholder/training.execution_binding.json")
     return expected
 
 

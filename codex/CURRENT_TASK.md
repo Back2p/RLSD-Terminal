@@ -340,3 +340,34 @@ new gates and reverse verification pass, model activity must remain zero and
 no authorization, claim, or production output root may be created. After a
 successful qualification, continue only the existing conditional Protocol204
 sequence; a post-claim failure remains terminal with no retry or resume.
+
+### Current execution update — Gate-D dispatch-hash fixture closure (2026-10-08)
+
+The shared-fixture repair removed the eight-rank `FileExistsError`: all eight
+positive-case ranks read the parent-created endpoint fixtures. The next Gate D
+then stopped before the loader boundary because the probe evaluated
+`sha_file(TRAIN_CLAIM)` while constructing inert `dispatch_evidence`, but the
+real production claim path is correctly absent before authorization. All eight
+rank records report this missing claim file; CUDA was not initialized, no target
+weight file was read, and model/generation/update/critic/teacher/evaluation
+counters remain zero. No production authorization, claim, run root, or endpoint
+root exists.
+
+Preserve the failed probe at
+`qualification/iterations/gate_d_probe_shared_fixture_race_fix_20261008/gate_d_training_child_probe_1791399910278409243/`
+unchanged. This is another incomplete test-fixture contract, not a reason to
+create a real claim or weaken the production checks. The narrow repair is to
+create inert synthetic claim/authorization/execution-binding hash files once
+in the orchestrator before torchrun, validate them read-only in each rank, and
+point only the probe's isolated module constants at those files. Add executable
+model-free coverage for eight reads and unchanged hashes, and include all three
+files in the probe's closed-world inventory. Production claim/auth/binding
+logic and one-shot boundaries remain unchanged.
+
+Use a new append-only iteration
+`qualification/iterations/gate_d_dispatch_hash_fixture_fix_20261008/` and
+repeat fresh Gates A–D plus GitHub/server reverse verification on those exact
+bytes. Preserve every earlier attempt. Until all new gates and reverse checks
+pass, keep model activity zero and create no authorization, claim, or
+production output root; after a successful qualification, continue only the
+existing conditional Protocol204 sequence, with post-claim failure terminal.

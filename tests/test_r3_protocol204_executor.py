@@ -333,6 +333,28 @@ class Protocol204ExecutorTests(unittest.TestCase):
             orchestrator_source.index("subprocess.run("),
         )
 
+    def test_gate_d_dispatch_hash_fixtures_are_parent_created_and_read_only_in_workers(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            child_probe._prepare_training_dispatch_hash_fixtures(root)
+            paths = child_probe._load_training_dispatch_hash_fixtures(root)
+            hashes_before = {key: executor.sha_file(path) for key, path in paths.items()}
+            for _rank in range(8):
+                self.assertEqual(child_probe._load_training_dispatch_hash_fixtures(root), paths)
+            self.assertEqual(
+                {key: executor.sha_file(path) for key, path in paths.items()},
+                hashes_before,
+            )
+        worker_source = inspect.getsource(child_probe._install_fixtures)
+        orchestrator_source = inspect.getsource(child_probe.orchestrate)
+        self.assertIn("_load_training_dispatch_hash_fixtures(work_root)", worker_source)
+        prepare_fixtures = "_prepare_training_dispatch_hash_fixtures(case_root)"
+        self.assertEqual(orchestrator_source.count(prepare_fixtures), 1)
+        self.assertLess(
+            orchestrator_source.index(prepare_fixtures),
+            orchestrator_source.index("subprocess.run("),
+        )
+
     def test_gate_d_probe_tree_is_closed_world_and_includes_every_rank_artifact(self):
         with temporary_directory() as directory:
             repo_root = Path(directory) / "repo"

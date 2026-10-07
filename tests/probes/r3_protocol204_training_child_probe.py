@@ -134,6 +134,44 @@ def _load_base_endpoint_fixtures(work_root: Path) -> tuple[dict[str, str], dict[
     return base_hashes, runtime_identity
 
 
+def _prepare_training_dispatch_hash_fixtures(work_root: Path) -> dict[str, Path]:
+    """Create inert claim/auth/binding bytes once, before eight workers start."""
+    status_root = work_root / "status-placeholder"
+    status_root.mkdir(exist_ok=False)
+    paths = {
+        "claim": status_root / "training.claim.json",
+        "authorization": status_root / "training.authorization.json",
+        "binding": status_root / "training.execution_binding.json",
+    }
+    _write_exclusive(paths["claim"], {"probe_fixture": "unclaimed-child-hash-only"})
+    _write_exclusive(paths["authorization"], {"probe_fixture": "no-authorization"})
+    _write_exclusive(paths["binding"], {"probe_fixture": "execution-binding-hash-only"})
+    return paths
+
+
+def _load_training_dispatch_hash_fixtures(work_root: Path) -> dict[str, Path]:
+    """Validate parent-created synthetic hash inputs; workers never write them."""
+    status_root = work_root / "status-placeholder"
+    if status_root.is_symlink() or not status_root.is_dir():
+        raise RuntimeError(f"probe dispatch-hash fixture directory is missing or unsafe: {status_root}")
+    paths = {
+        "claim": status_root / "training.claim.json",
+        "authorization": status_root / "training.authorization.json",
+        "binding": status_root / "training.execution_binding.json",
+    }
+    expected = {
+        "claim": {"probe_fixture": "unclaimed-child-hash-only"},
+        "authorization": {"probe_fixture": "no-authorization"},
+        "binding": {"probe_fixture": "execution-binding-hash-only"},
+    }
+    for key, path in paths.items():
+        if path.is_symlink() or not path.is_file():
+            raise RuntimeError(f"probe dispatch-hash fixture is missing or unsafe: {path}")
+        if json.loads(path.read_text(encoding="utf-8")) != expected[key]:
+            raise RuntimeError(f"probe dispatch-hash fixture changed: {path}")
+    return paths
+
+
 class _FakeModel:
     def __init__(self):
         self.config = types.SimpleNamespace(
@@ -197,6 +235,7 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     base_summary_path = work_root / "base_endpoint_summary.json"
     base_seal_path = work_root / "base_endpoint_seal.json"
     base_hashes, runtime_identity = _load_base_endpoint_fixtures(work_root)
+    dispatch_hash_paths = _load_training_dispatch_hash_fixtures(work_root)
     endpoint_manifest_sha = executor.sha_file(paired_manifest)
 
     trainer.MODEL_DIR = model_dir
@@ -228,6 +267,9 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     # The isolated run marker already exists. The real adapter continues into
     # its tokenizer/model setup without initializing a production run root.
     trainer.claim_shared_run_root = lambda *_args, **_kwargs: None
+    executor.TRAIN_CLAIM = dispatch_hash_paths["claim"]
+    executor.TRAIN_AUTH = dispatch_hash_paths["authorization"]
+    executor.EXECUTION_BINDING = dispatch_hash_paths["binding"]
 
     def stop_at_model_loader(model_class: type, *_args: Any, **_kwargs: Any):
         model_class.from_pretrained(str(model_dir), local_files_only=True)
@@ -434,6 +476,7 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
         _write_exclusive(case_root / "training-placeholder" / "RUN_STARTED.json", {"probe_fixture": True})
         if case == "valid":
             _prepare_base_endpoint_fixtures(case_root)
+            _prepare_training_dispatch_hash_fixtures(case_root)
         command = [
             sys.executable, "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
             "--nproc_per_node=8", "--max_restarts=0", str(Path(__file__).resolve()),
