@@ -172,6 +172,24 @@ def _load_training_dispatch_hash_fixtures(work_root: Path) -> dict[str, Path]:
     return paths
 
 
+def _prepare_protocol197_execution_manifest_fixture(work_root: Path) -> Path:
+    """Create the inert manifest bytes consumed by the real frozen-data adapter."""
+    path = work_root / "protocol197_execution_manifest.json"
+    _write_exclusive(path, {"probe_fixture": "protocol197-execution-manifest-hash-only"})
+    return path
+
+
+def _load_protocol197_execution_manifest_fixture(work_root: Path) -> Path:
+    """Validate a parent-created fixture; distributed workers only read it."""
+    path = work_root / "protocol197_execution_manifest.json"
+    expected = {"probe_fixture": "protocol197-execution-manifest-hash-only"}
+    if path.is_symlink() or not path.is_file():
+        raise RuntimeError(f"probe Protocol197 execution-manifest fixture is missing or unsafe: {path}")
+    if json.loads(path.read_text(encoding="utf-8")) != expected:
+        raise RuntimeError(f"probe Protocol197 execution-manifest fixture changed: {path}")
+    return path
+
+
 def _bind_probe_output_paths(
     trainer: Any, *, train_root: Path, status_root: Path, endpoint_root: Path
 ) -> None:
@@ -246,6 +264,7 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     paired_manifest = work_root / "paired_manifest.json"
     base_summary_path = work_root / "base_endpoint_summary.json"
     base_seal_path = work_root / "base_endpoint_seal.json"
+    p197_execution_manifest = _load_protocol197_execution_manifest_fixture(work_root)
     base_hashes, runtime_identity = _load_base_endpoint_fixtures(work_root)
     dispatch_hash_paths = _load_training_dispatch_hash_fixtures(work_root)
     endpoint_manifest_sha = executor.sha_file(paired_manifest)
@@ -258,7 +277,7 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     trainer.MAX_GRAD_NORM = 1.0
     trainer.TRAINING_CONFIG = {"probe_only": True}
     trainer.MANIFEST = work_root / "training_manifest.json"
-    trainer.PROTOCOL197_EXECUTION_MANIFEST = work_root / "protocol197_execution_manifest.json"
+    trainer.PROTOCOL197_EXECUTION_MANIFEST = p197_execution_manifest
     trainer.JSONL = work_root / "selected19.jsonl"
     trainer.MODEL_INVENTORY = work_root / "model_inventory.json"
     trainer.ENDPOINT_MANIFEST = paired_manifest
@@ -485,6 +504,7 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
         (case_root / "training-placeholder").mkdir()
         _write_exclusive(case_root / "training-placeholder" / "RUN_STARTED.json", {"probe_fixture": True})
         if case == "valid":
+            _prepare_protocol197_execution_manifest_fixture(case_root)
             _prepare_base_endpoint_fixtures(case_root)
             _prepare_training_dispatch_hash_fixtures(case_root)
         command = [

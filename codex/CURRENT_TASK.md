@@ -397,3 +397,30 @@ rerun fresh Gates A–D and GitHub/server reverse verification. Preserve all
 prior attempt directories. No authorization, claim, training, or endpoint may
 be created until every fresh gate and reverse check passes; post-claim failure
 remains terminal with no retry or resume.
+
+### Current execution update — Gate-D synthetic Protocol197 manifest fixture (2026-10-08)
+
+The fresh Gate D at server commit `8b3d850e45ffbfbeea8d41dfb68acb48e5cb4598`
+passed prepare and launched the eight-rank CPU/Gloo positive probe, then stopped
+before CUDA initialization or target-weight access. The production adapter
+reached `load_frozen_p197_training_data()` and correctly attempted to read the
+Protocol197 execution-manifest path; the isolated probe had assigned that path
+but had not created a synthetic fixture. All model, forward, generation,
+optimizer, critic, teacher, and endpoint counters stayed zero. No production
+authorization, claim, run root, or endpoint root exists.
+
+Preserve the failed probe
+`qualification/iterations/gate_d_preflight_binding_fixture_fix_20261008/gate_d_training_child_probe_1791401142968737911/`
+unchanged. The narrow pre-claim repair is to have the probe orchestrator create
+one inert synthetic Protocol197 execution-manifest JSON before torchrun, have
+each worker validate/read the exact same regular file, and include it in the
+closed-world probe inventory. Add an executable eight-reader/hash-stability and
+tamper-rejection regression. Do not modify production loaders, frozen inputs,
+or one-shot logic.
+
+Use the new append-only iteration
+`qualification/iterations/gate_d_protocol197_manifest_fixture_fix_20261008/`;
+repeat fresh Gates A–D and GitHub/server reverse verification on exact bytes.
+Preserve every prior attempt. No authorization, claim, training, or endpoint
+may be created until all gates and reverse checks pass; post-claim failure
+remains terminal with no retry or resume.

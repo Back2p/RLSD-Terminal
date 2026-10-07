@@ -355,6 +355,38 @@ class Protocol204ExecutorTests(unittest.TestCase):
             orchestrator_source.index("subprocess.run("),
         )
 
+    def test_gate_d_protocol197_execution_manifest_is_parent_created_and_read_only(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            path = child_probe._prepare_protocol197_execution_manifest_fixture(root)
+            original = path.read_bytes()
+            self.assertEqual(
+                json.loads(original),
+                {"probe_fixture": "protocol197-execution-manifest-hash-only"},
+            )
+            digest = executor.sha_file(path)
+            for _rank in range(8):
+                self.assertEqual(child_probe._load_protocol197_execution_manifest_fixture(root), path)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(executor.sha_file(path), digest)
+
+        with temporary_directory() as directory:
+            root = Path(directory)
+            path = child_probe._prepare_protocol197_execution_manifest_fixture(root)
+            path.write_text('{"probe_fixture":"tampered"}\n', encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "fixture changed"):
+                child_probe._load_protocol197_execution_manifest_fixture(root)
+
+        worker_source = inspect.getsource(child_probe._install_fixtures)
+        orchestrator_source = inspect.getsource(child_probe.orchestrate)
+        self.assertIn("_load_protocol197_execution_manifest_fixture(work_root)", worker_source)
+        prepare_fixtures = "_prepare_protocol197_execution_manifest_fixture(case_root)"
+        self.assertEqual(orchestrator_source.count(prepare_fixtures), 1)
+        self.assertLess(
+            orchestrator_source.index(prepare_fixtures),
+            orchestrator_source.index("subprocess.run("),
+        )
+
     def test_gate_d_probe_binds_all_three_p204_output_paths_consistently(self):
         with temporary_directory() as directory:
             root = Path(directory)
