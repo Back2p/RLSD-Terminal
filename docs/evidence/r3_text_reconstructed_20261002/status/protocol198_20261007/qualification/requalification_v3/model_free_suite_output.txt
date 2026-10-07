@@ -1,0 +1,1736 @@
+=== PINNED PY_COMPILE ===
+
+compile_return_code=0
+
+=== PINNED FULL MODEL-FREE UNITTEST SUITE ===
+test_preexisting_root_fails_all_ranks_without_modification (test_r3_protocol188_distributed_run_root.R3Protocol188DistributedRunRootTests.test_preexisting_root_fails_all_ranks_without_modification) ... ok
+test_rank_skew_claim_initializes_shared_root_once (test_r3_protocol188_distributed_run_root.R3Protocol188DistributedRunRootTests.test_rank_skew_claim_initializes_shared_root_once) ... ok
+test_rank_zero_initializer_error_reaches_all_ranks_without_hang (test_r3_protocol188_distributed_run_root.R3Protocol188DistributedRunRootTests.test_rank_zero_initializer_error_reaches_all_ranks_without_hang) ... ok
+test_boundary_worker_runs_real_train_function_and_intercepts_nccl_only (test_r3_protocol189_premodel_dryrun.Protocol189PremodelDryrunTests.test_boundary_worker_runs_real_train_function_and_intercepts_nccl_only) ... ok
+test_executor_import_is_model_runtime_free (test_r3_protocol189_premodel_dryrun.Protocol189PremodelDryrunTests.test_executor_import_is_model_runtime_free) ... ok
+test_only_dryrun_command_is_exposed (test_r3_protocol189_premodel_dryrun.Protocol189PremodelDryrunTests.test_only_dryrun_command_is_exposed) ... ok
+test_protocol189_binding_is_new_and_never_rewrites_legacy_sidecar (test_r3_protocol189_premodel_dryrun.Protocol189PremodelDryrunTests.test_protocol189_binding_is_new_and_never_rewrites_legacy_sidecar) ... ok
+test_protocol_roots_are_distinct_from_consumed_attempt05 (test_r3_protocol189_premodel_dryrun.Protocol189PremodelDryrunTests.test_protocol_roots_are_distinct_from_consumed_attempt05) ... ok
+test_real_trainer_has_claim_then_tokenizer_then_model_boundary (test_r3_protocol189_premodel_dryrun.Protocol189PremodelDryrunTests.test_real_trainer_has_claim_then_tokenizer_then_model_boundary) ... ok
+test_consumed_binding_authorization_match_immutable_execution_revision (test_r3_protocol190_binding_integration.Protocol190BindingIntegrationTests.test_consumed_binding_authorization_match_immutable_execution_revision) ... ok
+test_executor_and_trainer_accept_same_real_ten_source_binding (test_r3_protocol190_binding_integration.Protocol190BindingIntegrationTests.test_executor_and_trainer_accept_same_real_ten_source_binding) ... ok
+test_executor_validator_rejects_source_map_divergence (test_r3_protocol190_binding_integration.Protocol190BindingIntegrationTests.test_executor_validator_rejects_source_map_divergence) ... ok
+test_trainer_loader_rejects_extra_source_binding (test_r3_protocol190_binding_integration.Protocol190BindingIntegrationTests.test_trainer_loader_rejects_extra_source_binding) ... ok
+test_trainer_loader_rejects_manifest_digest_typo (test_r3_protocol190_binding_integration.Protocol190BindingIntegrationTests.test_trainer_loader_rejects_manifest_digest_typo) ... ok
+test_binding_and_authorization_are_exact_and_sidecar_is_byte_identical (test_r3_protocol190_executor.Protocol190ExecutorTests.test_binding_and_authorization_are_exact_and_sidecar_is_byte_identical) ... ok
+test_child_entry_requires_exact_one_shot_claim_and_submission (test_r3_protocol190_executor.Protocol190ExecutorTests.test_child_entry_requires_exact_one_shot_claim_and_submission) ... ok
+test_endpoint_dispatch_requires_its_dedicated_attestation (test_r3_protocol190_executor.Protocol190ExecutorTests.test_endpoint_dispatch_requires_its_dedicated_attestation) ... ok
+test_exact_class_descriptor_restored_for_classmethod (test_r3_protocol190_executor.Protocol190ExecutorTests.test_exact_class_descriptor_restored_for_classmethod) ... ok
+test_exact_inherited_descriptor_restored_after_exception (test_r3_protocol190_executor.Protocol190ExecutorTests.test_exact_inherited_descriptor_restored_after_exception) ... ok
+test_executor_import_does_not_import_model_runtime (test_r3_protocol190_executor.Protocol190ExecutorTests.test_executor_import_does_not_import_model_runtime) ... ok
+test_protocol190_roots_are_distinct_from_closed_attempts (test_r3_protocol190_executor.Protocol190ExecutorTests.test_protocol190_roots_are_distinct_from_closed_attempts) ... ok
+test_supervisor_allows_only_closed_attempt05_and_protocol190_namespaces (test_r3_protocol190_executor.Protocol190ExecutorTests.test_supervisor_allows_only_closed_attempt05_and_protocol190_namespaces) ... ok
+test_training_dispatch_runs_launch_audit_once_before_claim (test_r3_protocol190_executor.Protocol190ExecutorTests.test_training_dispatch_runs_launch_audit_once_before_claim) ... ok
+test_bad_attestation_never_creates_authorization (test_r3_protocol191_recovery.Protocol191RecoveryTests.test_bad_attestation_never_creates_authorization) ... ok
+test_entire_train_function_has_only_protocol_identity_changes (test_r3_protocol191_recovery.Protocol191RecoveryTests.test_entire_train_function_has_only_protocol_identity_changes) ... ok
+test_production_roots_and_supervisor_namespace_are_distinct (test_r3_protocol191_recovery.Protocol191RecoveryTests.test_production_roots_and_supervisor_namespace_are_distinct) ... ok
+test_scientific_payload_and_endpoint_manifest_are_unchanged (test_r3_protocol191_recovery.Protocol191RecoveryTests.test_scientific_payload_and_endpoint_manifest_are_unchanged) ... ok
+test_actual_checked_loader_accepts_real_meta_structure (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_actual_checked_loader_accepts_real_meta_structure) ... ok
+test_bad_rank_is_persisted (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_bad_rank_is_persisted) ... ok
+test_missing_marker_is_persisted (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_missing_marker_is_persisted) ... ok
+test_wrong_dtype_is_persisted (test_r3_protocol192_loaded_callback.LoadedCallbackTests.test_wrong_dtype_is_persisted) ... ok
+test_bad_attestation_never_creates_authorization (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_bad_attestation_never_creates_authorization) ... ok
+test_entire_train_function_has_only_protocol_identity_changes (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_entire_train_function_has_only_protocol_identity_changes) ... ok
+test_production_roots_and_supervisor_namespace_are_distinct (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_production_roots_and_supervisor_namespace_are_distinct) ... ok
+test_scientific_payload_and_endpoint_manifest_are_unchanged (test_r3_protocol192_recovery.Protocol192RecoveryTests.test_scientific_payload_and_endpoint_manifest_are_unchanged) ... ok
+test_actual_checked_loader_accepts_real_meta_structure (test_r3_protocol193_loaded_callback.LoadedCallbackTests.test_actual_checked_loader_accepts_real_meta_structure) ... ok
+test_bad_rank_is_persisted (test_r3_protocol193_loaded_callback.LoadedCallbackTests.test_bad_rank_is_persisted) ... ok
+test_missing_marker_is_persisted (test_r3_protocol193_loaded_callback.LoadedCallbackTests.test_missing_marker_is_persisted) ... ok
+test_wrong_dtype_is_persisted (test_r3_protocol193_loaded_callback.LoadedCallbackTests.test_wrong_dtype_is_persisted) ... ok
+test_bad_attestation_never_creates_authorization (test_r3_protocol193_recovery.Protocol193RecoveryTests.test_bad_attestation_never_creates_authorization) ... ok
+test_entire_train_function_has_only_protocol_identity_changes (test_r3_protocol193_recovery.Protocol193RecoveryTests.test_entire_train_function_has_only_protocol_identity_changes) ... ok
+test_production_roots_and_supervisor_namespace_are_distinct (test_r3_protocol193_recovery.Protocol193RecoveryTests.test_production_roots_and_supervisor_namespace_are_distinct) ... ok
+test_scientific_payload_and_endpoint_manifest_are_unchanged (test_r3_protocol193_recovery.Protocol193RecoveryTests.test_scientific_payload_and_endpoint_manifest_are_unchanged) ... ok
+test_nineteen_examples_remain_fifteen_updates_and_fifty_seven_exposures (test_r3_protocol194_distributed_batch.Protocol194DistributedBatchTests.test_nineteen_examples_remain_fifteen_updates_and_fifty_seven_exposures) ... ok
+test_rejects_invalid_batch_or_mesh_dimensions (test_r3_protocol194_distributed_batch.Protocol194DistributedBatchTests.test_rejects_invalid_batch_or_mesh_dimensions) ... ok
+test_short_final_batch_keeps_its_existing_zero_loss_slots (test_r3_protocol194_distributed_batch.Protocol194DistributedBatchTests.test_short_final_batch_keeps_its_existing_zero_loss_slots) ... ok
+test_world_size_eight_preserves_the_four_real_row_slots (test_r3_protocol194_distributed_batch.Protocol194DistributedBatchTests.test_world_size_eight_preserves_the_four_real_row_slots) ... ok
+test_world_size_four_is_byte_for_byte_schedule_identity (test_r3_protocol194_distributed_batch.Protocol194DistributedBatchTests.test_world_size_four_is_byte_for_byte_schedule_identity) ... ok
+test_world_size_mean_scaling_matches_global_token_mean_gradient (test_r3_protocol194_distributed_batch.Protocol194DistributedBatchTests.test_world_size_mean_scaling_matches_global_token_mean_gradient) ... ok
+test_exact_36_layer_qwen3_attention_and_mlp_classes (test_r3_protocol194_fsdp_wrap.Protocol194FSDPWrapTests.test_exact_36_layer_qwen3_attention_and_mlp_classes) ... ok
+test_policy_uses_exact_same_class_set (test_r3_protocol194_fsdp_wrap.Protocol194FSDPWrapTests.test_policy_uses_exact_same_class_set) ... ok
+test_rejects_missing_attention_child (test_r3_protocol194_fsdp_wrap.Protocol194FSDPWrapTests.test_rejects_missing_attention_child) ... ok
+test_rejects_wrong_attention_or_mlp_class (test_r3_protocol194_fsdp_wrap.Protocol194FSDPWrapTests.test_rejects_wrong_attention_or_mlp_class) ... ok
+test_rejects_wrong_layer_count (test_r3_protocol194_fsdp_wrap.Protocol194FSDPWrapTests.test_rejects_wrong_layer_count) ... ok
+test_any_forward_optimizer_or_evaluation_activity_is_rejected (test_r3_protocol194_gate_e.Protocol194GateETests.test_any_forward_optimizer_or_evaluation_activity_is_rejected) ... ok
+test_exactly_eight_pass_records_and_six_gib_floor (test_r3_protocol194_gate_e.Protocol194GateETests.test_exactly_eight_pass_records_and_six_gib_floor) ... ok
+test_gate_b_and_c_must_bind_the_exact_executed_sources (test_r3_protocol194_gate_e.Protocol194GateETests.test_gate_b_and_c_must_bind_the_exact_executed_sources) ... ok
+test_gate_d_summary_requires_success_and_reads_exact_test_count (test_r3_protocol194_gate_e.Protocol194GateETests.test_gate_d_summary_requires_success_and_reads_exact_test_count) ... ok
+test_gate_e_producer_and_validator_share_parser_accepted_argv (test_r3_protocol194_gate_e.Protocol194GateETests.test_gate_e_producer_and_validator_share_parser_accepted_argv) ... ok
+test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape (test_r3_protocol194_gate_e.Protocol194GateETests.test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape) ... ok
+test_less_than_six_gib_free_on_any_rank_is_rejected (test_r3_protocol194_gate_e.Protocol194GateETests.test_less_than_six_gib_free_on_any_rank_is_rejected) ... ok
+test_load_only_gate_and_training_call_same_shared_helper (test_r3_protocol194_gate_e.Protocol194GateETests.test_load_only_gate_and_training_call_same_shared_helper) ... ok
+test_missing_or_duplicate_rank_is_rejected (test_r3_protocol194_gate_e.Protocol194GateETests.test_missing_or_duplicate_rank_is_rejected) ... ok
+test_rank_model_inventory_mismatch_is_rejected (test_r3_protocol194_gate_e.Protocol194GateETests.test_rank_model_inventory_mismatch_is_rejected) ... ok
+test_rank_source_binding_mismatch_is_rejected (test_r3_protocol194_gate_e.Protocol194GateETests.test_rank_source_binding_mismatch_is_rejected) ... ok
+test_real_executor_cli_validates_gate_e_claim_before_first_torch_import (test_r3_protocol194_gate_e.Protocol194GateETests.test_real_executor_cli_validates_gate_e_claim_before_first_torch_import) ... ok
+test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux (test_r3_protocol194_gate_e.Protocol194GateETests.test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux) ... ok
+test_source_path_inventory_matches_trainer_hash_inventory (test_r3_protocol194_gate_e.Protocol194GateETests.test_source_path_inventory_matches_trainer_hash_inventory) ... ok
+test_source_qualification_identity_binds_frozen_base_commit (test_r3_protocol194_gate_e.Protocol194GateETests.test_source_qualification_identity_binds_frozen_base_commit) ... ok
+test_source_qualification_verifier_matches_nested_frozen_input_schema (test_r3_protocol194_gate_e.Protocol194GateETests.test_source_qualification_verifier_matches_nested_frozen_input_schema) ... ok
+test_exact_model_load_kwargs_and_training_configuration (test_r3_protocol194_model_loading.Protocol194ModelLoadingTests.test_exact_model_load_kwargs_and_training_configuration) ... ok
+test_gate_and_training_share_exact_load_and_wrap_sequence (test_r3_protocol194_model_loading.Protocol194ModelLoadingTests.test_gate_and_training_share_exact_load_and_wrap_sequence) ... ok
+test_rejects_non_fp32_or_frozen_parameters (test_r3_protocol194_model_loading.Protocol194ModelLoadingTests.test_rejects_non_fp32_or_frozen_parameters) ... ok
+test_rejects_wrong_model_type_or_layer_count (test_r3_protocol194_model_loading.Protocol194ModelLoadingTests.test_rejects_wrong_model_type_or_layer_count) ... ok
+test_dispatch_contract_targets_eight_ranks_and_all_devices (test_r3_protocol194_scientific_parity.Protocol194ScientificParityTests.test_dispatch_contract_targets_eight_ranks_and_all_devices) ... ok
+test_frozen_scientific_scalar_fields_are_unchanged (test_r3_protocol194_scientific_parity.Protocol194ScientificParityTests.test_frozen_scientific_scalar_fields_are_unchanged) ... ok
+test_only_execution_identity_roots_and_distributed_topology_diverge (test_r3_protocol194_scientific_parity.Protocol194ScientificParityTests.test_only_execution_identity_roots_and_distributed_topology_diverge) ... ok
+test_scientific_config_canonical_payload_is_json_stable (test_r3_protocol194_scientific_parity.Protocol194ScientificParityTests.test_scientific_config_canonical_payload_is_json_stable) ... ok
+test_training_calls_shared_padding_and_fsdp_helpers (test_r3_protocol194_scientific_parity.Protocol194ScientificParityTests.test_training_calls_shared_padding_and_fsdp_helpers) ... ok
+test_training_config_is_byte_canonical_identical_to_protocol193 (test_r3_protocol194_scientific_parity.Protocol194ScientificParityTests.test_training_config_is_byte_canonical_identical_to_protocol193) ... ok
+test_nineteen_examples_remain_fifteen_updates_and_fifty_seven_exposures (test_r3_protocol196_distributed_batch.Protocol196DistributedBatchTests.test_nineteen_examples_remain_fifteen_updates_and_fifty_seven_exposures) ... ok
+test_rejects_invalid_batch_or_mesh_dimensions (test_r3_protocol196_distributed_batch.Protocol196DistributedBatchTests.test_rejects_invalid_batch_or_mesh_dimensions) ... ok
+test_short_final_batch_keeps_its_existing_zero_loss_slots (test_r3_protocol196_distributed_batch.Protocol196DistributedBatchTests.test_short_final_batch_keeps_its_existing_zero_loss_slots) ... ok
+test_world_size_eight_preserves_the_four_real_row_slots (test_r3_protocol196_distributed_batch.Protocol196DistributedBatchTests.test_world_size_eight_preserves_the_four_real_row_slots) ... ok
+test_world_size_four_is_byte_for_byte_schedule_identity (test_r3_protocol196_distributed_batch.Protocol196DistributedBatchTests.test_world_size_four_is_byte_for_byte_schedule_identity) ... ok
+test_world_size_mean_scaling_matches_global_token_mean_gradient (test_r3_protocol196_distributed_batch.Protocol196DistributedBatchTests.test_world_size_mean_scaling_matches_global_token_mean_gradient) ... ok
+test_exact_36_layer_qwen3_attention_and_mlp_classes (test_r3_protocol196_fsdp_wrap.Protocol196FSDPWrapTests.test_exact_36_layer_qwen3_attention_and_mlp_classes) ... ok
+test_policy_uses_exact_same_class_set (test_r3_protocol196_fsdp_wrap.Protocol196FSDPWrapTests.test_policy_uses_exact_same_class_set) ... ok
+test_rejects_missing_attention_child (test_r3_protocol196_fsdp_wrap.Protocol196FSDPWrapTests.test_rejects_missing_attention_child) ... ok
+test_rejects_wrong_attention_or_mlp_class (test_r3_protocol196_fsdp_wrap.Protocol196FSDPWrapTests.test_rejects_wrong_attention_or_mlp_class) ... ok
+test_rejects_wrong_layer_count (test_r3_protocol196_fsdp_wrap.Protocol196FSDPWrapTests.test_rejects_wrong_layer_count) ... ok
+test_any_forward_optimizer_or_evaluation_activity_is_rejected (test_r3_protocol196_gate_e.Protocol196GateETests.test_any_forward_optimizer_or_evaluation_activity_is_rejected) ... ok
+test_exactly_eight_pass_records_and_six_gib_floor (test_r3_protocol196_gate_e.Protocol196GateETests.test_exactly_eight_pass_records_and_six_gib_floor) ... ok
+test_gate_b_and_c_must_bind_the_exact_executed_sources (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_b_and_c_must_bind_the_exact_executed_sources) ... ok
+test_gate_b_c_seals_must_match_raw_output_commit_runtime_command_and_host (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_b_c_seals_must_match_raw_output_commit_runtime_command_and_host) ... ok
+test_gate_b_cpu_gloo_result_validator_checks_all_eight_rows_and_zero_activity (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_b_cpu_gloo_result_validator_checks_all_eight_rows_and_zero_activity) ... ok
+test_gate_b_rejects_nonzero_model_or_optimizer_activity (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_b_rejects_nonzero_model_or_optimizer_activity) ... ok
+test_gate_c_requires_meta_only_qwen3_wrap_and_every_zero_counter (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_c_requires_meta_only_qwen3_wrap_and_every_zero_counter) ... ok
+test_gate_commands_are_pinned_and_gate_environment_hides_cuda (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_commands_are_pinned_and_gate_environment_hides_cuda) ... ok
+test_gate_d_summary_requires_success_and_reads_exact_test_count (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_d_summary_requires_success_and_reads_exact_test_count) ... ok
+test_gate_e_producer_and_validator_share_parser_accepted_argv (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_e_producer_and_validator_share_parser_accepted_argv) ... ok
+test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape (test_r3_protocol196_gate_e.Protocol196GateETests.test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape) ... ok
+test_github_reverse_verification_checks_committed_blobs_and_receipt_ancestry (test_r3_protocol196_gate_e.Protocol196GateETests.test_github_reverse_verification_checks_committed_blobs_and_receipt_ancestry) ... ok
+test_less_than_six_gib_free_on_any_rank_is_rejected (test_r3_protocol196_gate_e.Protocol196GateETests.test_less_than_six_gib_free_on_any_rank_is_rejected) ... ok
+test_load_only_gate_and_training_call_same_shared_helper (test_r3_protocol196_gate_e.Protocol196GateETests.test_load_only_gate_and_training_call_same_shared_helper) ... ok
+test_missing_or_duplicate_rank_is_rejected (test_r3_protocol196_gate_e.Protocol196GateETests.test_missing_or_duplicate_rank_is_rejected) ... ok
+test_model_free_readiness_fault_injection_covers_process_gpu_disk_and_paths (test_r3_protocol196_gate_e.Protocol196GateETests.test_model_free_readiness_fault_injection_covers_process_gpu_disk_and_paths) ... ok
+test_protocol194_pre_dispatch_claim_is_hash_bound_and_old_roots_stay_absent (test_r3_protocol196_gate_e.Protocol196GateETests.test_protocol194_pre_dispatch_claim_is_hash_bound_and_old_roots_stay_absent) ... ok
+test_rank_model_inventory_mismatch_is_rejected (test_r3_protocol196_gate_e.Protocol196GateETests.test_rank_model_inventory_mismatch_is_rejected) ... ok
+test_rank_source_binding_mismatch_is_rejected (test_r3_protocol196_gate_e.Protocol196GateETests.test_rank_source_binding_mismatch_is_rejected) ... ok
+test_real_executor_cli_validates_gate_e_claim_before_first_torch_import (test_r3_protocol196_gate_e.Protocol196GateETests.test_real_executor_cli_validates_gate_e_claim_before_first_torch_import) ... ok
+test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux (test_r3_protocol196_gate_e.Protocol196GateETests.test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux) ... ok
+test_source_path_inventory_matches_trainer_hash_inventory (test_r3_protocol196_gate_e.Protocol196GateETests.test_source_path_inventory_matches_trainer_hash_inventory) ... ok
+test_source_qualification_identity_binds_frozen_base_commit (test_r3_protocol196_gate_e.Protocol196GateETests.test_source_qualification_identity_binds_frozen_base_commit) ... ok
+test_source_qualification_verifier_matches_nested_frozen_input_schema (test_r3_protocol196_gate_e.Protocol196GateETests.test_source_qualification_verifier_matches_nested_frozen_input_schema) ... ok
+test_supervisor_selftest_acceptance_ack_loss_uses_its_actual_duplicate_field (test_r3_protocol196_gate_e.Protocol196GateETests.test_supervisor_selftest_acceptance_ack_loss_uses_its_actual_duplicate_field) ... ok
+test_training_executor_and_trainer_authorization_binding_schemas_match_exactly (test_r3_protocol196_gate_e.Protocol196GateETests.test_training_executor_and_trainer_authorization_binding_schemas_match_exactly) ... ok
+test_exact_model_load_kwargs_and_training_configuration (test_r3_protocol196_model_loading.Protocol196ModelLoadingTests.test_exact_model_load_kwargs_and_training_configuration) ... ok
+test_gate_and_training_share_exact_load_and_wrap_sequence (test_r3_protocol196_model_loading.Protocol196ModelLoadingTests.test_gate_and_training_share_exact_load_and_wrap_sequence) ... ok
+test_rejects_non_fp32_or_frozen_parameters (test_r3_protocol196_model_loading.Protocol196ModelLoadingTests.test_rejects_non_fp32_or_frozen_parameters) ... ok
+test_rejects_wrong_model_type_or_layer_count (test_r3_protocol196_model_loading.Protocol196ModelLoadingTests.test_rejects_wrong_model_type_or_layer_count) ... ok
+test_dispatch_contract_targets_eight_ranks_and_all_devices (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_dispatch_contract_targets_eight_ranks_and_all_devices) ... ok
+test_frozen_manifest_execution_commit_is_not_the_new_source_head (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_frozen_manifest_execution_commit_is_not_the_new_source_head) ... ok
+test_frozen_scientific_scalar_fields_are_unchanged (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_frozen_scientific_scalar_fields_are_unchanged) ... ok
+test_only_execution_identity_roots_and_distributed_topology_diverge (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_only_execution_identity_roots_and_distributed_topology_diverge) ... ok
+test_scientific_config_canonical_payload_is_json_stable (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_scientific_config_canonical_payload_is_json_stable) ... ok
+test_training_calls_shared_padding_and_fsdp_helpers (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_training_calls_shared_padding_and_fsdp_helpers) ... ok
+test_training_config_is_byte_canonical_identical_to_protocol193 (test_r3_protocol196_scientific_parity.Protocol196ScientificParityTests.test_training_config_is_byte_canonical_identical_to_protocol193) ... ok
+test_nineteen_examples_remain_fifteen_updates_and_fifty_seven_exposures (test_r3_protocol197_distributed_batch.Protocol197DistributedBatchTests.test_nineteen_examples_remain_fifteen_updates_and_fifty_seven_exposures) ... ok
+test_rejects_invalid_batch_or_mesh_dimensions (test_r3_protocol197_distributed_batch.Protocol197DistributedBatchTests.test_rejects_invalid_batch_or_mesh_dimensions) ... ok
+test_short_final_batch_keeps_its_existing_zero_loss_slots (test_r3_protocol197_distributed_batch.Protocol197DistributedBatchTests.test_short_final_batch_keeps_its_existing_zero_loss_slots) ... ok
+test_world_size_eight_preserves_the_four_real_row_slots (test_r3_protocol197_distributed_batch.Protocol197DistributedBatchTests.test_world_size_eight_preserves_the_four_real_row_slots) ... ok
+test_world_size_four_is_byte_for_byte_schedule_identity (test_r3_protocol197_distributed_batch.Protocol197DistributedBatchTests.test_world_size_four_is_byte_for_byte_schedule_identity) ... ok
+test_world_size_mean_scaling_matches_global_token_mean_gradient (test_r3_protocol197_distributed_batch.Protocol197DistributedBatchTests.test_world_size_mean_scaling_matches_global_token_mean_gradient) ... ok
+test_exact_36_layer_qwen3_attention_and_mlp_classes (test_r3_protocol197_fsdp_wrap.Protocol197FSDPWrapTests.test_exact_36_layer_qwen3_attention_and_mlp_classes) ... ok
+test_policy_uses_exact_same_class_set (test_r3_protocol197_fsdp_wrap.Protocol197FSDPWrapTests.test_policy_uses_exact_same_class_set) ... ok
+test_rejects_missing_attention_child (test_r3_protocol197_fsdp_wrap.Protocol197FSDPWrapTests.test_rejects_missing_attention_child) ... ok
+test_rejects_wrong_attention_or_mlp_class (test_r3_protocol197_fsdp_wrap.Protocol197FSDPWrapTests.test_rejects_wrong_attention_or_mlp_class) ... ok
+test_rejects_wrong_layer_count (test_r3_protocol197_fsdp_wrap.Protocol197FSDPWrapTests.test_rejects_wrong_layer_count) ... ok
+test_any_forward_optimizer_or_evaluation_activity_is_rejected (test_r3_protocol197_gate_e.Protocol197GateETests.test_any_forward_optimizer_or_evaluation_activity_is_rejected) ... ok
+test_child_environment_compares_actual_bound_values_and_torchrun_rank (test_r3_protocol197_gate_e.Protocol197GateETests.test_child_environment_compares_actual_bound_values_and_torchrun_rank) ... ok
+test_cli_imports_project_modules_without_shell_pythonpath (test_r3_protocol197_gate_e.Protocol197GateETests.test_cli_imports_project_modules_without_shell_pythonpath) ... ok
+test_exactly_eight_pass_records_and_six_gib_floor (test_r3_protocol197_gate_e.Protocol197GateETests.test_exactly_eight_pass_records_and_six_gib_floor) ... ok
+test_gate_b_and_c_must_bind_the_exact_executed_sources (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_b_and_c_must_bind_the_exact_executed_sources) ... ok
+test_gate_b_c_seals_must_match_raw_output_commit_runtime_command_and_host (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_b_c_seals_must_match_raw_output_commit_runtime_command_and_host) ... ok
+test_gate_b_cpu_gloo_result_validator_checks_all_eight_rows_and_zero_activity (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_b_cpu_gloo_result_validator_checks_all_eight_rows_and_zero_activity) ... ok
+test_gate_b_rejects_nonzero_model_or_optimizer_activity (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_b_rejects_nonzero_model_or_optimizer_activity) ... ok
+test_gate_c_requires_meta_only_qwen3_wrap_and_every_zero_counter (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_c_requires_meta_only_qwen3_wrap_and_every_zero_counter) ... ok
+test_gate_commands_are_pinned_and_gate_environment_hides_cuda (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_commands_are_pinned_and_gate_environment_hides_cuda) ... ok
+test_gate_d_summary_requires_success_and_reads_exact_test_count (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_d_summary_requires_success_and_reads_exact_test_count) ... ok
+test_gate_e_producer_and_validator_share_parser_accepted_argv (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_e_producer_and_validator_share_parser_accepted_argv) ... ok
+test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape (test_r3_protocol197_gate_e.Protocol197GateETests.test_gate_e_supervisor_accepts_only_the_exact_nonretryable_claim_shape) ... ok
+test_github_reverse_verification_checks_committed_blobs_and_receipt_ancestry (test_r3_protocol197_gate_e.Protocol197GateETests.test_github_reverse_verification_checks_committed_blobs_and_receipt_ancestry) ... ok
+test_less_than_six_gib_free_on_any_rank_is_rejected (test_r3_protocol197_gate_e.Protocol197GateETests.test_less_than_six_gib_free_on_any_rank_is_rejected) ... ok
+test_load_only_gate_and_training_call_same_shared_helper (test_r3_protocol197_gate_e.Protocol197GateETests.test_load_only_gate_and_training_call_same_shared_helper) ... ok
+test_missing_or_duplicate_rank_is_rejected (test_r3_protocol197_gate_e.Protocol197GateETests.test_missing_or_duplicate_rank_is_rejected) ... ok
+test_model_free_readiness_fault_injection_covers_process_gpu_disk_and_paths (test_r3_protocol197_gate_e.Protocol197GateETests.test_model_free_readiness_fault_injection_covers_process_gpu_disk_and_paths) ... ok
+test_protocol194_pre_dispatch_claim_is_hash_bound_and_old_roots_stay_absent (test_r3_protocol197_gate_e.Protocol197GateETests.test_protocol194_pre_dispatch_claim_is_hash_bound_and_old_roots_stay_absent) ... ok
+test_rank_model_inventory_mismatch_is_rejected (test_r3_protocol197_gate_e.Protocol197GateETests.test_rank_model_inventory_mismatch_is_rejected) ... ok
+test_rank_source_binding_mismatch_is_rejected (test_r3_protocol197_gate_e.Protocol197GateETests.test_rank_source_binding_mismatch_is_rejected) ... ok
+test_ready_attestation_revalidates_claim_environment_storage_roots_and_zero_counters (test_r3_protocol197_gate_e.Protocol197GateETests.test_ready_attestation_revalidates_claim_environment_storage_roots_and_zero_counters) ... ok
+test_real_executor_cli_validates_gate_e_claim_before_first_torch_import (test_r3_protocol197_gate_e.Protocol197GateETests.test_real_executor_cli_validates_gate_e_claim_before_first_torch_import) ... ok
+test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux (test_r3_protocol197_gate_e.Protocol197GateETests.test_real_supervisor_cli_dispatches_special_claim_once_via_fake_tmux) ... ok
+test_safe_job_environment_explicitly_binds_torchrun_nccl_default (test_r3_protocol197_gate_e.Protocol197GateETests.test_safe_job_environment_explicitly_binds_torchrun_nccl_default) ... ok
+test_source_path_inventory_matches_trainer_hash_inventory (test_r3_protocol197_gate_e.Protocol197GateETests.test_source_path_inventory_matches_trainer_hash_inventory) ... ok
+test_source_qualification_identity_binds_frozen_base_commit (test_r3_protocol197_gate_e.Protocol197GateETests.test_source_qualification_identity_binds_frozen_base_commit) ... ok
+test_source_qualification_verifier_matches_nested_frozen_input_schema (test_r3_protocol197_gate_e.Protocol197GateETests.test_source_qualification_verifier_matches_nested_frozen_input_schema) ... ok
+test_supervisor_selftest_acceptance_ack_loss_uses_its_actual_duplicate_field (test_r3_protocol197_gate_e.Protocol197GateETests.test_supervisor_selftest_acceptance_ack_loss_uses_its_actual_duplicate_field) ... ok
+test_training_executor_and_trainer_authorization_binding_schemas_match_exactly (test_r3_protocol197_gate_e.Protocol197GateETests.test_training_executor_and_trainer_authorization_binding_schemas_match_exactly) ... ok
+test_exact_model_load_kwargs_and_training_configuration (test_r3_protocol197_model_loading.Protocol197ModelLoadingTests.test_exact_model_load_kwargs_and_training_configuration) ... ok
+test_gate_and_training_share_exact_load_and_wrap_sequence (test_r3_protocol197_model_loading.Protocol197ModelLoadingTests.test_gate_and_training_share_exact_load_and_wrap_sequence) ... ok
+test_rejects_non_fp32_or_frozen_parameters (test_r3_protocol197_model_loading.Protocol197ModelLoadingTests.test_rejects_non_fp32_or_frozen_parameters) ... ok
+test_rejects_wrong_model_type_or_layer_count (test_r3_protocol197_model_loading.Protocol197ModelLoadingTests.test_rejects_wrong_model_type_or_layer_count) ... ok
+test_dispatch_contract_targets_eight_ranks_and_all_devices (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_dispatch_contract_targets_eight_ranks_and_all_devices) ... ok
+test_frozen_manifest_execution_commit_is_not_the_new_source_head (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_frozen_manifest_execution_commit_is_not_the_new_source_head) ... ok
+test_frozen_scientific_scalar_fields_are_unchanged (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_frozen_scientific_scalar_fields_are_unchanged) ... ok
+test_only_execution_identity_roots_and_distributed_topology_diverge (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_only_execution_identity_roots_and_distributed_topology_diverge) ... ok
+test_scientific_config_canonical_payload_is_json_stable (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_scientific_config_canonical_payload_is_json_stable) ... ok
+test_training_calls_shared_padding_and_fsdp_helpers (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_training_calls_shared_padding_and_fsdp_helpers) ... ok
+test_training_config_is_byte_canonical_identical_to_protocol193 (test_r3_protocol197_scientific_parity.Protocol197ScientificParityTests.test_training_config_is_byte_canonical_identical_to_protocol193) ... ok
+test_exact_recovery_binding_has_positive_and_negative_cases (test_r3_protocol198_binding.Protocol198BindingTests.test_exact_recovery_binding_has_positive_and_negative_cases) ... ok
+test_gate_d_and_live_training_dispatch_share_one_exact_spec (test_r3_protocol198_binding.Protocol198BindingTests.test_gate_d_and_live_training_dispatch_share_one_exact_spec) ... ok
+test_gate_e_execution_and_numerical_training_bodies_match_original_source (test_r3_protocol198_binding.Protocol198BindingTests.test_gate_e_execution_and_numerical_training_bodies_match_original_source) ... ok
+test_git_verifier_rejects_tamper_missing_blob_and_symlink_escape (test_r3_protocol198_binding.Protocol198BindingTests.test_git_verifier_rejects_tamper_missing_blob_and_symlink_escape) ... ok
+test_protocol198_zero_activity_contract_is_shared_by_gate_and_dispatch_helper (test_r3_protocol198_binding.Protocol198BindingTests.test_protocol198_zero_activity_contract_is_shared_by_gate_and_dispatch_helper) ... ok
+test_real_git_remote_mirror_commit_and_reverse_blob_verification (test_r3_protocol198_binding.Protocol198BindingTests.test_real_git_remote_mirror_commit_and_reverse_blob_verification) ... ok
+test_recovery_binding_producer_to_trainer_consumer_positive_and_negative (test_r3_protocol198_binding.Protocol198BindingTests.test_recovery_binding_producer_to_trainer_consumer_positive_and_negative) ... ok
+test_source_maps_preserve_p197_and_bind_p198_as_an_explicit_extension (test_r3_protocol198_binding.Protocol198BindingTests.test_source_maps_preserve_p197_and_bind_p198_as_an_explicit_extension) ... ok
+test_source_role_hashes_are_mapped_to_exact_git_paths (test_r3_protocol198_binding.Protocol198BindingTests.test_source_role_hashes_are_mapped_to_exact_git_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 189 tests in 30.853s
+
+OK
+
+test_return_code=0
+
+=== TMUX SUPERVISOR SELF-TEST ===
+{"cases": [{"case": "success", "claim_sha256": "690014939de98f6d4289e6ff49c891e59ff2ac8e70d166deaf4aa5cd13e59eaf", "dispatch_sha256": "c55e1ea0b93bc594df5a301476f1c2c9df91d4bfe04214b1d13eb7f39e3a234a", "duplicate_dispatch_rejected": true, "expected_return_code": 0, "log_sha256": "c34a1bc785f78a6c817f3870cf98fcb84c8841db195f8d63e60622d1ed04b398", "observed_status": "EXITED_OK", "one_execution_only": true}, {"case": "nonzero", "claim_sha256": "56e56f03d2f04048bc3da9c99e0c39c93fbc633b7a362c1ef350c18466437c68", "dispatch_sha256": "4d3767634e1d32e1d08b8aebb25bbb682ae8c87bb14619035d3baa441c1b3358", "duplicate_dispatch_rejected": true, "expected_return_code": 23, "log_sha256": "b4dbefe3409f570ea5f5c79f714a8c56d4a95af377305d2dce771c9c8710fee6", "observed_status": "EXITED_NONZERO", "one_execution_only": true}, {"case": "disconnect_reconnect", "claim_sha256": "7e92dadb8ad875ecd1756cecd95ac7703777dc65d73254126a2a7fc7b38d2185", "dispatch_sha256": "5d57a857ecc7e00ca637de0b6b393fb6afc9ddae44ca66f579c99126771053c7", "duplicate_dispatch_rejected": true, "expected_return_code": 0, "log_sha256": "300f5bb2d6997ebd9fefc178d5784766d427c6d9e864f78020dfdcd0a797e708", "observed_status": "EXITED_OK", "one_execution_only": true}, {"ack_loss_after_server_acceptance": true, "case": "accepted_then_ack_lost", "child_exit_sha256": "325439ad647f72a13710c8bb0778c41e41a75107852f99738dc0ba1d31add544", "claim_sha256": "9741deefe3d6f5528ec0f9633552dd9dd8b21119cc92bf7b3e94b57036bd1f4b", "duplicate_rejected_before_tmux": true, "log_sha256": "9ac5ea7553ae622f77f6671e4bab0c397d01968bdd8344c3b0a59f84493a0807", "one_execution_only": true, "submission_marker_sha256": "80b6114f67221e22d67ed6be24ae275c348571d5a3bb0af4d156bcb1f763c307", "tmux_new_session_invocations": 1}], "status": "R3_PROTOCOL197_TMUX_SUPERVISOR_SELFTEST_PASS", "training_or_model_activity": 0}
+
+=== REAL PINNED TORCHRUN ENVIRONMENT PROBE ===
+{"status": "PROTOCOL197_TORCHRUN_ENVIRONMENT_REGRESSION_PASS", "output_root": "/tmp/r3-p197-env-audit-1942105-1791378213332565580", "cases": [{"case": "legacy_unset", "rank_count": 8, "observed": "REACHED_PRE_MODEL_BOUNDARY"}, {"case": "explicit_one", "rank_count": 8, "observed": "REACHED_PRE_MODEL_BOUNDARY"}, {"case": "tampered_omp", "rank_count": 8, "observed": "REJECT_ENVIRONMENT_MISMATCH"}, {"case": "tampered_nccl", "rank_count": 8, "observed": "REJECT_ENVIRONMENT_MISMATCH"}, {"case": "tampered_allocator", "rank_count": 8, "observed": "REJECT_ENVIRONMENT_MISMATCH"}, {"case": "tampered_pythonpath", "rank_count": 8, "observed": "REJECT_ENVIRONMENT_MISMATCH"}]}
+{
+  "cases": [
+    {
+      "case": "legacy_unset",
+      "claimed_omp": "1",
+      "command": [
+        "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0/tests/probes/r3_protocol197_torchrun_environment_probe.py",
+        "--repo",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0",
+        "--output-root",
+        "/tmp/r3-p197-env-audit-1942105-1791378213332565580/legacy_unset",
+        "--worker",
+        "legacy_unset"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": "REACHED_PRE_MODEL_BOUNDARY",
+      "rank_count": 8,
+      "rank_records": [
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 0,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "0",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 1,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "1",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 2,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "2",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 3,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "3",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 4,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "4",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 5,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "5",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 6,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "6",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "legacy_unset",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 7,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "7",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        }
+      ],
+      "return_code": 0
+    },
+    {
+      "case": "explicit_one",
+      "claimed_omp": "1",
+      "command": [
+        "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0/tests/probes/r3_protocol197_torchrun_environment_probe.py",
+        "--repo",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0",
+        "--output-root",
+        "/tmp/r3-p197-env-audit-1942105-1791378213332565580/explicit_one",
+        "--worker",
+        "explicit_one"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": "REACHED_PRE_MODEL_BOUNDARY",
+      "rank_count": 8,
+      "rank_records": [
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 0,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "0",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 1,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "1",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 2,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "2",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 3,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "3",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 4,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "4",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 5,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "5",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 6,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "6",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "explicit_one",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": null,
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REACHED_PRE_MODEL_BOUNDARY",
+          "optimizer_updates": 0,
+          "rank": 7,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "7",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        }
+      ],
+      "return_code": 0
+    },
+    {
+      "case": "tampered_omp",
+      "claimed_omp": "1",
+      "command": [
+        "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0/tests/probes/r3_protocol197_torchrun_environment_probe.py",
+        "--repo",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0",
+        "--output-root",
+        "/tmp/r3-p197-env-audit-1942105-1791378213332565580/tampered_omp",
+        "--worker",
+        "tampered_omp"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": "REJECT_ENVIRONMENT_MISMATCH",
+      "rank_count": 8,
+      "rank_records": [
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 0,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "0",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 1,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "1",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 2,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "2",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 3,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "3",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 4,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "4",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 5,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "5",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 6,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "6",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "2",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_omp",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: OMP_NUM_THREADS",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 7,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "7",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        }
+      ],
+      "return_code": 0
+    },
+    {
+      "case": "tampered_nccl",
+      "claimed_omp": "1",
+      "command": [
+        "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0/tests/probes/r3_protocol197_torchrun_environment_probe.py",
+        "--repo",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0",
+        "--output-root",
+        "/tmp/r3-p197-env-audit-1942105-1791378213332565580/tampered_nccl",
+        "--worker",
+        "tampered_nccl"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": "REJECT_ENVIRONMENT_MISMATCH",
+      "rank_count": 8,
+      "rank_records": [
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 0,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "0",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 1,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "1",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 2,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "2",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 3,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "3",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 4,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "4",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 5,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "5",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 6,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "6",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "0",
+          "case": "tampered_nccl",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: TORCH_NCCL_ASYNC_ERROR_HANDLING",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 7,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "7",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        }
+      ],
+      "return_code": 0
+    },
+    {
+      "case": "tampered_allocator",
+      "claimed_omp": "1",
+      "command": [
+        "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0/tests/probes/r3_protocol197_torchrun_environment_probe.py",
+        "--repo",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0",
+        "--output-root",
+        "/tmp/r3-p197-env-audit-1942105-1791378213332565580/tampered_allocator",
+        "--worker",
+        "tampered_allocator"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": "REJECT_ENVIRONMENT_MISMATCH",
+      "rank_count": 8,
+      "rank_records": [
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 0,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "0",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 1,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "1",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 2,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "2",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 3,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "3",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 4,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "4",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 5,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "5",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 6,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "6",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "max_split_size_mb:64",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_allocator",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTORCH_CUDA_ALLOC_CONF",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 7,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "7",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        }
+      ],
+      "return_code": 0
+    },
+    {
+      "case": "tampered_pythonpath",
+      "claimed_omp": "1",
+      "command": [
+        "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=8",
+        "--max_restarts=0",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0/tests/probes/r3_protocol197_torchrun_environment_probe.py",
+        "--repo",
+        "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v3_20261007_bbda7b0",
+        "--output-root",
+        "/tmp/r3-p197-env-audit-1942105-1791378213332565580/tampered_pythonpath",
+        "--worker",
+        "tampered_pythonpath"
+      ],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed": "REJECT_ENVIRONMENT_MISMATCH",
+      "rank_count": 8,
+      "rank_records": [
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 0,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "0",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 1,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "1",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 2,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "2",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 3,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "3",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 4,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "4",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 5,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "5",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 6,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "6",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        },
+        {
+          "actual_allocator": "expandable_segments:True",
+          "actual_omp_num_threads": "1",
+          "actual_torch_nccl_async_error_handling": "1",
+          "case": "tampered_pythonpath",
+          "critic_calls": 0,
+          "cuda_visible_devices": "",
+          "endpoint_trajectories": 0,
+          "error": "Protocol197 child environment mismatch: PYTHONPATH",
+          "generation_requests": 0,
+          "model_forwards": 0,
+          "model_weight_loads": 0,
+          "observed": "REJECT_ENVIRONMENT_MISMATCH",
+          "optimizer_updates": 0,
+          "rank": 7,
+          "teacher_forwards": 0,
+          "torchrun_metadata": {
+            "GROUP_RANK": "0",
+            "GROUP_WORLD_SIZE": "1",
+            "ROLE_NAME": "default",
+            "ROLE_RANK": "7",
+            "ROLE_WORLD_SIZE": "8",
+            "TORCHELASTIC_MAX_RESTARTS": "0",
+            "TORCHELASTIC_RESTART_COUNT": "0"
+          },
+          "worker_forbidden_imports": [],
+          "world_size": 8
+        }
+      ],
+      "return_code": 0
+    }
+  ],
+  "critic_calls": 0,
+  "endpoint_trajectories": 0,
+  "executor_sha256": "0dbb93b9c1b16b9192306a6c4ce9caff81c377fa3a24fa7c312201b456cbe29e",
+  "finding": "OMP=1 survives torchrun; actual OMP, allocator, and PYTHONPATH drift are rejected",
+  "generation_requests": 0,
+  "model_forwards": 0,
+  "model_weight_loads": 0,
+  "optimizer_updates": 0,
+  "preserved_protocol196_sha256": {
+    "r3_sft_protocol196_gate_e_load_only.child_exit.json": "9e5dbc3d1e7c540d5423a5a08607e28e31da4994c88aed57a036ac13f376a5c7",
+    "r3_sft_protocol196_gate_e_load_only.child_launch_requested.json": "22030e1ebccda898a801a962600a793d7d8e1c2f9076c45218664e9632735b19",
+    "r3_sft_protocol196_gate_e_load_only.child_process_started.json": "b998d24c5bc8d201cdd109c2c0f4be9b2050489a1649fe49efa355afb3dccab8",
+    "r3_sft_protocol196_gate_e_load_only.claim.json": "c4ab9d2bef5c746e173773a1b8f4b33ed9d4416a0ac3dae4d8add29a65a4fab6",
+    "r3_sft_protocol196_gate_e_load_only.claim_attestation.json": "6a3a92a06b047b87169c2862742c6cfb5640341bb06bec65e710f86680d199ec",
+    "r3_sft_protocol196_gate_e_load_only.dispatch.json": "0e57e4d3695ddec7dd6f338b4f2f684963ca6e61c276eddcc34322cba7475b93",
+    "r3_sft_protocol196_gate_e_load_only.stdout_stderr.log": "190fbbe02c5c014fbf4ac2d30035afb763598cbac7c98d8c5ea10c9b6115d296",
+    "r3_sft_protocol196_gate_e_load_only.supervisor_claim.lock": "90ac94692fc633b47b68e47178732710ec613ca56e1a1de91516ac3377e6f96d",
+    "r3_sft_protocol196_gate_e_load_only.tmux_submission_attempted.json": "009f91b44ad36e39576889f6737aa39ee32781bb610842a319f1e254c0a079d5"
+  },
+  "probe_sha256": "85f7f85c9fd78ce9b58fb76b2ad6fc85ef6ea3fac7bcc26bb64b2b814e2b7029",
+  "production_qualification": false,
+  "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "scope": "real pinned torchrun plus Protocol197 child validator with isolated fixtures",
+  "status": "PROTOCOL197_TORCHRUN_ENVIRONMENT_REGRESSION_PASS",
+  "teacher_forwards": 0
+}
