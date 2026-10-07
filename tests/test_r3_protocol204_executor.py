@@ -387,6 +387,56 @@ class Protocol204ExecutorTests(unittest.TestCase):
             orchestrator_source.index("subprocess.run("),
         )
 
+    def test_gate_d_tampered_environment_setup_does_not_read_positive_case_fixtures(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            original_pythonpath = os.environ.get("PYTHONPATH")
+            (root / "model-placeholder").mkdir()
+            (root / "model-placeholder/config.json").write_text('{"model_type":"qwen3"}\n', encoding="utf-8")
+            (root / "training-placeholder").mkdir()
+            (root / "training-placeholder/RUN_STARTED.json").write_text('{"probe_fixture":true}\n', encoding="utf-8")
+            p197_executor = types.SimpleNamespace()
+            trainer = types.SimpleNamespace()
+            endpoint = types.SimpleNamespace()
+            runtime = types.SimpleNamespace()
+            with (
+                patch.dict(os.environ, {"RANK": "0", "PYTHONPATH": "sealed"}),
+                patch.object(child_probe.executor, "TRAIN_ROOT", root / "training-placeholder"),
+                patch.object(child_probe.executor, "STATUS_ROOT", root / "status-placeholder"),
+                patch.object(child_probe.executor, "ENDPOINT_ROOT", root / "endpoint-placeholder"),
+                patch.object(child_probe.executor, "TRAIN_CLAIM", root / "status-placeholder/training.claim.json"),
+                patch.object(child_probe.executor, "TRAIN_AUTH", root / "status-placeholder/training.authorization.json"),
+                patch.object(child_probe.executor, "EXECUTION_BINDING", root / "status-placeholder/training.execution_binding.json"),
+                patch.object(child_probe.executor, "require_claimed_child", lambda _stage: None),
+                patch.object(
+                    child_probe.executor,
+                    "load_runtime_modules",
+                    return_value=(p197_executor, trainer, endpoint, None, runtime),
+                ),
+                patch.object(
+                    child_probe,
+                    "_load_protocol197_execution_manifest_fixture",
+                    side_effect=AssertionError("negative case read positive-case manifest fixture"),
+                ),
+                patch.object(
+                    child_probe,
+                    "_load_base_endpoint_fixtures",
+                    side_effect=AssertionError("negative case read positive-case endpoint fixtures"),
+                ),
+                patch.object(
+                    child_probe,
+                    "_load_training_dispatch_hash_fixtures",
+                    side_effect=AssertionError("negative case read positive-case dispatch fixtures"),
+                ),
+            ):
+                result = child_probe._install_fixtures(
+                    "tampered_env", root, {"PYTHONPATH": "sealed"}
+                )
+                self.assertEqual(result["rank"], 0)
+                self.assertEqual(os.environ["PYTHONPATH"], "/protocol204/probe/tampered")
+                self.assertFalse((root / "protocol197_execution_manifest.json").exists())
+            self.assertEqual(os.environ.get("PYTHONPATH"), original_pythonpath)
+
     def test_gate_d_probe_binds_all_three_p204_output_paths_consistently(self):
         with temporary_directory() as directory:
             root = Path(directory)

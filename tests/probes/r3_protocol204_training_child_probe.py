@@ -264,10 +264,18 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     paired_manifest = work_root / "paired_manifest.json"
     base_summary_path = work_root / "base_endpoint_summary.json"
     base_seal_path = work_root / "base_endpoint_seal.json"
-    p197_execution_manifest = _load_protocol197_execution_manifest_fixture(work_root)
-    base_hashes, runtime_identity = _load_base_endpoint_fixtures(work_root)
-    dispatch_hash_paths = _load_training_dispatch_hash_fixtures(work_root)
-    endpoint_manifest_sha = executor.sha_file(paired_manifest)
+    p197_execution_manifest = work_root / "protocol197_execution_manifest.json"
+    base_hashes: dict[str, str] = {}
+    runtime_identity: dict[str, Any] = {}
+    dispatch_hash_paths = {
+        "claim": status_root / "training.claim.json",
+        "authorization": status_root / "training.authorization.json",
+        "binding": status_root / "training.execution_binding.json",
+    }
+    if case == "valid":
+        p197_execution_manifest = _load_protocol197_execution_manifest_fixture(work_root)
+        base_hashes, runtime_identity = _load_base_endpoint_fixtures(work_root)
+        dispatch_hash_paths = _load_training_dispatch_hash_fixtures(work_root)
 
     trainer.MODEL_DIR = model_dir
     trainer.SEED = 17

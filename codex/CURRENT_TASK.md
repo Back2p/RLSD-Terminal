@@ -424,3 +424,29 @@ repeat fresh Gates A–D and GitHub/server reverse verification on exact bytes.
 Preserve every prior attempt. No authorization, claim, training, or endpoint
 may be created until all gates and reverse checks pass; post-claim failure
 remains terminal with no retry or resume.
+
+### Current execution update — Gate-D negative-case fixture isolation (2026-10-08)
+
+The fresh Gate D at server commit `a6ca41b45a4423ddb8110e4671ce2ad5febab875`
+successfully exercised the positive case: all eight ranks reached the exact
+model-loader sentinel, with CUDA uninitialized, no target-weight reads, and no
+forward, generation, optimizer, critic, teacher, or endpoint activity. The
+negative tampered-environment case stopped earlier in probe setup because the
+new positive-case Protocol197 fixture was being read unconditionally, although
+the orchestrator correctly creates positive-only fixtures only for `valid`.
+Thus the negative case did not yet test its intended preloader rejection.
+
+Preserve probe
+`qualification/iterations/gate_d_protocol197_manifest_fixture_fix_20261008/gate_d_training_child_probe_1791401580024764018/`
+unchanged. The narrow repair is to restrict manifest/base-endpoint/dispatch
+fixture reads to the `valid` case, and let the tampered-environment case enter
+the production child environment validator without those positive-only files.
+Add a model-free regression proving the negative-case setup never reads any of
+them. Keep the production environment validator and child logic untouched.
+
+Use the new append-only iteration
+`qualification/iterations/gate_d_tampered_environment_fixture_isolation_fix_20261008/`;
+repeat fresh Gates A–D and GitHub/server reverse verification on exact bytes.
+Preserve all previous attempts. No authorization, claim, training, or endpoint
+may be created until all gates and reverse checks pass; post-claim failure
+remains terminal with no retry or resume.
