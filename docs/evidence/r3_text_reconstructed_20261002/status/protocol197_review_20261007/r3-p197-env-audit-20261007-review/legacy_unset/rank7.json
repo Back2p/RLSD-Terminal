@@ -1,0 +1,18 @@
+{
+  "actual_allocator": "expandable_segments:True",
+  "actual_omp_num_threads": "1",
+  "case": "legacy_unset",
+  "critic_calls": 0,
+  "cuda_visible_devices": "",
+  "endpoint_trajectories": 0,
+  "error": "Protocol196 Gate E environment mismatch: OMP_NUM_THREADS",
+  "generation_requests": 0,
+  "model_forwards": 0,
+  "model_weight_loads": 0,
+  "observed": "REJECT_OMP_MISMATCH",
+  "optimizer_updates": 0,
+  "rank": 7,
+  "teacher_forwards": 0,
+  "worker_forbidden_imports": [],
+  "world_size": 8
+}

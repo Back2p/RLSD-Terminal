@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py",
+    "gate-e-load-only-child"
+  ],
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONPATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL196_CLAIM_PATH": "/tmp/r3-p197-env-audit-20261007-review/explicit_one/r3_sft_protocol196_gate_e_load_only.claim.json",
+    "R3_PROTOCOL196_GATE_E_ROOT": "/tmp/r3-p197-env-audit-20261007-review/explicit_one",
+    "R3_PROTOCOL196_JOB_ID": "r3_sft_protocol196_gate_e_load_only",
+    "R3_PROTOCOL196_SOURCE_QUALIFICATION_SHA256": "82cf02fd78a7df96172fc321edf2c66a460f359f92a64adb0ea4dd4038b469fa",
+    "R3_PROTOCOL196_STAGE": "gate-e-load-only"
+  },
+  "environment_sha256": "32a5652cc9b8e2075f1429fa9d6f872b049f1885f02d89a812157957f418facc",
+  "job_id": "r3_sft_protocol196_gate_e_load_only",
+  "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+  "protocol": "Protocol196",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "session_name": "r3_sft_protocol196_gate_e_load_only",
+  "source_qualification_sha256": "82cf02fd78a7df96172fc321edf2c66a460f359f92a64adb0ea4dd4038b469fa",
+  "stage": "gate-e-load-only",
+  "status": "R3_PROTOCOL196_GATE_E_LOAD_ONLY_CLAIMED"
+}

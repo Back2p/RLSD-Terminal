@@ -1,0 +1,18 @@
+{
+  "actual_allocator": "max_split_size_mb:64",
+  "actual_omp_num_threads": "1",
+  "case": "tampered_allocator",
+  "critic_calls": 0,
+  "cuda_visible_devices": "",
+  "endpoint_trajectories": 0,
+  "error": null,
+  "generation_requests": 0,
+  "model_forwards": 0,
+  "model_weight_loads": 0,
+  "observed": "REACHED_PRE_MODEL_BOUNDARY",
+  "optimizer_updates": 0,
+  "rank": 3,
+  "teacher_forwards": 0,
+  "worker_forbidden_imports": [],
+  "world_size": 8
+}

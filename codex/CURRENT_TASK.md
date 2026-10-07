@@ -127,3 +127,15 @@ training diagnostics, all hashes, exact commits, costs, and limitations. State
 single-seed/N20/in-pool/preliminary; no significance or generalization claim.
 Do not start another seed, R4, credit experiments, blind, Terminal-Bench, or
 cleanup.
+
+## Latest addendum — Protocol197 delegated review authorization
+
+Protocol196 Gate E consumed its claim and stopped before model loading. It is
+retired, not eligible for retry. Follow `docs/197_R3_ENVIRONMENT_CONTRACT_RECOVERY.md`
+for an independent narrowly scoped recovery approved under the user's delegated
+review authority. The eight-worker diagnostic audit is complete, but Protocol197
+implementation and production qualification are NOT yet PASS. Fix the environment
+contract, execute the full real-launch-chain model-free qualification, reseal and
+reverse-verify before issuing any executable authorization. Then advance through
+the scoped one-shot gates automatically; do not request routine approval again.
+Preserve all prior claims and scientific inputs. New post-claim failure is terminal.
