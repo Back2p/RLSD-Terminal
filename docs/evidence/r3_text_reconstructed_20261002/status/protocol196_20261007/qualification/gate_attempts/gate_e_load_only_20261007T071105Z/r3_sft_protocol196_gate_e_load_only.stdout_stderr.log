@@ -1,0 +1,159 @@
+{"argv": ["/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "-m", "torch.distributed.run", "--standalone", "--nnodes=1", "--nproc_per_node=8", "--max_restarts=0", "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", "gate-e-load-only-child"], "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd", "environment_sha256": "cc45811a27284c4835470221099574261f4ad16873191fa55512beac8fe9f8b2", "event": "R3_CHILD_PROCESS_STARTING", "job_id": "r3_sft_protocol196_gate_e_load_only", "utc": "2026-10-07T07:11:05.541997+00:00"}
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+    main()
+    main()    
+main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+    main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+    gate_e_load_only_child()
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+        gate_e_load_only_child()gate_e_load_only_child()  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+
+
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+    gate_e_load_only_child()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+    claim = require_gate_e_child_claim()
+                ^claim = require_gate_e_child_claim()^    
+^claim = require_gate_e_child_claim()^
+^ ^  ^  ^  ^  ^  ^  ^      ^ main() ^     
+ ^ claim = require_gate_e_child_claim() ^ 
+ ^^^  ^^  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+^ ^Traceback (most recent call last):
+^^ ^^  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+^ ^^^ ^^^ ^^^ ^^^ ^^^ ^^^ ^^^ 
+^^ ^^^  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    ^^
+gate_e_load_only_child()^^
+
+^  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+^  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+^  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+^    ^main()^
+^    ^raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}")^
+^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+RuntimeError: Protocol196 Gate E environment mismatch: OMP_NUM_THREADS
+    raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}")
+    raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}")
+    claim = require_gate_e_child_claim()RuntimeError
+: Protocol196 Gate E environment mismatch: OMP_NUM_THREADSRuntimeError: 
+ Protocol196 Gate E environment mismatch: OMP_NUM_THREADS 
+        raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}") 
+     ^^RuntimeError^: ^Protocol196 Gate E environment mismatch: OMP_NUM_THREADS^
+^^^^^^^^^^^^^^^^^^^    ^gate_e_load_only_child()^
+^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+    raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}")    
+claim = require_gate_e_child_claim()
+  RuntimeError :  Protocol196 Gate E environment mismatch: OMP_NUM_THREADS 
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+    raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}")
+RuntimeError: Protocol196 Gate E environment mismatch: OMP_NUM_THREADS
+Traceback (most recent call last):
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2968, in <module>
+    main()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2932, in main
+    gate_e_load_only_child()
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2019, in gate_e_load_only_child
+    claim = require_gate_e_child_claim()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py", line 2005, in require_gate_e_child_claim
+    raise RuntimeError(f"Protocol196 Gate E environment mismatch: {key}")
+RuntimeError: Protocol196 Gate E environment mismatch: OMP_NUM_THREADS
+W1007 07:11:07.247000 1918312 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1918380 closing signal SIGTERM
+E1007 07:11:07.251000 1918312 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 0 (pid: 1918379) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 2 (local_rank: 2)
+  exitcode  : 1 (pid: 1918381)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[2]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 3 (local_rank: 3)
+  exitcode  : 1 (pid: 1918382)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[3]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 4 (local_rank: 4)
+  exitcode  : 1 (pid: 1918383)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[4]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 5 (local_rank: 5)
+  exitcode  : 1 (pid: 1918384)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[5]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 6 (local_rank: 6)
+  exitcode  : 1 (pid: 1918385)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[6]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 7 (local_rank: 7)
+  exitcode  : 1 (pid: 1918386)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-07_07:11:07
+  host      : lh4090-node031
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 1918379)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+{"elapsed_seconds": 2.1894867727532983, "event": "R3_CHILD_PROCESS_EXITED", "job_id": "r3_sft_protocol196_gate_e_load_only", "return_code": 1, "utc": "2026-10-07T07:11:07.731474+00:00"}

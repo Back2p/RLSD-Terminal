@@ -1,0 +1,166 @@
+{
+  "allowed_model_actions": [
+    "load_exact_qwen3_8b_weights_on_eight_ranks",
+    "construct_exact_fsdp_wrap_tree"
+  ],
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py",
+    "gate-e-load-only-child"
+  ],
+  "created_utc": "2026-10-07T07:11:05.424258+00:00",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd",
+  "dispatch_result_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol196_20261007/gate_e_model_load_only/r3_sft_protocol196_gate_e_load_only.dispatch.json",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONPATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL196_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol196_20261007/gate_e_model_load_only/r3_sft_protocol196_gate_e_load_only.claim.json",
+    "R3_PROTOCOL196_GATE_E_ROOT": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol196_20261007/gate_e_model_load_only",
+    "R3_PROTOCOL196_JOB_ID": "r3_sft_protocol196_gate_e_load_only",
+    "R3_PROTOCOL196_SOURCE_QUALIFICATION_SHA256": "7b136783309f7ea98c8c9eec88e401daf38980163141c52a776958ea1fe97c4d",
+    "R3_PROTOCOL196_STAGE": "gate-e-load-only"
+  },
+  "environment_sha256": "cc45811a27284c4835470221099574261f4ad16873191fa55512beac8fe9f8b2",
+  "forbidden_model_actions": [
+    "tokenizer",
+    "dataset_iteration",
+    "forward",
+    "generation",
+    "optimizer",
+    "endpoint",
+    "critic",
+    "teacher"
+  ],
+  "fresh_host_audit": {
+    "disk_free_bytes": 1312731963392,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1262731963392,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2415103602688,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "frozen_training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+  "frozen_training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
+  "job_id": "r3_sft_protocol196_gate_e_load_only",
+  "model_file_inventory_sha256": "e52d528e9115e603fc0a9c99edf4e8db8383822acabfb3d52a40638692093c9a",
+  "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+  "preserved_prior_closed_evidence_sha256": {
+    "protocol187_attempt05_run_started_sha256": "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677",
+    "protocol189_attestation_sha256": "29dffd0365cf7c3e680b8a8daa029f280da54925a13eb3d3a90ab2c475660b01",
+    "protocol193_immutable_evidence_sha256": {
+      "claim": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+      "failure_log": "90939c610f3757efd70ed8b7872dbb1363f70c388bfa5034973f535620234a95",
+      "run_started": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04"
+    },
+    "protocol194_immutable_evidence_sha256": {
+      "gate_e_claim": "d77643955976664ffe7c290ac423113e12752af61cd0d842ffb143b27c3d3b32",
+      "gate_e_claim_attestation": "802713c774f8945f9bd62400cc209b32103ed7f6b13643fa99164e7e9a4b2f5a"
+    }
+  },
+  "preserved_protocol193_evidence_sha256": {
+    "claim": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+    "failure_log": "90939c610f3757efd70ed8b7872dbb1363f70c388bfa5034973f535620234a95",
+    "run_started": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04"
+  },
+  "protocol": "Protocol196",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "session_name": "r3_sft_protocol196_gate_e_load_only",
+  "source_bindings": {
+    "distributed_batch": "99f256e6b4a47ed7cc32f74d431945d78810ab3a2d7b2b5a2900bad300191c6d",
+    "distributed_batch_tests": "3f2e0d3c87f35c2b8bf836156d83c0beeb806a1140db9a249cb478ad139ff707",
+    "endpoint_wrapper": "f39843903ac90298914998a7855a89d70c0cf7397914252295e1f05868d05465",
+    "fsdp_wrap_policy": "dd1c4359c5b45dcb77bd8774f15761bca2b64ec972665a50452ca1e9f65486b8",
+    "fsdp_wrap_tests": "ab38e3884c0e343313a3e83c8f4b5880e9c573626966c6813c461ed6bf332e3b",
+    "gate_e_tests": "d5e99681a35c895cc3464020a51fe97e85ca856b48137ba1049bfb3e2fc64a88",
+    "job_supervisor": "0dbf4b535ad1ec78bfb284508cb37abdbbf25800fafb90ba047d7cf3aab12a66",
+    "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+    "meta_wrap_audit": "d68d93eeac0bdec50c648aa189242035d6de6d758943fb0627a7c9aaa3f18994",
+    "model_loading": "868ca725b642a9574ae69b808a3452e4b3e87b931e74f3fd3eab491361a69127",
+    "model_loading_tests": "ed48f619e897c03cff55dca1cb6c20ac21e01c526402f5bcab7fb948a061976d",
+    "protocol196_document": "13f12522796147e95f047937542ee1a66bee86080edf68220b9630536530f524",
+    "protocol196_executor": "271da696cdce6a9d10d7ea4132113785cc0fcb01149acb7c05efc3e0c98cc316",
+    "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+    "rehearsal": "90fd2e8b429d2b22d8a841fe692be50173d455ba95611b7aae2105a2a03e1187",
+    "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+    "scientific_parity_tests": "5d5e711df2958b0962ab3bd394e361b4caf19f996b7735f96b61aef089b5ac15",
+    "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+    "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+    "structure_validator": "a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33",
+    "trainer": "65a1d7948c1d6b4f256079bcc30d1f5bd9c993c1ba65c9c39b15dd28c1f598d4"
+  },
+  "source_commit": "3322eb83adf6e7fa3554883b0c844d3177b43ecf",
+  "source_qualification_sha256": "7b136783309f7ea98c8c9eec88e401daf38980163141c52a776958ea1fe97c4d",
+  "stage": "gate-e-load-only",
+  "status": "R3_PROTOCOL196_GATE_E_LOAD_ONLY_CLAIMED",
+  "stdout_stderr_log": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol196_20261007/gate_e_model_load_only/r3_sft_protocol196_gate_e_load_only.stdout_stderr.log",
+  "storage_estimate": {
+    "configured_disk_reserve_bytes": 50000000000,
+    "final_fp32_export_upper_bound_bytes": 32778948469,
+    "intermediate_checkpoint_upper_bound_bytes": 0,
+    "required_peak_reservation_bytes": 33778948469,
+    "source_model_inventory_bytes": 16397431693,
+    "source_non_weight_bytes": 15914917,
+    "source_weight_bytes": 16381516776,
+    "training_data_logs_and_endpoint_artifact_upper_bound_bytes": 1000000000
+  },
+  "supervisor_sha256": "0dbf4b535ad1ec78bfb284508cb37abdbbf25800fafb90ba047d7cf3aab12a66"
+}

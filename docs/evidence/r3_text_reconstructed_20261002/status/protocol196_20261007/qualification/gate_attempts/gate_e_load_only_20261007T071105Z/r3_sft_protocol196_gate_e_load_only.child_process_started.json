@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd/scripts/r3_protocol196_executor.py",
+    "gate-e-load-only-child"
+  ],
+  "argv_sha256": "d8e4248acc9028702f9b900e87ecb5a4a6c62d104b6960df5a934aac91aa340f",
+  "boot_id": "98c3ff51-8335-412f-a085-d93438cd1633",
+  "claim_sha256": "c4ab9d2bef5c746e173773a1b8f4b33ed9d4416a0ac3dae4d8add29a65a4fab6",
+  "cwd": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol196_execution_20261007/checkout_d97338326a35886d4cf6cd5562ead9b24a8144fd",
+  "environment_sha256": "cc45811a27284c4835470221099574261f4ad16873191fa55512beac8fe9f8b2",
+  "job_id": "r3_sft_protocol196_gate_e_load_only",
+  "pid": 1918312,
+  "process_group_id": 1918312,
+  "started_utc": "2026-10-07T07:11:05.543699+00:00",
+  "status": "R3_JOB_CHILD_RUNNING"
+}

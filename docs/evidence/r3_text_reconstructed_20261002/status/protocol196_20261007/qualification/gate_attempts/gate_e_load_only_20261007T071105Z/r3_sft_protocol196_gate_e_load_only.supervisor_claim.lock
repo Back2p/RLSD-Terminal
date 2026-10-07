@@ -1,0 +1,7 @@
+{
+  "claim_sha256": "c4ab9d2bef5c746e173773a1b8f4b33ed9d4416a0ac3dae4d8add29a65a4fab6",
+  "job_id": "r3_sft_protocol196_gate_e_load_only",
+  "status": "R3_JOB_SUPERVISOR_CLAIMED",
+  "supervisor_pid": 1918309,
+  "supervisor_started_utc": "2026-10-07T07:11:05.540244+00:00"
+}
