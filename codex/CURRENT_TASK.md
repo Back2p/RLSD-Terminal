@@ -1,4 +1,4 @@
-# CURRENT TASK — Protocol195 P194 dispatch repair candidate (model-free only)
+# CURRENT TASK — Close Protocol195 dispatch candidate; STOP before any model load
 
 **Research-line check:** continue the bounded R3 selected19 text-reconstructed
 supervision diagnostic only. The question remains whether the frozen
@@ -6,12 +6,12 @@ demonstrations support one fixed Qwen3-8B seed17 SFT against the same-interface
 BASE. Any eventual finding is single-seed, in-pool, preliminary; the current
 engineering stop is not a learning result.
 
-## Protocol195 candidate task — no model authorization
+## Protocol195 candidate closeout — PASS / STOP
 
 Protocol194 remains permanently **CLOSED / HARD STOP at Gate E**. Preserve its
 consumed claim and all evidence exactly; do not edit or retry that claim, resume,
-load model weights, create a training authorization, or start SFT. The current
-bounded task is to repair and model-free-test a candidate dispatch path only.
+load model weights, create a training authorization, or start SFT. The separate
+Protocol195 candidate repair and model-free qualification are complete below.
 
 The source audit identified two independent Gate E dispatch defects: the shared
 supervisor rejected the exact non-retryable Protocol194 Gate E claim status
@@ -22,17 +22,26 @@ semantics unchanged, admit only the exact Gate E claim shape, and derive the
 producer and validator argv from one helper. Self-test sessions must remain in
 the approved Protocol194 namespace.
 
-Candidate implementation and acceptance details are in
-[`docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md`](../docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md).
-Required checks include the real executor CLI through claim validation up to
-the first attempted Torch import, plus the actual supervisor CLI/dispatch code
-against a temporary fake-tmux transport and a harmless dummy child. A passing
-candidate is not Gate E authorization and does not reopen Protocol194.
+The model-free candidate in
+[`docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md`](../docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md)
+passed on `lh4090-node031`: pinned-Python compile PASS; the complete selected
+Protocol194 model-free suite **37/37 PASS**; executor CLI validated the exact
+Gate E claim before an intercepted first Torch import; the real supervisor
+dispatch/`run-claimed-job` CLI chain passed with fake tmux and a harmless child;
+the four-case real tmux supervisor self-test passed. Exact source hashes,
+Protocol194 preservation hashes, and zero model-activity counters are recorded
+in
+[`model_free_test_attestation.json`](../docs/evidence/r3_text_reconstructed_20261002/status/protocol195_candidate_20261007/model_free_test_attestation.json).
 
-**Current boundary:** source/test candidate and isolated model-free tests only.
-Do not run `gate-e-preflight`, create any Gate E claim or authorization, invoke
-Torch/Ray/Transformers/vLLM, load weights, or run training/evaluation. Any future
-model load needs a distinct reviewed protocol and separate scoped authorization.
+**STOP.** A candidate PASS is not Gate E authorization and does not reopen
+Protocol194. Do not run `gate-e-preflight`, create any Gate E claim or training
+authorization, load weights, train, or evaluate. Any future model load requires
+a distinct reviewed protocol and separate scoped authorization.
+
+**This candidate task is complete.** No follow-on model/runtime action is
+authorized. Do not run `gate-e-preflight`, create any Gate E claim or
+authorization, load weights, train, or evaluate. Any future model load needs a
+distinct reviewed protocol and separate scoped authorization.
 
 ## Protocol194 terminal closeout (historical, immutable)
 
@@ -56,8 +65,11 @@ recorded in
 [`docs/R3_PROTOCOL194_GATE_E_DISPATCH_HARD_STOP_20261007.md`](../docs/R3_PROTOCOL194_GATE_E_DISPATCH_HARD_STOP_20261007.md)
 and `docs/evidence/r3_text_reconstructed_20261002/status/protocol194_20261007/gate_e_model_load_only/`.
 
-The isolated server checkout remains at `e224db3f60714f420773d950cb7ed95fedfbf16d`
-on `research/r3-text-reconstructed-prep`; Protocol193 and its exact evidence
+At P194 closeout the original isolated server checkout was at
+`0ccc87993e65fa12819bad1d3196eaaf4ef40d73` on
+`research/r3-text-reconstructed-prep`; it remains clean and unmodified by the
+Protocol195 candidate. The separate Protocol195 detached worktree is at
+`84e33271cfc2c7fe694251ba2c9699c830877fbe`. Protocol193 and its exact evidence
 remain unchanged. Any further Gate E/load attempt requires a distinct protocol
 and a separate narrowly scoped authorization. Do not update `main`, do not
 touch the dirty Protocol193 checkout, and do not clean up unrelated assets.

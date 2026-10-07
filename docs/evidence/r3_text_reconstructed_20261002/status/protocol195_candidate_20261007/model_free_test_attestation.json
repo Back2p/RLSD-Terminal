@@ -1,0 +1,78 @@
+{
+  "status": "R3_PROTOCOL195_MODEL_FREE_CANDIDATE_TESTS_PASS",
+  "candidate_commit": "84e33271cfc2c7fe694251ba2c9699c830877fbe",
+  "tested_tree_commit": "84e33271cfc2c7fe694251ba2c9699c830877fbe",
+  "branch": "research/r3-text-reconstructed-prep",
+  "github_reverse_verification": {
+    "passed": true,
+    "fetched_head": "84e33271cfc2c7fe694251ba2c9699c830877fbe",
+    "main_modified": false
+  },
+  "server": "lh4090-node031",
+  "server_checkout": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/protocol195_candidate_20261007/checkout",
+  "server_checkout_mode": "detached worktree at exact candidate commit",
+  "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "python_version": "3.12.14",
+  "py_compile": {
+    "status": "PASS",
+    "paths": [
+      "scripts/r3_protocol194_executor.py",
+      "scripts/r3_sft_job_supervisor_protocol194.py",
+      "tests/test_r3_protocol194_gate_e.py"
+    ]
+  },
+  "unittest": {
+    "status": "PASS",
+    "selector": "python -m unittest discover -s tests -p 'test_r3_protocol194*.py' -v",
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 0.491
+  },
+  "critical_regressions": {
+    "exact_nonretryable_gate_e_claim_allowlist": "PASS",
+    "executor_cli_claim_validation_to_first_torch_import_boundary": "PASS; Torch import intercepted before loading",
+    "shared_producer_validator_child_argv": "PASS; parser-accepted mode is gate-e-load-only-child",
+    "real_supervisor_and_run_claimed_job_cli_with_fake_tmux": "PASS; harmless child ran once; duplicate rejected before second new-session",
+    "real_tmux_supervisor_self_test": {
+      "status": "PASS",
+      "cases": 4,
+      "training_or_model_activity": 0
+    }
+  },
+  "tested_source_sha256_at_candidate_commit": {
+    "codex/CURRENT_TASK.md": "2924cfbe0cd5b6b6d313b53688991d97051dfea137e0b44a7efcfee6f1e697ce",
+    "docs/195_PROTOCOL194_GATE_E_DISPATCH_REPAIR_CANDIDATE.md": "a0b02ab9d93b7d58853cdf66163bf365509d888fa8aed7eaa56d8f07b749f860",
+    "scripts/r3_protocol194_executor.py": "f68636a9e54ec38e04231357fbf463863f9f5b97f7dc70d1f77c34a9c9c606bb",
+    "scripts/r3_sft_job_supervisor_protocol194.py": "2fbf800f70feb24ad787294767735869958259fc3ac6d289911dd5803acb4a5b",
+    "tests/test_r3_protocol194_gate_e.py": "b688ad608644e80abdea359185e1b415783cead555afc8a418861daa214aaaaa"
+  },
+  "protocol194_preservation": {
+    "claim_sha256": "d77643955976664ffe7c290ac423113e12752af61cd0d842ffb143b27c3d3b32",
+    "claim_attestation_sha256": "802713c774f8945f9bd62400cc209b32103ed7f6b13643fa99164e7e9a4b2f5a",
+    "production_gate_e_directory_files": [
+      "gate_e_dispatch_failure.json",
+      "r3_sft_protocol194_gate_e_load_only.claim.json",
+      "r3_sft_protocol194_gate_e_load_only.claim_attestation.json"
+    ],
+    "new_submission_or_dispatch_artifacts_created": false
+  },
+  "post_test_gpu_snapshot": {
+    "memory_used_mib_by_index": [0, 0, 0, 0, 0, 0, 0, 0],
+    "note": "A small 2% utilization reading on GPU 6 and 7 did not coincide with VRAM allocation; no model was loaded by the candidate tests."
+  },
+  "candidate_activity_counters": {
+    "model_weight_loads": 0,
+    "model_forwards": 0,
+    "generation_requests": 0,
+    "optimizer_constructions": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_trajectories": 0,
+    "gate_e_preflight_invocations": 0,
+    "new_claims_or_authorizations_created": 0
+  },
+  "next_action": "STOP; any future Gate E/load attempt requires a distinct protocol and separate scoped authorization."
+}
