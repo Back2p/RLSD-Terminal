@@ -355,6 +355,28 @@ class Protocol204ExecutorTests(unittest.TestCase):
             orchestrator_source.index("subprocess.run("),
         )
 
+    def test_gate_d_probe_binds_all_three_p204_output_paths_consistently(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            trainer = types.SimpleNamespace()
+            train_root = root / "training-placeholder"
+            status_root = root / "status-placeholder"
+            endpoint_root = root / "endpoint-placeholder"
+            child_probe._bind_probe_output_paths(
+                trainer,
+                train_root=train_root,
+                status_root=status_root,
+                endpoint_root=endpoint_root,
+            )
+            self.assertEqual(
+                (trainer.RUN_DIR, trainer.PREFLIGHT, trainer.SFT_ENDPOINT_RUN),
+                (train_root, status_root / "training_preflight.json", endpoint_root),
+            )
+            self.assertEqual(
+                (executor.TRAIN_ROOT, executor.STATUS_ROOT, executor.ENDPOINT_ROOT),
+                (train_root, status_root, endpoint_root),
+            )
+
     def test_gate_d_probe_tree_is_closed_world_and_includes_every_rank_artifact(self):
         with temporary_directory() as directory:
             repo_root = Path(directory) / "repo"

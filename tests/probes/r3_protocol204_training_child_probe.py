@@ -172,6 +172,18 @@ def _load_training_dispatch_hash_fixtures(work_root: Path) -> dict[str, Path]:
     return paths
 
 
+def _bind_probe_output_paths(
+    trainer: Any, *, train_root: Path, status_root: Path, endpoint_root: Path
+) -> None:
+    """Keep every P204 output-root binding aligned in the isolated child probe."""
+    trainer.RUN_DIR = train_root
+    trainer.PREFLIGHT = status_root / "training_preflight.json"
+    trainer.SFT_ENDPOINT_RUN = endpoint_root
+    executor.TRAIN_ROOT = train_root
+    executor.STATUS_ROOT = status_root
+    executor.ENDPOINT_ROOT = endpoint_root
+
+
 class _FakeModel:
     def __init__(self):
         self.config = types.SimpleNamespace(
@@ -239,7 +251,6 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     endpoint_manifest_sha = executor.sha_file(paired_manifest)
 
     trainer.MODEL_DIR = model_dir
-    trainer.RUN_DIR = train_root
     trainer.SEED = 17
     trainer.EPOCHS = 3
     trainer.GLOBAL_BATCH = 4
@@ -253,7 +264,6 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     trainer.ENDPOINT_MANIFEST = paired_manifest
     trainer.BASE_ENDPOINT_SUMMARY = base_summary_path
     trainer.BASE_ENDPOINT_SEAL = base_seal_path
-    trainer.SFT_ENDPOINT_RUN = endpoint_root
     trainer.runtime_identity = lambda: runtime_identity
     trainer.load_data = lambda: (
         {"base_commit": "probe-base", "r3_execution_commit": "probe-r3", "model_config_sha256": "c" * 64},
@@ -344,9 +354,9 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
         structure.validate_structure = lambda _model, _rmsnorm: {"fixture": True, "rank": rank}
         sys.modules["r3_qwen3_structure_candidate"] = structure
 
-    executor.TRAIN_ROOT = train_root
-    executor.ENDPOINT_ROOT = endpoint_root
-    executor.STATUS_ROOT = status_root
+    _bind_probe_output_paths(
+        trainer, train_root=train_root, status_root=status_root, endpoint_root=endpoint_root
+    )
     executor.require_claimed_child = lambda _stage: (claim, trainer, endpoint, None, training204)
     executor.load_runtime_modules = lambda: (p197_executor, trainer, endpoint, None, training204)
     return {

@@ -371,3 +371,29 @@ bytes. Preserve every earlier attempt. Until all new gates and reverse checks
 pass, keep model activity zero and create no authorization, claim, or
 production output root; after a successful qualification, continue only the
 existing conditional Protocol204 sequence, with post-claim failure terminal.
+
+### Current execution update — Gate-D preflight-path fixture closure (2026-10-08)
+
+The latest positive eight-rank probe reached the exact frozen-input boundary
+and failed closed with `Protocol204 trainer output-path bindings changed
+before frozen-input validation`. The probe had aligned `RUN_DIR` and
+`SFT_ENDPOINT_RUN` but omitted `trainer.PREFLIGHT`; production's immutable
+`load_frozen_p197_training_data()` correctly requires all three P204 paths to
+match its separately bound executor roots. All eight ranks rejected before
+CUDA initialization or target-weight access; model, generation, optimizer,
+critic, teacher, and evaluation counters remain zero. No authorization, claim,
+production training root, or endpoint root exists.
+
+Preserve probe
+`qualification/iterations/gate_d_dispatch_hash_fixture_fix_20261008/gate_d_training_child_probe_1791400446889663065/`
+unchanged. The only repair is to centralize the probe's three synthetic
+output-path bindings (`RUN_DIR`, `PREFLIGHT`, `SFT_ENDPOINT_RUN`) together with
+the matching executor roots, and test exact equality with model-free fixtures.
+Do not change `load_frozen_p197_training_data()` or any production binding.
+
+Use the new append-only iteration
+`qualification/iterations/gate_d_preflight_binding_fixture_fix_20261008/`;
+rerun fresh Gates A–D and GitHub/server reverse verification. Preserve all
+prior attempt directories. No authorization, claim, training, or endpoint may
+be created until every fresh gate and reverse check passes; post-claim failure
+remains terminal with no retry or resume.
