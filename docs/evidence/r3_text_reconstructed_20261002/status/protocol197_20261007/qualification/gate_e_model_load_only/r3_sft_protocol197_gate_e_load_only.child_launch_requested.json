@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/rlsd_terminal_protocol197_20261007_3ceca328/scripts/r3_protocol197_executor.py",
+    "gate-e-load-only-child"
+  ],
+  "argv_sha256": "d232e04ce5a22d70073645c2a6d77f4f740b79d432eb84eed700bc44f5a1cd16",
+  "claim_sha256": "8bd20df45704b35fe7892c0b0b20ea1cb8664fd3d50f7999aae18b88b0142418",
+  "cwd": "/mnt/data/ywj/rlsd_terminal_protocol197_20261007_3ceca328",
+  "environment_sha256": "c0685efc25015f0ba4681553b4b5d76bf462b95131c82b2322f14aceabfb5808",
+  "job_id": "r3_sft_protocol197_gate_e_load_only",
+  "log_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/gate_e_model_load_only/r3_sft_protocol197_gate_e_load_only.stdout_stderr.log",
+  "requested_utc": "2026-10-07T09:11:22.203833+00:00",
+  "status": "R3_JOB_CHILD_LAUNCH_REQUESTED"
+}

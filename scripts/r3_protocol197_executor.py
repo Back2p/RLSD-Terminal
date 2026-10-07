@@ -24,6 +24,22 @@ import tempfile
 import time
 from typing import Any
 
+from r3_protocol198_binding import (
+    P197_GATE_E_FINAL_SHA256,
+    P197_SOURCE_QUALIFICATION_SHA256,
+    P198_ROOT as P198_ROOT_REL,
+    P198_CARRY_FORWARD as P198_CARRY_FORWARD_REL,
+    P198_GATE_E_INVENTORY as P198_GATE_E_INVENTORY_REL,
+    P198_REVIEW_AUTHORIZATION as P198_REVIEW_AUTHORIZATION_REL,
+    P198_SOURCE_DELTA_AUDIT as P198_SOURCE_DELTA_AUDIT_REL,
+    P198_SOURCE_QUALIFICATION as P198_SOURCE_QUALIFICATION_REL,
+    p198_closeout_paths,
+    p198_recovery_binding,
+    require_exact_recovery_binding,
+    sha256_file as p198_sha256_file,
+    verify_git_blob_set,
+)
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 R3_ROOT = Path("/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002")
@@ -57,11 +73,26 @@ GATE_D_TORCHRUN_PROBE_FILES = (GATE_D_TORCHRUN_PROBE_ROOT / "audit.json",) + tup
 )
 GATE_E_FINAL_ATTESTATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_model_load_only_attestation.json"
 GATE_E_READY_ATTESTATION = STATUS_ROOT / "gate_e_ready_to_load_attestation.json"
+GATE_E_READY_MIRROR = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_ready_to_load_attestation.json"
+P198_EVIDENCE_ROOT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
+P198_SOURCE_QUALIFICATION = P198_EVIDENCE_ROOT / "qualification/source_qualification.json"
+P198_SOURCE_DELTA_AUDIT = P198_EVIDENCE_ROOT / "qualification/source_delta_audit.json"
+P198_CARRY_FORWARD = P198_EVIDENCE_ROOT / "qualification/carry_forward_certificate.json"
+P198_GATE_E_INVENTORY = P198_EVIDENCE_ROOT / "qualification/original_gate_e_file_inventory.json"
+P198_CLOSEOUT_REVERSE_VERIFICATION = P198_EVIDENCE_ROOT / "qualification/gate_e_closeout_github_reverse_verification.json"
+P198_TRAINING_AUTH_REVERSE_VERIFICATION = P198_EVIDENCE_ROOT / "training_authorization_github_reverse_verification.json"
+P198_TRAINING_AUTH_SEAL_ATTESTATION = STATUS_ROOT / "protocol198_training_authorization_seal_attestation.json"
+P198_REVIEW_AUTHORIZATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/R3_PROTOCOL198_REVIEW_AUTHORIZATION.json"
+P198_REVIEW_AUDIT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/review_audit.json"
+P198_PROTOCOL_DOC = REPO_ROOT / "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md"
+P197_GATE_E_LIFECYCLE_MIRROR_ROOT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_model_load_only"
+P197_GATE_E_LIFECYCLE_RUNTIME_ROOT = GATE_E_ROOT
 GATE_AD_REVERSE_VERIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gates_a_d_github_reverse_verification.json"
 GATE_E_GITHUB_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_model_load_only_attestation.json"
-GATE_E_REVERSE_VERIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_github_reverse_verification.json"
+P197_GATE_E_REVERSE_VERIFICATION_LEGACY = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_github_reverse_verification.json"
+GATE_E_REVERSE_VERIFICATION = P198_CLOSEOUT_REVERSE_VERIFICATION
 TRAINING_AUTH_REVERSE_VERIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/training_authorization_github_reverse_verification.json"
-TRAINING_AUTH_SEAL_ATTESTATION = STATUS_ROOT / "protocol197_training_authorization_seal_attestation.json"
+TRAINING_AUTH_SEAL_ATTESTATION = P198_EVIDENCE_ROOT / "training_authorization_seal_attestation.json"
 GATE_B_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal.json"
 GATE_B_TEST_LOG = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_b_8rank_cpu_gloo_rehearsal_output.txt"
 GATE_C_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_c_qwen3_meta_wrap_audit_final_source.json"
@@ -108,7 +139,18 @@ SOURCE_PATHS = {
     "scientific_parity_tests": "tests/test_r3_protocol197_scientific_parity.py",
     "gate_e_tests": "tests/test_r3_protocol197_gate_e.py",
         "torchrun_environment_helper": "scripts/r3_protocol197_environment.py",
-        "torchrun_environment_probe": "tests/probes/r3_protocol197_torchrun_environment_probe.py",
+    "torchrun_environment_probe": "tests/probes/r3_protocol197_torchrun_environment_probe.py",
+}
+P197_SOURCE_PATHS = {
+    role: path for role, path in SOURCE_PATHS.items()
+    if not role.startswith("protocol198_")
+}
+P198_SOURCE_PATHS = {
+    **SOURCE_PATHS,
+    "protocol198_binding_helper": "scripts/r3_protocol198_binding.py",
+    "protocol198_gates_script": "scripts/r3_protocol198_gates.py",
+    "protocol198_document": "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md",
+    "protocol198_binding_tests": "tests/test_r3_protocol198_binding.py",
 }
 GATE_D_COMPILE_PATHS = tuple(sorted({path for path in SOURCE_PATHS.values() if path.endswith(".py")}))
 PROTOCOL193_IMMUTABLE_SHA256 = {
@@ -149,7 +191,7 @@ GITHUB_REVERSE_FILE_SETS = {
     "gate-e": (
         SOURCE_QUALIFICATION,
         GATE_AD_REVERSE_VERIFICATION,
-        GATE_E_READY_ATTESTATION,
+        GATE_E_READY_MIRROR,
         GATE_E_GITHUB_EVIDENCE,
     ),
     "training-authorization": (
@@ -163,13 +205,50 @@ GITHUB_REVERSE_FILE_SETS = {
 }
 GITHUB_REVERSE_RECORDS = {
     "gates-a-d": GATE_AD_REVERSE_VERIFICATION,
-    "gate-e": GATE_E_REVERSE_VERIFICATION,
+    "gate-e": P197_GATE_E_REVERSE_VERIFICATION_LEGACY,
     "training-authorization": TRAINING_AUTH_REVERSE_VERIFICATION,
 }
 GITHUB_REVERSE_STATUSES = {
     "gates-a-d": "R3_PROTOCOL197_GATES_A_D_GITHUB_REVERSE_VERIFIED",
     "gate-e": "R3_PROTOCOL197_GATE_E_GITHUB_REVERSE_VERIFIED",
     "training-authorization": "R3_PROTOCOL197_TRAINING_AUTH_GITHUB_REVERSE_VERIFIED",
+}
+P198_TEST_ATTESTATION = P198_EVIDENCE_ROOT / "qualification/model_free_suite_attestation.json"
+P198_TEST_LOG = P198_EVIDENCE_ROOT / "qualification/model_free_suite_output.txt"
+P198_GATE_D_PREFLIGHT = P198_EVIDENCE_ROOT / "qualification/gate_d_live_premodel_preflight.json"
+P198_GATE_D_PREFLIGHT_LOG = P198_EVIDENCE_ROOT / "qualification/gate_d_live_premodel_preflight_output.json"
+P198_TRAINING_AUTH_BINDING = P198_EVIDENCE_ROOT / "training_execution_binding.json"
+P198_TRAINING_AUTHORIZATION = P198_EVIDENCE_ROOT / "R3_PROTOCOL198_MODEL_CALL_AUTHORIZED.json"
+P198_AUTH_SEAL_ATTESTATION = P198_EVIDENCE_ROOT / "training_authorization_seal_attestation.json"
+P198_TRAINING_AUTH_REVERSE_FILES = tuple(dict.fromkeys(
+    p198_closeout_paths(P198_SOURCE_PATHS)
+    + [
+        str(P198_TEST_ATTESTATION.relative_to(REPO_ROOT)),
+        str(P198_TEST_LOG.relative_to(REPO_ROOT)),
+        str(P198_GATE_D_PREFLIGHT.relative_to(REPO_ROOT)),
+        str(P198_GATE_D_PREFLIGHT_LOG.relative_to(REPO_ROOT)),
+        str(P198_TRAINING_AUTHORIZATION.relative_to(REPO_ROOT)),
+        str(P198_TRAINING_AUTH_BINDING.relative_to(REPO_ROOT)),
+        str(P198_AUTH_SEAL_ATTESTATION.relative_to(REPO_ROOT)),
+        str(AUTHORIZATION.relative_to(REPO_ROOT)),
+        str(EXECUTION_BINDING.relative_to(REPO_ROOT)),
+    ]
+))
+GITHUB_REVERSE_FILE_SETS.update({
+    "protocol198-closeout": tuple(REPO_ROOT / path for path in p198_closeout_paths(P198_SOURCE_PATHS)),
+    "protocol198-training-authorization": tuple(REPO_ROOT / path for path in P198_TRAINING_AUTH_REVERSE_FILES),
+})
+GITHUB_REVERSE_RECORDS.update({
+    "protocol198-closeout": P198_CLOSEOUT_REVERSE_VERIFICATION,
+    "protocol198-training-authorization": P198_TRAINING_AUTH_REVERSE_VERIFICATION,
+})
+GITHUB_REVERSE_STATUSES.update({
+    "protocol198-closeout": "R3_PROTOCOL198_CLOSEOUT_GITHUB_REVERSE_VERIFIED",
+    "protocol198-training-authorization": "R3_PROTOCOL198_TRAINING_AUTH_GITHUB_REVERSE_VERIFIED",
+})
+GITHUB_REVERSE_PROTOCOLS = {
+    stage: ("Protocol198" if stage.startswith("protocol198-") else "Protocol197")
+    for stage in GITHUB_REVERSE_STATUSES
 }
 
 
@@ -227,6 +306,26 @@ def read_json(path: Path) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise RuntimeError(f"expected JSON object: {path}")
     return value
+
+
+def repo_relative_regular_file(path: Path) -> str:
+    """Return a safe repository-relative path, rejecting symlinks/outside roots."""
+    path = Path(path)
+    if path.is_symlink() or not path.is_file():
+        raise RuntimeError(f"GitHub evidence path must be a regular file: {path}")
+    resolved_root = REPO_ROOT.resolve()
+    resolved = path.resolve(strict=True)
+    if resolved_root not in resolved.parents:
+        raise RuntimeError(f"GitHub evidence path escapes repository root: {path}")
+    cursor = path.parent
+    while cursor != REPO_ROOT and cursor != cursor.parent:
+        if cursor.is_symlink():
+            raise RuntimeError(f"GitHub evidence parent is a symlink: {path}")
+        cursor = cursor.parent
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError as exc:
+        raise RuntimeError(f"GitHub evidence path is not repository-relative: {path}") from exc
 
 
 def write_new_json(path: Path, value: dict[str, Any], *, mode: int = 0o644) -> None:
@@ -312,10 +411,10 @@ def validate_github_reverse_verification(stage: str) -> dict[str, Any]:
         raise ValueError(f"unknown Protocol197 reverse-verification stage: {stage}")
     record_path = GITHUB_REVERSE_RECORDS[stage]
     record = read_json(record_path)
-    expected_paths = [str(path.relative_to(REPO_ROOT)) for path in GITHUB_REVERSE_FILE_SETS[stage]]
+    expected_paths = [repo_relative_regular_file(path) for path in GITHUB_REVERSE_FILE_SETS[stage]]
     if (
         record.get("status") != GITHUB_REVERSE_STATUSES[stage]
-        or record.get("protocol") != "Protocol197"
+        or record.get("protocol") != GITHUB_REVERSE_PROTOCOLS[stage]
         or record.get("repository") != GITHUB_REPOSITORY_URL
         or record.get("branch") != GITHUB_BRANCH
         or record.get("remote_ref") != GITHUB_REMOTE_REF
@@ -355,7 +454,7 @@ def validate_github_reverse_verification(stage: str) -> dict[str, Any]:
         ):
             raise RuntimeError(f"Protocol197 {stage} GitHub reverse-verification byte mismatch: {path_string}")
         observed_hashes[path_string] = local_hash
-    record_path_string = str(record_path.relative_to(REPO_ROOT))
+    record_path_string = repo_relative_regular_file(record_path)
     if git_bytes_at("HEAD", record_path_string) != record_path.read_bytes():
         raise RuntimeError(f"Protocol197 {stage} verification receipt is not present in checked-out Git HEAD")
     if SOURCE_QUALIFICATION.is_file():
@@ -410,21 +509,21 @@ def create_github_reverse_verification(stage: str) -> dict[str, Any]:
     for path in GITHUB_REVERSE_FILE_SETS[stage]:
         if path.is_symlink() or not path.is_file():
             raise RuntimeError(f"Protocol197 reverse-verification input missing/unsafe: {path}")
-        path_string = str(path.relative_to(REPO_ROOT))
+        path_string = repo_relative_regular_file(path)
         local_bytes = path.read_bytes()
         if git_bytes_at(GITHUB_REMOTE_REF, path_string) != local_bytes:
             raise RuntimeError(f"GitHub reverse-fetch bytes differ from local evidence: {path_string}")
         file_hashes[path_string] = sha_bytes(local_bytes)
     record = {
         "status": GITHUB_REVERSE_STATUSES[stage],
-        "protocol": "Protocol197",
+        "protocol": GITHUB_REVERSE_PROTOCOLS[stage],
         "stage": stage,
         "repository": GITHUB_REPOSITORY_URL,
         "branch": GITHUB_BRANCH,
         "remote_ref": GITHUB_REMOTE_REF,
         "verified_commit": remote_head,
         "local_head_at_verification": local_head,
-        "file_paths": [str(path.relative_to(REPO_ROOT)) for path in GITHUB_REVERSE_FILE_SETS[stage]],
+        "file_paths": [repo_relative_regular_file(path) for path in GITHUB_REVERSE_FILE_SETS[stage]],
         "file_sha256": file_hashes,
         "verification_method": "fetch GitHub branch; compare every listed git blob byte-for-byte with local evidence",
         "fetch_stdout": fetch.stdout.strip(),
@@ -604,8 +703,12 @@ def verify_protocol194_closed_evidence() -> dict[str, str]:
     return observed
 
 
-def verify_source_commit_files(source_commit: str, source_hashes: dict[str, str]) -> None:
-    for name, relative_path in SOURCE_PATHS.items():
+def verify_source_commit_files(
+    source_commit: str,
+    source_hashes: dict[str, str],
+    source_paths: dict[str, str] | None = None,
+) -> None:
+    for name, relative_path in (source_paths or SOURCE_PATHS).items():
         expected = source_hashes.get(name)
         if not isinstance(expected, str) or len(expected) != 64:
             raise RuntimeError(f"source qualification lacks a SHA256 for {name}")
@@ -1221,13 +1324,11 @@ def validate_source_qualification_input_fields(
 
 def verify_source_qualification(trainer: Any) -> dict[str, Any]:
     qualification = read_json(SOURCE_QUALIFICATION)
-    observed_sources = trainer.execution_source_hashes()
-    if set(observed_sources) != set(SOURCE_PATHS):
+    observed_sources = qualification.get("execution_source_sha256")
+    if not isinstance(observed_sources, dict) or set(observed_sources) != set(P197_SOURCE_PATHS):
         raise RuntimeError("Protocol197 source hash map roles differ from the frozen source inventory")
     source_commit = validate_source_qualification_identity(qualification)
-    if qualification.get("execution_source_sha256") != observed_sources:
-        raise RuntimeError("Protocol197 sources changed after qualification")
-    if qualification.get("source_paths") != SOURCE_PATHS:
+    if qualification.get("source_paths") != P197_SOURCE_PATHS:
         raise RuntimeError("Protocol197 source path inventory changed after qualification")
     if qualification.get("training_config") != trainer.TRAINING_CONFIG:
         raise RuntimeError("Protocol197 training science config changed after qualification")
@@ -1259,7 +1360,13 @@ def verify_source_qualification(trainer: Any) -> dict[str, Any]:
     )
     if ancestor.returncode != 0:
         raise RuntimeError("qualified Protocol197 source commit is not an ancestor of current checkout")
-    verify_source_commit_files(source_commit, observed_sources)
+    for role, relative_path in P197_SOURCE_PATHS.items():
+        result = subprocess.run(
+            ["git", "show", f"{source_commit}:{relative_path}"],
+            cwd=REPO_ROOT, check=False, capture_output=True,
+        )
+        if result.returncode != 0 or sha_bytes(result.stdout) != observed_sources.get(role):
+            raise RuntimeError(f"immutable Protocol197 source blob changed or is missing: {role}")
     return qualification
 
 
@@ -1312,9 +1419,14 @@ def source_bindings(trainer: Any) -> dict[str, str]:
     return trainer.execution_source_hashes()
 
 
+def protocol198_recovery_binding() -> dict[str, str]:
+    """Producer-side exact recovery binding shared by seal and consumer checks."""
+    return p198_recovery_binding(REPO_ROOT)
+
+
 def verified_gate_e_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
     validate_github_reverse_verification("gates-a-d")
-    validate_github_reverse_verification("gate-e")
+    protocol198_recovery_binding()
     source_qualification = read_json(SOURCE_QUALIFICATION)
     gate_e = read_json(GATE_E_FINAL_ATTESTATION)
     rank_summary = gate_e.get("rank_summary")
@@ -1322,8 +1434,8 @@ def verified_gate_e_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
         source_qualification.get("status") != "R3_PROTOCOL197_GATES_A_D_SOURCE_QUALIFICATION_PASS"
         or gate_e.get("status") != "R3_PROTOCOL197_GATE_E_LOAD_ONLY_FSDP_MEMORY_PASS"
         or gate_e.get("source_qualification_sha256") != sha_file(SOURCE_QUALIFICATION)
-        or gate_e.get("ready_attestation_sha256") != sha_file(GATE_E_READY_ATTESTATION)
-        or read_json(GATE_E_READY_ATTESTATION).get("status") != "R3_PROTOCOL197_GATE_E_READY_TO_LOAD"
+        or gate_e.get("ready_attestation_sha256") != sha_file(GATE_E_READY_MIRROR)
+        or read_json(GATE_E_READY_MIRROR).get("status") != "R3_PROTOCOL197_GATE_E_READY_TO_LOAD"
         or gate_e.get("source_bindings") != source_qualification.get("execution_source_sha256")
         or gate_e.get("model_inventory_sha256") != EXPECTED_MODEL_INVENTORY
         or gate_e.get("model_weight_loads") != 8
@@ -1349,6 +1461,320 @@ def verified_gate_e_inputs() -> tuple[dict[str, Any], dict[str, Any]]:
     return source_qualification, gate_e
 
 
+def verify_protocol198_source_qualification(trainer: Any) -> dict[str, Any]:
+    qualification = read_json(P198_SOURCE_QUALIFICATION)
+    source_map = trainer.protocol198_source_hashes()
+    source_paths = trainer.protocol198_source_paths()
+    if (
+        qualification.get("status") != "R3_PROTOCOL198_SOURCE_QUALIFICATION_PASS"
+        or qualification.get("protocol") != "Protocol198"
+        or qualification.get("source_paths") != source_paths
+        or qualification.get("execution_source_sha256") != source_map
+        or qualification.get("training_config") != trainer.TRAINING_CONFIG
+        or qualification.get("frozen_input_sha256") != {
+            "training_manifest_sha256": EXPECTED_TRAIN_MANIFEST,
+            "training_jsonl_sha256": EXPECTED_TRAIN_JSONL,
+            "model_inventory_sha256": EXPECTED_MODEL_INVENTORY,
+            "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+            "endpoint_manifest_sha256": EXPECTED_ENDPOINT_MANIFEST,
+        }
+        or qualification.get("runtime_identity") != trainer.runtime_identity()
+        or qualification.get("original_p197_source_qualification_sha256") != P197_SOURCE_QUALIFICATION_SHA256
+        or qualification.get("original_gate_e_final_attestation_sha256") != P197_GATE_E_FINAL_SHA256
+    ):
+        raise RuntimeError("Protocol198 source qualification differs from frozen inputs/runtime/source bytes")
+    source_commit = qualification.get("source_commit")
+    if not isinstance(source_commit, str) or len(source_commit) != 40:
+        raise RuntimeError("Protocol198 source qualification lacks an exact source commit")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    verify_git_ancestor(source_commit, head)
+    verify_source_commit_files(source_commit, source_map, source_paths)
+    protocol198_recovery_binding()
+    return qualification
+
+
+def protocol198_training_dispatch_spec(
+    authorization_sha256: str,
+    execution_binding_sha256: str,
+) -> dict[str, Any]:
+    """Single command/env/path constructor used by Gate D and real dispatch."""
+    job_id = JOB_TRAIN
+    claim_path = STATUS_ROOT / f"{job_id}.claim.json"
+    result_path = STATUS_ROOT / f"{job_id}.dispatch.json"
+    log_path = STATUS_ROOT / f"{job_id}.stdout_stderr.log"
+    submission_path = STATUS_ROOT / f"{job_id}.tmux_submission_attempted.json"
+    environment = safe_job_environment()
+    environment.update({
+        "R3_PROTOCOL197_STAGE": "training",
+        "R3_PROTOCOL197_JOB_ID": job_id,
+        "R3_PROTOCOL197_CLAIM_PATH": str(claim_path),
+        "R3_PROTOCOL197_AUTHORIZATION_SHA256": authorization_sha256,
+        "R3_PROTOCOL197_EXECUTION_BINDING_SHA256": execution_binding_sha256,
+    })
+    return {
+        "stage": "training",
+        "job_id": job_id,
+        "session_name": "r3_sft_protocol197_training_seed17",
+        "argv": [
+            PYTHON, "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
+            "--nproc_per_node=8", "--max_restarts=0", str(Path(__file__).resolve()), "training-child",
+        ],
+        "cwd": str(REPO_ROOT),
+        "environment": environment,
+        "claim_path": claim_path,
+        "result_path": result_path,
+        "log_path": log_path,
+        "submission_path": submission_path,
+        "supervisor_path": SUPERVISOR_PATH,
+    }
+
+
+def protocol198_dispatch_spec_evidence(spec: dict[str, Any]) -> dict[str, Any]:
+    """Serialize the shared production/Gate-D spec without lossy normalization."""
+    return {
+        "stage": spec["stage"],
+        "job_id": spec["job_id"],
+        "session_name": spec["session_name"],
+        "argv": spec["argv"],
+        "cwd": spec["cwd"],
+        "claim_path": str(spec["claim_path"]),
+        "result_path": str(spec["result_path"]),
+        "log_path": str(spec["log_path"]),
+        "submission_path": str(spec["submission_path"]),
+        "supervisor_path": str(spec["supervisor_path"]),
+        "environment": spec["environment"],
+    }
+
+
+def protocol198_require_gate_d_dispatch_spec_match(
+    recorded: dict[str, Any], observed: dict[str, Any]
+) -> None:
+    """Require the live dispatch spec to match Gate D except the two auth digests."""
+    if not isinstance(recorded, dict) or set(recorded) != set(observed):
+        raise RuntimeError("Protocol198 dispatch specification fields differ from Gate D")
+    old_environment = recorded.get("environment")
+    new_environment = observed.get("environment")
+    if not isinstance(old_environment, dict) or not isinstance(new_environment, dict):
+        raise RuntimeError("Protocol198 Gate D dispatch environment is malformed")
+    normalized_environment = dict(new_environment)
+    normalized_environment["R3_PROTOCOL197_AUTHORIZATION_SHA256"] = "AUTHORIZATION_SHA256_PENDING"
+    normalized_environment["R3_PROTOCOL197_EXECUTION_BINDING_SHA256"] = "EXECUTION_BINDING_SHA256_PENDING"
+    if (
+        {key: value for key, value in recorded.items() if key != "environment"}
+        != {key: value for key, value in observed.items() if key != "environment"}
+        or old_environment != normalized_environment
+    ):
+        raise RuntimeError("Protocol198 live dispatch command/environment differs from Gate D except exact auth hashes")
+
+
+def protocol198_pre_model_helper(trainer: Any, *, phase: str) -> dict[str, Any]:
+    """Read-only preparation shared by Gate D, authorization, preflight and dispatch."""
+    if phase not in {"gate-d", "seal", "training-preflight", "dispatch"}:
+        raise ValueError(f"unknown Protocol198 pre-model phase: {phase}")
+    require_model_free_imports()
+    if phase in {"gate-d", "seal"}:
+        require_absent(
+            AUTHORIZATION, EXECUTION_BINDING, DATA_EXECUTION_BINDING,
+            P198_TRAINING_AUTHORIZATION, P198_TRAINING_AUTH_BINDING,
+            P198_AUTH_SEAL_ATTESTATION, P198_TRAINING_AUTH_REVERSE_VERIFICATION,
+        )
+    else:
+        if AUTHORIZATION.is_symlink() or not AUTHORIZATION.is_file():
+            raise RuntimeError("Protocol198 pre-model helper requires the exact machine authorization")
+        if EXECUTION_BINDING.is_symlink() or not EXECUTION_BINDING.is_file():
+            raise RuntimeError("Protocol198 pre-model helper requires the exact execution binding")
+    require_absent(RUN_ROOT, ENDPOINT_ROOT)
+    if STATUS_ROOT.is_symlink() or not STATUS_ROOT.is_dir():
+        raise RuntimeError("Protocol198 pre-model helper requires the existing safe status root")
+    spec = protocol198_training_dispatch_spec(
+        sha_file(AUTHORIZATION) if AUTHORIZATION.is_file() else "AUTHORIZATION_SHA256_PENDING",
+        sha_file(EXECUTION_BINDING) if EXECUTION_BINDING.is_file() else "EXECUTION_BINDING_SHA256_PENDING",
+    )
+    require_absent(
+        spec["claim_path"], spec["result_path"], spec["log_path"],
+        spec["submission_path"], STATUS_ROOT / f"{JOB_TRAIN}.claim_attestation.json",
+        STATUS_ROOT / f"{JOB_ENDPOINT}.claim.json",
+        STATUS_ROOT / f"{JOB_ENDPOINT}.dispatch.json",
+        STATUS_ROOT / f"{JOB_ENDPOINT}.stdout_stderr.log",
+        STATUS_ROOT / f"{JOB_ENDPOINT}.tmux_submission_attempted.json",
+        STATUS_ROOT / f"{JOB_ENDPOINT}.claim_attestation.json",
+    )
+    preflight_path = STATUS_ROOT / "protocol197_training_preflight_attestation.json"
+    trainer_preflight_path = STATUS_ROOT / "training_preflight.json"
+    launch_audit_path = STATUS_ROOT / "protocol197_training_launch_audit.json"
+    if phase == "dispatch":
+        for path, label in (
+            (preflight_path, "Protocol198 training preflight attestation"),
+            (trainer_preflight_path, "Protocol198 trainer preflight"),
+            (launch_audit_path, "Protocol198 immediate launch audit"),
+        ):
+            if path.is_symlink() or not path.is_file():
+                raise RuntimeError(f"{label} must be a regular non-symlink file: {path}")
+        preflight_record = read_json(preflight_path)
+        launch_record = read_json(launch_audit_path)
+        if (
+            preflight_record.get("status") != "R3_PROTOCOL197_MODEL_FREE_TRAINING_PREFLIGHT_PASS"
+            or preflight_record.get("protocol197_authorization_sha256") != sha_file(AUTHORIZATION)
+            or preflight_record.get("protocol197_execution_binding_sha256") != sha_file(EXECUTION_BINDING)
+            or any(preflight_record.get(key) != 0 for key in (
+                "model_loads", "model_forwards", "generation_requests", "optimizer_updates",
+                "critic_calls", "teacher_forwards", "endpoint_trajectories",
+            ))
+            or launch_record.get("status") != "R3_PROTOCOL197_TRAINING_LAUNCH_AUDIT_PASS"
+            or launch_record.get("protocol197_authorization_sha256") != sha_file(AUTHORIZATION)
+            or launch_record.get("protocol197_execution_binding_sha256") != sha_file(EXECUTION_BINDING)
+            or any(launch_record.get(key) != 0 for key in (
+                "model_loads", "model_forwards", "generation_requests", "optimizer_updates",
+                "critic_calls", "teacher_forwards", "endpoint_trajectories",
+            ))
+        ):
+            raise RuntimeError("Protocol198 dispatch did not receive exact model-free preflight/launch evidence")
+    else:
+        require_absent(trainer_preflight_path, preflight_path, launch_audit_path)
+    if phase == "gate-d":
+        require_absent(P198_GATE_D_PREFLIGHT, P198_GATE_D_PREFLIGHT_LOG)
+    for parent in (STATUS_ROOT, P198_EVIDENCE_ROOT):
+        if parent.is_symlink() or not parent.is_dir() or not os.access(parent, os.W_OK | os.X_OK):
+            raise RuntimeError(f"Protocol198 pre-model output parent is unsafe/not writable: {parent}")
+    trainer_modules = import_runtime_modules()
+    imported_trainer, endpoint, supervisor = trainer_modules
+    if imported_trainer is not trainer:
+        raise RuntimeError("Protocol198 pre-model helper received a noncanonical trainer module")
+    require_model_free_imports()
+    source_qualification = verify_protocol198_source_qualification(trainer)
+    gate_d = None if phase == "gate-d" else verify_protocol198_gate_d_preflight(trainer)
+    p197_source_qualification, gate_e = verified_gate_e_inputs()
+    prior = verify_preserved_prior_evidence()
+    protocol193 = verify_protocol193_closed_evidence()
+    base = trainer.verify_base_endpoint_evidence()
+    model_files = verify_model_inventory_on_disk(trainer)
+    manifest_path = DATA_DIR / "training_manifest.json"
+    jsonl_path = DATA_DIR / "selected19_sft.jsonl"
+    endpoint_manifest = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/manifests/paired_n20_endpoint_manifest.json"
+    input_hashes = {
+        "training_manifest_sha256": sha_file(manifest_path),
+        "training_jsonl_sha256": sha_file(jsonl_path),
+        "model_inventory_sha256": sha_file(trainer.MODEL_INVENTORY),
+        "model_config_sha256": sha_file(trainer.MODEL_DIR / "config.json"),
+        "endpoint_manifest_sha256": sha_file(endpoint_manifest),
+    }
+    expected_inputs = {
+        "training_manifest_sha256": EXPECTED_TRAIN_MANIFEST,
+        "training_jsonl_sha256": EXPECTED_TRAIN_JSONL,
+        "model_inventory_sha256": EXPECTED_MODEL_INVENTORY,
+        "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+        "endpoint_manifest_sha256": EXPECTED_ENDPOINT_MANIFEST,
+    }
+    if input_hashes != expected_inputs or trainer.TRAINING_CONFIG != source_qualification.get("training_config"):
+        raise RuntimeError("Protocol198 pre-model helper detected frozen science/runtime input drift")
+    fresh_host = trainer.live_host_audit()
+    require_expected_host_audit(fresh_host)
+    tmux_version = subprocess.run(["tmux", "-V"], capture_output=True, text=True, timeout=10, check=False)
+    if tmux_version.returncode != 0 or supervisor.session_exists(spec["session_name"]):
+        raise RuntimeError("Protocol198 pre-model transport gate failed or exact training session already exists")
+    import_origins = {
+        name: str(Path(module.__file__).resolve())
+        for name, module in (("trainer", trainer), ("endpoint", endpoint), ("supervisor", supervisor))
+    }
+    for path in import_origins.values():
+        if REPO_ROOT not in Path(path).parents:
+            raise RuntimeError(f"Protocol198 pre-model import escaped the verified repository: {path}")
+    record = {
+        "protocol": "Protocol198",
+        "phase": phase,
+        "host": fresh_host.get("host"),
+        "pre_model_helper_source_sha256": sha_file(REPO_ROOT / "scripts/r3_protocol197_executor.py"),
+        "p198_source_qualification_sha256": sha_file(P198_SOURCE_QUALIFICATION),
+        "gate_d_preflight_sha256": sha_file(P198_GATE_D_PREFLIGHT) if gate_d else None,
+        "p197_source_qualification_sha256": sha_file(SOURCE_QUALIFICATION),
+        "gate_e_final_attestation_sha256": sha_file(GATE_E_FINAL_ATTESTATION),
+        "gate_e_closeout_reverse_sha256": sha_file(P198_CLOSEOUT_REVERSE_VERIFICATION),
+        "training_manifest_sha256": input_hashes["training_manifest_sha256"],
+        "training_jsonl_sha256": input_hashes["training_jsonl_sha256"],
+        "model_inventory_sha256": input_hashes["model_inventory_sha256"],
+        "model_config_sha256": input_hashes["model_config_sha256"],
+        "endpoint_manifest_sha256": input_hashes["endpoint_manifest_sha256"],
+        "model_inventory_file_count": len(model_files),
+        "runtime_identity": trainer.runtime_identity(),
+        "source_bindings": trainer.execution_source_hashes(),
+        "import_origins": import_origins,
+        "argv": spec["argv"],
+        "cwd": spec["cwd"],
+        "environment": spec["environment"],
+        "dispatch_spec": protocol198_dispatch_spec_evidence(spec),
+        "environment_sha256": canonical_sha(spec["environment"]),
+        "authorization_sha256": spec["environment"]["R3_PROTOCOL197_AUTHORIZATION_SHA256"],
+        "execution_binding_sha256": spec["environment"]["R3_PROTOCOL197_EXECUTION_BINDING_SHA256"],
+        "stdout_stderr_log_path": str(spec["log_path"]),
+        "stdout_stderr_log_parent_exists_writable": True,
+        "claim_path_absent": True,
+        "dispatch_result_path_absent": True,
+        "submission_marker_absent": True,
+        "training_run_root_absent": True,
+        "endpoint_run_root_absent": True,
+        "p197_gate_e_retry": False,
+        "training_authorization_present": AUTHORIZATION.is_file(),
+        "p197_execution_binding_present": EXECUTION_BINDING.is_file(),
+        "p197_source_qualification": p197_source_qualification["status"],
+        "gate_e_status": gate_e["status"],
+        "preserved_prior_evidence_sha256": prior,
+        "protocol193_immutable_evidence_sha256": protocol193,
+        "base_endpoint_evidence_sha256": base,
+        "fresh_host_audit": fresh_host,
+        "tmux_version": tmux_version.stdout.strip(),
+        "exact_training_session_absent": True,
+        "claim_created": False,
+        "run_root_created": False,
+        "launch_suppressed": True,
+        "gate_d_preflight_record": gate_d,
+        **ZERO_ACTIVITY,
+    }
+    if gate_d is not None:
+        protocol198_require_gate_d_dispatch_spec_match(gate_d.get("dispatch_spec"), record["dispatch_spec"])
+    require_zero_activity(record)
+    return record
+
+
+def verify_protocol198_gate_d_preflight(trainer: Any) -> dict[str, Any]:
+    if P198_GATE_D_PREFLIGHT.is_symlink() or not P198_GATE_D_PREFLIGHT.is_file():
+        raise RuntimeError("Protocol198 Gate D live pre-model preflight is missing or unsafe")
+    if P198_GATE_D_PREFLIGHT_LOG.is_symlink() or not P198_GATE_D_PREFLIGHT_LOG.is_file():
+        raise RuntimeError("Protocol198 Gate D preflight log is missing or unsafe")
+    record = read_json(P198_GATE_D_PREFLIGHT)
+    if (
+        record.get("status") != "R3_PROTOCOL198_GATE_D_LIVE_PREMODEL_PREFLIGHT_PASS"
+        or record.get("protocol") != "Protocol198"
+        or record.get("phase") != "gate-d"
+        or record.get("pre_model_helper_source_sha256") != sha_file(REPO_ROOT / "scripts/r3_protocol197_executor.py")
+        or record.get("p198_source_qualification_sha256") != sha_file(P198_SOURCE_QUALIFICATION)
+        or record.get("source_bindings") != trainer.protocol198_source_hashes()
+        or record.get("preflight_log_sha256") != sha_file(P198_GATE_D_PREFLIGHT_LOG)
+        or record.get("claim_created") is not False
+        or record.get("run_root_created") is not False
+        or record.get("launch_suppressed") is not True
+    ):
+        raise RuntimeError("Protocol198 Gate D attestation no longer matches the exact qualified pre-model helper")
+    require_zero_activity(record)
+    logged_record = dict(record)
+    logged_record.pop("preflight_log_sha256", None)
+    expected_log = (json.dumps(logged_record, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if P198_GATE_D_PREFLIGHT_LOG.read_bytes() != expected_log:
+        raise RuntimeError("Protocol198 Gate D log does not preserve the exact preflight record")
+    return record
+
+
+def protocol198_gate_d_preflight() -> dict[str, Any]:
+    require_model_free_imports()
+    record = protocol198_pre_model_helper(import_runtime_modules()[0], phase="gate-d")
+    record["status"] = "R3_PROTOCOL198_GATE_D_LIVE_PREMODEL_PREFLIGHT_PASS"
+    record["protocol"] = "Protocol198"
+    raw = (json.dumps(record, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    write_new_bytes(P198_GATE_D_PREFLIGHT_LOG, raw)
+    record["preflight_log_sha256"] = sha_bytes(raw)
+    write_new_json(P198_GATE_D_PREFLIGHT, record)
+    return record
+
+
 def expected_training_authorization_payload(
     trainer: Any,
     source_qualification: dict[str, Any],
@@ -1361,7 +1787,7 @@ def expected_training_authorization_payload(
         "base_commit": BASE_COMMIT,
         "source_qualification_sha256": sha_file(SOURCE_QUALIFICATION),
         "gate_e_attestation_sha256": sha_file(GATE_E_FINAL_ATTESTATION),
-        "gate_e_github_reverse_verification_sha256": sha_file(GATE_E_REVERSE_VERIFICATION),
+        "gate_e_github_reverse_verification_sha256": sha_file(P198_CLOSEOUT_REVERSE_VERIFICATION),
         "training_config": trainer.TRAINING_CONFIG,
         "training_manifest_sha256": EXPECTED_TRAIN_MANIFEST,
         "training_jsonl_sha256": EXPECTED_TRAIN_JSONL,
@@ -1378,6 +1804,8 @@ def expected_training_authorization_payload(
         "one_shot": {"training_dispatches": 1, "endpoint_dispatches": 1, "resume": False, "retry": False},
         "forbidden": ["TASK04", "R4", "extra_seed", "blind", "Terminal-Bench", "credit_experiments", "cleanup"],
         "gate_e_rank_summary": gate_e.get("rank_summary"),
+        "gate_d_preflight_sha256": sha_file(P198_GATE_D_PREFLIGHT),
+        "recovery198": protocol198_recovery_binding(),
     }
 
 
@@ -1401,7 +1829,7 @@ def expected_execution_binding_payload(
         "base_endpoint_evidence_sha256": trainer.EXPECTED_BASE_ENDPOINT_EVIDENCE_SHA256,
         "source_qualification_sha256": sha_file(SOURCE_QUALIFICATION),
         "gate_e_attestation_sha256": sha_file(GATE_E_FINAL_ATTESTATION),
-        "gate_e_github_reverse_verification_sha256": sha_file(GATE_E_REVERSE_VERIFICATION),
+        "gate_e_github_reverse_verification_sha256": sha_file(P198_CLOSEOUT_REVERSE_VERIFICATION),
         "runtime_identity": trainer.runtime_identity(),
         "training_run_root": str(RUN_ROOT),
         "endpoint_run_root": str(ENDPOINT_ROOT),
@@ -1411,7 +1839,9 @@ def expected_execution_binding_payload(
         "execution_source_sha256": trainer.execution_source_hashes(),
         "authorization_sha256": authorization_sha256,
         "gate_e_rank_summary": gate_e.get("rank_summary"),
-        "source_commit": source_qualification.get("source_commit"),
+        "source_commit": read_json(SOURCE_QUALIFICATION).get("source_commit"),
+        "gate_d_preflight_sha256": sha_file(P198_GATE_D_PREFLIGHT),
+        "recovery198": protocol198_recovery_binding(),
     }
 
 
@@ -1424,8 +1854,9 @@ def seal_training_authorization() -> dict[str, Any]:
     trainer, _, _ = import_runtime_modules()
     if {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules):
         raise RuntimeError("Protocol197 authorization sealer imported a model/runtime module")
-    source_qualification = verify_source_qualification(trainer)
-    source_qualification, gate_e = verified_gate_e_inputs()
+    pre_model = protocol198_pre_model_helper(trainer, phase="seal")
+    source_qualification = verify_protocol198_source_qualification(trainer)
+    _, gate_e = verified_gate_e_inputs()
     verify_preserved_prior_evidence()
     verify_protocol193_closed_evidence()
     verify_model_inventory_on_disk(trainer)
@@ -1440,8 +1871,7 @@ def seal_training_authorization() -> dict[str, Any]:
         or trainer.TRAINING_CONFIG.get("seed") != 17
     ):
         raise RuntimeError("Protocol197 authorization sealer detected frozen input/source/config drift")
-    fresh_host = trainer.live_host_audit()
-    require_expected_host_audit(fresh_host)
+    fresh_host = pre_model["fresh_host_audit"]
     if fresh_host.get("disk_projected_free_bytes", -1) < DISK_GUARD:
         raise RuntimeError("Protocol197 fresh pre-authorization disk projection is below the frozen guard")
     auth = expected_training_authorization_payload(trainer, source_qualification, gate_e)
@@ -1455,6 +1885,8 @@ def seal_training_authorization() -> dict[str, Any]:
         (AUTHORIZATION, auth_bytes),
         (EXECUTION_BINDING, binding_bytes),
         (data_binding_copy, binding_bytes),
+        (P198_TRAINING_AUTHORIZATION, auth_bytes),
+        (P198_TRAINING_AUTH_BINDING, binding_bytes),
     ):
         if path.is_symlink() or path.parent.is_symlink() or not path.parent.is_dir():
             raise RuntimeError(f"Protocol197 authorization target/parent is not clean and ready: {path}")
@@ -1467,13 +1899,18 @@ def seal_training_authorization() -> dict[str, Any]:
     materialize_exact_bytes(AUTHORIZATION, auth_bytes, mode=0o600)
     materialize_exact_bytes(EXECUTION_BINDING, binding_bytes)
     materialize_exact_bytes(data_binding_copy, binding_bytes)
+    materialize_exact_bytes(P198_TRAINING_AUTHORIZATION, auth_bytes)
+    materialize_exact_bytes(P198_TRAINING_AUTH_BINDING, binding_bytes)
     seal_attestation = {
         "status": "R3_PROTOCOL197_TRAINING_AUTHORIZATION_SEALED_PENDING_GITHUB_REVERSE_VERIFICATION",
         "protocol": "Protocol197",
         "authorization_sha256": sha_file(AUTHORIZATION),
         "execution_binding_sha256": sha_file(EXECUTION_BINDING),
         "data_binding_sha256": sha_file(data_binding_copy),
+        "protocol198_authorization_sha256": sha_file(P198_TRAINING_AUTHORIZATION),
+        "protocol198_execution_binding_sha256": sha_file(P198_TRAINING_AUTH_BINDING),
         "source_qualification_sha256": sha_file(SOURCE_QUALIFICATION),
+        "gate_d_preflight_sha256": sha_file(P198_GATE_D_PREFLIGHT),
         "gate_e_attestation_sha256": sha_file(GATE_E_FINAL_ATTESTATION),
         "gate_e_reverse_verification_sha256": sha_file(GATE_E_REVERSE_VERIFICATION),
         "gates_a_d_reverse_verification_sha256": sha_file(GATE_AD_REVERSE_VERIFICATION),
@@ -1503,7 +1940,8 @@ def seal_training_authorization() -> dict[str, Any]:
 
 def validate_binding_and_authorization(trainer: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     source_qualification, gate_e = verified_gate_e_inputs()
-    validate_github_reverse_verification("training-authorization")
+    verify_protocol198_source_qualification(trainer)
+    validate_github_reverse_verification("protocol198-training-authorization")
     gate_e_digest = sha_file(GATE_E_FINAL_ATTESTATION)
     if gate_e.get("status") != "R3_PROTOCOL197_GATE_E_LOAD_ONLY_FSDP_MEMORY_PASS":
         raise RuntimeError("Protocol197 authorization cannot be used without a passed Gate E attestation")
@@ -1514,6 +1952,7 @@ def validate_binding_and_authorization(trainer: Any) -> tuple[dict[str, Any], di
     expected_binding = expected_execution_binding_payload(
         trainer, sha_file(AUTHORIZATION), source_qualification, gate_e
     )
+    require_exact_recovery_binding(expected_binding["recovery198"], binding.get("recovery198"))
     if set(binding) != set(expected_binding) or any(
         binding.get(key) != value for key, value in expected_binding.items()
     ):
@@ -1524,10 +1963,32 @@ def validate_binding_and_authorization(trainer: Any) -> tuple[dict[str, Any], di
         raise RuntimeError("server training-data binding is not byte-identical to the committed Protocol197 binding")
     expected_auth = expected_training_authorization_payload(trainer, source_qualification, gate_e)
     expected_auth["gate_e_attestation_sha256"] = gate_e_digest
+    require_exact_recovery_binding(expected_auth["recovery198"], authorization.get("recovery198"))
     if set(authorization) != set(expected_auth) or any(
         authorization.get(key) != value for key, value in expected_auth.items()
     ):
         raise RuntimeError("Protocol197 authorization does not exactly match the one-run scope")
+    for canonical, legacy in (
+        (P198_TRAINING_AUTHORIZATION, AUTHORIZATION),
+        (P198_TRAINING_AUTH_BINDING, EXECUTION_BINDING),
+    ):
+        if canonical.is_symlink() or not canonical.is_file() or canonical.read_bytes() != legacy.read_bytes():
+            raise RuntimeError(f"Protocol198 canonical artifact differs from its trainer consumer copy: {canonical}")
+    seal = read_json(P198_AUTH_SEAL_ATTESTATION)
+    if (
+        seal.get("status") != "R3_PROTOCOL197_TRAINING_AUTHORIZATION_SEALED_PENDING_GITHUB_REVERSE_VERIFICATION"
+        or seal.get("authorization_sha256") != sha_file(AUTHORIZATION)
+        or seal.get("execution_binding_sha256") != sha_file(EXECUTION_BINDING)
+        or seal.get("protocol198_authorization_sha256") != sha_file(P198_TRAINING_AUTHORIZATION)
+        or seal.get("protocol198_execution_binding_sha256") != sha_file(P198_TRAINING_AUTH_BINDING)
+        or seal.get("gate_d_preflight_sha256") != sha_file(P198_GATE_D_PREFLIGHT)
+        or any(seal.get(key) != 0 for key in (
+            "model_weight_loads", "model_forwards", "generation_requests",
+            "optimizer_constructions", "optimizer_updates", "critic_calls",
+            "teacher_forwards", "endpoint_trajectories",
+        ))
+    ):
+        raise RuntimeError("Protocol198 training authorization seal attestation is missing or mismatched")
     if manifest.get("r3_execution_commit") != BASE_COMMIT:
         raise RuntimeError("frozen R3 training manifest base execution commit mismatch")
     return binding, authorization
@@ -1590,8 +2051,10 @@ def training_preflight() -> dict[str, Any]:
     prior = verify_preserved_prior_evidence()
     trainer, _, _ = import_runtime_modules()
     binding, authorization = validate_binding_and_authorization(trainer)
+    pre_model = protocol198_pre_model_helper(trainer, phase="training-preflight")
     authorization_seal = read_json(TRAINING_AUTH_SEAL_ATTESTATION)
-    source_qualification = verify_source_qualification(trainer)
+    source_qualification = read_json(SOURCE_QUALIFICATION)
+    verify_protocol198_source_qualification(trainer)
     gate_e = read_json(GATE_E_FINAL_ATTESTATION)
     if (
         authorization_seal.get("status") != "R3_PROTOCOL197_TRAINING_AUTHORIZATION_SEALED_PENDING_GITHUB_REVERSE_VERIFICATION"
@@ -1630,7 +2093,9 @@ def training_preflight() -> dict[str, Any]:
         "protocol197_authorization_sha256": sha_file(AUTHORIZATION),
         "gates_a_d_reverse_verification_sha256": sha_file(GATE_AD_REVERSE_VERIFICATION),
         "gate_e_reverse_verification_sha256": sha_file(GATE_E_REVERSE_VERIFICATION),
-        "training_authorization_reverse_verification_sha256": sha_file(TRAINING_AUTH_REVERSE_VERIFICATION),
+        "training_authorization_reverse_verification_sha256": sha_file(P198_TRAINING_AUTH_REVERSE_VERIFICATION),
+        "protocol198_gate_d_preflight_sha256": sha_file(P198_GATE_D_PREFLIGHT),
+        "protocol198_pre_model_helper_attestation_sha256": canonical_sha(pre_model),
         "source_bindings": source_bindings(trainer),
         "source_qualification_sha256": sha_file(SOURCE_QUALIFICATION),
         "gate_e_attestation_sha256": sha_file(GATE_E_FINAL_ATTESTATION),
@@ -2687,15 +3152,19 @@ def dispatch(stage: str) -> dict[str, Any]:
             raise RuntimeError("Protocol197 pre-model training preflight is absent")
         require_absent(STATUS_ROOT / "protocol197_training_launch_audit.json")
         launch_audit()
-        require_absent(RUN_ROOT, ENDPOINT_ROOT)
-        fresh = trainer.live_host_audit()
-        require_expected_host_audit(fresh)
-        job_id = JOB_TRAIN
-        session_name = "r3_sft_protocol197_training_seed17"
-        argv = [
-            PYTHON, "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
-            "--nproc_per_node=8", "--max_restarts=0", str(Path(__file__).resolve()), "training-child",
-        ]
+        prepared = protocol198_pre_model_helper(trainer, phase="dispatch")
+        spec = prepared["dispatch_spec"]
+        fresh = prepared["fresh_host_audit"]
+        job_id = spec["job_id"]
+        session_name = spec["session_name"]
+        argv = spec["argv"]
+        cwd = spec["cwd"]
+        claim_path = Path(spec["claim_path"])
+        result_path = Path(spec["result_path"])
+        log_path = Path(spec["log_path"])
+        submission_path = Path(spec["submission_path"])
+        supervisor_path = Path(spec["supervisor_path"])
+        environment = spec["environment"]
         dispatch_status = "R3_PROTOCOL197_TRAINING_DISPATCH_CLAIMED"
     else:
         verify_training_completion(trainer)
@@ -2717,34 +3186,38 @@ def dispatch(stage: str) -> dict[str, Any]:
         job_id = JOB_ENDPOINT
         session_name = "r3_sft_protocol197_endpoint_seed17"
         argv = [PYTHON, str(Path(__file__).resolve()), "endpoint-child"]
+        cwd = str(REPO_ROOT)
+        claim_path = STATUS_ROOT / f"{job_id}.claim.json"
+        result_path = STATUS_ROOT / f"{job_id}.dispatch.json"
+        log_path = STATUS_ROOT / f"{job_id}.stdout_stderr.log"
+        submission_path = STATUS_ROOT / f"{job_id}.tmux_submission_attempted.json"
+        supervisor_path = SUPERVISOR_PATH
+        environment = safe_job_environment()
+        environment.update(
+            {
+                "R3_PROTOCOL197_STAGE": stage,
+                "R3_PROTOCOL197_JOB_ID": job_id,
+                "R3_PROTOCOL197_CLAIM_PATH": str(claim_path),
+                "R3_PROTOCOL197_AUTHORIZATION_SHA256": sha_file(AUTHORIZATION),
+                "R3_PROTOCOL197_EXECUTION_BINDING_SHA256": sha_file(EXECUTION_BINDING),
+            }
+        )
         dispatch_status = "R3_PROTOCOL197_ENDPOINT_DISPATCH_CLAIMED"
-    claim_path = STATUS_ROOT / f"{job_id}.claim.json"
-    result_path = STATUS_ROOT / f"{job_id}.dispatch.json"
-    log_path = STATUS_ROOT / f"{job_id}.stdout_stderr.log"
-    submission_path = STATUS_ROOT / f"{job_id}.tmux_submission_attempted.json"
     require_absent(claim_path, result_path, log_path, submission_path)
-    environment = safe_job_environment()
-    environment.update(
-        {
-            "R3_PROTOCOL197_STAGE": stage,
-            "R3_PROTOCOL197_JOB_ID": job_id,
-            "R3_PROTOCOL197_CLAIM_PATH": str(claim_path),
-            "R3_PROTOCOL197_AUTHORIZATION_SHA256": sha_file(AUTHORIZATION),
-            "R3_PROTOCOL197_EXECUTION_BINDING_SHA256": sha_file(EXECUTION_BINDING),
-        }
-    )
+    authorization_sha256 = environment["R3_PROTOCOL197_AUTHORIZATION_SHA256"]
+    execution_binding_sha256 = environment["R3_PROTOCOL197_EXECUTION_BINDING_SHA256"]
     payload = build_dispatch_claim(
         stage=stage,
         job_id=job_id,
         session_name=session_name,
         argv=argv,
-        cwd=str(REPO_ROOT),
+        cwd=cwd,
         environment=environment,
         stdout_stderr_log=str(log_path),
-        supervisor_sha256=sha_file(SUPERVISOR_PATH),
+        supervisor_sha256=sha_file(supervisor_path),
         dispatch_result_path=str(result_path),
-        authorization_sha256=sha_file(AUTHORIZATION),
-        execution_binding_sha256=sha_file(EXECUTION_BINDING),
+        authorization_sha256=authorization_sha256,
+        execution_binding_sha256=execution_binding_sha256,
         fresh_host_audit=fresh,
     )
     # This exclusive, fsynced marker is the one-shot dispatch boundary.
@@ -2760,7 +3233,7 @@ def dispatch(stage: str) -> dict[str, Any]:
             "resume_permitted": False,
         },
     )
-    record = supervisor.submit_tmux_supervisor(claim_path, SUPERVISOR_PATH)
+    record = supervisor.submit_tmux_supervisor(claim_path, supervisor_path)
     return {"status": "R3_PROTOCOL197_JOB_SUBMITTED", "stage": stage, "claim_sha256": sha_file(claim_path), "dispatch": record}
 
 

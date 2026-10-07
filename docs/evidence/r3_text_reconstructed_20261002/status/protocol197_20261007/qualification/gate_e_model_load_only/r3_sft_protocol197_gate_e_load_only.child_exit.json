@@ -1,0 +1,12 @@
+{
+  "claim_sha256": "8bd20df45704b35fe7892c0b0b20ea1cb8664fd3d50f7999aae18b88b0142418",
+  "elapsed_seconds": 75.2690291237086,
+  "exited_utc": "2026-10-07T09:12:37.473546+00:00",
+  "job_id": "r3_sft_protocol197_gate_e_load_only",
+  "process_started_sha256": "2856ed83e7d788ea68cffd087a29d8479a00a486ba71f73995d83ac3f363abce",
+  "return_code": 0,
+  "signal": null,
+  "status": "R3_JOB_CHILD_EXITED",
+  "stdout_stderr_log": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/gate_e_model_load_only/r3_sft_protocol197_gate_e_load_only.stdout_stderr.log",
+  "stdout_stderr_log_sha256": "e777eee7366cb2c2dda135dc0db8ad6cc527a09c4a0f9be60bab628684f15d1f"
+}
