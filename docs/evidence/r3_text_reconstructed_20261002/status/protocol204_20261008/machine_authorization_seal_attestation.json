@@ -1,0 +1,12 @@
+{
+  "authorization_sha256": "53b05c79a84a1c4284f4d18b9ac169876d220a40f3cc9c0c5b0e196fd56e816b",
+  "endpoint_budget": 1,
+  "execution_binding_sha256": "8d6723411890c8cd2d60990e9bcdcfd3d5b669bd83ea1b8204b4af580f84e3c1",
+  "model_calls_before_dispatch": 0,
+  "optimizer_updates_before_dispatch": 0,
+  "protocol": "Protocol204",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "status": "R3_PROTOCOL204_MACHINE_AUTH_SEALED",
+  "training_budget": 1
+}
