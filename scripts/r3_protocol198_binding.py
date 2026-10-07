@@ -38,7 +38,7 @@ P197_GATE_E_LIFECYCLE_ROOT = Path(
 P198_ROOT = Path(
     "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
 )
-P198_REQUALIFICATION_ROOT = P198_ROOT / "qualification/requalification_v3"
+P198_REQUALIFICATION_ROOT = P198_ROOT / "qualification/requalification_v4"
 P198_SOURCE_QUALIFICATION = P198_REQUALIFICATION_ROOT / "source_qualification.json"
 P198_SOURCE_DELTA_AUDIT = P198_REQUALIFICATION_ROOT / "source_delta_audit.json"
 P198_CARRY_FORWARD = P198_REQUALIFICATION_ROOT / "carry_forward_certificate.json"
@@ -65,6 +65,14 @@ ZERO_ACTIVITY = {
     "teacher_forwards": 0,
     "endpoint_trajectories": 0,
 }
+
+
+def require_zero_activity(record: Any) -> None:
+    if not isinstance(record, dict):
+        raise RuntimeError("Protocol198 model-free gate activity record must be an object")
+    for key, expected in ZERO_ACTIVITY.items():
+        if record.get(key) != expected:
+            raise RuntimeError(f"Protocol198 model-free gate has nonzero/unknown {key}: {record.get(key)!r}")
 P197_GATE_AD_REVERSE = Path(
     "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gates_a_d_github_reverse_verification.json"
 )

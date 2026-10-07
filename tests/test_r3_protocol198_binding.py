@@ -44,7 +44,7 @@ class Protocol198BindingTests(unittest.TestCase):
         self.assertEqual(executor.P198_TRAINING_AUTH_BINDING, executor.REPO_ROOT / binding.P198_TRAINING_BINDING)
         self.assertEqual(trainer.PROTOCOL197_GATE_E_REVERSE_VERIFICATION, executor.P198_CLOSEOUT_REVERSE_VERIFICATION)
         self.assertEqual(trainer.PROTOCOL198_GATE_D_PREFLIGHT, executor.P198_GATE_D_PREFLIGHT)
-        self.assertIn("qualification/requalification_v3/", str(executor.P198_SOURCE_QUALIFICATION))
+        self.assertIn("qualification/requalification_v4/", str(executor.P198_SOURCE_QUALIFICATION))
 
     def test_protocol198_zero_activity_contract_is_shared_by_gate_and_dispatch_helper(self):
         expected = {
@@ -60,6 +60,15 @@ class Protocol198BindingTests(unittest.TestCase):
         self.assertEqual(binding.ZERO_ACTIVITY, expected)
         self.assertEqual(executor.ZERO_ACTIVITY, expected)
         self.assertIs(gates.ZERO_ACTIVITY, binding.ZERO_ACTIVITY)
+
+    def test_protocol198_zero_activity_validator_is_shared_and_fails_closed(self):
+        self.assertIs(executor.require_zero_activity, binding.require_zero_activity)
+        self.assertIs(gates.require_zero_activity, binding.require_zero_activity)
+        binding.require_zero_activity(dict(binding.ZERO_ACTIVITY))
+        with self.assertRaisesRegex(RuntimeError, "optimizer_updates"):
+            binding.require_zero_activity({**binding.ZERO_ACTIVITY, "optimizer_updates": 1})
+        with self.assertRaisesRegex(RuntimeError, "critic_calls"):
+            binding.require_zero_activity({key: value for key, value in binding.ZERO_ACTIVITY.items() if key != "critic_calls"})
 
     def test_gate_d_and_live_training_dispatch_share_one_exact_spec(self):
         runtime_modules_before = {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules)

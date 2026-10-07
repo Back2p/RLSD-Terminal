@@ -34,6 +34,7 @@ from r3_protocol198_binding import (
     P198_SOURCE_DELTA_AUDIT as P198_SOURCE_DELTA_AUDIT_REL,
     P198_SOURCE_QUALIFICATION as P198_SOURCE_QUALIFICATION_REL,
     ZERO_ACTIVITY,
+    require_zero_activity,
     p198_closeout_paths,
     p198_recovery_binding,
     require_exact_recovery_binding,
@@ -76,7 +77,7 @@ GATE_E_FINAL_ATTESTATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_2026
 GATE_E_READY_ATTESTATION = STATUS_ROOT / "gate_e_ready_to_load_attestation.json"
 GATE_E_READY_MIRROR = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_ready_to_load_attestation.json"
 P198_EVIDENCE_ROOT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
-P198_REQUALIFICATION_ROOT = P198_EVIDENCE_ROOT / "qualification/requalification_v3"
+P198_REQUALIFICATION_ROOT = P198_EVIDENCE_ROOT / "qualification/requalification_v4"
 P198_SOURCE_QUALIFICATION = P198_REQUALIFICATION_ROOT / "source_qualification.json"
 P198_SOURCE_DELTA_AUDIT = P198_REQUALIFICATION_ROOT / "source_delta_audit.json"
 P198_CARRY_FORWARD = P198_REQUALIFICATION_ROOT / "carry_forward_certificate.json"
@@ -154,6 +155,7 @@ P198_SOURCE_PATHS = {
     "protocol198_document": "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md",
     "protocol198_requalification_iteration2_document": "docs/199_PROTOCOL198_PRECLAIM_REQUALIFICATION_ITERATION_2.md",
     "protocol198_requalification_iteration3_document": "docs/200_PROTOCOL198_GATE_D_ZERO_ACTIVITY_FIX_AND_ITERATION_3.md",
+    "protocol198_requalification_iteration4_document": "docs/201_PROTOCOL198_GATE_D_SHARED_ZERO_ACTIVITY_VALIDATOR_FIX_ITERATION_4.md",
     "protocol198_binding_tests": "tests/test_r3_protocol198_binding.py",
 }
 GATE_D_COMPILE_PATHS = tuple(sorted({path for path in SOURCE_PATHS.values() if path.endswith(".py")}))

@@ -32,7 +32,7 @@ sys.path.remove(str(REPO_ROOT / "scripts"))
 
 
 P198_ROOT = REPO_ROOT / binding.P198_ROOT
-P198_QUAL = P198_ROOT / "qualification/requalification_v3"
+P198_QUAL = P198_ROOT / "qualification/requalification_v4"
 P198_INVENTORY = P198_QUAL / "original_gate_e_file_inventory.json"
 P198_TEST_ATTESTATION = P198_QUAL / "model_free_suite_attestation.json"
 P198_TEST_LOG = P198_QUAL / "model_free_suite_output.txt"
@@ -41,6 +41,7 @@ P198_SOURCE_DELTA = P198_QUAL / "source_delta_audit.json"
 P198_CARRY = P198_QUAL / "carry_forward_certificate.json"
 
 ZERO_ACTIVITY = binding.ZERO_ACTIVITY
+require_zero_activity = binding.require_zero_activity
 
 EXPECTED_EXECUTOR_CHANGED_FUNCTIONS = {
     "create_github_reverse_verification", "expected_execution_binding_payload",
@@ -105,12 +106,6 @@ def write_new_bytes(path: Path, raw: bytes) -> None:
 def require_status(record: dict[str, Any], status: str, protocol: str = "Protocol198") -> None:
     if record.get("status") != status or record.get("protocol") != protocol:
         raise RuntimeError(f"Protocol198 expected {protocol}/{status}; observed {record.get('protocol')}/{record.get('status')}")
-
-
-def require_zero_activity(record: dict[str, Any]) -> None:
-    for key, expected in ZERO_ACTIVITY.items():
-        if record.get(key) != expected:
-            raise RuntimeError(f"Protocol198 model-free gate has nonzero/unknown {key}: {record.get(key)!r}")
 
 
 def verify_review_authority() -> tuple[dict[str, Any], dict[str, Any]]:
