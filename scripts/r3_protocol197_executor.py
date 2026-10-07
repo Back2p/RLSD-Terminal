@@ -150,6 +150,7 @@ P198_SOURCE_PATHS = {
     "protocol198_binding_helper": "scripts/r3_protocol198_binding.py",
     "protocol198_gates_script": "scripts/r3_protocol198_gates.py",
     "protocol198_document": "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md",
+    "protocol198_requalification_iteration2_document": "docs/199_PROTOCOL198_PRECLAIM_REQUALIFICATION_ITERATION_2.md",
     "protocol198_binding_tests": "tests/test_r3_protocol198_binding.py",
 }
 GATE_D_COMPILE_PATHS = tuple(sorted({path for path in SOURCE_PATHS.values() if path.endswith(".py")}))

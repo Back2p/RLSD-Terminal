@@ -191,20 +191,3 @@ reverse-verify GitHub/server bytes. Finish at
 
 The present request generates and publishes this protocol/review authorization.
 It does not claim A–D PASS or create the executable machine authorization.
-
-## Protocol198 pre-claim requalification iteration 2
-
-The first complete pinned-Python suite exposed a suite-order-sensitive import
-assertion, and the first Gate D attempt exposed a role-keyed-versus-path-keyed
-source hash verifier mismatch before any Gate D attestation or production claim
-was written. Both are pre-model evidence-plumbing defects. Preserve the prior
-iteration's committed records as historical evidence; do not overwrite them.
-
-The authorized pre-claim repair adds a checked role-to-path hash conversion and
-makes the runtime-import regression compare the module set before and after the
-specific helper call. Repeat the full model-free suite and reseal source/delta/
-carry-forward/closeout records. All records for this requalification live under
-`docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v2/`.
-No science/runtime field, model action, claim scope, dispatch count or one-shot
-boundary changes. Continue to require exact GitHub reverse verification and a
-fresh live Gate D before creating the single machine authorization.
