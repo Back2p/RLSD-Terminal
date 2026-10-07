@@ -724,6 +724,29 @@ class Protocol196GateETests(unittest.TestCase):
         self.assertEqual(contract["CUDA_VISIBLE_DEVICES"], "")
         self.assertEqual(contract["PYTHONPATH"], child_env["PYTHONPATH"])
 
+    def test_supervisor_selftest_acceptance_ack_loss_uses_its_actual_duplicate_field(self):
+        cases = [
+            {"case": name, "duplicate_dispatch_rejected": True, "one_execution_only": True}
+            for name in ("success", "nonzero", "disconnect_reconnect")
+        ]
+        cases.append({
+            "case": "accepted_then_ack_lost",
+            "ack_loss_after_server_acceptance": True,
+            "duplicate_rejected_before_tmux": True,
+            "tmux_new_session_invocations": 1,
+            "one_execution_only": True,
+        })
+        record = {
+            "status": "R3_PROTOCOL196_TMUX_SUPERVISOR_SELFTEST_PASS",
+            "cases": cases,
+            "training_or_model_activity": 0,
+        }
+        self.assertEqual(executor.validate_supervisor_selftest_result(record), cases)
+        bad = json.loads(json.dumps(record))
+        bad["cases"][3]["duplicate_rejected_before_tmux"] = False
+        with self.assertRaisesRegex(RuntimeError, "pre-tmux duplicate rejection"):
+            executor.validate_supervisor_selftest_result(bad)
+
     def test_exactly_eight_pass_records_and_six_gib_floor(self):
         bindings = {name: "a" * 64 for name in executor.SOURCE_PATHS}
         model_files_sha256 = "c" * 64

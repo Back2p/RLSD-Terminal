@@ -930,6 +930,32 @@ def parse_unittest_summary(output: str, returncode: int) -> tuple[int, int]:
     return int(match.group(1)), int(summary.group(1) or 0)
 
 
+def validate_supervisor_selftest_result(record: dict[str, Any]) -> list[dict[str, Any]]:
+    expected_cases = {"success", "nonzero", "disconnect_reconnect", "accepted_then_ack_lost"}
+    cases = record.get("cases")
+    if (
+        record.get("status") != "R3_PROTOCOL196_TMUX_SUPERVISOR_SELFTEST_PASS"
+        or not isinstance(cases, list)
+        or {item.get("case") for item in cases if isinstance(item, dict)} != expected_cases
+        or len(cases) != len(expected_cases)
+        or record.get("training_or_model_activity") != 0
+    ):
+        raise RuntimeError("Protocol196 tmux supervisor self-test case/status/counter contract failed")
+    for item in cases:
+        if not isinstance(item, dict) or item.get("one_execution_only") is not True:
+            raise RuntimeError("Protocol196 tmux supervisor did not prove one execution per case")
+        if item["case"] == "accepted_then_ack_lost":
+            if (
+                item.get("ack_loss_after_server_acceptance") is not True
+                or item.get("duplicate_rejected_before_tmux") is not True
+                or item.get("tmux_new_session_invocations") != 1
+            ):
+                raise RuntimeError("Protocol196 accepted/ack-lost case did not prove pre-tmux duplicate rejection")
+        elif item.get("duplicate_dispatch_rejected") is not True:
+            raise RuntimeError("Protocol196 tmux supervisor did not reject a duplicate dispatch")
+    return cases
+
+
 def run_gate_d_exact_source_tests() -> dict[str, Any]:
     require_model_free_imports()
     if GATE_D_TEST_EVIDENCE.exists() or GATE_D_TEST_LOG.exists():
@@ -1013,19 +1039,9 @@ def run_gate_d_exact_source_tests() -> dict[str, Any]:
         supervisor_record = json.loads(supervisor_test.stdout)
     except json.JSONDecodeError as exc:
         raise RuntimeError("Protocol196 tmux supervisor self-test emitted invalid JSON") from exc
-    expected_cases = {"success", "nonzero", "disconnect_reconnect", "accepted_then_ack_lost"}
-    cases = supervisor_record.get("cases")
-    if (
-        supervisor_record.get("status") != "R3_PROTOCOL196_TMUX_SUPERVISOR_SELFTEST_PASS"
-        or not isinstance(cases, list)
-        or {item.get("case") for item in cases if isinstance(item, dict)} != expected_cases
-        or any(
-            item.get("duplicate_dispatch_rejected") is not True
-            or item.get("one_execution_only") is not True
-            for item in cases
-        )
-        or supervisor_record.get("training_or_model_activity") != 0
-    ):
+    try:
+        cases = validate_supervisor_selftest_result(supervisor_record)
+    except RuntimeError:
         failure_path = preserve_gate_failure_output(
             "gate_d_supervisor", supervisor_output.encode("utf-8", "replace")
         )
