@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "status": "R3_PROTOCOL198_ENGINEERING_REPAIR_AND_CONDITIONAL_CONTINUATION_AUTHORIZED",
+  "protocol": "Protocol198",
+  "authority_basis": "User explicitly requested: 审查并生成授权、协议",
+  "reviewed_by": "Codex under user-delegated review authority",
+  "created_utc": "2026-10-07T10:04:44.413791+00:00",
+  "is_executable_model_call_token": false,
+  "model_dispatch_enabled_by_this_file": false,
+  "branch": "research/r3-protocol197-recovery",
+  "review_baseline_commit": "9a938d6837a8285fa3501c7a0fe595eee4165553",
+  "binding_hashes": {
+    "protocol_path": "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md",
+    "protocol_sha256": "0c6c48cbad25d927c3978ffd2a2d92a2271593f51cfba5af444ccc35146a4212",
+    "review_audit_path": "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/review_audit.json",
+    "review_audit_sha256": "345de9abfec3146b6d4736a10d43523c4e64865ee0a1dc38e793b8a80580a03b",
+    "original_gate_e_source_commit": "cf30c1c949f959db32495682b7a57c5a9b4f6727",
+    "original_source_qualification_sha256": "10683c86069995fcb56f2019127f07e04d1a23a341f00e8abdaf243fee13b8d4",
+    "original_gate_e_claim_sha256": "8bd20df45704b35fe7892c0b0b20ea1cb8664fd3d50f7999aae18b88b0142418",
+    "original_gate_e_ready_sha256": "4dbc4e2e74f2cb60b21e2c65b09123aece021262bddfbef2caf74c2348e132c6",
+    "original_gate_e_final_attestation_sha256": "c9cac7b5b707e8bfe24507c656ef685e65f5087e6d99b7dede9adc73a7eec0a3"
+  },
+  "immediate_scope": [
+    "repair only Protocol198 allowlisted evidence/source-qualification/authorization plumbing",
+    "preserve original Gate E and retired evidence bytes",
+    "create exact repository READY mirror and new provenance/carry-forward records",
+    "run model-free Gates A-D and seal/reverse-verify new evidence"
+  ],
+  "conditional_scope": {
+    "preconditions": [
+      "A_IMMUTABLE_EVIDENCE_AND_SOURCE_DELTA_PASS",
+      "B_EXECUTABLE_MODEL_FREE_QUALIFICATION_PASS",
+      "C_GITHUB_CLOSEOUT_AND_REVERSE_VERIFICATION_PASS",
+      "D_FRESH_HOST_AND_EXACT_PREMODEL_PREFLIGHT_PASS"
+    ],
+    "all_gates_currently": "PENDING",
+    "on_all_gates_pass": "seal one exact machine authorization and execution binding, commit and reverse-verify them and their receipt, install identical server bytes, recheck resources/bindings, then advance through one training and one endpoint",
+    "additional_human_approval_required_if_all_conditions_hold": false
+  },
+  "one_shot": {
+    "additional_gate_e_dispatches": 0,
+    "maximum_training_dispatches": 1,
+    "maximum_endpoint_dispatches": 1,
+    "training_job": "r3_sft_protocol197_training_seed17",
+    "endpoint_job": "r3_sft_protocol197_endpoint_seed17",
+    "pending_slots_require_fresh_absence_check": true,
+    "retry": false,
+    "resume": false,
+    "replacement_root": false,
+    "automatic_successor_after_model_action_failure": false,
+    "acknowledgement_loss_action": "reconcile existing durable state; never redispatch"
+  },
+  "scientific_contract": {
+    "model": "exact Qwen3-8B",
+    "model_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+    "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
+    "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+    "endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+    "seed": 17,
+    "examples": 19,
+    "epochs": 3,
+    "effective_batch_size": 4,
+    "optimizer_updates": 15,
+    "example_presentations": 57,
+    "action_token_presentations": 48087,
+    "learning_rate": 0.000001,
+    "checkpoint_policy": "final_only_U15",
+    "endpoint_keys": 40,
+    "base_successes": 22,
+    "other_scientific_fields": "exact frozen Protocol197/196 contract unchanged",
+    "reporting_scope": "single-seed N20 in-pool preliminary"
+  },
+  "resource_contract": {
+    "host": "lh4090-node031",
+    "reservation_bytes": 50000000000,
+    "projected_free_guard_bytes": 1100000000000,
+    "gpu_count": 8,
+    "gpu_type": "RTX 4090",
+    "fresh_checks_required": true,
+    "cleanup_permitted": false
+  },
+  "forbidden": [
+    "repeat Gate E",
+    "rewrite prior qualification or original evidence",
+    "weaken hash/schema/identity checks",
+    "change numerical or scientific behavior",
+    "resume or retry a consumed model action",
+    "R4",
+    "extra seed",
+    "credit experiments",
+    "blind",
+    "Terminal-Bench",
+    "cleanup"
+  ],
+  "completion": "R3_SELECTED19_U15_AND_PAIRED40_SEALED then STOP",
+  "current_machine_authorization_created": false
+}

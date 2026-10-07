@@ -11,6 +11,13 @@ preliminary; it does not establish generalization, causality or significance.
 
 ## Current authority
 
+The latest authority is [Protocol198](../docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md)
+and its review authorization in
+`docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/R3_PROTOCOL198_REVIEW_AUTHORIZATION.json`.
+The user explicitly requested review and authorization/protocol generation.
+Follow the final Protocol198 addendum below; the P197 sequence and status below
+are historical context where superseded. Do not repeat its successful Gate E.
+
 Follow [Protocol197](../docs/197_R3_ENVIRONMENT_CONTRACT_RECOVERY.md) on the
 isolated branch `research/r3-protocol197-recovery`. The user delegated review
 and authorized this independent recovery and automatic progression through its
@@ -104,7 +111,7 @@ keep it distinct from the operational Protocol197 source HEAD.
   output absence, process state, eight GPUs, storage and reverse-verification
   receipts. Fsync READY before the exclusive claim.
 
-## Current reported status
+## Historical Protocol197 status before Gate E (superseded below)
 
 Protocol196 Gate E claim SHA256:
 `c4ab9d2bef5c746e173773a1b8f4b33ed9d4416a0ac3dae4d8add29a65a4fab6`.
@@ -133,3 +140,32 @@ Normal completion is `R3_SELECTED19_U15_AND_PAIRED40_SEALED`, then STOP. Report
 SFT `x/40`, BASE `22/40`, paired/task counts, percentage-point difference,
 training diagnostics, hashes, commits, wall time and resource use. Label it
 single-seed/N20/in-pool/preliminary. Endpoint `NOT AVAILABLE` is not `0/40`.
+
+## Protocol198 addendum — current next task
+
+Reviewed 2026-10-07: P197 Gate E completed successfully, eight lifecycle and
+eight rank hashes match, eight historical model weight loads and zero forwards,
+generation, updates, teacher/critic or endpoint. Original claim/READY/final
+attestation and source remain immutable. Evidence closeout is incomplete because
+the GitHub file set references external server READY instead of a tracked mirror.
+The executor is a bound source, so repairing it requires explicit old/new source
+qualification and carry-forward; the old qualification cannot certify new bytes.
+
+Protocol198 expressly authorizes that narrow closeout repair and overrides the
+prior blanket stop for this successful-Gate-E evidence defect only. Keep the
+research branch and unused P197 training/endpoint slots/paths. Do not rerun Gate E.
+
+Next: implement evidence mirror and source/authorization binding repair within
+the P198 allowlist; qualify A (immutable evidence/source delta), B (executable
+model-free tests), C (GitHub closeout/reverse verification), D (fresh live audit
+and exact pre-model preparation). Seal all evidence in NEW P198 paths.
+
+Only after all four gates pass: seal and reverse-verify one machine authorization,
+install exact bytes, repeat fresh checks, dispatch one selected19 SFT to U15;
+validate export/compatibility, run one frozen paired40 endpoint, seal result and
+STOP. Automatic progression is authorized; routine pre-claim repairs may iterate
+with resealing. Consumed training/endpoint claims never permit retry/resume.
+
+At this publication: P198 review authorization exists; repair and gates A–D are
+PENDING; executable training authorization has NOT been created. This review
+document cannot be used as a model-call token. All science remains frozen.
