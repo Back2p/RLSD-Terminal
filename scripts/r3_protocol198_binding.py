@@ -38,7 +38,7 @@ P197_GATE_E_LIFECYCLE_ROOT = Path(
 P198_ROOT = Path(
     "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
 )
-P198_REQUALIFICATION_ROOT = P198_ROOT / "qualification/requalification_v4"
+P198_REQUALIFICATION_ROOT = P198_ROOT / "qualification/requalification_v5"
 P198_SOURCE_QUALIFICATION = P198_REQUALIFICATION_ROOT / "source_qualification.json"
 P198_SOURCE_DELTA_AUDIT = P198_REQUALIFICATION_ROOT / "source_delta_audit.json"
 P198_CARRY_FORWARD = P198_REQUALIFICATION_ROOT / "carry_forward_certificate.json"

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import inspect
 import os
 from pathlib import Path
 import subprocess
@@ -44,7 +45,7 @@ class Protocol198BindingTests(unittest.TestCase):
         self.assertEqual(executor.P198_TRAINING_AUTH_BINDING, executor.REPO_ROOT / binding.P198_TRAINING_BINDING)
         self.assertEqual(trainer.PROTOCOL197_GATE_E_REVERSE_VERIFICATION, executor.P198_CLOSEOUT_REVERSE_VERIFICATION)
         self.assertEqual(trainer.PROTOCOL198_GATE_D_PREFLIGHT, executor.P198_GATE_D_PREFLIGHT)
-        self.assertIn("qualification/requalification_v4/", str(executor.P198_SOURCE_QUALIFICATION))
+        self.assertIn("qualification/requalification_v5/", str(executor.P198_SOURCE_QUALIFICATION))
 
     def test_protocol198_zero_activity_contract_is_shared_by_gate_and_dispatch_helper(self):
         expected = {
@@ -69,6 +70,48 @@ class Protocol198BindingTests(unittest.TestCase):
             binding.require_zero_activity({**binding.ZERO_ACTIVITY, "optimizer_updates": 1})
         with self.assertRaisesRegex(RuntimeError, "critic_calls"):
             binding.require_zero_activity({key: value for key, value in binding.ZERO_ACTIVITY.items() if key != "critic_calls"})
+
+    def test_gate_d_writer_and_validator_bind_the_complete_protocol198_source_map(self):
+        class FakeTrainer:
+            def execution_source_hashes(self):
+                return {"legacy": "a" * 64}
+
+            def protocol198_source_paths(self):
+                return {"legacy": "scripts/legacy.py", "protocol198": "scripts/p198.py"}
+
+            def protocol198_source_hashes(self):
+                return {"legacy": "a" * 64, "protocol198": "b" * 64}
+
+        fake = FakeTrainer()
+        attested = executor.protocol198_attested_source_bindings(fake)
+        self.assertEqual(attested, fake.protocol198_source_hashes())
+        self.assertNotEqual(attested, fake.execution_source_hashes())
+        executor.protocol198_require_source_bindings_match(attested, fake)
+        with self.assertRaisesRegex(RuntimeError, "complete qualified P198 source map"):
+            executor.protocol198_require_source_bindings_match(fake.execution_source_hashes(), fake)
+        incomplete = type("Incomplete", (), {
+            "protocol198_source_paths": lambda self: {"one": "scripts/one.py"},
+            "protocol198_source_hashes": lambda self: {},
+        })()
+        with self.assertRaisesRegex(RuntimeError, "complete role/path inventory"):
+            executor.protocol198_attested_source_bindings(incomplete)
+
+        helper_tree = ast.parse(inspect.getsource(executor.protocol198_pre_model_helper))
+        source_bindings_value = next(
+            value
+            for node in ast.walk(helper_tree)
+            if isinstance(node, ast.Dict)
+            for key, value in zip(node.keys, node.values)
+            if isinstance(key, ast.Constant) and key.value == "source_bindings"
+        )
+        self.assertEqual(
+            ast.dump(source_bindings_value, include_attributes=False),
+            ast.dump(ast.Call(
+                func=ast.Name(id="protocol198_attested_source_bindings", ctx=ast.Load()),
+                args=[ast.Name(id="trainer", ctx=ast.Load())],
+                keywords=[],
+            ), include_attributes=False),
+        )
 
     def test_gate_d_and_live_training_dispatch_share_one_exact_spec(self):
         runtime_modules_before = {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules)
@@ -259,6 +302,7 @@ class Protocol198BindingTests(unittest.TestCase):
             {"repo_relative_regular_file", "verify_protocol198_source_qualification",
              "protocol198_recovery_binding", "protocol198_training_dispatch_spec",
              "protocol198_dispatch_spec_evidence", "protocol198_require_gate_d_dispatch_spec_match",
+             "protocol198_attested_source_bindings", "protocol198_require_source_bindings_match",
              "protocol198_pre_model_helper", "protocol198_gate_d_preflight",
              "verify_protocol198_gate_d_preflight"},
         )

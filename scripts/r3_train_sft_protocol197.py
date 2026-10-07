@@ -47,9 +47,9 @@ PROTOCOL197_EXECUTION_MANIFEST = DATA_DIR / "execution_manifest_protocol197.json
 PROTOCOL197_AUTHORIZATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/R3_PROTOCOL197_MODEL_CALL_AUTHORIZED.json"
 PROTOCOL197_SOURCE_QUALIFICATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/source_qualification_v3.json"
 PROTOCOL197_GATE_E_ATTESTATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_model_load_only_attestation.json"
-PROTOCOL197_GATE_E_REVERSE_VERIFICATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v4/gate_e_closeout_github_reverse_verification.json"
-PROTOCOL198_GATE_D_PREFLIGHT = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v4/gate_d_live_premodel_preflight.json"
-PROTOCOL198_GATE_D_PREFLIGHT_LOG = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v4/gate_d_live_premodel_preflight_output.json"
+PROTOCOL197_GATE_E_REVERSE_VERIFICATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_e_closeout_github_reverse_verification.json"
+PROTOCOL198_GATE_D_PREFLIGHT = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_d_live_premodel_preflight.json"
+PROTOCOL198_GATE_D_PREFLIGHT_LOG = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v5/gate_d_live_premodel_preflight_output.json"
 PROTOCOL197_EXECUTION_BINDING_FIELDS = frozenset({
     "status", "protocol", "base_commit", "r3_execution_commit",
     "legacy_protocol187_execution_manifest_sha256", "original_training_manifest_sha256",
@@ -276,6 +276,7 @@ def protocol198_source_paths() -> dict[str, str]:
         "protocol198_requalification_iteration2_document": "docs/199_PROTOCOL198_PRECLAIM_REQUALIFICATION_ITERATION_2.md",
         "protocol198_requalification_iteration3_document": "docs/200_PROTOCOL198_GATE_D_ZERO_ACTIVITY_FIX_AND_ITERATION_3.md",
         "protocol198_requalification_iteration4_document": "docs/201_PROTOCOL198_GATE_D_SHARED_ZERO_ACTIVITY_VALIDATOR_FIX_ITERATION_4.md",
+        "protocol198_requalification_iteration5_document": "docs/202_PROTOCOL198_GATE_D_SOURCE_BINDING_ATTESTATION_FIX_ITERATION_5.md",
         "protocol198_binding_tests": "tests/test_r3_protocol198_binding.py",
         "torchrun_environment_helper": "scripts/r3_protocol197_environment.py",
         "torchrun_environment_probe": "tests/probes/r3_protocol197_torchrun_environment_probe.py",
