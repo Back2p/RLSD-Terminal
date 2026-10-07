@@ -33,6 +33,7 @@ from r3_protocol198_binding import (
     P198_REVIEW_AUTHORIZATION as P198_REVIEW_AUTHORIZATION_REL,
     P198_SOURCE_DELTA_AUDIT as P198_SOURCE_DELTA_AUDIT_REL,
     P198_SOURCE_QUALIFICATION as P198_SOURCE_QUALIFICATION_REL,
+    ZERO_ACTIVITY,
     p198_closeout_paths,
     p198_recovery_binding,
     require_exact_recovery_binding,
@@ -75,13 +76,14 @@ GATE_E_FINAL_ATTESTATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_2026
 GATE_E_READY_ATTESTATION = STATUS_ROOT / "gate_e_ready_to_load_attestation.json"
 GATE_E_READY_MIRROR = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_ready_to_load_attestation.json"
 P198_EVIDENCE_ROOT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
-P198_SOURCE_QUALIFICATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/source_qualification.json"
-P198_SOURCE_DELTA_AUDIT = P198_EVIDENCE_ROOT / "qualification/requalification_v2/source_delta_audit.json"
-P198_CARRY_FORWARD = P198_EVIDENCE_ROOT / "qualification/requalification_v2/carry_forward_certificate.json"
-P198_GATE_E_INVENTORY = P198_EVIDENCE_ROOT / "qualification/requalification_v2/original_gate_e_file_inventory.json"
-P198_CLOSEOUT_REVERSE_VERIFICATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/gate_e_closeout_github_reverse_verification.json"
-P198_TRAINING_AUTH_REVERSE_VERIFICATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/training_authorization_github_reverse_verification.json"
-P198_TRAINING_AUTH_SEAL_ATTESTATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/training_authorization_seal_attestation.json"
+P198_REQUALIFICATION_ROOT = P198_EVIDENCE_ROOT / "qualification/requalification_v3"
+P198_SOURCE_QUALIFICATION = P198_REQUALIFICATION_ROOT / "source_qualification.json"
+P198_SOURCE_DELTA_AUDIT = P198_REQUALIFICATION_ROOT / "source_delta_audit.json"
+P198_CARRY_FORWARD = P198_REQUALIFICATION_ROOT / "carry_forward_certificate.json"
+P198_GATE_E_INVENTORY = P198_REQUALIFICATION_ROOT / "original_gate_e_file_inventory.json"
+P198_CLOSEOUT_REVERSE_VERIFICATION = P198_REQUALIFICATION_ROOT / "gate_e_closeout_github_reverse_verification.json"
+P198_TRAINING_AUTH_REVERSE_VERIFICATION = P198_REQUALIFICATION_ROOT / "training_authorization_github_reverse_verification.json"
+P198_TRAINING_AUTH_SEAL_ATTESTATION = P198_REQUALIFICATION_ROOT / "training_authorization_seal_attestation.json"
 P198_REVIEW_AUTHORIZATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/R3_PROTOCOL198_REVIEW_AUTHORIZATION.json"
 P198_REVIEW_AUDIT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/review_audit.json"
 P198_PROTOCOL_DOC = REPO_ROOT / "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md"
@@ -151,6 +153,7 @@ P198_SOURCE_PATHS = {
     "protocol198_gates_script": "scripts/r3_protocol198_gates.py",
     "protocol198_document": "docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md",
     "protocol198_requalification_iteration2_document": "docs/199_PROTOCOL198_PRECLAIM_REQUALIFICATION_ITERATION_2.md",
+    "protocol198_requalification_iteration3_document": "docs/200_PROTOCOL198_GATE_D_ZERO_ACTIVITY_FIX_AND_ITERATION_3.md",
     "protocol198_binding_tests": "tests/test_r3_protocol198_binding.py",
 }
 GATE_D_COMPILE_PATHS = tuple(sorted({path for path in SOURCE_PATHS.values() if path.endswith(".py")}))
@@ -214,13 +217,13 @@ GITHUB_REVERSE_STATUSES = {
     "gate-e": "R3_PROTOCOL197_GATE_E_GITHUB_REVERSE_VERIFIED",
     "training-authorization": "R3_PROTOCOL197_TRAINING_AUTH_GITHUB_REVERSE_VERIFIED",
 }
-P198_TEST_ATTESTATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/model_free_suite_attestation.json"
-P198_TEST_LOG = P198_EVIDENCE_ROOT / "qualification/requalification_v2/model_free_suite_output.txt"
-P198_GATE_D_PREFLIGHT = P198_EVIDENCE_ROOT / "qualification/requalification_v2/gate_d_live_premodel_preflight.json"
-P198_GATE_D_PREFLIGHT_LOG = P198_EVIDENCE_ROOT / "qualification/requalification_v2/gate_d_live_premodel_preflight_output.json"
-P198_TRAINING_AUTH_BINDING = P198_EVIDENCE_ROOT / "qualification/requalification_v2/training_execution_binding.json"
-P198_TRAINING_AUTHORIZATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/R3_PROTOCOL198_MODEL_CALL_AUTHORIZED.json"
-P198_AUTH_SEAL_ATTESTATION = P198_EVIDENCE_ROOT / "qualification/requalification_v2/training_authorization_seal_attestation.json"
+P198_TEST_ATTESTATION = P198_REQUALIFICATION_ROOT / "model_free_suite_attestation.json"
+P198_TEST_LOG = P198_REQUALIFICATION_ROOT / "model_free_suite_output.txt"
+P198_GATE_D_PREFLIGHT = P198_REQUALIFICATION_ROOT / "gate_d_live_premodel_preflight.json"
+P198_GATE_D_PREFLIGHT_LOG = P198_REQUALIFICATION_ROOT / "gate_d_live_premodel_preflight_output.json"
+P198_TRAINING_AUTH_BINDING = P198_REQUALIFICATION_ROOT / "training_execution_binding.json"
+P198_TRAINING_AUTHORIZATION = P198_REQUALIFICATION_ROOT / "R3_PROTOCOL198_MODEL_CALL_AUTHORIZED.json"
+P198_AUTH_SEAL_ATTESTATION = P198_REQUALIFICATION_ROOT / "training_authorization_seal_attestation.json"
 P198_TRAINING_AUTH_REVERSE_FILES = tuple(dict.fromkeys(
     p198_closeout_paths(P198_SOURCE_PATHS)
     + [

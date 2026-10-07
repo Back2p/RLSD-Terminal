@@ -32,7 +32,7 @@ sys.path.remove(str(REPO_ROOT / "scripts"))
 
 
 P198_ROOT = REPO_ROOT / binding.P198_ROOT
-P198_QUAL = P198_ROOT / "qualification/requalification_v2"
+P198_QUAL = P198_ROOT / "qualification/requalification_v3"
 P198_INVENTORY = P198_QUAL / "original_gate_e_file_inventory.json"
 P198_TEST_ATTESTATION = P198_QUAL / "model_free_suite_attestation.json"
 P198_TEST_LOG = P198_QUAL / "model_free_suite_output.txt"
@@ -40,16 +40,7 @@ P198_SOURCE_QUAL = P198_QUAL / "source_qualification.json"
 P198_SOURCE_DELTA = P198_QUAL / "source_delta_audit.json"
 P198_CARRY = P198_QUAL / "carry_forward_certificate.json"
 
-ZERO_ACTIVITY = {
-    "model_weight_loads": 0,
-    "model_forwards": 0,
-    "generation_requests": 0,
-    "optimizer_constructions": 0,
-    "optimizer_updates": 0,
-    "critic_calls": 0,
-    "teacher_forwards": 0,
-    "endpoint_trajectories": 0,
-}
+ZERO_ACTIVITY = binding.ZERO_ACTIVITY
 
 EXPECTED_EXECUTOR_CHANGED_FUNCTIONS = {
     "create_github_reverse_verification", "expected_execution_binding_payload",

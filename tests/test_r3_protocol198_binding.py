@@ -16,6 +16,7 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SRC))
 import r3_protocol198_binding as binding
 import r3_protocol197_executor as executor
+import r3_protocol198_gates as gates
 import r3_train_sft_protocol197 as trainer
 sys.path.remove(str(SCRIPTS))
 sys.path.remove(str(SRC))
@@ -43,7 +44,22 @@ class Protocol198BindingTests(unittest.TestCase):
         self.assertEqual(executor.P198_TRAINING_AUTH_BINDING, executor.REPO_ROOT / binding.P198_TRAINING_BINDING)
         self.assertEqual(trainer.PROTOCOL197_GATE_E_REVERSE_VERIFICATION, executor.P198_CLOSEOUT_REVERSE_VERIFICATION)
         self.assertEqual(trainer.PROTOCOL198_GATE_D_PREFLIGHT, executor.P198_GATE_D_PREFLIGHT)
-        self.assertIn("qualification/requalification_v2/", str(executor.P198_SOURCE_QUALIFICATION))
+        self.assertIn("qualification/requalification_v3/", str(executor.P198_SOURCE_QUALIFICATION))
+
+    def test_protocol198_zero_activity_contract_is_shared_by_gate_and_dispatch_helper(self):
+        expected = {
+            "model_weight_loads": 0,
+            "model_forwards": 0,
+            "generation_requests": 0,
+            "optimizer_constructions": 0,
+            "optimizer_updates": 0,
+            "critic_calls": 0,
+            "teacher_forwards": 0,
+            "endpoint_trajectories": 0,
+        }
+        self.assertEqual(binding.ZERO_ACTIVITY, expected)
+        self.assertEqual(executor.ZERO_ACTIVITY, expected)
+        self.assertIs(gates.ZERO_ACTIVITY, binding.ZERO_ACTIVITY)
 
     def test_gate_d_and_live_training_dispatch_share_one_exact_spec(self):
         runtime_modules_before = {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules)

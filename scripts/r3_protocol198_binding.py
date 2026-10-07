@@ -38,7 +38,7 @@ P197_GATE_E_LIFECYCLE_ROOT = Path(
 P198_ROOT = Path(
     "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007"
 )
-P198_REQUALIFICATION_ROOT = P198_ROOT / "qualification/requalification_v2"
+P198_REQUALIFICATION_ROOT = P198_ROOT / "qualification/requalification_v3"
 P198_SOURCE_QUALIFICATION = P198_REQUALIFICATION_ROOT / "source_qualification.json"
 P198_SOURCE_DELTA_AUDIT = P198_REQUALIFICATION_ROOT / "source_delta_audit.json"
 P198_CARRY_FORWARD = P198_REQUALIFICATION_ROOT / "carry_forward_certificate.json"
@@ -55,6 +55,16 @@ P198_TRAINING_AUTH_REVERSE = P198_REQUALIFICATION_ROOT / "training_authorization
 P198_REVIEW_AUTHORIZATION = P198_ROOT / "R3_PROTOCOL198_REVIEW_AUTHORIZATION.json"
 P198_PROTOCOL = Path("docs/198_R3_GATE_E_EVIDENCE_CLOSEOUT_AND_CONDITIONAL_CONTINUATION.md")
 P198_REVIEW_AUDIT = P198_ROOT / "review_audit.json"
+ZERO_ACTIVITY = {
+    "model_weight_loads": 0,
+    "model_forwards": 0,
+    "generation_requests": 0,
+    "optimizer_constructions": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_trajectories": 0,
+}
 P197_GATE_AD_REVERSE = Path(
     "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gates_a_d_github_reverse_verification.json"
 )
