@@ -303,3 +303,40 @@ under the exact Protocol204 evidence namespace. Extend the allowlist only to
 Add a model-free regression for the exact-subtree boundary. This remains a
 pre-claim qualification repair and does not change any training or endpoint
 input.
+
+### Current execution update — Gate-D shared-fixture race recovery (2026-10-08)
+
+The fresh Gate D at server commit `8581f93ef5e1307c638ee66744abbb3dbeb040c6`
+passed prepare and started the two-case, eight-rank CPU torchrun probe, then
+stopped before the model-loader boundary. In the positive case, all ranks
+entered `_install_fixtures()` and raced to exclusive-create the same
+`paired_manifest.json`; the retained probe log records `FileExistsError`.
+This is a test-fixture lifecycle defect, not a trainer, model, or scientific
+failure. No target weights were read; model forward, generation, optimizer,
+critic, teacher, and evaluation counters remained zero, and no production
+authorization, claim, run root, or endpoint root was created.
+
+Preserve the failed probe directory
+`qualification/iterations/gate_d_environment_template_alias_fix_20261008/gate_d_training_child_probe_1791399017120661093/`
+and the earlier process-inventory stop. Clarification to the previous update:
+the earlier process-inventory stop occurred before a probe log was written, so
+the phrase “both attempts and their complete logs” overstates the durable
+artifact coverage. Do not fabricate or backfill a missing log; retain all
+available original evidence unchanged.
+
+The sole repair is to have the orchestrator create the shared synthetic base
+endpoint fixtures once, before launching torchrun, and have each rank read and
+validate those exact regular files without writing them. Add executable
+model-free coverage for repeated eight-rank fixture reads and unchanged file
+hashes, plus the existing real eight-rank Gate D probe. Keep the production
+validator, dispatch environment, P197 sources, model/scientific inputs, and
+one-shot rules unchanged.
+
+Store this new qualification append-only under
+`qualification/iterations/gate_d_probe_shared_fixture_race_fix_20261008/`.
+Re-run fresh Gates A–C and Gate D on the exact repaired bytes, then commit and
+reverse-verify the complete evidence tree on GitHub and the server. Until all
+new gates and reverse verification pass, model activity must remain zero and
+no authorization, claim, or production output root may be created. After a
+successful qualification, continue only the existing conditional Protocol204
+sequence; a post-claim failure remains terminal with no retry or resume.

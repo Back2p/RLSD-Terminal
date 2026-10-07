@@ -55,6 +55,85 @@ def _write_exclusive(path: Path, payload: dict[str, Any]) -> None:
         os.close(parent_fd)
 
 
+def _prepare_base_endpoint_fixtures(work_root: Path) -> None:
+    """Create shared base-evidence fixtures once, before eight workers start."""
+    paired_manifest = work_root / "paired_manifest.json"
+    base_summary_path = work_root / "base_endpoint_summary.json"
+    base_seal_path = work_root / "base_endpoint_seal.json"
+    _write_exclusive(paired_manifest, {"probe": "paired-manifest"})
+    base_hashes = {"trajectories": "a" * 64, "assistant_outputs": "b" * 64}
+    runtime_identity = {"protocol204_probe": True}
+    endpoint_manifest_sha = executor.sha_file(paired_manifest)
+    _write_exclusive(base_summary_path, {
+        "scope": "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_PAIRED_ENDPOINT",
+        "status": "R3_BASE_QWEN3_8B_ZERO_UPDATE_EVAL_COMPLETE",
+        "completed_trajectories": 40,
+        "target_trajectories": 40,
+        "evaluation_manifest_sha256": endpoint_manifest_sha,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "runtime_failure_count": 0,
+        "success_count": 22,
+        "model_calls": 40,
+    })
+    _write_exclusive(base_seal_path, {
+        "status": "R3_PAIRED_ENDPOINT_40_OF_40_VALIDATED",
+        "condition": "R3_BASE_QWEN3_8B_ZERO_UPDATE",
+        "paired_manifest_sha256": endpoint_manifest_sha,
+        "summary_sha256": executor.sha_file(base_summary_path),
+        "trajectories_sha256": base_hashes["trajectories"],
+        "assistant_outputs_sha256": base_hashes["assistant_outputs"],
+        "success_count": 22,
+        "model_calls": 40,
+        "runtime_identity": runtime_identity,
+    })
+
+
+def _load_base_endpoint_fixtures(work_root: Path) -> tuple[dict[str, str], dict[str, Any]]:
+    """Read and validate parent-created shared fixtures without worker writes."""
+    paired_manifest = work_root / "paired_manifest.json"
+    base_summary_path = work_root / "base_endpoint_summary.json"
+    base_seal_path = work_root / "base_endpoint_seal.json"
+    for path in (paired_manifest, base_summary_path, base_seal_path):
+        if path.is_symlink() or not path.is_file():
+            raise RuntimeError(f"probe base-endpoint fixture is missing or unsafe: {path}")
+    if json.loads(paired_manifest.read_text(encoding="utf-8")) != {"probe": "paired-manifest"}:
+        raise RuntimeError("probe paired-endpoint manifest fixture changed")
+    base_hashes = {"trajectories": "a" * 64, "assistant_outputs": "b" * 64}
+    runtime_identity = {"protocol204_probe": True}
+    endpoint_manifest_sha = executor.sha_file(paired_manifest)
+    expected_summary = {
+        "scope": "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_PAIRED_ENDPOINT",
+        "status": "R3_BASE_QWEN3_8B_ZERO_UPDATE_EVAL_COMPLETE",
+        "completed_trajectories": 40,
+        "target_trajectories": 40,
+        "evaluation_manifest_sha256": endpoint_manifest_sha,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "runtime_failure_count": 0,
+        "success_count": 22,
+        "model_calls": 40,
+    }
+    expected_seal = {
+        "status": "R3_PAIRED_ENDPOINT_40_OF_40_VALIDATED",
+        "condition": "R3_BASE_QWEN3_8B_ZERO_UPDATE",
+        "paired_manifest_sha256": endpoint_manifest_sha,
+        "summary_sha256": executor.sha_file(base_summary_path),
+        "trajectories_sha256": base_hashes["trajectories"],
+        "assistant_outputs_sha256": base_hashes["assistant_outputs"],
+        "success_count": 22,
+        "model_calls": 40,
+        "runtime_identity": runtime_identity,
+    }
+    if json.loads(base_summary_path.read_text(encoding="utf-8")) != expected_summary:
+        raise RuntimeError("probe base-endpoint summary fixture changed")
+    if json.loads(base_seal_path.read_text(encoding="utf-8")) != expected_seal:
+        raise RuntimeError("probe base-endpoint seal fixture changed")
+    return base_hashes, runtime_identity
+
+
 class _FakeModel:
     def __init__(self):
         self.config = types.SimpleNamespace(
@@ -117,36 +196,8 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     paired_manifest = work_root / "paired_manifest.json"
     base_summary_path = work_root / "base_endpoint_summary.json"
     base_seal_path = work_root / "base_endpoint_seal.json"
-    _write_exclusive(paired_manifest, {"probe": "paired-manifest"})
-    base_hashes = {"trajectories": "a" * 64, "assistant_outputs": "b" * 64}
-    runtime_identity = {"protocol204_probe": True, "rank": rank}
+    base_hashes, runtime_identity = _load_base_endpoint_fixtures(work_root)
     endpoint_manifest_sha = executor.sha_file(paired_manifest)
-    base_summary = {
-        "scope": "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_PAIRED_ENDPOINT",
-        "status": "R3_BASE_QWEN3_8B_ZERO_UPDATE_EVAL_COMPLETE",
-        "completed_trajectories": 40,
-        "target_trajectories": 40,
-        "evaluation_manifest_sha256": endpoint_manifest_sha,
-        "optimizer_updates": 0,
-        "critic_calls": 0,
-        "teacher_forwards": 0,
-        "runtime_failure_count": 0,
-        "success_count": 22,
-        "model_calls": 40,
-    }
-    _write_exclusive(base_summary_path, base_summary)
-    base_seal = {
-        "status": "R3_PAIRED_ENDPOINT_40_OF_40_VALIDATED",
-        "condition": "R3_BASE_QWEN3_8B_ZERO_UPDATE",
-        "paired_manifest_sha256": endpoint_manifest_sha,
-        "summary_sha256": executor.sha_file(base_summary_path),
-        "trajectories_sha256": base_hashes["trajectories"],
-        "assistant_outputs_sha256": base_hashes["assistant_outputs"],
-        "success_count": 22,
-        "model_calls": 40,
-        "runtime_identity": runtime_identity,
-    }
-    _write_exclusive(base_seal_path, base_seal)
 
     trainer.MODEL_DIR = model_dir
     trainer.RUN_DIR = train_root
@@ -381,6 +432,8 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
         _write_exclusive(case_root / "model-placeholder" / "config.json", {"model_type": "qwen3", "probe": True})
         (case_root / "training-placeholder").mkdir()
         _write_exclusive(case_root / "training-placeholder" / "RUN_STARTED.json", {"probe_fixture": True})
+        if case == "valid":
+            _prepare_base_endpoint_fixtures(case_root)
         command = [
             sys.executable, "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
             "--nproc_per_node=8", "--max_restarts=0", str(Path(__file__).resolve()),

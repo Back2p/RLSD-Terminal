@@ -17,6 +17,10 @@ SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import r3_protocol204_executor as executor
 sys.path.remove(str(SCRIPTS))
+PROBES = ROOT / "tests/probes"
+sys.path.insert(0, str(PROBES))
+import r3_protocol204_training_child_probe as child_probe
+sys.path.remove(str(PROBES))
 
 
 def temporary_directory():
@@ -298,6 +302,36 @@ class Protocol204ExecutorTests(unittest.TestCase):
             self.assertFalse(status_root.exists())
             self.assertFalse(train_root.exists())
             self.assertFalse(endpoint_root.exists())
+
+    def test_gate_d_shared_base_fixtures_are_parent_created_and_read_only_in_workers(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            child_probe._prepare_base_endpoint_fixtures(root)
+            files = (
+                root / "paired_manifest.json",
+                root / "base_endpoint_summary.json",
+                root / "base_endpoint_seal.json",
+            )
+            hashes_before = {path.name: executor.sha_file(path) for path in files}
+            expected = (
+                {"trajectories": "a" * 64, "assistant_outputs": "b" * 64},
+                {"protocol204_probe": True},
+            )
+            for _rank in range(8):
+                self.assertEqual(child_probe._load_base_endpoint_fixtures(root), expected)
+            self.assertEqual(
+                {path.name: executor.sha_file(path) for path in files},
+                hashes_before,
+            )
+        worker_source = inspect.getsource(child_probe._install_fixtures)
+        orchestrator_source = inspect.getsource(child_probe.orchestrate)
+        self.assertIn("_load_base_endpoint_fixtures(work_root)", worker_source)
+        prepare_fixtures = "_prepare_base_endpoint_fixtures(case_root)"
+        self.assertEqual(orchestrator_source.count(prepare_fixtures), 1)
+        self.assertLess(
+            orchestrator_source.index(prepare_fixtures),
+            orchestrator_source.index("subprocess.run("),
+        )
 
     def test_gate_d_probe_tree_is_closed_world_and_includes_every_rank_artifact(self):
         with temporary_directory() as directory:
