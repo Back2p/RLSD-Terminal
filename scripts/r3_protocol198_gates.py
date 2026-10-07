@@ -483,7 +483,7 @@ def create_source_delta_audit() -> dict[str, Any]:
     if set(old_paths) - set(new_paths) or any(new_paths.get(k) != p for k, p in old_paths.items()):
         raise RuntimeError("Protocol198 source inventory does not extend the immutable P197 role/path map")
     changed_roles = sorted(role for role in old_paths if old_hashes.get(role) != new_hashes.get(role))
-    if changed_roles != ["trainer", "protocol197_executor"]:
+    if changed_roles != ["protocol197_executor", "trainer"]:
         raise RuntimeError(f"Protocol198 source delta changed unexpected P197 source roles: {changed_roles}")
 
     old_function_changes: dict[str, Any] = {}
