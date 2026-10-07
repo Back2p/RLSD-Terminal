@@ -1,0 +1,260 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts/r3_protocol197_executor.py",
+    "training-child"
+  ],
+  "authorization_sha256": "AUTHORIZATION_SHA256_PENDING",
+  "base_endpoint_evidence_sha256": {
+    "assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+    "seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+    "summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+    "trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619"
+  },
+  "claim_created": false,
+  "claim_path_absent": true,
+  "critic_calls": 0,
+  "cwd": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389",
+  "dispatch_result_path_absent": true,
+  "dispatch_spec": {
+    "argv": [
+      "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "-m",
+      "torch.distributed.run",
+      "--standalone",
+      "--nnodes=1",
+      "--nproc_per_node=8",
+      "--max_restarts=0",
+      "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts/r3_protocol197_executor.py",
+      "training-child"
+    ],
+    "claim_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.claim.json",
+    "cwd": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+      "HOME": "/mnt/data/ywj",
+      "LANG": "en_US.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "OMP_NUM_THREADS": "1",
+      "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "PYTHONPATH": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/src",
+      "PYTHONUNBUFFERED": "1",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+      "R3_PROTOCOL197_AUTHORIZATION_SHA256": "AUTHORIZATION_SHA256_PENDING",
+      "R3_PROTOCOL197_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.claim.json",
+      "R3_PROTOCOL197_EXECUTION_BINDING_SHA256": "EXECUTION_BINDING_SHA256_PENDING",
+      "R3_PROTOCOL197_JOB_ID": "r3_sft_protocol197_training_seed17",
+      "R3_PROTOCOL197_STAGE": "training",
+      "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+    },
+    "job_id": "r3_sft_protocol197_training_seed17",
+    "log_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.stdout_stderr.log",
+    "result_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.dispatch.json",
+    "session_name": "r3_sft_protocol197_training_seed17",
+    "stage": "training",
+    "submission_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.tmux_submission_attempted.json",
+    "supervisor_path": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts/r3_sft_job_supervisor_protocol197.py"
+  },
+  "endpoint_manifest_sha256": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+  "endpoint_run_root_absent": true,
+  "endpoint_trajectories": 0,
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONPATH": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL197_AUTHORIZATION_SHA256": "AUTHORIZATION_SHA256_PENDING",
+    "R3_PROTOCOL197_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.claim.json",
+    "R3_PROTOCOL197_EXECUTION_BINDING_SHA256": "EXECUTION_BINDING_SHA256_PENDING",
+    "R3_PROTOCOL197_JOB_ID": "r3_sft_protocol197_training_seed17",
+    "R3_PROTOCOL197_STAGE": "training",
+    "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+  },
+  "environment_sha256": "6746dce3a835efb7c1bf27f247c4c571a4024776ffa4c42391fafbb6ecc12625",
+  "exact_training_session_absent": true,
+  "execution_binding_sha256": "EXECUTION_BINDING_SHA256_PENDING",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1310905196544,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1260905196544,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2416930369536,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 2
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "gate_d_preflight_record": null,
+  "gate_d_preflight_sha256": null,
+  "gate_e_closeout_reverse_sha256": "daf741757d871d0dded5440bb1b496caa29ffe733d979453bb39e5a81939d92e",
+  "gate_e_final_attestation_sha256": "c9cac7b5b707e8bfe24507c656ef685e65f5087e6d99b7dede9adc73a7eec0a3",
+  "gate_e_status": "R3_PROTOCOL197_GATE_E_LOAD_ONLY_FSDP_MEMORY_PASS",
+  "generation_requests": 0,
+  "host": "lh4090-node031",
+  "import_origins": {
+    "endpoint": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts/r3_eval_endpoint_protocol197.py",
+    "supervisor": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts/r3_sft_job_supervisor_protocol197.py",
+    "trainer": "/mnt/data/ywj/isolated/r3_protocol198_gated_v5_20261007_b3b5389/scripts/r3_train_sft_protocol197.py"
+  },
+  "launch_suppressed": true,
+  "model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "model_forwards": 0,
+  "model_inventory_file_count": 12,
+  "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+  "model_weight_loads": 0,
+  "optimizer_constructions": 0,
+  "optimizer_updates": 0,
+  "p197_execution_binding_present": false,
+  "p197_gate_e_retry": false,
+  "p197_source_qualification": "R3_PROTOCOL197_GATES_A_D_SOURCE_QUALIFICATION_PASS",
+  "p197_source_qualification_sha256": "10683c86069995fcb56f2019127f07e04d1a23a341f00e8abdaf243fee13b8d4",
+  "p198_source_qualification_sha256": "4084dde7da170113161fcca14787134921f4abec275e66cce3b107453cf2c7cd",
+  "phase": "gate-d",
+  "pre_model_helper_source_sha256": "887d4d88d3e5647aaec0ac28c347d861d95aaea3db86a751e355131429bcb48b",
+  "preserved_prior_evidence_sha256": {
+    "protocol187_attempt05_run_started_sha256": "3ff3de56af084ff96d9559b91bca5501415d7eaf72d8126946356ea9ee11f677",
+    "protocol189_attestation_sha256": "29dffd0365cf7c3e680b8a8daa029f280da54925a13eb3d3a90ab2c475660b01",
+    "protocol193_immutable_evidence_sha256": {
+      "claim": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+      "failure_log": "90939c610f3757efd70ed8b7872dbb1363f70c388bfa5034973f535620234a95",
+      "run_started": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04"
+    },
+    "protocol194_immutable_evidence_sha256": {
+      "gate_e_claim": "d77643955976664ffe7c290ac423113e12752af61cd0d842ffb143b27c3d3b32",
+      "gate_e_claim_attestation": "802713c774f8945f9bd62400cc209b32103ed7f6b13643fa99164e7e9a4b2f5a"
+    },
+    "protocol196_gate_e_immutable_sha256": {
+      "r3_sft_protocol196_gate_e_load_only.child_exit.json": "9e5dbc3d1e7c540d5423a5a08607e28e31da4994c88aed57a036ac13f376a5c7",
+      "r3_sft_protocol196_gate_e_load_only.child_launch_requested.json": "22030e1ebccda898a801a962600a793d7d8e1c2f9076c45218664e9632735b19",
+      "r3_sft_protocol196_gate_e_load_only.child_process_started.json": "b998d24c5bc8d201cdd109c2c0f4be9b2050489a1649fe49efa355afb3dccab8",
+      "r3_sft_protocol196_gate_e_load_only.claim.json": "c4ab9d2bef5c746e173773a1b8f4b33ed9d4416a0ac3dae4d8add29a65a4fab6",
+      "r3_sft_protocol196_gate_e_load_only.claim_attestation.json": "6a3a92a06b047b87169c2862742c6cfb5640341bb06bec65e710f86680d199ec",
+      "r3_sft_protocol196_gate_e_load_only.dispatch.json": "0e57e4d3695ddec7dd6f338b4f2f684963ca6e61c276eddcc34322cba7475b93",
+      "r3_sft_protocol196_gate_e_load_only.stdout_stderr.log": "190fbbe02c5c014fbf4ac2d30035afb763598cbac7c98d8c5ea10c9b6115d296",
+      "r3_sft_protocol196_gate_e_load_only.supervisor_claim.lock": "90ac94692fc633b47b68e47178732710ec613ca56e1a1de91516ac3377e6f96d",
+      "r3_sft_protocol196_gate_e_load_only.tmux_submission_attempted.json": "009f91b44ad36e39576889f6737aa39ee32781bb610842a319f1e254c0a079d5"
+    }
+  },
+  "protocol": "Protocol198",
+  "protocol193_immutable_evidence_sha256": {
+    "claim": "43cc337b5b2fc1239b43324feeb8d9ab0f2a02bed7657b0a4e02b76c1a6e0295",
+    "failure_log": "90939c610f3757efd70ed8b7872dbb1363f70c388bfa5034973f535620234a95",
+    "run_started": "f8465682159a1fe0b810db319d35388416510eeed8d8afee2ca2b6a454b05c04"
+  },
+  "run_root_created": false,
+  "runtime_identity": {
+    "packages": {
+      "hydra-core": "1.3.2",
+      "omegaconf": "2.3.0",
+      "pyarrow": "20.0.0",
+      "ray": "2.44.0",
+      "safetensors": "0.5.3",
+      "skyrl-gym": "0.1.1",
+      "skyrl-train": "0.1.0",
+      "tokenizers": "0.21.2",
+      "torch": "2.7.0+cu128",
+      "transformers": "4.53.0",
+      "vllm": "0.9.2"
+    },
+    "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+    "python_version": "3.12.14"
+  },
+  "source_bindings": {
+    "distributed_batch": "99f256e6b4a47ed7cc32f74d431945d78810ab3a2d7b2b5a2900bad300191c6d",
+    "distributed_batch_tests": "71fa9c113159c3c851d3c75ab63a7a4c04916808981df28d8c1fbe6b161c580f",
+    "endpoint_wrapper": "25a162ab6cde2abe8199e65c591217bc0db630b0eb635a898835ee876bfa8ddf",
+    "fsdp_wrap_policy": "dd1c4359c5b45dcb77bd8774f15761bca2b64ec972665a50452ca1e9f65486b8",
+    "fsdp_wrap_tests": "793880b529e16f55972793df6bc662638f3614315592af32681bb51bd6222397",
+    "gate_e_tests": "11222b2cc65423228af3dc39b8b265a5826507e9c7c4dcd8a4f9b29cd883d972",
+    "job_supervisor": "b7ebe704983a77b7729bd8c7208a874f50e101a255261ea61bea60d306f6d0ad",
+    "materializer": "2c9a969c01c5cbf739b8a6ebc5f4a5778aaf97c34b6b0fae439fe5c0648cebda",
+    "meta_wrap_audit": "61bbe70d1efc9a9c14b96c178f7b036d7e7c96777b618202dd24678b2334f821",
+    "model_loading": "868ca725b642a9574ae69b808a3452e4b3e87b931e74f3fd3eab491361a69127",
+    "model_loading_tests": "354c35650cad293188eda2166a86084428d7e1ba53b387f6c15f0555cac57317",
+    "protocol197_document": "a4ce760328efa77024e89cc1adc89d12c6197f665fcc43a8bc262789fc1b3615",
+    "protocol197_executor": "887d4d88d3e5647aaec0ac28c347d861d95aaea3db86a751e355131429bcb48b",
+    "protocol198_binding_helper": "f0a3d6001c36743725e95907c1ef3030e67f6945a8d4993319635a2f20b2d3e0",
+    "protocol198_binding_tests": "8705a7fd8aebcc5581ab0f28d4885de6a0dc273bd9fd3e2fda76fbf01ae38a3c",
+    "protocol198_document": "0c6c48cbad25d927c3978ffd2a2d92a2271593f51cfba5af444ccc35146a4212",
+    "protocol198_gates_script": "8f51a988baa55f28bf59723905e9b23a5a408f35df197c5ba083220f09447400",
+    "protocol198_requalification_iteration2_document": "5906749aefeacf176e5fec9ed27d973d76e11ae5b21c477d7ca8eccae0d8fbd5",
+    "protocol198_requalification_iteration3_document": "8fb76918dc863241c3d7c0b7c7ef9a33ecc2e9d024ff19d22f834334a64737f8",
+    "protocol198_requalification_iteration4_document": "f0e9741cfc04c775dc337a2bcbf2746ef7d7ed45eab0dee38b233824b02ec223",
+    "protocol198_requalification_iteration5_document": "f7d2b63b74a720ea8f4f8f2b384419a94ef91d2e0183bf2c2c1962a489ddfba0",
+    "provenance_validator": "a32178d60bf3584aa37370b9548102fba68b2268cba04e45d1e14a6c53017f9b",
+    "rehearsal": "f4a7b2ca0cdee69784b6c164c306d23cf48e568c1eec4b0a6437ba8f2918589e",
+    "run_root_claim": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+    "scientific_parity_tests": "647a178d0b2c24ca382ca572a134f30b647bdebb847a57410e8a70f2df8a12ae",
+    "selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+    "serializer": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+    "structure_validator": "a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33",
+    "torchrun_environment_helper": "403ff5b436c24730971654f47b1b786ff4b8bc5e2acf41b66435a9945f551fa3",
+    "torchrun_environment_probe": "85f7f85c9fd78ce9b58fb76b2ad6fc85ef6ea3fac7bcc26bb64b2b814e2b7029",
+    "trainer": "c903954efe95156d4628fdec2f740e4c4afebb3885e2dabe000a247338a20380"
+  },
+  "status": "R3_PROTOCOL198_GATE_D_LIVE_PREMODEL_PREFLIGHT_PASS",
+  "stdout_stderr_log_parent_exists_writable": true,
+  "stdout_stderr_log_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.stdout_stderr.log",
+  "submission_marker_absent": true,
+  "teacher_forwards": 0,
+  "tmux_version": "tmux 3.2a",
+  "training_authorization_present": false,
+  "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+  "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336",
+  "training_run_root_absent": true
+}
