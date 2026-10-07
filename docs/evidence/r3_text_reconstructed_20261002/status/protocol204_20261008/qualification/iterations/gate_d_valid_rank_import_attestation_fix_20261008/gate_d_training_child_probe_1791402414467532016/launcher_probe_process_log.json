@@ -1,0 +1,62 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008/tests/probes/r3_protocol204_training_child_probe.py",
+    "orchestrate",
+    "--work-root",
+    "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008/docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/qualification/iterations/gate_d_valid_rank_import_attestation_fix_20261008/gate_d_training_child_probe_1791402414467532016"
+  ],
+  "cwd": "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008",
+  "environment_sha256": "16287e265c623a052cc711cf57549dd4cc4eb9dfe28a7560831460756df40827",
+  "input_bindings": {
+    "base_endpoint_assistant_outputs": "a86a6b996ff593ba99322cc671aa986fd1a6f4021c532793b0555c58bdaeb50c",
+    "base_endpoint_seal": "28032839a7fa23d411fa4922cf6513248e0a0b4bdbb69c2efe2a4506a3042c1d",
+    "base_endpoint_summary": "e82c11cab3d32e950a4b6b04842764c0c221120c3b483b81dd5b5b865cddefb3",
+    "base_endpoint_trajectories": "e81bab8576f086e6e4923d3c86c70a7c2248e03beb621a0daa05fde30c7cb619",
+    "legacy_protocol187_execution_manifest": "bccc4dc55b1be0d7c7722334025ecfa93c332b1b2df0602025f38ad8e1933dae",
+    "model_config": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "model_inventory": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+    "paired_endpoint_manifest": "4493012d807081dfb1bcce7d7a8a714634a22739487dcbf0cd37a45a630840d4",
+    "protocol197_execution_binding_canonical": "fc5d4e94c3b79836ffc10c60e7c47af0d41fdcb52181a68ce815fd2dac603eb3",
+    "protocol197_execution_manifest": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+    "training_jsonl": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+    "training_manifest": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
+  },
+  "model_activity": {
+    "critic_calls": 0,
+    "endpoint_trajectories": 0,
+    "generation_requests": 0,
+    "model_forward_calls": 0,
+    "model_loads": 0,
+    "optimizer_updates": 0,
+    "teacher_forwards": 0
+  },
+  "returncode": 0,
+  "source_bindings": {
+    "current_task": "e35692224cc5c7e6d9867bd54938dc91508ef04ee48d5784833f8ab05283d519",
+    "p197_endpoint": "25a162ab6cde2abe8199e65c591217bc0db630b0eb635a898835ee876bfa8ddf",
+    "p197_environment": "403ff5b436c24730971654f47b1b786ff4b8bc5e2acf41b66435a9945f551fa3",
+    "p197_executor": "b706d7b92f00ff430a0fab34ddaa7d6d2ddf29266ba58e3e6d47e0acbd6a6b36",
+    "p197_run_root": "3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81",
+    "p197_selective_logits": "104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02",
+    "p197_structure_candidate": "a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33",
+    "p197_supervisor": "b7ebe704983a77b7729bd8c7208a874f50e101a255261ea61bea60d306f6d0ad",
+    "p197_trainer": "e6782025ebf72098c569d55bcc3c442c2923186661f688b728077fd872c9ba73",
+    "p198_binding": "f11cf4dca75a85169f301b95e15361d42558072b537ce6ad1ee1b10bbafdfe56",
+    "p204_contract": "00341ef42863ab55e85f708611d0777289d7d1ccc8fd5ab2355ed770117b5d70",
+    "p204_contract_tests": "290b4310da56cc93bcae4cc6cfd05a7ba46cc90461ab6c5f45488541dcd1d47a",
+    "p204_environment": "205eab5571e58b2d168b69ae7af62b89692017811492de576e7498dcfcd2f558",
+    "p204_executor": "ea63a5f9497eb8010179f5ccda1b8fe36daeb424f82e5030eac7e9cf52ccee93",
+    "p204_executor_tests": "5a17759af7cfbdeb500f780a51387d324a4f27f3f6f76703a7a7086b819eb6e8",
+    "p204_training_adapter": "e8c8432b705728b5440e7d8515188caf71c14538df0220a4f5646abf045a7233",
+    "p204_training_child_probe": "835a380a8b55e463bb861faa9c7183ac78774571d4ca9514010774a5562d7329",
+    "protocol": "81893941014786cc034805d49d7e97449bae832e3d1228cc83c34c2f9ac1906d",
+    "r3_distributed_batch": "99f256e6b4a47ed7cc32f74d431945d78810ab3a2d7b2b5a2900bad300191c6d",
+    "r3_model_loading": "868ca725b642a9574ae69b808a3452e4b3e87b931e74f3fd3eab491361a69127",
+    "r3_sft_helpers": "b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329",
+    "review_authorization": "de4bc37e8138903e9a6eb655ec619d448c536d2c8d3c56c7094a7036213d6163"
+  },
+  "status": "R3_PROTOCOL204_GATE_D_TORCHRUN_PROBE_STARTED",
+  "stderr": "",
+  "stdout": "{\n  \"cases\": {\n    \"tampered_env\": {\n      \"child_environment_sha256\": \"16287e265c623a052cc711cf57549dd4cc4eb9dfe28a7560831460756df40827\",\n      \"cuda_initialized_ranks\": 0,\n      \"forbidden_operation_invocations\": {},\n      \"generation_requests\": 0,\n      \"loader_boundary_sha256\": {},\n      \"loader_invocations_total\": 0,\n      \"model_forward_calls\": 0,\n      \"optimizer_updates\": 0,\n      \"production_model_load_attestations_total\": 0,\n      \"rank_count\": 8,\n      \"rank_records\": [\n        \"rank0.probe.json\",\n        \"rank1.probe.json\",\n        \"rank2.probe.json\",\n        \"rank3.probe.json\",\n        \"rank4.probe.json\",\n        \"rank5.probe.json\",\n        \"rank6.probe.json\",\n        \"rank7.probe.json\"\n      ],\n      \"status\": \"R3_PROTOCOL204_CHILD_PRELOADER_REJECTION_PASS\",\n      \"target_weight_file_reads_total\": 0,\n      \"target_weights_loaded_total\": 0,\n      \"torch_imported_ranks\": 0,\n      \"torchrun_log_sha256\": \"b6fa3957e8d5cc982883899459f4f21d29cf03b0f36a033e3948d88cb415316d\",\n      \"transformers_imported_ranks\": 0\n    },\n    \"valid\": {\n      \"child_environment_sha256\": \"16287e265c623a052cc711cf57549dd4cc4eb9dfe28a7560831460756df40827\",\n      \"cuda_initialized_ranks\": 0,\n      \"forbidden_operation_invocations\": {\n        \"backward\": 0,\n        \"endpoint_evaluation\": 0,\n        \"generation\": 0,\n        \"model_forward\": 0,\n        \"optimizer_construction\": 0,\n        \"optimizer_step\": 0\n      },\n      \"generation_requests\": 0,\n      \"loader_boundary_sha256\": {\n        \"loader_boundary_rank0.json\": \"c201a4dc17449b6d56fd0eed7399dd5f31bc0fbabf114e60b82877b03b0f954c\",\n        \"loader_boundary_rank1.json\": \"bacc05763c621bc305213ac9cc56c54204a6c806223018629da547513f4b745f\",\n        \"loader_boundary_rank2.json\": \"6ae89096c55a3cb54e11305cb9a0582eff3268f3ab6456f3ec4b854c85d2bebd\",\n        \"loader_boundary_rank3.json\": \"ae24ac498f7874734a88145137f6af40531a8ea8831586c085e38e1199a5cca4\",\n        \"loader_boundary_rank4.json\": \"0b06bf9a442fb76c6ccb0691cf05470a37e8326aa0855c21104df3b8c62f4c3c\",\n        \"loader_boundary_rank5.json\": \"1bb39fe953e3e422248df8d340ca77e2e1789468137a06476cd5ff9371e0bb77\",\n        \"loader_boundary_rank6.json\": \"d800b40ab0d0355dee26856665c9fc66128a072c710caaec2f39b04fb0a1be30\",\n        \"loader_boundary_rank7.json\": \"45e8fb541afedcd9871e314ceebffc7f8e6b7cfe1315abbbea8bfad0df2d10e5\"\n      },\n      \"loader_invocations_total\": 8,\n      \"model_forward_calls\": 0,\n      \"optimizer_updates\": 0,\n      \"production_model_load_attestations_total\": 8,\n      \"rank_count\": 8,\n      \"rank_records\": [\n        \"rank0.probe.json\",\n        \"rank1.probe.json\",\n        \"rank2.probe.json\",\n        \"rank3.probe.json\",\n        \"rank4.probe.json\",\n        \"rank5.probe.json\",\n        \"rank6.probe.json\",\n        \"rank7.probe.json\"\n      ],\n      \"status\": \"R3_PROTOCOL204_CHILD_LOADER_BOUNDARY_PASS\",\n      \"target_weight_file_reads_total\": 0,\n      \"target_weights_loaded_total\": 0,\n      \"torch_imported_ranks\": 8,\n      \"torchrun_log_sha256\": \"529e83bfc44fd80b31fcaafb56fcebf5269bbdb4910bea33224af9b90ac026c9\",\n      \"transformers_imported_ranks\": 8\n    }\n  },\n  \"critic_calls\": 0,\n  \"endpoint_trajectories\": 0,\n  \"generation_requests\": 0,\n  \"model_calls\": 0,\n  \"model_forward_calls\": 0,\n  \"optimizer_updates\": 0,\n  \"protocol\": \"Protocol204\",\n  \"source_bindings\": {\n    \"current_task\": \"e35692224cc5c7e6d9867bd54938dc91508ef04ee48d5784833f8ab05283d519\",\n    \"p197_endpoint\": \"25a162ab6cde2abe8199e65c591217bc0db630b0eb635a898835ee876bfa8ddf\",\n    \"p197_environment\": \"403ff5b436c24730971654f47b1b786ff4b8bc5e2acf41b66435a9945f551fa3\",\n    \"p197_executor\": \"b706d7b92f00ff430a0fab34ddaa7d6d2ddf29266ba58e3e6d47e0acbd6a6b36\",\n    \"p197_run_root\": \"3bb5b062fc6ffc3a4f931afdea83e1d370cfaac96dc223a9c427eb9cf5a42e81\",\n    \"p197_selective_logits\": \"104581cfbb9ded95c924a3f72fff619344f5b50b3e5ee9a3049e6bdb2dc5be02\",\n    \"p197_structure_candidate\": \"a3bc23eae5f29b0b1762965b312ae0dc2859c09e5984e120de5bc3d7884d1e33\",\n    \"p197_supervisor\": \"b7ebe704983a77b7729bd8c7208a874f50e101a255261ea61bea60d306f6d0ad\",\n    \"p197_trainer\": \"e6782025ebf72098c569d55bcc3c442c2923186661f688b728077fd872c9ba73\",\n    \"p198_binding\": \"f11cf4dca75a85169f301b95e15361d42558072b537ce6ad1ee1b10bbafdfe56\",\n    \"p204_contract\": \"00341ef42863ab55e85f708611d0777289d7d1ccc8fd5ab2355ed770117b5d70\",\n    \"p204_contract_tests\": \"290b4310da56cc93bcae4cc6cfd05a7ba46cc90461ab6c5f45488541dcd1d47a\",\n    \"p204_environment\": \"205eab5571e58b2d168b69ae7af62b89692017811492de576e7498dcfcd2f558\",\n    \"p204_executor\": \"ea63a5f9497eb8010179f5ccda1b8fe36daeb424f82e5030eac7e9cf52ccee93\",\n    \"p204_executor_tests\": \"5a17759af7cfbdeb500f780a51387d324a4f27f3f6f76703a7a7086b819eb6e8\",\n    \"p204_training_adapter\": \"e8c8432b705728b5440e7d8515188caf71c14538df0220a4f5646abf045a7233\",\n    \"p204_training_child_probe\": \"835a380a8b55e463bb861faa9c7183ac78774571d4ca9514010774a5562d7329\",\n    \"protocol\": \"81893941014786cc034805d49d7e97449bae832e3d1228cc83c34c2f9ac1906d\",\n    \"r3_distributed_batch\": \"99f256e6b4a47ed7cc32f74d431945d78810ab3a2d7b2b5a2900bad300191c6d\",\n    \"r3_model_loading\": \"868ca725b642a9574ae69b808a3452e4b3e87b931e74f3fd3eab491361a69127\",\n    \"r3_sft_helpers\": \"b3132966306b7c40df8b04bb6c0c9460e08931e0e6011c223090f75be49bd329\",\n    \"review_authorization\": \"de4bc37e8138903e9a6eb655ec619d448c536d2c8d3c56c7094a7036213d6163\"\n  },\n  \"status\": \"R3_PROTOCOL204_EIGHT_RANK_TRAINING_CHILD_PREFLIGHT_PASS\",\n  \"target_model_loads\": 0,\n  \"target_weights_loaded\": 0,\n  \"teacher_forwards\": 0,\n  \"training_dispatch_template_sha256\": \"4be6bb714281c8b6f5208865191cd81055b57355144867f311a3618179cdd3b7\",\n  \"training_environment_sha256\": \"16287e265c623a052cc711cf57549dd4cc4eb9dfe28a7560831460756df40827\",\n  \"world_size\": 8\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "completed_trajectories": 40,
+  "critic_calls": 0,
+  "evaluation_manifest_sha256": "6c6ac53c0ab0979f6e960993f59083cadcf31da178456e8b70dbb0434493df4d",
+  "model_calls": 40,
+  "optimizer_updates": 0,
+  "runtime_failure_count": 0,
+  "scope": "R3_TEXT_RECONSTRUCTED_N20_IN_POOL_PAIRED_ENDPOINT",
+  "status": "R3_BASE_QWEN3_8B_ZERO_UPDATE_EVAL_COMPLETE",
+  "success_count": 22,
+  "target_trajectories": 40,
+  "teacher_forwards": 0
+}

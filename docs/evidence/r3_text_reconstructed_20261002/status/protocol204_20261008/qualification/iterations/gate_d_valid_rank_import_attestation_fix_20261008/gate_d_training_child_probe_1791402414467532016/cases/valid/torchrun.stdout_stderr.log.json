@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008/tests/probes/r3_protocol204_training_child_probe.py",
+    "worker",
+    "valid",
+    "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008/docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/qualification/iterations/gate_d_valid_rank_import_attestation_fix_20261008/gate_d_training_child_probe_1791402414467532016/cases/valid",
+    "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008/docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/qualification/iterations/gate_d_valid_rank_import_attestation_fix_20261008/gate_d_training_child_probe_1791402414467532016/cases/valid/expected_child_environment.json"
+  ],
+  "cwd": "/mnt/data/ywj/r3_protocol204_gated_valid_rank_import_20261008",
+  "returncode": 0,
+  "stderr": "",
+  "stdout": ""
+}
