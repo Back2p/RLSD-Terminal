@@ -43,7 +43,10 @@ SOURCE_QUALIFICATION = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002
 GATE_D_TEST_EVIDENCE = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_d_exact_source_test_attestation_v3.json"
 GATE_D_TEST_LOG = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_d_exact_source_test_output_v3.txt"
 GATE_D_TORCHRUN_PROBE_ROOT = REPO_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_d_torchrun_environment_probe"
-GATE_D_TORCHRUN_PROBE_CASES = ("legacy_unset", "explicit_one", "tampered_omp", "tampered_allocator", "tampered_pythonpath")
+GATE_D_TORCHRUN_PROBE_CASES = (
+    "legacy_unset", "explicit_one", "tampered_omp", "tampered_nccl",
+    "tampered_allocator", "tampered_pythonpath",
+)
 GATE_D_TORCHRUN_PROBE_FILES = (GATE_D_TORCHRUN_PROBE_ROOT / "audit.json",) + tuple(
     path
     for case in GATE_D_TORCHRUN_PROBE_CASES
@@ -1101,7 +1104,8 @@ def run_gate_d_exact_source_tests() -> dict[str, Any]:
         or any(item.get("rank_count") != 8 or item.get("observed") != expected for item, expected in zip(
             probe_audit.get("cases", []),
             ("REACHED_PRE_MODEL_BOUNDARY", "REACHED_PRE_MODEL_BOUNDARY", "REJECT_ENVIRONMENT_MISMATCH",
-             "REJECT_ENVIRONMENT_MISMATCH", "REJECT_ENVIRONMENT_MISMATCH"),
+             "REJECT_ENVIRONMENT_MISMATCH", "REJECT_ENVIRONMENT_MISMATCH",
+             "REJECT_ENVIRONMENT_MISMATCH"),
         ))
         or any(probe_audit.get(key) != 0 for key in (
             "model_weight_loads", "model_forwards", "generation_requests", "optimizer_updates",
@@ -1705,6 +1709,10 @@ def safe_job_environment() -> dict[str, str]:
     env["HOME"] = os.environ.get("HOME", str(Path.home()))
     env["PYTHONUNBUFFERED"] = "1"
     env["OMP_NUM_THREADS"] = "1"
+    # torchrun forwards this value (or supplies 1 by default); bind the
+    # already-qualified effective value explicitly so parent-shell state
+    # cannot make the child environment differ from the claim.
+    env["TORCH_NCCL_ASYNC_ERROR_HANDLING"] = "1"
     env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
     env["PYTHONPATH"] = os.pathsep.join(
         (str(REPO_ROOT / "scripts"), str(R3_ROOT / "source"), str(REPO_ROOT / "src"))
@@ -1988,8 +1996,15 @@ def gate_e_preflight_and_dispatch() -> dict[str, Any]:
         "LOCAL_RANK": "0",
         "WORLD_SIZE": "8",
         "LOCAL_WORLD_SIZE": "8",
+        "GROUP_RANK": "0",
+        "GROUP_WORLD_SIZE": "8",
+        "ROLE_RANK": "0",
+        "ROLE_WORLD_SIZE": "8",
+        "ROLE_NAME": "default",
         "MASTER_ADDR": "127.0.0.1",
         "MASTER_PORT": "29500",
+        "TORCHELASTIC_RESTART_COUNT": "0",
+        "TORCHELASTIC_MAX_RESTARTS": "0",
     }
     from r3_protocol197_environment import validate_torchrun_environment
 

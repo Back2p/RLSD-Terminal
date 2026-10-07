@@ -12,6 +12,7 @@ _TORCHRUN_FIXED_KEYS = frozenset(
         "WORLD_SIZE",
         "LOCAL_WORLD_SIZE",
         "GROUP_RANK",
+        "GROUP_WORLD_SIZE",
         "ROLE_RANK",
         "ROLE_WORLD_SIZE",
         "ROLE_NAME",
@@ -58,14 +59,28 @@ def validate_torchrun_environment(
         local_rank = int(actual["LOCAL_RANK"])
         observed_world_size = int(actual["WORLD_SIZE"])
         local_world_size = int(actual["LOCAL_WORLD_SIZE"])
+        group_rank = int(actual["GROUP_RANK"])
+        group_world_size = int(actual["GROUP_WORLD_SIZE"])
+        role_rank = int(actual["ROLE_RANK"])
+        role_world_size = int(actual["ROLE_WORLD_SIZE"])
         master_port = int(actual["MASTER_PORT"])
     except (KeyError, TypeError, ValueError) as exc:
         raise RuntimeError("Protocol197 torchrun rank environment is incomplete") from exc
     if (
+        actual.get("TORCHELASTIC_RESTART_COUNT") != "0"
+        or actual.get("TORCHELASTIC_MAX_RESTARTS") != "0"
+    ):
+        raise RuntimeError("Protocol197 torchrun restart environment is not one-shot")
+    if (
         observed_world_size != world_size
         or local_world_size != world_size
+        or group_world_size != world_size
+        or role_world_size != world_size
         or not 0 <= rank < world_size
         or local_rank != rank
+        or group_rank != 0
+        or role_rank != rank
+        or actual.get("ROLE_NAME") != "default"
         or not actual.get("MASTER_ADDR")
         or not 1 <= master_port <= 65535
     ):

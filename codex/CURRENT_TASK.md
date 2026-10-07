@@ -111,8 +111,13 @@ Protocol196 Gate E claim SHA256:
 It exited before loading target weights. Protocol197 review audit verified the
 torchrun environment mismatch and the allocator-validation gap with isolated
 CPU-only fixtures. That review audit is diagnostic evidence, not production
-qualification. Protocol197 implementation and Gates A–D are in progress; no
-Protocol197 authorization/claim exists yet. Target model loads, forwards,
+qualification. The first exact-source Gate D stopped pre-model because torchrun
+added `GROUP_WORLD_SIZE` and `TORCH_NCCL_ASYNC_ERROR_HANDLING=1`, which the
+then-current claim/environment contract did not bind. The repair explicitly
+binds the observed NCCL default, accepts and validates single-node group/role
+metadata and zero elastic restarts, and adds negative coverage. Requalify Gates
+A–D on a fresh clean checkout; preserve the earlier Gate B/C/D evidence. No
+Protocol197 authorization/claim exists. Target model loads, forwards,
 generation, optimizer updates, critic calls, teacher forwards and endpoint
 trajectories remain zero.
 

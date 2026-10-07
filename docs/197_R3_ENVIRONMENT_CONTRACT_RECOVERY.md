@@ -17,13 +17,18 @@ Protocol196 failed before model loading because torchrun supplied OMP_NUM_THREAD
 which was absent from the parent's bound environment. Its prior direct-Python
 test bypassed this layer. Additionally, reconstructing the expected environment
 overwrites the allocator value and can hide a different actual child environment.
+The first Protocol197 exact-source Gate D also stopped before model activity:
+the pinned torchrun added `GROUP_WORLD_SIZE` and `TORCH_NCCL_ASYNC_ERROR_HANDLING=1`
+to each worker, but the validator had not allowed/bound those values. This was
+an incomplete environment contract, not a scientific execution.
 
 Evidence: `docs/evidence/r3_text_reconstructed_20261002/status/protocol197_review_20261007/r3-p197-env-audit-20261007-review/audit.json`.
 The real pinned torchrun launched eight CPU-only workers per case: missing OMP
 was rejected, explicit OMP=1 reached the pre-model sentinel, altered OMP was
 rejected, and altered allocator was incorrectly accepted by the retired guard.
-These fixture-based probes are diagnosis, NOT production qualification. All
-model-load/forward/generation/update/critic/teacher/endpoint counts were zero.
+The initial fixture-based probes are diagnosis, NOT production qualification.
+The Gate D failure and all these probes had zero model-load/forward/generation/
+update/critic/teacher/endpoint counts.
 
 ## Authorized engineering scope
 
@@ -41,6 +46,11 @@ model-load/forward/generation/update/critic/teacher/endpoint counts were zero.
    environment, source/model inventories, fresh host/storage records, output
    roots absent, writable-evidence probe and all pre-load zero counters) before
    its first torch import.
+8. Explicitly bind `TORCH_NCCL_ASYNC_ERROR_HANDLING=1`, which the pinned
+   torchrun agent otherwise injects into workers, and validate the complete
+   single-node group/role world-size and rank metadata, including zero elastic
+   restarts. Tests include a real torchrun positive/negative probe and rank-
+   metadata tampering unit cases.
 
 No numerical helper, model, data, optimizer, loss, precision, batching, seed,
 sampling, checkpoint policy, runtime package version or endpoint changes.
@@ -55,7 +65,7 @@ fresh host/process/GPU/disk audit and GitHub reverse-fetch/hash verification.
 Add the actual tmux → pinned torchrun (8 workers) → production child validator
 path with a test-only sentinel BEFORE model imports. Use isolated fixture roots,
 hidden GPUs and no production claim. Test explicit OMP success, OMP/allocator/
-PYTHONPATH tampering rejection, missing shell PYTHONPATH bootstrap, wrong binding,
+PYTHONPATH/TORCH_NCCL tampering rejection, missing shell PYTHONPATH bootstrap, wrong binding,
 duplicate submission and acknowledgement loss. The sentinel must not be enabled
 through production authorization. All target-model counters must remain zero.
 The source hashes covered by tests, bundle, READY and authorization must match.

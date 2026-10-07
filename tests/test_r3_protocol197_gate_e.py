@@ -66,8 +66,10 @@ class Protocol197GateETests(unittest.TestCase):
         actual = dict(expected)
         actual.update({
             "RANK": "3", "LOCAL_RANK": "3", "WORLD_SIZE": "8",
-            "LOCAL_WORLD_SIZE": "8", "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29500",
-            "TORCHELASTIC_RESTART_COUNT": "0",
+            "LOCAL_WORLD_SIZE": "8", "GROUP_RANK": "0", "GROUP_WORLD_SIZE": "8",
+            "ROLE_RANK": "3", "ROLE_WORLD_SIZE": "8", "ROLE_NAME": "default",
+            "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29500",
+            "TORCHELASTIC_RESTART_COUNT": "0", "TORCHELASTIC_MAX_RESTARTS": "0",
         })
         self.assertEqual(
             child_environment.validate_torchrun_environment(expected, actual, world_size=8),
@@ -75,6 +77,7 @@ class Protocol197GateETests(unittest.TestCase):
         )
         for key, altered in (
             ("OMP_NUM_THREADS", "2"),
+            ("TORCH_NCCL_ASYNC_ERROR_HANDLING", "0"),
             ("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:64"),
             ("PYTHONPATH", "/tmp/unbound"),
         ):
@@ -83,6 +86,25 @@ class Protocol197GateETests(unittest.TestCase):
                 mutated[key] = altered
                 with self.assertRaisesRegex(RuntimeError, f"environment mismatch: {key}"):
                     child_environment.validate_torchrun_environment(expected, mutated, world_size=8)
+
+        for key, altered in (
+            ("GROUP_RANK", "1"),
+            ("GROUP_WORLD_SIZE", "4"),
+            ("ROLE_RANK", "2"),
+            ("ROLE_WORLD_SIZE", "4"),
+            ("ROLE_NAME", "worker"),
+            ("TORCHELASTIC_RESTART_COUNT", "1"),
+            ("TORCHELASTIC_MAX_RESTARTS", "1"),
+        ):
+            with self.subTest(torchrun_metadata=key):
+                mutated = dict(actual)
+                mutated[key] = altered
+                with self.assertRaises(RuntimeError):
+                    child_environment.validate_torchrun_environment(expected, mutated, world_size=8)
+
+    def test_safe_job_environment_explicitly_binds_torchrun_nccl_default(self):
+        with mock.patch.dict(os.environ, {"TORCH_NCCL_ASYNC_ERROR_HANDLING": "0"}):
+            self.assertEqual(executor.safe_job_environment()["TORCH_NCCL_ASYNC_ERROR_HANDLING"], "1")
 
     def test_cli_imports_project_modules_without_shell_pythonpath(self):
         child = textwrap.dedent(
@@ -332,7 +354,10 @@ class Protocol197GateETests(unittest.TestCase):
                 env = executor.gate_e_environment(source_sha)
                 env.update({
                     "RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "8",
-                    "LOCAL_WORLD_SIZE": "8", "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29500",
+                    "LOCAL_WORLD_SIZE": "8", "GROUP_RANK": "0", "GROUP_WORLD_SIZE": "8",
+                    "ROLE_RANK": "0", "ROLE_WORLD_SIZE": "8", "ROLE_NAME": "default",
+                    "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29500",
+                    "TORCHELASTIC_RESTART_COUNT": "0", "TORCHELASTIC_MAX_RESTARTS": "0",
                 })
                 claim_path = root / f"{executor.JOB_GATE_E}.claim.json"
                 submission_path = root / f"{executor.JOB_GATE_E}.tmux_submission_attempted.json"

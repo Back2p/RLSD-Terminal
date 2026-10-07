@@ -21,6 +21,7 @@ CASES = {
     "legacy_unset": "REACHED_PRE_MODEL_BOUNDARY",
     "explicit_one": "REACHED_PRE_MODEL_BOUNDARY",
     "tampered_omp": "REJECT_ENVIRONMENT_MISMATCH",
+    "tampered_nccl": "REJECT_ENVIRONMENT_MISMATCH",
     "tampered_allocator": "REJECT_ENVIRONMENT_MISMATCH",
     "tampered_pythonpath": "REJECT_ENVIRONMENT_MISMATCH",
 }
@@ -64,10 +65,13 @@ def worker(repo, root, case):
         os.environ["OMP_NUM_THREADS"] = "2"
     if case == "tampered_allocator":
         os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "max_split_size_mb:64"
+    if case == "tampered_nccl":
+        os.environ["TORCH_NCCL_ASYNC_ERROR_HANDLING"] = "0"
     if case == "tampered_pythonpath":
         os.environ["PYTHONPATH"] = "/tmp/r3-unbound-pythonpath"
     actual_omp = os.environ.get("OMP_NUM_THREADS")
     actual_allocator = os.environ.get("PYTORCH_CUDA_ALLOC_CONF")
+    actual_nccl_async = os.environ.get("TORCH_NCCL_ASYNC_ERROR_HANDLING")
     original_import = builtins.__import__
 
     class ModelBoundaryReached(Exception):
@@ -104,7 +108,15 @@ def worker(repo, root, case):
     record = {
         "case": case, "rank": rank, "world_size": int(os.environ["WORLD_SIZE"]),
         "observed": observed, "error": error, "actual_omp_num_threads": actual_omp,
-        "actual_allocator": actual_allocator, "cuda_visible_devices": "",
+        "actual_allocator": actual_allocator, "actual_torch_nccl_async_error_handling": actual_nccl_async,
+        "torchrun_metadata": {
+            key: os.environ.get(key)
+            for key in (
+                "GROUP_RANK", "GROUP_WORLD_SIZE", "ROLE_RANK", "ROLE_WORLD_SIZE",
+                "ROLE_NAME", "TORCHELASTIC_RESTART_COUNT", "TORCHELASTIC_MAX_RESTARTS",
+            )
+        },
+        "cuda_visible_devices": "",
         "worker_forbidden_imports": forbidden_imports, "model_weight_loads": 0,
         "model_forwards": 0, "generation_requests": 0, "optimizer_updates": 0,
         "teacher_forwards": 0, "critic_calls": 0, "endpoint_trajectories": 0,
