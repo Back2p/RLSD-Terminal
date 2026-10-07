@@ -16,6 +16,7 @@ from typing import Any
 def train(
     trainer: Any,
     *,
+    load_frozen_data: Any,
     run_root: Path,
     endpoint_root: Path,
     status_root: Path,
@@ -23,8 +24,7 @@ def train(
     execution_binding_sha256: str,
 ) -> None:
     """Run the exact frozen P197 numerical loop under a P204 one-shot claim."""
-    manifest, rows = trainer.load_data()
-    execution_binding = trainer.load_protocol197_execution_binding(manifest)
+    manifest, rows, execution_binding = load_frozen_data()
     runtime = trainer.runtime_identity()
     observed_base_evidence = trainer.verify_base_endpoint_evidence()
     base_summary = json.loads(trainer.BASE_ENDPOINT_SUMMARY.read_text(encoding="utf-8"))

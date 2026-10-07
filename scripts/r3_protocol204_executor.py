@@ -188,9 +188,49 @@ def p198_binding(p197_executor: Any) -> dict[str, Any]:
     return p197_executor.protocol198_recovery_binding()
 
 
+def load_frozen_p197_training_data(
+    trainer: Any, p197_executor: Any
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    """Validate and load frozen P197 inputs without confusing P204 output roots.
+
+    The unchanged P197 loader verifies its historical run/status paths as part of
+    the immutable execution binding.  Protocol204 must use separate output
+    roots, so restore the pinned P197 path globals only for this validation and
+    data read, then restore the P204 bindings even if loading fails.
+    """
+    p204_paths = {
+        "RUN_DIR": TRAIN_ROOT,
+        "PREFLIGHT": STATUS_ROOT / "training_preflight.json",
+        "SFT_ENDPOINT_RUN": ENDPOINT_ROOT,
+    }
+    observed_p204_paths = {name: Path(getattr(trainer, name)) for name in p204_paths}
+    if observed_p204_paths != p204_paths:
+        raise RuntimeError("Protocol204 trainer output-path bindings changed before frozen-input validation")
+
+    p197_paths = {
+        "RUN_DIR": Path(p197_executor.RUN_ROOT),
+        "PREFLIGHT": Path(p197_executor.STATUS_ROOT) / "training_preflight.json",
+        "SFT_ENDPOINT_RUN": Path(p197_executor.ENDPOINT_ROOT),
+    }
+    previous_paths = {name: getattr(trainer, name) for name in p197_paths}
+    try:
+        for name, path in p197_paths.items():
+            setattr(trainer, name, path)
+        manifest, rows = trainer.load_data()
+        # trainer.load_data() has already validated this object under the
+        # immutable P197 path contract; return it so callers never revalidate
+        # P197 after the globals have been restored to P204 output roots.
+        binding = json.loads(
+            trainer.PROTOCOL197_EXECUTION_MANIFEST.read_text(encoding="utf-8")
+        )
+        return manifest, rows, binding
+    finally:
+        for name, path in previous_paths.items():
+            setattr(trainer, name, path)
+
+
 def input_hashes(trainer: Any, p197_executor: Any) -> tuple[dict[str, str], dict[str, Any]]:
-    manifest, rows = trainer.load_data()
-    p197_binding = trainer.load_protocol197_execution_binding(manifest)
+    manifest, rows, p197_binding = load_frozen_p197_training_data(trainer, p197_executor)
     endpoint_manifest = p197_executor.read_json(ENDPOINT_MANIFEST)
     if (
         endpoint_manifest.get("status") != "FROZEN_BEFORE_FIRST_R3_MODEL_CALL"
@@ -1408,6 +1448,7 @@ def training_child() -> None:
         ) as original_loader:
             training204.train(
                 trainer,
+                load_frozen_data=lambda: load_frozen_p197_training_data(trainer, p197_executor),
                 run_root=TRAIN_ROOT,
                 endpoint_root=ENDPOINT_ROOT,
                 status_root=STATUS_ROOT,

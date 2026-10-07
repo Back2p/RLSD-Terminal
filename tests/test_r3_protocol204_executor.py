@@ -77,6 +77,120 @@ def _training_update_ast(path: Path, function_name: str) -> list[str]:
 
 
 class Protocol204ExecutorTests(unittest.TestCase):
+    def test_frozen_p197_data_loader_restores_legacy_paths_and_keeps_p204_paths(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            p204_train = root / "p204-train"
+            p204_status = root / "p204-status"
+            p204_endpoint = root / "p204-endpoint"
+            p197_train = root / "p197-train"
+            p197_status = root / "p197-status"
+            p197_endpoint = root / "p197-endpoint"
+            trainer = types.SimpleNamespace(
+                RUN_DIR=p204_train,
+                PREFLIGHT=p204_status / "training_preflight.json",
+                SFT_ENDPOINT_RUN=p204_endpoint,
+            )
+            observed = {}
+
+            def load_data():
+                observed.update({
+                    "RUN_DIR": trainer.RUN_DIR,
+                    "PREFLIGHT": trainer.PREFLIGHT,
+                    "SFT_ENDPOINT_RUN": trainer.SFT_ENDPOINT_RUN,
+                })
+                trainer.load_protocol197_execution_binding({"frozen": True})
+                return {"frozen": True}, [{"row": 1}]
+
+            def validate_binding(_manifest):
+                observed["binding_validation_paths"] = {
+                    "RUN_DIR": trainer.RUN_DIR,
+                    "PREFLIGHT": trainer.PREFLIGHT,
+                    "SFT_ENDPOINT_RUN": trainer.SFT_ENDPOINT_RUN,
+                }
+                return {"validated": True}
+
+            trainer.load_data = load_data
+            trainer.load_protocol197_execution_binding = validate_binding
+            trainer.PROTOCOL197_EXECUTION_MANIFEST = root / "p197-binding.json"
+            trainer.PROTOCOL197_EXECUTION_MANIFEST.write_text('{"validated":true}\n', encoding="utf-8")
+            p197_executor = types.SimpleNamespace(
+                RUN_ROOT=p197_train,
+                STATUS_ROOT=p197_status,
+                ENDPOINT_ROOT=p197_endpoint,
+            )
+            with (
+                patch.object(executor, "TRAIN_ROOT", p204_train),
+                patch.object(executor, "STATUS_ROOT", p204_status),
+                patch.object(executor, "ENDPOINT_ROOT", p204_endpoint),
+            ):
+                result = executor.load_frozen_p197_training_data(trainer, p197_executor)
+
+            self.assertEqual(result, ({"frozen": True}, [{"row": 1}], {"validated": True}))
+            self.assertEqual({key: observed[key] for key in ("RUN_DIR", "PREFLIGHT", "SFT_ENDPOINT_RUN")}, {
+                "RUN_DIR": p197_train,
+                "PREFLIGHT": p197_status / "training_preflight.json",
+                "SFT_ENDPOINT_RUN": p197_endpoint,
+            })
+            self.assertEqual(observed["binding_validation_paths"], {
+                "RUN_DIR": p197_train,
+                "PREFLIGHT": p197_status / "training_preflight.json",
+                "SFT_ENDPOINT_RUN": p197_endpoint,
+            })
+            self.assertEqual(trainer.RUN_DIR, p204_train)
+            self.assertEqual(trainer.PREFLIGHT, p204_status / "training_preflight.json")
+            self.assertEqual(trainer.SFT_ENDPOINT_RUN, p204_endpoint)
+
+    def test_frozen_p197_data_loader_restores_p204_paths_when_pinned_loader_raises(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            p204_train = root / "p204-train"
+            p204_status = root / "p204-status"
+            p204_endpoint = root / "p204-endpoint"
+            p197_executor = types.SimpleNamespace(
+                RUN_ROOT=root / "p197-train",
+                STATUS_ROOT=root / "p197-status",
+                ENDPOINT_ROOT=root / "p197-endpoint",
+            )
+            trainer = types.SimpleNamespace(
+                RUN_DIR=p204_train,
+                PREFLIGHT=p204_status / "training_preflight.json",
+                SFT_ENDPOINT_RUN=p204_endpoint,
+                load_data=lambda: (_ for _ in ()).throw(RuntimeError("frozen check failed")),
+            )
+            with (
+                patch.object(executor, "TRAIN_ROOT", p204_train),
+                patch.object(executor, "STATUS_ROOT", p204_status),
+                patch.object(executor, "ENDPOINT_ROOT", p204_endpoint),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "frozen check failed"):
+                    executor.load_frozen_p197_training_data(trainer, p197_executor)
+            self.assertEqual(trainer.RUN_DIR, p204_train)
+            self.assertEqual(trainer.PREFLIGHT, p204_status / "training_preflight.json")
+            self.assertEqual(trainer.SFT_ENDPOINT_RUN, p204_endpoint)
+
+    def test_frozen_p197_data_loader_rejects_unexpected_p204_path_remap(self):
+        with temporary_directory() as directory:
+            root = Path(directory)
+            trainer = types.SimpleNamespace(
+                RUN_DIR=root / "unexpected-train",
+                PREFLIGHT=root / "unexpected-status.json",
+                SFT_ENDPOINT_RUN=root / "unexpected-endpoint",
+                load_data=lambda: self.fail("loader must not run under an unexpected path binding"),
+            )
+            p197_executor = types.SimpleNamespace(
+                RUN_ROOT=root / "p197-train",
+                STATUS_ROOT=root / "p197-status",
+                ENDPOINT_ROOT=root / "p197-endpoint",
+            )
+            with (
+                patch.object(executor, "TRAIN_ROOT", root / "p204-train"),
+                patch.object(executor, "STATUS_ROOT", root / "p204-status"),
+                patch.object(executor, "ENDPOINT_ROOT", root / "p204-endpoint"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "output-path bindings changed"):
+                    executor.load_frozen_p197_training_data(trainer, p197_executor)
+
     def test_p197_pinned_sources_are_in_source_inventory_without_overlays(self):
         self.assertIn("scripts/r3_protocol197_executor.py", executor.SOURCE_PATHS.values())
         self.assertIn("scripts/r3_train_sft_protocol197.py", executor.SOURCE_PATHS.values())
