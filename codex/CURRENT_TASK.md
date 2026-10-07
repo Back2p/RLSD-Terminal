@@ -450,3 +450,34 @@ repeat fresh Gates A–D and GitHub/server reverse verification on exact bytes.
 Preserve all previous attempts. No authorization, claim, training, or endpoint
 may be created until all gates and reverse checks pass; post-claim failure
 remains terminal with no retry or resume.
+
+### Current execution update — Gate-D positive import-attestation serialization (2026-10-08)
+
+The fresh Gate D at server commit `e802d1fa635a97124f9799b8c6d8815a74948561`
+completed both eight-rank CPU/Gloo cases, then failed the summary contract.
+All eight valid ranks reached the production loader sentinel; all eight
+tampered-environment ranks were rejected by the child environment validator
+before Torch/Transformers imports or loader entry. CUDA initialization,
+target-weight reads/loads, forward, generation, optimizer, backward, critic,
+teacher, and endpoint counts remained zero. The valid rank code imports Torch,
+injects/imports the probe Transformers module, and reaches the model-load
+attestation, but its serialized rank record omitted `torch_imported` and
+`transformers_imported`. The summary therefore counted both as zero and Gate D
+correctly failed closed. This is a probe evidence-schema omission, not a
+production child/environment or scientific-input failure.
+
+The complete failed probe
+`qualification/iterations/gate_d_tampered_environment_fixture_isolation_fix_20261008/gate_d_training_child_probe_1791402033401375605/`
+was copied byte-for-byte from the server, all 49 file hashes matched, and it is
+preserved in commit `ff84126dfb5048d280849c5b4691d310c919cab7`.
+
+The only permitted repair is to serialize actual `sys.modules` presence for
+Torch and Transformers in the valid rank record and add a model-free
+regression for those fields. Keep the production child, environment validator,
+loader boundary, and all scientific inputs/one-shot rules unchanged. Use the
+new append-only iteration
+`qualification/iterations/gate_d_valid_rank_import_attestation_fix_20261008/`;
+repeat fresh Gates A–D and complete GitHub/server reverse verification on the
+repaired exact bytes. Preserve the failed probe above unchanged. No machine
+authorization, claim, training, or endpoint may be created until every fresh
+gate and reverse check passes; any post-claim failure remains terminal.

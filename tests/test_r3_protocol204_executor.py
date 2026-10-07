@@ -437,6 +437,44 @@ class Protocol204ExecutorTests(unittest.TestCase):
                 self.assertFalse((root / "protocol197_execution_manifest.json").exists())
             self.assertEqual(os.environ.get("PYTHONPATH"), original_pythonpath)
 
+    def test_gate_d_valid_rank_record_attests_actual_torch_and_transformers_imports(self):
+        tree = ast.parse(Path(child_probe.__file__).read_text(encoding="utf-8"))
+        worker = _function(tree, "worker")
+        valid_branch = next(
+            node for node in worker.body
+            if isinstance(node, ast.If)
+            and isinstance(node.test, ast.Compare)
+            and isinstance(node.test.left, ast.Name)
+            and node.test.left.id == "case"
+            and any(isinstance(value, ast.Constant) and value.value == "valid"
+                    for value in node.test.comparators)
+        )
+        result_assignment = next(
+            node for node in valid_branch.body
+            if isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "result" for target in node.targets)
+        )
+        self.assertIsInstance(result_assignment.value, ast.Dict)
+        fields = {
+            key.value: value
+            for key, value in zip(result_assignment.value.keys, result_assignment.value.values)
+            if isinstance(key, ast.Constant) and isinstance(key.value, str)
+        }
+        self.assertIn("torch_imported", fields)
+        self.assertIn("transformers_imported", fields)
+        expected = {
+            "torch_imported": ast.Compare(
+                left=ast.Constant(value="torch"), ops=[ast.In()],
+                comparators=[ast.Attribute(value=ast.Name(id="sys", ctx=ast.Load()), attr="modules", ctx=ast.Load())],
+            ),
+            "transformers_imported": ast.Compare(
+                left=ast.Constant(value="transformers"), ops=[ast.In()],
+                comparators=[ast.Attribute(value=ast.Name(id="sys", ctx=ast.Load()), attr="modules", ctx=ast.Load())],
+            ),
+        }
+        for name, expression in expected.items():
+            self.assertEqual(ast.dump(fields[name]), ast.dump(expression))
+
     def test_gate_d_probe_binds_all_three_p204_output_paths_consistently(self):
         with temporary_directory() as directory:
             root = Path(directory)

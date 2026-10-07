@@ -456,6 +456,8 @@ def worker(case: str, work_root: Path, expected_env_path: Path) -> int:
             "backward_calls": activity["backward"],
             "endpoint_evaluation_calls": activity["endpoint_evaluation"],
             "cuda_initialized": cuda_initialized,
+            "torch_imported": "torch" in sys.modules,
+            "transformers_imported": "transformers" in sys.modules,
             "critic_calls": 0,
             "teacher_forwards": 0,
             "error": observed_error,
