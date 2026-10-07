@@ -1,0 +1,99 @@
+{
+  "argv": [
+    "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "-m",
+    "torch.distributed.run",
+    "--standalone",
+    "--nnodes=1",
+    "--nproc_per_node=8",
+    "--max_restarts=0",
+    "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py",
+    "training-child"
+  ],
+  "authorization_sha256": "9104625dcc951c06acc89ce3d890c2ba9ead5d188059cd5743b8c47a430b2e21",
+  "created_utc": "2026-10-07T14:28:49.779361+00:00",
+  "cwd": "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7",
+  "dispatch_result_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.dispatch.json",
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONPATH": "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL197_AUTHORIZATION_SHA256": "9104625dcc951c06acc89ce3d890c2ba9ead5d188059cd5743b8c47a430b2e21",
+    "R3_PROTOCOL197_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.claim.json",
+    "R3_PROTOCOL197_EXECUTION_BINDING_SHA256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+    "R3_PROTOCOL197_JOB_ID": "r3_sft_protocol197_training_seed17",
+    "R3_PROTOCOL197_STAGE": "training",
+    "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+  },
+  "environment_sha256": "8037c12c32b66018664cb1c13ccdc0aed168172027949aec19c759352927d7fc",
+  "execution_binding_sha256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1310564945920,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1260564945920,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2417270620160,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 1
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "job_id": "r3_sft_protocol197_training_seed17",
+  "protocol": "Protocol197",
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "session_name": "r3_sft_protocol197_training_seed17",
+  "stage": "training",
+  "status": "R3_JOB_DISPATCH_CLAIMED",
+  "stdout_stderr_log": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol197_20261007/r3_sft_protocol197_training_seed17.stdout_stderr.log",
+  "supervisor_sha256": "b7ebe704983a77b7729bd8c7208a874f50e101a255261ea61bea60d306f6d0ad"
+}

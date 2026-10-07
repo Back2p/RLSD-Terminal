@@ -1,0 +1,162 @@
+{"argv": ["/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "-m", "torch.distributed.run", "--standalone", "--nnodes=1", "--nproc_per_node=8", "--max_restarts=0", "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", "training-child"], "cwd": "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7", "environment_sha256": "8037c12c32b66018664cb1c13ccdc0aed168172027949aec19c759352927d7fc", "event": "R3_CHILD_PROCESS_STARTING", "job_id": "r3_sft_protocol197_training_seed17", "utc": "2026-10-07T14:28:49.875305+00:00"}
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+         trainer.train() 
+       File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    ^dispatch_evidence = require_protocol197_training_dispatch()^
+^^
+    File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+                      ^^^^^^^^^^^^^    ^validate_torchrun_environment(environment, os.environ, world_size=8)^
+^^^^^^^^  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+^^^^^^^^^^^^^    ^raise RuntimeError(^
+^
+RuntimeError:   File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+Traceback (most recent call last):
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3711, in <module>
+    main()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3690, in main
+    training_child()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py", line 3400, in training_child
+    trainer.train()
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 835, in train
+    dispatch_evidence = require_protocol197_training_dispatch()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_train_sft_protocol197.py", line 485, in require_protocol197_training_dispatch
+    validate_torchrun_environment(environment, os.environ, world_size=8)
+  File "/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_environment.py", line 52, in validate_torchrun_environment
+    raise RuntimeError(
+RuntimeError: Protocol197 child environment has unbound variables: TORCHINDUCTOR_CACHE_DIR
+W1007 14:29:11.353000 1962176 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1962182 closing signal SIGTERM
+W1007 14:29:11.354000 1962176 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1962184 closing signal SIGTERM
+W1007 14:29:11.355000 1962176 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1962185 closing signal SIGTERM
+W1007 14:29:11.356000 1962176 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1962187 closing signal SIGTERM
+W1007 14:29:11.357000 1962176 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1962188 closing signal SIGTERM
+W1007 14:29:11.358000 1962176 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 1962189 closing signal SIGTERM
+E1007 14:29:12.888000 1962176 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 1 (pid: 1962183) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/mnt/data/ywj/isolated/r3_protocol198_gate_d_v6_20261007_adfa1f7/scripts/r3_protocol197_executor.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-07_14:29:11
+  host      : lh4090-node031
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 1962183)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+{"elapsed_seconds": 23.461826560087502, "event": "R3_CHILD_PROCESS_EXITED", "job_id": "r3_sft_protocol197_training_seed17", "return_code": 1, "utc": "2026-10-07T14:29:13.337130+00:00"}

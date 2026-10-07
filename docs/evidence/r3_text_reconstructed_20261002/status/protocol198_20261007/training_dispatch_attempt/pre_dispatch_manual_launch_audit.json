@@ -1,0 +1,103 @@
+{
+  "created_utc": "2026-10-07T14:25:16.187238+00:00",
+  "critic_calls": 0,
+  "endpoint_trajectories": 0,
+  "generation_requests": 0,
+  "model_forwards": 0,
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "protocol197_authorization_sha256": "9104625dcc951c06acc89ce3d890c2ba9ead5d188059cd5743b8c47a430b2e21",
+  "protocol197_execution_binding_sha256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+  "status": "R3_PROTOCOL197_TRAINING_LAUNCH_AUDIT_PASS",
+  "teacher_forwards": 0,
+  "trainer_audit": {
+    "critic_calls": 0,
+    "endpoint_trajectories": 0,
+    "examples": 19,
+    "generation_requests": 0,
+    "live_host_audit": {
+      "disk_free_bytes": 1310564954112,
+      "disk_guard_bytes": 1100000000000,
+      "disk_projected_free_bytes": 1260564954112,
+      "disk_reserve_bytes": 50000000000,
+      "disk_total_bytes": 3927413760000,
+      "disk_used_bytes": 2417270611968,
+      "gpu_idle": true,
+      "gpus": [
+        {
+          "index": 0,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 1,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 2,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 3,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 4,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 5,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 6,
+          "memory_used_mib": 0,
+          "utilization_percent": 0
+        },
+        {
+          "index": 7,
+          "memory_used_mib": 0,
+          "utilization_percent": 2
+        }
+      ],
+      "host": "lh4090-node031",
+      "output_root_absent": true,
+      "related_processes": []
+    },
+    "model_forward_calls": 0,
+    "model_inventory_sha256": "3e1214d1d8bf3ca631dafe2b04462720e8003d463fff82fda0dccb110816ff4d",
+    "model_loads": 0,
+    "optimizer_updates": 0,
+    "protocol197_execution_manifest_canonical_sha256": "fc5d4e94c3b79836ffc10c60e7c47af0d41fdcb52181a68ce815fd2dac603eb3",
+    "protocol197_execution_manifest_sha256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+    "runtime_identity": {
+      "packages": {
+        "hydra-core": "1.3.2",
+        "omegaconf": "2.3.0",
+        "pyarrow": "20.0.0",
+        "ray": "2.44.0",
+        "safetensors": "0.5.3",
+        "skyrl-gym": "0.1.1",
+        "skyrl-train": "0.1.0",
+        "tokenizers": "0.21.2",
+        "torch": "2.7.0+cu128",
+        "transformers": "4.53.0",
+        "vllm": "0.9.2"
+      },
+      "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+      "python_version": "3.12.14"
+    },
+    "status": "R3_SFT_IMMEDIATE_PRELAUNCH_AUDIT_PASS",
+    "target_optimizer_updates": 15,
+    "teacher_forwards": 0,
+    "training_jsonl_sha256": "ad0f284b5ec5c6a72d49c492a589af3a594bc807701cee81e330f6cc6f707507",
+    "training_manifest_sha256": "e3bd0a7db32c46d2454a76b2db9ac5c632efc18edaae4e63e03f52934d3b4336"
+  },
+  "trainer_audit_canonical_sha256": "5c6f6e5e278d020674b95bf935a413585e997172a119103eb9ab3087106c2288"
+}
