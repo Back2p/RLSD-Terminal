@@ -1,0 +1,22 @@
+{
+  "branch": "research/r3-protocol197-recovery",
+  "created_utc": "2026-10-07T19:57:23Z",
+  "fetch_stdout": "Explicitly fetched refs/heads/research/r3-protocol197-recovery; local HEAD, fetched ref, and GitHub ls-remote resolved to 26bc3205341f86402cf9def42301464476103841.",
+  "file_paths": [
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/R3_PROTOCOL204_MODEL_CALL_AUTHORIZED.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/machine_authorization_seal_attestation.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/training_execution_binding.json"
+  ],
+  "file_sha256": {
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/R3_PROTOCOL204_MODEL_CALL_AUTHORIZED.json": "53b05c79a84a1c4284f4d18b9ac169876d220a40f3cc9c0c5b0e196fd56e816b",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/machine_authorization_seal_attestation.json": "b9ca4120c50582eb5edd53eb36418f1b6037ddef97197b9b0bd2e8f41c7ae45a",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008/training_execution_binding.json": "da6f24c690e5edebec111b79ecd8a88e2e3124e6aa55695d42cbea254a351687"
+  },
+  "local_head_at_verification": "26bc3205341f86402cf9def42301464476103841",
+  "protocol": "Protocol204",
+  "remote_ref": "refs/remotes/origin/research/r3-protocol197-recovery",
+  "repository": "git@github.com:Back2p/RLSD-Terminal.git",
+  "status": "R3_PROTOCOL204_AUTHORIZATION_GITHUB_REVERSE_VERIFIED",
+  "verification_method": "Fetch the GitHub research branch and compare each sealed authorization, execution binding, and machine-seal file byte-for-byte with its Git blob; verify the fetched ref and GitHub ls-remote identify the same commit.",
+  "verified_commit": "26bc3205341f86402cf9def42301464476103841"
+}
