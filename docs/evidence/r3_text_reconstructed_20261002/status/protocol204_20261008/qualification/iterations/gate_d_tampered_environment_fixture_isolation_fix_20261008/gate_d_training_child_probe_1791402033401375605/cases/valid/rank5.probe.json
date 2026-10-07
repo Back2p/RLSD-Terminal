@@ -1,0 +1,19 @@
+{
+  "backward_calls": 0,
+  "case": "valid",
+  "critic_calls": 0,
+  "cuda_initialized": false,
+  "endpoint_evaluation_calls": 0,
+  "error": "LoaderBoundaryReached: test sentinel stopped after production loader attestation",
+  "generation_requests": 0,
+  "loader_invocations": 1,
+  "model_forward_calls": 0,
+  "optimizer_construction_calls": 0,
+  "optimizer_step_calls": 0,
+  "production_model_load_attestation": "R3_PROTOCOL204_MODEL_LOAD_PASS",
+  "rank": 5,
+  "status": "R3_PROTOCOL204_CHILD_LOADER_BOUNDARY_PASS",
+  "target_weight_file_reads": 0,
+  "target_weights_loaded": false,
+  "teacher_forwards": 0
+}

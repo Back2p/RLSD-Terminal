@@ -1,0 +1,20 @@
+{
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+    "HOME": "/mnt/data/ywj",
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "PYTHONPATH": "/mnt/data/ywj/r3_protocol204_gated_tampered_env_worktree_20261008/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/r3_protocol204_gated_tampered_env_worktree_20261008/src",
+    "PYTHONUNBUFFERED": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+    "R3_PROTOCOL204_AUTHORIZATION_SHA256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "R3_PROTOCOL204_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008/r3_sft_protocol204_training_seed17.claim.json",
+    "R3_PROTOCOL204_EXECUTION_BINDING_SHA256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "R3_PROTOCOL204_JOB_ID": "r3_sft_protocol204_training_seed17",
+    "R3_PROTOCOL204_STAGE": "training",
+    "TORCHINDUCTOR_CACHE_DIR": "/tmp/torchinductor_r3_protocol204",
+    "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+  }
+}

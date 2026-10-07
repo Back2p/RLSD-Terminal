@@ -1,0 +1,13 @@
+{
+  "assistant_outputs_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "condition": "R3_BASE_QWEN3_8B_ZERO_UPDATE",
+  "model_calls": 40,
+  "paired_manifest_sha256": "6c6ac53c0ab0979f6e960993f59083cadcf31da178456e8b70dbb0434493df4d",
+  "runtime_identity": {
+    "protocol204_probe": true
+  },
+  "status": "R3_PAIRED_ENDPOINT_40_OF_40_VALIDATED",
+  "success_count": 22,
+  "summary_sha256": "5c6940d3b2bf5ab1e956931982a0ac95bebf38fb55eeec8ef28c679d3840dbcb",
+  "trajectories_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

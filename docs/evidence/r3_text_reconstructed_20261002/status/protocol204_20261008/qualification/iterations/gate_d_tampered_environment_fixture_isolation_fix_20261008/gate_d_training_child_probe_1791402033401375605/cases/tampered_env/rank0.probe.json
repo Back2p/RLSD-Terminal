@@ -1,0 +1,12 @@
+{
+  "case": "tampered_env",
+  "critic_calls": 0,
+  "error": "RuntimeError: Protocol197 child environment mismatch: PYTHONPATH",
+  "loader_invocations": 0,
+  "rank": 0,
+  "status": "R3_PROTOCOL204_CHILD_PRELOADER_REJECTION_PASS",
+  "target_weights_loaded": false,
+  "teacher_forwards": 0,
+  "torch_imported": false,
+  "transformers_imported": false
+}
