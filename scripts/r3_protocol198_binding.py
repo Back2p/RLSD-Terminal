@@ -107,6 +107,18 @@ def require_exact_recovery_binding(expected: dict[str, Any], observed: Any) -> N
         raise RuntimeError("Protocol198 recovery198 binding is not an exact match")
 
 
+def source_hashes_by_path(
+    source_paths: dict[str, str], source_hashes: dict[str, str]
+) -> dict[str, str]:
+    """Translate the qualified role-keyed source map to Git's path-keyed map."""
+    if set(source_paths) != set(source_hashes):
+        raise RuntimeError("Protocol198 source path/hash role inventories differ")
+    result = {source_paths[role]: source_hashes[role] for role in source_paths}
+    if len(result) != len(source_paths):
+        raise RuntimeError("Protocol198 source inventory contains duplicate paths")
+    return result
+
+
 def top_level_function_ast(source: str) -> dict[str, str]:
     tree = ast.parse(source)
     return {
@@ -319,7 +331,12 @@ def p198_recovery_binding(root: Path) -> dict[str, str]:
     if not isinstance(hashes, dict) or set(hashes) != set(relative_paths):
         raise RuntimeError("Protocol198 Gate E closeout reverse receipt inventory mismatch")
     verify_git_blob_set(root, reverse.get("verified_commit", ""), relative_paths, hashes)
-    verify_git_blob_set(root, source_commit, list(source_paths.values()), source_hashes)
+    verify_git_blob_set(
+        root,
+        source_commit,
+        list(source_paths.values()),
+        source_hashes_by_path(source_paths, source_hashes),
+    )
     lifecycle_hashes = inventory.get("file_sha256")
     observed_lifecycle_hashes = gate_e_lifecycle_inventory(root)
     if not isinstance(lifecycle_hashes, dict) or lifecycle_hashes != observed_lifecycle_hashes:

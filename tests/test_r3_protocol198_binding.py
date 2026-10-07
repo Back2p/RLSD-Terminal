@@ -83,6 +83,20 @@ class Protocol198BindingTests(unittest.TestCase):
             with self.subTest(observed=observed), self.assertRaises(RuntimeError):
                 binding.require_exact_recovery_binding(expected, observed)
 
+    def test_source_role_hashes_are_mapped_to_exact_git_paths(self):
+        paths = {"trainer": "scripts/train.py", "helper": "scripts/helper.py"}
+        hashes = {"trainer": "a" * 64, "helper": "b" * 64}
+        self.assertEqual(
+            binding.source_hashes_by_path(paths, hashes),
+            {"scripts/train.py": "a" * 64, "scripts/helper.py": "b" * 64},
+        )
+        with self.assertRaisesRegex(RuntimeError, "inventories differ"):
+            binding.source_hashes_by_path(paths, {"trainer": "a" * 64})
+        with self.assertRaisesRegex(RuntimeError, "duplicate paths"):
+            binding.source_hashes_by_path(
+                {"trainer": "scripts/train.py", "helper": "scripts/train.py"}, hashes
+            )
+
     def test_recovery_binding_producer_to_trainer_consumer_positive_and_negative(self):
         fixture = {
             "protocol": "Protocol198",
