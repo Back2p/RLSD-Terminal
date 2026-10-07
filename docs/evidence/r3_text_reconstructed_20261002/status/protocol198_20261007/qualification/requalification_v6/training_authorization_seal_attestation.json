@@ -1,0 +1,76 @@
+{
+  "authorization_sha256": "9104625dcc951c06acc89ce3d890c2ba9ead5d188059cd5743b8c47a430b2e21",
+  "critic_calls": 0,
+  "data_binding_sha256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+  "endpoint_trajectories": 0,
+  "execution_binding_sha256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1310583078912,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1260583078912,
+    "disk_reserve_bytes": 50000000000,
+    "disk_total_bytes": 3927413760000,
+    "disk_used_bytes": 2417252487168,
+    "gpu_idle": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 1
+      }
+    ],
+    "host": "lh4090-node031",
+    "output_root_absent": true,
+    "related_processes": []
+  },
+  "gate_d_preflight_sha256": "32432333710e4863c0b0e20a3740ca789f33419151df2acff4d2ce7f8a081fa0",
+  "gate_e_attestation_sha256": "c9cac7b5b707e8bfe24507c656ef685e65f5087e6d99b7dede9adc73a7eec0a3",
+  "gate_e_reverse_verification_sha256": "256f61ca8c073003a9de324f06717906757410a48aeaf27498c784c1efae95e1",
+  "gates_a_d_reverse_verification_sha256": "0abc3245b02b03e91862129fced1f892eab9ad3abd24baa9befdb325dd8cd6f9",
+  "generation_requests": 0,
+  "model_forwards": 0,
+  "model_weight_loads": 0,
+  "optimizer_constructions": 0,
+  "optimizer_updates": 0,
+  "protocol": "Protocol197",
+  "protocol198_authorization_sha256": "9104625dcc951c06acc89ce3d890c2ba9ead5d188059cd5743b8c47a430b2e21",
+  "protocol198_execution_binding_sha256": "508f979087fd6a64a7753ad06f926722aeeec61499eaba633269ef8f99b711c4",
+  "source_qualification_sha256": "10683c86069995fcb56f2019127f07e04d1a23a341f00e8abdaf243fee13b8d4",
+  "status": "R3_PROTOCOL197_TRAINING_AUTHORIZATION_SEALED_PENDING_GITHUB_REVERSE_VERIFICATION",
+  "teacher_forwards": 0
+}
