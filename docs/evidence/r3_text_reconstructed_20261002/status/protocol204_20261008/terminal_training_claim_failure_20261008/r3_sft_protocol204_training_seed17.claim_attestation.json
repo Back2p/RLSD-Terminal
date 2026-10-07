@@ -1,0 +1,67 @@
+{
+  "authorization_sha256": "53b05c79a84a1c4284f4d18b9ac169876d220a40f3cc9c0c5b0e196fd56e816b",
+  "claim_sha256": "aabb57634306078daf85b0b6bcd9ecc05ab9e93b478856f6b3034673d06e6dba",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1308200972288,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1258200972288,
+    "disk_reserve_bytes": 50000000000,
+    "endpoint_root_absent": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      }
+    ],
+    "host": "lh4090-node031",
+    "related_processes": [],
+    "training_root_absent": true
+  },
+  "resume_permitted": false,
+  "retry_permitted": false,
+  "status": "R3_PROTOCOL204_TRAINING_DISPATCH_CLAIMED"
+}

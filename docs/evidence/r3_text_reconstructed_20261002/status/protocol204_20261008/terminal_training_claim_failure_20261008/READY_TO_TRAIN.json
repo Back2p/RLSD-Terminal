@@ -1,0 +1,111 @@
+{
+  "authorization_sha256": "53b05c79a84a1c4284f4d18b9ac169876d220a40f3cc9c0c5b0e196fd56e816b",
+  "critic_calls": 0,
+  "dispatch_template": {
+    "argv": [
+      "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "-m",
+      "torch.distributed.run",
+      "--standalone",
+      "--nnodes=1",
+      "--nproc_per_node=8",
+      "--max_restarts=0",
+      "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py",
+      "training-child"
+    ],
+    "claim_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008/r3_sft_protocol204_training_seed17.claim.json",
+    "cwd": "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008",
+    "dispatch_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008/r3_sft_protocol204_training_seed17.dispatch.json",
+    "environment": {
+      "CUDA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+      "HOME": "/mnt/data/ywj",
+      "LANG": "en_US.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "OMP_NUM_THREADS": "1",
+      "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "PYTHONPATH": "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts:/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/source:/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/src",
+      "PYTHONUNBUFFERED": "1",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+      "R3_PROTOCOL204_AUTHORIZATION_SHA256": "<AUTHORIZATION_SHA256>",
+      "R3_PROTOCOL204_CLAIM_PATH": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008/r3_sft_protocol204_training_seed17.claim.json",
+      "R3_PROTOCOL204_EXECUTION_BINDING_SHA256": "<EXECUTION_BINDING_SHA256>",
+      "R3_PROTOCOL204_JOB_ID": "r3_sft_protocol204_training_seed17",
+      "R3_PROTOCOL204_STAGE": "training",
+      "TORCHINDUCTOR_CACHE_DIR": "/tmp/torchinductor_r3_protocol204",
+      "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+    },
+    "job_id": "r3_sft_protocol204_training_seed17",
+    "log_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008/r3_sft_protocol204_training_seed17.stdout_stderr.log",
+    "session_name": "r3_sft_protocol197_protocol204_training_seed17",
+    "stage": "training",
+    "submission_path": "/mnt/data/ywj/experiments/r3_text_reconstructed_n20_20261002/status_protocol204_20261008/r3_sft_protocol204_training_seed17.tmux_submission_attempted.json",
+    "supervisor_path": "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_sft_job_supervisor_protocol197.py"
+  },
+  "endpoint_trajectories": 0,
+  "execution_binding_sha256": "da6f24c690e5edebec111b79ecd8a88e2e3124e6aa55695d42cbea254a351687",
+  "fresh_host_audit": {
+    "disk_free_bytes": 1308200980480,
+    "disk_guard_bytes": 1100000000000,
+    "disk_projected_free_bytes": 1258200980480,
+    "disk_reserve_bytes": 50000000000,
+    "endpoint_root_absent": true,
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 0
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "utilization_percent": 2
+      }
+    ],
+    "host": "lh4090-node031",
+    "related_processes": [],
+    "training_root_absent": true
+  },
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "protocol": "Protocol204",
+  "status": "R3_PROTOCOL204_READY_TO_TRAIN",
+  "teacher_forwards": 0
+}

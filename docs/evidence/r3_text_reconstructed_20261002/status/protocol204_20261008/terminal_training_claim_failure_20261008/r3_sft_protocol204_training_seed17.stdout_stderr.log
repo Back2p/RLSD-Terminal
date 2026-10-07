@@ -1,0 +1,158 @@
+{"argv": ["/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "-m", "torch.distributed.run", "--standalone", "--nnodes=1", "--nproc_per_node=8", "--max_restarts=0", "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", "training-child"], "cwd": "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008", "environment_sha256": "f3920b72d7446f35a6e70a6792d2896e0e07b49849298170202d797dda3391c5", "event": "R3_CHILD_PROCESS_STARTING", "job_id": "r3_sft_protocol204_training_seed17", "utc": "2026-10-07T20:01:50.148020+00:00"}
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+Traceback (most recent call last):
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1776, in <module>
+    main()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1750, in main
+    training_child()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 1431, in training_child
+    p197_executor, _, _, _, _ = load_runtime_modules()
+                                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 145, in load_runtime_modules
+    require_model_free_imports()
+  File "/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py", line 123, in require_model_free_imports
+    raise RuntimeError(f"Protocol204 model-free path imported runtime modules: {sorted(forbidden)}")
+RuntimeError: Protocol204 model-free path imported runtime modules: ['torch', 'transformers']
+W1007 20:02:23.437000 2022619 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2022626 closing signal SIGTERM
+W1007 20:02:23.439000 2022619 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2022627 closing signal SIGTERM
+W1007 20:02:23.441000 2022619 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2022628 closing signal SIGTERM
+W1007 20:02:23.442000 2022619 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2022629 closing signal SIGTERM
+W1007 20:02:23.443000 2022619 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2022631 closing signal SIGTERM
+E1007 20:02:24.970000 2022619 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 0 (pid: 2022624) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/mnt/data/ywj/r3_protocol204_final_verify_17c6a87_20261008/scripts/r3_protocol204_executor.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-10-07_20:02:23
+  host      : lh4090-node031
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 2022625)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+[2]:
+  time      : 2026-10-07_20:02:23
+  host      : lh4090-node031
+  rank      : 6 (local_rank: 6)
+  exitcode  : 1 (pid: 2022630)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-07_20:02:23
+  host      : lh4090-node031
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 2022624)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+{"elapsed_seconds": 35.31957146059722, "event": "R3_CHILD_PROCESS_EXITED", "job_id": "r3_sft_protocol204_training_seed17", "return_code": 1, "utc": "2026-10-07T20:02:25.467586+00:00"}
