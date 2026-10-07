@@ -616,6 +616,21 @@ def _git_bytes(revision: str, relative_path: str) -> bytes:
     return result.stdout
 
 
+def source_delta_unexpected_paths(diff_rows: list[str]) -> list[str]:
+    allowlisted_paths = set(SOURCE_PATHS.values()) | {"codex/CURRENT_TASK.md"}
+    evidence_prefix = AUTH_EVIDENCE_ROOT.relative_to(REPO_ROOT).as_posix() + "/"
+    unexpected = []
+    for row in diff_rows:
+        fields = row.split("\t")
+        if len(fields) != 2:
+            unexpected.append(row)
+            continue
+        relative_path = fields[1]
+        if relative_path not in allowlisted_paths and not relative_path.startswith(evidence_prefix):
+            unexpected.append(row)
+    return unexpected
+
+
 def write_gate_a() -> dict[str, Any]:
     if GATE_A.exists() or GATE_A.is_symlink():
         raise FileExistsError("Protocol204 Gate A evidence already exists; refusing overwrite")
@@ -633,12 +648,7 @@ def write_gate_a() -> dict[str, Any]:
         ["git", "diff", "--name-status", f"{P197_SOURCE_BASE_COMMIT}...HEAD"],
         cwd=REPO_ROOT, capture_output=True, text=True, check=True,
     ).stdout.splitlines()
-    allowlisted_paths = set(SOURCE_PATHS.values()) | {"codex/CURRENT_TASK.md"}
-    unexpected = []
-    for row in diff:
-        fields = row.split("\t")
-        if len(fields) == 2 and fields[1] not in allowlisted_paths:
-            unexpected.append(row)
+    unexpected = source_delta_unexpected_paths(diff)
     if unexpected:
         raise RuntimeError(f"Protocol204 Gate A source delta has non-allowlisted paths: {unexpected}")
     if any(path.exists() or path.is_symlink() for path in (

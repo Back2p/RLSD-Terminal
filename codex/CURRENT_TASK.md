@@ -295,3 +295,11 @@ probe, or any earlier evidence. Requalify and reverse-verify the complete new
 source/test/evidence bytes before any machine authorization is created. Until
 all new Gates A-D and reverse verification pass, model and training activity
 must remain zero and no authorization/claim/run root may be created.
+
+The first rerun of Gate A stopped before writing its new attestation because
+the candidate delta checker omitted already committed Protocol204 evidence
+under the exact Protocol204 evidence namespace. Extend the allowlist only to
+`AUTH_EVIDENCE_ROOT` and descendants; keep unrelated evidence paths rejected.
+Add a model-free regression for the exact-subtree boundary. This remains a
+pre-claim qualification repair and does not change any training or endpoint
+input.

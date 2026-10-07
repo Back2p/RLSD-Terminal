@@ -191,6 +191,29 @@ class Protocol204ExecutorTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "output-path bindings changed"):
                     executor.load_frozen_p197_training_data(trainer, p197_executor)
 
+    def test_gate_a_delta_allows_only_protocol204_evidence_subtree(self):
+        with temporary_directory() as directory:
+            repo_root = Path(directory) / "repo"
+            evidence_root = (
+                repo_root
+                / "docs/evidence/r3_text_reconstructed_20261002/status/protocol204_20261008"
+            )
+            rows = [
+                "A\t" + (evidence_root / "qualification/iterations/new/gate_a.json").relative_to(repo_root).as_posix(),
+                "M\tscripts/r3_protocol204_executor.py",
+                "M\tcodex/CURRENT_TASK.md",
+                "A\tdocs/evidence/r3_text_reconstructed_20261002/status/protocol203/unrelated.json",
+                "A\tresults/unrelated.csv",
+            ]
+            with (
+                patch.object(executor, "REPO_ROOT", repo_root),
+                patch.object(executor, "AUTH_EVIDENCE_ROOT", evidence_root),
+            ):
+                self.assertEqual(
+                    executor.source_delta_unexpected_paths(rows),
+                    [rows[3], rows[4]],
+                )
+
     def test_p197_pinned_sources_are_in_source_inventory_without_overlays(self):
         self.assertIn("scripts/r3_protocol197_executor.py", executor.SOURCE_PATHS.values())
         self.assertIn("scripts/r3_train_sft_protocol197.py", executor.SOURCE_PATHS.values())
