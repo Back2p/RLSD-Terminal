@@ -1,0 +1,21 @@
+{
+  "branch": "research/r3-protocol197-recovery",
+  "created_utc": "2026-10-07T14:08:45.895835+00:00",
+  "fetch_stdout": "",
+  "file_paths": [
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v6/gate_d_live_premodel_preflight.json",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v6/gate_d_live_premodel_preflight_output.json"
+  ],
+  "file_sha256": {
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v6/gate_d_live_premodel_preflight.json": "32432333710e4863c0b0e20a3740ca789f33419151df2acff4d2ce7f8a081fa0",
+    "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v6/gate_d_live_premodel_preflight_output.json": "f6c1d9d47212b8df86862fd7580849189fea5d89deae1c3abf16934992ccc895"
+  },
+  "local_head_at_verification": "c1ae26cb8bb87f034c82ab22d3c40228ac492864",
+  "protocol": "Protocol198",
+  "remote_ref": "refs/remotes/origin/research/r3-protocol197-recovery",
+  "repository": "git@github.com:Back2p/RLSD-Terminal.git",
+  "stage": "protocol198-gate-d",
+  "status": "R3_PROTOCOL198_GATE_D_GITHUB_REVERSE_VERIFIED",
+  "verification_method": "fetch GitHub branch; compare every listed git blob byte-for-byte with local evidence",
+  "verified_commit": "c1ae26cb8bb87f034c82ab22d3c40228ac492864"
+}
