@@ -119,7 +119,10 @@ binds the observed NCCL default and validates single-node metadata using
 elastic restarts. The next actual torchrun probe exposed this distinction;
 preserve its eight pre-model rejection records. Correct the group-size
 expectation and requalify Gates A–D on a fresh clean checkout, preserving the
-earlier Gate B/C/D evidence. No
+earlier Gate B/C/D evidence. The next exact-source Gate D then passed torchrun
+environment validation on all eight ranks but exposed that its test-only
+fixture omitted the production READY attestation's complete claim mirrors.
+Preserve those pre-model records and repair the fixture, not the validator. No
 Protocol197 authorization/claim exists. Target model loads, forwards,
 generation, optimizer updates, critic calls, teacher forwards and endpoint
 trajectories remain zero.
