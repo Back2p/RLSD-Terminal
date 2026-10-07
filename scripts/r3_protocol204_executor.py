@@ -55,7 +55,7 @@ AUTH_EVIDENCE = AUTH_EVIDENCE_ROOT / "R3_PROTOCOL204_MODEL_CALL_AUTHORIZED.json"
 AUTH_BINDING_EVIDENCE = AUTH_EVIDENCE_ROOT / "training_execution_binding.json"
 AUTH_SEAL_EVIDENCE = AUTH_EVIDENCE_ROOT / "machine_authorization_seal_attestation.json"
 GATE_ROOT = AUTH_EVIDENCE_ROOT / "qualification"
-QUALIFICATION_ITERATION_ROOT = GATE_ROOT / "iterations" / "gate_d_valid_rank_import_attestation_fix_20261008"
+QUALIFICATION_ITERATION_ROOT = GATE_ROOT / "iterations" / "gate_d_prepare_attestation_json_serialization_fix_20261008"
 GATE_A = QUALIFICATION_ITERATION_ROOT / "gate_a_source_input_audit.json"
 GATE_B = QUALIFICATION_ITERATION_ROOT / "gate_b_model_free_suite_attestation.json"
 GATE_B_ATTEMPTS = QUALIFICATION_ITERATION_ROOT / "gate_b_attempts"
@@ -852,6 +852,21 @@ def write_gate_c() -> dict[str, Any]:
     return payload
 
 
+def json_safe_audit_value(value: Any) -> Any:
+    """Normalize Path values in diagnostic snapshots without lossy fallback."""
+    if isinstance(value, Path):
+        return str(value)
+    if isinstance(value, dict):
+        if any(not isinstance(key, str) for key in value):
+            raise TypeError("Protocol204 audit dictionaries must have string keys")
+        return {key: json_safe_audit_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe_audit_value(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TypeError(f"Protocol204 audit snapshot has unsupported value type: {type(value).__name__}")
+
+
 def prepare(
     stage: str,
     *,
@@ -1066,8 +1081,8 @@ def write_gate_d() -> dict[str, Any]:
     }
     write_new_json(GATE_D_LOG, {
         "status": "R3_PROTOCOL204_GATE_D_HELPER_AND_EIGHT_RANK_PROBE_EXECUTED",
-        "prepared_before": prepared,
-        "prepared_after": prepared_after,
+        "prepared_before": json_safe_audit_value(prepared),
+        "prepared_after": json_safe_audit_value(prepared_after),
         "probe_root_relative": probe_root.relative_to(REPO_ROOT).as_posix(),
         "probe_summary_sha256": sha_file(summary_path),
         "probe_process_log_sha256": sha_file(probe_root / "launcher_probe_process_log.json"),

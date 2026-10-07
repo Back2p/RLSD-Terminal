@@ -475,6 +475,26 @@ class Protocol204ExecutorTests(unittest.TestCase):
         for name, expression in expected.items():
             self.assertEqual(ast.dump(fields[name]), ast.dump(expression))
 
+    def test_gate_d_audit_json_normalizer_preserves_nested_paths_and_rejects_unknown_values(self):
+        value = {
+            "dispatch_spec": {
+                "claim_path": Path("/tmp/probe/training.claim.json"),
+                "argv": ("python", "child"),
+            },
+            "gpus": [{"index": 0, "memory_used_mib": 0}],
+        }
+        normalized = executor.json_safe_audit_value(value)
+        self.assertEqual(normalized, {
+            "dispatch_spec": {
+                "claim_path": "/tmp/probe/training.claim.json",
+                "argv": ["python", "child"],
+            },
+            "gpus": [{"index": 0, "memory_used_mib": 0}],
+        })
+        json.dumps(normalized)
+        with self.assertRaisesRegex(TypeError, "unsupported value type"):
+            executor.json_safe_audit_value({"unexpected": object()})
+
     def test_gate_d_probe_binds_all_three_p204_output_paths_consistently(self):
         with temporary_directory() as directory:
             root = Path(directory)

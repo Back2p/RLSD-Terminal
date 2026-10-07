@@ -481,3 +481,32 @@ repeat fresh Gates A–D and complete GitHub/server reverse verification on the
 repaired exact bytes. Preserve the failed probe above unchanged. No machine
 authorization, claim, training, or endpoint may be created until every fresh
 gate and reverse check passes; any post-claim failure remains terminal.
+
+### Current execution update — Gate-D prepared-audit JSON serialization (2026-10-08)
+
+The Gate D at server commit `be9b6d885be9da28e62c27f50166d29f3eedaab1`
+passed the two-case eight-rank probe contract and post-probe shared `prepare()`
+checks, then stopped while serializing `gate_d_live_preflight_output.json`:
+`TypeError: Object of type PosixPath is not JSON serializable`. The raw
+`prepare()` record includes Path objects inside its diagnostic `dispatch_spec`
+(claim/dispatch/log/submission/supervisor paths); the normalized dispatch
+template and production inputs are otherwise valid. No Gate-D PASS or claim
+was written. The complete 49-file probe at
+`qualification/iterations/gate_d_valid_rank_import_attestation_fix_20261008/gate_d_training_child_probe_1791402414467532016/`
+was copied byte-for-byte from the server and preserved in commit
+`6f761f55d1284474d46ba59fe694f531db1debfa`; its Gate-B model-free summary has
+both eight-rank cases passing and all model/runtime counters zero.
+
+The only permitted repair is a strict recursive JSON normalization for Gate-D
+diagnostic snapshots: convert `Path` to its exact string, recurse through
+dict/list/tuple, pass JSON primitives unchanged, and reject unknown types.
+Use it only when recording `prepared_before`/`prepared_after`; do not alter
+`prepare()` output, dispatch environment/template, trainer, or scientific
+inputs. Add model-free regression for nested Path conversion and rejection of
+unknown values. Use the new append-only iteration
+`qualification/iterations/gate_d_prepare_attestation_json_serialization_fix_20261008/`;
+repeat fresh Gates A–D and complete GitHub/server reverse verification on the
+repaired bytes. Preserve the failed Gate-D probe above unchanged. No
+authorization, claim, training, or endpoint may be created before the full
+gate and reverse-verification chain passes; any post-claim failure remains
+terminal.
