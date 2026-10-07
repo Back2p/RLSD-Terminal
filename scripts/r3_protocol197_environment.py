@@ -74,7 +74,7 @@ def validate_torchrun_environment(
     if (
         observed_world_size != world_size
         or local_world_size != world_size
-        or group_world_size != world_size
+        or group_world_size != 1  # one elastic agent group: this is a single-node job
         or role_world_size != world_size
         or not 0 <= rank < world_size
         or local_rank != rank

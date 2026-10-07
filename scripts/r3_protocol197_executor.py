@@ -1997,7 +1997,7 @@ def gate_e_preflight_and_dispatch() -> dict[str, Any]:
         "WORLD_SIZE": "8",
         "LOCAL_WORLD_SIZE": "8",
         "GROUP_RANK": "0",
-        "GROUP_WORLD_SIZE": "8",
+        "GROUP_WORLD_SIZE": "1",
         "ROLE_RANK": "0",
         "ROLE_WORLD_SIZE": "8",
         "ROLE_NAME": "default",

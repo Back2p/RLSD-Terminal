@@ -49,8 +49,9 @@ update/critic/teacher/endpoint counts.
 8. Explicitly bind `TORCH_NCCL_ASYNC_ERROR_HANDLING=1`, which the pinned
    torchrun agent otherwise injects into workers, and validate the complete
    single-node group/role world-size and rank metadata, including zero elastic
-   restarts. Tests include a real torchrun positive/negative probe and rank-
-   metadata tampering unit cases.
+   restarts. `GROUP_WORLD_SIZE=1` denotes one elastic agent group/node, while
+   `ROLE_WORLD_SIZE=8` and `WORLD_SIZE=8` denote eight workers. Tests include a
+   real torchrun positive/negative probe and rank-metadata tampering cases.
 
 No numerical helper, model, data, optimizer, loss, precision, batching, seed,
 sampling, checkpoint policy, runtime package version or endpoint changes.

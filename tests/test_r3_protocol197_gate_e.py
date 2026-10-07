@@ -66,7 +66,7 @@ class Protocol197GateETests(unittest.TestCase):
         actual = dict(expected)
         actual.update({
             "RANK": "3", "LOCAL_RANK": "3", "WORLD_SIZE": "8",
-            "LOCAL_WORLD_SIZE": "8", "GROUP_RANK": "0", "GROUP_WORLD_SIZE": "8",
+            "LOCAL_WORLD_SIZE": "8", "GROUP_RANK": "0", "GROUP_WORLD_SIZE": "1",
             "ROLE_RANK": "3", "ROLE_WORLD_SIZE": "8", "ROLE_NAME": "default",
             "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29500",
             "TORCHELASTIC_RESTART_COUNT": "0", "TORCHELASTIC_MAX_RESTARTS": "0",
@@ -89,7 +89,7 @@ class Protocol197GateETests(unittest.TestCase):
 
         for key, altered in (
             ("GROUP_RANK", "1"),
-            ("GROUP_WORLD_SIZE", "4"),
+            ("GROUP_WORLD_SIZE", "2"),
             ("ROLE_RANK", "2"),
             ("ROLE_WORLD_SIZE", "4"),
             ("ROLE_NAME", "worker"),
@@ -354,7 +354,7 @@ class Protocol197GateETests(unittest.TestCase):
                 env = executor.gate_e_environment(source_sha)
                 env.update({
                     "RANK": "0", "LOCAL_RANK": "0", "WORLD_SIZE": "8",
-                    "LOCAL_WORLD_SIZE": "8", "GROUP_RANK": "0", "GROUP_WORLD_SIZE": "8",
+                    "LOCAL_WORLD_SIZE": "8", "GROUP_RANK": "0", "GROUP_WORLD_SIZE": "1",
                     "ROLE_RANK": "0", "ROLE_WORLD_SIZE": "8", "ROLE_NAME": "default",
                     "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29500",
                     "TORCHELASTIC_RESTART_COUNT": "0", "TORCHELASTIC_MAX_RESTARTS": "0",

@@ -114,9 +114,12 @@ CPU-only fixtures. That review audit is diagnostic evidence, not production
 qualification. The first exact-source Gate D stopped pre-model because torchrun
 added `GROUP_WORLD_SIZE` and `TORCH_NCCL_ASYNC_ERROR_HANDLING=1`, which the
 then-current claim/environment contract did not bind. The repair explicitly
-binds the observed NCCL default, accepts and validates single-node group/role
-metadata and zero elastic restarts, and adds negative coverage. Requalify Gates
-A–D on a fresh clean checkout; preserve the earlier Gate B/C/D evidence. No
+binds the observed NCCL default and validates single-node metadata using
+`GROUP_WORLD_SIZE=1` (one node) versus `ROLE_WORLD_SIZE=8` (workers), plus zero
+elastic restarts. The next actual torchrun probe exposed this distinction;
+preserve its eight pre-model rejection records. Correct the group-size
+expectation and requalify Gates A–D on a fresh clean checkout, preserving the
+earlier Gate B/C/D evidence. No
 Protocol197 authorization/claim exists. Target model loads, forwards,
 generation, optimizer updates, critic calls, teacher forwards and endpoint
 trajectories remain zero.
