@@ -39,6 +39,7 @@ class Protocol198BindingTests(unittest.TestCase):
         self.assertEqual(set(trainer.protocol198_source_hashes()), set(executor.P198_SOURCE_PATHS))
 
     def test_gate_d_and_live_training_dispatch_share_one_exact_spec(self):
+        runtime_modules_before = {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules)
         with patch.dict(os.environ, {"PATH": "/usr/bin:/bin", "HOME": "/tmp"}, clear=True):
             spec = executor.protocol198_training_dispatch_spec(
                 "AUTHORIZATION_SHA256_PENDING", "EXECUTION_BINDING_SHA256_PENDING"
@@ -59,7 +60,11 @@ class Protocol198BindingTests(unittest.TestCase):
         changed_environment["environment"]["PYTHONPATH"] = "/tmp/foreign"
         with self.assertRaisesRegex(RuntimeError, "command/environment"):
             executor.protocol198_require_gate_d_dispatch_spec_match(recorded, changed_environment)
-        self.assertFalse({"torch", "ray", "transformers", "vllm"}.intersection(sys.modules))
+        self.assertEqual(
+            {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules),
+            runtime_modules_before,
+            "dispatch-spec construction must not add model/runtime imports",
+        )
 
     def test_exact_recovery_binding_has_positive_and_negative_cases(self):
         expected = {
