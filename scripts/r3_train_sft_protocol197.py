@@ -47,9 +47,9 @@ PROTOCOL197_EXECUTION_MANIFEST = DATA_DIR / "execution_manifest_protocol197.json
 PROTOCOL197_AUTHORIZATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/R3_PROTOCOL197_MODEL_CALL_AUTHORIZED.json"
 PROTOCOL197_SOURCE_QUALIFICATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/source_qualification_v3.json"
 PROTOCOL197_GATE_E_ATTESTATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol197_20261007/qualification/gate_e_model_load_only_attestation.json"
-PROTOCOL197_GATE_E_REVERSE_VERIFICATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/gate_e_closeout_github_reverse_verification.json"
-PROTOCOL198_GATE_D_PREFLIGHT = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/gate_d_live_premodel_preflight.json"
-PROTOCOL198_GATE_D_PREFLIGHT_LOG = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/gate_d_live_premodel_preflight_output.json"
+PROTOCOL197_GATE_E_REVERSE_VERIFICATION = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v2/gate_e_closeout_github_reverse_verification.json"
+PROTOCOL198_GATE_D_PREFLIGHT = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v2/gate_d_live_premodel_preflight.json"
+PROTOCOL198_GATE_D_PREFLIGHT_LOG = PROJECT_ROOT / "docs/evidence/r3_text_reconstructed_20261002/status/protocol198_20261007/qualification/requalification_v2/gate_d_live_premodel_preflight_output.json"
 PROTOCOL197_EXECUTION_BINDING_FIELDS = frozenset({
     "status", "protocol", "base_commit", "r3_execution_commit",
     "legacy_protocol187_execution_manifest_sha256", "original_training_manifest_sha256",

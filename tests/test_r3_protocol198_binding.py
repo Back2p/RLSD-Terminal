@@ -37,6 +37,13 @@ class Protocol198BindingTests(unittest.TestCase):
         })
         self.assertEqual(set(trainer.execution_source_hashes()), set(executor.SOURCE_PATHS))
         self.assertEqual(set(trainer.protocol198_source_hashes()), set(executor.P198_SOURCE_PATHS))
+        self.assertEqual(executor.P198_SOURCE_QUALIFICATION, executor.REPO_ROOT / binding.P198_SOURCE_QUALIFICATION)
+        self.assertEqual(executor.P198_GATE_E_INVENTORY, executor.REPO_ROOT / binding.P198_GATE_E_INVENTORY)
+        self.assertEqual(executor.P198_TRAINING_AUTHORIZATION, executor.REPO_ROOT / binding.P198_TRAINING_AUTHORIZATION)
+        self.assertEqual(executor.P198_TRAINING_AUTH_BINDING, executor.REPO_ROOT / binding.P198_TRAINING_BINDING)
+        self.assertEqual(trainer.PROTOCOL197_GATE_E_REVERSE_VERIFICATION, executor.P198_CLOSEOUT_REVERSE_VERIFICATION)
+        self.assertEqual(trainer.PROTOCOL198_GATE_D_PREFLIGHT, executor.P198_GATE_D_PREFLIGHT)
+        self.assertIn("qualification/requalification_v2/", str(executor.P198_SOURCE_QUALIFICATION))
 
     def test_gate_d_and_live_training_dispatch_share_one_exact_spec(self):
         runtime_modules_before = {"torch", "ray", "transformers", "vllm"}.intersection(sys.modules)

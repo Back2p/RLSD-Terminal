@@ -32,7 +32,7 @@ sys.path.remove(str(REPO_ROOT / "scripts"))
 
 
 P198_ROOT = REPO_ROOT / binding.P198_ROOT
-P198_QUAL = P198_ROOT / "qualification"
+P198_QUAL = P198_ROOT / "qualification/requalification_v2"
 P198_INVENTORY = P198_QUAL / "original_gate_e_file_inventory.json"
 P198_TEST_ATTESTATION = P198_QUAL / "model_free_suite_attestation.json"
 P198_TEST_LOG = P198_QUAL / "model_free_suite_output.txt"
