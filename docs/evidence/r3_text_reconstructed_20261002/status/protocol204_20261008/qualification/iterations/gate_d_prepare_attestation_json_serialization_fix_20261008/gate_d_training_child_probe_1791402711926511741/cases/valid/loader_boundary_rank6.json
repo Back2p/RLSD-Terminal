@@ -1,0 +1,8 @@
+{
+  "model_placeholder_config_sha256": "c671270186704b109a496357310dee3d0cef6264005982915fccb976701576a4",
+  "rank": 6,
+  "status": "R3_PROTOCOL204_TEST_SENTINEL_LOADER_INTERCEPTED",
+  "target_weight_file_reads": 0,
+  "target_weight_files_present": 0,
+  "target_weights_loaded": false
+}
