@@ -633,6 +633,7 @@ class Protocol204ExecutorTests(unittest.TestCase):
                 patch.object(executor, "STATUS_ROOT", status_root),
                 patch.object(executor, "TRAIN_ROOT", train_root),
                 patch.object(executor, "ENDPOINT_ROOT", endpoint_root),
+                patch.object(executor, "TRAIN_CLAIM", status_root / "training.claim.json"),
                 patch.object(executor, "require_source_reverse_verification", return_value={"verified_commit": "1" * 40}),
                 patch.object(executor, "prepare", side_effect=[fake_prepared, fake_prepared]) as shared_prepare,
                 patch.object(executor.subprocess, "run", side_effect=fake_probe) as probe_run,

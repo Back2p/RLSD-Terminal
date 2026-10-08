@@ -31,6 +31,13 @@ source bytes, run the complete pinned-server model-free test set, then repeat
 fresh Gate C. Run Gate D only after Gate C passes. No production claim or model
 authorization is created in this task.
 
+Pinned-host Gate-B attempt 1 reached 222 passing tests, then failed one
+Gate-D unit assertion because it checked `executor.TRAIN_CLAIM.exists()` against
+the actual consumed P204 claim path instead of patching that path into the
+temporary test fixture. The assertion did not alter the claim. A test-only
+fixture correction now redirects `TRAIN_CLAIM` under `status_root`; preserve
+the failed attempt output and rerun the complete suite from the new commit.
+
 ## Research-line check
 
 The two-week question remains whether weak Terminal-RLSD gains come from the

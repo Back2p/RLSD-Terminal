@@ -1,0 +1,27 @@
+{
+  "status": "R3_PROTOCOL205_GATE_B_ATTEMPT_FAILED_TEST_FIXTURE_PATH",
+  "protocol": "Protocol205",
+  "tested_commit": "db89071bddd486cddea187644a950ea20bde2d85",
+  "interpreter": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "argv": [
+    "python", "-m", "pytest", "-q", "--disable-warnings", "--maxfail=1",
+    "tests/test_r3_protocol*.py"
+  ],
+  "result": {
+    "passed": 222,
+    "failed": 1,
+    "skipped": 0,
+    "errors": 0,
+    "exit_code": 1
+  },
+  "failure": {
+    "test": "Protocol204ExecutorTests.test_gate_d_writes_only_repo_gate_records_before_any_run_claim",
+    "assertion": "self.assertFalse(executor.TRAIN_CLAIM.exists())",
+    "observed": "AssertionError: True is not false",
+    "cause": "The test patched STATUS_ROOT but not TRAIN_CLAIM, so it inspected the preserved production Protocol204 claim on the server rather than a temporary test path."
+  },
+  "production_claim_modified": false,
+  "model_or_generation_activity": false,
+  "training_or_endpoint_activity": false,
+  "repair": "Patch TRAIN_CLAIM into the test-local status_root; preserve the failed attempt and rerun the full suite from a new commit."
+}

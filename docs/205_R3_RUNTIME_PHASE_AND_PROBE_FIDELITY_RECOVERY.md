@@ -81,6 +81,12 @@ sentinel without a second loader call. This red/green pair is mandatory, not a
 grep assertion.
 Test stale hashes, wrong environment, wrong checkout and invalid fixture claims
 as negative cases. Record executed tests, failures, skips and exact source SHAs.
+All test assertions about claim/output absence must bind to paths redirected
+into the test's temporary fixture. A consumed production claim is immutable
+historical evidence and must not make a hermetic Gate-D test fail or pass by
+accident. The first pinned-host suite exposed one assertion still pointing at
+the real P204 claim path; correct that fixture binding and rerun the complete
+suite, while leaving the real claim byte-identical.
 
 ### B — Frozen science and evidence integrity
 
