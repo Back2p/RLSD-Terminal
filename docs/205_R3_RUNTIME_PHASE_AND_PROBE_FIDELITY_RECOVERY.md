@@ -42,8 +42,13 @@ absence evidence, not by an instrumented production counter; retain that distinc
 
 ## Authorized engineering scope
 
-Create versioned P205 source and append-only qualification evidence. Preserve
-all sealed P204 source/evidence bytes. Resolve and verify module handles once
+Create a P205 source overlay in the existing versioned executor/probe files
+(`scripts/r3_protocol204_executor.py`,
+`tests/probes/r3_protocol204_training_child_probe.py`, and
+`tests/test_r3_protocol204_executor.py`). Preserve the prior P204 source bytes
+at commit `a35f062fe428e0ab3872884de0ee3645567b01cd` and all sealed evidence.
+The P205 inventory must bind the updated bytes, this protocol, CURRENT_TASK,
+and this authorization. Resolve and verify module handles once
 in the pre-runtime phase and carry the exact verified handles into the runtime
 child; remove the need to re-enter the model-free module loader after imports.
 Keep the model-free import guard strict. Do not globally cache away checks,
@@ -67,9 +72,13 @@ imports separately from model operations. Never call it zero runtime activity.
 
 First reproduce the exact P204 error in an isolated CPU subprocess without
 weights or production claims. Keep real phase guards and module resolution.
-Then test the repaired path. A mutation restoring the post-import loader call
-MUST fail with the original guard error; the repaired path MUST reach the
-pre-loader sentinel. This red/green pair is mandatory, not a grep assertion.
+Then test the repaired path. The eight-rank probe must retain the actual
+`load_runtime_modules()` implementation. A dedicated `old_bug_mutation` case
+imports pinned Torch/Transformers then executes the exact old loader call; it
+MUST fail with the original guard error on all eight ranks. The repaired child
+MUST reuse the handle from `require_claimed_child()` and reach the pre-loader
+sentinel without a second loader call. This red/green pair is mandatory, not a
+grep assertion.
 Test stale hashes, wrong environment, wrong checkout and invalid fixture claims
 as negative cases. Record executed tests, failures, skips and exact source SHAs.
 
@@ -99,7 +108,8 @@ CPU/Gloo ranks and bound environment. Use actual pinned Torch/Transformers and
 the actual RMSNorm installer through the point immediately before target weight
 loading. Intercept only the weight-loading boundary and forbidden expensive
 operations. Use isolated, explicitly synthetic lifecycle records to exercise
-the REAL claim validator; no production claim/authorization is created or consumed.
+the REAL claim validator (accept the exact claim and reject a retry-enabled
+mutation); no production claim/authorization is created or consumed.
 No patching/replacement of the phase guard, module loader, claim validator or
 training_child is allowed. Do not substitute fake runtime packages in this gate.
 Publish a complete interception manifest (symbol, original SHA, purpose).

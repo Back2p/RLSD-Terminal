@@ -12,6 +12,25 @@ old-bug red/green regression, Gates A–D and reverse-verified evidence closeout
 No production authorization/claim/training/endpoint is authorized yet.
 After closeout stop and report for the separately recorded next review.
 
+### P205 execution update — production phase bug reproduced
+
+The P205 repair reuses the `p197_executor` handle returned by
+`require_claimed_child()`; `training_child()` no longer invokes
+`load_runtime_modules()` after importing runtime packages. The Gate-D probe no
+longer replaces `load_runtime_modules` with a lambda and now has an
+`old_bug_mutation` case that invokes the real loader after Torch/Transformers
+imports. A subprocess unit test reproduces the original guard error through
+the real loader. Current local model-free unit result: 39/39 passed, zero
+skips; Python compilation and `git diff --check` passed.
+
+The latest server snapshot shows all eight GPUs occupied by two vLLM worker
+groups, about 21.7–22.3 GiB each, with utilization reported at 100%. Do not
+stop or disturb them. Gate C currently cannot pass, so do not run the
+eight-rank Gate-D probe yet. Next: publish and reverse-verify these exact
+source bytes, run the complete pinned-server model-free test set, then repeat
+fresh Gate C. Run Gate D only after Gate C passes. No production claim or model
+authorization is created in this task.
+
 ## Research-line check
 
 The two-week question remains whether weak Terminal-RLSD gains come from the

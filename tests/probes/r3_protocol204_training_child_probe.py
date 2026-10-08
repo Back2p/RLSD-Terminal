@@ -384,8 +384,9 @@ def _install_fixtures(case: str, work_root: Path, expected_env: dict[str, str]) 
     _bind_probe_output_paths(
         trainer, train_root=train_root, status_root=status_root, endpoint_root=endpoint_root
     )
-    executor.require_claimed_child = lambda _stage: (claim, trainer, endpoint, None, training204)
-    executor.load_runtime_modules = lambda: (p197_executor, trainer, endpoint, None, training204)
+    executor.require_claimed_child = lambda _stage: (
+        claim, p197_executor, trainer, endpoint, None, training204
+    )
     return {
         "rank": rank,
         "loader_calls": loader_calls,
@@ -400,7 +401,14 @@ def worker(case: str, work_root: Path, expected_env_path: Path) -> int:
     audit = _install_fixtures(case, work_root, expected_env)
     observed_error = None
     try:
-        executor.training_child()
+        if case == "old_bug_mutation":
+            # Execute the exact post-runtime-import operation that failed in
+            # production. The actual loader and guard are intentionally live.
+            import torch  # noqa: F401 - model-free import-phase mutation
+            import transformers  # noqa: F401 - model-free import-phase mutation
+            executor.load_runtime_modules()
+        else:
+            executor.training_child()
     except Exception as error:  # the negative case must fail before imports/loader
         observed_error = f"{type(error).__name__}: {error}"
     rank = audit["rank"]
@@ -462,6 +470,28 @@ def worker(case: str, work_root: Path, expected_env_path: Path) -> int:
             "teacher_forwards": 0,
             "error": observed_error,
         }
+    elif case == "old_bug_mutation":
+        valid = (
+            isinstance(observed_error, str)
+            and "Protocol204 model-free path imported runtime modules" in observed_error
+            and "torch" in observed_error
+            and "transformers" in observed_error
+            and audit["loader_calls"]["count"] == 0
+        )
+        result = {
+            "status": "R3_PROTOCOL204_OLD_BUG_MUTATION_REJECTED" if valid else "R3_PROTOCOL204_OLD_BUG_MUTATION_ACCEPTED",
+            "case": case,
+            "rank": rank,
+            "runtime_imports_present": sorted(name for name in ("torch", "transformers") if name in sys.modules),
+            "loader_invocations": audit["loader_calls"]["count"],
+            "target_weights_loaded": False,
+            "model_forward_calls": 0,
+            "generation_requests": 0,
+            "optimizer_step_calls": 0,
+            "critic_calls": 0,
+            "teacher_forwards": 0,
+            "error": observed_error,
+        }
     else:
         valid = (
             observed_error is not None
@@ -495,6 +525,32 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
     p197_executor, _, _, _, _ = executor.load_runtime_modules()
     dispatch = executor.dispatch_spec("training", "0" * 64, "0" * 64, p197_executor)
     environment = dispatch["environment"]
+    synthetic_root = work_root / "synthetic_claim_validation"
+    expected_claim = executor.build_claim(
+        stage="training",
+        job_id=executor.TRAIN_JOB,
+        session_name=executor.TRAIN_SESSION,
+        argv=dispatch["argv"],
+        cwd=str(ROOT),
+        environment=environment,
+        claim_path=synthetic_root / "claim.json",
+        log_path=synthetic_root / "child.log",
+        dispatch_path=synthetic_root / "dispatch.json",
+        authorization_sha256="0" * 64,
+        execution_binding_sha256="0" * 64,
+        supervisor_sha256=executor.sha_file(Path(dispatch["supervisor_path"])),
+        fresh_host_audit={"host": executor.EXPECTED_HOST, "model_calls": 0},
+    )
+    executor.validate_claim(expected_claim, stage="training", expected=expected_claim)
+    changed_claim = {**expected_claim, "retry_permitted": True}
+    try:
+        executor.validate_claim(changed_claim, stage="training", expected=expected_claim)
+    except RuntimeError:
+        claim_negative_rejected = True
+    else:
+        claim_negative_rejected = False
+    if not claim_negative_rejected:
+        raise RuntimeError("Protocol204 synthetic claim validator accepted a retry-enabled claim")
     if any(os.environ.get(key) != value for key, value in environment.items()):
         raise RuntimeError("Protocol204 Gate D probe environment differs from the production dispatch environment")
     runtime_only_extras = set(os.environ) - set(environment)
@@ -504,7 +560,7 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
         raise RuntimeError(f"Protocol204 Gate D probe has unbound parent environment keys: {sorted(runtime_only_extras)}")
     (work_root / "cases").mkdir()
     summaries: dict[str, Any] = {}
-    for case in ("valid", "tampered_env"):
+    for case in ("valid", "tampered_env", "old_bug_mutation"):
         case_root = work_root / "cases" / case
         case_root.mkdir()
         env_copy = case_root / "expected_child_environment.json"
@@ -536,12 +592,21 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
             if path.is_symlink() or not path.is_file():
                 raise RuntimeError(f"Protocol204 torchrun probe lacks rank {rank} record: {path}")
             ranks.append(json.loads(path.read_text(encoding="utf-8")))
-        expected_status = (
-            "R3_PROTOCOL204_CHILD_LOADER_BOUNDARY_PASS" if case == "valid"
-            else "R3_PROTOCOL204_CHILD_PRELOADER_REJECTION_PASS"
-        )
+        expected_status = {
+            "valid": "R3_PROTOCOL204_CHILD_LOADER_BOUNDARY_PASS",
+            "tampered_env": "R3_PROTOCOL204_CHILD_PRELOADER_REJECTION_PASS",
+            "old_bug_mutation": "R3_PROTOCOL204_OLD_BUG_MUTATION_REJECTED",
+        }[case]
         if completed.returncode != 0 or any(row.get("status") != expected_status for row in ranks):
             raise RuntimeError(f"Protocol204 {case} eight-rank child probe failed; evidence retained at {case_root}")
+        if case == "old_bug_mutation" and (
+            len(ranks) != 8
+            or any(row.get("target_weights_loaded") is not False for row in ranks)
+            or any(row.get("model_forward_calls", 0) != 0 for row in ranks)
+            or any(row.get("generation_requests", 0) != 0 for row in ranks)
+            or any(row.get("optimizer_step_calls", 0) != 0 for row in ranks)
+        ):
+            raise RuntimeError(f"Protocol204 old-bug mutation did not fail closed before model work; evidence retained at {case_root}")
         if case == "valid" and (
             sum(row.get("production_model_load_attestation") == "R3_PROTOCOL204_MODEL_LOAD_PASS" for row in ranks) != 8
             or any(row.get("target_weights_loaded") is not False or row.get("target_weight_file_reads") != 0 for row in ranks)
@@ -589,6 +654,11 @@ def orchestrate(work_root: Path) -> dict[str, Any]:
         "protocol": "Protocol204",
         "world_size": 8,
         "source_bindings": executor.source_hashes(),
+        "synthetic_claim_validator": {
+            "positive_claim_accepted": True,
+            "retry_enabled_mutation_rejected": claim_negative_rejected,
+            "production_claim_created": False,
+        },
         "training_environment_sha256": executor.canonical_sha(environment),
         "training_dispatch_template_sha256": executor.canonical_sha(
             executor.normalized_dispatch_template(dispatch)
@@ -614,7 +684,7 @@ def main() -> None:
     orchestrator = subparsers.add_parser("orchestrate")
     orchestrator.add_argument("--work-root", type=Path, required=True)
     worker_parser = subparsers.add_parser("worker")
-    worker_parser.add_argument("case", choices=("valid", "tampered_env"))
+    worker_parser.add_argument("case", choices=("valid", "tampered_env", "old_bug_mutation"))
     worker_parser.add_argument("work_root", type=Path)
     worker_parser.add_argument("expected_environment", type=Path)
     args = parser.parse_args()

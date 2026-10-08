@@ -224,6 +224,42 @@ class Protocol204ExecutorTests(unittest.TestCase):
         self.assertIn("scripts/r3_sft_job_supervisor_protocol197.py", executor.SOURCE_PATHS.values())
         self.assertTrue(all(name.startswith("p204_") or name.startswith("protocol") or name.startswith("review") or name == "current_task" or name in executor.P197_SOURCE_PATHS for name in executor.SOURCE_PATHS))
 
+    def test_training_child_reuses_pre_runtime_verified_executor_handle(self):
+        child = ast.parse(inspect.getsource(executor.training_child))
+        loader_calls = [
+            node for node in ast.walk(child)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "load_runtime_modules"
+        ]
+        self.assertEqual(loader_calls, [])
+        claimed = inspect.getsource(executor.require_claimed_child)
+        self.assertIn("return claim, p197_executor, trainer, endpoint, supervisor, training204", claimed)
+
+    def test_gate_d_retains_real_loader_for_old_bug_mutation(self):
+        probe = inspect.getsource(child_probe._install_fixtures)
+        self.assertNotIn("executor.load_runtime_modules = lambda", probe)
+        self.assertIn('case == "old_bug_mutation"', inspect.getsource(child_probe.worker))
+        self.assertIn("executor.load_runtime_modules()", inspect.getsource(child_probe.worker))
+
+    def test_real_loader_reproduces_p204_post_import_guard_error_in_subprocess(self):
+        script = (
+            "import sys,types; "
+            f"sys.path.insert(0, {str(SCRIPTS)!r}); "
+            "import r3_protocol204_executor as ex; "
+            "sys.modules['torch']=types.ModuleType('torch'); "
+            "sys.modules['transformers']=types.ModuleType('transformers'); "
+            "ex.load_runtime_modules()"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script], capture_output=True, text=True,
+            timeout=30, check=False,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Protocol204 model-free path imported runtime modules", result.stderr)
+        self.assertIn("torch", result.stderr)
+        self.assertIn("transformers", result.stderr)
+
     def test_gate_d_and_live_readiness_call_the_same_prepare_helper(self):
         for function_name in ("write_gate_d", "ready_to_train", "dispatch"):
             tree = ast.parse(inspect.getsource(getattr(executor, function_name)))

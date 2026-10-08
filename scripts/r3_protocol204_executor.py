@@ -1355,7 +1355,7 @@ def dispatch(stage: str) -> dict[str, Any]:
     return {"status": "R3_JOB_TMUX_SUBMITTED", "stage": stage, "claim_sha256": claim_sha, "dispatch": result}
 
 
-def require_claimed_child(stage: str) -> tuple[dict[str, Any], Any, Any, Any, Any]:
+def require_claimed_child(stage: str) -> tuple[dict[str, Any], Any, Any, Any, Any, Any]:
     auth, observed_binding, binding = validate_machine_authorization()
     identities = {
         "training": (TRAIN_JOB, TRAIN_SESSION, TRAIN_CLAIM, TRAIN_DISPATCH, TRAIN_LOG, TRAIN_SUBMISSION),
@@ -1410,11 +1410,13 @@ def require_claimed_child(stage: str) -> tuple[dict[str, Any], Any, Any, Any, An
     ):
         raise RuntimeError(f"Protocol204 {stage} durable one-shot claim records mismatch")
     p198_binding(p197_executor)
-    return claim, trainer, endpoint, supervisor, training204
+    # Return already verified handles. The child must not re-enter the
+    # model-free loader after importing Torch/Transformers.
+    return claim, p197_executor, trainer, endpoint, supervisor, training204
 
 
 def training_child() -> None:
-    claim, trainer, _, _, training204 = require_claimed_child("training")
+    claim, p197_executor, trainer, _, _, training204 = require_claimed_child("training")
     from r3_protocol197_environment import validate_torchrun_environment
     validate_torchrun_environment(claim["environment"], os.environ, world_size=8)
     import torch
@@ -1428,8 +1430,6 @@ def training_child() -> None:
     rmsnorm_class, original_forward, compiled_forward, norm_source_sha256 = compiled
     status_rank = STATUS_ROOT / "model_load_attestations"
     status_rank.mkdir(parents=True, exist_ok=True)
-    p197_executor, _, _, _, _ = load_runtime_modules()
-
     def checked_loader(*args: Any, **kwargs: Any):
         if rmsnorm_class.forward is not compiled_forward:
             raise RuntimeError("compiled RMSNorm must be active at Protocol204 model loading")
@@ -1494,7 +1494,7 @@ def training_child() -> None:
 
 
 def endpoint_child() -> None:
-    claim, _, endpoint, _, _ = require_claimed_child("endpoint")
+    claim, _, _, endpoint, _, _ = require_claimed_child("endpoint")
     if claim.get("environment", {}).get("R3_PROTOCOL204_STAGE") != "endpoint":
         raise RuntimeError("Protocol204 endpoint child environment stage mismatch")
     endpoint.run_condition("SFT")
