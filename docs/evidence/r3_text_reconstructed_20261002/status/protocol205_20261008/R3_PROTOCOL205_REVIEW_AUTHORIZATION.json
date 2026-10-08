@@ -8,7 +8,7 @@
     "scripts/r3_protocol204_executor.py": "8dcc9f9186f9e95884827ffe979c5b78ccaa9a3e76417a0ad869aa2188e9c2a5",
     "tests/probes/r3_protocol204_training_child_probe.py": "da2b8f4af187de19410a8f36b0e314132545c819ffcd356fcd57454335c19688",
     "tests/test_r3_protocol204_executor.py": "a703ee113b90949a44471b57b9c9f17f00a53e66bf104790278de291165eab36",
-    "codex/CURRENT_TASK.md": "b6fbf400947b8f92986ceee5d47c2141c97736393501a31ffc4cc027cdf41481"
+    "codex/CURRENT_TASK.md": "40089045097376fdabbfdcf19b89fe2d8b7111534c033ed982d70ef023a36774"
   },
   "allowed": ["versioned phase-plumbing repair", "executable old-bug red-green regression", "model-free Gates A-D", "inventory reseal", "evidence commit and GitHub reverse verification"],
   "production_training_dispatch_budget": 0,

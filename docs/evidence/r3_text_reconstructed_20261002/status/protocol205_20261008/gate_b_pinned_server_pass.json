@@ -1,0 +1,20 @@
+{
+  "status": "R3_PROTOCOL205_GATE_B_PINNED_MODEL_FREE_SUITE_PASS",
+  "protocol": "Protocol205",
+  "commit": "2a6ce92f13336f0653550447d3ab05e0faa5c39d",
+  "server_checkout": "/mnt/data/ywj/r3_protocol205_qualification_2a6ce92_20261008",
+  "interpreter": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "argv": ["python", "-m", "pytest", "-q", "--disable-warnings", "--maxfail=1", "tests/test_r3_protocol*.py"],
+  "exit_code": 0,
+  "pytest_summary": {"passed": 230, "failed": 0, "skipped": 0, "errors": 0, "duration_seconds": 25.30},
+  "python_compile": "PASS",
+  "checkout_head_verified": true,
+  "production_claim_created": false,
+  "training_dispatch": false,
+  "endpoint_dispatch": false,
+  "target_model_weight_load": false,
+  "model_calls_started_by_this_test_run": 0,
+  "generation_started_by_this_test_run": 0,
+  "optimizer_updates_started_by_this_test_run": 0,
+  "note": "Gate B only. Gate C failed its GPU-idle precondition; Gate D was not run."
+}

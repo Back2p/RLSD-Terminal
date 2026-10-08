@@ -36,8 +36,21 @@ Gate-D unit assertion because it checked `executor.TRAIN_CLAIM.exists()` against
 the actual consumed P204 claim path instead of patching that path into the
 temporary test fixture. The assertion did not alter the claim. A test-only
 fixture correction redirects `TRAIN_CLAIM` under `status_root` and asserts the
-temporary path directly after patch scope; preserve both failed attempts and
-rerun the complete suite from the new commit.
+temporary path directly after patch scope; preserve both failed attempts.
+
+The fresh complete pinned-server Gate-B suite at commit
+`2a6ce92f13336f0653550447d3ab05e0faa5c39d` now passes: 230 passed, zero
+failed/skipped/errors in 25.30s; py_compile passed. Closeout is preserved in
+`docs/evidence/r3_text_reconstructed_20261002/status/protocol205_20261008/gate_b_pinned_server_pass.json`.
+
+Fresh Gate C at 2026-10-08 06:34:19 UTC remains blocked: all 8 GPUs are at
+100% utilization with 21.7–22.3 GiB used by two owner-sj vLLM groups on ports
+9095/9096. Their relation to R3 is unverified; do not stop them. Disk is
+1,307,349,360,640 bytes free; after 50,000,000,000 reserved, projected free is
+1,257,349,360,640, above the 1,100,000,000,000 guard. The P204 claim SHA is
+unchanged. Gate D was not run. Next action: preserve/commit Gate-B and blocked
+Gate-C evidence, then wait for an independently observed idle host before
+fresh Gate C and the ordered Gate D probe.
 
 ## Research-line check
 

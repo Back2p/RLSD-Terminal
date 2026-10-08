@@ -28,3 +28,15 @@ Next deliverable: a repaired, faithfully tested pre-loader path with an old-bug
 negative control, then A–D closeout. R3 capability result remains unavailable.
 No authorization JSON for production should be generated merely because the
 documentation or unit tests pass.
+
+Pinned-server suite result: commit
+`2a6ce92f13336f0653550447d3ab05e0faa5c39d`, 230 passed, zero
+failed/skipped/errors, 25.30s; Python compilation passed. The two earlier
+Gate-B attempts failed only because one test assertion escaped its temporary
+path patch; both attempts are separately preserved, and the corrected full
+suite passed.
+
+Gate C was rechecked at 2026-10-08 06:34:19 UTC. Two owner-sj vLLM groups
+occupied all eight GPUs at 100% utilization. Their experiment ownership is
+unverified, so they were left untouched. Disk projection passed its guard.
+Gate D was not run because Gate C's GPU-idle requirement was false.

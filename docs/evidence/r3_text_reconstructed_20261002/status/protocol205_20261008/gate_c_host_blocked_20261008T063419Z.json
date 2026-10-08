@@ -1,0 +1,44 @@
+{
+  "status": "R3_PROTOCOL205_GATE_C_BLOCKED_GPU_BUSY",
+  "host": "lh4090-node031",
+  "observed_at_utc": "2026-10-08T06:34:19Z",
+  "gpu_model": "NVIDIA GeForce RTX 4090",
+  "gpu_rows_index_memory_mib_util_percent": [
+    [0, 22211, 100], [1, 21707, 100], [2, 22211, 100], [3, 22211, 100],
+    [4, 22283, 100], [5, 22283, 100], [6, 22283, 100], [7, 22283, 100]
+  ],
+  "observed_vllm_groups": [
+    {
+      "worker_pids": [2051283, 2051284, 2051285, 2051286],
+      "engine_pid": 2051035,
+      "container_launcher_pid": 2046007,
+      "owner": "sj",
+      "model": "Qwen2.5-Coder-32B-Instruct",
+      "port": 9095,
+      "ownership_relation_to_R3": "unverified"
+    },
+    {
+      "worker_pids": [2091318, 2091319, 2091320, 2091321],
+      "engine_pid": 2091070,
+      "container_launcher_pid": 2046007,
+      "owner": "sj",
+      "model": "qwen2_5_coder_7b_2-step_120",
+      "port": 9096,
+      "ownership_relation_to_R3": "unverified"
+    }
+  ],
+  "relevant_r3_trainer_processes": 0,
+  "disk": {
+    "mount": "/mnt/data",
+    "free_bytes": 1307349360640,
+    "reserve_bytes": 50000000000,
+    "projected_free_bytes": 1257349360640,
+    "guard_bytes": 1100000000000,
+    "guard_pass": true
+  },
+  "preserved_p204_claim_sha256": "aabb57634306078daf85b0b6bcd9ecc05ab9e93b478856f6b3034673d06e6dba",
+  "gate_c_result": "FAIL_CLOSED_GPU_NOT_IDLE",
+  "gate_d_run": false,
+  "processes_stopped": false,
+  "cleanup_performed": false
+}
