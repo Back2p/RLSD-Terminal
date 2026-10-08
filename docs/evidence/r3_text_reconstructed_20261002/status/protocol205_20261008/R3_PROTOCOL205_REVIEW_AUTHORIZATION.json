@@ -1,0 +1,21 @@
+{
+  "schema": "r3.review_authorization.v1",
+  "status": "R3_PROTOCOL205_MODEL_FREE_ENGINEERING_AUTHORIZED",
+  "reviewed_commit": "a35f062fe428e0ab3872884de0ee3645567b01cd",
+  "protocol": "docs/205_R3_RUNTIME_PHASE_AND_PROBE_FIDELITY_RECOVERY.md",
+  "protocol_sha256": "38b36faf8f1ab9c2cdc6633606eaf2a891f6f93783094a2afea300fa4f4a5f38",
+  "allowed": ["versioned phase-plumbing repair", "executable old-bug red-green regression", "model-free Gates A-D", "inventory reseal", "evidence commit and GitHub reverse verification"],
+  "production_training_dispatch_budget": 0,
+  "production_endpoint_dispatch_budget": 0,
+  "create_model_call_authorization": false,
+  "create_production_claim": false,
+  "target_weight_loading": false,
+  "probe_actual_runtime_imports": true,
+  "probe_backend": "CPU/Gloo only; no target weights or GPU model work",
+  "retry_or_resume_protocol204": false,
+  "cleanup": false,
+  "scientific_config_changes": false,
+  "preserved_protocol204_claim_sha256": "aabb57634306078daf85b0b6bcd9ecc05ab9e93b478856f6b3034673d06e6dba",
+  "completion": "Gates A-D sealed and reverse-verified, then stop and report",
+  "next_model_authorization": "requires a separate recorded review of completed qualification; not granted by this document"
+}

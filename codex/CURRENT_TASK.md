@@ -1,5 +1,17 @@
 # CURRENT TASK — R3 selected19 SFT U15 and paired endpoint
 
+## Authoritative next task — Protocol205 (2026-10-08)
+
+Follow [Protocol205](../docs/205_R3_RUNTIME_PHASE_AND_PROBE_FIDELITY_RECOVERY.md)
+and its `protocol205_20261008/R3_PROTOCOL205_REVIEW_AUTHORIZATION.json` under
+the R3 status evidence directory. P204 consumed its training claim and is
+terminal at evidence commit `a35f062fe428e0ab3872884de0ee3645567b01cd`.
+All older current-authority/execution instructions below are historical where
+superseded. The new task is model-free phase-plumbing repair, faithful
+old-bug red/green regression, Gates A–D and reverse-verified evidence closeout.
+No production authorization/claim/training/endpoint is authorized yet.
+After closeout stop and report for the separately recorded next review.
+
 ## Research-line check
 
 The two-week question remains whether weak Terminal-RLSD gains come from the
