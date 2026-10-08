@@ -35,8 +35,9 @@ Pinned-host Gate-B attempt 1 reached 222 passing tests, then failed one
 Gate-D unit assertion because it checked `executor.TRAIN_CLAIM.exists()` against
 the actual consumed P204 claim path instead of patching that path into the
 temporary test fixture. The assertion did not alter the claim. A test-only
-fixture correction now redirects `TRAIN_CLAIM` under `status_root`; preserve
-the failed attempt output and rerun the complete suite from the new commit.
+fixture correction redirects `TRAIN_CLAIM` under `status_root` and asserts the
+temporary path directly after patch scope; preserve both failed attempts and
+rerun the complete suite from the new commit.
 
 ## Research-line check
 

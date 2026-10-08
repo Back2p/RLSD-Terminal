@@ -652,7 +652,7 @@ class Protocol204ExecutorTests(unittest.TestCase):
             self.assertFalse(status_root.exists())
             self.assertFalse(train_root.exists())
             self.assertFalse(endpoint_root.exists())
-            self.assertFalse(executor.TRAIN_CLAIM.exists())
+            self.assertFalse((status_root / "training.claim.json").exists())
 
     def test_gate_b_preserves_failed_attempt_and_allows_fresh_non_overwriting_retry(self):
         with temporary_directory() as directory:

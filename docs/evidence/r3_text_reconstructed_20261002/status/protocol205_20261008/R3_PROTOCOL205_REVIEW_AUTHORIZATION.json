@@ -3,12 +3,12 @@
   "status": "R3_PROTOCOL205_MODEL_FREE_ENGINEERING_AUTHORIZED",
   "reviewed_commit": "a35f062fe428e0ab3872884de0ee3645567b01cd",
   "protocol": "docs/205_R3_RUNTIME_PHASE_AND_PROBE_FIDELITY_RECOVERY.md",
-  "protocol_sha256": "d0ac32d39a41b83c23725fd145f1af4ea305c3baf0127e8be2eeb90930ef4a38",
+  "protocol_sha256": "3b1b79b9f0804a874ec7d8e2dd322fd602b1482492ddbc55933767b72f9c63ab",
   "source_bindings": {
     "scripts/r3_protocol204_executor.py": "8dcc9f9186f9e95884827ffe979c5b78ccaa9a3e76417a0ad869aa2188e9c2a5",
     "tests/probes/r3_protocol204_training_child_probe.py": "da2b8f4af187de19410a8f36b0e314132545c819ffcd356fcd57454335c19688",
-    "tests/test_r3_protocol204_executor.py": "96a6aaa4c7084f4c2714c79c18bf4e431e8157cb60cfe7616fa88b4e24239eae",
-    "codex/CURRENT_TASK.md": "beaa525c1c5190f237f7823f0129b65246e0400398f0141d4c1363674dc9abe3"
+    "tests/test_r3_protocol204_executor.py": "a703ee113b90949a44471b57b9c9f17f00a53e66bf104790278de291165eab36",
+    "codex/CURRENT_TASK.md": "b6fbf400947b8f92986ceee5d47c2141c97736393501a31ffc4cc027cdf41481"
   },
   "allowed": ["versioned phase-plumbing repair", "executable old-bug red-green regression", "model-free Gates A-D", "inventory reseal", "evidence commit and GitHub reverse verification"],
   "production_training_dispatch_budget": 0,

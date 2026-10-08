@@ -1,0 +1,23 @@
+{
+  "status": "R3_PROTOCOL205_GATE_B_ATTEMPT_FAILED_ASSERTION_OUTSIDE_PATCH_SCOPE",
+  "protocol": "Protocol205",
+  "tested_commit": "24bddc1ad0123b6a8c3bdf7f7cef24bff1511a72",
+  "interpreter": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "result": {
+    "passed": 222,
+    "failed": 1,
+    "skipped": 0,
+    "errors": 0,
+    "exit_code": 1
+  },
+  "failure": {
+    "test": "Protocol204ExecutorTests.test_gate_d_writes_only_repo_gate_records_before_any_run_claim",
+    "assertion": "self.assertFalse(executor.TRAIN_CLAIM.exists())",
+    "observed": "AssertionError: True is not false",
+    "cause": "The constant was redirected while patch.object was active, but the assertion ran after the patch context had exited and again read the real consumed P204 claim."
+  },
+  "production_claim_modified": false,
+  "model_or_generation_activity": false,
+  "training_or_endpoint_activity": false,
+  "repair": "Assert directly against the test-local status_root/training.claim.json path after the patch scope ends."
+}

@@ -86,7 +86,9 @@ into the test's temporary fixture. A consumed production claim is immutable
 historical evidence and must not make a hermetic Gate-D test fail or pass by
 accident. The first pinned-host suite exposed one assertion still pointing at
 the real P204 claim path; correct that fixture binding and rerun the complete
-suite, while leaving the real claim byte-identical.
+suite, while leaving the real claim byte-identical. Attempt 2 showed the
+assertion also ran after the mock patch scope ended; final test code must assert
+the temporary path directly, independent of patch lifetime.
 
 ### B — Frozen science and evidence integrity
 
