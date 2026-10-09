@@ -1,0 +1,13 @@
+{
+  "task": "Task44",
+  "status": "STOPPED_A2_GATE_BLOCKED",
+  "t0_utc": "2026-10-09T16:18:50Z",
+  "stopped_utc": "2026-10-09T16:34:39Z",
+  "runner": null,
+  "closeout": "../TASK44_CLOSEOUT.md",
+  "ready_attestation": false,
+  "model_claim": false,
+  "training_authorized_or_started": false,
+  "endpoint_authorized_or_started": false,
+  "retry_or_resume": false
+}

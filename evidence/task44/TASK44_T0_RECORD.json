@@ -1,0 +1,23 @@
+{
+  "task": "Task44 GRPO production contract repair and single sync diagnostic",
+  "t0_utc": "2026-10-09T16:18:50Z",
+  "taskbook_path": "/Users/yaowenjia/Documents/读研/实习/outputs/2026-09-28_weekly_experiment_design/44_GRPO生产合同修复与单次同步诊断授权.md",
+  "taskbook_sha256": "cdd380a08da28db9e4ae90c97bd0978c6e09e62c65e43307b9348d802e569e3b",
+  "authoritative_main_sha256": "c4071aa808081a857a6b645006bb60e68add0d0e",
+  "task43_evidence_commit": "e27acb868638e9778e2b9453dcd080426535d6f2",
+  "local_branch": "codex/task44-grpo-production-contract",
+  "server": "lh4090-node031",
+  "server_snapshot_utc": "2026-10-09T16:18:58Z",
+  "server_free_bytes_t0": 1110787747840,
+  "disk_guard_bytes": 1000000000000,
+  "gpu_memory_used_mib_t0": [0, 0, 0, 0, 0, 0, 0, 0],
+  "compute_app_pids_t0": [],
+  "task44_root": "/mnt/data/ywj/formal_v23_task44_grpo_production_contract_20261009T161850Z",
+  "stage_a_deadline_utc": "2026-10-09T17:18:50Z",
+  "latest_stage_b_start_utc": "2026-10-09T17:48:50Z",
+  "task_wall_deadline_utc": "2026-10-09T18:48:50Z",
+  "inherited_absolute_deadline_utc": "2026-10-10T03:29:20Z",
+  "training_authorized": false,
+  "endpoint_authorized": false,
+  "retry_or_resume_authorized": false
+}

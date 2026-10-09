@@ -1,0 +1,41 @@
+{
+  "status": "TASK44_A2_BLOCKED_NO_TEMPERATURE_MATCHED_SCORING_OR_SYNC_RECEIPT",
+  "frozen_input_sha256": "fde193e8322eae13ac10c6c668a3c4584bee5c297f40fc680a017fe956559115",
+  "frozen_rows": 16,
+  "row_internal_integrity": "PASS",
+  "row_checks": [
+    "prompt_token_ids + response_token_ids exactly equal sequence_token_ids",
+    "canonical list hashes match all saved IDs and masks",
+    "binary loss-mask count and old-logprob lengths are internally aligned",
+    "active old log-probs are finite and masked entries are null"
+  ],
+  "historical_vllm_sampled_response_token_ids_persisted": false,
+  "historical_sampler_to_trainer_response_identity": "UNKNOWN; stored trainer-side rows do not prove the original vLLM sampled token IDs",
+  "position_ids_and_attention_mask_saved_in_frozen_json": false,
+  "task36_policy_temperature": 0.7,
+  "pinned_vllm_version": "0.9.2",
+  "pinned_prompt_logprob_path": {
+    "operation": "GPUModelRunner._get_prompt_logprobs_dict computes raw model logits then sampler.compute_logprobs(logits)",
+    "sampler_compute_logprobs": "logits.log_softmax(dim=-1, dtype=torch.float32)",
+    "temperature_applied": false,
+    "score_matches_task36_temperature_0_7": false,
+    "standard_sampling_params_min_max_tokens": 1,
+    "zero-decode-fixed-score-path-qualified": false
+  },
+  "skyrl_score_transport": {
+    "inference_output_schema": ["responses", "stop_reasons"],
+    "prompt_logprobs_preserved_by_pinned_wrapper": false
+  },
+  "weight_sync": {
+    "sender_path": "FSDP DTensor full_tensor -> generator dtype -> broadcast/update_named_weight",
+    "receiver": "vLLM WorkerWrap.update_weight -> model_runner.model.load_weights",
+    "actual_receiver_digest_or_version_receipt": false,
+    "sender_validates_receiver_receipt": false
+  },
+  "a2_disposition": "FAIL_CLOSED",
+  "a3_launcher_equivalent_ready": "NOT_RUN; prohibited because A2 is incomplete",
+  "model_generation_optimizer_critic_teacher_endpoint_counts": 0,
+  "cuda_initialized": false,
+  "ready_attestation_created": false,
+  "model_claim_created": false
+}

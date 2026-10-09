@@ -1,0 +1,34 @@
+{
+  "observed_utc": "2026-10-09T16:34:39Z",
+  "host": "lh4090-node031",
+  "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0],
+  "gpu_utilization_percent": [0, 0, 0, 0, 0, 0, 0, 1],
+  "compute_app_pids": [],
+  "task44_task04_python_processes": [],
+  "task44_status_before_closeout": {
+    "task": "Task44",
+    "status": "ACTIVE",
+    "t0_utc": "2026-10-09T16:18:50Z",
+    "runner": "Codex current execution"
+  },
+  "task44_root_files_before_closeout": [
+    "evidence/task44/cpu/test_task44_fsdp2_clip_gloo.py",
+    "status/TASK44_SINGLE_INSTANCE.json",
+    "status/TASK44_T0_RECORD.json"
+  ],
+  "mnt_data_free_bytes": 1110787682304,
+  "reservation_bytes": 2147483648,
+  "projected_free_bytes": 1108640198656,
+  "guard_bytes": 1000000000000,
+  "projected_margin_above_guard_bytes": 108640198656,
+  "running_external_containers_observed": ["vllm", "verl"],
+  "external_containers_touched": false,
+  "model_loads": 0,
+  "generation_calls": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "evaluation_trajectories": 0,
+  "ready_attestation": false,
+  "model_claim": false
+}

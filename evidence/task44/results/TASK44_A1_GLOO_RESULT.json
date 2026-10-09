@@ -1,0 +1,44 @@
+{
+  "status": "TASK44_A1_GLOO_PRODUCTION_CLIP_PASS",
+  "completed_before_utc": "2026-10-09T16:26:07Z",
+  "host": "lh4090-node031",
+  "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "torch_version": "2.7.0+cu128",
+  "process_group_backend": "gloo",
+  "world_size": 4,
+  "pinned_helper_sha256": "407d13b497c8efcb257d87489136dba085a9a9fb4585f8e377a452a3b5ede288",
+  "helper_path": "/mnt/data/ywj/formal_v23_task36_same_temperature_20261008T150239Z/skyrl/skyrl_train/distributed/fsdp_utils.py",
+  "canonical_oracle": "independent Python FP64 values; rtol=1e-8 atol=1e-10",
+  "production_fp32_postclip_tolerance": "rtol=1e-5 atol=1e-7, pre-frozen from Task44",
+  "cases": [
+    "pure Shard on 1D mesh",
+    "pure Replicate on 1D mesh",
+    "Shard then Replicate on 2D mesh",
+    "Replicate then Shard on 2D mesh",
+    "Shard on both 2D mesh dimensions",
+    "uneven 10-element Shard across 4 ranks"
+  ],
+  "missing_grad_parameter": "ignored by the actual production helper in every case",
+  "partial_placement": "explicitly refused by the diagnostic canonical-statistics path",
+  "representative_output": [
+    "PASS pure_shard preclip=9.3139680051 postclip=0.99999981583",
+    "PASS pure_replicate preclip=9.3139680051 postclip=0.999999892634",
+    "PASS mixed_shard_replicate preclip=9.3139680051 postclip=0.999999861575",
+    "PASS mixed_replicate_shard preclip=9.3139680051 postclip=0.999999861575",
+    "PASS multidim_shard preclip=9.3139680051 postclip=0.99999981583",
+    "PASS uneven_shard preclip=10.8864881849 postclip=0.999999828675",
+    "PASS partial_placement_explicitly_refused",
+    "TASK44_A1_GLOO_PRODUCTION_CLIP_PASS cases=6 partial=explicit-refusal cuda_initialized=false"
+  ],
+  "cuda_initialized": false,
+  "qwen_model_loads": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "endpoint_trajectories": 0,
+  "notes": [
+    "Two initial test-oracle iterations failed before this pass: first ignored PyTorch's 1e-6 clip denominator epsilon; second used an unnecessarily strict post-clip comparison tolerance. The harness was corrected from the pinned helper semantics and the final Gloo run passed.",
+    "The only runtime patch replaced torch.cuda.current_device with CPU device selection for this CPU/Gloo test; the pinned clipping implementation and DTensor objects were exercised directly."
+  ]
+}
