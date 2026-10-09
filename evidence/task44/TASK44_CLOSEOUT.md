@@ -75,6 +75,6 @@ At `2026-10-09T16:34:39Z`, a second read-only check confirmed:
 - No Task44/Task04 Python runner was found. The Task44 root contained only its status/T0 records and the uploaded CPU/Gloo test; no READY, claim, run output, or endpoint artifact existed.
 - `/mnt/data` remained at `1,110,787,682,304` bytes free. With the unchanged 2 GiB reservation, projected free was `1,108,640,198,656` bytes, `108,640,198,656` above the guard.
 - Docker listed `vllm` and `verl` containers as running. They were not entered, stopped, or modified; no GPU compute PID was present.
-- The remote single-instance record still showed the initial `ACTIVE` state at this observation. The closeout upload preserves that exact initial record separately and replaces the current status with `STOPPED_A2_GATE_BLOCKED`; no model authorization or claim is created.
+- The remote single-instance record still showed the initial `ACTIVE` state at this observation. Its exact original bytes were first copied to `status/TASK44_SINGLE_INSTANCE_INITIAL.json` (SHA256 `bbc88debd2665c3e152291f9e886c8762f30a64225a4b39c03221ae67cff8c09`); only then was the current status replaced with `STOPPED_A2_GATE_BLOCKED`. No model authorization or claim is created.
 
 This confirmation does not reopen A2 or authorize B. Model-related counters remain zero.

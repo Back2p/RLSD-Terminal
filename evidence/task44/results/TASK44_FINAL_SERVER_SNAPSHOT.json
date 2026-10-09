@@ -11,6 +11,8 @@
     "t0_utc": "2026-10-09T16:18:50Z",
     "runner": "Codex current execution"
   },
+  "initial_remote_status_preserved_sha256": "bbc88debd2665c3e152291f9e886c8762f30a64225a4b39c03221ae67cff8c09",
+  "initial_remote_status_byte_identical_copy": true,
   "task44_root_files_before_closeout": [
     "evidence/task44/cpu/test_task44_fsdp2_clip_gloo.py",
     "status/TASK44_SINGLE_INSTANCE.json",
