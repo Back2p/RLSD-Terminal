@@ -1,7 +1,7 @@
 {
   "task": 42,
   "status": "TASK42_CLOSED_DIAGNOSTIC_ONLY_NO_TRAIN_STAGE_B_HARD_STOP",
-  "closeout_utc": "2026-10-09T14:22:08Z",
+  "closeout_utc": "2026-10-09T14:24:52Z",
   "github_main_baseline": "ccfc5cb474f75bc7c07d419425455372ba0b793e",
   "taskbook_sha256": "02bee871239726de070ee3b0c85de85ac84d1ed6cf07b4e1f257f2662ec24f7c",
   "task42_root": "/mnt/data/ywj/formal_v23_task42_grpo_contract_20261009T132920Z",
@@ -11,7 +11,7 @@
     "C": "NOT_ENTERED",
     "D": "NOT_ENTERED",
     "E": "NOT_ENTERED",
-    "F": "EVIDENCE_SUMMARY_PREPARED"
+    "F": "EVIDENCE_COMMITTED_REVERSE_VERIFIED"
   },
   "claims_created": [],
   "model_activity": {

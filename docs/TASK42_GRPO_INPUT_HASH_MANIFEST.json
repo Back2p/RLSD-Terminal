@@ -9,8 +9,7 @@
     "stageB/smoke_001/TASK42_GPU_MAPPING_SMOKE.json": "22eb7dabdfed2e5e84a283c6a365f74c9345df26465ecd8e67f69e64e7380fe0",
     "stageB/smoke_002/TASK42_GPU_MAPPING_SMOKE.json": "f42acdb9a481994aefda0a1bb1189c30d0d26cc7d24101ef3141b59fe526f450",
     "stageB/smoke_003/TASK42_GPU_MAPPING_SMOKE.json": "49a2c34d8982ac8b1b754f9e52557f3db475575e0cc78f3db32e4ed305e7c605",
-    "stageB/worker_hook_events.jsonl": "ad13ec1802a07ca989a0405dc2d80620327b32106e016003df5b8c9c76765073",
-    "stageA/TASK42_STATIC_DEVICE_AUDIT_R4_SHA256": "966a60fefe321d03d65f03119359f0fad8b859d5a4ca88fbb86c5d97819d763b"
+    "stageB/worker_hook_events.jsonl": "ad13ec1802a07ca989a0405dc2d80620327b32106e016003df5b8c9c76765073"
   },
   "frozen_task36_inputs_from_stage_a_audit": {
     "config_sha256": "4d4e2abffc76f124450dbd742ee2df584d9a4699c7db056d2f17c7062edb7e3a",
