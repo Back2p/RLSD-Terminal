@@ -1,0 +1,41 @@
+{
+  "status": "TASK41_FAIL_CLOSED_EVIDENCE_SEAL",
+  "github_main_baseline": "ff0b7d9c29677f00e2ee6d634c2b17c5460ed285",
+  "remote_root": "/mnt/data/ywj/formal_v23_task41_grpo_contract_20261009T125721Z",
+  "taskbook_sha256": "ffbcd1c11b64f47efca23e72fea25aa58dfbb632b97aad6be16d0b0845ba227b",
+  "artifacts": {
+    "TASK41_SUMMARY.md": "a2d446d02a612e191af7344bab52cf4edbea247b46deb92000534491ea43e4eb",
+    "CLOSEOUT.json": "408e7fb46b4e0d8acdaa39318de617caee98f8ca14ab93ca12d0d9a1fb760c18",
+    "DIAGNOSTIC_ROWS.json": "d94e1985d5a20f6b7590fd2d299277c5ed56c2d42328adcdce0e6862895b6600"
+  },
+  "remote_evidence": {
+    "TASK41_AUTHORIZATION.md": "ffbcd1c11b64f47efca23e72fea25aa58dfbb632b97aad6be16d0b0845ba227b",
+    "TASK41_T0_RECORD.md": "9360b07771ec8e609f28c811064ab9515cefba9d5162000846a4e537958953ed",
+    "READY_TO_DIAGNOSE.json": "9786919b2a77bd16410b3cbd1d4bf13625bfbb1840f69493a8fe8057866a9feb",
+    "PRELAUNCH_DIAGNOSTIC_AUDIT.json": "2ffea3b85c7cc260f2481caed9edd7eef3d5c2f1d3f2f3a5db24b49f87e9eee8",
+    "COMPUTE_CLAIM.json": "748546a3cdeffb0a3711d3132b7951a2010d1d69d8595e79e0037cb515bd4424",
+    "EXIT.json": "d37700a13a900e96fe29a30a540f89d5480df15c1b730510ecaf777b05bf3d32",
+    "worker.log": "061d22cad6a53ad837bd0da963ead79492bb99a5582eedf103b440127b98f324",
+    "stageB_first_mixed_batch.json": "fde193e8322eae13ac10c6c668a3c4584bee5c297f40fc680a017fe956559115",
+    "config.json": "f5b220850d22a1c458de633e79a12e252716d44172dfc00fa22bfa25775e8035",
+    "RAY_CPU_BOOTSTRAP.json": "d567dbb0a83369a04a213bfb5d6e684eca16a082a137352c2dd1f805c3f44685",
+    "REFERENCE_COPY_MANIFEST.json": "f0e3472ecd83e1d2a0bff181fadfa4ea5431b37d680647064221987bd26adbb9",
+    "task41_prelaunch_diagnostic_audit.py": "bff634afff8fe8167253cc65066566ba18a3750d8bcdd5b9d515fcc2725ef1a4"
+  },
+  "immutable_task40": {
+    "claim_sha256": "fe460b53c163822d362144b67e3b3eb349cd2fb98a289070f8bcfd9a8cb64ece",
+    "exit_sha256": "5ebc41052213dd902daf33d35d870c12cbab7d0b862f4aa2227d3902863c5a14"
+  },
+  "model_activity": {
+    "model_load_attempted": true,
+    "full_model_stack_initialized": false,
+    "policy_forward_rows": 0,
+    "reference_forward_rows": 0,
+    "inference_scoring_rows": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "endpoint_evaluations": 0
+  }
+}

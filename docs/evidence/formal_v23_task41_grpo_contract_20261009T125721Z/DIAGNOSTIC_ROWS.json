@@ -1,0 +1,14 @@
+{
+  "status": "NOT_PRODUCED",
+  "expected_frozen_rows": 16,
+  "observed_diagnostic_rows": 0,
+  "reason": "The sole Task41 GPU session failed during trainer.build_models -> TurnCreditPolicyWorker.init_model -> fsdp2_load_full_state_dict before reaching the first planned policy/reference forward, weight-sync audit, or optimizer update. No row-level probability, gradient, or synchronization values were produced.",
+  "claim_sha256": "748546a3cdeffb0a3711d3132b7951a2010d1d69d8595e79e0037cb515bd4424",
+  "exit_sha256": "d37700a13a900e96fe29a30a540f89d5480df15c1b730510ecaf777b05bf3d32",
+  "model_forwards": 0,
+  "generation_requests": 0,
+  "optimizer_updates": 0,
+  "critic_calls": 0,
+  "teacher_forwards": 0,
+  "endpoint_evaluations": 0
+}
