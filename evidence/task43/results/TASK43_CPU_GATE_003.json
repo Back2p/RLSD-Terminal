@@ -1,0 +1,50 @@
+{
+  "created_utc": "2026-10-09T15:32:14.208637+00:00",
+  "critic_calls": 0,
+  "cuda_current_device_queries": 0,
+  "cuda_tensor_allocations": 0,
+  "errors": 0,
+  "evaluation_trajectories": 0,
+  "exception": null,
+  "failures": 0,
+  "generation": 0,
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "pinned_api_modules": {
+    "ray.actor": {
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/ray/actor.py",
+      "sha256": "f40b7a89fbc6dc19c98e78f653d8a18c822c0a4a37a0b57ffa36a380cb779691"
+    },
+    "vllm.executor.ray_distributed_executor": {
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/executor/ray_distributed_executor.py",
+      "sha256": "6e4de9d10d61ccf7091f91f6fc112da1f85969af7136522dcd09b24bd3bd5ef4"
+    },
+    "vllm.executor.ray_utils": {
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/executor/ray_utils.py",
+      "sha256": "aec6afff3f5c6672881b3dfb927a76614b71dd386d60074ff39b261b6cb6d5de"
+    },
+    "vllm.worker.worker": {
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/worker/worker.py",
+      "sha256": "87de3a2c8fdc6b5af583e69bb4094cf364b5f53e0af23ffb40f908948b586605"
+    },
+    "vllm.worker.worker_base": {
+      "path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/worker/worker_base.py",
+      "sha256": "8ddb5d1c188b406498dce663c0ad95bd47c3c7ee0da8e88d65a72819f0978580"
+    }
+  },
+  "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "ray_init_calls": 0,
+  "ray_process_scan": {
+    "returncode": 1,
+    "state": "EMPTY",
+    "stderr": "",
+    "stdout": ""
+  },
+  "status": "PASS",
+  "teacher_forwards": 0,
+  "test_output": "test_malformed_pid_is_failure (test_task43_harness.ProcessScanContractTests.test_malformed_pid_is_failure) ... ok\ntest_nonempty_stderr_is_never_silently_accepted (test_task43_harness.ProcessScanContractTests.test_nonempty_stderr_is_never_silently_accepted) ... ok\ntest_other_nonzero_is_failure (test_task43_harness.ProcessScanContractTests.test_other_nonzero_is_failure) ... ok\ntest_rc0_empty_is_ambiguous_not_idle (test_task43_harness.ProcessScanContractTests.test_rc0_empty_is_ambiguous_not_idle) ... ok\ntest_rc0_with_pid_is_present (test_task43_harness.ProcessScanContractTests.test_rc0_with_pid_is_present) ... ok\ntest_rc1_with_empty_streams_is_the_only_no_match (test_task43_harness.ProcessScanContractTests.test_rc1_with_empty_streams_is_the_only_no_match) ... ok\ntest_timeout_is_failure (test_task43_harness.ProcessScanContractTests.test_timeout_is_failure) ... ok\ntest_common_helper_passes_and_projects_actual_guard (test_task43_harness.SharedPreflightTests.test_common_helper_passes_and_projects_actual_guard) ... ok\ntest_config_hash_mismatch_blocks_before_resource_gate (test_task43_harness.SharedPreflightTests.test_config_hash_mismatch_blocks_before_resource_gate) ... ok\ntest_exact_guard_boundary_passes_and_one_byte_below_fails (test_task43_harness.SharedPreflightTests.test_exact_guard_boundary_passes_and_one_byte_below_fails) ... ok\ntest_external_compute_pid_blocks (test_task43_harness.SharedPreflightTests.test_external_compute_pid_blocks) ... ok\ntest_frozen_input_hash_is_bound_and_reported (test_task43_harness.SharedPreflightTests.test_frozen_input_hash_is_bound_and_reported) ... ok\ntest_frozen_input_hash_mismatch_blocks_before_resource_gate (test_task43_harness.SharedPreflightTests.test_frozen_input_hash_mismatch_blocks_before_resource_gate) ... ok\ntest_ray_service_blocks (test_task43_harness.SharedPreflightTests.test_ray_service_blocks) ... ok\ntest_duplicate_owned_pid_set_is_rejected (test_task43_harness.ShutdownWaitTests.test_duplicate_owned_pid_set_is_rejected) ... ok\ntest_timeout_preserves_remaining_pids_without_signalling (test_task43_harness.ShutdownWaitTests.test_timeout_preserves_remaining_pids_without_signalling) ... ok\ntest_unowned_compute_pid_fails_immediately (test_task43_harness.ShutdownWaitTests.test_unowned_compute_pid_fails_immediately) ... ok\ntest_waits_for_recorded_workers_to_exit_naturally (test_task43_harness.ShutdownWaitTests.test_waits_for_recorded_workers_to_exit_naturally) ... ok\ntest_actual_ray_executor_dispatch_passes_whole_table_without_handle_rank_access (test_task43_pinned_vllm_contract.PinnedVLLMWorkerRoutingTests.test_actual_ray_executor_dispatch_passes_whole_table_without_handle_rank_access) ... ok\ntest_real_pinned_worker_init_indexes_full_kwargs_by_internal_rpc_rank (test_task43_pinned_vllm_contract.PinnedVLLMWorkerRoutingTests.test_real_pinned_worker_init_indexes_full_kwargs_by_internal_rpc_rank) ... ok\ntest_real_task36_vllm_config_build_selects_executor_without_starting_it (test_task43_pinned_vllm_contract.PinnedVLLMWorkerRoutingTests.test_real_task36_vllm_config_build_selects_executor_without_starting_it) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 15.476s\n\nOK\n",
+  "tests_run": 21,
+  "torch_cuda_initialized_after": false,
+  "torch_cuda_initialized_before": false,
+  "torch_version": "2.7.0+cu128"
+}

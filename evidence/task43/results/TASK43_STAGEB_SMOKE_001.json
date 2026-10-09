@@ -1,0 +1,2072 @@
+{
+  "created_utc": "2026-10-09T15:25:46.194701+00:00",
+  "critic_calls": 0,
+  "driver_exception": null,
+  "elapsed_seconds_including_driver": 59.338,
+  "evaluation_trajectories": 0,
+  "failure_reasons": [
+    "TASK43_COMPUTE_PID_REMAINS_AFTER_SHUTDOWN"
+  ],
+  "generation": 0,
+  "load_model_barriers": [
+    {
+      "component": "vllm_executor",
+      "generation": 0,
+      "model_load_dispatch": false,
+      "phase": "LOAD_MODEL_INTERCEPTED_BEFORE_DISPATCH"
+    }
+  ],
+  "model_calls": 0,
+  "model_weight_loads": 0,
+  "optimizer_updates": 0,
+  "own_compute_pids": [
+    2765888,
+    2766145,
+    2766147,
+    2766148,
+    2766873,
+    2767094,
+    2767096,
+    2767097,
+    2768132,
+    2768133,
+    2768134,
+    2768135
+  ],
+  "phase_events": [
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2765506,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:24:54.879495+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2765888,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:24:59.912409+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "0",
+      "event": "before_init_worker_process_group",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2765888,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:24:59.994672+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2766145,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:04.944371+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2766148,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:04.965121+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "1",
+      "event": "before_init_worker_process_group",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2766145,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:05.007562+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "2",
+      "event": "before_init_worker_process_group",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2766148,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:05.054735+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "1",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2766145,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:05.308177+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "2",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2766148,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:05.374298+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2766147,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:05.642976+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "3",
+      "event": "before_init_worker_process_group",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2766147,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:05.709215+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "3",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2766147,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:05.970864+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "0",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2765888,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.060741+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "0",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2765888,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.073159+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "1",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2766145,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.073242+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "3",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2766147,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.073378+00:00"
+    },
+    {
+      "component": "policy",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "2",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2766148,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.073484+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "policy",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "0",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "pid": 2765888,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.561194+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "policy",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "2",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "pid": 2766148,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.561278+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "policy",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "1",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "pid": 2766145,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.594984+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "policy",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "3",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "pid": 2766147,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "policy",
+      "utc": "2026-10-09T15:25:06.612446+00:00"
+    },
+    {
+      "event": "policy_probe_completed",
+      "rows": [
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "0",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 0,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "pid": 2765888,
+            "rank": 0,
+            "ray_gpu_ids": [
+              0.0
+            ],
+            "role": "policy"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "0",
+            "local_rank": 0,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2765888,
+            "rank": 0,
+            "ray_gpu_ids": [
+              0.0
+            ],
+            "role": "policy"
+          },
+          "mesh_rank_dim0": 0,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "0",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 0,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2765888,
+            "rank": 0,
+            "ray_gpu_ids": [
+              0.0
+            ],
+            "role": "policy"
+          }
+        },
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "1",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 1,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+            "pid": 2766145,
+            "rank": 1,
+            "ray_gpu_ids": [
+              1.0
+            ],
+            "role": "policy"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "1",
+            "local_rank": 1,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2766145,
+            "rank": 1,
+            "ray_gpu_ids": [
+              1.0
+            ],
+            "role": "policy"
+          },
+          "mesh_rank_dim0": 1,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "1",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 1,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2766145,
+            "rank": 1,
+            "ray_gpu_ids": [
+              1.0
+            ],
+            "role": "policy"
+          }
+        },
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "2",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 2,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+            "pid": 2766148,
+            "rank": 2,
+            "ray_gpu_ids": [
+              2.0
+            ],
+            "role": "policy"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "2",
+            "local_rank": 2,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2766148,
+            "rank": 2,
+            "ray_gpu_ids": [
+              2.0
+            ],
+            "role": "policy"
+          },
+          "mesh_rank_dim0": 2,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "2",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 2,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2766148,
+            "rank": 2,
+            "ray_gpu_ids": [
+              2.0
+            ],
+            "role": "policy"
+          }
+        },
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "3",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 3,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "73ef710e-5c90-9bda-cd02-40f0295154ec",
+            "pid": 2766147,
+            "rank": 3,
+            "ray_gpu_ids": [
+              3.0
+            ],
+            "role": "policy"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "3",
+            "local_rank": 3,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2766147,
+            "rank": 3,
+            "ray_gpu_ids": [
+              3.0
+            ],
+            "role": "policy"
+          },
+          "mesh_rank_dim0": 3,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "3",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 3,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2766147,
+            "rank": 3,
+            "ray_gpu_ids": [
+              3.0
+            ],
+            "role": "policy"
+          }
+        }
+      ],
+      "utc": "2026-10-09T15:25:06.614497+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2766873,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:11.675574+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "0",
+      "event": "before_init_worker_process_group",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2766873,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:11.783571+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2767094,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:17.008289+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2767097,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:17.051188+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "2",
+      "event": "before_init_worker_process_group",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2767094,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.094656+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "3",
+      "event": "before_init_worker_process_group",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2767097,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.106964+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2767096,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:17.147286+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "1",
+      "event": "before_init_worker_process_group",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "phase": "pre_process_group",
+      "pid": 2767096,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.195313+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "2",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2767094,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.396202+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "3",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2767097,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.447277+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "0",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2766873,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.572789+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "1",
+      "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+      "event": "after_init_worker_process_group",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "phase": "after_process_group",
+      "pid": 2767096,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.578750+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "0",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2766873,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.589634+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "1",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2767096,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.589679+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "2",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2767094,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.589717+00:00"
+    },
+    {
+      "component": "reference",
+      "cuda_initialized": false,
+      "cuda_visible_devices": "3",
+      "event": "before_FSDPStrategy.setup_distributed",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "phase": "pre_strategy",
+      "pid": 2767097,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:17.590215+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "reference",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "3",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 3,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "pid": 2767097,
+      "rank": 3,
+      "ray_gpu_ids": [
+        3.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:18.127862+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "reference",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "2",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 2,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "pid": 2767094,
+      "rank": 2,
+      "ray_gpu_ids": [
+        2.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:18.149205+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "reference",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "0",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 0,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "pid": 2766873,
+      "rank": 0,
+      "ray_gpu_ids": [
+        0.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:18.149459+00:00"
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "reference",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "1",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "event": "after_FSDPStrategy.setup_distributed",
+      "local_rank": 1,
+      "local_rank_env": "0",
+      "logical_device": 0,
+      "phase": "after_strategy",
+      "physical_uuid_from_torch": "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "pid": 2767096,
+      "rank": 1,
+      "ray_gpu_ids": [
+        1.0
+      ],
+      "role": "reference",
+      "utc": "2026-10-09T15:25:18.178798+00:00"
+    },
+    {
+      "event": "reference_probe_completed",
+      "rows": [
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "0",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 0,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "pid": 2766873,
+            "rank": 0,
+            "ray_gpu_ids": [
+              0.0
+            ],
+            "role": "reference"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "0",
+            "local_rank": 0,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2766873,
+            "rank": 0,
+            "ray_gpu_ids": [
+              0.0
+            ],
+            "role": "reference"
+          },
+          "mesh_rank_dim0": 0,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "0",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 0,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2766873,
+            "rank": 0,
+            "ray_gpu_ids": [
+              0.0
+            ],
+            "role": "reference"
+          }
+        },
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "1",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 1,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+            "pid": 2767096,
+            "rank": 1,
+            "ray_gpu_ids": [
+              1.0
+            ],
+            "role": "reference"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "1",
+            "local_rank": 1,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2767096,
+            "rank": 1,
+            "ray_gpu_ids": [
+              1.0
+            ],
+            "role": "reference"
+          },
+          "mesh_rank_dim0": 1,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "1",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 1,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2767096,
+            "rank": 1,
+            "ray_gpu_ids": [
+              1.0
+            ],
+            "role": "reference"
+          }
+        },
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "2",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 2,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+            "pid": 2767094,
+            "rank": 2,
+            "ray_gpu_ids": [
+              2.0
+            ],
+            "role": "reference"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "2",
+            "local_rank": 2,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2767094,
+            "rank": 2,
+            "ray_gpu_ids": [
+              2.0
+            ],
+            "role": "reference"
+          },
+          "mesh_rank_dim0": 2,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "2",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 2,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2767094,
+            "rank": 2,
+            "ray_gpu_ids": [
+              2.0
+            ],
+            "role": "reference"
+          }
+        },
+        {
+          "after": {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_visible_devices": "3",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 3,
+            "local_rank_env": "0",
+            "logical_device": 0,
+            "phase": "after_strategy",
+            "physical_uuid_from_torch": "73ef710e-5c90-9bda-cd02-40f0295154ec",
+            "pid": 2767097,
+            "rank": 3,
+            "ray_gpu_ids": [
+              3.0
+            ],
+            "role": "reference"
+          },
+          "initial": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "3",
+            "local_rank": 3,
+            "local_rank_env": "0",
+            "phase": "pre_strategy",
+            "pid": 2767097,
+            "rank": 3,
+            "ray_gpu_ids": [
+              3.0
+            ],
+            "role": "reference"
+          },
+          "mesh_rank_dim0": 3,
+          "mesh_shape": [
+            4
+          ],
+          "process_group_init": {
+            "cuda_initialized": false,
+            "cuda_visible_devices": "3",
+            "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+            "local_rank": 3,
+            "local_rank_env": "0",
+            "phase": "after_process_group",
+            "pid": 2767097,
+            "rank": 3,
+            "ray_gpu_ids": [
+              3.0
+            ],
+            "role": "reference"
+          }
+        }
+      ],
+      "utc": "2026-10-09T15:25:18.180851+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2767799,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:23.606897+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2768135,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:36.723687+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2768132,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:36.925558+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2768134,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:37.115643+00:00"
+    },
+    {
+      "component": "ray_worker_setup_hook",
+      "cuda_initialized_after_task40_hook": false,
+      "cuda_initialized_before_hook": false,
+      "cuda_visible_devices": null,
+      "pid": 2768133,
+      "torch_preimported": false,
+      "utc": "2026-10-09T15:25:37.219768+00:00"
+    },
+    {
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "local_rank": 0,
+      "local_rank_env": null,
+      "phase": "before_init_device",
+      "pid": 2768132,
+      "rank": 0,
+      "ray_gpu_ids": [
+        4.0
+      ],
+      "rpc_rank": 0
+    },
+    {
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "local_rank": 1,
+      "local_rank_env": null,
+      "phase": "before_init_device",
+      "pid": 2768134,
+      "rank": 1,
+      "ray_gpu_ids": [
+        5.0
+      ],
+      "rpc_rank": 1
+    },
+    {
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "local_rank": 2,
+      "local_rank_env": null,
+      "phase": "before_init_device",
+      "pid": 2768135,
+      "rank": 2,
+      "ray_gpu_ids": [
+        6.0
+      ],
+      "rpc_rank": 2
+    },
+    {
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "local_rank": 3,
+      "local_rank_env": null,
+      "phase": "before_init_device",
+      "pid": 2768133,
+      "rank": 3,
+      "ray_gpu_ids": [
+        7.0
+      ],
+      "rpc_rank": 3
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_initialized_after": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "local_rank": 1,
+      "local_rank_env": null,
+      "logical_device": 1,
+      "phase": "after_init_device",
+      "physical_uuid": "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "physical_uuid_from_torch": "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "pid": 2768134,
+      "rank": 1,
+      "ray_gpu_ids": [
+        5.0
+      ],
+      "rpc_rank": 1
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_initialized_after": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "local_rank": 2,
+      "local_rank_env": null,
+      "logical_device": 2,
+      "phase": "after_init_device",
+      "physical_uuid": "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "physical_uuid_from_torch": "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "pid": 2768135,
+      "rank": 2,
+      "ray_gpu_ids": [
+        6.0
+      ],
+      "rpc_rank": 2
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_initialized_after": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "local_rank": 3,
+      "local_rank_env": null,
+      "logical_device": 3,
+      "phase": "after_init_device",
+      "physical_uuid": "5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "physical_uuid_from_torch": "5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "pid": 2768133,
+      "rank": 3,
+      "ray_gpu_ids": [
+        7.0
+      ],
+      "rpc_rank": 3
+    },
+    {
+      "bounded_tensor_bytes": 16777216,
+      "component": "vllm_worker",
+      "cuda_initialized": true,
+      "cuda_initialized_after": true,
+      "cuda_visible_devices": "4,5,6,7",
+      "device_name": "NVIDIA GeForce RTX 4090",
+      "local_rank": 0,
+      "local_rank_env": null,
+      "logical_device": 0,
+      "phase": "after_init_device",
+      "physical_uuid": "c864a3c2-62de-9294-0351-07ac36735d4f",
+      "physical_uuid_from_torch": "c864a3c2-62de-9294-0351-07ac36735d4f",
+      "pid": 2768132,
+      "rank": 0,
+      "ray_gpu_ids": [
+        4.0
+      ],
+      "rpc_rank": 0
+    },
+    {
+      "component": "vllm_executor",
+      "generation": 0,
+      "model_load_dispatch": false,
+      "phase": "LOAD_MODEL_INTERCEPTED_BEFORE_DISPATCH"
+    },
+    {
+      "cleanup_errors": [],
+      "component": "vllm_executor",
+      "owned_actor_count": 4,
+      "phase": "stopped_before_model_load_and_owned_actors_killed"
+    },
+    {
+      "event": "vllm_tp4_probe_completed",
+      "result": {
+        "parent": {
+          "cuda_visible_devices_after_skyrl_setup": null,
+          "model_load_skipped": true,
+          "pid": 2767799,
+          "ray_gpu_ids": [],
+          "real_skyrl_async_engine_class": "AsyncVLLMInferenceEngine",
+          "vllm_ray_bundle_indices": "0,1,2,3",
+          "vllm_ray_per_worker_gpus": "0.2"
+        },
+        "workers": [
+          {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_initialized_after": true,
+            "cuda_visible_devices": "4,5,6,7",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 0,
+            "local_rank_env": null,
+            "logical_device": 0,
+            "phase": "after_init_device",
+            "physical_uuid": "c864a3c2-62de-9294-0351-07ac36735d4f",
+            "physical_uuid_from_torch": "c864a3c2-62de-9294-0351-07ac36735d4f",
+            "pid": 2768132,
+            "rank": 0,
+            "ray_gpu_ids": [
+              4.0
+            ],
+            "rpc_rank": 0
+          },
+          {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_initialized_after": true,
+            "cuda_visible_devices": "4,5,6,7",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 1,
+            "local_rank_env": null,
+            "logical_device": 1,
+            "phase": "after_init_device",
+            "physical_uuid": "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+            "physical_uuid_from_torch": "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+            "pid": 2768134,
+            "rank": 1,
+            "ray_gpu_ids": [
+              5.0
+            ],
+            "rpc_rank": 1
+          },
+          {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_initialized_after": true,
+            "cuda_visible_devices": "4,5,6,7",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 2,
+            "local_rank_env": null,
+            "logical_device": 2,
+            "phase": "after_init_device",
+            "physical_uuid": "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+            "physical_uuid_from_torch": "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+            "pid": 2768135,
+            "rank": 2,
+            "ray_gpu_ids": [
+              6.0
+            ],
+            "rpc_rank": 2
+          },
+          {
+            "bounded_tensor_bytes": 16777216,
+            "cuda_initialized": true,
+            "cuda_initialized_after": true,
+            "cuda_visible_devices": "4,5,6,7",
+            "device_name": "NVIDIA GeForce RTX 4090",
+            "local_rank": 3,
+            "local_rank_env": null,
+            "logical_device": 3,
+            "phase": "after_init_device",
+            "physical_uuid": "5445fba8-bd1c-f11f-889b-280f85e7859c",
+            "physical_uuid_from_torch": "5445fba8-bd1c-f11f-889b-280f85e7859c",
+            "pid": 2768133,
+            "rank": 3,
+            "ray_gpu_ids": [
+              7.0
+            ],
+            "rpc_rank": 3
+          }
+        ]
+      },
+      "utc": "2026-10-09T15:25:42.309866+00:00"
+    }
+  ],
+  "postflight": null,
+  "postflight_error": {
+    "message": "GPU_MEMORY_NOT_IDLE",
+    "type": "PreflightError"
+  },
+  "preflight_sha256": "6295a46482fe7f56e2fd101ebda27a5c94f1d0370170c837cbd948f0fb5694e2",
+  "role_rows": {
+    "policy": 4,
+    "reference": 4,
+    "vllm_tp4": 4
+  },
+  "role_uuids": {
+    "policy": [
+      "76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "73ef710e-5c90-9bda-cd02-40f0295154ec"
+    ],
+    "reference": [
+      "76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "73ef710e-5c90-9bda-cd02-40f0295154ec"
+    ],
+    "vllm_tp4": [
+      "c864a3c2-62de-9294-0351-07ac36735d4f",
+      "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "5445fba8-bd1c-f11f-889b-280f85e7859c"
+    ]
+  },
+  "status": "FAIL_OR_INCOMPLETE",
+  "task42_driver_raw_result": {
+    "attempt": "smoke_001",
+    "cuda_initialized_in_driver": false,
+    "elapsed_seconds": 56.243,
+    "expected_role_uuid_relation": {
+      "expected": "policy/ref share four physical GPUs; separate TP4 vLLM group uses the other four GPUs",
+      "policy_reference_same_uuid_set": true,
+      "policy_unique_uuid_count": 4,
+      "reference_unique_uuid_count": 4,
+      "union_unique_uuid_count": 8,
+      "vllm_disjoint_from_policy_reference": true,
+      "vllm_unique_uuid_count": 4
+    },
+    "free_bytes_after": 1110789087232,
+    "host": "lh4090-node031",
+    "host_gpus_after": [
+      {
+        "index": 0,
+        "memory_mib": 786,
+        "util_pct": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_mib": 786,
+        "util_pct": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_mib": 786,
+        "util_pct": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_mib": 786,
+        "util_pct": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_mib": 1,
+        "util_pct": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_mib": 1,
+        "util_pct": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_mib": 1,
+        "util_pct": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_mib": 586,
+        "util_pct": 0,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "host_gpus_before": [
+      {
+        "index": 0,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_mib": 0,
+        "util_pct": 0,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "import_bindings": {
+      "config_sha256": "4d4e2abffc76f124450dbd742ee2df584d9a4699c7db056d2f17c7062edb7e3a",
+      "fsdp_worker_module": "/mnt/data/ywj/formal_v23_task36_same_temperature_20261008T150239Z/skyrl/skyrl_train/workers/fsdp/fsdp_worker.py",
+      "skyrl_actor_group_sha256": "d0d3b927c542094156df10dcfa54b07c1c67a06f501b187991d7d03a739fdadc",
+      "skyrl_vllm_engine_module": "/mnt/data/ywj/formal_v23_task36_same_temperature_20261008T150239Z/skyrl/skyrl_train/inference_engines/vllm/vllm_engine.py",
+      "vllm_probe_sha256": "b77c21891d486854edf7c32da28441d1771977d13183dbe57fec4a51796176c8",
+      "worker_module": "/mnt/data/ywj/formal_v23_task36_same_temperature_20261008T150239Z/skyrl/skyrl_train/workers/fsdp/fsdp_worker.py"
+    },
+    "mapping_verdict": "PASS_EXPECTED_POLICY_REF_VLLM_UUID_RELATION",
+    "model_activity": {
+      "critic": 0,
+      "endpoint": 0,
+      "forward_rows": 0,
+      "generation": 0,
+      "optimizer_updates": 0,
+      "qwen_init": 0,
+      "teacher": 0
+    },
+    "own_compute_pids": [
+      2765888,
+      2766145,
+      2766147,
+      2766148,
+      2766873,
+      2767094,
+      2767096,
+      2767097,
+      2768132,
+      2768133,
+      2768134,
+      2768135
+    ],
+    "policy": [
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "0",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 0,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "76a1c4d1-4f62-4d52-081d-0d3406025924",
+          "pid": 2765888,
+          "rank": 0,
+          "ray_gpu_ids": [
+            0.0
+          ],
+          "role": "policy"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "0",
+          "local_rank": 0,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2765888,
+          "rank": 0,
+          "ray_gpu_ids": [
+            0.0
+          ],
+          "role": "policy"
+        },
+        "mesh_rank_dim0": 0,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "0",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 0,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2765888,
+          "rank": 0,
+          "ray_gpu_ids": [
+            0.0
+          ],
+          "role": "policy"
+        }
+      },
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "1",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 1,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+          "pid": 2766145,
+          "rank": 1,
+          "ray_gpu_ids": [
+            1.0
+          ],
+          "role": "policy"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "1",
+          "local_rank": 1,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2766145,
+          "rank": 1,
+          "ray_gpu_ids": [
+            1.0
+          ],
+          "role": "policy"
+        },
+        "mesh_rank_dim0": 1,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "1",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 1,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2766145,
+          "rank": 1,
+          "ray_gpu_ids": [
+            1.0
+          ],
+          "role": "policy"
+        }
+      },
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "2",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 2,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+          "pid": 2766148,
+          "rank": 2,
+          "ray_gpu_ids": [
+            2.0
+          ],
+          "role": "policy"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "2",
+          "local_rank": 2,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2766148,
+          "rank": 2,
+          "ray_gpu_ids": [
+            2.0
+          ],
+          "role": "policy"
+        },
+        "mesh_rank_dim0": 2,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "2",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 2,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2766148,
+          "rank": 2,
+          "ray_gpu_ids": [
+            2.0
+          ],
+          "role": "policy"
+        }
+      },
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "3",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 3,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "73ef710e-5c90-9bda-cd02-40f0295154ec",
+          "pid": 2766147,
+          "rank": 3,
+          "ray_gpu_ids": [
+            3.0
+          ],
+          "role": "policy"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "3",
+          "local_rank": 3,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2766147,
+          "rank": 3,
+          "ray_gpu_ids": [
+            3.0
+          ],
+          "role": "policy"
+        },
+        "mesh_rank_dim0": 3,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "3",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 3,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2766147,
+          "rank": 3,
+          "ray_gpu_ids": [
+            3.0
+          ],
+          "role": "policy"
+        }
+      }
+    ],
+    "post_shutdown_compute_pids": [
+      2765888,
+      2766147,
+      2766148,
+      2766873,
+      2767094,
+      2767096,
+      2767097
+    ],
+    "reference": [
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "0",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 0,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "76a1c4d1-4f62-4d52-081d-0d3406025924",
+          "pid": 2766873,
+          "rank": 0,
+          "ray_gpu_ids": [
+            0.0
+          ],
+          "role": "reference"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "0",
+          "local_rank": 0,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2766873,
+          "rank": 0,
+          "ray_gpu_ids": [
+            0.0
+          ],
+          "role": "reference"
+        },
+        "mesh_rank_dim0": 0,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "0",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 0,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2766873,
+          "rank": 0,
+          "ray_gpu_ids": [
+            0.0
+          ],
+          "role": "reference"
+        }
+      },
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "1",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 1,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+          "pid": 2767096,
+          "rank": 1,
+          "ray_gpu_ids": [
+            1.0
+          ],
+          "role": "reference"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "1",
+          "local_rank": 1,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2767096,
+          "rank": 1,
+          "ray_gpu_ids": [
+            1.0
+          ],
+          "role": "reference"
+        },
+        "mesh_rank_dim0": 1,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "1",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 1,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2767096,
+          "rank": 1,
+          "ray_gpu_ids": [
+            1.0
+          ],
+          "role": "reference"
+        }
+      },
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "2",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 2,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+          "pid": 2767094,
+          "rank": 2,
+          "ray_gpu_ids": [
+            2.0
+          ],
+          "role": "reference"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "2",
+          "local_rank": 2,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2767094,
+          "rank": 2,
+          "ray_gpu_ids": [
+            2.0
+          ],
+          "role": "reference"
+        },
+        "mesh_rank_dim0": 2,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "2",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 2,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2767094,
+          "rank": 2,
+          "ray_gpu_ids": [
+            2.0
+          ],
+          "role": "reference"
+        }
+      },
+      {
+        "after": {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_visible_devices": "3",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 3,
+          "local_rank_env": "0",
+          "logical_device": 0,
+          "phase": "after_strategy",
+          "physical_uuid_from_torch": "73ef710e-5c90-9bda-cd02-40f0295154ec",
+          "pid": 2767097,
+          "rank": 3,
+          "ray_gpu_ids": [
+            3.0
+          ],
+          "role": "reference"
+        },
+        "initial": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "3",
+          "local_rank": 3,
+          "local_rank_env": "0",
+          "phase": "pre_strategy",
+          "pid": 2767097,
+          "rank": 3,
+          "ray_gpu_ids": [
+            3.0
+          ],
+          "role": "reference"
+        },
+        "mesh_rank_dim0": 3,
+        "mesh_shape": [
+          4
+        ],
+        "process_group_init": {
+          "cuda_initialized": false,
+          "cuda_visible_devices": "3",
+          "device_attestation_error": "CUDA_NOT_INITIALIZED_AFTER_PRODUCTION_INIT",
+          "local_rank": 3,
+          "local_rank_env": "0",
+          "phase": "after_process_group",
+          "pid": 2767097,
+          "rank": 3,
+          "ray_gpu_ids": [
+            3.0
+          ],
+          "role": "reference"
+        }
+      }
+    ],
+    "scopes": [
+      "Task36 actual PPORayActorGroup",
+      "Task36 actual init_worker_process_group and device mesh",
+      "Task36 actual FSDPStrategy.setup_distributed",
+      "Task41 task40_hooks.install with Task42 evidence root"
+    ],
+    "status": "PASS_ALL_ROLES",
+    "timeout_seconds": 300,
+    "utc_end": "2026-10-09T15:25:43.100444+00:00",
+    "utc_start": "2026-10-09T15:24:46.857620+00:00",
+    "vllm_tp4": {
+      "parent": {
+        "cuda_visible_devices_after_skyrl_setup": null,
+        "model_load_skipped": true,
+        "pid": 2767799,
+        "ray_gpu_ids": [],
+        "real_skyrl_async_engine_class": "AsyncVLLMInferenceEngine",
+        "vllm_ray_bundle_indices": "0,1,2,3",
+        "vllm_ray_per_worker_gpus": "0.2"
+      },
+      "workers": [
+        {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_initialized_after": true,
+          "cuda_visible_devices": "4,5,6,7",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 0,
+          "local_rank_env": null,
+          "logical_device": 0,
+          "phase": "after_init_device",
+          "physical_uuid": "c864a3c2-62de-9294-0351-07ac36735d4f",
+          "physical_uuid_from_torch": "c864a3c2-62de-9294-0351-07ac36735d4f",
+          "pid": 2768132,
+          "rank": 0,
+          "ray_gpu_ids": [
+            4.0
+          ],
+          "rpc_rank": 0
+        },
+        {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_initialized_after": true,
+          "cuda_visible_devices": "4,5,6,7",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 1,
+          "local_rank_env": null,
+          "logical_device": 1,
+          "phase": "after_init_device",
+          "physical_uuid": "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+          "physical_uuid_from_torch": "218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+          "pid": 2768134,
+          "rank": 1,
+          "ray_gpu_ids": [
+            5.0
+          ],
+          "rpc_rank": 1
+        },
+        {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_initialized_after": true,
+          "cuda_visible_devices": "4,5,6,7",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 2,
+          "local_rank_env": null,
+          "logical_device": 2,
+          "phase": "after_init_device",
+          "physical_uuid": "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+          "physical_uuid_from_torch": "dcc8a9a9-80db-18d6-12fe-535337516dc7",
+          "pid": 2768135,
+          "rank": 2,
+          "ray_gpu_ids": [
+            6.0
+          ],
+          "rpc_rank": 2
+        },
+        {
+          "bounded_tensor_bytes": 16777216,
+          "cuda_initialized": true,
+          "cuda_initialized_after": true,
+          "cuda_visible_devices": "4,5,6,7",
+          "device_name": "NVIDIA GeForce RTX 4090",
+          "local_rank": 3,
+          "local_rank_env": null,
+          "logical_device": 3,
+          "phase": "after_init_device",
+          "physical_uuid": "5445fba8-bd1c-f11f-889b-280f85e7859c",
+          "physical_uuid_from_torch": "5445fba8-bd1c-f11f-889b-280f85e7859c",
+          "pid": 2768133,
+          "rank": 3,
+          "ray_gpu_ids": [
+            7.0
+          ],
+          "rpc_rank": 3
+        }
+      ]
+    }
+  },
+  "task42_driver_raw_result_sha256": "ff9f2ac88729d806388a452fd720c11f598fae1d73fdf7e5d901264b4a16a493",
+  "task42_source_sha256": {
+    "driver": "1427f32a8d14c735f8502cb653d4e9a303b432051163974f848d329238fba6db",
+    "probe": "b77c21891d486854edf7c32da28441d1771977d13183dbe57fec4a51796176c8"
+  },
+  "task43_source_sha256": {
+    "helper": "74238ec80263d1acf9d863bd9ecc4c553cf8c53e129055816a4108bb8b820e02",
+    "smoke": "6bb6e84d946d48725c4691e01ca0cb455385784e9ae8a2d0b7c3d1350b9397df",
+    "vllm_probe": "9b8a0175a293d5d6177d0d992897280b4495cd0bc8c1dd904a204d72624b8979"
+  },
+  "teacher_forwards": 0
+}
