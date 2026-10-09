@@ -1,8 +1,8 @@
 {
-  "observed_utc": "2026-10-09T16:34:39Z",
+  "observed_utc": "2026-10-09T16:41:00Z",
   "host": "lh4090-node031",
   "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0],
-  "gpu_utilization_percent": [0, 0, 0, 0, 0, 0, 0, 1],
+  "gpu_utilization_percent": [0, 0, 0, 0, 0, 0, 0, 2],
   "compute_app_pids": [],
   "task44_task04_python_processes": [],
   "task44_status_before_closeout": {
@@ -13,16 +13,27 @@
   },
   "initial_remote_status_preserved_sha256": "bbc88debd2665c3e152291f9e886c8762f30a64225a4b39c03221ae67cff8c09",
   "initial_remote_status_byte_identical_copy": true,
+  "task44_status_after_closeout": {
+    "task": "Task44",
+    "status": "STOPPED_A2_GATE_BLOCKED",
+    "stopped_utc": "2026-10-09T16:41:00Z",
+    "runner": null,
+    "ready_attestation": false,
+    "model_claim": false,
+    "training_authorized_or_started": false,
+    "endpoint_authorized_or_started": false,
+    "retry_or_resume": false
+  },
   "task44_root_files_before_closeout": [
     "evidence/task44/cpu/test_task44_fsdp2_clip_gloo.py",
     "status/TASK44_SINGLE_INSTANCE.json",
     "status/TASK44_T0_RECORD.json"
   ],
-  "mnt_data_free_bytes": 1110787682304,
+  "mnt_data_free_bytes": 1110786506752,
   "reservation_bytes": 2147483648,
-  "projected_free_bytes": 1108640198656,
+  "projected_free_bytes": 1108639023104,
   "guard_bytes": 1000000000000,
-  "projected_margin_above_guard_bytes": 108640198656,
+  "projected_margin_above_guard_bytes": 108639023104,
   "running_external_containers_observed": ["vllm", "verl"],
   "external_containers_touched": false,
   "model_loads": 0,

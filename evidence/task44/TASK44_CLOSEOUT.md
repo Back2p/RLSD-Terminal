@@ -9,7 +9,8 @@ Status: **STOPPED — A2 did not close; no GPU/model session was authorized or s
 - Authoritative source base: GitHub main `c4071aa808081a857a6b645006bb60e68add0d0e`
 - Task43 evidence branch base: `e27acb868638e9778e2b9453dcd080426535d6f2`
 - T0: `2026-10-09T16:18:50Z`
-- Stop: `2026-10-09T16:32:25Z` (13m35s; within Task44 A's 60-minute limit)
+- A2 fail-closed decision: `2026-10-09T16:32:25Z` (13m35s; within Task44 A's 60-minute limit)
+- Final server status seal: `2026-10-09T16:41:00Z`
 - Inherited hard deadline: `2026-10-10T03:29:20Z`; Task44 wall deadline: `2026-10-09T18:48:50Z`.
 
 ## Gate disposition
@@ -69,12 +70,12 @@ The single next recommendation is to redesign only the missing observability con
 
 ## Final read-only server confirmation
 
-At `2026-10-09T16:34:39Z`, a second read-only check confirmed:
+At `2026-10-09T16:41:00Z`, the final read-only check confirmed:
 
-- `lh4090-node031`; all eight RTX 4090s reported 0 MiB allocated; utilization was 0% except GPU 7 at 1%; `nvidia-smi --query-compute-apps` listed no compute PIDs.
+- `lh4090-node031`; all eight RTX 4090s reported 0 MiB allocated; utilization was 0% except GPU 7 at 2%; `nvidia-smi --query-compute-apps` listed no compute PIDs.
 - No Task44/Task04 Python runner was found. The Task44 root contained only its status/T0 records and the uploaded CPU/Gloo test; no READY, claim, run output, or endpoint artifact existed.
-- `/mnt/data` remained at `1,110,787,682,304` bytes free. With the unchanged 2 GiB reservation, projected free was `1,108,640,198,656` bytes, `108,640,198,656` above the guard.
+- `/mnt/data` had `1,110,786,506,752` bytes free. With the unchanged 2 GiB reservation, projected free was `1,108,639,023,104` bytes, `108,639,023,104` above the guard.
 - Docker listed `vllm` and `verl` containers as running. They were not entered, stopped, or modified; no GPU compute PID was present.
-- The remote single-instance record still showed the initial `ACTIVE` state at this observation. Its exact original bytes were first copied to `status/TASK44_SINGLE_INSTANCE_INITIAL.json` (SHA256 `bbc88debd2665c3e152291f9e886c8762f30a64225a4b39c03221ae67cff8c09`); only then was the current status replaced with `STOPPED_A2_GATE_BLOCKED`. No model authorization or claim is created.
+- The exact original `ACTIVE` status bytes were preserved at `status/TASK44_SINGLE_INSTANCE_INITIAL.json` (SHA256 `bbc88debd2665c3e152291f9e886c8762f30a64225a4b39c03221ae67cff8c09`); the current status was atomically replaced with `STOPPED_A2_GATE_BLOCKED` at `16:41:00Z`. The server copy of the Task44 evidence checksum manifest passed. No model authorization or claim was created.
 
 This confirmation does not reopen A2 or authorize B. Model-related counters remain zero.
