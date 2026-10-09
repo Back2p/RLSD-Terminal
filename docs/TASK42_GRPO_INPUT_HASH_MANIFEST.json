@@ -1,0 +1,32 @@
+{
+  "task": "Task42",
+  "github_main_baseline": "ccfc5cb474f75bc7c07d419425455372ba0b793e",
+  "taskbook_sha256": "02bee871239726de070ee3b0c85de85ac84d1ed6cf07b4e1f257f2662ec24f7c",
+  "remote_evidence_root": "/mnt/data/ywj/formal_v23_task42_grpo_contract_20261009T132920Z",
+  "evidence_sha256": {
+    "TASK42_T0_RECORD.json": "96b8266f3852be328d35225bf6f444965b832d0515252915a0ad45ba80d55e9b",
+    "stageA/TASK42_STATIC_DEVICE_AUDIT_R4.json": "966a60fefe321d03d65f03119359f0fad8b859d5a4ca88fbb86c5d97819d763b",
+    "stageB/smoke_001/TASK42_GPU_MAPPING_SMOKE.json": "22eb7dabdfed2e5e84a283c6a365f74c9345df26465ecd8e67f69e64e7380fe0",
+    "stageB/smoke_002/TASK42_GPU_MAPPING_SMOKE.json": "f42acdb9a481994aefda0a1bb1189c30d0d26cc7d24101ef3141b59fe526f450",
+    "stageB/smoke_003/TASK42_GPU_MAPPING_SMOKE.json": "49a2c34d8982ac8b1b754f9e52557f3db475575e0cc78f3db32e4ed305e7c605",
+    "stageB/worker_hook_events.jsonl": "ad13ec1802a07ca989a0405dc2d80620327b32106e016003df5b8c9c76765073",
+    "stageA/TASK42_STATIC_DEVICE_AUDIT_R4_SHA256": "966a60fefe321d03d65f03119359f0fad8b859d5a4ca88fbb86c5d97819d763b"
+  },
+  "frozen_task36_inputs_from_stage_a_audit": {
+    "config_sha256": "4d4e2abffc76f124450dbd742ee2df584d9a4699c7db056d2f17c7062edb7e3a",
+    "execution_manifest_sha256": "8e751b576475f1a355904267858b45d1d906ed9b37851462d7616e7d57aac2cd",
+    "fsdp_strategy_sha256": "339cd12de3a8ff09df7f7dc189a2f891d3126eec86af1c95aa21288a06e8c568",
+    "fsdp_worker_sha256": "5432601e5664c372659737436597b538ba7811f9aafb287d4c8af90b26d57843",
+    "skyrl_worker_sha256": "d0d3b927c542094156df10dcfa54b07c1c67a06f501b187991d7d03a739fdadc",
+    "python": "3.12.14",
+    "torch": "2.7.0+cu128",
+    "torch_cuda": "12.8",
+    "vllm_model_weights_accessed": false,
+    "dataset_or_rollout_rows_consumed": 0
+  },
+  "task42_stage_b_code": {
+    "smoke_003_final/task42_gpu_mapping_smoke_attempt003.py": "1427f32a8d14c735f8502cb653d4e9a303b432051163974f848d329238fba6db",
+    "smoke_003_final/task42_vllm_probe.py": "b77c21891d486854edf7c32da28441d1771977d13183dbe57fec4a51796176c8"
+  },
+  "note": "No Qwen weight or dataset content hash was computed because Stage C and Stage D were not entered and those assets were not opened by Task42. The immutable Stage A audit remains the source of pinned Task36 input/runtime hashes."
+}

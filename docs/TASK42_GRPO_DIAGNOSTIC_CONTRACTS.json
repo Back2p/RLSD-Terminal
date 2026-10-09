@@ -1,0 +1,20 @@
+{
+  "task": "Task42",
+  "status": "NOT_RUN_STAGE_B_HARD_STOP",
+  "production_defect": "NOT_PROVEN",
+  "model_diagnostic_claim": false,
+  "contracts": {
+    "probability_prompt_response_mask": "NOT_RUN",
+    "gradient_reduction_clipping_parameter_delta": "NOT_RUN",
+    "policy_to_vllm_parameter_version_sync": "NOT_RUN",
+    "fixed_token_scoring_version_binding": "NOT_RUN",
+    "online_rollout_version_token_mask_binding": "NOT_RUN_STAGE_D_NOT_ENTERED"
+  },
+  "training": {
+    "status": "NOT_RUN",
+    "updates": 0,
+    "fresh_rollouts": 0,
+    "endpoint_keys": 0
+  },
+  "interpretation": "Stage A found a real initialization-order/attestation gap but could not establish a production device-placement defect. Stage B failed to produce a complete physical UUID mapping within the authorized three-round cap. No scientific comparison or performance claim is available."
+}

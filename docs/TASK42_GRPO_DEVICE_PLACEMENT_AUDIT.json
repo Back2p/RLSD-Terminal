@@ -1,0 +1,84 @@
+{
+  "task": "Task42",
+  "status": "STAGE_B_NOT_PASSED_ATTEMPT_LIMIT_EXHAUSTED",
+  "causal_conclusion": "ORDERING_GAP_CONFIRMED_DEVICE_CAUSE_UNPROVEN",
+  "authorization": {
+    "taskbook_commit": "ccfc5cb474f75bc7c07d419425455372ba0b793e",
+    "taskbook_sha256": "02bee871239726de070ee3b0c85de85ac84d1ed6cf07b4e1f257f2662ec24f7c",
+    "task42_root": "/mnt/data/ywj/formal_v23_task42_grpo_contract_20261009T132920Z",
+    "t0_utc": "2026-10-09T13:29:20Z"
+  },
+  "stage_a": {
+    "status": "TASK42_TASK41_STATIC_DEVICE_AUDIT_COMPLETE",
+    "causal_status": "ORDERING_GAP_CONFIRMED_DEVICE_CAUSE_UNPROVEN",
+    "evidence_path": "stageA/TASK42_STATIC_DEVICE_AUDIT_R4.json",
+    "evidence_sha256": "966a60fefe321d03d65f03119359f0fad8b859d5a4ca88fbb86c5d97819d763b",
+    "findings": [
+      "actor-group initialization invokes init_worker_process_group before FSDP init_model",
+      "FSDP setup_distributed calls set_seed/torch.cuda.manual_seed_all before torch.cuda.set_device(local_rank)",
+      "Task41 did not bind worker PID, Ray GPU IDs, CUDA_VISIBLE_DEVICES, LOCAL_RANK, logical device, and physical UUID in one attestation",
+      "historical Task41 data is insufficient to prove that the device-ordering gap caused the GPU0 OOM"
+    ]
+  },
+  "frozen_expected_topology": {
+    "policy_reference": "same four physical GPUs under colocate_policy_ref=true",
+    "vllm_tp4": "separate four physical GPUs under colocate_all=false",
+    "all_eight_distinct_across_two_groups": true,
+    "result": "NOT_MEASURED_TO_COMPLETION"
+  },
+  "smoke_attempts": [
+    {
+      "attempt": "smoke_001",
+      "status": "FAIL_OR_INCOMPLETE",
+      "elapsed_seconds": 13.732,
+      "error": "ModuleNotFoundError: No module named 'task41_ray_bootstrap'",
+      "error_stage": "before Ray/GPU worker setup",
+      "artifact_sha256": "22eb7dabdfed2e5e84a283c6a365f74c9345df26465ecd8e67f69e64e7380fe0"
+    },
+    {
+      "attempt": "smoke_002",
+      "status": "FAIL_OR_INCOMPLETE",
+      "elapsed_seconds": 58.902,
+      "error": "UnboundLocalError in reference observer closure for original_init_worker_process_group",
+      "error_stage": "after policy-side NCCL/device-mesh setup; no complete role UUID rows sealed",
+      "artifact_sha256": "f42acdb9a481994aefda0a1bb1189c30d0d26cc7d24101ef3141b59fe526f450"
+    },
+    {
+      "attempt": "smoke_003",
+      "status": "FAIL_OR_INCOMPLETE",
+      "elapsed_seconds": 13.502,
+      "error": "CalledProcessError: ps -C raylet,gcs_server -o pid= returned exit status 1 for empty process result",
+      "error_stage": "smoke preflight before Ray/CUDA initialization",
+      "artifact_sha256": "49a2c34d8982ac8b1b754f9e52557f3db475575e0cc78f3db32e4ed305e7c605",
+      "code_sha256": "1427f32a8d14c735f8502cb653d4e9a303b432051163974f848d329238fba6db"
+    }
+  ],
+  "post_attempt_resource_snapshot": {
+    "utc": "2026-10-09T14:21:14Z",
+    "host": "lh4090-node031",
+    "gpu_count": 8,
+    "gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0],
+    "gpu_utilization_percent": [0, 0, 0, 0, 0, 0, 0, 1],
+    "compute_app_pid_table": "empty",
+    "raylet_gcs_process_check": "empty",
+    "disk_free_bytes": 1110789898240,
+    "projected_guard_bytes": 1000000000000,
+    "headroom_bytes": 110789898240
+  },
+  "attempt_limit": {
+    "allowed_stage_a_b_rounds": 3,
+    "used": 3,
+    "fourth_attempt_permitted": false
+  },
+  "model_activity": {
+    "qwen_init_or_load": 0,
+    "model_forward_rows": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "evaluations": 0,
+    "diagnostic_claim_created": false,
+    "train_claim_created": false
+  }
+}

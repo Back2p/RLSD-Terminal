@@ -1,0 +1,47 @@
+{
+  "task": "Task42",
+  "t0_utc": "2026-10-09T13:29:20Z",
+  "hard_deadline_utc": "2026-10-10T03:29:20Z",
+  "stage_a_b_round_cap_deadline_utc": "2026-10-09T14:59:20Z",
+  "closeout_snapshot_utc": "2026-10-09T14:21:14Z",
+  "fixed_disk_guard_bytes": 1000000000000,
+  "last_free_bytes": 1110789898240,
+  "last_guard_headroom_bytes": 110789898240,
+  "stage_timing": {
+    "A_static_cpu_audit": {
+      "complete": true,
+      "evidence_utc": "2026-10-09T13:46:14.795798Z",
+      "result": "ORDERING_GAP_CONFIRMED_DEVICE_CAUSE_UNPROVEN"
+    },
+    "B_smoke_001_seconds": 13.732,
+    "B_smoke_002_seconds": 58.902,
+    "B_smoke_003_seconds": 13.502,
+    "B_result": "FAILED_ATTEMPT_CAP_3_OF_3",
+    "C_model_diagnostic": "NOT_ENTERED",
+    "D_grpo_training": "NOT_ENTERED",
+    "E_endpoint": "NOT_ENTERED"
+  },
+  "model_activity_counters": {
+    "qwen_initializations_or_loads": 0,
+    "model_forward_rows": 0,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "evaluations": 0
+  },
+  "cuda_infrastructure_smoke": {
+    "attempts": 3,
+    "cuda_or_nccl_path_reached": [false, true, false],
+    "model_activity": false,
+    "post_attempt_compute_pids": "empty",
+    "ray_services_after_attempt_3": "empty"
+  },
+  "cleanup_or_external_process_actions": "none",
+  "claims": {
+    "diagnostic_claim": false,
+    "train_claim": false,
+    "endpoint_claim": false
+  },
+  "stop_reason": "Stage A/B three-round engineering cap exhausted; Stage B did not pass; taskbook forbids a fourth smoke or model-stage advancement."
+}
