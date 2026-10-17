@@ -69,6 +69,9 @@ def _fixture_schedule():
 
 
 class Task86ScheduleCpuTests(unittest.TestCase):
+    def test_preflight_and_runner_bind_the_same_termigen_environment(self):
+        self.assertEqual(pf.TERMIGEN_ENV_ID, runner.TERMIGEN_ENV_ID)
+
     def test_frozen_rule_builds_five_four_task_updates_and_each_train_id_twice(self):
         ids = [f"task-{i:02d}" for i in range(10)]
         groups = builder.schedule_ids(ids)
