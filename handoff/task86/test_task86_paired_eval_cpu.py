@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
+import json
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 
@@ -62,6 +65,55 @@ class Task86PairedEvalScheduleTests(unittest.TestCase):
         m2 = task86_eval._condition_paths("M2")
         self.assertNotEqual(m0["claim"], m2["claim"])
         self.assertNotEqual(m0["run"], m2["run"])
+
+    def test_n20_binding_uses_separate_common_manifest_and_excludes_self_digest(self):
+        common = {"schema_version": "n20-test", "task_ids": ["a", "b"]}
+        canonical = task86_eval.canonical_sha(common)
+        common["canonical_manifest_sha256"] = canonical
+        common_bytes = json.dumps(common, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        common_file_sha = hashlib.sha256(common_bytes).hexdigest()
+        execution = {
+            "frozen_n20_manifest_path": str(task86_eval.EXPECTED_COMMON_N20_MANIFEST_PATH),
+            "frozen_n20_manifest_sha256": common_file_sha,
+            "frozen_n20_manifest_canonical_sha256": canonical,
+        }
+        with mock.patch.object(task86_eval, "EXPECTED_COMMON_N20_MANIFEST_SHA256", common_file_sha), mock.patch.object(
+            task86_eval, "EXPECTED_COMMON_N20_MANIFEST_CANONICAL_SHA256", canonical
+        ):
+            self.assertEqual(
+                task86_eval.verify_n20_manifest_binding(
+                    execution,
+                    common,
+                    common_manifest_path=str(task86_eval.EXPECTED_COMMON_N20_MANIFEST_PATH),
+                    common_manifest_file_sha256=common_file_sha,
+                    split_canonical_sha256=canonical,
+                ),
+                canonical,
+            )
+
+    def test_n20_binding_rejects_split_canonical_mismatch(self):
+        common = {"schema_version": "n20-test", "task_ids": ["a", "b"]}
+        canonical = task86_eval.canonical_sha(common)
+        common["canonical_manifest_sha256"] = canonical
+        common_file_sha = hashlib.sha256(
+            json.dumps(common, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        ).hexdigest()
+        execution = {
+            "frozen_n20_manifest_path": str(task86_eval.EXPECTED_COMMON_N20_MANIFEST_PATH),
+            "frozen_n20_manifest_sha256": common_file_sha,
+            "frozen_n20_manifest_canonical_sha256": canonical,
+        }
+        with mock.patch.object(task86_eval, "EXPECTED_COMMON_N20_MANIFEST_SHA256", common_file_sha), mock.patch.object(
+            task86_eval, "EXPECTED_COMMON_N20_MANIFEST_CANONICAL_SHA256", canonical
+        ):
+            with self.assertRaisesRegex(task86_eval.EvalError, "split canonical"):
+                task86_eval.verify_n20_manifest_binding(
+                    execution,
+                    common,
+                    common_manifest_path=str(task86_eval.EXPECTED_COMMON_N20_MANIFEST_PATH),
+                    common_manifest_file_sha256=common_file_sha,
+                    split_canonical_sha256="0" * 64,
+                )
 
 
 if __name__ == "__main__":

@@ -45,6 +45,9 @@ EXPECTED_N20_EVAL_MANIFEST_SHA256 = "c533f7fc3df832e96ae40bad1c5e66f7ba5d9c2216c
 EXPECTED_TRAIN_PARQUET_SHA256 = "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
 EXPECTED_N20_EVAL_CORE_SHA256 = "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272"
 EXPECTED_N20_EXECUTION_MANIFEST_SHA256 = "c5d9770377fd320c9771a415905ae19ed49820a8f8b6d3f07c1c1d37df5bf3c4"
+EXPECTED_COMMON_N20_MANIFEST_PATH = N20_ROOT.parent.parent / "n20_common_survivor_manifest.json"
+EXPECTED_COMMON_N20_MANIFEST_SHA256 = "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea"
+EXPECTED_COMMON_N20_MANIFEST_CANONICAL_SHA256 = "0124b2a6b58fd874c5e053bd7f45daee86ce999145f4e2ce51904a2c1ae9e53f"
 M2_MERGE_RECEIPT = TASK86_ROOT / "status/TASK86_M2_RECOVERY03_MERGE_RECEIPT.json"
 EXPECTED_M2_MERGE_RECEIPT_SHA256 = "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00"
 
@@ -102,6 +105,40 @@ def sha256_file(path: Path) -> str:
 def canonical_sha(value: Any) -> str:
     raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
+
+
+def verify_n20_manifest_binding(
+    execution_manifest: dict[str, Any],
+    common_manifest: dict[str, Any],
+    *,
+    common_manifest_path: str,
+    common_manifest_file_sha256: str,
+    split_canonical_sha256: str,
+) -> str:
+    """Verify the execution manifest's binding to the separate frozen N20 manifest."""
+    common_path = Path(common_manifest_path)
+    if common_path != EXPECTED_COMMON_N20_MANIFEST_PATH:
+        raise EvalError("execution manifest points at an unexpected N20 common-survivor manifest")
+    if common_manifest_file_sha256 != EXPECTED_COMMON_N20_MANIFEST_SHA256:
+        raise EvalError("N20 common-survivor manifest file SHA256 mismatch")
+    canonical_body = {
+        key: value for key, value in common_manifest.items()
+        if key != "canonical_manifest_sha256"
+    }
+    actual_canonical = canonical_sha(canonical_body)
+    if actual_canonical != EXPECTED_COMMON_N20_MANIFEST_CANONICAL_SHA256:
+        raise EvalError("N20 common-survivor manifest canonical SHA256 mismatch")
+    if common_manifest.get("canonical_manifest_sha256") != actual_canonical:
+        raise EvalError("N20 common-survivor manifest self-digest field mismatch")
+    if execution_manifest.get("frozen_n20_manifest_path") != str(common_path):
+        raise EvalError("N20 execution manifest path binding mismatch")
+    if execution_manifest.get("frozen_n20_manifest_sha256") != common_manifest_file_sha256:
+        raise EvalError("N20 execution manifest file-hash binding mismatch")
+    if execution_manifest.get("frozen_n20_manifest_canonical_sha256") != actual_canonical:
+        raise EvalError("N20 execution manifest canonical-hash binding mismatch")
+    if split_canonical_sha256 != actual_canonical:
+        raise EvalError("Task86 split canonical N20 manifest binding mismatch")
+    return actual_canonical
 
 
 def write_exclusive_json(path: Path, payload: dict[str, Any]) -> None:
@@ -192,11 +229,23 @@ def _load_rows_and_manifests() -> tuple[dict[str, Any], dict[str, Any], dict[str
     split = json.loads(SPLIT_PATH.read_text(encoding="utf-8"))
     source = split.get("source", {})
     n20_execution = Path(source.get("n20_manifest_path", ""))
+    if source.get("n20_manifest_file_sha256") != EXPECTED_N20_EXECUTION_MANIFEST_SHA256:
+        raise EvalError("Task86 split execution-manifest file SHA binding mismatch")
     if sha256_file(n20_execution) != EXPECTED_N20_EXECUTION_MANIFEST_SHA256:
         raise EvalError("source N20 execution manifest SHA256 mismatch")
     n20_exec_obj = json.loads(n20_execution.read_text(encoding="utf-8"))
-    if canonical_sha(n20_exec_obj) != source.get("n20_manifest_canonical_sha256"):
-        raise EvalError("source N20 execution manifest canonical identity mismatch")
+    common_n20_path = Path(n20_exec_obj.get("frozen_n20_manifest_path", ""))
+    if common_n20_path != EXPECTED_COMMON_N20_MANIFEST_PATH:
+        raise EvalError("N20 execution manifest points at an unexpected common-survivor manifest")
+    common_n20_sha = sha256_file(common_n20_path)
+    common_n20_obj = json.loads(common_n20_path.read_text(encoding="utf-8"))
+    verify_n20_manifest_binding(
+        n20_exec_obj,
+        common_n20_obj,
+        common_manifest_path=str(common_n20_path),
+        common_manifest_file_sha256=common_n20_sha,
+        split_canonical_sha256=str(source.get("n20_manifest_canonical_sha256", "")),
+    )
     if source.get("training_parquet_path") != str(N20_TRAIN_PARQUET) or source.get("training_parquet_sha256") != EXPECTED_TRAIN_PARQUET_SHA256:
         raise EvalError("Task86 split points at a different source training Parquet")
     if split.get("split_rule", {}).get("frozen_before_success_trajectory_audit") is not True:
