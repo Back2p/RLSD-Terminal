@@ -158,6 +158,7 @@ def build(source: Path, split_path: Path, output: Path, manifest_path: Path) -> 
     manifest = {
         "schema": "task86_grpo_schedule_v1",
         "issue": "https://github.com/Back2p/RLSD-Terminal/issues/1",
+        "schedule_builder_sha256": sha256_file(Path(__file__).resolve()),
         "source_task83_parquet": str(source),
         "source_task83_parquet_sha256": FROZEN_SOURCE_PARQUET_SHA256,
         "source_task83_execution_manifest_sha256": SOURCE_EXECUTION_MANIFEST_SHA256,
@@ -179,7 +180,7 @@ def build(source: Path, split_path: Path, output: Path, manifest_path: Path) -> 
         "derived_parquet_rows": 20,
         "unique_train_task_count": 10,
         "task_occurrences": counts,
-        "m2_model_tree_sha256": m2_receipt["final_tree_inventory_sha256"],
+        "m2_model_tree_sha256": m2_receipt["merged_tree_inventory_sha256"],
         "m2_merge_receipt_sha256": sha256_file(MERGE_RECEIPT),
         "model_path": str(M2_MODEL_ROOT),
         "entries": schedule_entries,

@@ -1200,6 +1200,9 @@ def verify_frozen_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, An
     schedule_manifest["canonical_sha256"] = claimed_schedule_sha
     if claimed_schedule_sha != observed_schedule_sha:
         raise PreflightError("Task86 schedule manifest canonical SHA mismatch")
+    builder_path = Path(__file__).with_name("build_task86_grpo_schedule.py")
+    if schedule_manifest.get("schedule_builder_sha256") != sha256_file(builder_path):
+        raise PreflightError("Task86 schedule builder source SHA differs from its frozen manifest")
     if schedule_manifest.get("task86_split_manifest_sha256") != actual["task86_split"]:
         raise PreflightError("Task86 schedule does not bind the frozen split manifest")
     if schedule_manifest.get("source_task83_execution_manifest_sha256") != actual["task83_execution_manifest"]:
