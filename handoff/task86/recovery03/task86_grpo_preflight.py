@@ -1309,8 +1309,7 @@ def verify_frozen_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, An
         raise PreflightError("Task86 SFT receipt sample/evaluation boundary is invalid")
     if sft_auth.get("attempt_id") != "RECOVERY03" or sft_auth.get("recovery04") is not False:
         raise PreflightError("Task86 SFT authorization identity is not Recovery-03")
-    if sft_claim.get("status") != "CLAIM_CONSUMED" or sft_claim.get("retry_allowed") is not False or sft_claim.get("resume_allowed") is not False:
-        raise PreflightError("Task86 SFT claim is not a completed no-retry one-shot")
+    validate_recovery03_sft_claim(sft_claim)
     if merge_receipt.get("status") != "TASK86_M2_RECOVERY03_MERGE_COMPLETE" or merge_claim.get("status") != "CLAIM_CONSUMED":
         raise PreflightError("Task86 M2 merge receipt/claim is incomplete")
     if merge_receipt.get("merged_model_root") != str(MODEL_ROOT) or merge_receipt.get("merged_tree_inventory_sha256") != M2_TREE_SHA256:
@@ -1396,6 +1395,18 @@ def _task86_input_sha256(row: dict[str, Any]) -> str:
     payload = {"prompt": row.get("prompt"), "env_class": row.get("env_class"), "reward_spec": row.get("reward_spec"), "extra_info": extra}
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
+
+
+def validate_recovery03_sft_claim(claim: dict[str, Any]) -> None:
+    """Fail closed on the exact one-shot fields emitted by the Recovery-03 runner."""
+    if (
+        claim.get("schema") != "TASK86_SFT_RECOVERY03_ONE_SHOT_CLAIM_V1"
+        or claim.get("attempt_id") != "RECOVERY03"
+        or claim.get("status") != "CLAIM_CONSUMED"
+        or claim.get("retry") is not False
+        or claim.get("resume") is not False
+    ):
+        raise PreflightError("Task86 SFT claim is not a completed no-retry one-shot")
 
 
 def verify_model_and_sifs(n20: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:

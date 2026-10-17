@@ -72,6 +72,28 @@ class Task86ScheduleCpuTests(unittest.TestCase):
     def test_preflight_and_runner_bind_the_same_termigen_environment(self):
         self.assertEqual(pf.TERMIGEN_ENV_ID, runner.TERMIGEN_ENV_ID)
 
+    def test_recovery03_sft_claim_accepts_actual_consumed_no_retry_schema(self):
+        pf.validate_recovery03_sft_claim({
+            "schema": "TASK86_SFT_RECOVERY03_ONE_SHOT_CLAIM_V1",
+            "attempt_id": "RECOVERY03",
+            "status": "CLAIM_CONSUMED",
+            "retry": False,
+            "resume": False,
+        })
+
+    def test_recovery03_sft_claim_rejects_retry_resume_or_missing_fields(self):
+        valid = {
+            "schema": "TASK86_SFT_RECOVERY03_ONE_SHOT_CLAIM_V1",
+            "attempt_id": "RECOVERY03",
+            "status": "CLAIM_CONSUMED",
+            "retry": False,
+            "resume": False,
+        }
+        for key, value in (("retry", True), ("resume", True), ("retry", None), ("resume", None)):
+            with self.subTest(key=key, value=value):
+                with self.assertRaises(pf.PreflightError):
+                    pf.validate_recovery03_sft_claim({**valid, key: value})
+
     def test_frozen_rule_builds_five_four_task_updates_and_each_train_id_twice(self):
         ids = [f"task-{i:02d}" for i in range(10)]
         groups = builder.schedule_ids(ids)
