@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""One-shot Task86 action-only Terminal SFT runner.
+
+The parent process performs model-free identity/resource gates, fsyncs a unique
+claim, then starts one eight-GPU Trainer job. Worker mode is reachable only
+through that parent. No resume or retry path exists.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+import time
+from typing import Any, Mapping, Sequence
+
+
+TASK_ROOT = Path("/mnt/data/ywj/task86_sft_grpo_20261018")
+MODEL_ROOT = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17")
+MODEL_RECEIPT = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/TASK83_MERGE_RECOVERY_RECEIPT_V2.json")
+DATA_JSONL = TASK_ROOT / "data/task86_sft_examples.jsonl"
+DATA_MANIFEST = TASK_ROOT / "data/task86_sft_data_manifest.json"
+SPLIT_MANIFEST = TASK_ROOT / "manifests/task86_split_eval_manifest.json"
+PREFLIGHT_PATH = TASK_ROOT / "status/task86_sft_model_free_preflight.json"
+CLAIM_PATH = TASK_ROOT / "status/TASK86_SFT_CLAIM.json"
+RUN_ROOT = TASK_ROOT / "runs/sft_terminal_action_lora_seed17"
+ADAPTER_ROOT = RUN_ROOT / "adapter"
+EVENTS_PATH = RUN_ROOT / "events.jsonl"
+EXPECTED_DATA_SHA256 = "11f52c2d62e69085d1c877e8e6313e45856e7fe99431b0cd0c7dc9149fae9563"
+EXPECTED_DATA_MANIFEST_SHA256 = "9e1c44d6820ef2279496c43b767577b2be5ad95b2e6359e2a5d0e9a12b75e3ab"
+EXPECTED_SPLIT_SHA256 = "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e"
+EXPECTED_BASE_TREE_SHA256 = "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
+EXPECTED_RECEIPT_SHA256 = "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402"
+EXPECTED_EXAMPLES = 135
+WORLD_SIZE = 8
+EXPECTED_GPU_UUIDS = [
+    "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+    "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+    "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+    "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+    "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+    "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+    "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+    "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+]
+MIN_FREE_BYTES = 300_000_000_000
+MAX_WALL_SECONDS = 3 * 60 * 60
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_fsync(path: Path, value: Mapping[str, Any], *, exclusive: bool = False) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    flags = os.O_WRONLY | os.O_CREAT | (os.O_EXCL if exclusive else os.O_TRUNC)
+    fd = os.open(path, flags, 0o600)
+    try:
+        payload = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        os.write(fd, payload)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    dir_fd = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(dir_fd)
+    finally:
+        os.close(dir_fd)
+
+
+def _load_json(path: Path) -> Any:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def validate_base_tree() -> dict[str, Any]:
+    if sha256_file(MODEL_RECEIPT) != EXPECTED_RECEIPT_SHA256:
+        raise ValueError("Task83 M0 receipt SHA256 mismatch")
+    receipt = _load_json(MODEL_RECEIPT)
+    if receipt.get("status") != "RECOVERED_BY_POSTEXPORT_VALIDATION":
+        raise ValueError("Task83 M0 receipt is not a validated export")
+    if receipt.get("final_tree_inventory_sha256") != EXPECTED_BASE_TREE_SHA256:
+        raise ValueError("Task83 M0 tree identity differs from frozen Task86 binding")
+    expected = {row["path"]: (int(row["size_bytes"]), row["sha256"])
+                for row in receipt["final_files"]}
+    if len(expected) != 14 or not MODEL_ROOT.is_dir() or MODEL_ROOT.is_symlink():
+        raise ValueError("Task83 M0 model root/file inventory is invalid")
+    actual_paths = set()
+    for path in sorted(MODEL_ROOT.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Task83 M0 contains an unexpected symlink")
+        if path.is_file():
+            actual_paths.add(path.relative_to(MODEL_ROOT).as_posix())
+    if actual_paths != set(expected):
+        raise ValueError("Task83 M0 file set differs from immutable receipt")
+    for rel, (size, digest) in expected.items():
+        path = MODEL_ROOT / rel
+        if path.stat().st_size != size or sha256_file(path) != digest:
+            raise ValueError(f"Task83 M0 receipt mismatch: {rel}")
+    return {"tree_inventory_sha256": EXPECTED_BASE_TREE_SHA256,
+            "receipt_sha256": EXPECTED_RECEIPT_SHA256,
+            "file_count": len(expected),
+            "bytes": sum(size for size, _ in expected.values())}
+
+
+def validate_dataset() -> dict[str, Any]:
+    if sha256_file(DATA_JSONL) != EXPECTED_DATA_SHA256:
+        raise ValueError("Task86 SFT examples SHA256 mismatch")
+    if sha256_file(DATA_MANIFEST) != EXPECTED_DATA_MANIFEST_SHA256:
+        raise ValueError("Task86 SFT manifest SHA256 mismatch")
+    if sha256_file(SPLIT_MANIFEST) != EXPECTED_SPLIT_SHA256:
+        raise ValueError("Task86 split manifest SHA256 mismatch")
+    manifest = _load_json(DATA_MANIFEST)
+    split = _load_json(SPLIT_MANIFEST)
+    if manifest.get("status") != "MODEL_FREE_SFT_DATA_PREFLIGHT_PASS":
+        raise ValueError("SFT data preflight status is not PASS")
+    if manifest.get("model_calls") != 0 or manifest.get("model_loads") != 0:
+        raise ValueError("SFT dataset preparation unexpectedly reports model activity")
+    train_ids = set(split["train_task_ids"])
+    heldout_ids = set(split["heldout_eval_task_ids"])
+    if len(train_ids) != 10 or len(heldout_ids) != 10 or train_ids & heldout_ids:
+        raise ValueError("Task86 train/eval task split is invalid")
+    rows = []
+    seen_ids: set[str] = set()
+    seen_rollout_turns: set[tuple[str, int]] = set()
+    for line in DATA_JSONL.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row["task_id"] not in train_ids or row["task_id"] in heldout_ids:
+            raise ValueError("heldout or unknown task leaked into SFT data")
+        if row["example_id"] in seen_ids:
+            raise ValueError("duplicate SFT example ID")
+        key = (row["rollout_id"], int(row["turn_index"]))
+        if key in seen_rollout_turns:
+            raise ValueError("duplicate SFT rollout turn")
+        seen_ids.add(row["example_id"])
+        seen_rollout_turns.add(key)
+        ids, labels = row["input_ids"], row["labels"]
+        mask, attn = row["action_loss_mask"], row["attention_mask"]
+        if not ids or not (len(ids) == len(labels) == len(mask) == len(attn)):
+            raise ValueError("SFT token/mask lengths do not align")
+        if any(int(bit) not in (0, 1) for bit in mask):
+            raise ValueError("SFT action mask is not binary")
+        if any((int(label) != -100) != bool(bit) for label, bit in zip(labels, mask)):
+            raise ValueError("SFT labels are not exactly the frozen action mask")
+        if not all(int(bit) == 1 for bit in attn):
+            raise ValueError("unexpected padding in frozen SFT example")
+        rows.append(row)
+    if len(rows) != EXPECTED_EXAMPLES or len(seen_ids) != EXPECTED_EXAMPLES:
+        raise ValueError("Task86 SFT example count differs from frozen 135")
+    if manifest.get("sft_action_examples") != len(rows):
+        raise ValueError("SFT data manifest example count mismatch")
+    if not manifest.get("truncation") is False:
+        raise ValueError("SFT data manifest indicates truncation")
+    return {"examples": len(rows), "unique_rollout_turns": len(seen_rollout_turns),
+            "train_task_count": len(train_ids), "eval_task_count": len(heldout_ids),
+            "max_sequence_length": max(len(row["input_ids"]) for row in rows),
+            "successful_rollouts": manifest["source_counts"]["train_success_rollouts"],
+            "dataset_sha256": EXPECTED_DATA_SHA256,
+            "data_manifest_sha256": EXPECTED_DATA_MANIFEST_SHA256,
+            "split_manifest_sha256": EXPECTED_SPLIT_SHA256}
+
+
+def _resource_snapshot() -> dict[str, Any]:
+    if socket.gethostname() != "lh4090-node031":
+        raise RuntimeError("Task86 GPU run is restricted to lh4090-node031")
+    gpu = subprocess.run(
+        ["nvidia-smi", "--query-gpu=index,uuid,memory.used,memory.total,utilization.gpu",
+         "--format=csv,noheader,nounits"], check=True, capture_output=True, text=True, timeout=20)
+    rows = [line.strip() for line in gpu.stdout.splitlines() if line.strip()]
+    if len(rows) != WORLD_SIZE:
+        raise RuntimeError(f"expected 8 GPUs, observed {len(rows)}")
+    observed_uuids = [row.split(",")[1].strip() for row in rows]
+    if observed_uuids != EXPECTED_GPU_UUIDS:
+        raise RuntimeError("GPU UUID/order differs from the Task86 frozen host inventory")
+    compute = subprocess.run(
+        ["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
+         "--format=csv,noheader,nounits"], check=True, capture_output=True, text=True, timeout=20)
+    if compute.stdout.strip():
+        raise RuntimeError("compute PID already owns GPU access; do not interrupt or share")
+    mem = subprocess.run(["free", "-b"], check=True, capture_output=True, text=True, timeout=10).stdout
+    mem_line = next((line for line in mem.splitlines() if line.startswith("Mem:")), None)
+    if not mem_line:
+        raise RuntimeError("cannot read host memory")
+    mem_fields = mem_line.split()
+    available_ram = int(mem_fields[6])
+    df = subprocess.run(["df", "-B1", "--output=avail", str(TASK_ROOT)],
+                        check=True, capture_output=True, text=True, timeout=10).stdout.splitlines()
+    free_bytes = int(df[-1].strip())
+    if free_bytes < MIN_FREE_BYTES:
+        raise RuntimeError(f"Task86 free disk below task-specific 300GB gate: {free_bytes}")
+    if available_ram < 64_000_000_000:
+        raise RuntimeError(f"Task86 available host RAM below 64GB: {available_ram}")
+    if any(int(row.split(",")[2].strip()) > 128 for row in rows):
+        raise RuntimeError("a GPU has nontrivial memory already allocated")
+    return {"hostname": socket.gethostname(), "gpu_rows": rows,
+            "compute_applications": [], "available_ram_bytes": available_ram,
+            "free_disk_bytes": free_bytes, "minimum_free_disk_bytes": MIN_FREE_BYTES}
+
+
+def _preflight() -> dict[str, Any]:
+    if RUN_ROOT.exists() or CLAIM_PATH.exists():
+        raise RuntimeError("Task86 SFT output root or one-shot claim already exists; no retry")
+    if not all(path.is_file() for path in (DATA_JSONL, DATA_MANIFEST, SPLIT_MANIFEST,
+                                          MODEL_RECEIPT)):
+        raise FileNotFoundError("a frozen Task86/M0 input is missing")
+    base = validate_base_tree()
+    dataset = validate_dataset()
+    return {"status": "TASK86_SFT_PREFLIGHT_PASS", "base_model": base,
+            "dataset": dataset,
+            "sft_config": {"epochs": 1, "world_size": 8,
+                           "per_device_batch_size": 1, "gradient_accumulation": 1,
+                           "effective_batch_size": 8, "expected_optimizer_updates": 17,
+                           "real_examples": EXPECTED_EXAMPLES,
+                           "zero_weight_padding_rows": 1,
+                           "lr": 5e-5, "scheduler": "constant", "warmup_steps": 0,
+                           "weight_decay": 0.0, "max_grad_norm": 1.0,
+                           "bf16": True, "gradient_checkpointing": False,
+                           "fsdp": "full_shard auto_wrap; Qwen3DecoderLayer; activation_checkpointing",
+                           "lora": {"r": 8, "alpha": 16, "dropout": 0.0,
+                                    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+                                    "bias": "none"},
+                           "optimizer": "adamw_torch", "seed": 17,
+                           "resume": False, "checkpoint_strategy": "no intermediate checkpoint",
+                           "final_artifact": "adapter only; merge to separate M2 tree"},
+            "runtime": {"python": sys.version.split()[0],
+                        "python_executable": sys.executable,
+                        "runner_sha256": sha256_file(Path(__file__).resolve()),
+                        "cuda_imported": False, "model_loads": 0,
+                        "generation": 0, "optimizer_updates": 0,
+                        "endpoint_evaluations": 0}}
+
+
+def _append_event(path: Path, event: Mapping[str, Any]) -> None:
+    payload = (json.dumps(dict(event), sort_keys=True) + "\n").encode("utf-8")
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        os.write(fd, payload)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def expected_sft_updates(real_examples: int = EXPECTED_EXAMPLES,
+                         padding_rows: int = 1, world_size: int = WORLD_SIZE) -> int:
+    if real_examples <= 0 or padding_rows < 0 or world_size <= 0:
+        raise ValueError("invalid Task86 SFT batch plan")
+    total = real_examples + padding_rows
+    if total % world_size:
+        raise ValueError("Task86 SFT rows must be exactly divisible across ranks")
+    return total // world_size
+
+
+def action_only_loss(logits, labels, sample_weights, global_active_examples, world_size):
+    """Per-example action-token mean, globally averaged across FSDP ranks."""
+    import torch
+    import torch.nn.functional as F
+
+    if logits.ndim != 3 or labels.ndim != 2:
+        raise ValueError("expected [batch, sequence, vocab] logits and [batch, sequence] labels")
+    if logits.shape[:2] != labels.shape:
+        raise ValueError("Task86 logits/labels sequence shapes differ")
+    if sample_weights.ndim != 1 or sample_weights.shape[0] != labels.shape[0]:
+        raise ValueError("Task86 sample weights do not align with batch rows")
+    if int(global_active_examples) <= 0 or int(world_size) <= 0:
+        raise ValueError("Task86 global active-example denominator must be positive")
+    shift_logits = logits[..., :-1, :].contiguous().float()
+    shift_labels = labels[..., 1:].contiguous()
+    token_loss = F.cross_entropy(
+        shift_logits.view(-1, shift_logits.shape[-1]), shift_labels.view(-1),
+        ignore_index=-100, reduction="none").view(shift_labels.shape)
+    token_mask = shift_labels.ne(-100)
+    counts = token_mask.sum(dim=1)
+    if torch.any(counts == 0):
+        raise ValueError("Task86 batch contains a row with no action target")
+    per_example = (token_loss * token_mask).sum(dim=1) / counts
+    weights = sample_weights.to(device=logits.device, dtype=per_example.dtype)
+    return (per_example * weights).sum() * (int(world_size) / float(global_active_examples))
+
+
+def _worker() -> None:
+    # The worker can only be launched by the already-claimed parent process.
+    if os.environ.get("TASK86_SFT_CLAIM_SHA256") != sha256_file(CLAIM_PATH):
+        raise RuntimeError("worker is not bound to the consumed Task86 SFT claim")
+    if int(os.environ.get("WORLD_SIZE", "0")) != WORLD_SIZE:
+        raise RuntimeError("Task86 SFT requires exactly eight distributed ranks")
+    rank = int(os.environ["RANK"])
+    local_rank = int(os.environ["LOCAL_RANK"])
+    import torch
+    import torch.distributed as dist
+    from peft import LoraConfig, TaskType, get_peft_model
+    from transformers import (AutoModelForCausalLM, AutoTokenizer, Trainer,
+                             TrainerCallback, TrainingArguments)
+
+    torch.cuda.set_device(local_rank)
+    torch.manual_seed(17)
+    torch.cuda.manual_seed_all(17)
+    examples = []
+    for line in DATA_JSONL.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            examples.append({"input_ids": row["input_ids"], "attention_mask": row["attention_mask"],
+                             "labels": row["labels"], "sample_weight": 1.0,
+                             "example_id": row["example_id"]})
+    if len(examples) != EXPECTED_EXAMPLES:
+        raise RuntimeError("training-time Task86 example count changed")
+    # DistributedSampler pads to a multiple of world size. Add an explicit
+    # zero-weight sentinel so every real row is used exactly once and none are
+    # duplicated or dropped.
+    padding = dict(examples[0])
+    padding["sample_weight"] = 0.0
+    padding["example_id"] = "__task86_zero_weight_padding__"
+    examples.append(padding)
+    if len(examples) % WORLD_SIZE:
+        raise RuntimeError("Task86 distributed sample plan is not divisible by 8")
+
+    class Collator:
+        def __call__(self, features: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+            if len(features) != 1:
+                raise RuntimeError("Task86 requires per-device batch size exactly one")
+            row = features[0]
+            return {"input_ids": torch.tensor([row["input_ids"]], dtype=torch.long),
+                    "attention_mask": torch.tensor([row["attention_mask"]], dtype=torch.long),
+                    "labels": torch.tensor([row["labels"]], dtype=torch.long),
+                    "sample_weight": torch.tensor([row["sample_weight"]], dtype=torch.float32)}
+
+    class Task86Trainer(Trainer):
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            batch = dict(inputs)
+            weights = batch.pop("sample_weight").to(dtype=torch.float32)
+            labels = batch.pop("labels")
+            outputs = model(**batch, use_cache=False)
+            local_weight = weights.sum().detach()
+            global_weight = local_weight.clone()
+            if dist.is_initialized():
+                dist.all_reduce(global_weight, op=dist.ReduceOp.SUM)
+                world = dist.get_world_size()
+            else:
+                world = 1
+            loss = action_only_loss(outputs.logits, labels, weights,
+                                    int(global_weight.item()), world)
+            if not torch.isfinite(loss):
+                raise RuntimeError("Task86 action-only loss is non-finite")
+            return (loss, outputs) if return_outputs else loss
+
+    model = AutoModelForCausalLM.from_pretrained(
+        str(MODEL_ROOT), local_files_only=True, trust_remote_code=False,
+        torch_dtype=torch.bfloat16)
+    model.config.use_cache = False
+    model = get_peft_model(model, LoraConfig(
+        r=8, lora_alpha=16, lora_dropout=0.0,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        bias="none", task_type=TaskType.CAUSAL_LM))
+    trainable = [(name, p) for name, p in model.named_parameters() if p.requires_grad]
+    if not trainable or any("lora_" not in name for name, _ in trainable):
+        raise RuntimeError("Task86 expected only LoRA parameters to be trainable")
+
+    class Progress(TrainerCallback):
+        def on_log(self, args, state, control, logs=None, **kwargs):
+            if rank == 0 and logs:
+                _append_event(EVENTS_PATH, {"event": "trainer_log",
+                    "global_step": int(state.global_step), "epoch": state.epoch,
+                    "logs": {k: (float(v) if isinstance(v, (int, float)) else str(v))
+                             for k, v in logs.items()}})
+        def on_train_begin(self, args, state, control, **kwargs):
+            if rank == 0:
+                _append_event(EVENTS_PATH, {"event": "train_begin",
+                    "expected_optimizer_updates": 17, "real_examples": EXPECTED_EXAMPLES,
+                    "world_size": WORLD_SIZE})
+        def on_train_end(self, args, state, control, **kwargs):
+            if rank == 0:
+                _append_event(EVENTS_PATH, {"event": "train_end",
+                    "global_step": int(state.global_step)})
+
+    training_args = TrainingArguments(
+        output_dir=str(RUN_ROOT / "trainer_state"),
+        use_cpu=False, per_device_train_batch_size=1,
+        gradient_accumulation_steps=1, num_train_epochs=1, max_steps=-1,
+        learning_rate=5e-5, lr_scheduler_type="constant", warmup_steps=0,
+        weight_decay=0.0, optim="adamw_torch", max_grad_norm=1.0, bf16=True,
+        fsdp="full_shard auto_wrap",
+        fsdp_config={"transformer_layer_cls_to_wrap": ["Qwen3DecoderLayer"],
+                     "use_orig_params": True, "activation_checkpointing": True},
+        gradient_checkpointing=False, ddp_find_unused_parameters=False,
+        dataloader_drop_last=False, dataloader_num_workers=0,
+        remove_unused_columns=False, save_strategy="no",
+        logging_strategy="steps", logging_steps=1, report_to=[],
+        seed=17, data_seed=17, disable_tqdm=True)
+    if training_args.world_size != WORLD_SIZE or training_args.train_batch_size != WORLD_SIZE:
+        raise RuntimeError("Task86 effective global batch/world size mismatch")
+    trainer = Task86Trainer(model=model, args=training_args, train_dataset=examples,
+                            data_collator=Collator(), callbacks=[Progress()])
+    loader = trainer.get_train_dataloader()
+    if len(loader) != 17:
+        raise RuntimeError(f"Task86 expected exactly 17 batches per rank, got {len(loader)}")
+    started = time.monotonic()
+    result = trainer.train(resume_from_checkpoint=False)
+    if int(trainer.state.global_step) != 17:
+        raise RuntimeError(f"Task86 optimizer updates must equal 17, got {trainer.state.global_step}")
+    trainer.save_model(str(ADAPTER_ROOT))
+    if trainer.is_world_process_zero():
+        tokenizer = AutoTokenizer.from_pretrained(str(MODEL_ROOT), local_files_only=True,
+                                                   trust_remote_code=False, use_fast=True)
+        tokenizer.save_pretrained(str(ADAPTER_ROOT))
+        receipt = {"status": "TASK86_SFT_ADAPTER_COMPLETE", "global_step": 17,
+                   "real_sft_action_examples": EXPECTED_EXAMPLES,
+                   "zero_weight_padding_rows": 1, "world_size": WORLD_SIZE,
+                   "metrics": result.metrics, "elapsed_seconds": time.monotonic()-started,
+                   "adapter_sha256": sha256_file(ADAPTER_ROOT / "adapter_model.safetensors"),
+                   "model_loads_per_rank": 1, "distributed_ranks": WORLD_SIZE,
+                   "training_forward_microbatches": WORLD_SIZE * trainer.state.global_step,
+                   "generation_requests": 0, "endpoint_evaluations": 0,
+                   "optimizer_updates": int(trainer.state.global_step)}
+        write_fsync(RUN_ROOT / "TASK86_SFT_RECEIPT.json", receipt, exclusive=True)
+
+
+def execute() -> int:
+    if socket.gethostname() != "lh4090-node031":
+        raise RuntimeError("Task86 SFT runner is restricted to lh4090-node031")
+    preflight = _preflight()
+    preflight["resources"] = _resource_snapshot()
+    preflight["status"] = "TASK86_SFT_PREFLIGHT_READY_ONE_SHOT"
+    write_fsync(PREFLIGHT_PATH, preflight, exclusive=True)
+    # Claim is the single-use boundary. All source/data/model/resource checks
+    # above are completed before it is created.
+    claim = {"schema": "TASK86_SFT_ONE_SHOT_CLAIM_V1",
+             "authorization": "GitHub Back2p/RLSD-Terminal Issue #1",
+             "created_at_epoch": time.time(), "hostname": socket.gethostname(),
+             "preflight_sha256": sha256_file(PREFLIGHT_PATH),
+             "runner_sha256": sha256_file(Path(__file__).resolve()),
+             "model_tree_sha256": EXPECTED_BASE_TREE_SHA256,
+             "dataset_sha256": EXPECTED_DATA_SHA256,
+             "data_manifest_sha256": EXPECTED_DATA_MANIFEST_SHA256,
+             "split_manifest_sha256": EXPECTED_SPLIT_SHA256,
+             "planned_epochs": 1, "planned_updates": 17,
+             "resume": False, "retry": False, "status": "CLAIM_CONSUMED"}
+    write_fsync(CLAIM_PATH, claim, exclusive=True)
+    RUN_ROOT.mkdir(parents=True, exist_ok=False, mode=0o700)
+    env = dict(os.environ)
+    env["TASK86_SFT_CLAIM_SHA256"] = sha256_file(CLAIM_PATH)
+    command = [sys.executable, "-m", "torch.distributed.run", "--standalone",
+               "--nnodes=1", f"--nproc_per_node={WORLD_SIZE}", str(Path(__file__).resolve()),
+               "--worker"]
+    start = subprocess.Popen(command, env=env, start_new_session=True)
+    try:
+        rc = start.wait(timeout=MAX_WALL_SECONDS)
+    except subprocess.TimeoutExpired:
+        os.killpg(start.pid, signal.SIGTERM)
+        try:
+            start.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(start.pid, signal.SIGKILL)
+            start.wait()
+        raise TimeoutError("Task86 SFT exceeded the frozen 3-hour wall cap; no retry")
+    if rc != 0:
+        raise RuntimeError(f"Task86 SFT subprocess failed with exit {rc}; no retry")
+    receipt_path = RUN_ROOT / "TASK86_SFT_RECEIPT.json"
+    receipt = _load_json(receipt_path)
+    if receipt.get("status") != "TASK86_SFT_ADAPTER_COMPLETE" or receipt.get("global_step") != 17:
+        raise RuntimeError("Task86 SFT completion receipt is invalid; no retry")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--preflight-only", action="store_true")
+    group.add_argument("--execute", action="store_true")
+    group.add_argument("--worker", action="store_true")
+    args = parser.parse_args()
+    if args.preflight_only:
+        report = _preflight()
+        print(json.dumps(report, sort_keys=True))
+        return 0
+    if args.worker:
+        _worker()
+        return 0
+    return execute()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

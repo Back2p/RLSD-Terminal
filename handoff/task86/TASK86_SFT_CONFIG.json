@@ -1,0 +1,41 @@
+{
+  "schema": "task86_sft_config_v1",
+  "base_model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+  "base_model_receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+  "data_sha256": "11f52c2d62e69085d1c877e8e6313e45856e7fe99431b0cd0c7dc9149fae9563",
+  "data_manifest_sha256": "9e1c44d6820ef2279496c43b767577b2be5ad95b2e6359e2a5d0e9a12b75e3ab",
+  "split_manifest_sha256": "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e",
+  "train_examples": 135,
+  "epochs": 1,
+  "world_size": 8,
+  "per_device_batch_size": 1,
+  "gradient_accumulation_steps": 1,
+  "zero_weight_padding_rows": 1,
+  "expected_optimizer_updates": 17,
+  "optimizer": "adamw_torch",
+  "learning_rate": 0.00005,
+  "lr_scheduler_type": "constant",
+  "warmup_steps": 0,
+  "weight_decay": 0.0,
+  "max_grad_norm": 1.0,
+  "precision": "bf16",
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "bias": "none"
+  },
+  "fsdp": {
+    "strategy": "full_shard auto_wrap",
+    "transformer_layer_cls_to_wrap": ["Qwen3DecoderLayer"],
+    "use_orig_params": true,
+    "activation_checkpointing": true
+  },
+  "gradient_checkpointing": false,
+  "save_strategy": "no intermediate checkpoint; final adapter only",
+  "resume": false,
+  "retry": false,
+  "wall_clock_cap_seconds": 10800,
+  "training_target": "parser-valid full action tags plus one assistant im_end; no prompt/observation/reasoning labels"
+}
