@@ -1,6 +1,8 @@
 import unittest
 import importlib.util
 import json
+import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 
 from handoff.task86.task86_train_sft import (
@@ -8,7 +10,11 @@ from handoff.task86.task86_train_sft import (
     action_only_loss,
     expected_sft_updates,
     sha256_file,
+    validate_batch_contract,
+    validate_replacement02_authorization,
     validate_source_commit,
+    worker_batch_contract,
+    write_fsync,
 )
 
 
@@ -37,6 +43,102 @@ class SFTBatchPlanTests(unittest.TestCase):
         parsed = json.loads(config.read_text(encoding="utf-8"))
         self.assertEqual(parsed["intermediate_checkpoint_policy"], "none; final adapter only")
         self.assertTrue(parsed["source_commit_required_for_one_shot_claim"])
+
+    def test_replacement02_batch_contract_uses_global_formula_not_process_batch(self):
+        args = SimpleNamespace(world_size=8, per_device_train_batch_size=1,
+                               gradient_accumulation_steps=1, train_batch_size=1)
+        observed = validate_batch_contract(args, runtime_world_size=8)
+        self.assertEqual(observed["effective_global_batch_size"], 8)
+        self.assertEqual(observed["trainer_train_batch_size_process_local"], 1)
+
+    def test_replacement02_actual_worker_contract_passes_with_runtime_world(self):
+        class Dist:
+            @staticmethod
+            def is_initialized():
+                return True
+
+            @staticmethod
+            def get_world_size():
+                return 8
+
+            @staticmethod
+            def get_rank():
+                return 3
+
+        args = SimpleNamespace(world_size=8, per_device_train_batch_size=1,
+                               gradient_accumulation_steps=1, train_batch_size=1)
+        result = worker_batch_contract(args, Dist, local_rank=3)
+        self.assertEqual(result["effective_global_batch_size"], 8)
+        self.assertEqual(result["runtime_rank"], 3)
+        self.assertEqual(result["local_rank"], 3)
+
+    def test_replacement02_batch_contract_fails_closed_on_mismatch(self):
+        args = SimpleNamespace(world_size=8, per_device_train_batch_size=2,
+                               gradient_accumulation_steps=1, train_batch_size=2)
+        with self.assertRaisesRegex(RuntimeError, "batch contract mismatch"):
+            validate_batch_contract(args, runtime_world_size=8)
+
+    def test_attempt01_paths_are_not_replacement02_paths(self):
+        from handoff.task86 import task86_train_sft as runner
+        self.assertIn("REPLACEMENT02", runner.CLAIM_PATH.name)
+        self.assertIn("replacement02", runner.PREFLIGHT_PATH.name)
+        self.assertIn("replacement02", runner.RUN_ROOT.name)
+
+    def test_exclusive_claim_publication_does_not_overwrite(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "claim.json"
+            write_fsync(path, {"attempt": 2}, exclusive=True)
+            before = path.read_bytes()
+            with self.assertRaises(FileExistsError):
+                write_fsync(path, {"attempt": 3}, exclusive=True)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(list(Path(temporary).glob("*.tmp")), [])
+
+    def test_replacement02_authorization_manifest_is_exactly_bound(self):
+        from handoff.task86 import task86_train_sft as runner
+        manifest = Path(__file__).resolve().parents[1] / "TASK86_SFT_REPLACEMENT02_AUTH.json"
+        previous_path = runner.AUTHORIZATION_PATH
+        try:
+            runner.AUTHORIZATION_PATH = manifest
+            self.assertEqual(runner.validate_replacement02_authorization()["attempt_id"],
+                             "REPLACEMENT02")
+        finally:
+            runner.AUTHORIZATION_PATH = previous_path
+
+
+@unittest.skipIf(importlib.util.find_spec("transformers") is None,
+                 "pinned Transformers semantics test requires Task86 runtime")
+class TransformersBatchSemanticsTests(unittest.TestCase):
+    def test_train_batch_size_is_not_the_global_distributed_batch(self):
+        from transformers import TrainingArguments
+        args = TrainingArguments(output_dir="/tmp/task86-replacement02-test",
+                                 use_cpu=True, per_device_train_batch_size=1,
+                                 gradient_accumulation_steps=1, report_to=[])
+        self.assertEqual(args.train_batch_size,
+                         args.per_device_train_batch_size * max(1, args.n_gpu))
+        self.assertNotEqual(args.train_batch_size, 8)
+        simulated_eight_rank_args = SimpleNamespace(
+            world_size=8,
+            per_device_train_batch_size=args.per_device_train_batch_size,
+            gradient_accumulation_steps=args.gradient_accumulation_steps,
+            train_batch_size=args.train_batch_size)
+
+        class Dist:
+            @staticmethod
+            def is_initialized():
+                return True
+
+            @staticmethod
+            def get_world_size():
+                return 8
+
+            @staticmethod
+            def get_rank():
+                return 0
+
+        contract = worker_batch_contract(simulated_eight_rank_args, Dist)
+        self.assertEqual(contract["effective_global_batch_size"], 8)
+        self.assertEqual(contract["trainer_train_batch_size_process_local"], 1)
 
 
 @unittest.skipIf(importlib.util.find_spec("torch") is None,

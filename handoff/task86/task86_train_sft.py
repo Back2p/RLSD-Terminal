@@ -19,6 +19,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Any, Mapping, Sequence
 
@@ -30,17 +31,28 @@ DATA_JSONL = TASK_ROOT / "data/task86_sft_examples.jsonl"
 DATA_MANIFEST = TASK_ROOT / "data/task86_sft_data_manifest.json"
 SPLIT_MANIFEST = TASK_ROOT / "manifests/task86_split_eval_manifest.json"
 CONFIG_PATH = TASK_ROOT / "manifests/TASK86_SFT_CONFIG.json"
-PREFLIGHT_PATH = TASK_ROOT / "status/task86_sft_model_free_preflight.json"
-CLAIM_PATH = TASK_ROOT / "status/TASK86_SFT_CLAIM.json"
-RUN_ROOT = TASK_ROOT / "runs/sft_terminal_action_lora_seed17"
+ATTEMPT_ID = "REPLACEMENT02"
+AUTHORIZATION_PATH = TASK_ROOT / "manifests/TASK86_SFT_REPLACEMENT02_AUTH.json"
+PREFLIGHT_PATH = TASK_ROOT / "status/task86_sft_replacement02_preflight.json"
+CLAIM_PATH = TASK_ROOT / "status/TASK86_SFT_REPLACEMENT02_CLAIM.json"
+RUN_ROOT = TASK_ROOT / "runs/sft_terminal_action_lora_seed17_replacement02"
 ADAPTER_ROOT = RUN_ROOT / "adapter"
 EVENTS_PATH = RUN_ROOT / "events.jsonl"
+ATTEMPT01_EVIDENCE = {
+    TASK_ROOT / "status/TASK86_SFT_CLAIM.json":
+        "da1266b390426b8608b5420b4849805152d5060cabacef5da53aba64b866be64",
+    TASK_ROOT / "status/task86_sft_model_free_preflight.json":
+        "606e6ceaea7e8beb918076db46ee668609dc2595b127477af88d4286f64d2aa8",
+    TASK_ROOT / "status/TASK86_SFT_ATTEMPT01_CLOSEOUT.md":
+        "dfc7312e5e38e061cae966fc52fe71d29fb9690629d25ebb09c7070ca65a541e",
+}
 EXPECTED_DATA_SHA256 = "11f52c2d62e69085d1c877e8e6313e45856e7fe99431b0cd0c7dc9149fae9563"
 EXPECTED_DATA_MANIFEST_SHA256 = "9e1c44d6820ef2279496c43b767577b2be5ad95b2e6359e2a5d0e9a12b75e3ab"
 EXPECTED_SPLIT_SHA256 = "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e"
 EXPECTED_BASE_TREE_SHA256 = "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
 EXPECTED_RECEIPT_SHA256 = "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402"
 EXPECTED_CONFIG_SHA256 = "e61655bab27d965cccdcf5d598c74008279948c711a782b5db72d5b748bc194b"
+EXPECTED_AUTHORIZATION_SHA256 = "a41c9c4fcc7dda971359d26fbcd9d03d812f13ebe69ffcc8b50f041c9cd4c3df"
 EXPECTED_EXAMPLES = 135
 WORLD_SIZE = 8
 EXPECTED_GPU_UUIDS = [
@@ -54,6 +66,7 @@ EXPECTED_GPU_UUIDS = [
     "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
 ]
 MIN_FREE_BYTES = 300_000_000_000
+DISK_RESERVATION_BYTES = 250_000_000_000
 MAX_WALL_SECONDS = 3 * 60 * 60
 EXPECTED_PYTHON = "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
 EXPECTED_PACKAGES = {
@@ -75,14 +88,39 @@ def sha256_file(path: Path) -> str:
 
 def write_fsync(path: Path, value: Mapping[str, Any], *, exclusive: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    flags = os.O_WRONLY | os.O_CREAT | (os.O_EXCL if exclusive else os.O_TRUNC)
-    fd = os.open(path, flags, 0o600)
-    try:
-        payload = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
-        os.write(fd, payload)
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+    payload = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    if exclusive:
+        fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp",
+                                         dir=path.parent)
+        temp_path = Path(temp_name)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            # Hard-link publication is atomic and refuses to replace an existing claim.
+            os.link(temp_path, path)
+            dir_fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        finally:
+            try:
+                temp_path.unlink()
+            except FileNotFoundError:
+                pass
+        dir_fd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+        return
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
     dir_fd = os.open(path.parent, os.O_RDONLY)
     try:
         os.fsync(dir_fd)
@@ -209,22 +247,116 @@ def _resource_snapshot() -> dict[str, Any]:
     df = subprocess.run(["df", "-B1", "--output=avail", str(TASK_ROOT)],
                         check=True, capture_output=True, text=True, timeout=10).stdout.splitlines()
     free_bytes = int(df[-1].strip())
-    if free_bytes < MIN_FREE_BYTES:
-        raise RuntimeError(f"Task86 free disk below task-specific 300GB gate: {free_bytes}")
+    projected_free_bytes = free_bytes - DISK_RESERVATION_BYTES
+    if projected_free_bytes < MIN_FREE_BYTES:
+        raise RuntimeError(
+            "Task86 projected free disk below task-specific 300GB floor after "
+            f"250GB reservation: free={free_bytes}, projected={projected_free_bytes}")
     if available_ram < 64_000_000_000:
         raise RuntimeError(f"Task86 available host RAM below 64GB: {available_ram}")
     if any(int(row.split(",")[2].strip()) > 128 for row in rows):
         raise RuntimeError("a GPU has nontrivial memory already allocated")
     return {"hostname": socket.gethostname(), "gpu_rows": rows,
             "compute_applications": [], "available_ram_bytes": available_ram,
-            "free_disk_bytes": free_bytes, "minimum_free_disk_bytes": MIN_FREE_BYTES}
+            "free_disk_bytes": free_bytes, "disk_reservation_bytes": DISK_RESERVATION_BYTES,
+            "projected_free_disk_bytes": projected_free_bytes,
+            "minimum_projected_free_disk_bytes": MIN_FREE_BYTES}
+
+
+def validate_batch_contract(training_args: Any, runtime_world_size: int,
+                            runtime_rank: int = 0, local_rank: int = 0) -> dict[str, int]:
+    """Validate per-process Trainer settings against the distributed global batch."""
+    world_size = int(runtime_world_size)
+    rank = int(runtime_rank)
+    local = int(local_rank)
+    args_world_size = int(training_args.world_size)
+    per_device = int(training_args.per_device_train_batch_size)
+    accumulation = int(training_args.gradient_accumulation_steps)
+    observed_train_batch_size = int(training_args.train_batch_size)
+    effective_global = per_device * accumulation * world_size
+    observed = {"runtime_rank": rank, "local_rank": local,
+                "trainer_world_size": args_world_size,
+                "runtime_world_size": world_size,
+                "per_device_train_batch_size": per_device,
+                "gradient_accumulation_steps": accumulation,
+                "trainer_train_batch_size_process_local": observed_train_batch_size,
+                "effective_global_batch_size": effective_global}
+    if (args_world_size != WORLD_SIZE or world_size != WORLD_SIZE or rank < 0
+            or rank >= world_size or local < 0 or local >= WORLD_SIZE or per_device != 1
+            or accumulation != 1 or effective_global != WORLD_SIZE):
+        raise RuntimeError(f"Task86 Replacement-02 batch contract mismatch: {observed}")
+    return observed
+
+
+def worker_batch_contract(training_args: Any, dist_module: Any,
+                          environ: Mapping[str, str] = os.environ,
+                          local_rank: int = 0) -> dict[str, int]:
+    """Use the real worker's distributed world size, falling back to torchrun env."""
+    if dist_module.is_initialized():
+        runtime_world_size = int(dist_module.get_world_size())
+        runtime_rank = int(dist_module.get_rank())
+    else:
+        runtime_world_size = int(environ.get("WORLD_SIZE", "0"))
+        runtime_rank = int(environ.get("RANK", "-1"))
+    return validate_batch_contract(training_args, runtime_world_size, runtime_rank, local_rank)
+
+
+def validate_replacement02_authorization() -> dict[str, Any]:
+    if sha256_file(AUTHORIZATION_PATH) != EXPECTED_AUTHORIZATION_SHA256:
+        raise ValueError("Task86 Replacement-02 authorization manifest hash mismatch")
+    auth = _load_json(AUTHORIZATION_PATH)
+    expected = {
+        "attempt_id": ATTEMPT_ID,
+        "authorization_source": "https://github.com/Back2p/RLSD-Terminal/issues/1#issuecomment-6237449554",
+        "authorized_operation": "one fresh Task86 Terminal SFT execution; no resume or retry",
+        "authorization_scope": "replacement SFT only; after success continue original Issue #1 SFT-to-GRPO/evaluation boundaries",
+        "source_attempt01_commit": "e35c9f7c3ae6378b14dc352b9a935709f61f28b8",
+        "attempt01_evidence_sha256": {path.name: digest
+                                       for path, digest in ATTEMPT01_EVIDENCE.items()},
+        "config_sha256": EXPECTED_CONFIG_SHA256,
+        "base_model_tree_sha256": EXPECTED_BASE_TREE_SHA256,
+        "base_model_receipt_sha256": EXPECTED_RECEIPT_SHA256,
+        "dataset_sha256": EXPECTED_DATA_SHA256,
+        "data_manifest_sha256": EXPECTED_DATA_MANIFEST_SHA256,
+        "split_manifest_sha256": EXPECTED_SPLIT_SHA256,
+        "real_action_examples": EXPECTED_EXAMPLES,
+        "zero_weight_padding_rows": 1,
+        "epochs": 1,
+        "planned_optimizer_updates": 17,
+        "per_device_train_batch_size": 1,
+        "gradient_accumulation_steps": 1,
+        "world_size": WORLD_SIZE,
+        "effective_global_batch_size": WORLD_SIZE,
+        "learning_rate": 5e-5,
+        "lora": {"r": 8, "alpha": 16, "dropout": 0.0,
+                 "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+                 "bias": "none"},
+        "optimizer": "adamw_torch",
+        "run_root": "/mnt/data/ywj/task86_sft_grpo_20261018/runs/sft_terminal_action_lora_seed17_replacement02",
+        "preflight_path": "/mnt/data/ywj/task86_sft_grpo_20261018/status/task86_sft_replacement02_preflight.json",
+        "claim_path": "/mnt/data/ywj/task86_sft_grpo_20261018/status/TASK86_SFT_REPLACEMENT02_CLAIM.json",
+        "minimum_projected_free_disk_bytes": MIN_FREE_BYTES,
+        "peak_task86_incremental_disk_reservation_bytes": DISK_RESERVATION_BYTES,
+        "resume": False,
+        "retry": False,
+        "attempt03": False,
+    }
+    for key, value in expected.items():
+        if auth.get(key) != value:
+            raise ValueError(f"Task86 Replacement-02 authorization mismatch: {key}")
+    return auth
 
 
 def _preflight() -> dict[str, Any]:
     if sys.executable != EXPECTED_PYTHON:
         raise RuntimeError("Task86 requires the pinned Task83 Python 3.12.14 virtual environment")
-    if RUN_ROOT.exists() or CLAIM_PATH.exists():
-        raise RuntimeError("Task86 SFT output root or one-shot claim already exists; no retry")
+    if (RUN_ROOT.exists() or RUN_ROOT.is_symlink() or CLAIM_PATH.exists()
+            or CLAIM_PATH.is_symlink() or PREFLIGHT_PATH.exists() or PREFLIGHT_PATH.is_symlink()):
+        raise RuntimeError("Task86 Replacement-02 path already exists; no retry/resume")
+    auth = validate_replacement02_authorization()
+    for path, expected_hash in ATTEMPT01_EVIDENCE.items():
+        if not path.is_file() or sha256_file(path) != expected_hash:
+            raise ValueError(f"Task86 Attempt-01 immutable evidence changed: {path.name}")
     if not all(path.is_file() for path in (DATA_JSONL, DATA_MANIFEST, SPLIT_MANIFEST,
                                           MODEL_RECEIPT, CONFIG_PATH)):
         raise FileNotFoundError("a frozen Task86/M0 input is missing")
@@ -242,7 +374,11 @@ def _preflight() -> dict[str, Any]:
         if observed != expected:
             raise RuntimeError(f"Task86 {package} version mismatch: {observed} != {expected}")
         observed_packages[package] = observed
-    return {"status": "TASK86_SFT_PREFLIGHT_PASS", "base_model": base,
+    return {"status": "TASK86_SFT_REPLACEMENT02_PREFLIGHT_PASS", "attempt_id": ATTEMPT_ID,
+            "authorization_manifest_sha256": EXPECTED_AUTHORIZATION_SHA256,
+            "attempt01_evidence_sha256": {path.name: digest
+                                           for path, digest in ATTEMPT01_EVIDENCE.items()},
+            "base_model": base,
             "dataset": dataset,
             "config_sha256": config_sha,
             "sft_config": {"epochs": 1, "world_size": 8,
@@ -388,18 +524,6 @@ def _worker() -> None:
                 raise RuntimeError("Task86 action-only loss is non-finite")
             return (loss, outputs) if return_outputs else loss
 
-    model = AutoModelForCausalLM.from_pretrained(
-        str(MODEL_ROOT), local_files_only=True, trust_remote_code=False,
-        torch_dtype=torch.bfloat16)
-    model.config.use_cache = False
-    model = get_peft_model(model, LoraConfig(
-        r=8, lora_alpha=16, lora_dropout=0.0,
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
-        bias="none", task_type=TaskType.CAUSAL_LM))
-    trainable = [(name, p) for name, p in model.named_parameters() if p.requires_grad]
-    if not trainable or any("lora_" not in name for name, _ in trainable):
-        raise RuntimeError("Task86 expected only LoRA parameters to be trainable")
-
     class Progress(TrainerCallback):
         def on_log(self, args, state, control, logs=None, **kwargs):
             if rank == 0 and logs:
@@ -411,7 +535,7 @@ def _worker() -> None:
             if rank == 0:
                 _append_event(EVENTS_PATH, {"event": "train_begin",
                     "expected_optimizer_updates": 17, "real_examples": EXPECTED_EXAMPLES,
-                    "world_size": WORLD_SIZE})
+                    "world_size": WORLD_SIZE, "batch_contract": batch_contract})
         def on_train_end(self, args, state, control, **kwargs):
             if rank == 0:
                 _append_event(EVENTS_PATH, {"event": "train_end",
@@ -431,8 +555,22 @@ def _worker() -> None:
         remove_unused_columns=False, save_strategy="no",
         logging_strategy="steps", logging_steps=1, report_to=[],
         seed=17, data_seed=17, disable_tqdm=True)
-    if training_args.world_size != WORLD_SIZE or training_args.train_batch_size != WORLD_SIZE:
-        raise RuntimeError("Task86 effective global batch/world size mismatch")
+    batch_contract = worker_batch_contract(training_args, dist, local_rank=local_rank)
+
+    _append_event(EVENTS_PATH, {"event": "rank_batch_contract", **batch_contract})
+
+    # Complete the batch contract before any model weights are loaded.
+    model = AutoModelForCausalLM.from_pretrained(
+        str(MODEL_ROOT), local_files_only=True, trust_remote_code=False,
+        torch_dtype=torch.bfloat16)
+    model.config.use_cache = False
+    model = get_peft_model(model, LoraConfig(
+        r=8, lora_alpha=16, lora_dropout=0.0,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        bias="none", task_type=TaskType.CAUSAL_LM))
+    trainable = [(name, p) for name, p in model.named_parameters() if p.requires_grad]
+    if not trainable or any("lora_" not in name for name, _ in trainable):
+        raise RuntimeError("Task86 expected only LoRA parameters to be trainable")
     trainer = Task86Trainer(model=model, args=training_args, train_dataset=examples,
                             data_collator=Collator(), callbacks=[Progress()])
     loader = trainer.get_train_dataloader()
@@ -453,6 +591,7 @@ def _worker() -> None:
                    "metrics": result.metrics, "elapsed_seconds": time.monotonic()-started,
                    "adapter_sha256": sha256_file(ADAPTER_ROOT / "adapter_model.safetensors"),
                    "model_loads_per_rank": 1, "distributed_ranks": WORLD_SIZE,
+                   "batch_contract": batch_contract,
                    "training_forward_microbatches": WORLD_SIZE * trainer.state.global_step,
                    "generation_requests": 0, "endpoint_evaluations": 0,
                    "optimizer_updates": int(trainer.state.global_step)}
@@ -465,22 +604,29 @@ def execute(source_commit: str) -> int:
         raise RuntimeError("Task86 SFT runner is restricted to lh4090-node031")
     preflight = _preflight()
     preflight["resources"] = _resource_snapshot()
-    preflight["status"] = "TASK86_SFT_PREFLIGHT_READY_ONE_SHOT"
+    preflight["status"] = "TASK86_SFT_REPLACEMENT02_PREFLIGHT_READY_ONE_SHOT"
     write_fsync(PREFLIGHT_PATH, preflight, exclusive=True)
     # Claim is the single-use boundary. All source/data/model/resource checks
     # above are completed before it is created.
-    claim = {"schema": "TASK86_SFT_ONE_SHOT_CLAIM_V1",
-             "authorization": "GitHub Back2p/RLSD-Terminal Issue #1",
+    claim = {"schema": "TASK86_SFT_REPLACEMENT02_ONE_SHOT_CLAIM_V1",
+             "attempt_id": ATTEMPT_ID,
+             "authorization": "GitHub Back2p/RLSD-Terminal Issue #1 comment 6237449554",
              "source_commit": source_commit,
              "created_at_epoch": time.time(), "hostname": socket.gethostname(),
              "preflight_sha256": sha256_file(PREFLIGHT_PATH),
              "runner_sha256": sha256_file(Path(__file__).resolve()),
+             "authorization_manifest_sha256": EXPECTED_AUTHORIZATION_SHA256,
              "config_sha256": preflight["config_sha256"],
              "model_tree_sha256": EXPECTED_BASE_TREE_SHA256,
              "dataset_sha256": EXPECTED_DATA_SHA256,
              "data_manifest_sha256": EXPECTED_DATA_MANIFEST_SHA256,
              "split_manifest_sha256": EXPECTED_SPLIT_SHA256,
              "planned_epochs": 1, "planned_updates": 17,
+             "run_root": str(RUN_ROOT),
+             "effective_batch_contract": {"per_device_batch": 1,
+                                           "gradient_accumulation": 1,
+                                           "world_size": WORLD_SIZE,
+                                           "effective_global_batch": WORLD_SIZE},
              "resume": False, "retry": False, "status": "CLAIM_CONSUMED"}
     write_fsync(CLAIM_PATH, claim, exclusive=True)
     RUN_ROOT.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -519,6 +665,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.preflight_only:
         report = _preflight()
+        report["resources"] = _resource_snapshot()
         print(json.dumps(report, sort_keys=True))
         return 0
     if args.worker:
