@@ -2,6 +2,7 @@
 """CPU-only, one-shot merge of the sealed Recovery-03 SFT adapter into M2."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -77,6 +78,11 @@ def write_exclusive(path: Path, value: dict[str, object]) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--preflight-only", action="store_true")
+    mode.add_argument("--execute", action="store_true")
+    args = parser.parse_args()
     import torch
 
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
@@ -122,6 +128,30 @@ def main() -> int:
                              if line.startswith("MemAvailable:"))) * 1024
     if stat.free - RESERVATION_BYTES < MIN_FREE_BYTES or available_ram < 64_000_000_000:
         raise RuntimeError(f"M2 merge resource gate failed: free={stat.free}, RAM={available_ram}")
+
+    preflight = {
+        "status": "TASK86_M2_RECOVERY03_CPU_MERGE_PREFLIGHT_PASS",
+        "merge_script_sha256": sha256(Path(__file__).resolve()),
+        "source_commit": EXPECTED_SOURCE_COMMIT,
+        "base_tree_sha256": EXPECTED_BASE_TREE_SHA256,
+        "base_receipt_sha256": EXPECTED_BASE_RECEIPT_SHA256,
+        "base_model_file_audit_sha256": actual_tree_hash,
+        "adapter_sha256": EXPECTED_ADAPTER_SHA256,
+        "sft_receipt_sha256": EXPECTED_SFT_RECEIPT_SHA256,
+        "config_sha256": EXPECTED_CONFIG_SHA256,
+        "free_disk_bytes": stat.free,
+        "disk_reservation_bytes": RESERVATION_BYTES,
+        "projected_free_disk_bytes": stat.free - RESERVATION_BYTES,
+        "available_ram_bytes": available_ram,
+        "cuda_visible_devices": "", "cuda_initialized": False,
+        "model_loads": 0, "adapter_loads": 0, "forward_calls": 0,
+        "generation": 0, "optimizer_updates": 0, "endpoint_evaluations": 0,
+        "output_root_absent": True, "staging_root_absent": True,
+        "merge_claim_absent": True, "merge_receipt_absent": True,
+    }
+    if args.preflight_only:
+        print(json.dumps(preflight, sort_keys=True))
+        return 0
 
     write_exclusive(MERGE_CLAIM, {
         "schema": "TASK86_M2_RECOVERY03_CPU_MERGE_CLAIM_V1",
