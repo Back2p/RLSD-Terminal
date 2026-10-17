@@ -69,11 +69,12 @@ path-set discrepancy must be reconciled when sealing the composed Task85
 source, rather than silently treated as byte-identical.
 
 Task84-R2a GitHub commit `0fc6acaa…` contains the accepted diagnostic
-candidate, but the server's Task83 runtime source is still the pre-instrumented
-Task83 V2 snapshot. The R2a candidate is **not installed or import-attested**
-there. A future Task85 bundle must bind the Task83 base, its task-specific
-overlays, runtime image/environment, and R2a candidate files as one exact
-composed source inventory.
+candidate, but the inspected Task83 runtime source tree is the pre-instrumented
+Task83 V2 snapshot and does not contain the R2a helper. There is no evidence in
+the inspected source/import attestations that the R2a candidate is installed
+or import-attested in a runtime. A future Task85 bundle must bind the Task83
+base, its task-specific overlays, runtime image/environment, and R2a candidate
+files as one exact composed source inventory.
 
 Task83's resolved config hash is a useful frozen reference, not a Task85
 authorization. Its reviewed key settings were: Qwen3-8B merged-SFT
@@ -84,6 +85,11 @@ top-p 0.95; vLLM TP=4, policy SP=2; policy LR `1e-6`; KL coefficient
 candidate Task85 diagnostic budget differs only in work volume: B0=16 fresh
 rollouts, exactly one update on B0, then B1=16 fresh rollouts and stop. Exact
 B0/B1 task IDs and their manifests have **not** been frozen here.
+
+As a timing comparator only, the Task83 V2 record reports 5 updates, 80
+rollouts, 490 generation requests, and 52:09 wall time. Task85 is 32 bounded
+rollouts plus one update; this older full-run duration is not a reliable
+Task85 runtime prediction.
 
 ## Resource assessment
 
