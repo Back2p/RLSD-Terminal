@@ -24,8 +24,8 @@ The SFT adapter was merged once on CPU into the exact Task83 merged-SFT initiali
 
 M2 path: `/mnt/data/ywj/task86_sft_grpo_20261018/models/m2_terminal_sft_recovery03`.
 
-- 14 model/tokenizer files, total 16,397,432,912 bytes.
-- Inventory SHA256 `2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9fd1d11a6`.
+- 14 model/tokenizer files, total 16,397,433,728 bytes.
+- Inventory SHA256 `2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6` (the exact newline-delimited path/size/SHA format used by the merge receipt; current per-file rows are checked against that receipt).
 - All 14 files independently rehashed against the merge receipt; CPU-only `AutoModelForCausalLM.from_pretrained` loadability passed (`Qwen3ForCausalLM`, embedding `[151936, 4096]`). CUDA was not initialized; no forward, generation, optimizer, or evaluation occurred during this check.
 - M2 differs from M0 bytes; M2 tokenizer vocabulary and special tokens match M0.
 

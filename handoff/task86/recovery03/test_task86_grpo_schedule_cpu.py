@@ -125,6 +125,18 @@ class Task86ScheduleCpuTests(unittest.TestCase):
             pf.ALLOWED_CONFIG_DIFFS,
         )
 
+    def test_m2_tree_digest_matches_merge_receipt_canonical_format(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "a.bin").write_bytes(b"a")
+            (root / "b.bin").write_bytes(b"bc")
+            rows, total, digest = pf.task86_merged_tree_inventory(root)
+        canonical = "\n".join(
+            f"{row['path']}\t{row['size_bytes']}\t{row['sha256']}" for row in rows
+        ) + "\n"
+        self.assertEqual(total, 3)
+        self.assertEqual(digest, hashlib.sha256(canonical.encode("utf-8")).hexdigest())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -68,7 +68,8 @@ TASK86_MERGE_RECEIPT = TASK86_ROOT / "status/TASK86_M2_RECOVERY03_MERGE_RECEIPT.
 TASK86_ADAPTER_ROOT = TASK86_SFT_RUN_ROOT / "adapter"
 MODEL_ROOT = TASK86_ROOT / "models/m2_terminal_sft_recovery03"
 M2_RECEIPT_SHA256 = "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00"
-M2_TREE_SHA256 = "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9fd1d11a6"
+M2_TREE_SHA256 = "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6"
+M2_TREE_BYTES = 16_397_433_728
 SFT_STATUS_ROOT = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status")
 SFT_MANIFEST = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/manifests/candidate1_one_row_assistant_eos_v1.jsonl")
 SFT_ADAPTER_ROOT = SFT_STATUS_ROOT / "sft_candidate1_lora_r8_seed17"
@@ -261,6 +262,15 @@ def receipt_tree_inventory(root: Path) -> tuple[list[dict[str, Any]], int, str]:
     rows.sort(key=lambda row: row["path"])
     raw = json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return rows, total, hashlib.sha256(raw).hexdigest()
+
+
+def task86_merged_tree_inventory(root: Path) -> tuple[list[dict[str, Any]], int, str]:
+    """Reproduce the exact newline/path/size/SHA digest used by the M2 merge receipt."""
+    rows, total, _receipt_digest = receipt_tree_inventory(root)
+    canonical = "\n".join(
+        f"{row['path']}\t{row['size_bytes']}\t{row['sha256']}" for row in rows
+    ) + "\n"
+    return rows, total, hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def code_tree_inventory(root: Path) -> dict[str, dict[str, Any]]:
@@ -1316,9 +1326,11 @@ def verify_frozen_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, An
         raise PreflightError("CPU merge receipt contains unexpected model activity")
 
     adapter_rows, adapter_bytes, adapter_inventory_sha = receipt_tree_inventory(TASK86_ADAPTER_ROOT)
-    m2_rows, m2_bytes, m2_tree = receipt_tree_inventory(MODEL_ROOT)
-    if (m2_tree, len(m2_rows), m2_bytes) != (M2_TREE_SHA256, 14, 16_397_432_912):
+    m2_rows, m2_bytes, m2_tree = task86_merged_tree_inventory(MODEL_ROOT)
+    if (m2_tree, len(m2_rows), m2_bytes) != (M2_TREE_SHA256, 14, M2_TREE_BYTES):
         raise PreflightError("M2 live file inventory does not match the merge receipt")
+    if m2_rows != merge_receipt.get("merged_files"):
+        raise PreflightError("M2 live per-file inventory differs from the sealed merge receipt")
     if merge_receipt.get("adapter_sha256") != sft_receipt.get("adapter_sha256"):
         raise PreflightError("M2 merge does not bind the SFT adapter identity")
     evidence_sha = {
@@ -1386,9 +1398,12 @@ def _task86_input_sha256(row: dict[str, Any]) -> str:
 
 
 def verify_model_and_sifs(n20: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
-    rows, total_bytes, tree_sha = receipt_tree_inventory(MODEL_ROOT)
-    if (tree_sha, len(rows), total_bytes) != (M2_TREE_SHA256, 14, 16_397_432_912):
+    rows, total_bytes, tree_sha = task86_merged_tree_inventory(MODEL_ROOT)
+    merge_receipt = json.loads(TASK86_MERGE_RECEIPT.read_text(encoding="utf-8"))
+    if (tree_sha, len(rows), total_bytes) != (M2_TREE_SHA256, 14, M2_TREE_BYTES):
         raise PreflightError("Task86 M2 live inventory differs from the sealed merge receipt")
+    if rows != merge_receipt.get("merged_files"):
+        raise PreflightError("Task86 M2 live per-file inventory differs from the merge receipt")
     sif_hashes: dict[str, str] = {}
     for task in n20["tasks"]:
         task_id, path, expected = task["task_id"], Path(task["sif_path"]), task["sif_sha256"]
