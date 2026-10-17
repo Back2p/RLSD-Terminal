@@ -1,0 +1,10 @@
+061d219407197f07b0509774813e4f3340d89b5d44f78b6a1158fdc93034cf4f  TASK86_RECOVERY03_ROOT_CAUSE.md
+fe62270c511e7dab970ca53f3af78c7561def36d93df99d1409b95db3b8d13ed  TASK86_SFT_RECOVERY03_AUTH.json
+79abc7aac96c6b5b8786b2c36753abe729c8d5878c4132c1b00c4b09d37cd307  task86_train_sft_recovery03.py
+94dee1f335a0029ceb52904471efa6707d1d193e6b8a8251eae0f801c80a069b  test_fsdp_v1_prepare_assignment.py
+8eed6017af279f169270889a13daecb4aac9a10178a16497db0d82e34660d9ee  transformers-4.53.0-fsdp-v1.patch
+
+# Runtime source bindings (not vendored in this handoff):
+# installed base trainer.py:       59bfefda3c026dbf3c05ba1ff235ca2b9e044bc6c2c4f0603ac165218fd7812d
+# isolated patched trainer.py:     5439ffe070b77685d77dc236356d0e8631c4ae0de4f0250f61ae5ef259aa1e88
+# isolated Transformers inventory: 6baace54ec6cae370cd0074079a774edb9e11d3ed7ca864ad1891be2bb05d912
