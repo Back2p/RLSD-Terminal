@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from importlib.metadata import PackageNotFoundError, version
 import json
 import math
 import os
 from pathlib import Path
+import re
 import signal
 import socket
 import subprocess
@@ -27,6 +29,7 @@ MODEL_RECEIPT = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/statu
 DATA_JSONL = TASK_ROOT / "data/task86_sft_examples.jsonl"
 DATA_MANIFEST = TASK_ROOT / "data/task86_sft_data_manifest.json"
 SPLIT_MANIFEST = TASK_ROOT / "manifests/task86_split_eval_manifest.json"
+CONFIG_PATH = TASK_ROOT / "manifests/TASK86_SFT_CONFIG.json"
 PREFLIGHT_PATH = TASK_ROOT / "status/task86_sft_model_free_preflight.json"
 CLAIM_PATH = TASK_ROOT / "status/TASK86_SFT_CLAIM.json"
 RUN_ROOT = TASK_ROOT / "runs/sft_terminal_action_lora_seed17"
@@ -37,6 +40,7 @@ EXPECTED_DATA_MANIFEST_SHA256 = "9e1c44d6820ef2279496c43b767577b2be5ad95b2e6359e
 EXPECTED_SPLIT_SHA256 = "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e"
 EXPECTED_BASE_TREE_SHA256 = "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
 EXPECTED_RECEIPT_SHA256 = "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402"
+EXPECTED_CONFIG_SHA256 = "e61655bab27d965cccdcf5d598c74008279948c711a782b5db72d5b748bc194b"
 EXPECTED_EXAMPLES = 135
 WORLD_SIZE = 8
 EXPECTED_GPU_UUIDS = [
@@ -51,6 +55,14 @@ EXPECTED_GPU_UUIDS = [
 ]
 MIN_FREE_BYTES = 300_000_000_000
 MAX_WALL_SECONDS = 3 * 60 * 60
+EXPECTED_PYTHON = "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"
+EXPECTED_PACKAGES = {
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0",
+    "peft": "0.15.2",
+    "accelerate": "1.8.1",
+    "datasets": "3.6.0",
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -209,15 +221,30 @@ def _resource_snapshot() -> dict[str, Any]:
 
 
 def _preflight() -> dict[str, Any]:
+    if sys.executable != EXPECTED_PYTHON:
+        raise RuntimeError("Task86 requires the pinned Task83 Python 3.12.14 virtual environment")
     if RUN_ROOT.exists() or CLAIM_PATH.exists():
         raise RuntimeError("Task86 SFT output root or one-shot claim already exists; no retry")
     if not all(path.is_file() for path in (DATA_JSONL, DATA_MANIFEST, SPLIT_MANIFEST,
-                                          MODEL_RECEIPT)):
+                                          MODEL_RECEIPT, CONFIG_PATH)):
         raise FileNotFoundError("a frozen Task86/M0 input is missing")
+    config_sha = sha256_file(CONFIG_PATH)
+    if config_sha != EXPECTED_CONFIG_SHA256:
+        raise ValueError("Task86 SFT config SHA256 differs from the runner binding")
     base = validate_base_tree()
     dataset = validate_dataset()
+    observed_packages = {}
+    for package, expected in EXPECTED_PACKAGES.items():
+        try:
+            observed = version(package)
+        except PackageNotFoundError as exc:
+            raise RuntimeError(f"required Task86 package is missing: {package}") from exc
+        if observed != expected:
+            raise RuntimeError(f"Task86 {package} version mismatch: {observed} != {expected}")
+        observed_packages[package] = observed
     return {"status": "TASK86_SFT_PREFLIGHT_PASS", "base_model": base,
             "dataset": dataset,
+            "config_sha256": config_sha,
             "sft_config": {"epochs": 1, "world_size": 8,
                            "per_device_batch_size": 1, "gradient_accumulation": 1,
                            "effective_batch_size": 8, "expected_optimizer_updates": 17,
@@ -226,6 +253,7 @@ def _preflight() -> dict[str, Any]:
                            "lr": 5e-5, "scheduler": "constant", "warmup_steps": 0,
                            "weight_decay": 0.0, "max_grad_norm": 1.0,
                            "bf16": True, "gradient_checkpointing": False,
+                           "loss_reduction": "global mean of per-example mean action-token CE; zero-weight pad excluded",
                            "fsdp": "full_shard auto_wrap; Qwen3DecoderLayer; activation_checkpointing",
                            "lora": {"r": 8, "alpha": 16, "dropout": 0.0,
                                     "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
@@ -235,6 +263,7 @@ def _preflight() -> dict[str, Any]:
                            "final_artifact": "adapter only; merge to separate M2 tree"},
             "runtime": {"python": sys.version.split()[0],
                         "python_executable": sys.executable,
+                        "packages": observed_packages,
                         "runner_sha256": sha256_file(Path(__file__).resolve()),
                         "cuda_imported": False, "model_loads": 0,
                         "generation": 0, "optimizer_updates": 0,
@@ -259,6 +288,12 @@ def expected_sft_updates(real_examples: int = EXPECTED_EXAMPLES,
     if total % world_size:
         raise ValueError("Task86 SFT rows must be exactly divisible across ranks")
     return total // world_size
+
+
+def validate_source_commit(source_commit: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise ValueError("Task86 execute requires the exact 40-character source commit SHA")
+    return source_commit
 
 
 def action_only_loss(logits, labels, sample_weights, global_active_examples, world_size):
@@ -424,7 +459,8 @@ def _worker() -> None:
         write_fsync(RUN_ROOT / "TASK86_SFT_RECEIPT.json", receipt, exclusive=True)
 
 
-def execute() -> int:
+def execute(source_commit: str) -> int:
+    source_commit = validate_source_commit(source_commit)
     if socket.gethostname() != "lh4090-node031":
         raise RuntimeError("Task86 SFT runner is restricted to lh4090-node031")
     preflight = _preflight()
@@ -435,9 +471,11 @@ def execute() -> int:
     # above are completed before it is created.
     claim = {"schema": "TASK86_SFT_ONE_SHOT_CLAIM_V1",
              "authorization": "GitHub Back2p/RLSD-Terminal Issue #1",
+             "source_commit": source_commit,
              "created_at_epoch": time.time(), "hostname": socket.gethostname(),
              "preflight_sha256": sha256_file(PREFLIGHT_PATH),
              "runner_sha256": sha256_file(Path(__file__).resolve()),
+             "config_sha256": preflight["config_sha256"],
              "model_tree_sha256": EXPECTED_BASE_TREE_SHA256,
              "dataset_sha256": EXPECTED_DATA_SHA256,
              "data_manifest_sha256": EXPECTED_DATA_MANIFEST_SHA256,
@@ -477,6 +515,7 @@ def main() -> int:
     group.add_argument("--preflight-only", action="store_true")
     group.add_argument("--execute", action="store_true")
     group.add_argument("--worker", action="store_true")
+    parser.add_argument("--source-commit")
     args = parser.parse_args()
     if args.preflight_only:
         report = _preflight()
@@ -485,7 +524,9 @@ def main() -> int:
     if args.worker:
         _worker()
         return 0
-    return execute()
+    if not args.source_commit:
+        parser.error("--execute requires --source-commit <full Git commit SHA>")
+    return execute(args.source_commit)
 
 
 if __name__ == "__main__":

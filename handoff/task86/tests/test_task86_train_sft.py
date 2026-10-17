@@ -1,7 +1,15 @@
 import unittest
 import importlib.util
+import json
+from pathlib import Path
 
-from handoff.task86.task86_train_sft import action_only_loss, expected_sft_updates
+from handoff.task86.task86_train_sft import (
+    EXPECTED_CONFIG_SHA256,
+    action_only_loss,
+    expected_sft_updates,
+    sha256_file,
+    validate_source_commit,
+)
 
 
 class SFTBatchPlanTests(unittest.TestCase):
@@ -15,6 +23,20 @@ class SFTBatchPlanTests(unittest.TestCase):
     def test_invalid_world_size_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "invalid"):
             expected_sft_updates(world_size=0)
+
+    def test_one_shot_requires_and_records_full_source_commit_identity(self):
+        commit = "a" * 40
+        self.assertEqual(validate_source_commit(commit), commit)
+        for invalid in ("", "a" * 39, "g" * 40, "A" * 40):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "commit SHA"):
+                validate_source_commit(invalid)
+
+    def test_config_hash_is_bound_to_runner(self):
+        config = Path(__file__).resolve().parents[1] / "TASK86_SFT_CONFIG.json"
+        self.assertEqual(sha256_file(config), EXPECTED_CONFIG_SHA256)
+        parsed = json.loads(config.read_text(encoding="utf-8"))
+        self.assertEqual(parsed["intermediate_checkpoint_policy"], "none; final adapter only")
+        self.assertTrue(parsed["source_commit_required_for_one_shot_claim"])
 
 
 @unittest.skipIf(importlib.util.find_spec("torch") is None,

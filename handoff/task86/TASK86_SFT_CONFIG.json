@@ -1,5 +1,14 @@
 {
   "schema": "task86_sft_config_v1",
+  "python_environment": {
+    "python": "3.12.14",
+    "executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0",
+    "peft": "0.15.2",
+    "accelerate": "1.8.1",
+    "datasets": "3.6.0"
+  },
   "base_model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
   "base_model_receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
   "data_sha256": "11f52c2d62e69085d1c877e8e6313e45856e7fe99431b0cd0c7dc9149fae9563",
@@ -19,6 +28,7 @@
   "weight_decay": 0.0,
   "max_grad_norm": 1.0,
   "precision": "bf16",
+  "loss_reduction": "global mean of per-example mean action-token cross-entropy; zero-weight padding row excluded",
   "lora": {
     "r": 8,
     "alpha": 16,
@@ -37,5 +47,12 @@
   "resume": false,
   "retry": false,
   "wall_clock_cap_seconds": 10800,
+  "minimum_free_disk_bytes_before_claim": 300000000000,
+  "minimum_available_host_ram_bytes_before_claim": 64000000000,
+  "peak_task86_incremental_disk_reservation_bytes": 250000000000,
+  "gpu_count": 8,
+  "gpu_uuids_bound_by_runner": true,
+  "intermediate_checkpoint_policy": "none; final adapter only",
+  "source_commit_required_for_one_shot_claim": true,
   "training_target": "parser-valid full action tags plus one assistant im_end; no prompt/observation/reasoning labels"
 }
