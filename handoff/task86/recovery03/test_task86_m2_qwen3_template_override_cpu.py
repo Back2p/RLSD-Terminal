@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -20,6 +21,15 @@ EXPECTED_GENERATOR_SHA256 = "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db6
 
 
 def _load_frozen_trainer():
+    # Mirror the exact Task86 recovery runner import order before constructing
+    # the production experiment class; otherwise source-only tests can fail
+    # before reaching the template selector for a missing Task83 overlay.
+    required_paths = [str(path) for path in runner.pf.PYTHONPATH_ENV_ROOTS]
+    os.environ["PYTHONPATH"] = os.pathsep.join(required_paths)
+    for path in reversed(required_paths):
+        while path in sys.path:
+            sys.path.remove(path)
+        sys.path.insert(0, path)
     spec = importlib.util.spec_from_file_location("task86_frozen_task83_trainer_template_test", TRAINER_PATH)
     if spec is None or spec.loader is None:
         raise AssertionError(f"cannot load frozen trainer: {TRAINER_PATH}")
