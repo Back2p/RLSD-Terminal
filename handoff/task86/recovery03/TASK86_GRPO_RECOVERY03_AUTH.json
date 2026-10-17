@@ -1,0 +1,47 @@
+{
+  "schema": "TASK86_SFT_M2_GRPO_ONE_SHOT_AUTHORIZATION_V1",
+  "status": "TASK86_SFT_M2_GRPO_MODEL_CALL_AUTHORIZED_ISSUE_1",
+  "authorization_source": [
+    "https://github.com/Back2p/RLSD-Terminal/issues/1",
+    "Task86 Issue #1 authorization: one GRPO run from newly completed Recovery-03 M2 after fresh gates pass"
+  ],
+  "authorization_scope": "Exactly one fresh Task86 GRPO run from the sealed Recovery-03 M2, using the frozen Task86 training-only schedule. No Task85, no resume, no retry, no additional method or seed.",
+  "one_shot": {
+    "no_retry_or_resume": true
+  },
+  "max_launches": 1,
+  "resume_mode": "none",
+  "execution_budget": {
+    "target_optimizer_updates": 5,
+    "target_fresh_rollouts": 80,
+    "optimizer_update_hard_cap": 10,
+    "fresh_rollout_hard_cap": 160,
+    "seed": 17,
+    "rollouts_per_task": 4,
+    "tasks_per_update": 4,
+    "heldout_tasks_in_training": false
+  },
+  "binding_hashes": {
+    "execution_plan_sha256": "d462ab28f34fa66c4937476a75e4b85e02eedd7fa55bbaea74c72214cb55a0a6",
+    "resolved_config_file_sha256": "5cdc4d50aa0fb8f42bf608eec71bfff8ab66bcb05847b6ac3e7eb3d0f688482a",
+    "n20_trainer_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+    "n20_termigen_adapter_sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+    "sft_model_tree_sha256": "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6",
+    "sft_adapter_inventory_sha256": "441031078ece1924517742f0a458e0b7f7dc6e871474ac4cd5ea2c691ab34a6a",
+    "sft_manifest_sha256": "9e1c44d6820ef2279496c43b767577b2be5ad95b2e6359e2a5d0e9a12b75e3ab",
+    "sft_training_authorization_sha256": "fe62270c511e7dab970ca53f3af78c7561def36d93df99d1409b95db3b8d13ed",
+    "sft_training_claim_sha256": "271676e8a4ceda6a34b1e52a9bc092919325c2b9a61a00554124ebd774c438b8",
+    "sft_training_launch_receipt_sha256": "7769a88fcce5322be6014b6e2dfa5508f9ad11c461d751a6752fa8435fc96aa9",
+    "sft_training_log_sha256": "fd9d8a5b4b58b4e9ecc4bab3e0525f1597151dd37c051e8ca38af6559a6e3af5",
+    "sft_merge_recovery_receipt_sha256": "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00",
+    "sft_merge_recovery_authorization_sha256": "fe62270c511e7dab970ca53f3af78c7561def36d93df99d1409b95db3b8d13ed",
+    "sft_merge_recovery_claim_sha256": "7cfba55fe587fa3d2de6eac9822cf35d4bf147c1a78b4f1a4d5cd3733941374c",
+    "task86_split_manifest_sha256": "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e",
+    "task86_schedule_manifest_file_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "task86_schedule_canonical_sha256": "43553bc1181a20fc638b754113db4a196b37e01fc054e2a1017e1e8ac374621d",
+    "task86_training_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "task83_source_training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "task83_grpo_config_sha256": "963de29589326e893326f4119e4dab1c27efcdffb3367d283550b2214fe0b26f",
+    "m2_merge_receipt_sha256": "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00"
+  }
+}
