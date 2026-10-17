@@ -184,6 +184,28 @@ def _tree_identity(condition: str, root: Path) -> tuple[list[dict[str, Any]], in
         raise EvalError(f"cannot verify model tree {root}: {exc}") from exc
 
 
+def verify_m2_merge_receipt(
+    receipt: dict[str, Any],
+    *,
+    model_root: Path,
+    model_rows: list[dict[str, Any]],
+    model_tree_sha256: str,
+) -> None:
+    """Bind M2 to its merge receipt without confusing SFT config with model config."""
+    if receipt.get("status") != "TASK86_M2_RECOVERY03_MERGE_COMPLETE":
+        raise EvalError("M2 merge receipt status is not complete")
+    if Path(receipt.get("merged_model_root", "")) != model_root:
+        raise EvalError("M2 merge receipt points at a different model root")
+    if receipt.get("merged_tree_inventory_sha256") != model_tree_sha256:
+        raise EvalError("M2 merge receipt tree binding differs from the live model")
+    if receipt.get("merged_files") != model_rows:
+        raise EvalError("M2 merge receipt file inventory differs from the live model")
+    if receipt.get("base_model_tree_sha256") != EXPECTED_MODELS["M0"]["tree_sha256"]:
+        raise EvalError("M2 merge receipt does not bind the frozen M0 source tree")
+    if receipt.get("m2_tree_differs_from_m0_bytes") is not True:
+        raise EvalError("M2 merge receipt does not attest a changed SFT model")
+
+
 def _verify_model(condition: str) -> dict[str, Any]:
     expected = EXPECTED_MODELS[condition]
     root = expected["path"]
@@ -203,12 +225,12 @@ def _verify_model(condition: str) -> dict[str, Any]:
         if sha256_file(M2_MERGE_RECEIPT) != EXPECTED_M2_MERGE_RECEIPT_SHA256:
             raise EvalError("M2 merge receipt SHA256 mismatch")
         receipt = json.loads(M2_MERGE_RECEIPT.read_text(encoding="utf-8"))
-        if receipt.get("status") != "TASK86_M2_RECOVERY03_MERGE_COMPLETE":
-            raise EvalError("M2 merge receipt status is not complete")
-        if Path(receipt.get("merged_model_root", "")) != root:
-            raise EvalError("M2 merge receipt points at a different model root")
-        if receipt.get("merged_tree_inventory_sha256") != tree_sha or receipt.get("config_sha256") != config_sha:
-            raise EvalError("M2 merge receipt tree/config bindings differ from the live model")
+        verify_m2_merge_receipt(
+            receipt,
+            model_root=root,
+            model_rows=rows,
+            model_tree_sha256=tree_sha,
+        )
         merge_receipt_sha = EXPECTED_M2_MERGE_RECEIPT_SHA256
     return {
         "condition": condition,

@@ -77,6 +77,43 @@ class Task86PairedEvalScheduleTests(unittest.TestCase):
             self.assertEqual(task86_eval._tree_identity("M0", root), receipt_identity)
             self.assertEqual(task86_eval._tree_identity("M2", root), merged_identity)
 
+    def test_m2_merge_receipt_config_field_is_not_model_config_hash(self):
+        rows = [{"path": "config.json", "size_bytes": 9, "sha256": "a" * 64}]
+        receipt = {
+            "status": "TASK86_M2_RECOVERY03_MERGE_COMPLETE",
+            "merged_model_root": str(task86_eval.EXPECTED_MODELS["M2"]["path"]),
+            "merged_tree_inventory_sha256": "b" * 64,
+            "merged_files": rows,
+            "base_model_tree_sha256": task86_eval.EXPECTED_MODELS["M0"]["tree_sha256"],
+            "m2_tree_differs_from_m0_bytes": True,
+            # This receipt field is the SFT training config, not model config.json.
+            "config_sha256": "c" * 64,
+        }
+        task86_eval.verify_m2_merge_receipt(
+            receipt,
+            model_root=task86_eval.EXPECTED_MODELS["M2"]["path"],
+            model_rows=rows,
+            model_tree_sha256="b" * 64,
+        )
+
+    def test_m2_merge_receipt_rejects_a_file_inventory_mismatch(self):
+        rows = [{"path": "config.json", "size_bytes": 9, "sha256": "a" * 64}]
+        receipt = {
+            "status": "TASK86_M2_RECOVERY03_MERGE_COMPLETE",
+            "merged_model_root": str(task86_eval.EXPECTED_MODELS["M2"]["path"]),
+            "merged_tree_inventory_sha256": "b" * 64,
+            "merged_files": [],
+            "base_model_tree_sha256": task86_eval.EXPECTED_MODELS["M0"]["tree_sha256"],
+            "m2_tree_differs_from_m0_bytes": True,
+        }
+        with self.assertRaisesRegex(task86_eval.EvalError, "file inventory"):
+            task86_eval.verify_m2_merge_receipt(
+                receipt,
+                model_root=task86_eval.EXPECTED_MODELS["M2"]["path"],
+                model_rows=rows,
+                model_tree_sha256="b" * 64,
+            )
+
     def test_n20_binding_uses_separate_common_manifest_and_excludes_self_digest(self):
         common = {"schema_version": "n20-test", "task_ids": ["a", "b"]}
         canonical = task86_eval.canonical_sha(common)
