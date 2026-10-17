@@ -138,10 +138,10 @@
   "composed_review_tree": {
     "base_copy_path": "source/task83_v2/skyrl-train/skyrl_train",
     "candidate_copy_path": "source/task85_composed/skyrl_train",
-    "file_count_excluding_pycache": 51,
-    "byte_count_excluding_pycache": 607989,
-    "canonical_tree_sha256": "180ccf266eae5d7201c057188c50446b408c877fbd9d079159a572ae81253ec3",
-    "tree_hash_algorithm": "SHA256(concat(sorted(relative_path + TAB + file_SHA256 + LF))) excluding __pycache__ and *.pyc",
+    "file_count_excluding_pycache": 52,
+    "byte_count_excluding_pycache": 621374,
+    "canonical_tree_sha256": "8c1ea70220fbf03fda11f036fb1dab36334b2fb9db740d89bfbc643c6615cdc3",
+    "tree_hash_algorithm": "SHA256(concat(sorted(relative_path + TAB + file_SHA256 + LF))) excluding __pycache__, *.pyc, and macOS AppleDouble ._* transfer metadata",
     "candidate_overlay_bytes_verified": "15/15; the accepted flat FSDP worker bytes were mechanically materialized at the actual Task83 nested import path in this independent composition tree; Task83 baseline and Task84 handoff remain unchanged"
   },
   "critical_import_path_finding": {

@@ -1,0 +1,118 @@
+{
+  "schema": "task85-g0-samplerfix-runtime-identity-v1",
+  "status": "CPU_ONLY_PASS_PENDING_SUPERVISOR_REVIEW",
+  "host": "lh4090-node031",
+  "server_cpu_candidate_root": "/mnt/data/ywj/task85_samplerfix_cpu_candidate_20261017",
+  "baseline": {
+    "task83_skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "task83_execution_plan_sha256": "a963cada0ddd09f28162b8208bb06af3253b85b1943e0105afd089bb448d12de",
+    "task83_resolved_config_sha256": "c5dcd6c813073c848108ec7cf501b31bc6611a8daefa01fa2f81382ae3db8b26",
+    "task84_r2a_accepted_commit": "0fc6acaa0bbcd659696102bfc952789320bee55d",
+    "task85_preflight_commit": "32355f1d9ab7c208556233580be1b65d66cf1e96"
+  },
+  "python_runtime": {
+    "python": "3.12.14",
+    "python_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "packages": {
+      "torch": "2.7.0+cu128",
+      "torchdata": "0.11.0",
+      "datasets": "3.6.0",
+      "ray": "2.44.0",
+      "transformers": "4.53.0",
+      "tokenizers": "0.21.2",
+      "vllm": "0.9.2",
+      "pytest": "8.4.1"
+    }
+  },
+  "composed_source": {
+    "path": "/mnt/data/ywj/task85_samplerfix_cpu_candidate_20261017/handoff/task85-final-preflight/source/task85_composed",
+    "logical_file_count": 52,
+    "logical_source_bytes": 621374,
+    "tree_sha256": "8c1ea70220fbf03fda11f036fb1dab36334b2fb9db740d89bfbc643c6615cdc3",
+    "tree_hash_rule": "SHA256(concat(sorted(relative_path + TAB + file_SHA256 + LF))); excludes __pycache__, *.pyc and macOS AppleDouble ._* transfer sidecars",
+    "same_logical_tree_hash_on_local_and_server": true,
+    "physical_source_root_observation": "120 file entries: 52 logical source files plus 68 163-byte AppleDouble ._* transfer sidecars; sidecars were not removed and are not imported Python modules"
+  },
+  "changed_files": {
+    "trainer.py": "afd33ab0d92e7595fda6ebc343d1d09dc763c0062869b744eafd60fc12d784fd",
+    "task85_diagnostic_sampler.py": "9332a6feba0284bc7aa0ca2d8f87f3dd461b5cc7fc919ed6dbafb4c924881929",
+    "test_task85_fixed_sampler.py": "361fb03261882479b03035f4d2d5be0dac31b87b6bfe8ddd2b2ce78b72965447"
+  },
+  "frozen_manifest": {
+    "sha256": "45de74b3179d7120bfcace48076b78f21ef2509e914a922d23e7abc35fe9f2ef",
+    "train20_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "ordered_task_ids_b0_and_b1": [
+      "task_000000_86043975",
+      "task_000000_1ae11682",
+      "task_000000_7a8866ec",
+      "task_000000_d4f2a584"
+    ],
+    "task_input_sha256": {
+      "task_000000_86043975": "d4804233d0f30fbd6a2b93efcad514bb9bbcec7ae574be482d28cdaa51e806a1",
+      "task_000000_1ae11682": "13c31ffad2ebe34c447ef04c78651cb31e97ee2d6e5fc5067ce02a2451f3a208",
+      "task_000000_7a8866ec": "e1d7c8f25577f95c000f5b0a4b45bf28aa31b39722c613d55517a93d56c47fc3",
+      "task_000000_d4f2a584": "c1f23125938b3999d966ffe32ead56f0fb6c7240fb5aa1a198fe727d7b22f956"
+    },
+    "prompt_dataset_cpu_verification": "20 rows loaded with frozen Task83 Qwen tokenizer and ModeAwareTokenizer; B0/B1 task order and per-task input SHA256 matched"
+  },
+  "observed_imports": {
+    "skyrl_train.trainer": {
+      "path_suffix": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/trainer.py",
+      "sha256": "afd33ab0d92e7595fda6ebc343d1d09dc763c0062869b744eafd60fc12d784fd"
+    },
+    "skyrl_train.task85_diagnostic_sampler": {
+      "path_suffix": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/task85_diagnostic_sampler.py",
+      "sha256": "9332a6feba0284bc7aa0ca2d8f87f3dd461b5cc7fc919ed6dbafb4c924881929"
+    },
+    "skyrl_train.weights_manager": {
+      "path_suffix": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/weights_manager.py",
+      "sha256": "5d1f4dfbbf529bd34fbb41aee4414bf319a7eeb624af8326d5d4fe5f860ea536"
+    },
+    "skyrl_train.workers.fsdp.fsdp_worker": {
+      "path_suffix": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/workers/fsdp/fsdp_worker.py",
+      "sha256": "cf73c2a61b14a7f900d71e2fca24a5980192f5927bdc6d625835b274063df00f"
+    },
+    "skyrl_train.entrypoints.main_base": {
+      "path_suffix": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/entrypoints/main_base.py",
+      "sha256": "18a515bc60aa7de839add71fde19b59deec5a4c05d94037cf272e6801f65c0e4"
+    },
+    "Task83_ModeAwareTokenizer_file": {
+      "path_suffix": "execution_20260926_982f06d/repo/scripts/formal_v22_stage0a_action_format.py",
+      "sha256": "66eee97ccc3977e2d5b370bd2dd2ba6d4e599ffcfd4b1a64afa288a4a44da3c3"
+    },
+    "runtime_state_after_import": {
+      "torch_cuda_initialized": false,
+      "ray_initialized": false,
+      "model_weights_loaded": false
+    }
+  },
+  "live_resource_snapshots": {
+    "gpu_utc": "2026-10-17T14:13:33Z",
+    "host_utc": "2026-10-17T14:11:17Z",
+    "gpu": {
+    "gpu_count": 8,
+    "all_gpu_memory_used_mib": 0,
+    "utilization_percent_by_index": [0, 0, 0, 0, 0, 0, 0, 2],
+    "nvidia_compute_pid_rows": 0,
+    "exclusive_gpu_reservation_proven": false
+    },
+    "host": {
+    "ram_total_bytes": 540863000576,
+    "ram_available_bytes": 528270934016,
+    "disk_available_bytes": 929273511936
+    },
+    "other_user_container_touched": false
+  },
+  "task85_execution": {
+    "future_task85_run_output_root_frozen": false,
+    "one_shot_claim_runtime_path_validated_in_this_turn": false,
+    "claim_created": false,
+    "run_root_created": false,
+    "authorization_created_or_consumed": false,
+    "model_calls": 0,
+    "real_generation_requests": 0,
+    "real_rollouts": 0,
+    "optimizer_updates": 0,
+    "endpoint_evaluations": 0
+  }
+}

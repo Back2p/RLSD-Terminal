@@ -49,6 +49,11 @@ from skyrl_train.task84_diagnostics import (
     validate_task84_worker_guard_status,
     validate_task84_worker_update_status,
 )
+from skyrl_train.task85_diagnostic_sampler import (
+    Task85FixedTwoBatchSampler,
+    manifest_binding_from_env,
+    task85_fixed_sampler_enabled,
+)
 from skyrl_train.inference_engines.inference_engine_client import InferenceEngineClient
 from skyrl_train.inference_engines.utils import get_sampling_params_for_backend
 from skyrl_train.utils.trainer_utils import (
@@ -82,6 +87,35 @@ class RayPPOTrainer:
         self.eval_dataset = eval_dataset
         self.inference_engine_client = inference_engine_client
         self.generator = generator
+        # Set diagnostic switches before constructing the train loader.
+        self._task84_b0_u1_b1_enabled = b0_u1_b1_guard_enabled()
+        self._task85_fixed_sampler_enabled = task85_fixed_sampler_enabled()
+        if self._task85_fixed_sampler_enabled and not self._task84_b0_u1_b1_enabled:
+            raise RuntimeError("Task85 fixed sampler cannot run without the Task84 diagnostic guard")
+        self._task85_fixed_sampler = None
+        self._task84_rollout_budget = None
+        self._task84_b1_complete = False
+        if self._task84_b0_u1_b1_enabled:
+            self._task84_rollout_budget = B0U1B1RolloutBudget(
+                {
+                    0: frozen_task_ids_from_env(0),
+                    1: frozen_task_ids_from_env(1),
+                }
+            )
+        if self._task85_fixed_sampler_enabled:
+            if int(cfg.trainer.epochs) != 1:
+                raise RuntimeError("Task85 fixed sampler requires the frozen single epoch")
+            b0_task_ids = frozen_task_ids_from_env(0)
+            b1_task_ids = frozen_task_ids_from_env(1)
+            manifest_path, manifest_sha256 = manifest_binding_from_env()
+            self._task85_fixed_sampler = Task85FixedTwoBatchSampler(
+                train_dataset,
+                b0_task_ids,
+                b1_task_ids,
+                manifest_path,
+                manifest_sha256,
+            )
+
         self.train_dataloader = self.build_dataloader(train_dataset, is_train=True)
         self.eval_dataloader = self.build_dataloader(eval_dataset, is_train=False) if eval_dataset is not None else None
         self.colocate_pg = colocate_pg
@@ -101,17 +135,6 @@ class RayPPOTrainer:
 
         self.weights_manager: InferenceWeightsManager = None
         self.eval_weights_manager: InferenceWeightsManager = None
-        self._task84_b0_u1_b1_enabled = b0_u1_b1_guard_enabled()
-        self._task84_rollout_budget = None
-        self._task84_b1_complete = False
-        if self._task84_b0_u1_b1_enabled:
-            self._task84_rollout_budget = B0U1B1RolloutBudget(
-                {
-                    0: frozen_task_ids_from_env(0),
-                    1: frozen_task_ids_from_env(1),
-                }
-            )
-
     def build_dataloader(self, dataset: PromptDataset, is_train=True):
         """
         Build the dataloader for the training or evaluation dataset
@@ -123,15 +146,23 @@ class RayPPOTrainer:
         seeded_generator = torch.Generator()
         seeded_generator.manual_seed(self.cfg.trainer.seed)
 
-        dataloader = StatefulDataLoader(
-            dataset,
-            batch_size=batch_size,
-            shuffle=True if is_train else False,
-            collate_fn=dataset.collate_fn,
-            num_workers=8,
-            drop_last=True if is_train else False,
-            generator=seeded_generator,
-        )
+        loader_kwargs = {
+            "batch_size": batch_size,
+            "shuffle": True if is_train else False,
+            "collate_fn": dataset.collate_fn,
+            "num_workers": 8,
+            "drop_last": True if is_train else False,
+            "generator": seeded_generator,
+        }
+        if is_train and self._task85_fixed_sampler_enabled:
+            if batch_size != 4:
+                raise RuntimeError(f"Task85 fixed sampler requires batch_size=4, got {batch_size}")
+            if self._task85_fixed_sampler is None or self._task85_fixed_sampler.dataset is not dataset:
+                raise RuntimeError("Task85 fixed sampler was not bound to the active training dataset")
+            loader_kwargs["sampler"] = self._task85_fixed_sampler
+            loader_kwargs["shuffle"] = False
+            self._task85_fixed_sampler = loader_kwargs["sampler"]
+        dataloader = StatefulDataLoader(dataset, **loader_kwargs)
         if is_train:
             self.total_training_steps = len(dataloader) * self.cfg.trainer.epochs
             print(f"Total steps: {self.total_training_steps}")
@@ -281,6 +312,26 @@ class RayPPOTrainer:
 
                     # 0. truncate data to have even shards
                     rand_prompts = self._remove_tail_data(rand_prompts)
+                    if self._task85_fixed_sampler_enabled:
+                        version = int(self.weights_manager._task84_next_policy_version)
+                        evidence_path = diagnostics_root() / "task85_fixed_batch_inputs.jsonl"
+                        try:
+                            sampler_evidence = self._task85_fixed_sampler.attest_batch(
+                                rand_prompts, version
+                            )
+                        except Exception as exc:
+                            append_jsonl_fsync(
+                                evidence_path,
+                                {
+                                    "schema": "task85-fixed-batch-input-attestation-v1",
+                                    "event": "fixed_batch_input_verification_failed",
+                                    "policy_version": version,
+                                    "error_type": type(exc).__name__,
+                                    "error": str(exc),
+                                },
+                            )
+                            raise
+                        append_jsonl_fsync(evidence_path, sampler_evidence)
                     generator_input, uids = self._prepare_generator_input(
                         self.cfg.generator.n_samples_per_prompt, rand_prompts
                     )
