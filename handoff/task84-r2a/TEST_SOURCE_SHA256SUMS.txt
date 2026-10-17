@@ -1,0 +1,2 @@
+8122107599629ff1f78ee5e01bdcf1a225c403d112576f4b61fd8805f6453913  tests/test_task84_diagnostics.py
+e268e43a0a49962bcf5c6b564c68589359a5517deb125236c66799e5c37a387c  tests/test_task84_runtime_wiring.py
