@@ -171,9 +171,15 @@ def _import_eval_core():
     return module
 
 
-def _tree_identity(root: Path) -> tuple[list[dict[str, Any]], int, str]:
+def _tree_identity(condition: str, root: Path) -> tuple[list[dict[str, Any]], int, str]:
     try:
-        return task86_pf.task86_merged_tree_inventory(root)
+        if condition == "M0":
+            # M0's immutable Task83 export receipt uses the JSON-row digest.
+            return task86_pf.receipt_tree_inventory(root)
+        if condition == "M2":
+            # M2's Task86 merge receipt uses the newline/path/size/SHA digest.
+            return task86_pf.task86_merged_tree_inventory(root)
+        raise EvalError(f"unknown Task86 model condition: {condition}")
     except Exception as exc:
         raise EvalError(f"cannot verify model tree {root}: {exc}") from exc
 
@@ -183,7 +189,7 @@ def _verify_model(condition: str) -> dict[str, Any]:
     root = expected["path"]
     if not root.is_dir() or root.is_symlink() or root.resolve(strict=True) != root:
         raise EvalError(f"model path is absent, indirect, or not a real directory: {root}")
-    rows, total_bytes, tree_sha = _tree_identity(root)
+    rows, total_bytes, tree_sha = _tree_identity(condition, root)
     config_sha = sha256_file(root / "config.json")
     if tree_sha != expected["tree_sha256"] or config_sha != expected["config_sha256"]:
         raise EvalError(f"{condition} model tree/config identity mismatch")

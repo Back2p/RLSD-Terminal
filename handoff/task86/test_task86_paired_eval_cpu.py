@@ -4,6 +4,7 @@ import importlib.util
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -65,6 +66,16 @@ class Task86PairedEvalScheduleTests(unittest.TestCase):
         m2 = task86_eval._condition_paths("M2")
         self.assertNotEqual(m0["claim"], m2["claim"])
         self.assertNotEqual(m0["run"], m2["run"])
+
+    def test_m0_and_m2_use_their_own_frozen_tree_digest_contracts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config.json").write_text('{"model_type":"qwen3"}\n', encoding="utf-8")
+            receipt_identity = task86_eval.task86_pf.receipt_tree_inventory(root)
+            merged_identity = task86_eval.task86_pf.task86_merged_tree_inventory(root)
+            self.assertNotEqual(receipt_identity[2], merged_identity[2])
+            self.assertEqual(task86_eval._tree_identity("M0", root), receipt_identity)
+            self.assertEqual(task86_eval._tree_identity("M2", root), merged_identity)
 
     def test_n20_binding_uses_separate_common_manifest_and_excludes_self_digest(self):
         common = {"schema_version": "n20-test", "task_ids": ["a", "b"]}
