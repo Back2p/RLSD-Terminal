@@ -1,0 +1,213 @@
+{
+  "batch3": "DEFERRED",
+  "blind": "NOT_RUN",
+  "config_paths": {
+    "grpo": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/configs/grpo.json",
+    "hindsight": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/configs/hindsight.json",
+    "hindsight_rlsd": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/configs/hindsight_rlsd.json",
+    "pure_rlsd": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/configs/pure_rlsd.json"
+  },
+  "config_shared_sha256": "0382557545a9733b20c7d7f0621734d4d2014a6aa7b156fa1031afb378a04b79",
+  "counters_before_any_n20_model_call": {
+    "blind_evaluation_trajectories": 0,
+    "critic_calls": 0,
+    "formal_evaluation_trajectories": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "target_model_reward_rollouts": 0,
+    "teacher_forwards": 0,
+    "terminal_bench_trajectories": 0
+  },
+  "dev6": "NOT_RUN",
+  "excluded_survivors": [
+    {
+      "pilot_task_order": 34,
+      "primary_family": "DATA_PROCESSING",
+      "reason": "not in lexicographically earliest selected task-order tuple among the 28 exact-objective ties",
+      "task_id": "task_000000_7626268e"
+    },
+    {
+      "pilot_task_order": 36,
+      "primary_family": "DATA_PROCESSING",
+      "reason": "not in lexicographically earliest selected task-order tuple among the 28 exact-objective ties",
+      "task_id": "task_000000_9c114cfa"
+    }
+  ],
+  "family_counts": {
+    "ARCHIVE_COMPRESSION": 5,
+    "DATABASE_OPERATIONS": 2,
+    "DATA_PROCESSING": 6,
+    "SCRIPTING_AUTOMATION": 2,
+    "SYSTEM_TOOLING_OTHER": 3,
+    "TEXT_PROCESSING": 2
+  },
+  "frozen_n20_manifest_canonical_sha256": "0124b2a6b58fd874c5e053bd7f45daee86ce999145f4e2ce51904a2c1ae9e53f",
+  "frozen_n20_manifest_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/n20_common_survivor_manifest.json",
+  "frozen_n20_manifest_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+  "label": "PRELIMINARY_POST_INCIDENT_N20_COMMON_ENVIRONMENT_PILOT",
+  "method_order": [
+    "grpo",
+    "pure_rlsd",
+    "hindsight",
+    "hindsight_rlsd"
+  ],
+  "model_init": {
+    "fresh_initialization_each_arm": true,
+    "model_family": "Qwen3-8B",
+    "path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+  },
+  "n20_task_count": 20,
+  "n20_task_ids": [
+    "task_000000_86043975",
+    "task_000000_1ae11682",
+    "task_000000_7a8866ec",
+    "task_000000_d4f2a584",
+    "task_000000_952b8148",
+    "task_000000_15ad2bda",
+    "task_000000_f4786414",
+    "task_000000_4ad2b6d1",
+    "task_000000_99eebca3",
+    "task_000000_ed4f1aa3",
+    "task_000000_08d6deda",
+    "task_000000_cc48ff40",
+    "task_000000_a01cdd99",
+    "task_000000_1d4e5ca1",
+    "task_000000_665388ba",
+    "task_000000_3e3b1919",
+    "task_000000_4b4baeb2",
+    "task_000000_6943a3e3",
+    "task_000000_a539b78a",
+    "task_000000_bee558b4"
+  ],
+  "rollouts_per_task": 4,
+  "runtime_qualification_file_sha256": "0c7b8e4b2068f84f1047cdd86f2a166783b3e46ee29d109236c00379fad48d47",
+  "schedule": [
+    {
+      "n20_orders": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "pilot_task_orders": [
+        2,
+        8,
+        11,
+        13
+      ],
+      "task_ids": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "update": 1
+    },
+    {
+      "n20_orders": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "pilot_task_orders": [
+        16,
+        18,
+        19,
+        22
+      ],
+      "task_ids": [
+        "task_000000_952b8148",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1"
+      ],
+      "update": 2
+    },
+    {
+      "n20_orders": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "pilot_task_orders": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "task_ids": [
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_08d6deda",
+        "task_000000_cc48ff40"
+      ],
+      "update": 3
+    },
+    {
+      "n20_orders": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "pilot_task_orders": [
+        27,
+        28,
+        29,
+        30
+      ],
+      "task_ids": [
+        "task_000000_a01cdd99",
+        "task_000000_1d4e5ca1",
+        "task_000000_665388ba",
+        "task_000000_3e3b1919"
+      ],
+      "update": 4
+    },
+    {
+      "n20_orders": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "pilot_task_orders": [
+        31,
+        32,
+        33,
+        35
+      ],
+      "task_ids": [
+        "task_000000_4b4baeb2",
+        "task_000000_6943a3e3",
+        "task_000000_a539b78a",
+        "task_000000_bee558b4"
+      ],
+      "update": 5
+    }
+  ],
+  "schema_version": "formal_v23_post_incident_n20_seed17_execution_manifest_v1",
+  "source_n36_manifest_file_sha256": "74a5f54d9bf1057e05ae67ded3be9cfcfc0edd2a24084f516b772f75a590d822",
+  "source_only_provenance_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/manifests/train20_seed17_source_only.provenance.jsonl",
+  "source_only_provenance_sha256": "7493f7043eec47d24407279437beea41bfa61c45789dbb65a23f77b2739c6c00",
+  "status": "N20_SEED17_PRELAUNCH_ASSETS_STAGED",
+  "student_sampling": {
+    "horizon": 8,
+    "max_generate_tokens_per_turn": 4096,
+    "max_input_tokens": 36608,
+    "rollouts_per_task": 4,
+    "sequence_parallel_size": 2,
+    "tensor_parallel_size": 4
+  },
+  "tasks_per_update": 4,
+  "teacher_guideline_manifest_file_sha256": "b090fe919d968fbacfbebc0af7e213318d1a4ac931192a2e88bbc37eefc9d8b1",
+  "terminal_bench": "NOT_RUN",
+  "total_trajectories": 320,
+  "training_data_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/data/train20_seed17.parquet",
+  "training_data_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "training_seed": 17,
+  "trajectories_per_method": 80,
+  "updates_per_method": 5
+}

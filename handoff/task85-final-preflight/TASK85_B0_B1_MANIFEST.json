@@ -1,0 +1,130 @@
+{
+  "schema": "task85-b0-u1-b1-review-manifest-v1",
+  "status": "FROZEN_FOR_REVIEW_NOT_AUTHORIZED",
+  "purpose": "Reward-blind deterministic freeze of 4 task groups and 32 unique rollout slots for a possible Task85 diagnostic; not an execution permit.",
+  "selection_rule": "Take the first four task IDs from update=1 in the frozen Task83 N20 schedule; do not inspect reward, success, or endpoint outcomes.",
+  "source_bindings": {
+    "task83_n20_execution_manifest_sha256": "c5d9770377fd320c9771a415905ae19ed49820a8f8b6d3f07c1c1d37df5bf3c4",
+    "task83_common_survivor_manifest_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+    "task83_train20_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "task83_task_order_source": "n20_execution_manifest.schedule[update=1]",
+    "frozen_model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+    "run_seed": 17
+  },
+  "environment_identity_definition": {
+    "algorithm": "SHA256(UTF-8 JSON object, sorted keys, separators(',', ':'), ensure_ascii=false)",
+    "fields": [
+      "env_class",
+      "source_commit",
+      "dependency_strategy",
+      "dependency_relay",
+      "task_tree_sha256",
+      "sif_sha256",
+      "command_timeout_seconds",
+      "generation_budget_tokens"
+    ],
+    "session_path_note": "SIF path is recorded for locating the frozen artifact but is not part of the content identity digest; SIF and task-tree content hashes are included."
+  },
+  "shared_environment": {
+    "env_class": "termigen_formal_v23_h8_screen",
+    "source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+    "dependency_strategy": "formal_v23_r2_fully_offline_managed_cpython_uv_cache",
+    "dependency_relay": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/bundle_nested_e687fa4/relay",
+    "command_timeout_seconds": 300,
+    "generation_budget_tokens": 4096,
+    "task_session_policy": "Create a fresh isolated terminal environment for every rollout; no environment/session state is reused between B0 and B1."
+  },
+  "task_catalog_in_task_order": [
+    {
+      "task_order": 1,
+      "task_id": "task_000000_86043975",
+      "n20_order": 1,
+      "pilot_task_order": 2,
+      "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_86043975.sif",
+      "sif_sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe",
+      "task_tree_sha256": "528b32c45d8bbb4c2973b0be5f78c46b621bda553489d0679769a3cbc5042a40",
+      "environment_identity_sha256": "a9c7c60f089980cb91f13a78acb7f4df34e1662f9c160b49c3de3c6b87dd84fd",
+      "frozen_sif_hash_match_observed": true
+    },
+    {
+      "task_order": 2,
+      "task_id": "task_000000_1ae11682",
+      "n20_order": 2,
+      "pilot_task_order": 8,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0263_task_000000_1ae11682_attempt1.sif",
+      "sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee",
+      "task_tree_sha256": "99f84e1450bca0660b8a3b2e01a5fd0e22f1b1681bd01d8a486f4e51451ec474",
+      "environment_identity_sha256": "3d110acf894cf891d8cdb8d08fef6aeba952fe2bbca0f40c88f1ff2ccae7a3e1",
+      "frozen_sif_hash_match_observed": true
+    },
+    {
+      "task_order": 3,
+      "task_id": "task_000000_7a8866ec",
+      "n20_order": 3,
+      "pilot_task_order": 11,
+      "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0270_task_000000_7a8866ec_attempt1.sif",
+      "sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83",
+      "task_tree_sha256": "fc39ef94f448fdf60eaa86868e2a6a280b52d501add0fc033f7c198dd377eb5b",
+      "environment_identity_sha256": "c4f8b382b9a0f42d20be58da2a4c9ca5e5cb9258b7edcb96129ae2e23a77215f",
+      "frozen_sif_hash_match_observed": true
+    },
+    {
+      "task_order": 4,
+      "task_id": "task_000000_d4f2a584",
+      "n20_order": 4,
+      "pilot_task_order": 13,
+      "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_d4f2a584.sif",
+      "sif_sha256": "3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a",
+      "task_tree_sha256": "9e185411ce99a359b1bc31f105e323d3cb6d996c5d989498cfeefdb37a4dfb2f",
+      "environment_identity_sha256": "a11d5ede4432bbf46ba25aaae26a176a30bb7d06873ffccc287ff21a42f40e9f",
+      "frozen_sif_hash_match_observed": true
+    }
+  ],
+  "batches": [
+    {
+      "batch": "B0",
+      "policy_version_expected": 0,
+      "batch_order": 1,
+      "scoring": "training reward is part of the B0 training input as defined by the existing GRPO path",
+      "tasks": [
+        {"task_id":"task_000000_86043975","task_order":1,"environment_identity_sha256":"a9c7c60f089980cb91f13a78acb7f4df34e1662f9c160b49c3de3c6b87dd84fd","slots":[{"slot_id":"B0-86043975-R01","rollout_order":1,"seed":17,"rollout_uid":"task85-b0-seed17-86043975-r01"},{"slot_id":"B0-86043975-R02","rollout_order":2,"seed":17,"rollout_uid":"task85-b0-seed17-86043975-r02"},{"slot_id":"B0-86043975-R03","rollout_order":3,"seed":17,"rollout_uid":"task85-b0-seed17-86043975-r03"},{"slot_id":"B0-86043975-R04","rollout_order":4,"seed":17,"rollout_uid":"task85-b0-seed17-86043975-r04"}]},
+        {"task_id":"task_000000_1ae11682","task_order":2,"environment_identity_sha256":"3d110acf894cf891d8cdb8d08fef6aeba952fe2bbca0f40c88f1ff2ccae7a3e1","slots":[{"slot_id":"B0-1ae11682-R01","rollout_order":5,"seed":17,"rollout_uid":"task85-b0-seed17-1ae11682-r01"},{"slot_id":"B0-1ae11682-R02","rollout_order":6,"seed":17,"rollout_uid":"task85-b0-seed17-1ae11682-r02"},{"slot_id":"B0-1ae11682-R03","rollout_order":7,"seed":17,"rollout_uid":"task85-b0-seed17-1ae11682-r03"},{"slot_id":"B0-1ae11682-R04","rollout_order":8,"seed":17,"rollout_uid":"task85-b0-seed17-1ae11682-r04"}]},
+        {"task_id":"task_000000_7a8866ec","task_order":3,"environment_identity_sha256":"c4f8b382b9a0f42d20be58da2a4c9ca5e5cb9258b7edcb96129ae2e23a77215f","slots":[{"slot_id":"B0-7a8866ec-R01","rollout_order":9,"seed":17,"rollout_uid":"task85-b0-seed17-7a8866ec-r01"},{"slot_id":"B0-7a8866ec-R02","rollout_order":10,"seed":17,"rollout_uid":"task85-b0-seed17-7a8866ec-r02"},{"slot_id":"B0-7a8866ec-R03","rollout_order":11,"seed":17,"rollout_uid":"task85-b0-seed17-7a8866ec-r03"},{"slot_id":"B0-7a8866ec-R04","rollout_order":12,"seed":17,"rollout_uid":"task85-b0-seed17-7a8866ec-r04"}]},
+        {"task_id":"task_000000_d4f2a584","task_order":4,"environment_identity_sha256":"a11d5ede4432bbf46ba25aaae26a176a30bb7d06873ffccc287ff21a42f40e9f","slots":[{"slot_id":"B0-d4f2a584-R01","rollout_order":13,"seed":17,"rollout_uid":"task85-b0-seed17-d4f2a584-r01"},{"slot_id":"B0-d4f2a584-R02","rollout_order":14,"seed":17,"rollout_uid":"task85-b0-seed17-d4f2a584-r02"},{"slot_id":"B0-d4f2a584-R03","rollout_order":15,"seed":17,"rollout_uid":"task85-b0-seed17-d4f2a584-r03"},{"slot_id":"B0-d4f2a584-R04","rollout_order":16,"seed":17,"rollout_uid":"task85-b0-seed17-d4f2a584-r04"}]}
+      ]
+    },
+    {
+      "batch": "B1",
+      "policy_version_expected": 1,
+      "batch_order": 2,
+      "scoring": "unscored observation batch; no reward postprocess, training logprob scoring, optimizer update, or endpoint evaluation",
+      "tasks": [
+        {"task_id":"task_000000_86043975","task_order":1,"environment_identity_sha256":"a9c7c60f089980cb91f13a78acb7f4df34e1662f9c160b49c3de3c6b87dd84fd","slots":[{"slot_id":"B1-86043975-R01","rollout_order":17,"seed":17,"rollout_uid":"task85-b1-seed17-86043975-r01"},{"slot_id":"B1-86043975-R02","rollout_order":18,"seed":17,"rollout_uid":"task85-b1-seed17-86043975-r02"},{"slot_id":"B1-86043975-R03","rollout_order":19,"seed":17,"rollout_uid":"task85-b1-seed17-86043975-r03"},{"slot_id":"B1-86043975-R04","rollout_order":20,"seed":17,"rollout_uid":"task85-b1-seed17-86043975-r04"}]},
+        {"task_id":"task_000000_1ae11682","task_order":2,"environment_identity_sha256":"3d110acf894cf891d8cdb8d08fef6aeba952fe2bbca0f40c88f1ff2ccae7a3e1","slots":[{"slot_id":"B1-1ae11682-R01","rollout_order":21,"seed":17,"rollout_uid":"task85-b1-seed17-1ae11682-r01"},{"slot_id":"B1-1ae11682-R02","rollout_order":22,"seed":17,"rollout_uid":"task85-b1-seed17-1ae11682-r02"},{"slot_id":"B1-1ae11682-R03","rollout_order":23,"seed":17,"rollout_uid":"task85-b1-seed17-1ae11682-r03"},{"slot_id":"B1-1ae11682-R04","rollout_order":24,"seed":17,"rollout_uid":"task85-b1-seed17-1ae11682-r04"}]},
+        {"task_id":"task_000000_7a8866ec","task_order":3,"environment_identity_sha256":"c4f8b382b9a0f42d20be58da2a4c9ca5e5cb9258b7edcb96129ae2e23a77215f","slots":[{"slot_id":"B1-7a8866ec-R01","rollout_order":25,"seed":17,"rollout_uid":"task85-b1-seed17-7a8866ec-r01"},{"slot_id":"B1-7a8866ec-R02","rollout_order":26,"seed":17,"rollout_uid":"task85-b1-seed17-7a8866ec-r02"},{"slot_id":"B1-7a8866ec-R03","rollout_order":27,"seed":17,"rollout_uid":"task85-b1-seed17-7a8866ec-r03"},{"slot_id":"B1-7a8866ec-R04","rollout_order":28,"seed":17,"rollout_uid":"task85-b1-seed17-7a8866ec-r04"}]},
+        {"task_id":"task_000000_d4f2a584","task_order":4,"environment_identity_sha256":"a11d5ede4432bbf46ba25aaae26a176a30bb7d06873ffccc287ff21a42f40e9f","slots":[{"slot_id":"B1-d4f2a584-R01","rollout_order":29,"seed":17,"rollout_uid":"task85-b1-seed17-d4f2a584-r01"},{"slot_id":"B1-d4f2a584-R02","rollout_order":30,"seed":17,"rollout_uid":"task85-b1-seed17-d4f2a584-r02"},{"slot_id":"B1-d4f2a584-R03","rollout_order":31,"seed":17,"rollout_uid":"task85-b1-seed17-d4f2a584-r03"},{"slot_id":"B1-d4f2a584-R04","rollout_order":32,"seed":17,"rollout_uid":"task85-b1-seed17-d4f2a584-r04"}]}
+      ]
+    }
+  ],
+  "overlap_and_nonreuse": {
+    "task_overlap_count": 4,
+    "task_overlap": ["task_000000_86043975","task_000000_1ae11682","task_000000_7a8866ec","task_000000_d4f2a584"],
+    "reason": "Paired pre/post-U1 comparison holds tasks and frozen environments constant.",
+    "rollout_uid_overlap_count": 0,
+    "b1_requires_new_generation_and_new_environment_sessions": true,
+    "trajectory_reuse_allowed": false
+  },
+  "hard_budget": {
+    "b0_rollouts": 16,
+    "optimizer_updates": 1,
+    "b1_rollouts": 16,
+    "total_rollouts": 32,
+    "endpoint_evaluations": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0,
+    "generation_token_cap": 1048576,
+    "generation_request_cap": 256,
+    "failure_policy": "Persist failure evidence and stop. No retry, resume, relaunch, task substitution, or second claim."
+  },
+  "execution_authorization": "NOT_PRESENT"
+}

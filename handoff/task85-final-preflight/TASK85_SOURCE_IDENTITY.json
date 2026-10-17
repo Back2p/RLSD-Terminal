@@ -1,0 +1,211 @@
+{
+  "schema": "task85-final-preflight-source-identity-v1",
+  "review_status": "BLOCKED_NOT_EXECUTABLE_NOT_AUTHORIZED",
+  "created_from_repository_commit": "32355f1d9ab7c208556233580be1b65d66cf1e96",
+  "task84_r2a_review_commit": "0fc6acaa0bbcd659696102bfc952789320bee55d",
+  "task83": {
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "execution_plan_canonical_sha256": "a963cada0ddd09f28162b8208bb06af3253b85b1943e0105afd089bb448d12de",
+    "execution_plan_file_sha256": "a9ecfba42cab274ed703fb7a6c951d6b96cf0c334cec5d64f688fe343fb4a8af",
+    "resolved_config_canonical_sha256": "c5dcd6c813073c848108ec7cf501b31bc6611a8daefa01fa2f81382ae3db8b26",
+    "resolved_config_file_sha256": "8c6077f95c7a582d876fad0b03c0a0d17a4753ba2a5b368e1c71473c6f01a430",
+    "n20_execution_manifest_sha256": "c5d9770377fd320c9771a415905ae19ed49820a8f8b6d3f07c1c1d37df5bf3c4",
+    "n20_common_survivor_manifest_sha256": "6ee7adfd02f1a1342d1ce14cab406a3dae7491e2ac861c5123b5df1addf19fea",
+    "train20_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "model_init": {
+      "path": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+      "tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "tree_bytes": 16397432912
+    },
+    "runtime": {
+      "python_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "python_version": "3.12.14",
+      "python_binary_sha256": "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526",
+      "distribution_fingerprint": "881b318570951348ba43f99f1f13cdc9a32ed439d3af6d06f9bf2edc3d942c35",
+      "packages": {
+        "torch": "2.7.0+cu128",
+        "transformers": "4.53.0",
+        "tokenizers": "0.21.2",
+        "ray": "2.44.0",
+        "vllm": "0.9.2",
+        "pyarrow": "20.0.0",
+        "pytest": "8.4.1"
+      }
+    },
+    "runtime_files": {
+      "runner_sha256": "04e6bc2149df363527a4e6086f17dfbb96ac8205c67ba9d5bcbbf1b29cc57a81",
+      "trainer_entrypoint_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+      "trainer_entrypoint_path_from_frozen_trainer_argv": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/turn_credit_pilot_train.py",
+      "n20_environment_adapter_sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051"
+    },
+    "source_tree": {
+      "server_root": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train",
+      "relative_file_count_excluding_pycache": 49,
+      "byte_count_excluding_pycache": 480869,
+      "canonical_tree_sha256": "ce8dbb6a52cc65199e31e61cafe5a55e621cc668c1587b91ebe00d1737acc055",
+      "tree_hash_algorithm": "SHA256(concat(sorted(relative_path + TAB + file_SHA256 + LF))) excluding __pycache__ and *.pyc",
+      "remote_and_local_tree_match": true
+    },
+    "effective_pythonpath_order_from_frozen_execution_plan": [
+      {
+        "order": 1,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/terminal_rlsd_diag_overlay_20260928_v1",
+        "tree_sha256_from_sealed_plan": "7810637309f655e1494ae0158261f2ac3b5078da28268da43a42ad0b7c8e4383",
+        "files_excluding_pycache": 9,
+        "bytes_excluding_pycache": 94352
+      },
+      {
+        "order": 2,
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+        "tree_sha256_recomputed": "ce8dbb6a52cc65199e31e61cafe5a55e621cc668c1587b91ebe00d1737acc055",
+        "files_excluding_pycache": 49,
+        "bytes_excluding_pycache": 480869
+      },
+      {
+        "order": 3,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+        "tree_sha256_from_sealed_plan": "85e02d60d4c7de01f4ce33ada10575ebc2363c73c12ff0f919be8866534196de",
+        "files_excluding_pycache": 114,
+        "bytes_excluding_pycache": 1266703
+      },
+      {
+        "order": 4,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+        "tree_sha256_from_sealed_plan": "eea90d1eaaebc1a6b4beb74893a346f1606d738ba6cba43c7d5a2c73dd5b5a1c",
+        "files_excluding_pycache": 1,
+        "bytes_excluding_pycache": 109070
+      },
+      {
+        "order": 5,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+        "tree_sha256_from_sealed_plan": "46cddccc270e618015fe04d3b0f6d49cb2bfff0ffd0e7b3ff769f4cf6b862e07",
+        "files_excluding_pycache": 9,
+        "bytes_excluding_pycache": 93617
+      },
+      {
+        "order": 6,
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+        "tree_sha256_from_sealed_plan": "7c09f9853dd7ea8fbd57ba45702e92d890a02c28697c12a512cf7d229e9c9c34",
+        "files_excluding_pycache": 258,
+        "bytes_excluding_pycache": 1906594
+      },
+      {
+        "order": 7,
+        "path": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+        "tree_sha256_from_sealed_plan": "05e0a09adfe063a391c1a3af01b6c0fef401f53a3a148c0767e28520c2423319",
+        "files_excluding_pycache": 163,
+        "bytes_excluding_pycache": 1587107
+      },
+      {
+        "order": 8,
+        "path": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym",
+        "tree_sha256_from_sealed_plan": "6012b5e180c035eb1db568d5f2cc249fbf99c40fe29596ef9013762268ab8d21",
+        "files_excluding_pycache": 34,
+        "bytes_excluding_pycache": 204372
+      }
+    ],
+    "observed_import_attestations": {
+      "worker_module": {
+        "module": "skyrl_train.workers.worker",
+        "runtime_path_suffix": "task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker.py",
+        "sha256": "98211acddace41765181a274569823d3d92214fb8daa94b9bb7acbb99dd64da4"
+      },
+      "ppo_utils_module": {
+        "module": "skyrl_train.utils.ppo_utils",
+        "sha256": "81eba23e8638307695419fef6f59629bfe7ddb626b1fbaa85b417b95ceec52df"
+      }
+    }
+  },
+  "task84_r2a": {
+    "accepted_commit": "0fc6acaa0bbcd659696102bfc952789320bee55d",
+    "candidate_source_file_count": 15,
+    "accepted_candidate_checksum_entries_verified": "15/15",
+    "cpu_tests_under_task83_python": "69/69 PASS (64 accepted R2a + 3 source-composition + 2 B0/B1 manifest-integrity tests)",
+    "cpu_test_runtime_seconds": 0.240,
+    "cpu_test_command": "CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<isolated candidate> /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python -B -m unittest discover -s <isolated tests> -q",
+    "cpu_test_runtime_seconds": 0.262,
+    "production_nested_module_import": {
+      "status": "PASS_MODEL_FREE_IMPORT_ONLY",
+      "python_path": "/tmp/task85-final-preflight-composed-20261017/skyrl_train/workers/fsdp/fsdp_worker.py",
+      "sha256": "cf73c2a61b14a7f900d71e2fca24a5980192f5927bdc6d625835b274063df00f",
+      "method_signature": "(self, inference_engine_client, task84_policy_version=None, *, _ray_trace_ctx=None)",
+      "cuda_visible_devices": "empty",
+      "model_instantiated": false,
+      "distributed_runtime_initialized": false
+    },
+    "no_gpu_model_or_rollout_started": true
+  },
+  "composed_review_tree": {
+    "base_copy_path": "source/task83_v2/skyrl-train/skyrl_train",
+    "candidate_copy_path": "source/task85_composed/skyrl_train",
+    "file_count_excluding_pycache": 51,
+    "byte_count_excluding_pycache": 607989,
+    "canonical_tree_sha256": "180ccf266eae5d7201c057188c50446b408c877fbd9d079159a572ae81253ec3",
+    "tree_hash_algorithm": "SHA256(concat(sorted(relative_path + TAB + file_SHA256 + LF))) excluding __pycache__ and *.pyc",
+    "candidate_overlay_bytes_verified": "15/15; the accepted flat FSDP worker bytes were mechanically materialized at the actual Task83 nested import path in this independent composition tree; Task83 baseline and Task84 handoff remain unchanged"
+  },
+  "critical_import_path_finding": {
+    "entrypoint": "skyrl_train.entrypoints.main_base",
+    "entrypoint_file_sha256": "18a515bc60aa7de839add71fde19b59deec5a4c05d94037cf272e6801f65c0e4",
+    "selected_import": "from skyrl_train.workers.fsdp.fsdp_worker import PolicyWorker, CriticWorker, RefWorker, RewardWorker",
+    "selected_nested_module": "skyrl_train.workers.fsdp.fsdp_worker",
+    "task83_baseline_nested_file_sha256": "5432601e5664c372659737436597b538ba7811f9aafb287d4c8af90b26d57843",
+    "task83_baseline_nested_method_signature": "async def broadcast_to_inference_engines(self, inference_engine_client)",
+    "candidate_flat_module": "skyrl_train.workers.fsdp_worker",
+    "candidate_flat_file_sha256": "cf73c2a61b14a7f900d71e2fca24a5980192f5927bdc6d625835b274063df00f",
+    "candidate_flat_method_signature": "async def broadcast_to_inference_engines(self, inference_engine_client, task84_policy_version=None)",
+    "composed_selected_nested_file_sha256": "cf73c2a61b14a7f900d71e2fca24a5980192f5927bdc6d625835b274063df00f",
+    "composed_selected_nested_method_signature": "async def broadcast_to_inference_engines(self, inference_engine_client, task84_policy_version=None)",
+    "candidate_weights_manager_file_sha256": "5d1f4dfbbf529bd34fbb41aee4414bf319a7eeb624af8326d5d4fe5f860ea536",
+    "candidate_weights_manager_passes_keyword": "task84_policy_version",
+    "static_result": "PASS: Task85 composition maps the exact accepted candidate bytes to the nested path selected by main_base; AST contract tests and a CUDA-hidden import test passed. Real FSDP/NCCL execution remains UNKNOWN.",
+    "task83_baseline_modified": false,
+    "task84_accepted_handoff_modified": false,
+    "change_made_only_in_independent_composition": true
+  },
+  "task85_review_artifact_hashes": {
+    "b0_b1_manifest_sha256": "45de74b3179d7120bfcace48076b78f21ef2509e914a922d23e7abc35fe9f2ef",
+    "review_only_config_delta_sha256": "e76be2e117f98a35cbb87c0aac8bf455194f0aab17a6adc691fbd3cdf4d1e0c3"
+  },
+  "scientific_config_reference": {
+    "seed": 17,
+    "model": "Task83 Qwen3-8B merged-SFT initialization",
+    "horizon": 8,
+    "policy_lr": "1e-6",
+    "kl_loss_coef": "0.001",
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_new_tokens_per_turn": 4096,
+    "max_prompt_tokens": 36608,
+    "tensor_parallel_size": 4,
+    "sequence_parallel_size": 2,
+    "loss_reduction": "token_mean",
+    "task85_work_volume_only": {
+      "B0": "4 tasks x 4 fresh rollouts = 16",
+      "optimizer_updates": 1,
+      "B1": "same 4 tasks x 4 fresh rollouts = 16 fresh rollouts",
+      "total_rollouts": 32,
+      "endpoint_evaluations": 0
+    },
+    "task85_resolved_config_or_authorization_created": false
+  },
+  "save_behavior_from_frozen_config_and_trainer": {
+    "ckpt_interval": 0,
+    "hf_save_interval": -1,
+    "update_ref_every_epoch": false,
+    "resume_mode": "none",
+    "turn_credit_save_final_export": true,
+    "expected_final_hf_export": true,
+    "estimated_export_bytes_from_task83_observed_run": 32778912366,
+    "basis": "N20 TurnCreditTrainerMixin.train() calls super().train(), then calls save_models() when turn_credit.save_final_export is true; the Task84 B0/U1/B1 early return is in the base trainer, so it returns to the mixin before the export hook.",
+    "periodic_checkpoint_or_export": false,
+    "task85_exact_diagnostic_and_temporary_output_peak": "UNKNOWN_NOT_MEASURED"
+  },
+  "source_checksums": {
+    "task83_base_tree": "source/TASK83_BASE_SOURCE_SHA256SUMS.txt",
+    "task83_runtime_n20_scripts_and_frozen_references": "source/TASK83_RUNTIME_AND_REFERENCES_SHA256SUMS.txt",
+    "task85_composed_tree": "source/TASK85_COMPOSED_SOURCE_SHA256SUMS.txt",
+    "task84_r2a_authoritative_list_in_prior_handoff": "../task84-r2a/CANDIDATE_SOURCE_SHA256SUMS.txt",
+    "complete_task85_review_package": "SHA256SUMS.txt"
+  }
+}

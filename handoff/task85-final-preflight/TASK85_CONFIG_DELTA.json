@@ -1,0 +1,52 @@
+{
+  "schema": "task85-review-config-delta-v1",
+  "status": "PROPOSED_FOR_REVIEW_NOT_EXECUTABLE_NOT_AUTHORIZED",
+  "base_task83_resolved_config_file_sha256": "8c6077f95c7a582d876fad0b03c0a0d17a4753ba2a5b368e1c71473c6f01a430",
+  "base_task83_resolved_config_canonical_sha256": "c5dcd6c813073c848108ec7cf501b31bc6611a8daefa01fa2f81382ae3db8b26",
+  "science_fields_unchanged": {
+    "model_init_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+    "seed": 17,
+    "horizon": 8,
+    "policy_lr": "1e-6",
+    "kl_loss_coef": "0.001",
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_new_tokens_per_turn": 4096,
+    "max_prompt_tokens": 36608,
+    "tensor_parallel_size": 4,
+    "sequence_parallel_size": 2,
+    "loss_reduction": "token_mean",
+    "optimizer": {
+      "name": "Adam",
+      "betas": [0.9, 0.999],
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0
+    }
+  },
+  "bounded_diagnostic_work_volume_delta_only": {
+    "B0": "4 reward-blind frozen tasks x 4 fresh rollouts each = 16",
+    "optimizer_updates": 1,
+    "B1": "same 4 tasks x 4 fresh rollouts each = 16; all rollout UIDs and environment sessions fresh",
+    "total_rollouts": 32,
+    "endpoint_evaluations": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0
+  },
+  "save_behavior_inherited_not_overridden": {
+    "trainer.ckpt_interval": 0,
+    "trainer.hf_save_interval": -1,
+    "trainer.update_ref_every_epoch": false,
+    "trainer.resume_mode": "none",
+    "trainer.turn_credit.save_final_export": true,
+    "effect": "No periodic checkpoint/export; the N20 TurnCreditTrainerMixin calls save_models() after super().train() returns, so one final HF export is expected after the bounded base-trainer B0/U1/B1 return.",
+    "historical_task83_final_export_bytes": 32778912366
+  },
+  "not_created": [
+    "resolved Task85 launcher config",
+    "execution bundle",
+    "model-call authorization",
+    "one-shot claim",
+    "run root"
+  ],
+  "note": "This is a review-only comparison, not an executable config or authorization. Actual runtime gates remain pending and Task85 GPU behavior is unknown."
+}
