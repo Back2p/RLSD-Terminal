@@ -34,13 +34,14 @@ from typing import Any, Mapping
 import task86_grpo_preflight as pf
 
 
-SCHEMA = "task86-sft-m2-grpo-execution-plan-v1"
-AUTH_STATUS = "TASK86_SFT_M2_GRPO_MODEL_CALL_AUTHORIZED_ISSUE_1"
+SCHEMA = "task86-sft-m2-grpo-templatefix-execution-plan-v1"
+AUTH_STATUS = "TASK86_SFT_M2_GRPO_TEMPLATEFIX_MODEL_CALL_AUTHORIZED_ISSUE_1"
 TERMIGEN_CLASS = "n20_termigen_adapter:N20TermiGenSkyRLEnv"
 TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 PRODUCTION_PACKAGE_ROOT = pf.BUNDLE_ROOT
-PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task86_grpo_sft_m2_seed17_recovery03_operation")
+PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task86_grpo_sft_m2_seed17_templatefix_20261018_operation")
 CLAIM_NAME = "TASK86_GRPO_CLAIM.json"
+TEMPLATE_FIX_PATH = Path(__file__).resolve().with_name("task86_m2_qwen3_template_override.py")
 CONTROLLED_ENV_KEYS = (
     "PATH",
     "HOME",
@@ -404,6 +405,10 @@ def _source_bindings(preflight: Mapping[str, Any]) -> dict[str, Any]:
         "python_distribution_fingerprint_sha256": src["python_environment"]["distribution_fingerprint_sha256"],
         "task83_preflight_helper_sha256": sha256_file(Path(pf.__file__).resolve()),
         "sft_model_tree_sha256": sft["sft_merged_model_tree_sha256"],
+        "m2_model_tree_sha256": sft["sft_merged_model_tree_sha256"],
+        "m2_config_json_sha256": sha256_file(pf.MODEL_ROOT / "config.json"),
+        "task86_template_fix_path": str(TEMPLATE_FIX_PATH.resolve(strict=True)),
+        "task86_template_fix_sha256": sha256_file(TEMPLATE_FIX_PATH),
         "sft_adapter_inventory_sha256": sft["sft_adapter_inventory_sha256"],
         "sft_manifest_sha256": sft_evidence["sft_manifest"],
         "sft_training_authorization_sha256": sft_evidence["sft_auth"],
@@ -417,6 +422,17 @@ def _source_bindings(preflight: Mapping[str, Any]) -> dict[str, Any]:
         "task86_schedule_canonical_sha256": preflight["frozen_inputs"]["canonical_sha256"],
         "m2_merge_receipt_sha256": sft["task86_m2_merge_receipt_sha256"],
     }
+
+
+def _load_template_fix_module():
+    if not TEMPLATE_FIX_PATH.is_file() or TEMPLATE_FIX_PATH.is_symlink():
+        raise RunnerError(f"Task86 template fix must be a regular file: {TEMPLATE_FIX_PATH}")
+    spec = importlib.util.spec_from_file_location("task86_m2_qwen3_template_override", TEMPLATE_FIX_PATH)
+    if spec is None or spec.loader is None:
+        raise RunnerError("cannot load Task86 Qwen3 template override helper")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _first_module_match(module_file: str, import_roots: list[Path]) -> Path | None:
@@ -769,6 +785,17 @@ def read_plan(bundle_root: Path) -> dict[str, Any]:
         raise RunnerError("unknown execution plan schema")
     if sha256_file(Path(plan["runner_path"])) != plan["runner_sha256"]:
         raise RunnerError("runner source SHA mismatch")
+    helper_path = Path(plan["source_bindings"].get("task86_template_fix_path", ""))
+    if (
+        helper_path.resolve(strict=True) != TEMPLATE_FIX_PATH.resolve(strict=True)
+        or sha256_file(TEMPLATE_FIX_PATH) != plan["source_bindings"].get("task86_template_fix_sha256")
+    ):
+        raise RunnerError("Task86 Qwen3 template override helper path/SHA mismatch")
+    if (
+        plan["source_bindings"].get("m2_model_tree_sha256") != pf.M2_TREE_SHA256
+        or plan["source_bindings"].get("m2_config_json_sha256") != pf.M2_CONFIG_SHA256
+    ):
+        raise RunnerError("execution plan is not bound to the frozen M2 Qwen3 model identity")
     if sha256_file(Path(pf.__file__).resolve()) != plan["source_bindings"]["task83_preflight_helper_sha256"]:
         raise RunnerError("preflight helper source SHA mismatch")
     if plan.get("parent_environment") != plan.get("ray_worker_environment"):
@@ -973,6 +1000,25 @@ def _worker_bootstrap(plan: Mapping[str, Any], bundle_root: Path, *, ray_init_sp
     if sha256_file(Path(pf.__file__).resolve()) != plan["source_bindings"]["task83_preflight_helper_sha256"]:
         raise RunnerError("preflight helper bytes changed after authorization")
 
+    # Re-hash the frozen M2 before any Ray/vLLM/model initialization. The
+    # override is confined to this Task86 driver process and exact model root.
+    m2_rows, m2_bytes, m2_tree = pf.task86_merged_tree_inventory(pf.MODEL_ROOT)
+    if (m2_tree, len(m2_rows), m2_bytes) != (pf.M2_TREE_SHA256, 14, pf.M2_TREE_BYTES):
+        raise RunnerError("M2 model tree changed before Task86 template selection")
+    if sha256_file(pf.MODEL_ROOT / "config.json") != pf.M2_CONFIG_SHA256:
+        raise RunnerError("M2 config.json changed before Task86 template selection")
+    template_fix_attestation = _load_template_fix_module().install_m2_qwen3_template_override(
+        model_root=pf.MODEL_ROOT,
+        baseline_model_root=pf.SFT_STATUS_ROOT / "sft_candidate1_qwen3_8b_merged_seed17",
+        expected_model_tree_sha256=pf.M2_TREE_SHA256,
+        observed_model_tree_sha256=m2_tree,
+        expected_config_sha256=pf.M2_CONFIG_SHA256,
+        expected_utils_sha256="5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3",
+        expected_generator_sha256="1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+        expected_utils_path=pf.ROW_ALIGNMENT_SKYRL_ROOT / "skyrl_train/generators/utils.py",
+        expected_generator_path=pf.ROW_ALIGNMENT_SKYRL_ROOT / "skyrl_train/generators/skyrl_gym_generator.py",
+    )
+
     if not ray_init_spy:
         source_attestation_dir = Path(env["TASK83_SOURCE_ATTESTATION_DIR"])
         if not source_attestation_dir.is_dir():
@@ -982,6 +1028,7 @@ def _worker_bootstrap(plan: Mapping[str, Any], bundle_root: Path, *, ray_init_sp
             "pid": os.getpid(),
             "plan_sha256": plan["plan_sha256"],
             "imports": imported_source_attestations,
+            "task86_qwen3_template_override": template_fix_attestation,
             "model_calls": 0,
             "generation_requests": 0,
             "optimizer_updates": 0,
@@ -1052,6 +1099,7 @@ def _worker_bootstrap(plan: Mapping[str, Any], bundle_root: Path, *, ray_init_sp
         "actual_trainer_path": str(Path(module.__file__).resolve()),
         "actual_trainer_sha256": sha256_file(pf.N20_TRAINER),
         "imported_skyrl_sources": imported_source_attestations,
+        "task86_qwen3_template_override": template_fix_attestation,
         "ray_init_interceptions": init_capture["calls"],
         "ray_init_args": init_capture.get("args"),
         "ray_init_kwargs": captured,
@@ -1209,6 +1257,9 @@ def _validate_authorization(auth: Mapping[str, Any], plan: Mapping[str, Any]) ->
         "task83_source_training_parquet_sha256": plan["source_bindings"]["frozen_input_hashes"]["task83_train20"],
         "task83_grpo_config_sha256": plan["source_bindings"]["frozen_input_hashes"]["task83_grpo_config"],
         "m2_merge_receipt_sha256": plan["source_bindings"]["m2_merge_receipt_sha256"],
+        "task86_template_fix_sha256": plan["source_bindings"]["task86_template_fix_sha256"],
+        "m2_model_tree_sha256": plan["source_bindings"]["m2_model_tree_sha256"],
+        "m2_config_json_sha256": plan["source_bindings"]["m2_config_json_sha256"],
     }
     if bindings != expected:
         raise RunnerError(f"authorization bindings do not exactly match execution plan: {bindings}")

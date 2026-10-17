@@ -71,6 +71,7 @@ TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 M2_RECEIPT_SHA256 = "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00"
 M2_TREE_SHA256 = "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6"
 M2_TREE_BYTES = 16_397_433_728
+M2_CONFIG_SHA256 = "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4"
 SFT_STATUS_ROOT = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status")
 SFT_MANIFEST = Path("/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/manifests/candidate1_one_row_assistant_eos_v1.jsonl")
 SFT_ADAPTER_ROOT = SFT_STATUS_ROOT / "sft_candidate1_lora_r8_seed17"
@@ -92,8 +93,8 @@ PYTHONPATH_ENV_ROOTS = [
 
 # These are new, non-existing roots.  This script only checks that they remain
 # absent; it does not create them.
-BUNDLE_ROOT = Path("/mnt/data/ywj/task86_grpo_sft_m2_seed17_recovery03_bundle")
-RUN_ROOT = TASK86_ROOT / "runs/grpo_sft_m2_seed17_recovery03"
+BUNDLE_ROOT = Path("/mnt/data/ywj/task86_grpo_sft_m2_seed17_templatefix_20261018_bundle")
+RUN_ROOT = TASK86_ROOT / "runs/grpo_sft_m2_seed17_templatefix_20261018"
 
 EXPECTED = {
     "execution_manifest": "c5d9770377fd320c9771a415905ae19ed49820a8f8b6d3f07c1c1d37df5bf3c4",
