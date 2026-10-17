@@ -1,0 +1,61 @@
+{
+  "schema": "task85-real-parquet-mrofix-test-evidence-v1",
+  "execution": "model-free CPU unit test on lh4090-node031; no CUDA visible",
+  "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "dataset_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/data/train20_seed17.parquet",
+  "dataset_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "manifest_sha256": "45de74b3179d7120bfcace48076b78f21ef2509e914a922d23e7abc35fe9f2ef",
+  "tokenizer_only_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+  "tokenizer_wrapper": "formal_v22_stage0a_action_format.ModeAwareTokenizer(mode=current_thinking)",
+  "trainer_mro": [
+    "TurnCreditTrainer",
+    "Task85DiagnosticTrainerMixin",
+    "TurnCreditTrainerMixin",
+    "RayPPOTrainer",
+    "object"
+  ],
+  "task85_entrypoint_test": {
+    "path": "handoff/task85-final-preflight/source/task85_composed/task85_runtime_entrypoint.py",
+    "sha256": "0cc085ab586e21947f424aeef6311d597fe81de6c3d6f8e7c4266b44c5f9c1c3",
+    "frozen_task83_runner_resolved": "handoff/task85-final-preflight/source/task83_v2/n20_exec/turn_credit_pilot_train.py",
+    "training_main": "replaced by a CPU test stub",
+    "training_started": false
+  },
+  "task85_cpu_test_count": 30,
+  "dataloader_class": "torchdata.stateful_dataloader.StatefulDataLoader",
+  "batches": 2,
+  "task_ids_by_batch": [
+    [
+      "task_000000_86043975",
+      "task_000000_1ae11682",
+      "task_000000_7a8866ec",
+      "task_000000_d4f2a584"
+    ],
+    [
+      "task_000000_86043975",
+      "task_000000_1ae11682",
+      "task_000000_7a8866ec",
+      "task_000000_d4f2a584"
+    ]
+  ],
+  "task_input_sha256_by_batch": [
+    {
+      "task_000000_86043975": "d4804233d0f30fbd6a2b93efcad514bb9bbcec7ae574be482d28cdaa51e806a1",
+      "task_000000_1ae11682": "13c31ffad2ebe34c447ef04c78651cb31e97ee2d6e5fc5067ce02a2451f3a208",
+      "task_000000_7a8866ec": "e1d7c8f25577f95c000f5b0a4b45bf28aa31b39722c613d55517a93d56c47fc3",
+      "task_000000_d4f2a584": "c1f23125938b3999d966ffe32ead56f0fb6c7240fb5aa1a198fe727d7b22f956"
+    },
+    {
+      "task_000000_86043975": "d4804233d0f30fbd6a2b93efcad514bb9bbcec7ae574be482d28cdaa51e806a1",
+      "task_000000_1ae11682": "13c31ffad2ebe34c447ef04c78651cb31e97ee2d6e5fc5067ce02a2451f3a208",
+      "task_000000_7a8866ec": "e1d7c8f25577f95c000f5b0a4b45bf28aa31b39722c613d55517a93d56c47fc3",
+      "task_000000_d4f2a584": "c1f23125938b3999d966ffe32ead56f0fb6c7240fb5aa1a198fe727d7b22f956"
+    }
+  ],
+  "source_prompt_env_class_env_extras_hashes_equal_across_batches": true,
+  "third_batch": "StopIteration",
+  "model_weights_loaded": false,
+  "tokenizer_only": true,
+  "gpu_or_cuda_used": false,
+  "generated_rollouts": 0
+}

@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import uuid
 from pathlib import Path
 from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
@@ -121,6 +122,18 @@ class Task85FixedTwoBatchSampler:
             tasks = batches[batch_name]["tasks"]
             if any(len(task.get("slots", [])) != 4 for task in tasks):
                 raise RuntimeError(f"Task85 manifest {batch_name} must freeze four slots per task")
+        self._manifest_slots = {
+            version: [
+                {
+                    **slot,
+                    "task_id": task["task_id"],
+                    "task_order": int(task["task_order"]),
+                }
+                for task in batches[batch_name]["tasks"]
+                for slot in task["slots"]
+            ]
+            for version, batch_name in ((0, "B0"), (1, "B1"))
+        }
         all_slots = [
             slot["rollout_uid"]
             for batch_name in ("B0", "B1")
@@ -157,6 +170,8 @@ class Task85FixedTwoBatchSampler:
             task_id: hashes_by_task[task_id][0] for task_id in self.b0_task_ids
         }
         self._attested_versions: list[int] = []
+        self._prepared_runtime_roots: dict[int, dict[str, str]] = {}
+        self._runtime_rollout_uuids: dict[int, list[str]] = {}
 
     @staticmethod
     def _validate_task_ids(batch_name: str, task_ids: Sequence[str]) -> tuple[str, ...]:
@@ -227,4 +242,164 @@ class Task85FixedTwoBatchSampler:
             "task_input_sha256": input_hashes,
             "all_task_inputs_match_source_dataset": True,
             "b0_b1_inputs_identical": version == 1,
+        }
+
+    def prepare_generator_runtime_roots(
+        self,
+        generator_input: dict[str, Any],
+        policy_version: int,
+        diagnostics_dir: str | Path,
+    ) -> dict[str, Any]:
+        """Bind fresh per-batch runtime directories without changing sampling seeds.
+
+        ``extra_info.runtime_root`` is an operational output location consumed by
+        the Task83 pilot generator. B0 and B1 need disjoint paths because the
+        frozen prompt rows intentionally repeat. The frozen input hash is
+        attested before this operational field is added. No task ID, seed,
+        schedule_update, prompt, or sampling parameter is changed.
+        """
+        version = int(policy_version)
+        if version not in (0, 1) or not self._attested_versions or self._attested_versions[-1] != version:
+            raise RuntimeError("Task85 runtime roots require the immediately attested B0/B1 input batch")
+        if version in self._prepared_runtime_roots:
+            raise RuntimeError(f"Task85 runtime roots for policy version {version} were already prepared")
+        env_extras = generator_input.get("env_extras")
+        if not isinstance(env_extras, Sequence) or isinstance(env_extras, (str, bytes)) or len(env_extras) != 16:
+            raise RuntimeError("Task85 runtime-root preparation requires exactly 16 rollout env_extras")
+
+        # _prepare_generator_input initially repeats each source extra by
+        # reference. Copy each row before adding run-local paths.
+        import copy
+
+        copied_extras = copy.deepcopy(list(env_extras))
+        expected_task_rows = [
+            slot["task_id"] for slot in self._manifest_slots[version]
+        ]
+        runtime_root = Path(diagnostics_dir).resolve() / "task85_rollouts" / f"policy_version_{version}"
+        roots_by_slot: dict[str, str] = {}
+        task_sample_counts: dict[str, int] = defaultdict(int)
+        for row_index, (env_extra, expected_task_id, slot) in enumerate(
+            zip(copied_extras, expected_task_rows, self._manifest_slots[version])
+        ):
+            if not isinstance(env_extra, Mapping):
+                raise RuntimeError(f"Task85 rollout env_extra {row_index} is not a mapping")
+            env_extra = dict(env_extra)
+            copied_extras[row_index] = env_extra
+            task_id = task_id_from_env_extra(env_extra)
+            if task_id != expected_task_id:
+                raise RuntimeError("Task85 generator-input task order differs from frozen rollout slots")
+            extra_info = env_extra.get("extra_info")
+            if not isinstance(extra_info, Mapping):
+                raise RuntimeError("Task85 rollout env_extra is missing extra_info")
+            extra_info = dict(extra_info)
+            env_extra["extra_info"] = extra_info
+            sample_index = task_sample_counts.get(task_id, 0)
+            task_sample_counts[task_id] = sample_index + 1
+            slot_number = int(str(slot["slot_id"]).rsplit("R", 1)[1]) - 1
+            if sample_index != slot_number:
+                raise RuntimeError("Task85 generator sample order differs from frozen manifest slot order")
+            task_root = runtime_root / task_id
+            sample_root = task_root / f"sample_{sample_index + 1:02d}"
+            if task_root.exists() or sample_root.exists():
+                raise FileExistsError(f"Task85 refuses to reuse a B0/B1 runtime path: {sample_root}")
+            extra_info["runtime_root"] = str(task_root)
+            roots_by_slot[str(slot["rollout_uid"])] = str(sample_root)
+
+        if task_sample_counts != {task_id: 4 for task_id in self.b0_task_ids}:
+            raise RuntimeError("Task85 generator inputs must contain four slots for each frozen task")
+        generator_input["env_extras"] = copied_extras
+        self._prepared_runtime_roots[version] = roots_by_slot
+        return {
+            "schema": "task85-runtime-root-binding-v1",
+            "event": "fresh_rollout_runtime_roots_bound",
+            "policy_version": version,
+            "manifest_sha256": self.manifest_sha256,
+            "roots_by_manifest_slot_uid": roots_by_slot,
+            "sampling_seed_inputs_changed": False,
+            "prompt_or_task_inputs_changed": False,
+        }
+
+    def attest_runtime_rollouts(
+        self,
+        turn_metadata: Sequence[Mapping[str, Any]],
+        policy_version: int,
+    ) -> dict[str, Any]:
+        """Bind frozen slot labels one-to-one to generator-created UUIDs.
+
+        Manifest ``rollout_uid`` values identify planned slots; they are not
+        substituted for the UUIDs generated by the real Task83 rollout code.
+        The association is established by verified task order and per-task
+        sample_index after ``asyncio.gather`` returns rows in input order.
+        """
+        version = int(policy_version)
+        expected_next_version = len(self._runtime_rollout_uuids)
+        if version != expected_next_version or version not in (0, 1):
+            raise RuntimeError(
+                f"Task85 expected runtime rollout binding for policy version {expected_next_version}, got {version}"
+            )
+        if version not in self._prepared_runtime_roots:
+            raise RuntimeError("Task85 runtime rollout UUIDs cannot be bound before fresh roots are prepared")
+        if not isinstance(turn_metadata, Sequence) or len(turn_metadata) != 16:
+            raise RuntimeError("Task85 requires exactly 16 completed generator rows for each B0/B1 batch")
+        slots = self._manifest_slots[version]
+        if len(slots) != 16:
+            raise RuntimeError("Task85 manifest batch does not contain 16 frozen rollout slots")
+
+        previous_uuids = {
+            rollout_uuid for values in self._runtime_rollout_uuids.values() for rollout_uuid in values
+        }
+        batch_uuids: list[str] = []
+        mapping_rows: list[dict[str, Any]] = []
+        sample_counts: dict[str, int] = defaultdict(int)
+        for row_index, (row, slot) in enumerate(zip(turn_metadata, slots)):
+            if not isinstance(row, Mapping):
+                raise RuntimeError(f"Task85 completed generator row {row_index} is not a mapping")
+            task_id = str(row.get("task_id") or "")
+            expected_task_id = str(slot["task_id"])
+            if task_id != expected_task_id:
+                raise RuntimeError("Task85 generated rollout task/order differs from frozen manifest slots")
+            sample_index = sample_counts.get(task_id, 0)
+            sample_counts[task_id] = sample_index + 1
+            expected_sample_index = int(str(slot["slot_id"]).rsplit("R", 1)[1]) - 1
+            if int(row.get("sample_index", -1)) != expected_sample_index or sample_index != expected_sample_index:
+                raise RuntimeError("Task85 generated rollout sample_index differs from its frozen slot")
+            if int(row.get("seed", -1)) != int(slot["seed"]):
+                raise RuntimeError("Task85 generated rollout seed differs from its frozen slot")
+            raw_uuid = str(row.get("rollout_id") or "")
+            try:
+                normalized_uuid = uuid.UUID(hex=raw_uuid).hex
+            except (ValueError, AttributeError) as exc:
+                raise RuntimeError("Task85 generator rollout_id is not a UUID hex value") from exc
+            if normalized_uuid != raw_uuid.lower():
+                raise RuntimeError("Task85 generator rollout_id is not in the expected canonical UUID-hex form")
+            if normalized_uuid in previous_uuids or normalized_uuid in batch_uuids:
+                raise RuntimeError("Task85 B0/B1 generated rollout UUIDs must be globally fresh and unique")
+            batch_uuids.append(normalized_uuid)
+            slot_uid = str(slot["rollout_uid"])
+            mapping_rows.append(
+                {
+                    "slot_id": str(slot["slot_id"]),
+                    "manifest_slot_uid": slot_uid,
+                    "runtime_rollout_uuid": normalized_uuid,
+                    "task_id": task_id,
+                    "task_order": int(slot["task_order"]),
+                    "slot_order": int(slot["rollout_order"]),
+                    "sample_index": expected_sample_index,
+                    "seed": int(slot["seed"]),
+                    "policy_version": version,
+                    "runtime_root": self._prepared_runtime_roots[version][slot_uid],
+                }
+            )
+        if sample_counts != {task_id: 4 for task_id in self.b0_task_ids}:
+            raise RuntimeError("Task85 generated batch must contain four fresh UUIDs per frozen task")
+        self._runtime_rollout_uuids[version] = batch_uuids
+        return {
+            "schema": "task85-slot-runtime-uuid-binding-v1",
+            "event": "frozen_slot_bound_to_runtime_rollout_uuid",
+            "policy_version": version,
+            "manifest_sha256": self.manifest_sha256,
+            "mapping_count": len(mapping_rows),
+            "manifest_slot_uids_are_runtime_uuids": False,
+            "rollout_uid_mapping": mapping_rows,
+            "runtime_uuid_batch_disjoint_from_prior_batches": True,
         }

@@ -1,0 +1,883 @@
+diff --git a/handoff/task85-final-preflight/source/task85_composed/skyrl_train/task85_diagnostic_sampler.py b/handoff/task85-final-preflight/source/task85_composed/skyrl_train/task85_diagnostic_sampler.py
+index 97d8074..8973edd 100644
+--- a/handoff/task85-final-preflight/source/task85_composed/skyrl_train/task85_diagnostic_sampler.py
++++ b/handoff/task85-final-preflight/source/task85_composed/skyrl_train/task85_diagnostic_sampler.py
+@@ -10,6 +10,7 @@ from __future__ import annotations
+ import hashlib
+ import json
+ import os
++import uuid
+ from pathlib import Path
+ from collections import defaultdict
+ from collections.abc import Iterator, Mapping, Sequence
+@@ -121,6 +122,18 @@ class Task85FixedTwoBatchSampler:
+             tasks = batches[batch_name]["tasks"]
+             if any(len(task.get("slots", [])) != 4 for task in tasks):
+                 raise RuntimeError(f"Task85 manifest {batch_name} must freeze four slots per task")
++        self._manifest_slots = {
++            version: [
++                {
++                    **slot,
++                    "task_id": task["task_id"],
++                    "task_order": int(task["task_order"]),
++                }
++                for task in batches[batch_name]["tasks"]
++                for slot in task["slots"]
++            ]
++            for version, batch_name in ((0, "B0"), (1, "B1"))
++        }
+         all_slots = [
+             slot["rollout_uid"]
+             for batch_name in ("B0", "B1")
+@@ -157,6 +170,8 @@ class Task85FixedTwoBatchSampler:
+             task_id: hashes_by_task[task_id][0] for task_id in self.b0_task_ids
+         }
+         self._attested_versions: list[int] = []
++        self._prepared_runtime_roots: dict[int, dict[str, str]] = {}
++        self._runtime_rollout_uuids: dict[int, list[str]] = {}
+ 
+     @staticmethod
+     def _validate_task_ids(batch_name: str, task_ids: Sequence[str]) -> tuple[str, ...]:
+@@ -228,3 +243,163 @@ class Task85FixedTwoBatchSampler:
+             "all_task_inputs_match_source_dataset": True,
+             "b0_b1_inputs_identical": version == 1,
+         }
++
++    def prepare_generator_runtime_roots(
++        self,
++        generator_input: dict[str, Any],
++        policy_version: int,
++        diagnostics_dir: str | Path,
++    ) -> dict[str, Any]:
++        """Bind fresh per-batch runtime directories without changing sampling seeds.
++
++        ``extra_info.runtime_root`` is an operational output location consumed by
++        the Task83 pilot generator. B0 and B1 need disjoint paths because the
++        frozen prompt rows intentionally repeat. The frozen input hash is
++        attested before this operational field is added. No task ID, seed,
++        schedule_update, prompt, or sampling parameter is changed.
++        """
++        version = int(policy_version)
++        if version not in (0, 1) or not self._attested_versions or self._attested_versions[-1] != version:
++            raise RuntimeError("Task85 runtime roots require the immediately attested B0/B1 input batch")
++        if version in self._prepared_runtime_roots:
++            raise RuntimeError(f"Task85 runtime roots for policy version {version} were already prepared")
++        env_extras = generator_input.get("env_extras")
++        if not isinstance(env_extras, Sequence) or isinstance(env_extras, (str, bytes)) or len(env_extras) != 16:
++            raise RuntimeError("Task85 runtime-root preparation requires exactly 16 rollout env_extras")
++
++        # _prepare_generator_input initially repeats each source extra by
++        # reference. Copy each row before adding run-local paths.
++        import copy
++
++        copied_extras = copy.deepcopy(list(env_extras))
++        expected_task_rows = [
++            slot["task_id"] for slot in self._manifest_slots[version]
++        ]
++        runtime_root = Path(diagnostics_dir).resolve() / "task85_rollouts" / f"policy_version_{version}"
++        roots_by_slot: dict[str, str] = {}
++        task_sample_counts: dict[str, int] = defaultdict(int)
++        for row_index, (env_extra, expected_task_id, slot) in enumerate(
++            zip(copied_extras, expected_task_rows, self._manifest_slots[version])
++        ):
++            if not isinstance(env_extra, Mapping):
++                raise RuntimeError(f"Task85 rollout env_extra {row_index} is not a mapping")
++            env_extra = dict(env_extra)
++            copied_extras[row_index] = env_extra
++            task_id = task_id_from_env_extra(env_extra)
++            if task_id != expected_task_id:
++                raise RuntimeError("Task85 generator-input task order differs from frozen rollout slots")
++            extra_info = env_extra.get("extra_info")
++            if not isinstance(extra_info, Mapping):
++                raise RuntimeError("Task85 rollout env_extra is missing extra_info")
++            extra_info = dict(extra_info)
++            env_extra["extra_info"] = extra_info
++            sample_index = task_sample_counts.get(task_id, 0)
++            task_sample_counts[task_id] = sample_index + 1
++            slot_number = int(str(slot["slot_id"]).rsplit("R", 1)[1]) - 1
++            if sample_index != slot_number:
++                raise RuntimeError("Task85 generator sample order differs from frozen manifest slot order")
++            task_root = runtime_root / task_id
++            sample_root = task_root / f"sample_{sample_index + 1:02d}"
++            if task_root.exists() or sample_root.exists():
++                raise FileExistsError(f"Task85 refuses to reuse a B0/B1 runtime path: {sample_root}")
++            extra_info["runtime_root"] = str(task_root)
++            roots_by_slot[str(slot["rollout_uid"])] = str(sample_root)
++
++        if task_sample_counts != {task_id: 4 for task_id in self.b0_task_ids}:
++            raise RuntimeError("Task85 generator inputs must contain four slots for each frozen task")
++        generator_input["env_extras"] = copied_extras
++        self._prepared_runtime_roots[version] = roots_by_slot
++        return {
++            "schema": "task85-runtime-root-binding-v1",
++            "event": "fresh_rollout_runtime_roots_bound",
++            "policy_version": version,
++            "manifest_sha256": self.manifest_sha256,
++            "roots_by_manifest_slot_uid": roots_by_slot,
++            "sampling_seed_inputs_changed": False,
++            "prompt_or_task_inputs_changed": False,
++        }
++
++    def attest_runtime_rollouts(
++        self,
++        turn_metadata: Sequence[Mapping[str, Any]],
++        policy_version: int,
++    ) -> dict[str, Any]:
++        """Bind frozen slot labels one-to-one to generator-created UUIDs.
++
++        Manifest ``rollout_uid`` values identify planned slots; they are not
++        substituted for the UUIDs generated by the real Task83 rollout code.
++        The association is established by verified task order and per-task
++        sample_index after ``asyncio.gather`` returns rows in input order.
++        """
++        version = int(policy_version)
++        expected_next_version = len(self._runtime_rollout_uuids)
++        if version != expected_next_version or version not in (0, 1):
++            raise RuntimeError(
++                f"Task85 expected runtime rollout binding for policy version {expected_next_version}, got {version}"
++            )
++        if version not in self._prepared_runtime_roots:
++            raise RuntimeError("Task85 runtime rollout UUIDs cannot be bound before fresh roots are prepared")
++        if not isinstance(turn_metadata, Sequence) or len(turn_metadata) != 16:
++            raise RuntimeError("Task85 requires exactly 16 completed generator rows for each B0/B1 batch")
++        slots = self._manifest_slots[version]
++        if len(slots) != 16:
++            raise RuntimeError("Task85 manifest batch does not contain 16 frozen rollout slots")
++
++        previous_uuids = {
++            rollout_uuid for values in self._runtime_rollout_uuids.values() for rollout_uuid in values
++        }
++        batch_uuids: list[str] = []
++        mapping_rows: list[dict[str, Any]] = []
++        sample_counts: dict[str, int] = defaultdict(int)
++        for row_index, (row, slot) in enumerate(zip(turn_metadata, slots)):
++            if not isinstance(row, Mapping):
++                raise RuntimeError(f"Task85 completed generator row {row_index} is not a mapping")
++            task_id = str(row.get("task_id") or "")
++            expected_task_id = str(slot["task_id"])
++            if task_id != expected_task_id:
++                raise RuntimeError("Task85 generated rollout task/order differs from frozen manifest slots")
++            sample_index = sample_counts.get(task_id, 0)
++            sample_counts[task_id] = sample_index + 1
++            expected_sample_index = int(str(slot["slot_id"]).rsplit("R", 1)[1]) - 1
++            if int(row.get("sample_index", -1)) != expected_sample_index or sample_index != expected_sample_index:
++                raise RuntimeError("Task85 generated rollout sample_index differs from its frozen slot")
++            if int(row.get("seed", -1)) != int(slot["seed"]):
++                raise RuntimeError("Task85 generated rollout seed differs from its frozen slot")
++            raw_uuid = str(row.get("rollout_id") or "")
++            try:
++                normalized_uuid = uuid.UUID(hex=raw_uuid).hex
++            except (ValueError, AttributeError) as exc:
++                raise RuntimeError("Task85 generator rollout_id is not a UUID hex value") from exc
++            if normalized_uuid != raw_uuid.lower():
++                raise RuntimeError("Task85 generator rollout_id is not in the expected canonical UUID-hex form")
++            if normalized_uuid in previous_uuids or normalized_uuid in batch_uuids:
++                raise RuntimeError("Task85 B0/B1 generated rollout UUIDs must be globally fresh and unique")
++            batch_uuids.append(normalized_uuid)
++            slot_uid = str(slot["rollout_uid"])
++            mapping_rows.append(
++                {
++                    "slot_id": str(slot["slot_id"]),
++                    "manifest_slot_uid": slot_uid,
++                    "runtime_rollout_uuid": normalized_uuid,
++                    "task_id": task_id,
++                    "task_order": int(slot["task_order"]),
++                    "slot_order": int(slot["rollout_order"]),
++                    "sample_index": expected_sample_index,
++                    "seed": int(slot["seed"]),
++                    "policy_version": version,
++                    "runtime_root": self._prepared_runtime_roots[version][slot_uid],
++                }
++            )
++        if sample_counts != {task_id: 4 for task_id in self.b0_task_ids}:
++            raise RuntimeError("Task85 generated batch must contain four fresh UUIDs per frozen task")
++        self._runtime_rollout_uuids[version] = batch_uuids
++        return {
++            "schema": "task85-slot-runtime-uuid-binding-v1",
++            "event": "frozen_slot_bound_to_runtime_rollout_uuid",
++            "policy_version": version,
++            "manifest_sha256": self.manifest_sha256,
++            "mapping_count": len(mapping_rows),
++            "manifest_slot_uids_are_runtime_uuids": False,
++            "rollout_uid_mapping": mapping_rows,
++            "runtime_uuid_batch_disjoint_from_prior_batches": True,
++        }
+diff --git a/handoff/task85-final-preflight/source/task85_composed/skyrl_train/trainer.py b/handoff/task85-final-preflight/source/task85_composed/skyrl_train/trainer.py
+index b4fae75..6912196 100644
+--- a/handoff/task85-final-preflight/source/task85_composed/skyrl_train/trainer.py
++++ b/handoff/task85-final-preflight/source/task85_composed/skyrl_train/trainer.py
+@@ -371,6 +371,29 @@ class RayPPOTrainer:
+                         ]
+                         self._task84_rollout_budget.validate_task_group(version, task_ids)
+ 
++                    if self._task85_fixed_sampler_enabled:
++                        version = int(self.weights_manager._task84_next_policy_version)
++                        roots_path = diagnostics_root() / "task85_runtime_roots.jsonl"
++                        try:
++                            roots_evidence = self._task85_fixed_sampler.prepare_generator_runtime_roots(
++                                generator_input,
++                                version,
++                                diagnostics_root(),
++                            )
++                        except Exception as exc:
++                            append_jsonl_fsync(
++                                roots_path,
++                                {
++                                    "schema": "task85-runtime-root-binding-v1",
++                                    "event": "fresh_rollout_runtime_root_binding_failed",
++                                    "policy_version": version,
++                                    "error_type": type(exc).__name__,
++                                    "error": str(exc),
++                                },
++                            )
++                            raise
++                        append_jsonl_fsync(roots_path, roots_evidence)
++
+                     # NOTE: Policy model is on GPU at the beginning of each training step
+                     # After exiting the context manager, policy model is on CPU with `colocate_all` enabled.
+                     # Policy model stays on cpu because the training loop will carefully backload different models depending on colocation strategy
+@@ -379,6 +402,28 @@ class RayPPOTrainer:
+                         with Timer("generate", self.all_timings):
+                             generator_output: GeneratorOutput = asyncio.run(self.generate(generator_input))
+ 
++                    if self._task85_fixed_sampler_enabled:
++                        version = int(self.weights_manager._task84_next_policy_version)
++                        binding_path = diagnostics_root() / "task85_slot_runtime_uuid_bindings.jsonl"
++                        try:
++                            binding_evidence = self._task85_fixed_sampler.attest_runtime_rollouts(
++                                generator_output.get("turn_metadata") or [],
++                                version,
++                            )
++                        except Exception as exc:
++                            append_jsonl_fsync(
++                                binding_path,
++                                {
++                                    "schema": "task85-slot-runtime-uuid-binding-v1",
++                                    "event": "frozen_slot_runtime_uuid_binding_failed",
++                                    "policy_version": version,
++                                    "error_type": type(exc).__name__,
++                                    "error": str(exc),
++                                },
++                            )
++                            raise
++                        append_jsonl_fsync(binding_path, binding_evidence)
++
+                     if self._task84_b1_complete:
+                         # B1 observes policy version 1 only; never score it or train on it.
+                         del generator_output
+diff --git a/handoff/task85-final-preflight/source/task85_composed/task85_runtime.py b/handoff/task85-final-preflight/source/task85_composed/task85_runtime.py
+new file mode 100644
+index 0000000..3dc9980
+--- /dev/null
++++ b/handoff/task85-final-preflight/source/task85_composed/task85_runtime.py
+@@ -0,0 +1,61 @@
++"""Task85-only integration for the frozen Task83 training entrypoint."""
++
++from __future__ import annotations
++
++from types import ModuleType
++from typing import Any
++
++
++def install_task85_experiment_builder(pilot_module: ModuleType) -> None:
++    """Install the Task85 trainer mixin before the real Task83 class is built.
++
++    Task83's ``TurnCreditTrainerMixin`` precedes ``RayPPOTrainer`` in the
++    concrete trainer MRO and overrides ``build_dataloader``. This narrowly
++    scoped wrapper substitutes a Task85-only subclass while the real
++    ``build_experiment_classes`` function constructs ``TurnCreditTrainer``.
++    In diagnostic mode the wrapper delegates past the historical mixin to the
++    accepted RayPPOTrainer SamplerFix; otherwise ``super()`` preserves the
++    Task83 Mixin implementation unchanged.
++    """
++    from skyrl_train.task85_diagnostic_sampler import task85_fixed_sampler_enabled
++
++    original_mixin = pilot_module.TurnCreditTrainerMixin
++    original_builder = pilot_module.build_experiment_classes
++
++    class Task85DiagnosticTrainerMixin(original_mixin):
++        def __init__(self, *args: Any, **kwargs: Any) -> None:
++            cfg = kwargs.get("cfg", args[0] if args else None)
++            diagnostic_enabled = task85_fixed_sampler_enabled()
++            if diagnostic_enabled:
++                if cfg is None:
++                    raise RuntimeError("Task85 diagnostic trainer requires its resolved config")
++                turn_credit_cfg = cfg.trainer.get("turn_credit")
++                if turn_credit_cfg is None or "save_final_export" not in turn_credit_cfg:
++                    raise RuntimeError(
++                        "Task85 requires explicit trainer.turn_credit.save_final_export configuration"
++                    )
++                # This is a Task85-only artifact policy. It does not change
++                # model, sampling, loss, optimizer, or training data.
++                turn_credit_cfg.save_final_export = False
++                if bool(turn_credit_cfg.save_final_export):
++                    raise RuntimeError("Task85 final HF export must be disabled")
++            super().__init__(*args, **kwargs)
++
++        def build_dataloader(self, dataset, is_train=True):
++            if task85_fixed_sampler_enabled():
++                # Skip TurnCreditTrainerMixin's historical sequential loader
++                # and delegate to the accepted SamplerFix in RayPPOTrainer.
++                return super(original_mixin, self).build_dataloader(dataset, is_train=is_train)
++            # With the Task85 guard off, preserve Task83 Mixin behavior exactly.
++            return super().build_dataloader(dataset, is_train=is_train)
++
++    def build_task85_experiment_classes():
++        pilot_module.TurnCreditTrainerMixin = Task85DiagnosticTrainerMixin
++        try:
++            # This is the actual Task83 class builder; its nested trainer now
++            # receives the Task85-only Mixin in the original class position.
++            return original_builder()
++        finally:
++            pilot_module.TurnCreditTrainerMixin = original_mixin
++
++    pilot_module.build_experiment_classes = build_task85_experiment_classes
+diff --git a/handoff/task85-final-preflight/source/task85_composed/task85_runtime_entrypoint.py b/handoff/task85-final-preflight/source/task85_composed/task85_runtime_entrypoint.py
+new file mode 100644
+index 0000000..c06b39c
+--- /dev/null
++++ b/handoff/task85-final-preflight/source/task85_composed/task85_runtime_entrypoint.py
+@@ -0,0 +1,37 @@
++"""Task85 invocation shim that preserves the frozen Task83 runner source."""
++
++from __future__ import annotations
++
++import os
++import sys
++from pathlib import Path
++
++from task85_runtime import install_task85_experiment_builder
++
++
++def main() -> None:
++    source_root = Path(__file__).resolve().parents[1]
++    frozen_runner = Path(
++        os.environ.get(
++            "TASK85_TASK83_TRAIN_ENTRYPOINT",
++            source_root / "task83_v2" / "n20_exec" / "turn_credit_pilot_train.py",
++        )
++    ).resolve()
++    if not frozen_runner.is_file() or frozen_runner.name != "turn_credit_pilot_train.py":
++        raise RuntimeError(f"Task85 cannot locate the frozen Task83 training entrypoint: {frozen_runner}")
++    runner_dir = str(frozen_runner.parent)
++    if runner_dir not in sys.path:
++        sys.path.insert(0, runner_dir)
++
++    # Import using the stable module name so Ray's local worker processes can
++    # resolve the exact same module when the nested Task83 run function executes.
++    import turn_credit_pilot_train as pilot_module
++
++    if Path(pilot_module.__file__).resolve() != frozen_runner:
++        raise RuntimeError("Task85 imported a different Task83 runner than the frozen path")
++    install_task85_experiment_builder(pilot_module)
++    pilot_module.main()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/handoff/task85-final-preflight/tests/test_task85_mro_fix.py b/handoff/task85-final-preflight/tests/test_task85_mro_fix.py
+new file mode 100644
+index 0000000..9754dcb
+--- /dev/null
++++ b/handoff/task85-final-preflight/tests/test_task85_mro_fix.py
+@@ -0,0 +1,500 @@
++import hashlib
++import json
++import os
++import sys
++import tempfile
++import unittest
++import uuid
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++from omegaconf import OmegaConf
++
++
++HANDOFF = Path(__file__).resolve().parents[1]
++COMPOSED_ROOT = HANDOFF / "source/task85_composed"
++COMPOSED_SKYRL = COMPOSED_ROOT / "skyrl_train"
++TASK83_RUNNER = HANDOFF / "source/task83_v2/n20_exec/turn_credit_pilot_train.py"
++MANIFEST = HANDOFF / "TASK85_B0_B1_MANIFEST.json"
++MANIFEST_SHA256 = hashlib.sha256(MANIFEST.read_bytes()).hexdigest()
++MANIFEST_DATA = json.loads(MANIFEST.read_text(encoding="utf-8"))
++TASK_IDS = tuple(task["task_id"] for task in MANIFEST_DATA["batches"][0]["tasks"])
++
++for path in (str(COMPOSED_ROOT), str(TASK83_RUNNER.parent)):
++    if path not in sys.path:
++        sys.path.insert(0, path)
++
++import turn_credit_pilot_train as task83_pilot
++from task85_runtime import install_task85_experiment_builder
++import task85_runtime_entrypoint
++import task85_runtime
++import skyrl_train.task85_diagnostic_sampler as task85_sampler_module
++import skyrl_train.trainer as composed_trainer_module
++from skyrl_train.dataset import PromptDataset
++from skyrl_train.task85_diagnostic_sampler import Task85FixedTwoBatchSampler
++from skyrl_train.trainer import RayPPOTrainer
++
++
++class TinyTokenizer:
++    eos_token_id = 999
++    eos_token = "<eos>"
++
++    def apply_chat_template(self, messages, add_generation_prompt=False, tokenize=True, **kwargs):
++        if tokenize:
++            return [101, 102] if add_generation_prompt else [101]
++        return "|".join(message.get("content", "") for message in messages)
++
++
++install_task85_experiment_builder(task83_pilot)
++
++
++class Task85ActualTrainerMROTests(unittest.TestCase):
++    def setUp(self):
++        action_format_dir = os.environ.get("TASK85_TEST_ACTION_FORMAT_DIR")
++        if action_format_dir and action_format_dir not in sys.path:
++            sys.path.insert(0, action_format_dir)
++        self.temp = tempfile.TemporaryDirectory(prefix="task85-mro-")
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.data_path = self.root / "train.json"
++        records = []
++        for index, task_id in enumerate(TASK_IDS):
++            records.append(
++                {
++                    "prompt": [{"role": "user", "content": f"frozen question {task_id}"}],
++                    "env_class": "termigen_formal_v23_h8_screen",
++                    "extra_info": {
++                        "task_id": task_id,
++                        "task_instruction": f"frozen task {index}",
++                        "schedule_update": 1,
++                    },
++                    "env_config": {"source_index": index},
++                }
++            )
++        self.data_path.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
++        self.dataset = PromptDataset(
++            data_files=[str(self.data_path)],
++            tokenizer=TinyTokenizer(),
++            max_prompt_length=1024,
++            num_workers=1,
++        )
++
++    def make_cfg(self):
++        return OmegaConf.create(
++            {
++                "trainer": {
++                    "seed": 17,
++                    "train_batch_size": 4,
++                    "eval_batch_size": 4,
++                    "export_path": str(self.root / "ordinary-task83-export-placeholder"),
++                    "epochs": 1,
++                    "resume_mode": "none",
++                    "ckpt_interval": 0,
++                    "hf_save_interval": -1,
++                    "eval_before_train": False,
++                    "eval_interval": 0,
++                    "dump_data_batch": False,
++                    "update_ref_every_epoch": False,
++                    "placement": {"colocate_all": False},
++                    "algorithm": {
++                        "use_kl_in_reward": False,
++                        "advantage_batch_normalize": False,
++                    },
++                    "turn_credit": {
++                        "condition": "grpo",
++                        "save_final_export": True,
++                        "accounting_path": str(self.root / "accounting.jsonl"),
++                    },
++                },
++                "generator": {"n_samples_per_prompt": 4},
++                "environment": {"env_class": "termigen_formal_v23_h8_screen"},
++            }
++        )
++
++    def make_trainer(self, diagnostic, train_dataset=None):
++        cfg = self.make_cfg()
++        env = {}
++        if diagnostic:
++            env = {
++                "TASK84_DIAGNOSTICS_DIR": str(self.root / "diagnostics"),
++                "TASK84_B0_U1_B1_GUARD": "1",
++                "TASK84_B0_TASK_IDS_JSON": json.dumps(TASK_IDS),
++                "TASK84_B1_TASK_IDS_JSON": json.dumps(TASK_IDS),
++                "TASK85_FIXED_B0_B1_SAMPLER": "1",
++                "TASK85_B0_B1_MANIFEST_PATH": str(MANIFEST),
++                "TASK85_B0_B1_MANIFEST_SHA256": MANIFEST_SHA256,
++            }
++        with patch.dict("os.environ", env, clear=True):
++            experiment_cls = task83_pilot.build_experiment_classes()
++            experiment = experiment_cls.__new__(experiment_cls)
++            trainer = experiment.get_trainer(
++                cfg=cfg,
++                tracker=None,
++                tokenizer=TinyTokenizer(),
++                train_dataset=self.dataset if train_dataset is None else train_dataset,
++                eval_dataset=None,
++                inference_engine_client=None,
++                generator=None,
++                colocate_pg=None,
++            )
++        return trainer, cfg
++
++    def test_actual_task83_class_builder_mro_uses_samplerfix_for_two_batches(self):
++        trainer, _ = self.make_trainer(diagnostic=True)
++        self.assertEqual(Path(task83_pilot.__file__).resolve(), TASK83_RUNNER.resolve())
++        self.assertEqual(Path(composed_trainer_module.__file__).resolve(), (COMPOSED_SKYRL / "trainer.py").resolve())
++        self.assertEqual(Path(task85_runtime.__file__).resolve(), (COMPOSED_ROOT / "task85_runtime.py").resolve())
++        self.assertEqual(
++            Path(task85_runtime_entrypoint.__file__).resolve(),
++            (COMPOSED_ROOT / "task85_runtime_entrypoint.py").resolve(),
++        )
++
++        self.assertEqual(
++            Path(task85_sampler_module.__file__).resolve(),
++            (COMPOSED_SKYRL / "task85_diagnostic_sampler.py").resolve(),
++        )
++        mro_names = [cls.__name__ for cls in trainer.__class__.__mro__]
++        self.assertIn("Task85DiagnosticTrainerMixin", mro_names)
++        self.assertIn("TurnCreditTrainerMixin", mro_names)
++        self.assertIn("RayPPOTrainer", mro_names)
++        self.assertEqual(
++            mro_names[:5],
++            [
++                "TurnCreditTrainer",
++                "Task85DiagnosticTrainerMixin",
++                "TurnCreditTrainerMixin",
++                "RayPPOTrainer",
++                "object",
++            ],
++        )
++        self.assertLess(mro_names.index("Task85DiagnosticTrainerMixin"), mro_names.index("TurnCreditTrainerMixin"))
++        self.assertLess(mro_names.index("TurnCreditTrainerMixin"), mro_names.index("RayPPOTrainer"))
++        self.assertIsInstance(trainer.train_dataloader.sampler, Task85FixedTwoBatchSampler)
++
++        batches = list(trainer.train_dataloader)
++        self.assertEqual(len(batches), 2)
++        sampler = trainer._task85_fixed_sampler
++        all_bindings = []
++        all_runtime_ids = []
++        for policy_version, batch in enumerate(batches):
++            input_attestation = sampler.attest_batch(batch, policy_version)
++            self.assertEqual(input_attestation["task_ids"], list(TASK_IDS))
++            generator_input, _trainer_group_uids = trainer._prepare_generator_input(4, batch)
++            root_attestation = sampler.prepare_generator_runtime_roots(
++                generator_input,
++                policy_version,
++                self.root / "diagnostics",
++            )
++            self.assertFalse(root_attestation["sampling_seed_inputs_changed"])
++            self.assertFalse(root_attestation["prompt_or_task_inputs_changed"])
++            self.assertEqual(len(root_attestation["roots_by_manifest_slot_uid"]), 16)
++
++            # Synthetic UUID rows exercise only the production identity binder;
++            # no generator, environment, model, or rollout is invoked here.
++            fake_metadata = []
++            for task_id in TASK_IDS:
++                for sample_index in range(4):
++                    fake_metadata.append(
++                        {
++                            "task_id": task_id,
++                            "rollout_id": uuid.uuid4().hex,
++                            "sample_index": sample_index,
++                            "seed": 17,
++                        }
++                    )
++            mapping = sampler.attest_runtime_rollouts(fake_metadata, policy_version)
++            self.assertEqual(mapping["mapping_count"], 16)
++            self.assertFalse(mapping["manifest_slot_uids_are_runtime_uuids"])
++            self.assertTrue(mapping["runtime_uuid_batch_disjoint_from_prior_batches"])
++            self.assertEqual(
++                [row["task_id"] for row in mapping["rollout_uid_mapping"]],
++                [task_id for task_id in TASK_IDS for _ in range(4)],
++            )
++            self.assertEqual(
++                [row["sample_index"] for row in mapping["rollout_uid_mapping"]],
++                [sample for _task_id in TASK_IDS for sample in range(4)],
++            )
++            self.assertEqual(
++                len({row["manifest_slot_uid"] for row in mapping["rollout_uid_mapping"]}),
++                16,
++            )
++            runtime_ids = [row["runtime_rollout_uuid"] for row in mapping["rollout_uid_mapping"]]
++            self.assertEqual(len(set(runtime_ids)), 16)
++            self.assertTrue(all(len(value) == 32 for value in runtime_ids))
++            all_runtime_ids.extend(runtime_ids)
++            all_bindings.append(mapping)
++
++        self.assertEqual(len(batches), 2, "fixed sampler must not produce a third batch")
++        self.assertEqual(len(all_runtime_ids), 32)
++        self.assertEqual(len(set(all_runtime_ids)), 32)
++        self.assertTrue(set(all_runtime_ids[:16]).isdisjoint(all_runtime_ids[16:]))
++        self.assertEqual(
++            [row["manifest_slot_uid"] for batch in all_bindings for row in batch["rollout_uid_mapping"]],
++            [slot["rollout_uid"] for version in (0, 1) for slot in sampler._manifest_slots[version]],
++        )
++        for task_id in TASK_IDS:
++            first = next(row for row in batches[0] if row["env_extras"]["extra_info"]["task_id"] == task_id)
++            second = next(row for row in batches[1] if row["env_extras"]["extra_info"]["task_id"] == task_id)
++            self.assertEqual(
++                hashlib.sha256(
++                    json.dumps(
++                        {"prompt": first["prompt"], "env_class": first["env_class"], "env_extras": first["env_extras"]},
++                        sort_keys=True,
++                        separators=(",", ":"),
++                        ensure_ascii=False,
++                        allow_nan=False,
++                    ).encode("utf-8")
++                ).hexdigest(),
++                hashlib.sha256(
++                    json.dumps(
++                        {"prompt": second["prompt"], "env_class": second["env_class"], "env_extras": second["env_extras"]},
++                        sort_keys=True,
++                        separators=(",", ":"),
++                        ensure_ascii=False,
++                        allow_nan=False,
++                    ).encode("utf-8")
++                ).hexdigest(),
++            )
++
++    def test_actual_task85_entrypoint_resolves_frozen_runner_without_calling_training_main(self):
++        original_builder = task83_pilot.build_experiment_classes
++        self.addCleanup(setattr, task83_pilot, "build_experiment_classes", original_builder)
++        with patch.object(task83_pilot, "main", Mock(return_value=None)) as frozen_main:
++            task85_runtime_entrypoint.main()
++        frozen_main.assert_called_once_with()
++        self.assertEqual(Path(task83_pilot.__file__).resolve(), TASK83_RUNNER.resolve())
++        self.assertEqual(
++            Path(task85_runtime_entrypoint.__file__).resolve(),
++            (COMPOSED_ROOT / "task85_runtime_entrypoint.py").resolve(),
++        )
++
++    def test_non_diagnostic_mode_preserves_task83_mixin_loader(self):
++        trainer, cfg = self.make_trainer(diagnostic=False)
++        self.assertIsNone(trainer._task85_fixed_sampler)
++        self.assertTrue(cfg.trainer.turn_credit.save_final_export)
++        self.assertEqual(trainer.train_dataloader.num_workers, 0)
++        self.assertNotIsInstance(trainer.train_dataloader.sampler, Task85FixedTwoBatchSampler)
++        self.assertEqual(len(list(trainer.train_dataloader)), 1)
++
++    def test_task85_override_disables_post_train_hf_export(self):
++        trainer, cfg = self.make_trainer(diagnostic=True)
++        self.assertFalse(cfg.trainer.turn_credit.save_final_export)
++        self.assertEqual(cfg.trainer.ckpt_interval, 0)
++        self.assertEqual(cfg.trainer.hf_save_interval, -1)
++        trainer._task84_b1_complete = True
++        trainer.save_models = Mock()
++        with patch.object(RayPPOTrainer, "train", autospec=True, return_value="B1-complete") as base_train:
++            result = trainer.train()
++        self.assertEqual(result, "B1-complete")
++        base_train.assert_called_once_with(trainer)
++        trainer.save_models.assert_not_called()
++
++    def test_non_diagnostic_task83_post_train_export_behavior_is_preserved(self):
++        trainer, cfg = self.make_trainer(diagnostic=False)
++        self.assertTrue(cfg.trainer.turn_credit.save_final_export)
++        trainer.global_step = 1
++        trainer.save_models = Mock()
++        with patch.object(
++            RayPPOTrainer,
++            "train",
++            autospec=True,
++            return_value="ordinary-task83-complete",
++        ) as base_train:
++            result = trainer.train()
++        self.assertEqual(result, "ordinary-task83-complete")
++        base_train.assert_called_once_with(trainer)
++        trainer.save_models.assert_called_once_with()
++
++    @unittest.skipUnless(
++        os.environ.get("TASK85_TEST_FROZEN_PARQUET")
++        and os.environ.get("TASK85_TEST_TOKENIZER_PATH")
++        and os.environ.get("TASK85_TEST_ACTION_FORMAT_DIR"),
++        "requires frozen Task83 parquet and local tokenizer paths (tokenizer only; no model weights)",
++    )
++    def test_actual_frozen_parquet_batches_through_task83_trainer_mro(self):
++        # This is a CPU-only tokenizer/dataset test. AutoTokenizer reads tokenizer
++        # assets only; it does not instantiate Qwen model weights or touch CUDA.
++        from transformers import AutoTokenizer
++
++        action_format_dir = os.environ["TASK85_TEST_ACTION_FORMAT_DIR"]
++        if action_format_dir not in sys.path:
++            sys.path.insert(0, action_format_dir)
++        from formal_v22_stage0a_action_format import ModeAwareTokenizer
++
++        parquet_path = Path(os.environ["TASK85_TEST_FROZEN_PARQUET"])
++        parquet_sha256 = hashlib.sha256(parquet_path.read_bytes()).hexdigest()
++        self.assertEqual(
++            parquet_sha256,
++            MANIFEST_DATA["source_bindings"]["task83_train20_parquet_sha256"],
++        )
++        raw_tokenizer = AutoTokenizer.from_pretrained(
++            os.environ["TASK85_TEST_TOKENIZER_PATH"],
++            trust_remote_code=True,
++            use_fast=True,
++            local_files_only=True,
++        )
++        raw_tokenizer.padding_side = "left"
++        if raw_tokenizer.pad_token is None:
++            raw_tokenizer.pad_token = raw_tokenizer.eos_token
++            raw_tokenizer.pad_token_id = raw_tokenizer.eos_token_id
++        real_dataset = PromptDataset(
++            data_files=[str(parquet_path)],
++            tokenizer=ModeAwareTokenizer(raw_tokenizer, "current_thinking"),
++            max_prompt_length=36608,
++            num_workers=1,
++        )
++        trainer, _ = self.make_trainer(diagnostic=True, train_dataset=real_dataset)
++        batches = list(trainer.train_dataloader)
++        self.assertEqual(len(batches), 2)
++        first = trainer._task85_fixed_sampler.attest_batch(batches[0], 0)
++        second = trainer._task85_fixed_sampler.attest_batch(batches[1], 1)
++        self.assertEqual(first["task_ids"], list(TASK_IDS))
++        self.assertEqual(second["task_ids"], list(TASK_IDS))
++        self.assertEqual(first["task_input_sha256"], second["task_input_sha256"])
++        self.assertTrue(second["b0_b1_inputs_identical"])
++        evidence = {
++            "schema": "task85-real-parquet-mrofix-test-evidence-v1",
++            "dataset_sha256": parquet_sha256,
++            "manifest_sha256": MANIFEST_SHA256,
++            "trainer_mro": [cls.__name__ for cls in trainer.__class__.__mro__],
++            "batch_count": len(batches),
++            "task_ids_by_batch": [first["task_ids"], second["task_ids"]],
++            "task_input_sha256_by_batch": [first["task_input_sha256"], second["task_input_sha256"]],
++            "tokenizer_only": True,
++            "model_weights_loaded": False,
++            "gpu_or_cuda_used": False,
++        }
++        print("TASK85_REAL_PARQUET_MROFIX_EVIDENCE=" + json.dumps(evidence, sort_keys=True))
++
++    def test_b1_completes_without_scoring_second_update_checkpoint_or_export(self):
++        shared = {"next_policy_version": 0, "synced_versions": []}
++        trainer, _ = self.make_trainer(diagnostic=True)
++        trainer.policy_model = SimpleNamespace(
++            actor_infos=[SimpleNamespace(rank=SimpleNamespace(dp_size=1))],
++            async_run_ray_method=Mock(return_value=["worker-result"]),
++        )
++        trainer.setup_policy_and_generator = Mock()
++        trainer.tokenizer.decode = lambda _value: "<cpu-fixture>"
++
++        class StubWeightsManager:
++            def __init__(self, *_args, no_sync=False, **_kwargs):
++                self.no_sync = no_sync
++
++            def __enter__(self):
++                if not self.no_sync:
++                    self.last_synced_policy_version = shared["next_policy_version"]
++                    shared["synced_versions"].append(self.last_synced_policy_version)
++                return self
++
++            def __exit__(self, *_exc):
++                return False
++
++            @property
++            def _task84_next_policy_version(self):
++                return shared["next_policy_version"]
++
++            @property
++            def last_synced_policy_version(self):
++                return shared.get("last_synced_policy_version")
++
++            @last_synced_policy_version.setter
++            def last_synced_policy_version(self, value):
++                shared["last_synced_policy_version"] = value
++
++        class RolloutOnlyGenerator:
++            def __init__(self):
++                self.batch_versions = []
++                self.uuids = []
++
++            async def generate(self, generator_input):
++                version = shared["last_synced_policy_version"]
++                self.batch_versions.append(version)
++                sample_counts = {}
++                turn_metadata = []
++                traces = []
++                for env_extra in generator_input["env_extras"]:
++                    extra = env_extra["extra_info"]
++                    task_id = extra["task_id"]
++                    sample_index = sample_counts.get(task_id, 0)
++                    sample_counts[task_id] = sample_index + 1
++                    rollout_uuid = uuid.uuid4().hex
++                    self.uuids.append(rollout_uuid)
++                    turn_metadata.append(
++                        {"task_id": task_id, "rollout_id": rollout_uuid, "sample_index": sample_index, "seed": 17}
++                    )
++                    traces.append({"rollout_uid": f"fixture-v{version}-{len(traces)}", "turns": [{"sampled_token_ids": [101]}]})
++                if version == 1:
++                    trainer._task84_b1_complete = True
++                return {
++                    "turn_metadata": turn_metadata,
++                    "task84_rollouts": traces,
++                    "response_ids": [[101] for _ in turn_metadata],
++                    "rollout_metrics": {},
++                }
++
++        generator = RolloutOnlyGenerator()
++        trainer.generator = generator
++        trainer.tracker = SimpleNamespace(log=Mock())
++        trainer.postprocess_generator_output = Mock(side_effect=lambda output, _uids: output)
++
++        class TrainingInput(dict):
++            def __init__(self):
++                super().__init__(sequences=[], custom_rewards=[], rm_rewards=[])
++                self.metadata = {"uids": ["u"] * 16}
++
++        training_input = TrainingInput()
++        trainer.convert_to_training_input = Mock(return_value=training_input)
++        trainer.fwd_logprobs_values_reward = Mock(side_effect=lambda batch: batch)
++        trainer.compute_advantages_and_returns = Mock(side_effect=lambda batch: batch)
++        optimizer_calls = []
++
++        def one_update(_batch):
++            optimizer_calls.append("U1")
++            shared["next_policy_version"] = 1
++            return {"status": "one CPU-fixture update"}
++
++        trainer.train_critic_and_policy = Mock(side_effect=one_update)
++        trainer.save_models = Mock()
++        trainer.save_checkpoints = Mock()
++        trainer.eval = Mock(side_effect=AssertionError("Task85 must not evaluate"))
++
++        # Keep the complete bounded loop on CPU and replace only resource/Ray
++        # boundaries. The actual Task83 class builder, MRO, dataloader, base
++        # trainer loop, B1 branch, and mixin post-train hook all execute.
++        diag_env = {
++            "TASK84_DIAGNOSTICS_DIR": str(self.root / "diagnostics"),
++            "TASK84_B0_U1_B1_GUARD": "1",
++            "TASK84_B0_TASK_IDS_JSON": json.dumps(TASK_IDS),
++            "TASK84_B1_TASK_IDS_JSON": json.dumps(TASK_IDS),
++            "TASK85_FIXED_B0_B1_SAMPLER": "1",
++            "TASK85_B0_B1_MANIFEST_PATH": str(MANIFEST),
++            "TASK85_B0_B1_MANIFEST_SHA256": MANIFEST_SHA256,
++        }
++        with patch.dict("os.environ", diag_env, clear=True):
++            with patch.object(composed_trainer_module, "InferenceWeightsManager", StubWeightsManager), patch.object(
++                composed_trainer_module, "validate_task84_worker_guard_status", return_value=[{"guard": "ok"}]
++            ), patch.object(
++                composed_trainer_module, "validate_task84_worker_update_status", return_value=[{"update": "ok"}]
++            ), patch.object(composed_trainer_module.ray, "get", side_effect=lambda value: value):
++                trainer.train()
++
++        self.assertEqual(generator.batch_versions, [0, 1])
++        self.assertEqual(len(generator.uuids), 32)
++        self.assertEqual(len(set(generator.uuids)), 32)
++        self.assertEqual(optimizer_calls, ["U1"])
++        trainer.postprocess_generator_output.assert_called_once()
++        trainer.convert_to_training_input.assert_called_once()
++        trainer.fwd_logprobs_values_reward.assert_called_once()
++        trainer.compute_advantages_and_returns.assert_called_once()
++        trainer.train_critic_and_policy.assert_called_once()
++        trainer.eval.assert_not_called()
++        trainer.save_checkpoints.assert_not_called()
++        trainer.save_models.assert_not_called()
++        self.assertEqual(trainer._task84_rollout_budget.batches.keys(), {0, 1})
++        self.assertEqual(trainer._task84_rollout_budget.optimizer_attempted, True)
++        self.assertEqual(trainer._task84_rollout_budget.optimizer_applied, True)
++
++
++if __name__ == "__main__":
++    unittest.main()

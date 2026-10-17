@@ -1,0 +1,87 @@
+{
+  "schema": "task85-g0-mrofix-runtime-identity-v1",
+  "review_parent_commit": "2ca0a72954747203f61152fc26dab9ee8209f193",
+  "verification_host": "lh4090-node031",
+  "verification_scope": "CPU-only source, entrypoint, MRO, frozen-Parquet, tokenizer-only and control-flow tests; not a production Ray/GPU launch",
+  "remote_staging_root": "/tmp/task85-g0-mrofix-final-20261017/task85-final-preflight",
+  "python": {
+    "path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "version": "3.12.14",
+    "sha256": "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526"
+  },
+  "package_versions_observed": {
+    "torch": "2.7.0+cu128",
+    "ray": "2.44.0",
+    "torchdata": "0.11.0",
+    "transformers": "4.53.0"
+  },
+  "resolved_imports_in_cpu_tests": [
+    {
+      "module": "turn_credit_pilot_train",
+      "path": "handoff/task85-final-preflight/source/task83_v2/n20_exec/turn_credit_pilot_train.py",
+      "sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915"
+    },
+    {
+      "module": "skyrl_train.trainer",
+      "path": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/trainer.py",
+      "sha256": "cdc7f761d8c28e034e5592f21eb072366802bcf5f1b4dd4d0e8dabaca6a998af"
+    },
+    {
+      "module": "skyrl_train.task85_diagnostic_sampler",
+      "path": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/task85_diagnostic_sampler.py",
+      "sha256": "de267ee53c2a57ee4ec143d1358ad6b12df7b9aa822175a4a875c87be7deb558"
+    },
+    {
+      "module": "skyrl_train.task84_diagnostics",
+      "path": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/task84_diagnostics.py",
+      "sha256": "0eefa90b1c6124346278fa15aed587beff864366a3c0754bacd69435462a665a"
+    },
+    {
+      "module": "skyrl_train.dataset.dataset",
+      "path": "handoff/task85-final-preflight/source/task85_composed/skyrl_train/dataset/dataset.py",
+      "sha256": "11bfd419a085ff5044968570913f46f35542580465defa0bd854be7cabf4af5b"
+    },
+    {
+      "module": "task85_runtime",
+      "path": "handoff/task85-final-preflight/source/task85_composed/task85_runtime.py",
+      "sha256": "85fd46461232fcd5754de511f13943cef7fa182504b3612a426600bea2d00b85"
+    },
+    {
+      "module": "task85_runtime_entrypoint",
+      "path": "handoff/task85-final-preflight/source/task85_composed/task85_runtime_entrypoint.py",
+      "sha256": "0cc085ab586e21947f424aeef6311d597fe81de6c3d6f8e7c4266b44c5f9c1c3"
+    }
+  ],
+  "task85_entrypoint_test": {
+    "entrypoint_path": "handoff/task85-final-preflight/source/task85_composed/task85_runtime_entrypoint.py",
+    "sha256": "0cc085ab586e21947f424aeef6311d597fe81de6c3d6f8e7c4266b44c5f9c1c3",
+    "behavior": "entrypoint main resolved and imported the frozen Task83 runner, installed the Task85 builder shim, then called a test stub in place of the training main",
+    "training_main_called": false,
+    "model_or_gpu_started": false
+  },
+  "external_frozen_inputs": {
+    "task85_manifest_sha256": "45de74b3179d7120bfcace48076b78f21ef2509e914a922d23e7abc35fe9f2ef",
+    "task83_train_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "task83_resolved_config_sha256": "8c6077f95c7a582d876fad0b03c0a0d17a4753ba2a5b368e1c71473c6f01a430",
+    "task83_execution_plan_sha256": "a9ecfba42cab274ed703fb7a6c951d6b96cf0c334cec5d64f688fe343fb4a8af",
+    "qwen3_8b_tokenizer_path": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B",
+    "model_weight_files_loaded": false,
+    "task83_action_format_script_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts/formal_v22_stage0a_action_format.py",
+    "task83_action_format_script_sha256": "66eee97ccc3977e2d5b370bd2dd2ba6d4e599ffcfd4b1a64afa288a4a44da3c3"
+  },
+  "effective_mro": [
+    "TurnCreditTrainer",
+    "Task85DiagnosticTrainerMixin",
+    "TurnCreditTrainerMixin",
+    "RayPPOTrainer",
+    "object"
+  ],
+  "execution_counters": {
+    "model_calls": 0,
+    "model_generation": 0,
+    "real_rollouts": 0,
+    "optimizer_updates": 0,
+    "endpoint_evaluations": 0,
+    "task85_claim_created": false
+  }
+}

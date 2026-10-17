@@ -371,6 +371,29 @@ class RayPPOTrainer:
                         ]
                         self._task84_rollout_budget.validate_task_group(version, task_ids)
 
+                    if self._task85_fixed_sampler_enabled:
+                        version = int(self.weights_manager._task84_next_policy_version)
+                        roots_path = diagnostics_root() / "task85_runtime_roots.jsonl"
+                        try:
+                            roots_evidence = self._task85_fixed_sampler.prepare_generator_runtime_roots(
+                                generator_input,
+                                version,
+                                diagnostics_root(),
+                            )
+                        except Exception as exc:
+                            append_jsonl_fsync(
+                                roots_path,
+                                {
+                                    "schema": "task85-runtime-root-binding-v1",
+                                    "event": "fresh_rollout_runtime_root_binding_failed",
+                                    "policy_version": version,
+                                    "error_type": type(exc).__name__,
+                                    "error": str(exc),
+                                },
+                            )
+                            raise
+                        append_jsonl_fsync(roots_path, roots_evidence)
+
                     # NOTE: Policy model is on GPU at the beginning of each training step
                     # After exiting the context manager, policy model is on CPU with `colocate_all` enabled.
                     # Policy model stays on cpu because the training loop will carefully backload different models depending on colocation strategy
@@ -378,6 +401,28 @@ class RayPPOTrainer:
                         # 1.1 generation phase
                         with Timer("generate", self.all_timings):
                             generator_output: GeneratorOutput = asyncio.run(self.generate(generator_input))
+
+                    if self._task85_fixed_sampler_enabled:
+                        version = int(self.weights_manager._task84_next_policy_version)
+                        binding_path = diagnostics_root() / "task85_slot_runtime_uuid_bindings.jsonl"
+                        try:
+                            binding_evidence = self._task85_fixed_sampler.attest_runtime_rollouts(
+                                generator_output.get("turn_metadata") or [],
+                                version,
+                            )
+                        except Exception as exc:
+                            append_jsonl_fsync(
+                                binding_path,
+                                {
+                                    "schema": "task85-slot-runtime-uuid-binding-v1",
+                                    "event": "frozen_slot_runtime_uuid_binding_failed",
+                                    "policy_version": version,
+                                    "error_type": type(exc).__name__,
+                                    "error": str(exc),
+                                },
+                            )
+                            raise
+                        append_jsonl_fsync(binding_path, binding_evidence)
 
                     if self._task84_b1_complete:
                         # B1 observes policy version 1 only; never score it or train on it.

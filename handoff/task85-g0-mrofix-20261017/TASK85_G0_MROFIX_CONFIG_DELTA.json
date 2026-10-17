@@ -1,0 +1,48 @@
+{
+  "schema": "task85-g0-mrofix-config-delta-v1",
+  "status": "CPU_REVIEW_CANDIDATE_NOT_EXECUTION_AUTHORIZATION",
+  "frozen_task83_resolved_config_sha256": "8c6077f95c7a582d876fad0b03c0a0d17a4753ba2a5b368e1c71473c6f01a430",
+  "frozen_task85_manifest_sha256": "45de74b3179d7120bfcace48076b78f21ef2509e914a922d23e7abc35fe9f2ef",
+  "science_fields_unchanged": {
+    "model_initialization_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+    "task_ids_and_order": "frozen Task85 B0/B1 manifest; same four distinct tasks and order in both batches",
+    "seed": 17,
+    "horizon": 8,
+    "sampling_parameters": "unchanged from Task83 resolved config",
+    "grpo_loss": "unchanged",
+    "optimizer_and_learning_rate": "unchanged",
+    "optimizer_updates": 1
+  },
+  "task85_diagnostic_only_operational_delta": {
+    "activation_requires": [
+      "TASK85_FIXED_B0_B1_SAMPLER=1",
+      "TASK84_B0_U1_B1_GUARD=1",
+      "verified frozen manifest path and SHA256"
+    ],
+    "build_dataloader": "Task85 Mixin delegates past Task83 TurnCreditTrainerMixin to RayPPOTrainer SamplerFix only while both guards are active; otherwise original Task83 Mixin behavior is preserved",
+    "b0_b1_runtime_artifact_roots": "separate Task85 policy-version roots; no sampling seed, prompt, task, schedule, or UUID-generation changes",
+    "trainer.turn_credit.save_final_export": {
+      "task83_baseline": true,
+      "task85_diagnostic": false,
+      "reason": "B1 completion is the diagnostic stop boundary; post-train full HF export is unnecessary and exceeds the bounded diagnostic output budget",
+      "applied": "in Task85DiagnosticTrainerMixin.__init__ after resolving the Task85 guards and before RayPPOTrainer initialization/model construction"
+    },
+    "trainer.ckpt_interval": 0,
+    "trainer.hf_save_interval": -1,
+    "resume_mode": "none"
+  },
+  "bounded_budget_unchanged": {
+    "B0_rollouts": 16,
+    "optimizer_updates": 1,
+    "B1_rollouts": 16,
+    "total_rollouts": 32,
+    "endpoint_evaluations": 0,
+    "B1_reward_postprocess": 0,
+    "B1_policy_scoring": 0,
+    "B1_optimizer_updates": 0
+  },
+  "authorization": {
+    "task85_claim_created": false,
+    "gpu_execution_authorized": false
+  }
+}
