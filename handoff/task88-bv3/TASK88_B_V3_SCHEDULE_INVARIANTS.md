@@ -60,6 +60,7 @@ The raw server receipts are included beside this report:
 
 - `ARM_B_V3_EXECUTION_PLAN.json`: file SHA256 `fef0a4ab4773ed8ba32e499c47cf57793d7b158a3cfffc83d20e4d3e4eed4642`; embedded canonical plan identity `906c7f99fe3f90570a0cda8d7990b1598a046d62a3bf6fd44fb7844576d4c5d6`.
 - `ARM_B_V3_PREFLIGHT.json`: file SHA256 `ae17542d36372a8fb3bc64612299792ecf35c733d6c9f79ab207f0a5d450fcf6`; it binds the same canonical plan identity and reports `TASK88_B_V3_PREFLIGHT_PASS_PENDING_ONE_SHOT_DISPATCH`.
+- `ARM_B_V3_ONE_SHOT_AUTHORIZATION.json`: materialized from the already-issued conditional authority in Issue #3 comment `6248458519`; file SHA256 `e68fd0956a93aa549d01bfb125fa171125b036a48569b1ee060512a90e641e88`. It binds the canonical plan SHA, 20 updates, 320 rollout slots, and `no_retry_or_resume=true`; it does not itself create a claim.
 - Both files were copied read-only from the server and `sha256sum` matched local and remote bytes exactly.
 - Plan scope: 20 updates, 320 rollout slots, exact M0 tree SHA above, `no_retry_or_resume=true`, no intermediate checkpoint, final export only. The plan currently records `max_generation_requests: null`; the hard scientific budget remains the frozen 320 rollout slots/H8/20 optimizer updates. This field is disclosed rather than silently presented as a separate request cap.
 - Plan/preflight counters: model calls 0, generation requests 0, rollout completions 0, optimizer updates 0, critic calls 0, teacher forwards 0, DEV trajectories 0. `claim_created=false`; `run_root_created=false`.
@@ -68,9 +69,9 @@ The raw server receipts are included beside this report:
 
 Two preclaim-only adapter/environment failures are preserved, not overwritten: v1 `inspect` stopped because the frozen B2 module has no `B2_RUNTIME` attribute; an early `prepare` invoked with `CUDA_VISIBLE_DEVICES=` stopped because the environment snapshot rejects an empty value. Neither created a B3 plan/claim/run root or caused model activity. The corrected v2 path uses its explicit immutable B2 path and invokes CPU preparation with `CUDA_VISIBLE_DEVICES` unset.
 
-## Remaining pre-dispatch conditions
+## Remaining pre-dispatch condition
 
-Before the conditional one-shot can be consumed, the exact source, plan, preflight, and this updated evidence must be committed to the Task88 branch and reverse-fetched by commit; the B3-only authorization receipt must then be materialized and hash-verified; and a final live GPU/PID/RAM/disk/process/claim/run-root check must pass. No B3 claim currently exists. If any condition fails, stop without claim. Once the exclusive B3 claim is written, any failure is terminal: no retry, resume, or replacement.
+The exact source, plan, preflight, authorization, and this updated evidence must be committed to the Task88 branch and reverse-fetched by commit. After that, one final live GPU/PID/RAM/disk/process/claim/run-root check must pass immediately before dispatch. The authorization exists, but no B3 claim or run root currently exists. If the final condition fails, stop without claim. Once the exclusive B3 claim is written, any failure is terminal: no retry, resume, or replacement.
 
 The initial remote static-inspection attempt using the first adapter copy stopped at `configure()` before any model/runtime work because it assumed an attribute not present on the frozen B2 module (`base.B2_RUNTIME`). That exact source copy is preserved in `runtime_bv3_exec_20261018_v1`; it produced no B3 config, status plan, authorization, claim, or run root. The narrow correction binds the shim/gate paths to the B3 adapter's explicit immutable `B2_RUNTIME` constant and is covered by a CPU test importing the actual B2 runner module. The corrected v2 copy is the only candidate runtime path for this campaign.
 
