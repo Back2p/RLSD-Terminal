@@ -55,6 +55,16 @@ def _config(model_path: str, run_root: str, parquet: str) -> dict:
 
 
 class B3ConfigBindingTests(unittest.TestCase):
+    def test_adapter_configures_the_real_b2_module_without_private_runtime_attr(self) -> None:
+        b2_runner = Path(__file__).parents[1] / "task88_arm_b_v2_runtime_20261018/runtime_revision_4/task88_runner_bv2.py"
+        with patch.object(runner, "B2_RUNNER_PATH", b2_runner), patch.object(
+            runner, "B2_RUNNER_SHA256", runner.sha_file(b2_runner)
+        ):
+            base = runner.configure()
+        self.assertFalse(hasattr(base, "B2_RUNTIME"))
+        self.assertEqual(base.ENTRYPOINT_SHIM, runner.B2_RUNTIME / "task83_frozen_n20_grpo_entrypoint.py")
+        self.assertEqual(base.RAY_IMPORT_GATE_SCRIPT, runner.B2_RUNTIME / "task88_ray_import_gate_v7.py")
+
     def test_config_builder_reads_explicit_b2_source_after_b3_rebind(self) -> None:
         with tempfile.TemporaryDirectory(prefix="task88-bv3-config-test-") as td:
             temp = Path(td)
