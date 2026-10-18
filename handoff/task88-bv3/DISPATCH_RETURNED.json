@@ -1,0 +1,11 @@
+{
+  "claim_path": "/mnt/data/ywj/task88_grpo_20261018/runs/task88_m0_direct_grpo_u20_v3/TASK88_GRPO_CLAIM.json",
+  "counter_semantics": "dispatch snapshot only",
+  "created_unix": 1792320326.1935065,
+  "pid": 2562618,
+  "plan_sha256": "906c7f99fe3f90570a0cda8d7990b1598a046d62a3bf6fd44fb7844576d4c5d6",
+  "status": "TASK88_B_V3_POPEN_RETURNED_PID_DURABLE",
+  "stderr_path": "/mnt/data/ywj/task88_grpo_20261018/runs/task88_m0_direct_grpo_u20_v3/logs/trainer.stderr.log",
+  "stdout_path": "/mnt/data/ywj/task88_grpo_20261018/runs/task88_m0_direct_grpo_u20_v3/logs/trainer.stdout.log",
+  "terminal": false
+}
