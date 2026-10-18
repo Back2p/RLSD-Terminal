@@ -1,0 +1,21 @@
+{
+  "authorization_source": "Back2p/RLSD-Terminal#4; conditional Task89 authorization; issue comment 6253149001",
+  "config_sha256": "eeb5fc173500daff35e1fec73f4f91e7e3096c632d61ce6dd0266bc7f0bb9f6f",
+  "created_unix": 1792349342.0941982,
+  "issue": "https://github.com/Back2p/RLSD-Terminal/issues/4",
+  "issue_comment_id": 6253149001,
+  "learning_rate": 3e-07,
+  "m3_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+  "max_launches": 1,
+  "no_retry_or_resume": true,
+  "not_authorized": "any extra training arm, hyperparameter change, second claim, or endpoint retry",
+  "parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+  "plan_sha256": "62509af8f8d25d75be5c35b6bf990545c515e56658babe0dc05c6c73feca587d",
+  "preclaim_evidence_commit_sha": "e736ceff14c4a29344b0085063bb623ebec32171",
+  "rollout_slots": 80,
+  "schedule_sha256": "731221f6c9b92e351361ea47db343b78a1d0653bfe903303be6380564ae90baf",
+  "seed": 17,
+  "source_bundle_commit_sha": "38a5709a2a1f86ebcfd2943444cd0e41ec8c5ccc",
+  "status": "TASK89_GRPO_ONE_SHOT_AUTHORIZED_BY_ISSUE4_CONDITIONAL_GO",
+  "updates": 5
+}
