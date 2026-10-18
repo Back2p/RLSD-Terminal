@@ -1,0 +1,10 @@
+{
+  "arm": "B",
+  "created_unix": 1792320168.6633928,
+  "expected_rollout_slots": 320,
+  "expected_updates": 20,
+  "issue": "Back2p/RLSD-Terminal#3; conditional B-v3 authorization in issue comment 6248458519; Task88 scope and deadline in issue body",
+  "no_retry_or_resume": true,
+  "plan_sha256": "906c7f99fe3f90570a0cda8d7990b1598a046d62a3bf6fd44fb7844576d4c5d6",
+  "status": "TASK88_ONE_SHOT_ARM_B_V3_AUTHORIZED"
+}
