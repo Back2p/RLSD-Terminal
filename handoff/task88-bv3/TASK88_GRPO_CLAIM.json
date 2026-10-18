@@ -1,0 +1,19 @@
+{
+  "arm": "B",
+  "authorization_sha256": "e68fd0956a93aa549d01bfb125fa171125b036a48569b1ee060512a90e641e88",
+  "campaign_label": "B-v3-fresh-M0-pure-GRPO",
+  "consumed_unix": 1792320326.1916037,
+  "execution_plan_sha256": "906c7f99fe3f90570a0cda8d7990b1598a046d62a3bf6fd44fb7844576d4c5d6",
+  "expected_rollout_slots": 320,
+  "expected_updates": 20,
+  "issue_authorization": "Back2p/RLSD-Terminal#3; conditional B-v3 authorization in issue comment 6248458519; Task88 scope and deadline in issue body",
+  "model_calls_before_dispatch": 0,
+  "model_source_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+  "no_retry_or_resume": true,
+  "optimizer_updates_before_dispatch": 0,
+  "resolved_config_sha256": "134bdf92752f5f4a3686ef5bdc3d592a45e1a02f5e8948bdfdc682aa7bd91787",
+  "resume_mode": "none",
+  "schedule_manifest_sha256": "65641741d026ae57a44c90a35f64c9c309717b348a3f3f5c7a1e8d1057e3a47f",
+  "status": "TASK88_ARM_B_V3_GRPO_CLAIM_CONSUMED",
+  "train_parquet_sha256": "661657c4b98a48261069aec09ce50e07ded8782a9565f58582ab2c5c3c35c18d"
+}
