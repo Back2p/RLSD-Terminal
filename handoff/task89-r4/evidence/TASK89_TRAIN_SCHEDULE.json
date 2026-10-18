@@ -1,0 +1,1988 @@
+{
+  "canonical_sha256": "9cd2126148405f92c88d688f6c6ed71620d59c97d34f8928ec8c09aeb91228fc",
+  "claim_absent": true,
+  "counters": {
+    "critic_calls": 0,
+    "cuda_initialized": false,
+    "endpoint_trajectories": 0,
+    "generation_requests": 0,
+    "model_forward_calls": 0,
+    "model_loads": 0,
+    "optimizer_updates": 0,
+    "ray_workers_started": 0,
+    "rollouts": 0,
+    "teacher_forwards": 0,
+    "vllm_started": 0
+  },
+  "model": {
+    "metadata_view_attestation_sha256": "7803b84694c65f5522a66a4a3675c31e3a688f8f7ca61fefba88979e78e8aa89",
+    "runtime_config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+    "runtime_model_root": "/mnt/data/ywj/task88_grpo_20261018/models/m3_native_qwen3_architecture_view",
+    "source_bytes": 32778904174,
+    "source_file_count": 17,
+    "source_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab"
+  },
+  "paired_seed_tuple_count": 640,
+  "paired_seed_value_count": 640,
+  "paired_seed_values_unique": true,
+  "production_loader": {
+    "actual_groups": [
+      [
+        {
+          "schedule_update": 1,
+          "task_id": "task_000000_86043975"
+        },
+        {
+          "schedule_update": 1,
+          "task_id": "task_000000_1ae11682"
+        },
+        {
+          "schedule_update": 1,
+          "task_id": "task_000000_7a8866ec"
+        },
+        {
+          "schedule_update": 1,
+          "task_id": "task_000000_d4f2a584"
+        }
+      ],
+      [
+        {
+          "schedule_update": 2,
+          "task_id": "task_000000_7a8866ec"
+        },
+        {
+          "schedule_update": 2,
+          "task_id": "task_000000_d4f2a584"
+        },
+        {
+          "schedule_update": 2,
+          "task_id": "task_000000_15ad2bda"
+        },
+        {
+          "schedule_update": 2,
+          "task_id": "task_000000_f4786414"
+        }
+      ],
+      [
+        {
+          "schedule_update": 3,
+          "task_id": "task_000000_15ad2bda"
+        },
+        {
+          "schedule_update": 3,
+          "task_id": "task_000000_f4786414"
+        },
+        {
+          "schedule_update": 3,
+          "task_id": "task_000000_4ad2b6d1"
+        },
+        {
+          "schedule_update": 3,
+          "task_id": "task_000000_99eebca3"
+        }
+      ],
+      [
+        {
+          "schedule_update": 4,
+          "task_id": "task_000000_4ad2b6d1"
+        },
+        {
+          "schedule_update": 4,
+          "task_id": "task_000000_99eebca3"
+        },
+        {
+          "schedule_update": 4,
+          "task_id": "task_000000_ed4f1aa3"
+        },
+        {
+          "schedule_update": 4,
+          "task_id": "task_000000_cc48ff40"
+        }
+      ],
+      [
+        {
+          "schedule_update": 5,
+          "task_id": "task_000000_ed4f1aa3"
+        },
+        {
+          "schedule_update": 5,
+          "task_id": "task_000000_cc48ff40"
+        },
+        {
+          "schedule_update": 5,
+          "task_id": "task_000000_86043975"
+        },
+        {
+          "schedule_update": 5,
+          "task_id": "task_000000_1ae11682"
+        }
+      ]
+    ],
+    "batch_size": 4,
+    "dataset_class": "skyrl_train.dataset.dataset.PromptDataset",
+    "dataset_rows": 20,
+    "drop_last": true,
+    "input_rows": [
+      {
+        "prompt_slot": 0,
+        "rollouts_per_prompt": 4,
+        "row_index": 0,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_86043975.sif",
+        "sif_sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe",
+        "task_id": "task_000000_86043975",
+        "task_input_sha256": "c4e90a97b995f26c6f784e73a37c533a0617af8d9bb222441026a426f752b3fa",
+        "update": 1
+      },
+      {
+        "prompt_slot": 1,
+        "rollouts_per_prompt": 4,
+        "row_index": 1,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0263_task_000000_1ae11682_attempt1.sif",
+        "sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee",
+        "task_id": "task_000000_1ae11682",
+        "task_input_sha256": "064e717a48a61ec2367d6e31289599322f312fee448f1977c1edf553b031725e",
+        "update": 1
+      },
+      {
+        "prompt_slot": 2,
+        "rollouts_per_prompt": 4,
+        "row_index": 2,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0270_task_000000_7a8866ec_attempt1.sif",
+        "sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83",
+        "task_id": "task_000000_7a8866ec",
+        "task_input_sha256": "2bbefe4ef4ff6635b397b720ec6d400f7e1309695a7ddacd297afc8192de4a1a",
+        "update": 1
+      },
+      {
+        "prompt_slot": 3,
+        "rollouts_per_prompt": 4,
+        "row_index": 3,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_d4f2a584.sif",
+        "sif_sha256": "3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a",
+        "task_id": "task_000000_d4f2a584",
+        "task_input_sha256": "b83be58b0ec2452b1400ad6906e11ae4e20d260ce7843afa7bd25edc4c6da8fb",
+        "update": 1
+      },
+      {
+        "prompt_slot": 0,
+        "rollouts_per_prompt": 4,
+        "row_index": 4,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0270_task_000000_7a8866ec_attempt1.sif",
+        "sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83",
+        "task_id": "task_000000_7a8866ec",
+        "task_input_sha256": "2bbefe4ef4ff6635b397b720ec6d400f7e1309695a7ddacd297afc8192de4a1a",
+        "update": 2
+      },
+      {
+        "prompt_slot": 1,
+        "rollouts_per_prompt": 4,
+        "row_index": 5,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_d4f2a584.sif",
+        "sif_sha256": "3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a",
+        "task_id": "task_000000_d4f2a584",
+        "task_input_sha256": "b83be58b0ec2452b1400ad6906e11ae4e20d260ce7843afa7bd25edc4c6da8fb",
+        "update": 2
+      },
+      {
+        "prompt_slot": 2,
+        "rollouts_per_prompt": 4,
+        "row_index": 6,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0258_task_000000_15ad2bda_attempt1.sif",
+        "sif_sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253",
+        "task_id": "task_000000_15ad2bda",
+        "task_input_sha256": "71792b3c01c2ec8219e5d6f4cc20ce943c7478bb3785b31fdd6ae69983cecc55",
+        "update": 2
+      },
+      {
+        "prompt_slot": 3,
+        "rollouts_per_prompt": 4,
+        "row_index": 7,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_f4786414.sif",
+        "sif_sha256": "31299a8f94db4c0ddb932c7af18f80ff45f0d8dc64bd14e6c8bcd5da87895cf9",
+        "task_id": "task_000000_f4786414",
+        "task_input_sha256": "266d5730f192824b56542850cd8a6b5ffd299e3734e6c6b1b69a9f96db73c3e9",
+        "update": 2
+      },
+      {
+        "prompt_slot": 0,
+        "rollouts_per_prompt": 4,
+        "row_index": 8,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0258_task_000000_15ad2bda_attempt1.sif",
+        "sif_sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253",
+        "task_id": "task_000000_15ad2bda",
+        "task_input_sha256": "71792b3c01c2ec8219e5d6f4cc20ce943c7478bb3785b31fdd6ae69983cecc55",
+        "update": 3
+      },
+      {
+        "prompt_slot": 1,
+        "rollouts_per_prompt": 4,
+        "row_index": 9,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_f4786414.sif",
+        "sif_sha256": "31299a8f94db4c0ddb932c7af18f80ff45f0d8dc64bd14e6c8bcd5da87895cf9",
+        "task_id": "task_000000_f4786414",
+        "task_input_sha256": "266d5730f192824b56542850cd8a6b5ffd299e3734e6c6b1b69a9f96db73c3e9",
+        "update": 3
+      },
+      {
+        "prompt_slot": 2,
+        "rollouts_per_prompt": 4,
+        "row_index": 10,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0273_task_000000_4ad2b6d1_attempt1.sif",
+        "sif_sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108",
+        "task_id": "task_000000_4ad2b6d1",
+        "task_input_sha256": "02eec9d659e04952732161af6cb95e1a917da12ac4774fa48e244c610cf18c0a",
+        "update": 3
+      },
+      {
+        "prompt_slot": 3,
+        "rollouts_per_prompt": 4,
+        "row_index": 11,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0280_task_000000_99eebca3_attempt1.sif",
+        "sif_sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497",
+        "task_id": "task_000000_99eebca3",
+        "task_input_sha256": "9e7ad31d247305191c0eff8c13e8f715f87787e2803ceae6607e15faaafd6b15",
+        "update": 3
+      },
+      {
+        "prompt_slot": 0,
+        "rollouts_per_prompt": 4,
+        "row_index": 12,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0273_task_000000_4ad2b6d1_attempt1.sif",
+        "sif_sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108",
+        "task_id": "task_000000_4ad2b6d1",
+        "task_input_sha256": "02eec9d659e04952732161af6cb95e1a917da12ac4774fa48e244c610cf18c0a",
+        "update": 4
+      },
+      {
+        "prompt_slot": 1,
+        "rollouts_per_prompt": 4,
+        "row_index": 13,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0280_task_000000_99eebca3_attempt1.sif",
+        "sif_sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497",
+        "task_id": "task_000000_99eebca3",
+        "task_input_sha256": "9e7ad31d247305191c0eff8c13e8f715f87787e2803ceae6607e15faaafd6b15",
+        "update": 4
+      },
+      {
+        "prompt_slot": 2,
+        "rollouts_per_prompt": 4,
+        "row_index": 14,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_ed4f1aa3.sif",
+        "sif_sha256": "11c6bac18eae2ae1bcb67bd8c679edac438c235b2e53532029318254fc71f0c2",
+        "task_id": "task_000000_ed4f1aa3",
+        "task_input_sha256": "e551a996d672f4ed063740451f973431c2c3f0712ddb39792f730359b9c97310",
+        "update": 4
+      },
+      {
+        "prompt_slot": 3,
+        "rollouts_per_prompt": 4,
+        "row_index": 15,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0275_task_000000_cc48ff40_attempt1.sif",
+        "sif_sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce",
+        "task_id": "task_000000_cc48ff40",
+        "task_input_sha256": "a7395d9dd3fb30f8dabc26b240eb11b40006bd6855f242acf96b9beb83e62a2f",
+        "update": 4
+      },
+      {
+        "prompt_slot": 0,
+        "rollouts_per_prompt": 4,
+        "row_index": 16,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_ed4f1aa3.sif",
+        "sif_sha256": "11c6bac18eae2ae1bcb67bd8c679edac438c235b2e53532029318254fc71f0c2",
+        "task_id": "task_000000_ed4f1aa3",
+        "task_input_sha256": "e551a996d672f4ed063740451f973431c2c3f0712ddb39792f730359b9c97310",
+        "update": 5
+      },
+      {
+        "prompt_slot": 1,
+        "rollouts_per_prompt": 4,
+        "row_index": 17,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0275_task_000000_cc48ff40_attempt1.sif",
+        "sif_sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce",
+        "task_id": "task_000000_cc48ff40",
+        "task_input_sha256": "a7395d9dd3fb30f8dabc26b240eb11b40006bd6855f242acf96b9beb83e62a2f",
+        "update": 5
+      },
+      {
+        "prompt_slot": 2,
+        "rollouts_per_prompt": 4,
+        "row_index": 18,
+        "sif_path": "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif/task_000000_86043975.sif",
+        "sif_sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe",
+        "task_id": "task_000000_86043975",
+        "task_input_sha256": "c4e90a97b995f26c6f784e73a37c533a0617af8d9bb222441026a426f752b3fa",
+        "update": 5
+      },
+      {
+        "prompt_slot": 3,
+        "rollouts_per_prompt": 4,
+        "row_index": 19,
+        "sif_path": "/mnt/data/ywj/formal_v23_h8_diversity_screening_20260922/batch_001_qualification_20260924_r2/build_attempts/0263_task_000000_1ae11682_attempt1.sif",
+        "sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee",
+        "task_id": "task_000000_1ae11682",
+        "task_input_sha256": "064e717a48a61ec2367d6e31289599322f312fee448f1977c1edf553b031725e",
+        "update": 5
+      }
+    ],
+    "loader_actual_method_module": "task83_turn_credit_pilot_train_bv3",
+    "loader_class": "torchdata.stateful_dataloader.StatefulDataLoader",
+    "loader_method_owner": "Task83 TurnCreditTrainerMixin.build_dataloader",
+    "production_batches": 5,
+    "real_tokenizer": true,
+    "shuffle": false,
+    "task_input_sha256_by_id": {
+      "task_000000_15ad2bda": "71792b3c01c2ec8219e5d6f4cc20ce943c7478bb3785b31fdd6ae69983cecc55",
+      "task_000000_1ae11682": "064e717a48a61ec2367d6e31289599322f312fee448f1977c1edf553b031725e",
+      "task_000000_4ad2b6d1": "02eec9d659e04952732161af6cb95e1a917da12ac4774fa48e244c610cf18c0a",
+      "task_000000_7a8866ec": "2bbefe4ef4ff6635b397b720ec6d400f7e1309695a7ddacd297afc8192de4a1a",
+      "task_000000_86043975": "c4e90a97b995f26c6f784e73a37c533a0617af8d9bb222441026a426f752b3fa",
+      "task_000000_99eebca3": "9e7ad31d247305191c0eff8c13e8f715f87787e2803ceae6607e15faaafd6b15",
+      "task_000000_cc48ff40": "a7395d9dd3fb30f8dabc26b240eb11b40006bd6855f242acf96b9beb83e62a2f",
+      "task_000000_d4f2a584": "b83be58b0ec2452b1400ad6906e11ae4e20d260ce7843afa7bd25edc4c6da8fb",
+      "task_000000_ed4f1aa3": "e551a996d672f4ed063740451f973431c2c3f0712ddb39792f730359b9c97310",
+      "task_000000_f4786414": "266d5730f192824b56542850cd8a6b5ffd299e3734e6c6b1b69a9f96db73c3e9"
+    },
+    "tokenizer_model_root": "/mnt/data/ywj/task88_grpo_20261018/models/m3_native_qwen3_architecture_view",
+    "trainer_class": "TurnCreditTrainer(Task83 TurnCreditTrainerMixin, pinned RayPPOTrainer)",
+    "trainer_mro": [
+      "task89_task88_b3_loader.TurnCreditTrainer",
+      "task83_turn_credit_pilot_train_bv3.TurnCreditTrainerMixin",
+      "skyrl_train.trainer.RayPPOTrainer",
+      "builtins.object"
+    ]
+  },
+  "rollout_runtime_path_count": 80,
+  "rollout_runtime_paths_unique": true,
+  "rollout_slot_manifest": [
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u01-task_000000_86043975-s01",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        1474282555,
+        2105313256,
+        1009853189,
+        1731004344,
+        47892759,
+        2029622704,
+        1697304872,
+        1913149091
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u01-task_000000_86043975-s02",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        407477756,
+        1455023591,
+        715185621,
+        1585263471,
+        854343263,
+        1981798662,
+        586540400,
+        1361828491
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u01-task_000000_86043975-s03",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        263345378,
+        2046863178,
+        2009014742,
+        1261567784,
+        1567103046,
+        390068872,
+        1271095929,
+        1288628184
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_86043975/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u01-task_000000_86043975-s04",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        928209108,
+        1534235258,
+        1720891485,
+        703934399,
+        321241804,
+        1527320287,
+        1307518921,
+        1716224283
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u01-task_000000_1ae11682-s01",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        1064501112,
+        226578065,
+        47797488,
+        1098751198,
+        1905102457,
+        1878637601,
+        1624698839,
+        1183066050
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u01-task_000000_1ae11682-s02",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        516781398,
+        1445059890,
+        1578557900,
+        381423013,
+        982014804,
+        1624705186,
+        333280488,
+        936337125
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u01-task_000000_1ae11682-s03",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        1921840906,
+        2125613218,
+        254399728,
+        628609472,
+        1324715391,
+        393747097,
+        151382189,
+        2128831638
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_1ae11682/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u01-task_000000_1ae11682-s04",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        550113900,
+        455958131,
+        143196159,
+        908951019,
+        998799480,
+        205217706,
+        1680477408,
+        565779029
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u01-task_000000_7a8866ec-s01",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        971745396,
+        550001588,
+        1492515718,
+        495772456,
+        584440887,
+        1584100980,
+        438898847,
+        1728318673
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u01-task_000000_7a8866ec-s02",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        1040545916,
+        1923432999,
+        196932284,
+        27531848,
+        1938497353,
+        1690020418,
+        746687415,
+        1189930497
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u01-task_000000_7a8866ec-s03",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        926170057,
+        935618229,
+        770402859,
+        2033467226,
+        879904213,
+        1163269762,
+        1233136028,
+        980197704
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_7a8866ec/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u01-task_000000_7a8866ec-s04",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        2023006967,
+        1067591018,
+        1704873299,
+        421641467,
+        918498869,
+        277922530,
+        2029596174,
+        1826557366
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u01-task_000000_d4f2a584-s01",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        1137683587,
+        1822196155,
+        1097351963,
+        1870919067,
+        207386309,
+        738118666,
+        436371008,
+        1082031714
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u01-task_000000_d4f2a584-s02",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        541708981,
+        1883952316,
+        87589101,
+        1568119213,
+        2043551914,
+        2067802004,
+        236485079,
+        1646472975
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u01-task_000000_d4f2a584-s03",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        1116049540,
+        1570542352,
+        9755968,
+        277195518,
+        545737251,
+        1780647164,
+        1382596402,
+        2020123536
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_01/task_000000_d4f2a584/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u01-task_000000_d4f2a584-s04",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        1606438093,
+        1439964935,
+        161197927,
+        1554778505,
+        1386327480,
+        514792258,
+        2120726549,
+        1819593924
+      ],
+      "update": 1
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u02-task_000000_7a8866ec-s01",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        436646961,
+        850242758,
+        1377750561,
+        1955836905,
+        1784512830,
+        401874440,
+        512200001,
+        551663974
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u02-task_000000_7a8866ec-s02",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        309887392,
+        1988333767,
+        276894091,
+        677908748,
+        1584507395,
+        1987845920,
+        1278515395,
+        640493603
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u02-task_000000_7a8866ec-s03",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        1971536110,
+        1587274220,
+        912381476,
+        310595993,
+        1977968612,
+        2020885816,
+        1052906383,
+        2696246
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_7a8866ec/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u02-task_000000_7a8866ec-s04",
+      "task_id": "task_000000_7a8866ec",
+      "turn_seeds": [
+        1288852209,
+        2072602997,
+        1435488626,
+        27400317,
+        608867175,
+        792140739,
+        1914867490,
+        818519737
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u02-task_000000_d4f2a584-s01",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        13446684,
+        646782646,
+        50351017,
+        2095364679,
+        786524513,
+        2127770241,
+        1675550861,
+        288402590
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u02-task_000000_d4f2a584-s02",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        1216025311,
+        1586292203,
+        578755945,
+        615517285,
+        1826701274,
+        2046263560,
+        134095133,
+        1236483003
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u02-task_000000_d4f2a584-s03",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        1304669572,
+        1464405882,
+        1181178138,
+        806248304,
+        1750859006,
+        780504193,
+        898253775,
+        1337314690
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_d4f2a584/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u02-task_000000_d4f2a584-s04",
+      "task_id": "task_000000_d4f2a584",
+      "turn_seeds": [
+        720602562,
+        51776254,
+        1708177579,
+        195830676,
+        165074317,
+        358750965,
+        1292040532,
+        972657275
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u02-task_000000_15ad2bda-s01",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        1996920217,
+        646214035,
+        1175369000,
+        468685192,
+        1308845879,
+        1543266574,
+        124651016,
+        637105718
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u02-task_000000_15ad2bda-s02",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        737076965,
+        150126370,
+        720654122,
+        1979510516,
+        1881548465,
+        1393432278,
+        1642066804,
+        471053119
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u02-task_000000_15ad2bda-s03",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        42040918,
+        370789444,
+        222716749,
+        1205380034,
+        892317506,
+        760222285,
+        1774207809,
+        572026898
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_15ad2bda/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u02-task_000000_15ad2bda-s04",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        1809808802,
+        1742480092,
+        101212283,
+        924323790,
+        994724014,
+        172758670,
+        120275004,
+        1758209438
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u02-task_000000_f4786414-s01",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        1300671849,
+        511407455,
+        877941860,
+        1096445787,
+        1962303205,
+        726792132,
+        907589103,
+        825628750
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u02-task_000000_f4786414-s02",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        796761155,
+        160214746,
+        1737916239,
+        2005710213,
+        995962911,
+        1540597376,
+        1446597036,
+        95344613
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u02-task_000000_f4786414-s03",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        1545307342,
+        857493927,
+        9560538,
+        1915165632,
+        2063142739,
+        1109441971,
+        766691346,
+        1141543682
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_02/task_000000_f4786414/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u02-task_000000_f4786414-s04",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        212074646,
+        999082285,
+        837272441,
+        284456543,
+        1377259211,
+        1812243121,
+        390903229,
+        1255983786
+      ],
+      "update": 2
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u03-task_000000_15ad2bda-s01",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        751935387,
+        231605509,
+        269032758,
+        1996405131,
+        219464017,
+        1790681612,
+        1587566201,
+        1153076752
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u03-task_000000_15ad2bda-s02",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        178399667,
+        977900520,
+        1241198340,
+        1344480934,
+        643010382,
+        1713274038,
+        341887494,
+        482646967
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u03-task_000000_15ad2bda-s03",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        1313740438,
+        376720449,
+        1985003829,
+        203717506,
+        1087990757,
+        586461790,
+        1288728096,
+        667214744
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_15ad2bda/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u03-task_000000_15ad2bda-s04",
+      "task_id": "task_000000_15ad2bda",
+      "turn_seeds": [
+        1964167099,
+        1419927028,
+        1402544546,
+        597222701,
+        249819733,
+        143311060,
+        1880726845,
+        1200007348
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u03-task_000000_f4786414-s01",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        246171096,
+        1067822454,
+        1188982839,
+        1252446476,
+        1671911216,
+        1021178130,
+        546436946,
+        1789809837
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u03-task_000000_f4786414-s02",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        228226048,
+        297539419,
+        1514113484,
+        317714342,
+        527199806,
+        384819230,
+        127263521,
+        1649264867
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u03-task_000000_f4786414-s03",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        1447051334,
+        446197038,
+        63815898,
+        1736257159,
+        1387918876,
+        1116414905,
+        1493027187,
+        681423953
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_f4786414/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u03-task_000000_f4786414-s04",
+      "task_id": "task_000000_f4786414",
+      "turn_seeds": [
+        993991129,
+        1651446486,
+        1485826516,
+        1511765399,
+        232976864,
+        9723069,
+        1742375787,
+        1968199747
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u03-task_000000_4ad2b6d1-s01",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        1133782694,
+        2129423251,
+        2117668433,
+        1406353731,
+        594743230,
+        1131290488,
+        2036794266,
+        469545239
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u03-task_000000_4ad2b6d1-s02",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        343106655,
+        1157873802,
+        1280248934,
+        637260526,
+        1075667309,
+        948421370,
+        1907706446,
+        1857030942
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u03-task_000000_4ad2b6d1-s03",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        1628112048,
+        375299061,
+        1570017450,
+        1164962539,
+        234816982,
+        1262947810,
+        828360939,
+        656311544
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_4ad2b6d1/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u03-task_000000_4ad2b6d1-s04",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        309035213,
+        1053019419,
+        1949264304,
+        1074744710,
+        623241729,
+        1953448100,
+        1389947166,
+        1974265665
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u03-task_000000_99eebca3-s01",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        303589858,
+        799068645,
+        511856218,
+        510709972,
+        1987569091,
+        1269360609,
+        1058249256,
+        1077346338
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u03-task_000000_99eebca3-s02",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        1769040540,
+        1377180717,
+        1239488089,
+        1466079381,
+        42734532,
+        687069400,
+        684384531,
+        1682336269
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u03-task_000000_99eebca3-s03",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        1831172097,
+        1304001067,
+        422978418,
+        84312101,
+        276751346,
+        1203482428,
+        989218192,
+        224195709
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_03/task_000000_99eebca3/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u03-task_000000_99eebca3-s04",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        916568217,
+        182378038,
+        48778435,
+        673369418,
+        620160670,
+        598413346,
+        644742792,
+        118751
+      ],
+      "update": 3
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u04-task_000000_4ad2b6d1-s01",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        1598392380,
+        938045588,
+        1487327586,
+        493349452,
+        1518642867,
+        125610246,
+        1789522787,
+        1547711347
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u04-task_000000_4ad2b6d1-s02",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        1158911169,
+        442180240,
+        662822853,
+        1904323381,
+        406043105,
+        1437834743,
+        945898094,
+        1753626996
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u04-task_000000_4ad2b6d1-s03",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        511098517,
+        994075913,
+        698004757,
+        482292195,
+        222111063,
+        864240874,
+        780910599,
+        728348935
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_4ad2b6d1/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u04-task_000000_4ad2b6d1-s04",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_seeds": [
+        1683968487,
+        1864541093,
+        336648244,
+        1867757456,
+        608340980,
+        115965738,
+        1005353690,
+        442493751
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u04-task_000000_99eebca3-s01",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        1102825023,
+        12685872,
+        1093218345,
+        1736426963,
+        1163726381,
+        1862021780,
+        708015227,
+        756820885
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u04-task_000000_99eebca3-s02",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        661526166,
+        2014874495,
+        149895115,
+        2144155001,
+        1548169654,
+        1681747421,
+        114810733,
+        1234711798
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u04-task_000000_99eebca3-s03",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        973127949,
+        652387242,
+        962941484,
+        893372781,
+        1846933975,
+        1718722054,
+        1764453794,
+        502464371
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_99eebca3/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u04-task_000000_99eebca3-s04",
+      "task_id": "task_000000_99eebca3",
+      "turn_seeds": [
+        638838913,
+        1664354951,
+        387442788,
+        1459902823,
+        477413994,
+        920460287,
+        1803317224,
+        1275709695
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u04-task_000000_ed4f1aa3-s01",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        1658648684,
+        1253708001,
+        901637689,
+        820814931,
+        1012150322,
+        1706592743,
+        1701960469,
+        1588914759
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u04-task_000000_ed4f1aa3-s02",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        1164557402,
+        1499666872,
+        1890027915,
+        1545735738,
+        1835394975,
+        713199065,
+        1565924647,
+        836502522
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u04-task_000000_ed4f1aa3-s03",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        1950388023,
+        610303302,
+        792900304,
+        1180655158,
+        1411312434,
+        746853679,
+        1149049539,
+        436199463
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_ed4f1aa3/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u04-task_000000_ed4f1aa3-s04",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        2006760507,
+        1881706669,
+        1006088428,
+        861226275,
+        1858567654,
+        1780962517,
+        1151138405,
+        2066406791
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u04-task_000000_cc48ff40-s01",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        2142402528,
+        1546995688,
+        1043392667,
+        1511451964,
+        1699329702,
+        1723654415,
+        1888401645,
+        893902725
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u04-task_000000_cc48ff40-s02",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        146284604,
+        423425405,
+        288417627,
+        1525390191,
+        617190174,
+        857574154,
+        1853226451,
+        1899331780
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u04-task_000000_cc48ff40-s03",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        208626150,
+        1193986971,
+        1965956023,
+        1955892001,
+        25110465,
+        1699564400,
+        2050296711,
+        912908974
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_04/task_000000_cc48ff40/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u04-task_000000_cc48ff40-s04",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        458161081,
+        1194401204,
+        1696494497,
+        1920270722,
+        2029289193,
+        369059912,
+        818463109,
+        1533956053
+      ],
+      "update": 4
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u05-task_000000_ed4f1aa3-s01",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        1388656143,
+        1701095462,
+        1405477166,
+        2039409214,
+        1655333394,
+        1143986134,
+        1162231966,
+        1545696433
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u05-task_000000_ed4f1aa3-s02",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        909221906,
+        1415357214,
+        2110629914,
+        447313751,
+        347152266,
+        2090608740,
+        1278869144,
+        233032973
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u05-task_000000_ed4f1aa3-s03",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        637242193,
+        998845467,
+        611596094,
+        630512611,
+        1643954794,
+        772815572,
+        552086809,
+        2040337602
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 0,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_ed4f1aa3/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u05-task_000000_ed4f1aa3-s04",
+      "task_id": "task_000000_ed4f1aa3",
+      "turn_seeds": [
+        627372910,
+        1361966448,
+        436097802,
+        1838848658,
+        106745837,
+        1266081731,
+        2058424792,
+        2021165362
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u05-task_000000_cc48ff40-s01",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        1663096375,
+        2040050014,
+        2008861355,
+        25206413,
+        1813072570,
+        551791011,
+        1705169880,
+        978119786
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u05-task_000000_cc48ff40-s02",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        7821725,
+        1993400296,
+        746504983,
+        1940241042,
+        915428157,
+        1436207766,
+        527938074,
+        901922076
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u05-task_000000_cc48ff40-s03",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        1434267726,
+        1119650136,
+        128585698,
+        1809488048,
+        411563656,
+        1555410816,
+        317880517,
+        895574895
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 1,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_cc48ff40/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u05-task_000000_cc48ff40-s04",
+      "task_id": "task_000000_cc48ff40",
+      "turn_seeds": [
+        535595948,
+        1362151593,
+        620515814,
+        393016810,
+        1618093148,
+        777845020,
+        146771461,
+        670247248
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u05-task_000000_86043975-s01",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        1445784379,
+        474806492,
+        1581958966,
+        475982812,
+        593818094,
+        1608273989,
+        1645019991,
+        1112510954
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u05-task_000000_86043975-s02",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        826232256,
+        1830532119,
+        77034210,
+        532645889,
+        212365416,
+        596998926,
+        1722927881,
+        743358679
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u05-task_000000_86043975-s03",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        338653439,
+        1364547058,
+        881386944,
+        1183150186,
+        1173554732,
+        802539596,
+        1669562041,
+        146155536
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 2,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_86043975/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u05-task_000000_86043975-s04",
+      "task_id": "task_000000_86043975",
+      "turn_seeds": [
+        1000657048,
+        1232851827,
+        383227748,
+        1804916849,
+        532357823,
+        1418041492,
+        136718947,
+        1506879721
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_01/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_01",
+      "sample_index": 0,
+      "slot_id": "task89-u05-task_000000_1ae11682-s01",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        1365962639,
+        1924677624,
+        1424833471,
+        402307182,
+        303043875,
+        1799856160,
+        1556167175,
+        284379373
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_02/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_02",
+      "sample_index": 1,
+      "slot_id": "task89-u05-task_000000_1ae11682-s02",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        957366469,
+        309408426,
+        944042744,
+        1715447408,
+        909323987,
+        1631792315,
+        1682641992,
+        1331310149
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_03/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_03",
+      "sample_index": 2,
+      "slot_id": "task89-u05-task_000000_1ae11682-s03",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        1335855568,
+        1470046376,
+        1032560564,
+        1363778845,
+        907708419,
+        1325204669,
+        2084692464,
+        2013767053
+      ],
+      "update": 5
+    },
+    {
+      "base_seed": 17,
+      "journal_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_04/terminal_env_journal.jsonl",
+      "prompt_slot": 3,
+      "runtime_root": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/runtime/update_05/task_000000_1ae11682/sample_04",
+      "sample_index": 3,
+      "slot_id": "task89-u05-task_000000_1ae11682-s04",
+      "task_id": "task_000000_1ae11682",
+      "turn_seeds": [
+        1583830461,
+        843065947,
+        1163296578,
+        1237452520,
+        1932836535,
+        292092767,
+        1899816390,
+        1718412207
+      ],
+      "update": 5
+    }
+  ],
+  "run_root_absent": true,
+  "schema": "task89-m3-grpo-lr3e7-seed17-schedule-v1",
+  "scientific_budget": {
+    "base_seed": 17,
+    "horizon": 8,
+    "kl_loss_coef": 0.001,
+    "learning_rate": 3e-07,
+    "rollouts_per_prompt": 4,
+    "sp": 2,
+    "tasks_per_update": 4,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "total_fresh_rollouts": 80,
+    "tp": 4,
+    "updates": 5
+  },
+  "source": {
+    "task86_eval_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+    "task86_parquet_path": "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet",
+    "task86_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "task86_schedule_path": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/TASK86_GRPO_SCHEDULE_RECOVERY03.json",
+    "task86_schedule_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "task86_split_path": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/task86_split_eval_manifest.json",
+    "task86_split_sha256": "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e"
+  },
+  "status": "TASK89_SCHEDULE_AND_PRODUCTION_LOADER_REPLAY_PASS_NO_MODEL",
+  "task": "Task89",
+  "task89_parquet_byte_identical_to_frozen_task86_source": true,
+  "task89_parquet_path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/preclaim_r2/data/task89_m3_lr3e7_seed17_train.parquet",
+  "task89_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c"
+}
