@@ -1,0 +1,57 @@
+{
+  "arm": "A",
+  "base_config_sha256": "8cbf703d91a6f75f49c9ceb52f0e213e5aafc8e90709c7c5bf90d8b13f4d6111",
+  "changed_paths": [
+    "data.train_data",
+    "trainer.ckpt_path",
+    "trainer.export_path",
+    "trainer.policy.model.path",
+    "trainer.project_name",
+    "trainer.run_name",
+    "trainer.terminal_rlsd.evidence_dir",
+    "trainer.turn_credit.accounting_path",
+    "trainer.turn_credit.provenance_path"
+  ],
+  "counters_before_execution": {
+    "generation_requests": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0
+  },
+  "expected_optimizer_updates": 15,
+  "expected_rollout_slots": 240,
+  "model_metadata_normalization": {
+    "effective_architecture": "Qwen3ForCausalLM",
+    "precedent": "Task86 M3 evaluator CPU preflight; exact hf_overrides architectures=Qwen3ForCausalLM",
+    "scope": "Task88-only metadata view; all model shard and tokenizer bytes remain symlink-bound to immutable M3 export",
+    "source_architecture": "FSDPQwen3ForCausalLM",
+    "status": "REQUIRED_FOR_VLLM_ARCHITECTURE_RESOLUTION"
+  },
+  "model_root": "/mnt/data/ywj/task88_grpo_20261018/models/m3_native_qwen3_architecture_view",
+  "resolved_config_canonical_sha256": "b8aac6afaec5571ea72f624181d20e966e0060555e424f36673f21fe89cfa155",
+  "resolved_config_file_sha256": "49bd733c78ba6d03b8f5deca1a5155db4071eb4cc55d69105a988fe9b0840b00",
+  "run_root": "/mnt/data/ywj/task88_grpo_20261018/runs/task88_m3_grpo_plus15",
+  "schedule_canonical_sha256": "9f83e751bcc23ee526aeb5a430a5d505b72e572c233109ae19db68ba2bbd9e14",
+  "schedule_file_sha256": "34261b435e22f372a2da08fc82c09b2cd79bbba8b33985530b00e1006aabc1f2",
+  "schedule_parquet_sha256": "58caf99a8bf133eef54d08ba9f2f6fc86f64ca39999f280f7aed0ed708b38656",
+  "schema": "task88-resolved-grpo-config-v1",
+  "scientific_checks": {
+    "epochs_one": true,
+    "final_export": true,
+    "fresh_optimizer": true,
+    "global_batch_four": true,
+    "h8_tp4_sp2": true,
+    "kl": true,
+    "lr": true,
+    "microbatch_one": true,
+    "no_critic": true,
+    "no_periodic_ckpt": true,
+    "no_rlsd": true,
+    "one_update_epoch": true,
+    "pure_grpo": true,
+    "rows_match_updates": true,
+    "seed17": true,
+    "temperature_top_p": true
+  },
+  "source_model_root": "/mnt/data/ywj/task86_sft_grpo_20261018/runs/grpo_sft_m2_seed17_raychildfix_20261018/exports/global_step_6/policy",
+  "source_model_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab"
+}

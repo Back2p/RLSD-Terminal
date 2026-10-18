@@ -1,0 +1,43 @@
+{
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "arm": "A",
+  "checkpoint_shards": {
+    "model-00001-of-00007.safetensors": 4972454376,
+    "model-00002-of-00007.safetensors": 4832048608,
+    "model-00003-of-00007.safetensors": 4832048656,
+    "model-00004-of-00007.safetensors": 4999855528,
+    "model-00005-of-00007.safetensors": 4832048672,
+    "model-00006-of-00007.safetensors": 4832048672,
+    "model-00007-of-00007.safetensors": 3462482728
+  },
+  "checkpoint_tensor_count": 399,
+  "config_sha256": "ff45a577760154563362bc19316fb64261d4ff899d88a58f7cee8ca42bfaa393",
+  "created_unix": 1792310549.2465603,
+  "cuda_initialized": false,
+  "forward_calls": 0,
+  "full_cpu_hf_load_class": "Qwen3ForCausalLM",
+  "full_cpu_hf_parameter_count": 8190735360,
+  "full_cpu_hf_weight_load": true,
+  "generation_requests": 0,
+  "max_rss_bytes": 737112064,
+  "missing_keys": [],
+  "model_loads": 1,
+  "model_root": "/mnt/data/ywj/task88_grpo_20261018/models/m3_native_qwen3_architecture_view",
+  "model_source_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+  "model_state_tensor_count": 399,
+  "model_type": "qwen3",
+  "optimizer_updates": 0,
+  "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "python_version": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]",
+  "resolved_class": "Qwen3ForCausalLM",
+  "schema": "task88-cpu-checkpoint-architecture-preflight-v1",
+  "shape_mismatches": [],
+  "status": "PASS",
+  "tensor_payloads_read": true,
+  "tied_aliases_not_serialized": [],
+  "transformers_version": "4.53.0",
+  "unexpected_keys": [],
+  "weights_materialized": true
+}

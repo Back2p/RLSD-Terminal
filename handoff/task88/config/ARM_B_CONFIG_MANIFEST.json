@@ -1,0 +1,54 @@
+{
+  "arm": "B",
+  "base_config_sha256": "8cbf703d91a6f75f49c9ceb52f0e213e5aafc8e90709c7c5bf90d8b13f4d6111",
+  "changed_paths": [
+    "data.train_data",
+    "trainer.ckpt_path",
+    "trainer.export_path",
+    "trainer.policy.model.path",
+    "trainer.project_name",
+    "trainer.run_name",
+    "trainer.terminal_rlsd.evidence_dir",
+    "trainer.turn_credit.accounting_path",
+    "trainer.turn_credit.provenance_path"
+  ],
+  "counters_before_execution": {
+    "generation_requests": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0
+  },
+  "expected_optimizer_updates": 20,
+  "expected_rollout_slots": 320,
+  "model_metadata_normalization": {
+    "scope": "frozen M0 native Qwen3 architecture",
+    "status": "NONE_REQUIRED"
+  },
+  "model_root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+  "resolved_config_canonical_sha256": "7e0fad1ed8087a2db2a8a7c36adc15ea537ca6cb260e05f29576550b50db9789",
+  "resolved_config_file_sha256": "a76289e9861a367b26fb8a5ad439af310c12377dce7584c8140265e4cda89376",
+  "run_root": "/mnt/data/ywj/task88_grpo_20261018/runs/task88_m0_direct_grpo_u20",
+  "schedule_canonical_sha256": "16b0f63488519795da874c032383ed35c8744c9fc520a79adaf397971454a83a",
+  "schedule_file_sha256": "953cecbf8ff563a50ec202815934c66d1f0b857a6a0d03154007bc6f83336780",
+  "schedule_parquet_sha256": "f5d0885c420fc5023d6e57d17ffb6a0abd4c36a723d054799b1375452bae2b46",
+  "schema": "task88-resolved-grpo-config-v1",
+  "scientific_checks": {
+    "epochs_one": true,
+    "final_export": true,
+    "fresh_optimizer": true,
+    "global_batch_four": true,
+    "h8_tp4_sp2": true,
+    "kl": true,
+    "lr": true,
+    "microbatch_one": true,
+    "no_critic": true,
+    "no_periodic_ckpt": true,
+    "no_rlsd": true,
+    "one_update_epoch": true,
+    "pure_grpo": true,
+    "rows_match_updates": true,
+    "seed17": true,
+    "temperature_top_p": true
+  },
+  "source_model_root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+  "source_model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
+}

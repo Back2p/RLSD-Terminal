@@ -1,0 +1,49 @@
+{
+  "created_unix": 1792309646.3510602,
+  "critic_calls": 0,
+  "cuda_visible_devices": "",
+  "endpoint_trajectories": 0,
+  "generation_requests": 0,
+  "model_calls": 0,
+  "optimizer_updates": 0,
+  "parent": {
+    "cuda_initialized": false,
+    "forward_calls": 0,
+    "generation_requests": 0,
+    "generator_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+    "generator_sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+    "model_loads": 0,
+    "optimizer_updates": 0,
+    "selected_template_sha256": {
+      "M0": "8b28229302df432981c661d4bd1651256ad76fe3f678c495de354684d75319ed",
+      "M3": "8b28229302df432981c661d4bd1651256ad76fe3f678c495de354684d75319ed"
+    },
+    "utils_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+    "utils_sha256": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3",
+    "vllm_imported": false
+  },
+  "qwen3_template_sha256": "8b28229302df432981c661d4bd1651256ad76fe3f678c495de354684d75319ed",
+  "ray_child": {
+    "cuda_initialized": false,
+    "forward_calls": 0,
+    "generation_requests": 0,
+    "generator_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+    "generator_sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+    "hostname": "lh4090-node031",
+    "model_loads": 0,
+    "non_qwen3_negative_guard": "PASS",
+    "optimizer_updates": 0,
+    "pid": 2470467,
+    "selected_template_sha256": {
+      "M0": "8b28229302df432981c661d4bd1651256ad76fe3f678c495de354684d75319ed",
+      "M3": "8b28229302df432981c661d4bd1651256ad76fe3f678c495de354684d75319ed"
+    },
+    "utils_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+    "utils_sha256": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3",
+    "vllm_imported": false
+  },
+  "ray_initialized_after_shutdown": false,
+  "skyrl_root": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+  "status": "TASK88_REAL_CPU_RAY_CHILD_TEMPLATE_GATE_PASS",
+  "teacher_forwards": 0
+}
