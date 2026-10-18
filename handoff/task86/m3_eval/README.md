@@ -2,6 +2,8 @@
 
 This is an isolated M3-only adapter. It reuses the exact pinned Task86 M0/M2 harness, the frozen 40-slot manifest, and the pinned N20 `run_base` evaluator. It does not edit the frozen manifest, M0/M2 runner, training outputs, or model files.
 
+The first model-free M3 preflight (v1) is retained under its original status root. It passed, but a later pre-claim launcher invocation exposed an adapter-only module-attribute error before writing a claim, launch resource receipt, run root, or `RUN_STARTED`. The corrected adapter binds its fresh preflight and sole candidate run to separate `task86_m3_eval_v2` status/run roots; v1 evidence is not reused or overwritten.
+
 ## Scope and boundaries
 
 - One M3 condition only: 40 trajectories, at most 320 generation requests, H8.

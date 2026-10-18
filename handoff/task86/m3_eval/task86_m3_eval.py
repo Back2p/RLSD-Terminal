@@ -24,6 +24,7 @@ from typing import Any
 TASK86_ROOT = Path("/mnt/data/ywj/task86_sft_grpo_20261018")
 EVAL_HARNESS = TASK86_ROOT / "cpu_templatefix_m0m2_eval_25f732e/task86_paired_eval.py"
 EXPECTED_EVAL_HARNESS_SHA256 = "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4"
+EXPECTED_N20_EVAL_CORE_SHA256 = "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272"
 FROZEN_EVAL_MANIFEST = TASK86_ROOT / "manifests/task86_m0_m2_eval_manifest_v1.json"
 EXPECTED_FROZEN_EVAL_MANIFEST_SHA256 = "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4"
 
@@ -31,8 +32,10 @@ TRAIN_ROOT = TASK86_ROOT / "runs/grpo_sft_m2_seed17_raychildfix_20261018"
 TRAIN_BUNDLE = Path("/mnt/data/ywj/task86_grpo_sft_m2_seed17_raychildfix_20261018_bundle")
 M2_ROOT = TASK86_ROOT / "models/m2_terminal_sft_recovery03"
 M3_ROOT = TRAIN_ROOT / "exports/global_step_6/policy"
-STATUS_ROOT = TASK86_ROOT / "status/task86_m3_eval_v1"
-RUN_ROOT = TASK86_ROOT / "runs/task86_m3_eval_v1/M3"
+# v1 preflight is retained as evidence of a pre-claim adapter error; v2 binds
+# the corrected launcher and remains the only candidate evaluation path.
+STATUS_ROOT = TASK86_ROOT / "status/task86_m3_eval_v2"
+RUN_ROOT = TASK86_ROOT / "runs/task86_m3_eval_v2/M3"
 PREFLIGHT_PATH = STATUS_ROOT / "M3_PREFLIGHT.json"
 RESOURCE_PREFLIGHT_PATH = STATUS_ROOT / "M3_RESOURCE_PREFLIGHT.json"
 RESOURCE_LAUNCH_PATH = STATUS_ROOT / "M3_RESOURCE_BEFORE_CLAIM.json"
@@ -470,7 +473,7 @@ def collect_gates(*, include_parameter_delta: bool) -> tuple[dict[str, Any], dic
         "condition": M3_CONDITION,
         "evaluation_manifest_sha256": frozen_manifest_sha,
         "training_parquet_sha256": harness.EXPECTED_TRAIN_PARQUET_SHA256,
-        "n20_eval_core_sha256": harness.EXPECTED_N20_EVAL_CORE_SHA256,
+        "n20_eval_core_sha256": EXPECTED_N20_EVAL_CORE_SHA256,
         "evaluator_harness_sha256": EXPECTED_EVAL_HARNESS_SHA256,
         "m3_adapter_sha256": sha256_file(Path(__file__).resolve()),
         "model": {key: value for key, value in model.items() if key != "inventory_rows"},
@@ -594,7 +597,7 @@ def mode_launch() -> None:
     core.EVALUATION_RUNTIME_EVIDENCE = {
         "task86_m3_adapter_sha256": sha256_file(Path(__file__).resolve()),
         "task86_frozen_manifest_sha256": EXPECTED_FROZEN_EVAL_MANIFEST_SHA256,
-        "pinned_n20_evaluator_core_sha256": core.EXPECTED_N20_EVAL_CORE_SHA256,
+        "pinned_n20_evaluator_core_sha256": EXPECTED_N20_EVAL_CORE_SHA256,
         "runtime": runtime,
         "resource_snapshot_before_claim_sha256": canonical_sha(resources),
         "vllm_hf_overrides": M3_VLLM_HF_OVERRIDES,
@@ -618,7 +621,7 @@ def mode_launch() -> None:
         "preflight_sha256": sha256_file(PREFLIGHT_PATH),
         "m3_adapter_sha256": sha256_file(Path(__file__).resolve()),
         "evaluator_harness_sha256": EXPECTED_EVAL_HARNESS_SHA256,
-        "evaluator_core_sha256": core.EXPECTED_N20_EVAL_CORE_SHA256,
+        "evaluator_core_sha256": EXPECTED_N20_EVAL_CORE_SHA256,
         "model": model_identity,
         "resource_snapshot_sha256": canonical_sha(resources),
         "resource_snapshot_file_sha256": resource_file_sha,

@@ -3,6 +3,7 @@ import unittest
 from task86_m3_eval import (
     M3_VLLM_HF_OVERRIDES,
     M3_CONFIG_METADATA_ONLY_FIELDS,
+    EXPECTED_N20_EVAL_CORE_SHA256,
     M3EvalError,
     canonical_sha,
     expected_grid,
@@ -56,6 +57,9 @@ class Task86M3EvalCpuTests(unittest.TestCase):
 
     def test_m3_uses_native_qwen3_vllm_architecture_override(self):
         self.assertEqual(M3_VLLM_HF_OVERRIDES, {"architectures": ["Qwen3ForCausalLM"]})
+
+    def test_n20_core_hash_is_a_pinned_sha256(self):
+        self.assertEqual(EXPECTED_N20_EVAL_CORE_SHA256, "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272")
 
     def test_execution_plan_canonical_self_hash_matches_three_receipts(self):
         plan = {"scope": "fixed", "rollouts": 80, "optimizer_updates": 5}
