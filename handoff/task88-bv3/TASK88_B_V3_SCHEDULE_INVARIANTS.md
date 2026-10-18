@@ -42,9 +42,9 @@ The B-v3 runner is a separate adapter around the immutable B-v2 runtime revision
 
 - Frozen B-v2 runner: `32abb0a92e2a00cca187be17948f1d048b71bd056cd772eb0cb0929282b63986`.
 - Frozen B2 resolved config: `5de629a7e4a8f06ec2f3ae8ff46620ca3ae3415c3ee8e2d9af39f47daaeb8627`.
-- B3 runner source: `86f6cf01948872dd60eb982d85e8df98832bcc00d3367ddb83e87f78d515dc5b`.
-- Regression test source: `261b8217d20096439ae3b48ac4b880ad58568d0bb35902ef07540744205918c8`.
-- Local syntax compile and regression: PASS; 1 targeted test.
+- B3 runner source: `c795aa62cd3c1264c2b89048ecd35f4b457eca25fc60f062e9c3c7517e43b690`.
+- Regression test source: `de62e245d12886c1164dc30185fbb71c55c91786fee56b2629bb0397aa675297`.
+- Local syntax compile and regression: PASS; 2 targeted tests, including import/configuration of the actual frozen B2 runner module.
 
 ## Live host snapshot and remaining gates
 
@@ -53,5 +53,7 @@ At `2026-10-18T10:27:31Z` (18:27:31 Asia/Shanghai), `lh4090-node031` reported th
 At the same snapshot, B3 status, authorization, claim, and run root were absent. The old `aw_tb_20260901` tmux session existed, but no Task88 trainer or vLLM process was present in the inspected process list. A fresh check is required immediately before any dispatch.
 
 Required before one-shot dispatch: reverse-verified GitHub commit; server byte-hash verification of B3 runner/builder and schedule artifacts; pinned Python 3.12.14 runtime `inspect` pass; B3 plan and fresh resource preflight; B3-only authorization receipt; final live GPU/PID/RAM/disk check; no B3 run root/claim. If any preclaim gate fails, stop without claim. Once the exclusive B3 claim is written, any failure is terminal: no retry, resume, or replacement.
+
+The first remote static-inspection attempt using the initial adapter copy stopped at `configure()` before any model/runtime work because it assumed an attribute not present on the frozen B2 module (`base.B2_RUNTIME`). That exact source copy is preserved in the new, unclaimed runtime directory `runtime_bv3_exec_20261018_v1`; it produced no B3 config, status plan, auth, claim or run root. The narrow correction binds the shim/gate paths to the B3 adapter's explicit immutable `B2_RUNTIME` constant. The correction is covered by a CPU test that imports the actual B2 runner module. A new server runtime version and fresh remote inspect are required; the v1 file is not overwritten.
 
 No claim has been created by this preparation. The conditional authorization is bounded to one fresh M0 run of exactly 20 updates/320 rollout slots and, only after complete valid export, one fixed DEV evaluation. Experimental activity must stop by `2026-10-20 07:00 Asia/Shanghai`; no new GPU dispatch after `2026-10-20 02:00 Asia/Shanghai`.
