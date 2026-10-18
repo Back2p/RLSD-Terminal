@@ -1,0 +1,10 @@
+{
+  "arm": "B",
+  "created_unix": 1792315031.0157802,
+  "expected_rollout_slots": 320,
+  "expected_updates": 20,
+  "issue": "Back2p/RLSD-Terminal#3; Supervisor conditional Arm B-v2 authorization in comment 6247733555; prior issue scope in comment 6246881596",
+  "no_retry_or_resume": true,
+  "plan_sha256": "d54a9fd124510d093b897514057dc249d6d3d09d990b83eb4e6f5f41bfddfd22",
+  "status": "TASK88_ONE_SHOT_ARM_B_V2_AUTHORIZED"
+}

@@ -1,0 +1,20 @@
+{
+  "counts": {
+    "critic_calls": 0,
+    "evaluations": 0,
+    "generation_requests": 0,
+    "model_calls": 0,
+    "optimizer_updates": 0,
+    "rollouts": 0,
+    "teacher_forwards": 0
+  },
+  "exception": "AF_UNIX path length cannot exceed 107 bytes: '/mnt/data/ywj/task88_grpo_20261018/status/arm_b_v2/ray_import_gate/ray_tmp/session_2026-10-18_09-11-06_872738_2488752/sockets/plasma_store'",
+  "exception_type": "OSError",
+  "gpu_started": false,
+  "hostname": "lh4090-node031",
+  "model_loaded": false,
+  "schema": "task88-ray-deserialization-gate-v6-failure",
+  "status": "TASK88_RAY_DESERIALIZATION_GATE_FAIL",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/data/ywj/task88_grpo_20261018/runtime_revision_3/task88_ray_import_gate_v6.py\", line 388, in <module>\n    print(json.dumps(run_gate(), sort_keys=True, indent=2))\n                     ^^^^^^^^^^\n  File \"/mnt/data/ywj/task88_grpo_20261018/runtime_revision_3/task88_ray_import_gate_v6.py\", line 300, in run_gate\n    ray.init(num_cpus=2, num_gpus=0, include_dashboard=False,\n  File \"/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/ray/_private/client_mode_hook.py\", line 103, in wrapper\n    return func(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/ray/_private/worker.py\", line 1744, in init\n    _global_node = ray._private.node.Node(\n                   ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/ray/_private/node.py\", line 271, in __init__\n    self._plasma_store_socket_name = self._prepare_socket_file(\n                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/ray/_private/node.py\", line 1007, in _prepare_socket_file\n    raise OSError(\nOSError: AF_UNIX path length cannot exceed 107 bytes: '/mnt/data/ywj/task88_grpo_20261018/status/arm_b_v2/ray_import_gate/ray_tmp/session_2026-10-18_09-11-06_872738_2488752/sockets/plasma_store'\n",
+  "trainer_main_called": false
+}
