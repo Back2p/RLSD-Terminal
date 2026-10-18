@@ -43,6 +43,19 @@ M3_SUMMARY_STATUS = "TASK86_M3_EVAL_COMPLETE"
 M3_EVAL_SCOPE = "TASK86_HELDOUT_FROM_NEW_SFT_AND_GRPO_N20_POOL_NOT_EXTERNAL_GENERALIZATION"
 M3_VLLM_HF_OVERRIDES = {"architectures": ["Qwen3ForCausalLM"]}
 M3_CONFIG_METADATA_ONLY_FIELDS = {"architectures", "torch_dtype", "use_cache", "pad_token_id"}
+M3_EXPECTED_EXPORT_FILES = {
+    "added_tokens.json",
+    "chat_template.jinja",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    *(f"model-{index:05d}-of-00007.safetensors" for index in range(1, 8)),
+    "model.safetensors.index.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json",
+}
 MAX_TRAJECTORIES = 40
 MAX_MODEL_CALLS = 40 * 8
 DISK_RESERVATION_BYTES = 128 * 1024**3
@@ -120,6 +133,20 @@ def validate_execution_plan_bindings(
     if len(evidence_hashes) != 3 or any(value != embedded for value in evidence_hashes):
         raise M3EvalError("GRPO claim/worker/exit do not bind the same execution plan")
     return embedded
+
+
+def validate_m3_export_inventory(rows: list[dict[str, Any]], total_bytes: int) -> None:
+    paths = [str(row.get("path", "")) for row in rows]
+    if len(paths) != len(set(paths)) or set(paths) != M3_EXPECTED_EXPORT_FILES:
+        missing = sorted(M3_EXPECTED_EXPORT_FILES - set(paths))
+        unexpected = sorted(set(paths) - M3_EXPECTED_EXPORT_FILES)
+        raise M3EvalError(f"M3 export file set mismatch: missing={missing}, unexpected={unexpected}")
+    if any(int(row.get("size_bytes", 0)) <= 0 for row in rows):
+        raise M3EvalError("M3 export inventory contains an empty or invalid file")
+    if sum(int(row["size_bytes"]) for row in rows) != total_bytes or total_bytes <= 32_000_000_000:
+        raise M3EvalError("M3 export inventory byte total is inconsistent or below the frozen size floor")
+    if any(not re.fullmatch(r"[0-9a-f]{64}", str(row.get("sha256", ""))) for row in rows):
+        raise M3EvalError("M3 export inventory contains an invalid file SHA256")
 
 
 def validate_config_pair(m2_config: dict[str, Any], m3_config: dict[str, Any]) -> dict[str, Any]:
@@ -341,8 +368,7 @@ def _check_m3_model(harness, *, include_parameter_delta: bool) -> dict[str, Any]
         raise M3EvalError("unexpected safetensors dtype; expected M2 BF16 and M3 F32 FSDP export")
 
     rows, total_bytes, tree_sha = harness.task86_pf.task86_merged_tree_inventory(M3_ROOT)
-    if len(rows) != 15 or total_bytes <= 32_000_000_000:
-        raise M3EvalError(f"unexpected M3 export inventory: {len(rows)} files / {total_bytes} bytes")
+    validate_m3_export_inventory(rows, total_bytes)
     index_path = M3_ROOT / "model.safetensors.index.json"
     index_sha = sha256_file(index_path)
     index = json.loads(index_path.read_text())

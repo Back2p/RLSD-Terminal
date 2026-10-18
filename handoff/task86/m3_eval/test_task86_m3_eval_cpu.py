@@ -7,6 +7,7 @@ from task86_m3_eval import (
     canonical_sha,
     expected_grid,
     validate_execution_plan_bindings,
+    validate_m3_export_inventory,
     validate_config_pair,
     validate_frozen_grid,
 )
@@ -72,6 +73,30 @@ class Task86M3EvalCpuTests(unittest.TestCase):
             validate_execution_plan_bindings(mutated, [plan["plan_sha256"]] * 3)
         with self.assertRaises(M3EvalError):
             validate_execution_plan_bindings(plan, [plan["plan_sha256"], "0" * 64, plan["plan_sha256"]])
+
+    def test_exact_m3_export_inventory_passes(self):
+        from task86_m3_eval import M3_EXPECTED_EXPORT_FILES
+
+        rows = [
+            {"path": path, "size_bytes": 5_000_000_000 if path.endswith(".safetensors") else 1, "sha256": "a" * 64}
+            for path in sorted(M3_EXPECTED_EXPORT_FILES)
+        ]
+        total = sum(row["size_bytes"] for row in rows)
+        validate_m3_export_inventory(rows, total)
+
+    def test_m3_export_inventory_rejects_missing_or_unexpected_files(self):
+        from task86_m3_eval import M3_EXPECTED_EXPORT_FILES
+
+        rows = [
+            {"path": path, "size_bytes": 5_000_000_000 if path.endswith(".safetensors") else 1, "sha256": "a" * 64}
+            for path in sorted(M3_EXPECTED_EXPORT_FILES)
+        ]
+        total = sum(row["size_bytes"] for row in rows)
+        with self.assertRaises(M3EvalError):
+            validate_m3_export_inventory(rows[:-1], total)
+        extra = [*rows, {"path": "untracked.bin", "size_bytes": 1, "sha256": "b" * 64}]
+        with self.assertRaises(M3EvalError):
+            validate_m3_export_inventory(extra, total + 1)
 
 
 if __name__ == "__main__":
