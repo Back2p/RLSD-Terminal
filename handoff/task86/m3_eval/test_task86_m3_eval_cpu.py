@@ -4,7 +4,9 @@ from task86_m3_eval import (
     M3_VLLM_HF_OVERRIDES,
     M3_CONFIG_METADATA_ONLY_FIELDS,
     M3EvalError,
+    canonical_sha,
     expected_grid,
+    validate_execution_plan_bindings,
     validate_config_pair,
     validate_frozen_grid,
 )
@@ -53,6 +55,23 @@ class Task86M3EvalCpuTests(unittest.TestCase):
 
     def test_m3_uses_native_qwen3_vllm_architecture_override(self):
         self.assertEqual(M3_VLLM_HF_OVERRIDES, {"architectures": ["Qwen3ForCausalLM"]})
+
+    def test_execution_plan_canonical_self_hash_matches_three_receipts(self):
+        plan = {"scope": "fixed", "rollouts": 80, "optimizer_updates": 5}
+        plan["plan_sha256"] = canonical_sha(plan)
+        self.assertEqual(
+            validate_execution_plan_bindings(plan, [plan["plan_sha256"]] * 3),
+            plan["plan_sha256"],
+        )
+
+    def test_execution_plan_rejects_mutation_or_mismatched_receipt(self):
+        plan = {"scope": "fixed", "rollouts": 80, "optimizer_updates": 5}
+        plan["plan_sha256"] = canonical_sha(plan)
+        mutated = dict(plan, rollouts=160)
+        with self.assertRaises(M3EvalError):
+            validate_execution_plan_bindings(mutated, [plan["plan_sha256"]] * 3)
+        with self.assertRaises(M3EvalError):
+            validate_execution_plan_bindings(plan, [plan["plan_sha256"], "0" * 64, plan["plan_sha256"]])
 
 
 if __name__ == "__main__":

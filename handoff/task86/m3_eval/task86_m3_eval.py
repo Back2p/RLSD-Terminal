@@ -107,6 +107,21 @@ def validate_frozen_grid(entries: list[dict[str, Any]], heldout_task_ids: list[s
         raise M3EvalError("M3 evaluation grid differs from the exact frozen task/seed/slot order")
 
 
+def validate_execution_plan_bindings(
+    plan: dict[str, Any], evidence_hashes: list[str | None]
+) -> str:
+    """Validate the plan's canonical self-hash and all three runtime receipts."""
+    embedded = plan.get("plan_sha256")
+    if not isinstance(embedded, str) or not re.fullmatch(r"[0-9a-f]{64}", embedded):
+        raise M3EvalError("execution plan has no valid embedded plan_sha256")
+    unsigned_plan = {key: value for key, value in plan.items() if key != "plan_sha256"}
+    if canonical_sha(unsigned_plan) != embedded:
+        raise M3EvalError("execution plan embedded canonical self-hash is invalid")
+    if len(evidence_hashes) != 3 or any(value != embedded for value in evidence_hashes):
+        raise M3EvalError("GRPO claim/worker/exit do not bind the same execution plan")
+    return embedded
+
+
 def validate_config_pair(m2_config: dict[str, Any], m3_config: dict[str, Any]) -> dict[str, Any]:
     if m2_config.get("model_type") != "qwen3" or m3_config.get("model_type") != "qwen3":
         raise M3EvalError("M2/M3 model_type must both be qwen3")
@@ -158,11 +173,17 @@ def _verify_training(harness) -> dict[str, Any]:
     intent = json.loads(intent_path.read_text())
     plan = json.loads(plan_path.read_text())
     resolved = json.loads(resolved_path.read_text())
-    plan_sha = sha256_file(plan_path)
+    plan_file_sha = sha256_file(plan_path)
+    plan_sha = validate_execution_plan_bindings(
+        plan,
+        [
+            claim.get("execution_plan_sha256"),
+            boot.get("execution_plan_sha256"),
+            exit_record.get("execution_plan_sha256"),
+        ],
+    )
     if claim.get("status") != "CLAIM_CONSUMED" or exit_record.get("status") != "TRAINER_MAIN_RETURNED" or exit_record.get("terminal") is not True:
         raise M3EvalError("the single authorized GRPO worker did not reach terminal trainer return")
-    if not (claim.get("execution_plan_sha256") == boot.get("execution_plan_sha256") == exit_record.get("execution_plan_sha256") == plan_sha):
-        raise M3EvalError("GRPO claim/worker/exit do not bind the same execution plan")
     if resolved.get("trainer", {}).get("policy", {}).get("model", {}).get("path") != str(M2_ROOT):
         raise M3EvalError("GRPO run was not initialized from the frozen M2 model path")
     seed_candidates = [
@@ -213,6 +234,7 @@ def _verify_training(harness) -> dict[str, Any]:
     return {
         "status": "TASK86_GRPO_5_OF_5_TRAINER_UPDATES_80_OF_80_ROLLOUTS",
         "execution_plan_sha256": plan_sha,
+        "execution_plan_file_sha256": plan_file_sha,
         "claim_sha256": sha256_file(claim_path),
         "worker_boot_sha256": sha256_file(boot_path),
         "worker_exit_sha256": sha256_file(exit_path),
