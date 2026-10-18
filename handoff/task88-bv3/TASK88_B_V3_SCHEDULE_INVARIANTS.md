@@ -69,9 +69,17 @@ The raw server receipts are included beside this report:
 
 Two preclaim-only adapter/environment failures are preserved, not overwritten: v1 `inspect` stopped because the frozen B2 module has no `B2_RUNTIME` attribute; an early `prepare` invoked with `CUDA_VISIBLE_DEVICES=` stopped because the environment snapshot rejects an empty value. Neither created a B3 plan/claim/run root or caused model activity. The corrected v2 path uses its explicit immutable B2 path and invokes CPU preparation with `CUDA_VISIBLE_DEVICES` unset.
 
-## Remaining pre-dispatch condition
+## Dispatch and runtime status snapshot (2026-10-18T10:46:53Z)
 
-The exact source, plan, preflight, authorization, and this updated evidence must be committed to the Task88 branch and reverse-fetched by commit. After that, one final live GPU/PID/RAM/disk/process/claim/run-root check must pass immediately before dispatch. The authorization exists, but no B3 claim or run root currently exists. If the final condition fails, stop without claim. Once the exclusive B3 claim is written, any failure is terminal: no retry, resume, or replacement.
+All source/plan/preflight/authorization artifacts were committed to and reverse-fetched from the Task88 branch before the final live audit. The final static inspect returned `TASK88_B_V3_STATIC_GATES_PASS_NO_CLAIM`; all eight GPU UUIDs were present at 0 MiB, compute PID list and relevant trainer processes were empty, RAM was `527528701952` bytes, disk free was `879550210048` bytes, and resource floors passed. The runner then revalidated its bound inputs and resources during the single dispatch.
+
+The one-shot was consumed at `2026-10-18T10:45:26Z` under canonical plan SHA `906c7f99fe3f90570a0cda8d7990b1598a046d62a3bf6fd44fb7844576d4c5d6` and auth SHA `e68fd0956a93aa549d01bfb125fa171125b036a48569b1ee060512a90e641e88`. The claim, durable dispatch-return, and worker-boot receipts were copied read-only from the server; local and remote file hashes match:
+
+- `TASK88_GRPO_CLAIM.json`: `02fa9a7010b10515cfd8d56124dd990de15d1e2ff41bf862ff7270680353ecc9`.
+- `DISPATCH_RETURNED.json`: `402b8011cf6b1d4ab6cadace0023f23be878a344655f9fe37cf93d49e5f58678`; child PID `2562618`.
+- `WORKER_BOOT.json`: `4f0cd9beda0003e3281b0b1c73fcf4f9f0d13140251b821777d4aff544f09c5e`; boot counters were model calls 0, generation requests 0, optimizer updates 0.
+
+At the 10:46:53Z snapshot, vLLM and policy/reference model initialization were visible in trainer logs and GPU memory was allocated across all eight cards (approximately 8.5–9.9 GiB/card). The worker process was alive. No accounting JSONL or optimizer-update metric had yet appeared, so training progress beyond model/runtime initialization was not established at that snapshot. Disk free was `879545270272` bytes. This is an in-progress engineering/training run, not an outcome. The claim is irrevocable: if the run fails or exits early, seal it and do not retry, resume, or replace it.
 
 The initial remote static-inspection attempt using the first adapter copy stopped at `configure()` before any model/runtime work because it assumed an attribute not present on the frozen B2 module (`base.B2_RUNTIME`). That exact source copy is preserved in `runtime_bv3_exec_20261018_v1`; it produced no B3 config, status plan, authorization, claim, or run root. The narrow correction binds the shim/gate paths to the B3 adapter's explicit immutable `B2_RUNTIME` constant and is covered by a CPU test importing the actual B2 runner module. The corrected v2 copy is the only candidate runtime path for this campaign.
 
