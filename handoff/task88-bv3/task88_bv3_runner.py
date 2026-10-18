@@ -290,8 +290,8 @@ def _configure_base(base: Any) -> None:
     base.EXPECTED_SCHEDULE_FILE_SHA["B"] = B3_SCHEDULE_SHA256
     base.EXPECTED_PARQUET_SHA["B"] = B3_PARQUET_SHA256
     base.EXPECTED_CHANGED_CONFIG_PATHS = set(base.EXPECTED_CHANGED_CONFIG_PATHS)
-    base.ENTRYPOINT_SHIM = base.B2_RUNTIME / "task83_frozen_n20_grpo_entrypoint.py"
-    base.RAY_IMPORT_GATE_SCRIPT = base.B2_RUNTIME / "task88_ray_import_gate_v7.py"
+    base.ENTRYPOINT_SHIM = B2_RUNTIME / "task83_frozen_n20_grpo_entrypoint.py"
+    base.RAY_IMPORT_GATE_SCRIPT = B2_RUNTIME / "task88_ray_import_gate_v7.py"
     base.RAY_IMPORT_GATE = ROOT / "status/arm_b_v2/TASK88_RAY_IMPORT_GATE_V7.json"
     base._verify_schedule = lambda arm, pf: verify_b3_schedule(base, arm, pf)
 
