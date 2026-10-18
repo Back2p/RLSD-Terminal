@@ -1,0 +1,59 @@
+import unittest
+
+from task86_m3_eval import (
+    M3_VLLM_HF_OVERRIDES,
+    M3_CONFIG_METADATA_ONLY_FIELDS,
+    M3EvalError,
+    expected_grid,
+    validate_config_pair,
+    validate_frozen_grid,
+)
+
+
+class Task86M3EvalCpuTests(unittest.TestCase):
+    def setUp(self):
+        self.tasks = [f"task-{i}" for i in range(10)]
+        self.entries = [
+            {"order": i, "task_id": task, "seed": seed, "slot": slot}
+            for i, (task, seed, slot) in enumerate(expected_grid(self.tasks))
+        ]
+
+    def test_exact_frozen_40_slot_grid_passes(self):
+        validate_frozen_grid(self.entries, self.tasks)
+
+    def test_reordered_entry_fails(self):
+        entries = list(self.entries)
+        entries[0], entries[1] = entries[1], entries[0]
+        with self.assertRaises(M3EvalError):
+            validate_frozen_grid(entries, self.tasks)
+
+    def test_duplicate_slot_fails(self):
+        entries = list(self.entries)
+        entries[-1] = dict(entries[-2])
+        with self.assertRaises(M3EvalError):
+            validate_frozen_grid(entries, self.tasks)
+
+    def test_task_set_must_be_ten_unique_ids(self):
+        with self.assertRaises(M3EvalError):
+            expected_grid(self.tasks[:-1])
+        with self.assertRaises(M3EvalError):
+            expected_grid([*self.tasks[:-1], self.tasks[0]])
+
+    def test_only_known_fsdp_export_metadata_differences_are_allowed(self):
+        m2 = {"model_type": "qwen3", "architectures": ["Qwen3ForCausalLM"], "torch_dtype": "bfloat16", "use_cache": True, "pad_token_id": None, "hidden_size": 4096}
+        m3 = {"model_type": "qwen3", "architectures": ["FSDPQwen3ForCausalLM"], "torch_dtype": "float32", "use_cache": False, "pad_token_id": 151643, "hidden_size": 4096}
+        differences = validate_config_pair(m2, m3)
+        self.assertEqual(set(differences), M3_CONFIG_METADATA_ONLY_FIELDS)
+
+    def test_unexpected_config_difference_fails(self):
+        m2 = {"model_type": "qwen3", "architectures": ["Qwen3ForCausalLM"], "torch_dtype": "bfloat16", "use_cache": True, "pad_token_id": None, "hidden_size": 4096}
+        m3 = {"model_type": "qwen3", "architectures": ["FSDPQwen3ForCausalLM"], "torch_dtype": "float32", "use_cache": False, "pad_token_id": 151643, "hidden_size": 8192}
+        with self.assertRaises(M3EvalError):
+            validate_config_pair(m2, m3)
+
+    def test_m3_uses_native_qwen3_vllm_architecture_override(self):
+        self.assertEqual(M3_VLLM_HF_OVERRIDES, {"architectures": ["Qwen3ForCausalLM"]})
+
+
+if __name__ == "__main__":
+    unittest.main()
