@@ -54,3 +54,13 @@ this CPU gate is necessary but does not itself consume a GPU claim.
 
 No GPU claim, model call, training run, or endpoint evaluation is included in
 this source package.
+
+## V6 / V7 CPU gate chronology
+
+The first V6 invocation reached the pinned server interpreter and failed before
+Ray worker creation because its long project-local temp root made Ray's Unix
+socket path exceed the 107-byte platform limit. The immutable V6 failure receipt
+records zero model/GPU activity. Runtime revision 4 preserves all V3 files and
+uses a fresh V7 gate receipt plus the short `/tmp/t88b2ray7` Ray temp root; it
+does not overwrite or retry the V6 receipt. V7 is still only a CPU
+serialization/import gate and must pass before any B-v2 plan or claim.
