@@ -1,0 +1,107 @@
+{
+  "scope": "TRAIN provenance only; no DEV trajectory or labels read; no model/GPU/evaluation calls; terminal_reward used only for post-hoc trigger audit",
+  "runs": [
+    {
+      "label": "Task86_M3_U5",
+      "path": "/mnt/data/ywj/task86_sft_grpo_20261018/runs/grpo_sft_m2_seed17_raychildfix_20261018/metrics/provenance.jsonl",
+      "sha256": "84a846973b38ffd93d2325cafdf348491b67cc8ecbead9a9a2371e53fb28bb3c",
+      "bytes": 4173276,
+      "updates": 5,
+      "rollouts": 80,
+      "unique_rollout_ids": 80,
+      "task_ids": [
+        "task_000000_15ad2bda",
+        "task_000000_1ae11682",
+        "task_000000_4ad2b6d1",
+        "task_000000_7a8866ec",
+        "task_000000_86043975",
+        "task_000000_99eebca3",
+        "task_000000_cc48ff40",
+        "task_000000_d4f2a584",
+        "task_000000_ed4f1aa3",
+        "task_000000_f4786414"
+      ],
+      "terminal_reward_0": 27,
+      "terminal_reward_1": 53,
+      "turns": 420,
+      "signals": {
+        "parser_rejection": {"turns": 15, "rollouts": 15, "rollout_reward_0": 7, "rollout_reward_1": 8, "empty_environment_action_turns": 15, "followed_by_later_action_turns": 14},
+        "shell_command_not_found": {"turns": 4, "rollouts": 4, "rollout_reward_0": 2, "rollout_reward_1": 2},
+        "permission_denied": {"turns": 0, "rollouts": 0},
+        "invalid_action": {"turns": 0, "rollouts": 0}
+      },
+      "turns_with_explicit_exit_or_return_code": 0,
+      "trajectories_with_explicit_environment_or_reset_identity": 0
+    },
+    {
+      "label": "Task88_M0init_Bv3_U20",
+      "path": "/mnt/data/ywj/task88_grpo_20261018/runs/task88_m0_direct_grpo_u20_v3/metrics/provenance.jsonl",
+      "sha256": "dfd0310e714f8bbd9d3669d6bc3f9fff32261c00ce9ef9d24c9a7ff19da9bbca",
+      "bytes": 20904815,
+      "updates": 20,
+      "rollouts": 320,
+      "unique_rollout_ids": 320,
+      "task_ids": [
+        "task_000000_15ad2bda",
+        "task_000000_1ae11682",
+        "task_000000_4ad2b6d1",
+        "task_000000_7a8866ec",
+        "task_000000_86043975",
+        "task_000000_99eebca3",
+        "task_000000_cc48ff40",
+        "task_000000_d4f2a584",
+        "task_000000_ed4f1aa3",
+        "task_000000_f4786414"
+      ],
+      "terminal_reward_0": 113,
+      "terminal_reward_1": 207,
+      "turns": 2157,
+      "signals": {
+        "parser_rejection": {"turns": 119, "rollouts": 95, "rollout_reward_0": 41, "rollout_reward_1": 54, "empty_environment_action_turns": 119, "followed_by_later_action_turns": 108},
+        "shell_command_not_found": {"turns": 14, "rollouts": 11, "rollout_reward_0": 4, "rollout_reward_1": 7},
+        "permission_denied": {"turns": 0, "rollouts": 0},
+        "invalid_action": {"turns": 0, "rollouts": 0}
+      },
+      "turns_with_explicit_exit_or_return_code": 0,
+      "trajectories_with_explicit_environment_or_reset_identity": 0
+    },
+    {
+      "label": "Task89_M3_LR3e7_U5",
+      "path": "/mnt/data/ywj/task89_m3_lr3e7_20261019/runs/grpo_m3_lr3e7_seed17_u5/metrics/provenance.jsonl",
+      "sha256": "0cce7b42d4763fbf2559d3f9a13d0f9903633821d76a690f3ff5cd499199d6f2",
+      "bytes": 3870850,
+      "updates": 5,
+      "rollouts": 80,
+      "unique_rollout_ids": 80,
+      "task_ids": [
+        "task_000000_15ad2bda",
+        "task_000000_1ae11682",
+        "task_000000_4ad2b6d1",
+        "task_000000_7a8866ec",
+        "task_000000_86043975",
+        "task_000000_99eebca3",
+        "task_000000_cc48ff40",
+        "task_000000_d4f2a584",
+        "task_000000_ed4f1aa3",
+        "task_000000_f4786414"
+      ],
+      "terminal_reward_0": 24,
+      "terminal_reward_1": 56,
+      "turns": 403,
+      "signals": {
+        "parser_rejection": {"turns": 18, "rollouts": 15, "rollout_reward_0": 3, "rollout_reward_1": 12, "empty_environment_action_turns": 18, "followed_by_later_action_turns": 18},
+        "shell_command_not_found": {"turns": 2, "rollouts": 2, "rollout_reward_0": 0, "rollout_reward_1": 2},
+        "permission_denied": {"turns": 0, "rollouts": 0},
+        "invalid_action": {"turns": 0, "rollouts": 0}
+      },
+      "turns_with_explicit_exit_or_return_code": 0,
+      "trajectories_with_explicit_environment_or_reset_identity": 0
+    }
+  ],
+  "schedule_aligned_comparisons": [
+    {"pair": ["Task86_M3_U5", "Task88_M0init_Bv3_U20"], "common_task_update_sample_keys": 80, "identical_rollout_sampling_seed_sequences": 26, "identical_full_action_observation_transcript_hashes": 1, "same_terminal_reward_descriptive_only": 61},
+    {"pair": ["Task86_M3_U5", "Task89_M3_LR3e7_U5"], "common_task_update_sample_keys": 80, "identical_rollout_sampling_seed_sequences": 34, "identical_full_action_observation_transcript_hashes": 2, "same_terminal_reward_descriptive_only": 65},
+    {"pair": ["Task88_M0init_Bv3_U20", "Task89_M3_LR3e7_U5"], "common_task_update_sample_keys": 80, "identical_rollout_sampling_seed_sequences": 21, "identical_full_action_observation_transcript_hashes": 1, "same_terminal_reward_descriptive_only": 58}
+  ],
+  "decision": {"status": "NO_GO", "paired_train_support": "ABSENT_FOR_ALTERNATE_POLICY_RECOVERY", "reset_safe": "NO_NOT_PROVEN", "gpu_authorized": false, "model_calls": 0, "endpoint_evaluations": 0}
+}
