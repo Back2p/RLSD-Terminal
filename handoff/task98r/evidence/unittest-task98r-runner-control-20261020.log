@@ -1,0 +1,11 @@
+test_dev40_ledger_requires_exact_unique_manifest_slot_set (__main__.Task98RunnerControlTests.test_dev40_ledger_requires_exact_unique_manifest_slot_set) ... ok
+test_dispatch_is_hard_disabled_even_with_auth_shaped_input (__main__.Task98RunnerControlTests.test_dispatch_is_hard_disabled_even_with_auth_shaped_input) ... ok
+test_existing_worker_is_unpinned_not_implicitly_authorized (__main__.Task98RunnerControlTests.test_existing_worker_is_unpinned_not_implicitly_authorized) ... ok
+test_model_free_dry_run_reports_missing_workers_and_creates_nothing (__main__.Task98RunnerControlTests.test_model_free_dry_run_reports_missing_workers_and_creates_nothing) ... ok
+test_real_entrypoint_preflight_includes_runner_blocker_without_side_effects (__main__.Task98RunnerControlTests.test_real_entrypoint_preflight_includes_runner_blocker_without_side_effects) ... ok
+test_runner_receipt_chain_rejects_missing_stage_and_nonzero_preflight (__main__.Task98RunnerControlTests.test_runner_receipt_chain_rejects_missing_stage_and_nonzero_preflight) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

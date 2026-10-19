@@ -40,8 +40,10 @@ from task98_eval_adapter import (
     DISK_GUARD_BYTES, CORE_SOURCE_DISK_GUARD_BYTES,
     EVALUATOR_RESERVE_BYTES, EXPECTED_CHAIN_EXPORT_BYTES,
     PREFLIGHT_MAX_AGE_SECONDS, build_evaluation_plan, build_resource_preflight,
+    create_evaluation_claim_once,
     extract_core_source_guard, extract_effective_guard_from_adapter,
-    persist_preflight, validate_evaluation_plan, validate_persisted_preflight,
+    persist_preflight, validate_evaluation_completion_receipt,
+    validate_evaluation_plan, validate_persisted_preflight,
 )
 import task98_eval_adapter as eval_adapter
 
@@ -1051,6 +1053,169 @@ class Task98RProductionIntegrationTests(unittest.TestCase):
                 "core.run_base()\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 extract_effective_guard_from_adapter(adapter)
+
+    def _synthetic_evaluation_completion(self, root: Path):
+        manifest_path = root / "dev40-manifest.json"
+        entries = [
+            {"task_id": f"task-{task:02d}", "eval_seed": 7000 + task,
+             "eval_slot": slot}
+            for task in range(10) for slot in range(4)
+        ]
+        manifest_path.write_text(
+            json.dumps({"entries": entries}, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        manifest_sha = sha256_file(manifest_path)
+        expected_keys = {
+            (entry["task_id"], entry["eval_seed"], entry["eval_slot"])
+            for entry in entries
+        }
+        output_root = root / "eval-output"
+        preflight_path = root / "resource-preflight.json"
+        needed = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES
+        with patch.object(eval_adapter, "DEV40_MANIFEST_SHA256", manifest_sha), \
+                patch.object(eval_adapter, "current_free_bytes", return_value=needed + 10_000):
+            grpo, _ = self._synthetic_grpo_completion()
+            dev_identity = {
+                "manifest_sha256": manifest_sha,
+                "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
+                "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
+                "runtime_disk_guard_bytes": DISK_GUARD_BYTES,
+                "core_source_disk_guard_bytes": CORE_SOURCE_DISK_GUARD_BYTES,
+                "entries": 40, "unique_slots": 40, "task_count": 10,
+            }
+            preflight_record = build_resource_preflight(
+                manifest_identity=dev_identity,
+                evaluation_output_root=output_root,
+            )
+            preflight_sha = persist_preflight(preflight_path, preflight_record)
+            m2prime = grpo["m2prime_receipt"]
+            plan = build_evaluation_plan(
+                model_role="TASK98_M2_PRIME",
+                model_root=m2prime["m2prime_model_root"],
+                model_tree_sha256=m2prime["m2prime_tree_sha256"],
+                model_config_sha256=m2prime["m2prime_config_sha256"],
+                model_receipt_sha256=canonical_sha(m2prime),
+                dev_identity=dev_identity,
+                preflight_path=preflight_path,
+                evaluation_output_root=output_root,
+                expected_preflight_sha256=preflight_sha,
+                previous_grpo_receipt=grpo,
+            )
+            ready = self._eval_ready_receipt(plan)
+            Task98Orchestrator.validate_transition(
+                "GRPO_COMPLETE", "EVAL_READY", ready, previous_receipt=grpo,
+            )
+            plan_sha = canonical_sha(plan)
+            grpo_sha = canonical_sha(grpo)
+            binding = {
+                "evaluation_plan_sha256": plan_sha,
+                "grpo_completion_receipt_sha256": grpo_sha,
+                "model_role": plan["model_role"],
+                "model_tree_sha256": plan["model_tree_sha256"],
+                "dev40_manifest_sha256": plan["dev40_manifest_sha256"],
+                "evaluation_output_root": plan["evaluation_output_root"],
+            }
+            authorization = {
+                "status": "TASK98_DEV40_EVALUATION_MODEL_CALL_AUTHORIZED",
+                "evaluation_enabled": True,
+            }
+            final_gate = {
+                "status": "TASK98_EVAL_PRECLAIM_ALL_GATES_PASS",
+                "claim_absent": True,
+                "output_root_absent": True,
+                "immutable_binding": binding,
+                "model_loads": 0, "generation": 0,
+                "optimizer_updates": 0, "evaluation": 0,
+            }
+            claim_path = root / "claims/evaluation.json"
+            claim_sha = create_evaluation_claim_once(
+                claim_path=claim_path,
+                claim_id="synthetic-test-only",
+                plan=plan,
+                previous_grpo_receipt=grpo,
+                authorization=authorization,
+                final_gate=final_gate,
+            )
+
+        output_root.mkdir()
+        rows = [
+            {"task_id": task, "eval_seed": seed, "eval_slot": slot,
+             "success": slot == 0}
+            for task, seed, slot in sorted(expected_keys)
+        ]
+        ledger_path = output_root / "trajectory-ledger.jsonl"
+        ledger_path.write_text(
+            "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
+            encoding="utf-8",
+        )
+        receipt = {
+            "schema": "task98_eval_completion_receipt_v1",
+            "status": "TASK98_EVALUATION_COMPLETE",
+            "evaluation_plan_sha256": plan_sha,
+            "grpo_completion_receipt_sha256": grpo_sha,
+            "model_role": plan["model_role"],
+            "model_root": plan["model_root"],
+            "model_tree_sha256": plan["model_tree_sha256"],
+            "model_config_sha256": plan["model_config_sha256"],
+            "model_receipt_sha256": plan["model_receipt_sha256"],
+            "dev40_manifest_sha256": manifest_sha,
+            "evaluator_core_sha256": plan["evaluator_core_sha256"],
+            "evaluator_adapter_sha256": plan["evaluator_adapter_sha256"],
+            "evaluation_output_root": str(output_root.resolve()),
+            "evaluation_claim_path": str(claim_path.resolve()),
+            "evaluation_claim_sha256": claim_sha,
+            "dev40_manifest_path": str(manifest_path.resolve()),
+            "trajectory_ledger_path": str(ledger_path.resolve()),
+            "trajectory_ledger_sha256": sha256_file(ledger_path),
+            "completed_slots": 40,
+            "success_count": 10,
+            "generation_requests": 40,
+            "optimizer_updates": 0,
+            "training_rollouts": 0,
+            "critic_calls": 0,
+            "teacher_forwards": 0,
+        }
+        return receipt, ready, grpo, manifest_sha
+
+    def test_eval_complete_validates_claim_manifest_ledger_and_grpo_chain(self):
+        with tempfile.TemporaryDirectory(prefix="task98r-eval-complete-") as tmp:
+            receipt, ready, grpo, manifest_sha = self._synthetic_evaluation_completion(Path(tmp))
+            with patch.object(eval_adapter, "DEV40_MANIFEST_SHA256", manifest_sha):
+                result = validate_evaluation_completion_receipt(
+                    receipt, eval_ready_receipt=ready, previous_grpo_receipt=grpo,
+                )
+                self.assertEqual(result["status"], "TASK98_EVALUATION_RECEIPT_VERIFIED")
+                self.assertEqual(result["completed_slots"], 40)
+                self.assertEqual(result["success_count"], 10)
+                Task98Orchestrator.validate_transition(
+                    "EVAL_READY", "EVAL_COMPLETE", receipt,
+                    previous_receipt=ready,
+                    expected_bindings={"grpo_receipt": grpo},
+                )
+                with self.assertRaises(ValueError):
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_COMPLETE", receipt,
+                        previous_receipt=ready,
+                        expected_bindings={"grpo_receipt": grpo},
+                    )
+
+    def test_eval_complete_rejects_duplicate_slot_even_with_updated_file_hash(self):
+        with tempfile.TemporaryDirectory(prefix="task98r-eval-ledger-negative-") as tmp:
+            receipt, ready, grpo, manifest_sha = self._synthetic_evaluation_completion(Path(tmp))
+            ledger_path = Path(receipt["trajectory_ledger_path"])
+            rows = [json.loads(line) for line in ledger_path.read_text(encoding="utf-8").splitlines()]
+            rows[-1] = dict(rows[0])
+            ledger_path.write_text(
+                "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows),
+                encoding="utf-8",
+            )
+            receipt["trajectory_ledger_sha256"] = sha256_file(ledger_path)
+            with patch.object(eval_adapter, "DEV40_MANIFEST_SHA256", manifest_sha):
+                with self.assertRaises(ValueError):
+                    validate_evaluation_completion_receipt(
+                        receipt, eval_ready_receipt=ready, previous_grpo_receipt=grpo,
+                    )
 
 
 if __name__ == "__main__":

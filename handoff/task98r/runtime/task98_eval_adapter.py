@@ -502,6 +502,310 @@ def validate_evaluation_plan(plan: Mapping[str, Any], *,
     return {**dict(plan), "current_target_free_bytes": validated["current_free_bytes"]}
 
 
+def _canonical_json_sha(value: Any) -> str:
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                     ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _canonical_regular_path(path_value: Any, label: str) -> Path:
+    path = Path(str(path_value))
+    if (not path.is_absolute() or path.is_symlink() or not path.is_file()
+            or str(path.resolve(strict=True)) != str(path)):
+        raise ValueError(f"Task98 {label} must be an existing absolute canonical regular file")
+    return path
+
+
+def validate_evaluation_slot_ledger(
+    rows: list[Mapping[str, Any]], expected_keys: set[tuple[str, int, int]],
+) -> dict[str, int]:
+    """Validate a normalized one-row-per-slot DEV40 result ledger."""
+    if len(expected_keys) != 40 or len(rows) != 40:
+        raise ValueError("Task98 evaluation ledger and expected manifest must both contain 40 slots")
+    observed: set[tuple[str, int, int]] = set()
+    successes = 0
+    for index, row in enumerate(rows):
+        if not isinstance(row, Mapping):
+            raise ValueError(f"Task98 evaluation ledger row {index} is not an object")
+        task_id = row.get("task_id")
+        seed = row.get("eval_seed", row.get("seed"))
+        slot = row.get("eval_slot", row.get("slot"))
+        success = row.get("success")
+        if not isinstance(task_id, str) or not task_id:
+            raise ValueError(f"Task98 evaluation ledger row {index} lacks task_id")
+        if type(seed) is not int or type(slot) is not int:
+            raise ValueError(f"Task98 evaluation ledger row {index} has invalid seed/slot identity")
+        if type(success) is not bool:
+            raise ValueError(f"Task98 evaluation ledger row {index} must have a boolean success field")
+        key = (task_id, seed, slot)
+        if key in observed:
+            raise ValueError(f"Task98 evaluation ledger contains duplicate slot: {key}")
+        observed.add(key)
+        successes += int(success)
+    if observed != expected_keys:
+        raise ValueError("Task98 evaluation ledger keys differ from the frozen DEV40 manifest")
+    return {"completed_slots": len(observed), "success_count": successes}
+
+
+def build_evaluation_claim_payload(*, claim_id: str, plan: Mapping[str, Any],
+                                   previous_grpo_receipt: Mapping[str, Any],
+                                   authorization: Mapping[str, Any],
+                                   final_gate: Mapping[str, Any]) -> bytes:
+    """Build a future DEV40 one-shot claim payload; this function does not write it."""
+    if (authorization.get("status") != "TASK98_DEV40_EVALUATION_MODEL_CALL_AUTHORIZED"
+            or authorization.get("evaluation_enabled") is not True):
+        raise PermissionError("fresh Task98 DEV40 evaluation authorization is required")
+    validate_evaluation_plan(plan, previous_grpo_receipt=previous_grpo_receipt)
+    if final_gate.get("status") != "TASK98_EVAL_PRECLAIM_ALL_GATES_PASS":
+        raise PermissionError("Task98 all-gates evaluation preclaim receipt is required")
+    if final_gate.get("claim_absent") is not True or final_gate.get("output_root_absent") is not True:
+        raise PermissionError("Task98 evaluation preclaim must prove claim/output root absence")
+    for counter in ("model_loads", "generation", "optimizer_updates", "evaluation"):
+        if _require_exact_int(final_gate.get(counter, -1), f"final gate {counter}") != 0:
+            raise PermissionError(f"Task98 evaluation preclaim has nonzero counter: {counter}")
+    plan_sha = _canonical_json_sha(dict(plan))
+    grpo_sha = _canonical_json_sha(dict(previous_grpo_receipt))
+    expected_binding = {
+        "evaluation_plan_sha256": plan_sha,
+        "grpo_completion_receipt_sha256": grpo_sha,
+        "model_role": plan.get("model_role"),
+        "model_tree_sha256": plan.get("model_tree_sha256"),
+        "dev40_manifest_sha256": plan.get("dev40_manifest_sha256"),
+        "evaluation_output_root": plan.get("evaluation_output_root"),
+    }
+    if dict(final_gate.get("immutable_binding", {})) != expected_binding:
+        raise PermissionError("Task98 evaluation preclaim is not bound to this exact plan/model/DEV40")
+    if not isinstance(claim_id, str) or not claim_id.strip():
+        raise ValueError("Task98 evaluation claim requires a nonempty ID")
+    payload = {
+        "schema": "TASK98_DEV40_EVALUATION_CLAIM_V1",
+        "claim_id": claim_id,
+        "binding": expected_binding,
+        "one_shot": {"no_retry_or_resume": True, "evaluation_trajectories": 40},
+        "created_by": "Task98 evaluation runner after fresh all-gates preflight",
+    }
+    return (json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                       ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def create_evaluation_claim_once(*, claim_path: Path, claim_id: str,
+                                plan: Mapping[str, Any],
+                                previous_grpo_receipt: Mapping[str, Any],
+                                authorization: Mapping[str, Any],
+                                final_gate: Mapping[str, Any]) -> str:
+    """Future-only exclusive claim writer. No Task98-R path invokes this function."""
+    payload = build_evaluation_claim_payload(
+        claim_id=claim_id,
+        plan=plan,
+        previous_grpo_receipt=previous_grpo_receipt,
+        authorization=authorization,
+        final_gate=final_gate,
+    )
+    target = Path(claim_path)
+    if (not target.is_absolute() or target.is_symlink()
+            or target.exists()):
+        raise ValueError("Task98 evaluation claim path must be absolute and non-symlink")
+    ancestor = target.parent
+    while not ancestor.exists():
+        if ancestor.is_symlink() or ancestor.parent == ancestor:
+            raise ValueError("Task98 evaluation claim path has an unsafe parent chain")
+        ancestor = ancestor.parent
+    if ancestor.is_symlink() or not ancestor.is_dir():
+        raise ValueError("Task98 evaluation claim parent must resolve through real directories")
+    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        offset = 0
+        while offset < len(payload):
+            offset += os.write(fd, payload[offset:])
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    dir_fd = os.open(target.parent, os.O_RDONLY)
+    try:
+        os.fsync(dir_fd)
+    finally:
+        os.close(dir_fd)
+    return hashlib.sha256(payload).hexdigest()
+
+
+def validate_evaluation_completion_receipt(
+    receipt: Mapping[str, Any], *, eval_ready_receipt: Mapping[str, Any],
+    previous_grpo_receipt: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Verify the final DEV40 ledger against the exact plan, claim, model and manifest."""
+    from task98_provenance import (
+        validate_evaluation_model_binding, validate_grpo_completion_receipt,
+    )
+
+    if receipt.get("schema") != "task98_eval_completion_receipt_v1":
+        raise ValueError("Task98 evaluation completion receipt schema mismatch")
+    if receipt.get("status") != "TASK98_EVALUATION_COMPLETE":
+        raise ValueError("Task98 evaluation completion receipt status mismatch")
+    if eval_ready_receipt.get("status") != "TASK98_EVAL_READY":
+        raise ValueError("Task98 evaluation completion lacks its EVAL_READY predecessor")
+    plan = eval_ready_receipt.get("evaluation_plan")
+    plan_sha = eval_ready_receipt.get("evaluation_plan_sha256")
+    if not isinstance(plan, Mapping) or plan_sha != _canonical_json_sha(dict(plan)):
+        raise ValueError("Task98 EVAL_READY plan or digest is invalid")
+    grpo_identity = validate_grpo_completion_receipt(previous_grpo_receipt)
+    if (type(plan.get("optimizer_updates")) is not int or plan["optimizer_updates"] != 0
+            or type(plan.get("generation")) is not int or plan["generation"] != 0
+            or plan.get("evaluation_dispatch") is not False):
+        raise ValueError("Task98 completed evaluation plan changed its no-training/no-dispatch contract")
+    if _canonical_json_sha(dict(previous_grpo_receipt)) != plan.get("previous_grpo_receipt_sha256"):
+        raise ValueError("Task98 completed evaluation plan has a different GRPO predecessor")
+    for field, frozen in (("dev40_manifest_sha256", DEV40_MANIFEST_SHA256),
+                          ("evaluator_core_sha256", EVALUATOR_CORE_SHA256),
+                          ("evaluator_adapter_sha256", EVALUATOR_ADAPTER_SHA256)):
+        if plan.get(field) != frozen:
+            raise ValueError(f"Task98 completed evaluation plan has the wrong {field}")
+    validate_evaluation_model_binding(
+        model_role=str(plan.get("model_role", "")),
+        model_root=str(plan.get("model_root", "")),
+        model_tree_sha256=str(plan.get("model_tree_sha256", "")),
+        model_config_sha256=str(plan.get("model_config_sha256", "")),
+        model_receipt_sha256=str(plan.get("model_receipt_sha256", "")),
+        grpo_identity=grpo_identity,
+        model_receipt_path=(Path(str(plan["model_receipt_path"]))
+                            if plan.get("model_receipt_path") is not None else None),
+        model_config_path=(Path(str(plan["model_config_path"]))
+                           if plan.get("model_config_path") is not None else None),
+    )
+    preflight_path = _canonical_regular_path(plan.get("resource_preflight_path"),
+                                             "resource preflight path")
+    preflight_bytes = _read_regular_file(preflight_path)
+    preflight_sha = hashlib.sha256(preflight_bytes).hexdigest()
+    if preflight_sha != plan.get("resource_preflight_sha256"):
+        raise ValueError("Task98 completed evaluation plan preflight digest mismatch")
+    try:
+        preflight = json.loads(preflight_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("Task98 completed evaluation preflight is not valid JSON") from exc
+    if (preflight.get("schema") != "task98_eval_resource_preflight_v2"
+            or preflight.get("status") != "TASK98R_EVAL_RESOURCE_PREFLIGHT_PASS"
+            or preflight.get("evaluation_output_root") != plan.get("evaluation_output_root")
+            or preflight.get("filesystem_anchor_path") != plan.get("filesystem_anchor_path")
+            or preflight.get("target_filesystem_device_id") != plan.get("target_filesystem_device_id")
+            or preflight.get("target_filesystem_id") != plan.get("target_filesystem_id")
+            or preflight.get("dev40_manifest_sha256") != DEV40_MANIFEST_SHA256
+            or preflight.get("evaluator_core_sha256") != EVALUATOR_CORE_SHA256
+            or preflight.get("evaluator_adapter_sha256") != EVALUATOR_ADAPTER_SHA256
+            or preflight.get("expected_export_bytes") != EXPECTED_CHAIN_EXPORT_BYTES
+            or preflight.get("reserve_bytes") != EVALUATOR_RESERVE_BYTES
+            or preflight.get("disk_guard_bytes") != DISK_GUARD_BYTES
+            or preflight.get("core_source_disk_guard_bytes") != CORE_SOURCE_DISK_GUARD_BYTES
+            or preflight.get("model_identity") != "PENDING_FUTURE_TASK98_M2PRIME_AND_GRPO_RECEIPTS"):
+        raise ValueError("Task98 completed evaluation preflight differs from its frozen contract")
+    output_root = Path(str(plan.get("evaluation_output_root", "")))
+    if (not output_root.is_absolute() or output_root.is_symlink() or not output_root.is_dir()
+            or str(output_root.resolve(strict=True)) != str(output_root)):
+        raise ValueError("Task98 completed evaluation output root is missing or indirect")
+    output_stat = os.stat(output_root, follow_symlinks=False)
+    output_vfs = os.statvfs(output_root)
+    current_fsid = getattr(output_vfs, "f_fsid", None)
+    if current_fsid is not None:
+        current_fsid = int(current_fsid)
+    if (type(plan.get("target_filesystem_device_id")) is not int
+            or int(output_stat.st_dev) != plan["target_filesystem_device_id"]
+            or current_fsid != plan.get("target_filesystem_id")):
+        raise ValueError("Task98 completed evaluation output is on a different filesystem")
+    grpo_sha = _canonical_json_sha(dict(previous_grpo_receipt))
+    expected = {
+        "evaluation_plan_sha256": plan_sha,
+        "grpo_completion_receipt_sha256": grpo_sha,
+        "model_role": plan.get("model_role"),
+        "model_root": plan.get("model_root"),
+        "model_tree_sha256": plan.get("model_tree_sha256"),
+        "model_config_sha256": plan.get("model_config_sha256"),
+        "model_receipt_sha256": plan.get("model_receipt_sha256"),
+        "dev40_manifest_sha256": plan.get("dev40_manifest_sha256"),
+        "evaluator_core_sha256": plan.get("evaluator_core_sha256"),
+        "evaluator_adapter_sha256": plan.get("evaluator_adapter_sha256"),
+        "evaluation_output_root": plan.get("evaluation_output_root"),
+    }
+    for field, value in expected.items():
+        if receipt.get(field) != value:
+            raise ValueError(f"Task98 evaluation completion receipt binding mismatch: {field}")
+
+    claim_path = _canonical_regular_path(receipt.get("evaluation_claim_path"),
+                                         "evaluation claim path")
+    claim_bytes = _read_regular_file(claim_path)
+    claim_sha = hashlib.sha256(claim_bytes).hexdigest()
+    if receipt.get("evaluation_claim_sha256") != claim_sha:
+        raise ValueError("Task98 evaluation claim file digest mismatch")
+    try:
+        claim = json.loads(claim_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("Task98 evaluation claim is not valid UTF-8 JSON") from exc
+    claim_binding = {
+        "evaluation_plan_sha256": plan_sha,
+        "grpo_completion_receipt_sha256": grpo_sha,
+        "model_role": plan.get("model_role"),
+        "model_tree_sha256": plan.get("model_tree_sha256"),
+        "dev40_manifest_sha256": plan.get("dev40_manifest_sha256"),
+        "evaluation_output_root": plan.get("evaluation_output_root"),
+    }
+    if (claim.get("schema") != "TASK98_DEV40_EVALUATION_CLAIM_V1"
+            or claim.get("binding") != claim_binding
+            or claim.get("one_shot") != {"no_retry_or_resume": True, "evaluation_trajectories": 40}):
+        raise ValueError("Task98 evaluation claim is not bound to this one-shot plan")
+
+    manifest_path = _canonical_regular_path(receipt.get("dev40_manifest_path"),
+                                            "DEV40 manifest path")
+    manifest_bytes = _read_regular_file(manifest_path)
+    if hashlib.sha256(manifest_bytes).hexdigest() != plan.get("dev40_manifest_sha256"):
+        raise ValueError("Task98 evaluation manifest file differs from the frozen plan")
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
+    entries = manifest.get("entries") if isinstance(manifest, Mapping) else None
+    if not isinstance(entries, list) or len(entries) != 40:
+        raise ValueError("Task98 evaluation manifest must contain exactly 40 entries")
+    expected_keys: set[tuple[str, int, int]] = set()
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            raise ValueError("Task98 evaluation manifest contains a non-object entry")
+        task_id = entry.get("task_id")
+        seed = entry.get("eval_seed", entry.get("seed"))
+        slot = entry.get("eval_slot", entry.get("slot"))
+        if not isinstance(task_id, str) or not task_id or type(seed) is not int or type(slot) is not int:
+            raise ValueError("Task98 evaluation manifest contains an invalid slot identity")
+        expected_keys.add((task_id, seed, slot))
+    if len(expected_keys) != 40:
+        raise ValueError("Task98 evaluation manifest contains duplicate slots")
+
+    ledger_path = _canonical_regular_path(receipt.get("trajectory_ledger_path"),
+                                          "trajectory ledger path")
+    if not ledger_path.is_relative_to(output_root):
+        raise ValueError("Task98 trajectory ledger is outside the preflight-bound output root")
+    ledger_bytes = _read_regular_file(ledger_path)
+    ledger_sha = hashlib.sha256(ledger_bytes).hexdigest()
+    if receipt.get("trajectory_ledger_sha256") != ledger_sha:
+        raise ValueError("Task98 trajectory ledger digest mismatch")
+    try:
+        rows = [json.loads(line) for line in ledger_bytes.decode("utf-8").splitlines() if line.strip()]
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("Task98 trajectory ledger is not valid JSONL") from exc
+    counts = validate_evaluation_slot_ledger(rows, expected_keys)
+    if type(receipt.get("completed_slots")) is not int or receipt["completed_slots"] != 40:
+        raise ValueError("Task98 evaluation receipt must report exactly 40 completed slots")
+    if type(receipt.get("success_count")) is not int or receipt["success_count"] != counts["success_count"]:
+        raise ValueError("Task98 evaluation success count differs from its trajectory ledger")
+    if type(receipt.get("generation_requests")) is not int or not 0 <= receipt["generation_requests"] <= 320:
+        raise ValueError("Task98 evaluation generation-request count is outside the 40×H8 bound")
+    for field in ("optimizer_updates", "training_rollouts", "critic_calls", "teacher_forwards"):
+        if type(receipt.get(field)) is not int or receipt[field] != 0:
+            raise ValueError(f"Task98 evaluation receipt has nonzero training counter: {field}")
+    return {
+        "status": "TASK98_EVALUATION_RECEIPT_VERIFIED",
+        "completed_slots": counts["completed_slots"],
+        "success_count": counts["success_count"],
+        "generation_requests": receipt["generation_requests"],
+        "evaluation_claim_sha256": claim_sha,
+        "trajectory_ledger_sha256": ledger_sha,
+        "evaluated_model_tree_sha256": plan["model_tree_sha256"],
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Task98-R model-free frozen DEV40 resource qualification")
     parser.add_argument("--mode", choices=("qualify",), required=True)

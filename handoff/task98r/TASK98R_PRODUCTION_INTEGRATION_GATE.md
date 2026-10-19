@@ -1,6 +1,6 @@
 # Task98-R：生产入口集成门禁报告
 
-**最新裁定：`COMPONENT_LEVEL_ONLY / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的三轮窄修复已将 DEV40 磁盘预算、目标输出文件系统、M0 实际文件身份、持久化 preflight、前序 GRPO/模型身份和 `EVAL_READY` 转换设为 fail-closed；服务器 CPU 回归 **33/33 PASS**。Task98-R 仍是组件级接口验证，不是完整生产 SFT→merge→GRPO→DEV40 执行链。CLI 仍只有 `preflight`/`qualify`，没有训练或评估 dispatch。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
+**最新裁定：`CONTROL_PLANE_DRY_RUN_PASS / PRODUCTION_CHAIN_BLOCKED / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的预算、文件系统、M0 身份和回执门禁修复继续有效；新增 Task98 dry-run control plane 接入真实 preflight 入口。服务器固定 Python 环境下最终回归为 **41/41 PASS**（Task98-R 31、runner-control 6、Task98 base 4）。但 Task98 专属 SFT、merge、GRPO、evaluation 执行器尚缺或未绑定哈希，完整生产链仍未接通。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
 
 此前已验收的 Dataset、分片、Collator、真实 Transformers `Trainer` 数据加载器及候选 Action-only loss CPU 证据继续保留；本轮没有重复或推翻这些成果。
 
@@ -64,7 +64,7 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 
 ## 6. 生产执行范围：组件级，不是端到端生产链
 
-当前候选仍只有 model-free `preflight` 与 `qualify` CLI。没有单一生产入口实际串起 M0/tokenizer 初始化、LoRA/FSDP 配置、Trainer 训练、adapter 导出、M2′ merge、GRPO 初始化及 DEV40 evaluator。既有测试验证了组件间的数据/loss/receipt 合同；合成模型 forward/backward 不等于生产执行路径。**因此本交付明确限定为组件级接口验证；生产 SFT→GRPO 执行链接线尚未交付，不能标记为已接通或可授权。**
+当前 CLI 提供 model-free `preflight`/`qualify`，并由 Task98 preflight 调用新的 runner dry-run 控制面；没有生产 dispatch。控制面能校验预览状态、receipt 顺序与执行器 inventory，但没有单一生产入口实际串起 M0/tokenizer 初始化、LoRA/FSDP 配置、Trainer 训练、adapter 导出、M2′ merge、GRPO 初始化及 DEV40 evaluator。既有测试验证的是组件/控制面合同；合成模型 forward/backward 不等于生产执行路径。**因此不能标记生产 SFT→GRPO 链路已接通或可授权。**
 
 ## 7. 未验证项与裁决边界
 
@@ -73,7 +73,7 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 3. 未执行 Ray SFT/GRPO worker、generation、真实环境交互或 DEV evaluator。Task86 既有 Ray 可见性 smoke 仅证明此前环境中的 GPU 可见性，不等于本 Task98R 训练路径成功。
 4. 真实 M2′ receipt 和 GRPO 初始化只能在未来真实产物出现后验证；本轮仅测试身份拒绝/接续契约。
 5. 评估资源 preflight 是当前快照；实际评估仍需重新检查磁盘并验证新模型 receipt。
-6. CLI 目前只暴露 `preflight`/`qualify` 模式，没有训练/评估模式。此状态按组件级交付如实报告，不将其描述为完整生产链路。
+6. CLI 仍只暴露 `preflight`/`qualify`；preflight 会运行控制面 dry-run，但没有训练/评估执行模式。此状态按控制面集成、生产链受阻如实报告，不将其描述为完整生产链路。
 7. persisted preflight/plan/receipt SHA256 不是签名；生产部署如需防御有权改写全部本地证据的主体，仍需独立的受保护签名/授权来源设计。本轮关闭了已审查的预算降低、目标文件系统错绑、计划/回执不一致、过期和实时磁盘不足路径，但不提供防篡改签名身份。
 
 ## 8. 2026-10-20 预算门禁修复回归（历史）
@@ -117,3 +117,47 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 有一次早期测试装配运行因合成 GRPO receipt 构造时继承了合成 M0 的 monkeypatch 而报错；修正为仅隔离该测试中与路径无关的 GRPO receipt 验证后，最终完整复测 29/29 与 4/4 均通过。该测试夹具问题没有触发生产模型路径、GPU 或 claim。
 
 **裁决不变：**此修复补齐 M0 文件身份门禁，不交付完整生产 SFT→merge→GRPO→DEV40 runner。`NO_GO / NOT AUTHORIZED` 继续适用；没有创建 claim、加载生产模型、训练、merge、GRPO 或评估。
+
+## 12. 2026-10-20 Task98 runner-only 控制面集成与最终状态
+
+本轮在独立分支新增 `runtime/task98_runner.py`，并将 Task98 真实入口 `runtime/task98_entrypoint.py::preflight()` 接到 `Task98ProductionRunner.dry_run()`。控制面执行两件事：
+
+1. 以现有 `Task98Orchestrator.preview()` 验证 frozen input bindings、claim/run-root 尚不存在及状态图；
+2. 只读盘点 Task98 专属的 SFT、merge、GRPO、evaluation executor 文件及 SHA。缺失或未固定 SHA 的执行器会让 `production_status` 保持 BLOCKED。
+
+`PRODUCTION_DISPATCH_ENABLED=False`；所有 stage dispatch 均硬拒绝。真实入口测试确认 dry-run 报告 blocker，且 claim/output root 不创建、model/generation/optimizer/merge/evaluation 计数均为 0。新增 receipt-chain validator 按 `PREFLIGHT → SFT_COMPLETE → M2_PRIME_MERGED → GRPO_COMPLETE → EVAL_READY → EVAL_COMPLETE` 顺序重新调用现有阶段校验；评估完成校验还要求绑定同一 GRPO receipt、真实评估 claim、冻结 DEV40 manifest、唯一 40-slot trajectory ledger，并验证训练相关计数为零。这个验证代码不能替代真实 evaluator executor。
+
+### 12.1 Task86 成功运行入口身份结论
+
+只读服务器复核确认三条成功入口源码的 SHA 与先前 claim/receipt 绑定一致：
+
+| 阶段 | 实际服务器路径 | SHA256 | Task98 可否直接调用 |
+|---|---|---|---|
+| Task86 SFT Recovery-03 | `/mnt/data/ywj/task86_sft_grpo_20261018/scripts/handoff/task86/recovery03/task86_train_sft_recovery03.py` | `79abc7aac96c6b5b8786b2c36753abe729c8d5878c4132c1b00c4b09d37cd307` | 否：固定 Task86 数据、M0、claim、run root、Task86 receipt |
+| Task86 GRPO Recovery-04 | `/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_runner.py` | `2ae40054b41ca7bb1aa2b2d52abec53c5199cc0a29a959cd07beb25282b571fd` | 否：依赖 Task86 preflight、Task86 authorization/claim、Task86 schedule 和固定输出路径 |
+| Task86 M3 DEV evaluator v2 | `/mnt/data/ywj/task86_sft_grpo_20261018/runtime/task86_m3_eval_bdf9c0f/task86_m3_eval.py` | `3bf806123707dfa024b0fca030186ddcec835bf5b1d0f0437ee0ebeb2048125a` | 否：固定 Task86 model/run/eval paths 与 claim |
+
+Task98 当前没有随包提供可执行的 GRPO 配置/执行器，也没有 Task98 专属 SFT、merge、GRPO、evaluation 四阶段执行器的完整且固定身份。Task98-R 中 evaluator adapter 身份常量 `76931fd558b4a55fd37adaeefa73e56ef7229874011606a12987843c63a2cdf2` 不能被证明是上述成功 Task86 evaluator 的 SHA，也不能把其 qualify-only 代码视为完整评估 worker。**故实际生产链路最终为 `BLOCKED`，不是 PASS。**
+
+### 12.2 最终 CPU-only 回归
+
+在服务器 `lh4090-node031` 的固定 Python 3.12.14 环境运行；全部命令均设置 `CUDA_VISIBLE_DEVICES=""`，仅在 `/tmp/task98r-runner-final-njjpaB` 使用候选源码副本和冻结测试数据：
+
+- Task98-R 生产集成回归：**31/31 PASS，40.136 秒**。
+- 新增 runner/control-plane 回归：**6/6 PASS，0.003 秒**。
+- 原 Task98 batch 回归：**4/4 PASS，1.740 秒**。
+- 合计：**41/41 PASS**；详细逐项输出见 `evidence/unittest-task98r-runner-integration-20261020.log`、`evidence/unittest-task98r-runner-control-20261020.log`、`evidence/unittest-task98-base-runner-20261020.log`。
+
+随后直接执行候选 `task98_entrypoint.py --mode preflight`，使用冻结 Task97 dataset/manifest、M0 目录/receipt/config、Task86 parent config 与 Task98 SFT config。真实输入验证结果：265 examples、48 unique successful rollouts、26,654 Action tokens、10 个训练任务；M0 为 14/14 files、16,397,432,912 bytes；训练数据 loader shape 为 272 rows（265 positive + 7 zero-weight padding）。入口状态为 `TASK98R_SFT_ENTRYPOINT_PREFLIGHT_PASS`，嵌入的 production runner 状态明确为 `BLOCKED_TASK98_STAGE_EXECUTORS_NOT_DELIVERED_OR_PINNED`，4 个 executor 均 `MISSING`。该 CLI 调用未传 `--attestation-output`，并确认 claim 和 output root 调用前后均不存在。完整 stdout 见 `evidence/task98r_runner_actual_preflight_20261020.log`。
+
+本轮有两次未执行测试的 harness 装配错误：首次副本落在临时目录的错误层级；原 batch suite 首次未提供冻结数据/manifest 环境变量。均在隔离临时目录修正后重跑；最终三份日志只保留完整成功运行。它们没有触及 Task98 生产路径或生成模型调用。
+
+本地 `py_compile` 与 runner-control 测试也通过。测试包含小型合成 CPU 模型用于检查真实 Transformers Trainer/loss 接口；这不是 Qwen3-8B 加载、真实 optimizer update、Ray/FSDP/NCCL、vLLM 同步、生产 SFT/merge/GRPO 或 DEV 评估证据。执行器扫描本身不 import/launch stage workers。
+
+### 12.3 最终授权与状态边界
+
+- 当前结果：`CONTROL_PLANE_DRY_RUN_PASS / PRODUCTION_CHAIN_BLOCKED`。
+- Task98 专属执行器：SFT / merge / GRPO / evaluation **缺失或未 pin**；GRPO 配置与 evaluator adapter identity 仍需解决。
+- Task98 training claim / run root：未创建。
+- 生产模型加载、GPU、训练、merge、rollout、optimizer、generation、DEV40：均未启动；计数为 0。
+- 下一步不是继续扩测试数量，而是交付并独立绑定四个 Task98 stage executor、Task98 GRPO config 与 evaluator source；完成后再由 Supervisor 审查。此报告不构成该阶段的模型调用授权。

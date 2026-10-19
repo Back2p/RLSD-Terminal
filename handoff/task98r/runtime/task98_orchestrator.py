@@ -6,12 +6,16 @@ from typing import Any, Callable, Mapping
 
 from task98_identity import DATASET_SHA256, MANIFEST_SHA256, M0_CONFIG_SHA256, M0_RECEIPT_SHA256, M0_TREE_SHA256
 
-STAGES = ("PREFLIGHT", "SFT_COMPLETE", "M2_PRIME_MERGED", "GRPO_COMPLETE", "EVAL_READY")
+STAGES = (
+    "PREFLIGHT", "SFT_COMPLETE", "M2_PRIME_MERGED", "GRPO_COMPLETE",
+    "EVAL_READY", "EVAL_COMPLETE",
+)
 STAGE_RECEIPT_STATUS = {
     "SFT_COMPLETE": "TASK98_SFT_COMPLETE",
     "M2_PRIME_MERGED": "TASK98_M2_PRIME_MERGE_COMPLETE",
     "GRPO_COMPLETE": "TASK98_GRPO_COMPLETE",
     "EVAL_READY": "TASK98_EVAL_READY",
+    "EVAL_COMPLETE": "TASK98_EVALUATION_COMPLETE",
 }
 
 
@@ -109,6 +113,20 @@ class Task98Orchestrator:
             if canonical_sha(dict(plan)) != plan_sha:
                 raise ValueError("Task98 EVAL_READY evaluation-plan digest mismatch")
             validate_evaluation_plan(plan, previous_grpo_receipt=previous_receipt)
+        elif next_stage == "EVAL_COMPLETE":
+            from task98_eval_adapter import validate_evaluation_completion_receipt
+
+            if previous_receipt is None or previous_receipt.get("status") != "TASK98_EVAL_READY":
+                raise ValueError("Task98 EVAL_COMPLETE requires the exact EVAL_READY receipt")
+            bindings = dict(expected_bindings or {})
+            grpo_receipt = bindings.get("grpo_receipt")
+            if not isinstance(grpo_receipt, Mapping):
+                raise ValueError("Task98 EVAL_COMPLETE requires the bound GRPO completion receipt")
+            validate_evaluation_completion_receipt(
+                receipt,
+                eval_ready_receipt=previous_receipt,
+                previous_grpo_receipt=grpo_receipt,
+            )
 
     @staticmethod
     def preflight_grpo_initializer(initializer_plan: Mapping[str, Any],

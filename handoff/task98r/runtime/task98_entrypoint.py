@@ -14,7 +14,7 @@ TASK98_RUNTIME = HANDOFF / "task98" / "runtime"
 if str(TASK98_RUNTIME) not in sys.path:
     sys.path.insert(0, str(TASK98_RUNTIME))
 
-from task98_orchestrator import Task98Orchestrator
+from task98_runner import Task98ProductionRunner
 from task98_sft_runtime import build_task98_training_dataset
 from task98_identity import (
     TASK86_SFT_CONFIG_SHA256, validate_task98_frozen_data,
@@ -64,8 +64,13 @@ def preflight(*, dataset: Path, manifest: Path, m0: Path, m0_receipt: Path,
         "task86_parent_sft_config_sha256": parent_config_sha,
         "task98_sft_config_sha256": sft_config_record["config_sha256"],
     }
-    orchestrator = Task98Orchestrator(claim_path=claim_path, output_root=output_root)
-    plan = orchestrator.preview(validated_bindings=bindings)
+    runner = Task98ProductionRunner(
+        runtime_root=HERE,
+        claim_path=claim_path,
+        output_root=output_root,
+    )
+    runner_preview = runner.dry_run(validated_bindings=bindings)
+    plan = runner_preview["orchestrator_preview"]
     return {
         "schema": "task98r_sft_production_preflight_v1",
         "status": "TASK98R_SFT_ENTRYPOINT_PREFLIGHT_PASS",
@@ -89,6 +94,7 @@ def preflight(*, dataset: Path, manifest: Path, m0: Path, m0_receipt: Path,
         "merge": 0,
         "evaluation": 0,
         "orchestrator_preview": plan,
+        "production_runner_preview": runner_preview,
     }
 
 
