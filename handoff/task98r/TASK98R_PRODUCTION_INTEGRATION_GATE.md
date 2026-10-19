@@ -112,7 +112,7 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 
 最新只读复测证据见 `evidence/TASK98R_M0_MODEL_IDENTITY_TEST_RESULTS.md`。M0 评估绑定现在必须提供实际冻结模型目录、冻结 merge receipt 和目录内 `config.json`；`build_evaluation_plan()` 将规范化 receipt/config 路径写入计划，计划校验与 `EVAL_READY` 再次调用 `verify_m0_tree()`。该验证重新核对 receipt SHA、receipt 的 `final_path`、14 个文件的路径/大小/SHA、tree SHA 与 config SHA。不存在目录、替换权重、错绑 config 或 receipt 均有负向测试。M2′ 与 GRPO final 的绑定路径不变。
 
-在 `lh4090-node031` 固定 Python 3.12.14 环境中，Task98-R **29/29 PASS（42.520 s）**，原 Task98 回归 **4/4 PASS（1.795 s）**，合计 **33/33 PASS（44.315 s）**；`CUDA_VISIBLE_DEVICES` 为空。新增实际 M0 测试只读取冻结导出并验证 14/14 文件身份，没有加载模型。当前候选 SHA 见第 10 节及 `SHA256SUMS.txt`。
+在 `lh4090-node031` 固定 Python 3.12.14 环境中，最终归档复跑的 Task98-R **29/29 PASS（42.630 s）**，原 Task98 回归 **4/4 PASS（1.772 s）**，合计 **33/33 PASS（44.402 s）**；`CUDA_VISIBLE_DEVICES` 为空。完整 verbose stdout 分别归档于 `evidence/unittest-task98r-final-m0-20261020.log` 和 `evidence/unittest-task98-base-final-m0-20261020.log`。旧 `unittest-overlay-final.log` 是 16 项历史快照，不代表本次 29 项结果。新增实际 M0 测试只读取冻结导出并验证 14/14 文件身份，没有加载模型。当前候选 SHA 见第 10 节及 `SHA256SUMS.txt`。
 
 有一次早期测试装配运行因合成 GRPO receipt 构造时继承了合成 M0 的 monkeypatch 而报错；修正为仅隔离该测试中与路径无关的 GRPO receipt 验证后，最终完整复测 29/29 与 4/4 均通过。该测试夹具问题没有触发生产模型路径、GPU 或 claim。
 

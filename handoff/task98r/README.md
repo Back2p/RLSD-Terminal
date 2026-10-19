@@ -4,7 +4,7 @@ This is an isolated CPU-only, **component-level** Task98 integration candidate b
 
 - `TASK98R_PRODUCTION_INTEGRATION_GATE.md`: findings, evidence boundary, and current disposition.
 - `runtime/`, `config/`, `tests/`: candidate Task98-R integration code and regression coverage.
-- `evidence/`: copied server-generated test logs/preflight attestations and the 2026-10-20 CPU remediation records; hashes are listed in `SHA256SUMS.txt`.
+- `evidence/`: server-generated test logs/preflight attestations and 2026-10-20 CPU remediation records; the final 29/29 and 4/4 verbose logs are separate from older historical snapshots. Hashes are listed in `SHA256SUMS.txt`.
 
 The 2026-10-20 review fixes harden frozen export/reserve budgets, persisted-preflight validation, target-filesystem binding, M0's on-disk identity, evaluation-plan binding, and the `EVAL_READY` transition. The latest 29 Task98-R tests and 4 Task98 regressions pass in the server's pinned CPU-capable Python environment with `CUDA_VISIBLE_DEVICES=""`.
 

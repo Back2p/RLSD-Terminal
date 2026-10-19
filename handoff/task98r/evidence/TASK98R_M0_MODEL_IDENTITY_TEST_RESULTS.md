@@ -30,9 +30,11 @@ Execution host: `lh4090-node031`. Runtime: `/mnt/data/ywj/rlsd_terminal_runtime0
 
 | Suite | Result | Duration |
 |---|---:|---:|
-| Task98-R production-integration CPU suite | 29/29 PASS | 42.520 s |
-| Original Task98 batch regression | 4/4 PASS | 1.795 s |
-| Total | **33/33 PASS** | **44.315 s** |
+| Task98-R production-integration CPU suite | 29/29 PASS | 42.630 s |
+| Original Task98 batch regression | 4/4 PASS | 1.772 s |
+| Total | **33/33 PASS** | **44.402 s** |
+
+Complete verbose stdout from the final rerun is preserved in [`unittest-task98r-final-m0-20261020.log`](unittest-task98r-final-m0-20261020.log) and [`unittest-task98-base-final-m0-20261020.log`](unittest-task98-base-final-m0-20261020.log). The older `unittest-overlay-final.log` remains a historical 16-test snapshot and is not the latest run.
 
 New M0 coverage verifies: a valid synthetic M0 and plan survive plan validation and `EVAL_READY`; plan validation rechecks its stored root; missing model directory is rejected; modified weight bytes are rejected; a config path outside the frozen tree is rejected; a mismatched receipt is rejected; and the real frozen server M0 passes the 14-file identity check.
 
