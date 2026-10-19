@@ -83,9 +83,14 @@ the pinned server suites then passed 61/61. With the complete frozen
 TRAIN10+DEV10 row-set assumption described above. That split fix was committed
 as `ae5cdb4230e500c3c41c244492ca531e5207cdc2`; pinned suites passed 63/63 and
 package hashes matched. The preclaim then showed the Task98 M3 adapter does
-not own the `N20_EVAL_CORE` path; the Task86 harness does. A new candidate
-binds the harness-owned path to the frozen core SHA and passes 24/24 local
-tests. No claim or Task98 run root, model load, generation, optimizer, merge,
-or endpoint was created. The candidate still needs a fresh immutable server
-deployment, full pinned regressions, and another real preclaim. State remains
-`BLOCKED / NO CLAIM`; prior GPU/RAM/disk snapshots are not current gates.
+not own the `N20_EVAL_CORE` path; the Task86 harness does. Commit
+`11bf6a225b713ea2bd277d701c71ae91f6f34ebd` corrected that ownership and its
+pinned suites passed 65/65. The next genuine preclaim showed that
+`EXPECTED_EVAL_HARNESS_SHA256` is owned by the Task98 reference adapter, not
+the Task86 harness object. The current candidate reads this digest from the
+adapter, whose `_load_harness()` verifies the actual file bytes, and tests
+that the harness need not export a self-hash. Local Task98-PROD tests pass
+24/24. This candidate still requires immutable server deployment, pinned
+regressions, and a new genuine preclaim. No claim or Task98 run root, model
+load, generation, optimizer, merge, or endpoint was created. State remains
+`BLOCKED / NO CLAIM`; earlier resource snapshots are stale.

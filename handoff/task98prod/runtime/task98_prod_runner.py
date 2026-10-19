@@ -239,7 +239,10 @@ def _verify_evaluator_data() -> dict[str, Any]:
         "dev40_manifest_sha256": sha256_file(manifest_path),
         "evaluator_reference_sha256": sha256_file(evaluator.REFERENCE_PATH),
         "n20_core_sha256": n20_core_sha256,
-        "evaluation_harness_sha256": harness.EXPECTED_EVAL_HARNESS_SHA256,
+        # The Task98 adapter verifies the loaded Task86 harness bytes and owns
+        # their frozen expected digest; the harness module itself does not
+        # export a self-hash constant.
+        "evaluation_harness_sha256": reference.EXPECTED_EVAL_HARNESS_SHA256,
         **partition,
         "model_calls": 0,
     }

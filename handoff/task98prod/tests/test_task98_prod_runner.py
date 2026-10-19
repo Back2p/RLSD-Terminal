@@ -121,17 +121,20 @@ class Task98ProductionRunnerTests(unittest.TestCase):
             harness = SimpleNamespace(
                 _load_rows_and_manifests=lambda: (split, {}, rows, {}),
                 TASK86_EVAL_MANIFEST_PATH=manifest_path,
-                EXPECTED_EVAL_HARNESS_SHA256="a" * 64,
                 N20_EVAL_CORE=core_path,
                 EXPECTED_N20_EVAL_CORE_SHA256=core_sha,
             )
-            reference = SimpleNamespace(_load_harness=lambda: harness)
+            reference = SimpleNamespace(
+                _load_harness=lambda: harness,
+                EXPECTED_EVAL_HARNESS_SHA256="a" * 64,
+            )
             with (mock.patch.object(runner.evaluator, "_load_reference", return_value=reference),
                   mock.patch.object(runner.evaluator, "DEV40_SHA256",
                                     runner.sha256_file(manifest_path)),
                   mock.patch.object(runner.evaluator, "N20_CORE_SHA256", core_sha)):
                 report = runner._verify_evaluator_data()
             self.assertEqual(report["n20_core_sha256"], core_sha)
+            self.assertEqual(report["evaluation_harness_sha256"], "a" * 64)
             self.assertEqual(report["loaded_task_row_count"], 20)
             self.assertEqual(report["canonical_slot_count"], 40)
 
