@@ -39,7 +39,7 @@ AUTH_STATUS = "TASK95_M2_HINDSIGHT_MODEL_CALL_AUTHORIZED_ISSUE_11"
 TERMIGEN_CLASS = "n20_termigen_adapter:N20TermiGenSkyRLEnv"
 TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 PRODUCTION_PACKAGE_ROOT = pf.BUNDLE_ROOT
-PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v3")
+PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v4")
 CLAIM_NAME = "TASK95_H_TRAIN_CLAIM.json"
 TEMPLATE_FIX_PATH = Path(__file__).resolve().with_name("task86_m2_qwen3_template_override.py")
 RAY_CHILD_TEMPLATE_HOOK_PATH = Path(__file__).resolve().with_name("task86_ray_child_template_hook.py")
@@ -121,6 +121,12 @@ def normalize_gpu_uuid(value):
         value = value.decode("ascii", errors="strict")
     elif isinstance(value, uuid.UUID):
         value = str(value)
+    elif not isinstance(value, str) and hasattr(value, "bytes"):
+        raw_bytes = value.bytes
+        if isinstance(raw_bytes, (list, tuple)) and len(raw_bytes) == 16:
+            value = str(uuid.UUID(bytes=bytes(raw_bytes)))
+        elif isinstance(raw_bytes, (bytes, bytearray)) and len(raw_bytes) == 16:
+            value = str(uuid.UUID(bytes=bytes(raw_bytes)))
     if not isinstance(value, str) or not value:
         raise RuntimeError("PyTorch did not expose a physical CUDA UUID for every visible device")
     raw = value[4:] if value.startswith("GPU-") else value
@@ -171,6 +177,12 @@ def main():
                     value = value.decode("ascii", errors="strict")
                 elif isinstance(value, uuid.UUID):
                     value = str(value)
+                elif not isinstance(value, str) and hasattr(value, "bytes"):
+                    raw_bytes = value.bytes
+                    if isinstance(raw_bytes, (list, tuple)) and len(raw_bytes) == 16:
+                        value = str(uuid.UUID(bytes=bytes(raw_bytes)))
+                    elif isinstance(raw_bytes, (bytes, bytearray)) and len(raw_bytes) == 16:
+                        value = str(uuid.UUID(bytes=bytes(raw_bytes)))
                 if not isinstance(value, str) or not value:
                     raise RuntimeError("Ray child lacks physical CUDA UUID evidence")
                 raw = value[4:] if value.startswith("GPU-") else value

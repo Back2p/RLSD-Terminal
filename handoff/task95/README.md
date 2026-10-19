@@ -16,7 +16,7 @@ safetensors SHA256 metadata; no prior full Task16 critic-tree receipt has been
 located, so historical byte identity remains unverified. The frozen critic
 generation budget is 1024 tokens.
 
-Model-free verification currently covers 19 CPU tests. Passing these tests is
+Model-free verification currently covers 20 CPU tests. Passing these tests is
 not evidence of real Qwen3, Ray/FSDP, GPU, critic-generation, optimizer, model
 export, or DEV behavior. Server-side G0/preflight and resource gates remain
 separate and must pass before any one-shot claim.

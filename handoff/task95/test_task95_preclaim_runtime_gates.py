@@ -14,6 +14,7 @@ import task95_h_runner as runner
 class Task95PreclaimRuntimeGateTests(unittest.TestCase):
     def test_gpu_uuid_normalizer_accepts_torch_uuid_bytes_and_nvidia_string(self):
         import uuid
+        from types import SimpleNamespace
 
         expected = "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
         namespace = {}
@@ -30,6 +31,17 @@ class Task95PreclaimRuntimeGateTests(unittest.TestCase):
                 self.assertEqual(normalize(variant), expected)
         self.assertIn("normalize_gpu_uuid(value)", runner.GPU_VISIBILITY_PROBE_SOURCE)
         self.assertIn("isinstance(value, uuid.UUID)", runner.GPU_VISIBILITY_PROBE_SOURCE)
+        self.assertIn("raw_bytes = value.bytes", runner.GPU_VISIBILITY_PROBE_SOURCE)
+
+    def test_gpu_uuid_normalizer_accepts_torch_cuuuid_integer_list(self):
+        import uuid
+        from types import SimpleNamespace
+
+        raw_uuid = uuid.UUID("76a1c4d1-4f62-4d52-081d-0d3406025924")
+        namespace = {}
+        exec(runner.GPU_UUID_NORMALIZER_SOURCE, namespace)
+        normalized = namespace["normalize_gpu_uuid"](SimpleNamespace(bytes=list(raw_uuid.bytes)))
+        self.assertEqual(normalized, "GPU-" + str(raw_uuid))
 
     def test_gpu_uuid_normalizer_rejects_malformed_physical_uuid(self):
         namespace = {}
