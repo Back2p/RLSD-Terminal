@@ -39,7 +39,9 @@ TASK94_WRAPPER = TASK94_SOURCE_ROOT / "task94_launch.sh"
 TASK94_ENTRYPOINT = TASK94_SOURCE_ROOT / "task94_eval.py"
 
 TASK93_ROOT = Path("/mnt/data/ywj/task93_weight_interp_20261019")
-TASK93_ADAPTER = TASK93_ROOT / "task93_eval.py"
+# The adapter is byte-identical to the frozen Task93 GitHub source, packaged
+# beside this Task94 entrypoint. Do not add files to the sealed Task93 root.
+TASK93_ADAPTER = TASK94_SOURCE_ROOT / "task93_eval.py"
 TASK93_ADAPTER_SHA256 = "74d7fce2f209d43f6fb6e03188063f92dc1ad709427ace660eff4dbbfff6927f"
 TASK93_CLAIM = Path("/mnt/data/ywj/task93_weight_interp_20261019_status/TASK93_EVAL_CLAIM.json")
 TASK93_CLAIM_SHA256 = "a05239d33e91387aed248beaf5a118526e14e729549643e5a744fe0a50a7d461"

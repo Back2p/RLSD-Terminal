@@ -64,6 +64,14 @@ class Task94PreclaimTests(unittest.TestCase):
             with self.assertRaisesRegex(task94.GateError, "existing/shared Ray cluster"):
                 task94.validate_gpu_visibility_environment(HOST_GPUS)
 
+    def test_task93_dependency_is_exact_pinned_copy_outside_sealed_root(self):
+        packaged = Path(__file__).with_name("task93_eval.py")
+        self.assertTrue(packaged.is_file())
+        self.assertEqual(task94.sha_file(packaged), task94.TASK93_ADAPTER_SHA256)
+        self.assertEqual(task94.TASK93_ADAPTER.name, "task93_eval.py")
+        self.assertEqual(task94.TASK93_ADAPTER.parent, task94.TASK94_SOURCE_ROOT)
+        self.assertNotEqual(task94.TASK93_ADAPTER.parent, task94.TASK93_ROOT)
+
     def test_negative_control_runs_real_stdlib_only_subprocess(self):
         task94.TASK94_ENTRYPOINT = SOURCE
         old_cuda = os.environ.pop("CUDA_VISIBLE_DEVICES", None)
