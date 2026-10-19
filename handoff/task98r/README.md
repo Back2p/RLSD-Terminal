@@ -4,8 +4,10 @@ This is an isolated CPU-only, **component-level** Task98 integration candidate b
 
 - `TASK98R_PRODUCTION_INTEGRATION_GATE.md`: findings, evidence boundary, and current disposition.
 - `runtime/`, `config/`, `tests/`: candidate Task98-R integration code and regression coverage.
-- `evidence/`: copied server-generated test logs and preflight attestations, plus the 2026-10-20 review-remediation CPU test record; hashes are listed in `SHA256SUMS.txt`.
+- `evidence/`: copied server-generated test logs/preflight attestations and the 2026-10-20 CPU remediation records; hashes are listed in `SHA256SUMS.txt`.
 
-The 2026-10-20 review fix hardens frozen export/reserve budgets, persisted-preflight validation, evaluation-plan binding, and the `EVAL_READY` transition. The latest 21 Task98-R tests and 4 Task98 regressions pass in the server's pinned CPU-capable Python environment with `CUDA_VISIBLE_DEVICES=""`.
+The 2026-10-20 review fixes harden frozen export/reserve budgets, persisted-preflight validation, target-filesystem binding, evaluation-plan binding, and the `EVAL_READY` transition. The latest 23 Task98-R tests and 4 Task98 regressions pass in the server's pinned CPU-capable Python environment with `CUDA_VISIBLE_DEVICES=""`.
+
+The new preflight/plan schema is v2. The older `task98r_eval_resource_preflight_20261020_final2.json` is retained as historical v1 evidence and is intentionally not accepted by the v2 validator.
 
 Status remains **component-level verification only**. The CLI exposes only `preflight`/`qualify`; no production training or evaluation runner exists. This package does not authorize or execute production checkpoint loading, SFT, merge, GRPO, generation, optimizer updates, or evaluation. CPU tests use only tiny synthetic models. No one-shot claim was created.

@@ -207,6 +207,96 @@ def validate_grpo_initializer(plan: Mapping[str, Any], m2prime_receipt: Mapping[
     return dict(initializer)
 
 
+def validate_grpo_completion_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate the GRPO predecessor and its exact final artifact without loading it."""
+    if receipt.get("status") != "TASK98_GRPO_COMPLETE":
+        raise ValueError("Task98 evaluation requires a GRPO_COMPLETE receipt")
+    for field, expected in (("applied_global_updates", 5), ("fresh_rollouts", 80)):
+        value = receipt.get(field)
+        if type(value) is not int or value != expected:
+            raise ValueError(f"Task98 GRPO completion receipt has invalid {field}")
+
+    m2prime_receipt = receipt.get("m2prime_receipt")
+    initializer_plan = receipt.get("initializer_plan")
+    if not isinstance(m2prime_receipt, Mapping) or not isinstance(initializer_plan, Mapping):
+        raise ValueError("Task98 GRPO completion receipt lacks its M2' predecessor/initializer")
+    if receipt.get("m2prime_receipt_sha256") != canonical_sha(dict(m2prime_receipt)):
+        raise ValueError("Task98 GRPO completion receipt has a mismatched M2' receipt digest")
+    initializer = validate_grpo_initializer(initializer_plan, m2prime_receipt)
+
+    final_model = receipt.get("final_model_identity")
+    if not isinstance(final_model, Mapping):
+        raise ValueError("Task98 GRPO completion receipt lacks final model identity")
+    if final_model.get("model_role") != "TASK98_GRPO_FINAL":
+        raise ValueError("Task98 GRPO completion receipt has the wrong final model role")
+    model_root = Path(str(final_model.get("model_root", "")))
+    if not model_root.is_absolute() or model_root.is_symlink() or not model_root.is_dir():
+        raise ValueError("Task98 GRPO final model root is missing or indirect")
+    if str(model_root.resolve()) != final_model.get("model_root"):
+        raise ValueError("Task98 GRPO final model root is not canonical")
+    tree_sha = _sha(final_model, "model_tree_sha256")
+    config_sha = _sha(final_model, "model_config_sha256")
+    receipt_sha = _sha(final_model, "model_receipt_sha256")
+    if config_sha != M0_CONFIG_SHA256:
+        raise ValueError("Task98 GRPO final model config differs from frozen Qwen3-8B")
+    actual_tree = artifact_tree_identity(model_root)
+    if actual_tree["tree_sha256"] != tree_sha:
+        raise ValueError("Task98 GRPO final model tree differs from its completion receipt")
+    config_file = model_root / "config.json"
+    if config_file.is_symlink() or not config_file.is_file() or sha256_file(config_file) != config_sha:
+        raise ValueError("Task98 GRPO final model config differs from its completion receipt")
+    return {
+        "initializer": initializer,
+        "m2prime_receipt": dict(m2prime_receipt),
+        "m2prime_receipt_sha256": canonical_sha(dict(m2prime_receipt)),
+        "final_model_identity": dict(final_model),
+        "final_model_receipt_sha256": receipt_sha,
+    }
+
+
+def validate_evaluation_model_binding(*, model_role: str, model_root: str,
+                                      model_tree_sha256: str, model_config_sha256: str,
+                                      model_receipt_sha256: str,
+                                      grpo_identity: Mapping[str, Any]) -> None:
+    """Bind an evaluation target to a known predecessor/model receipt identity."""
+    root = Path(model_root)
+    if not root.is_absolute() or str(root.resolve(strict=False)) != model_root:
+        raise ValueError("Task98 evaluation model root must be absolute and canonical")
+    for field, value in (("model_tree_sha256", model_tree_sha256),
+                         ("model_config_sha256", model_config_sha256),
+                         ("model_receipt_sha256", model_receipt_sha256)):
+        if len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value):
+            raise ValueError(f"Task98 evaluation model identity invalid: {field}")
+    if model_config_sha256 != M0_CONFIG_SHA256:
+        raise ValueError("Task98 evaluation model config differs from frozen Qwen3-8B")
+
+    if model_role == "M0":
+        expected = (M0_TREE_SHA256, M0_CONFIG_SHA256, M0_RECEIPT_SHA256)
+    elif model_role == "TASK98_M2_PRIME":
+        initializer = grpo_identity["initializer"]
+        expected = (
+            str(initializer["model_tree_sha256"]),
+            str(initializer["model_config_sha256"]),
+            str(initializer["m2prime_receipt_sha256"]),
+        )
+        if model_root != str(Path(str(initializer["model_root"])).resolve()):
+            raise ValueError("Task98 evaluation M2' root differs from the GRPO initializer")
+    elif model_role == "TASK98_GRPO_FINAL":
+        final_model = grpo_identity["final_model_identity"]
+        expected = (
+            str(final_model["model_tree_sha256"]),
+            str(final_model["model_config_sha256"]),
+            str(final_model["model_receipt_sha256"]),
+        )
+        if model_root != final_model["model_root"]:
+            raise ValueError("Task98 evaluation final model root differs from GRPO completion")
+    else:
+        raise ValueError("Task98 evaluation model role is not authorized")
+    actual = (model_tree_sha256, model_config_sha256, model_receipt_sha256)
+    if actual != expected:
+        raise ValueError("Task98 evaluation model identity differs from its bound receipt")
+
+
 def build_claim_payload(binding: Mapping[str, Any], *, claim_id: str) -> bytes:
     if not claim_id or not isinstance(binding, Mapping):
         raise ValueError("Task98 future claim requires an ID and immutable binding")

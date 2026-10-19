@@ -170,7 +170,38 @@ def current_free_bytes(path: Path) -> int:
     return int(stat.f_bavail * stat.f_frsize)
 
 
-def build_resource_preflight(*, manifest_identity: Mapping[str, Any], free_bytes: int,
+def _evaluation_target_filesystem(evaluation_output_root: Path) -> dict[str, Any]:
+    """Resolve the exact future output root and filesystem that will hold it."""
+    requested = Path(evaluation_output_root)
+    if not requested.is_absolute():
+        raise ValueError("Task98 evaluation output root must be absolute")
+    canonical = Path(os.path.realpath(os.path.normpath(str(requested))))
+    if canonical.exists():
+        raise FileExistsError("Task98 evaluation output root already exists")
+    anchor = canonical
+    while not anchor.exists():
+        parent = anchor.parent
+        if parent == anchor:
+            raise ValueError("Task98 evaluation output root has no existing filesystem ancestor")
+        anchor = parent
+    if anchor.is_symlink() or not anchor.is_dir():
+        raise ValueError("Task98 evaluation output ancestor must be a real directory")
+    device = os.stat(anchor, follow_symlinks=False)
+    vfs = os.statvfs(anchor)
+    fsid = getattr(vfs, "f_fsid", None)
+    if fsid is not None:
+        fsid = int(fsid)
+    return {
+        "evaluation_output_root": str(canonical),
+        "filesystem_anchor_path": str(anchor.resolve()),
+        "target_filesystem_device_id": int(device.st_dev),
+        "target_filesystem_id": fsid,
+        "free_bytes": current_free_bytes(anchor),
+    }
+
+
+def build_resource_preflight(*, manifest_identity: Mapping[str, Any],
+                             evaluation_output_root: Path,
                              expected_export_bytes: int = EXPECTED_CHAIN_EXPORT_BYTES,
                              reserve_bytes: int = EVALUATOR_RESERVE_BYTES,
                              generated_unix: float | None = None) -> dict[str, Any]:
@@ -186,7 +217,8 @@ def build_resource_preflight(*, manifest_identity: Mapping[str, Any], free_bytes
     if type(manifest_identity.get("core_source_disk_guard_bytes")) is not int \
             or manifest_identity["core_source_disk_guard_bytes"] != CORE_SOURCE_DISK_GUARD_BYTES:
         raise ValueError("Task98 disk preflight lacks the pinned core source guard identity")
-    free_bytes = _require_exact_int(free_bytes, "available disk bytes")
+    target_fs = _evaluation_target_filesystem(evaluation_output_root)
+    free_bytes = _require_exact_int(target_fs["free_bytes"], "available disk bytes")
     if (type(expected_export_bytes) is not int
             or expected_export_bytes != EXPECTED_CHAIN_EXPORT_BYTES):
         raise ValueError("Task98 export budget differs from the frozen two-export estimate")
@@ -204,12 +236,16 @@ def build_resource_preflight(*, manifest_identity: Mapping[str, Any], free_bytes
     if projected < DISK_GUARD_BYTES:
         raise OSError("Task98 projected free bytes fall below the evaluator's 64 GiB guard")
     return {
-        "schema": "task98_eval_resource_preflight_v1",
+        "schema": "task98_eval_resource_preflight_v2",
         "status": "TASK98R_EVAL_RESOURCE_PREFLIGHT_PASS",
         "generated_unix": generated,
         "dev40_manifest_sha256": DEV40_MANIFEST_SHA256,
         "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
         "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
+        "evaluation_output_root": target_fs["evaluation_output_root"],
+        "filesystem_anchor_path": target_fs["filesystem_anchor_path"],
+        "target_filesystem_device_id": target_fs["target_filesystem_device_id"],
+        "target_filesystem_id": target_fs["target_filesystem_id"],
         "dev40_entries": int(manifest_identity["entries"]),
         "dev40_unique_slots": int(manifest_identity["unique_slots"]),
         "dev40_task_count": int(manifest_identity["task_count"]),
@@ -248,7 +284,7 @@ def persist_preflight(path: Path, record: Mapping[str, Any]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def validate_persisted_preflight(path: Path, *, current_free: int,
+def validate_persisted_preflight(path: Path, *, evaluation_output_root: Path,
                                  now_unix: float | None = None) -> dict[str, Any]:
     preflight_path = Path(path)
     payload = _read_regular_file(preflight_path)
@@ -262,7 +298,7 @@ def validate_persisted_preflight(path: Path, *, current_free: int,
                                     "validation time")
     if record.get("status") != "TASK98R_EVAL_RESOURCE_PREFLIGHT_PASS":
         raise ValueError("Task98 persisted evaluator preflight is not PASS")
-    if record.get("schema") != "task98_eval_resource_preflight_v1":
+    if record.get("schema") != "task98_eval_resource_preflight_v2":
         raise ValueError("Task98 persisted evaluator preflight schema mismatch")
     if record.get("dev40_manifest_sha256") != DEV40_MANIFEST_SHA256:
         raise ValueError("Task98 persisted evaluator preflight manifest mismatch")
@@ -290,7 +326,19 @@ def validate_persisted_preflight(path: Path, *, current_free: int,
         raise ValueError("Task98 persisted export budget differs from the frozen estimate")
     if reserve != EVALUATOR_RESERVE_BYTES:
         raise ValueError("Task98 persisted evaluator reserve differs from the frozen budget")
-    current_free = _require_exact_int(current_free, "current free bytes")
+    target_fs = _evaluation_target_filesystem(evaluation_output_root)
+    if record.get("evaluation_output_root") != target_fs["evaluation_output_root"]:
+        raise ValueError("Task98 evaluation output root differs from the persisted preflight target")
+    if record.get("filesystem_anchor_path") != target_fs["filesystem_anchor_path"]:
+        raise ValueError("Task98 evaluation filesystem anchor differs from persisted preflight")
+    if (type(record.get("target_filesystem_device_id")) is not int
+            or record["target_filesystem_device_id"] != target_fs["target_filesystem_device_id"]):
+        raise ValueError("Task98 evaluation target filesystem device differs from persisted preflight")
+    if ("target_filesystem_id" not in record
+            or record.get("target_filesystem_id") != target_fs["target_filesystem_id"]):
+        raise ValueError("Task98 evaluation target filesystem ID differs from persisted preflight")
+    current_free = _require_exact_int(
+        target_fs["free_bytes"], "current target filesystem free bytes")
     recorded_free = _require_exact_int(record.get("free_bytes"),
                                        "persisted free bytes")
     projected = _require_exact_int(record.get("projected_free_bytes"),
@@ -311,16 +359,32 @@ def validate_persisted_preflight(path: Path, *, current_free: int,
         if _require_exact_int(record.get(counter), f"preflight {counter}") != 0:
             raise ValueError(f"Task98 model-free resource preflight has nonzero counter: {counter}")
     record["persisted_file_sha256"] = hashlib.sha256(payload).hexdigest()
+    record["current_free_bytes"] = current_free
     return record
 
 
 def build_evaluation_plan(*, model_role: str, model_root: str,
                           model_tree_sha256: str, model_config_sha256: str,
                           model_receipt_sha256: str, dev_identity: Mapping[str, Any],
-                          preflight_path: Path, filesystem_path: Path,
-                          expected_preflight_sha256: str) -> dict[str, Any]:
+                          preflight_path: Path, evaluation_output_root: Path,
+                          expected_preflight_sha256: str,
+                          previous_grpo_receipt: Mapping[str, Any]) -> dict[str, Any]:
+    from task98_identity import canonical_sha
+    from task98_provenance import (
+        validate_evaluation_model_binding, validate_grpo_completion_receipt,
+    )
+
     if model_role not in {"M0", "TASK98_M2_PRIME", "TASK98_GRPO_FINAL"}:
         raise ValueError("Task98 evaluation model role is not authorized by the frozen plan")
+    grpo_identity = validate_grpo_completion_receipt(previous_grpo_receipt)
+    validate_evaluation_model_binding(
+        model_role=model_role,
+        model_root=model_root,
+        model_tree_sha256=model_tree_sha256,
+        model_config_sha256=model_config_sha256,
+        model_receipt_sha256=model_receipt_sha256,
+        grpo_identity=grpo_identity,
+    )
     if (dev_identity.get("manifest_sha256") != DEV40_MANIFEST_SHA256
             or dev_identity.get("evaluator_core_sha256") != EVALUATOR_CORE_SHA256
             or dev_identity.get("evaluator_adapter_sha256") != EVALUATOR_ADAPTER_SHA256):
@@ -329,11 +393,11 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
             or len(expected_preflight_sha256) != 64
             or any(ch not in "0123456789abcdef" for ch in expected_preflight_sha256)):
         raise ValueError("Task98 evaluation plan requires a valid expected preflight file SHA256")
-    if not Path(preflight_path).is_absolute() or not Path(filesystem_path).is_absolute():
-        raise ValueError("Task98 evaluation plan requires absolute preflight and filesystem paths")
-    live_free = current_free_bytes(filesystem_path)
+    if not Path(preflight_path).is_absolute() or not Path(evaluation_output_root).is_absolute():
+        raise ValueError("Task98 evaluation plan requires absolute preflight and output paths")
     validated = validate_persisted_preflight(
-        preflight_path, current_free=live_free)
+        preflight_path, evaluation_output_root=evaluation_output_root)
+    live_free = validated["current_free_bytes"]
     persisted_sha = validated["persisted_file_sha256"]
     if persisted_sha != expected_preflight_sha256:
         raise ValueError("Task98 evaluation plan preflight file hash differs from its bound digest")
@@ -343,7 +407,7 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
         if len(value) != 64 or any(ch not in "0123456789abcdef" for ch in value):
             raise ValueError(f"Task98 evaluation model identity invalid: {label}")
     return {
-        "schema": "task98_eval_plan_v1",
+        "schema": "task98_eval_plan_v2",
         "model_role": model_role,
         "model_root": str(model_root),
         "model_tree_sha256": model_tree_sha256,
@@ -352,6 +416,11 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
         "dev40_manifest_sha256": DEV40_MANIFEST_SHA256,
         "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
         "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
+        "evaluation_output_root": validated["evaluation_output_root"],
+        "filesystem_anchor_path": validated["filesystem_anchor_path"],
+        "target_filesystem_device_id": validated["target_filesystem_device_id"],
+        "target_filesystem_id": validated["target_filesystem_id"],
+        "previous_grpo_receipt_sha256": canonical_sha(dict(previous_grpo_receipt)),
         "resource_preflight_path": str(Path(preflight_path).resolve()),
         "resource_preflight_sha256": persisted_sha,
         "resource_preflight_validated_free_bytes": live_free,
@@ -361,21 +430,82 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
     }
 
 
+def validate_evaluation_plan(plan: Mapping[str, Any], *,
+                             previous_grpo_receipt: Mapping[str, Any]) -> dict[str, Any]:
+    """Revalidate a persisted-plan candidate against its GRPO and DEV40 parents."""
+    from task98_identity import canonical_sha
+    from task98_provenance import (
+        validate_evaluation_model_binding, validate_grpo_completion_receipt,
+    )
+
+    if plan.get("schema") != "task98_eval_plan_v2":
+        raise ValueError("Task98 evaluation plan schema mismatch")
+    if (type(plan.get("optimizer_updates")) is not int or plan["optimizer_updates"] != 0
+            or type(plan.get("generation")) is not int or plan["generation"] != 0
+            or plan.get("evaluation_dispatch") is not False):
+        raise ValueError("Task98 evaluation plan must remain model-free and undispatched")
+    grpo_identity = validate_grpo_completion_receipt(previous_grpo_receipt)
+    if plan.get("previous_grpo_receipt_sha256") != canonical_sha(dict(previous_grpo_receipt)):
+        raise ValueError("Task98 evaluation plan is not bound to this GRPO completion receipt")
+    for field, expected in (("dev40_manifest_sha256", DEV40_MANIFEST_SHA256),
+                            ("evaluator_core_sha256", EVALUATOR_CORE_SHA256),
+                            ("evaluator_adapter_sha256", EVALUATOR_ADAPTER_SHA256)):
+        if plan.get(field) != expected:
+            raise ValueError(f"Task98 evaluation plan has the wrong {field}")
+    validate_evaluation_model_binding(
+        model_role=str(plan.get("model_role", "")),
+        model_root=str(plan.get("model_root", "")),
+        model_tree_sha256=str(plan.get("model_tree_sha256", "")),
+        model_config_sha256=str(plan.get("model_config_sha256", "")),
+        model_receipt_sha256=str(plan.get("model_receipt_sha256", "")),
+        grpo_identity=grpo_identity,
+    )
+    preflight_path = Path(str(plan.get("resource_preflight_path", "")))
+    output_root = Path(str(plan.get("evaluation_output_root", "")))
+    expected_sha = plan.get("resource_preflight_sha256")
+    if not preflight_path.is_absolute() or not output_root.is_absolute():
+        raise ValueError("Task98 evaluation plan must bind absolute preflight and output paths")
+    if (not isinstance(expected_sha, str) or len(expected_sha) != 64
+            or any(ch not in "0123456789abcdef" for ch in expected_sha)):
+        raise ValueError("Task98 evaluation plan lacks the bound preflight SHA256")
+    validated = validate_persisted_preflight(
+        preflight_path, evaluation_output_root=output_root)
+    if validated["persisted_file_sha256"] != expected_sha:
+        raise ValueError("Task98 evaluation plan preflight hash differs from the persisted file")
+    if type(plan.get("target_filesystem_device_id")) is not int:
+        raise ValueError("Task98 evaluation plan target device identity must be an integer")
+    if (plan.get("target_filesystem_id") is not None
+            and type(plan.get("target_filesystem_id")) is not int):
+        raise ValueError("Task98 evaluation plan filesystem ID must be an integer or null")
+    for field in ("evaluation_output_root", "filesystem_anchor_path",
+                  "target_filesystem_device_id", "target_filesystem_id"):
+        if plan.get(field) != validated[field]:
+            raise ValueError(f"Task98 evaluation plan target filesystem binding mismatch: {field}")
+    if validated["dev40_manifest_sha256"] != plan["dev40_manifest_sha256"]:
+        raise ValueError("Task98 evaluation plan DEV40 identity differs from persisted preflight")
+    if validated["evaluator_core_sha256"] != plan["evaluator_core_sha256"]:
+        raise ValueError("Task98 evaluation plan evaluator identity differs from persisted preflight")
+    if validated["evaluator_adapter_sha256"] != plan["evaluator_adapter_sha256"]:
+        raise ValueError("Task98 evaluation plan adapter identity differs from persisted preflight")
+    return {**dict(plan), "current_target_free_bytes": validated["current_free_bytes"]}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Task98-R model-free frozen DEV40 resource qualification")
     parser.add_argument("--mode", choices=("qualify",), required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--evaluator-core", type=Path, required=True)
     parser.add_argument("--evaluator-adapter", type=Path, required=True)
-    parser.add_argument("--filesystem", type=Path, required=True)
+    parser.add_argument("--evaluation-output-root", type=Path, required=True)
     parser.add_argument("--attestation", type=Path, required=True)
     args = parser.parse_args()
     identity = validate_dev40(args.manifest, args.evaluator_core, args.evaluator_adapter)
     record = build_resource_preflight(
-        manifest_identity=identity, free_bytes=current_free_bytes(args.filesystem))
+        manifest_identity=identity,
+        evaluation_output_root=args.evaluation_output_root)
     digest = persist_preflight(args.attestation, record)
     validated = validate_persisted_preflight(
-        args.attestation, current_free=current_free_bytes(args.filesystem))
+        args.attestation, evaluation_output_root=args.evaluation_output_root)
     if validated["persisted_file_sha256"] != digest:
         raise RuntimeError("Task98 persisted evaluator preflight changed during read-back")
     print(json.dumps({**validated, "attestation_sha256": digest}, sort_keys=True, indent=2), flush=True)

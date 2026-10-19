@@ -1,6 +1,6 @@
 # Task98-R：生产入口集成门禁报告
 
-**最新裁定：`COMPONENT_LEVEL_ONLY / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的窄范围修复已将 DEV40 磁盘预算、持久化 preflight、评估计划和 `EVAL_READY` 转换设为 fail-closed；针对修复的 CPU 测试通过。Task98-R 仍是组件级接口验证，不是完整生产 SFT→merge→GRPO→DEV40 执行链。CLI 仍只有 `preflight`/`qualify`，没有训练或评估 dispatch。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
+**最新裁定：`COMPONENT_LEVEL_ONLY / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的两轮窄修复已将 DEV40 磁盘预算、目标输出文件系统、持久化 preflight、前序 GRPO/模型身份和 `EVAL_READY` 转换设为 fail-closed；服务器 CPU 回归 **27/27 PASS**。Task98-R 仍是组件级接口验证，不是完整生产 SFT→merge→GRPO→DEV40 执行链。CLI 仍只有 `preflight`/`qualify`，没有训练或评估 dispatch。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
 
 此前已验收的 Dataset、分片、Collator、真实 Transformers `Trainer` 数据加载器及候选 Action-only loss CPU 证据继续保留；本轮没有重复或推翻这些成果。
 
@@ -42,9 +42,11 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 
 评估适配器绑定冻结 DEV40 manifest（40 个唯一 slot、10 个任务；SHA256 `abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4`）、冻结 evaluator core（`bc0c990c...ad9bb272`）与 Task86 adapter（`76931fd5...a2cdf2`）。AST 核验区分 core 源码中的 1,100,000,000,000-byte 常量与 Task86 adapter 在 `run_base()` 前设置的实际 effective guard：64 GiB = **68,719,476,736 bytes**。
 
-**2026-10-20 门禁修复：**预计导出预算固定为 `32,794,865,824` bytes，reserve 固定为 `137,438,953,472` bytes；builder 和 persisted-record validator 都拒绝较小值、类型错误、缺失值和布尔值。验证器还要求 schema/DEV40 计数/零模型计数完全匹配，检查投影公式，并拒绝未来或超过 1800 秒的时间戳。验证时以 no-follow 方式读取同一个普通文件字节流并计算 SHA256；当前可用空间必须重新读取且满足 `64 GiB guard + fixed export + fixed reserve`。
+**2026-10-20 预算门禁修复：**预计导出预算固定为 `32,794,865,824` bytes，reserve 固定为 `137,438,953,472` bytes；builder 和 persisted-record validator 都拒绝较小值、类型错误、缺失值和布尔值。验证器还要求 schema/DEV40 计数/零模型计数完全匹配，检查投影公式，并拒绝未来或超过 1800 秒的时间戳。验证时以 no-follow 方式读取同一个普通文件字节流并计算 SHA256；当前可用空间必须重新读取且满足 `64 GiB guard + fixed export + fixed reserve`。
 
-`build_evaluation_plan()` 不再接收调用方构造的 preflight 字典，而要求绝对文件路径、当前文件系统路径和预期文件 SHA256；函数本身重读并校验真实文件、freshness、预算、当前空间及摘要。`EVAL_READY` 状态转换也执行同一校验，并拒绝缺少凭证路径、文件系统路径或与落盘文件不一致的 SHA。适配器仍只生成计划，不 dispatch。SHA256 链是本地文件完整性/绑定检查，不是数字签名；有权同时改写 preflight 和阶段回执的主体仍可伪造二者，这不是本轮声称解决的身份认证问题。
+**本轮目标文件系统修复：**预检现在要求显式给出未来 DEV40 的 `evaluation_output_root`，该目录必须尚不存在；适配器规范化目标路径，记录最近现存父目录、`st_dev` 和可用时的 `statvfs.f_fsid`，并直接在该目标文件系统测量可用空间。构建评估计划与 `EVAL_READY` 都必须使用完全相同的规范化输出根和文件系统身份，并在同一目标上重新测量；API 不再接受调用方另传一个“更宽裕”的 `filesystem_path` 或 `free_bytes`。旧的 `task98_eval_resource_preflight_v1` 快照保留为历史材料，但新 v2 验证器会拒绝它。
+
+评估计划升级为 v2，并绑定模型角色/目录/权重树/配置/模型回执摘要、前序 GRPO 回执摘要、DEV40 与 evaluator 身份、持久化 preflight 以及目标文件系统。`EVAL_READY` 必须收到前序 GRPO 回执和完整评估计划，验证 GRPO 完成状态、精确 5 次更新/80 条 rollout、M2′ initializer 链、GRPO final 文件树与配置，并校验计划摘要及其模型身份；计划中的 optimizer/generation 必须为零且 dispatch 仍为 false。该适配器仍只生成/验证计划，不 dispatch。SHA256 是本地完整性和绑定证据，不是数字签名；有权重写全部本地回执的主体仍可伪造整体证据，本轮不声称解决签名身份认证。
 
 最终预检：可用 `747,531,776,000` bytes；预留 `137,438,953,472` bytes；预计保留两个完整模型导出 `32,794,865,824` bytes；投影剩余 `577,297,956,704` bytes；effective guard `68,719,476,736` bytes。此为本次资格快照，不可替代未来运行前刷新。
 
@@ -70,15 +72,27 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 4. 真实 M2′ receipt 和 GRPO 初始化只能在未来真实产物出现后验证；本轮仅测试身份拒绝/接续契约。
 5. 评估资源 preflight 是当前快照；实际评估仍需重新检查磁盘并验证新模型 receipt。
 6. CLI 目前只暴露 `preflight`/`qualify` 模式，没有训练/评估模式。此状态按组件级交付如实报告，不将其描述为完整生产链路。
-7. persisted preflight SHA256 不是签名；生产部署如需防御有权改写全部本地证据的主体，仍需独立的受保护签名/授权来源设计。本轮仅关闭预算降低、伪造/错绑摘要、过期和实时磁盘不足等已指出的门禁绕过。
+7. persisted preflight/plan/receipt SHA256 不是签名；生产部署如需防御有权改写全部本地证据的主体，仍需独立的受保护签名/授权来源设计。本轮关闭了已审查的预算降低、目标文件系统错绑、计划/回执不一致、过期和实时磁盘不足路径，但不提供防篡改签名身份。
 
-## 8. 2026-10-20 窄修复回归
+## 8. 2026-10-20 预算门禁修复回归（历史）
 
-在 `lh4090-node031` 的冻结 Python 3.12.14 / PyTorch 2.7.0+cu128 / Transformers 4.53.0 环境，设置 `CUDA_VISIBLE_DEVICES=""`，运行修订后的 Task98-R 集成文件 **21/21 PASS**，再运行原 Task98 batch regression **4/4 PASS**，合计 **25/25 PASS**。新增覆盖包括：预算下调并同步篡改投影、缺失/错误类型/非有限/未来时间戳、过期 preflight、实时磁盘不足、真实文件 SHA 不匹配、伪造调用方 preflight 字典、`EVAL_READY` 缺字段/过期/预算篡改/磁盘不足。测试没有加载生产模型、调用 GPU、创建 claim、训练、merge、生成 rollout 或评估。测试副本位于临时资格目录，不是 Task98 运行根。
+在 `lh4090-node031` 的冻结 Python 3.12.14 / PyTorch 2.7.0+cu128 / Transformers 4.53.0 环境，设置 `CUDA_VISIBLE_DEVICES=""`，修订后的 Task98-R 集成文件 **21/21 PASS**，原 Task98 batch regression **4/4 PASS**，合计 **25/25 PASS**。这些测试覆盖预算篡改、错误字段/时间、preflight 过期、实时磁盘不足、文件摘要错配和旧 EVAL_READY 缺字段等。当时报告中的 v1 preflight 与本节结果保留为历史记录；目标文件系统与前序回执缺口由第 10 节的新测试补齐。
+
+## 9. 2026-10-20 目标文件系统及 GRPO 回执修复回归
+
+将候选源码与冻结数据副本复制到服务器独立临时目录 `/tmp/task98r-review-fs-grpo-20261020`；传输后对四个修改源码/测试文件及数据/manifest 的 SHA256 与本地逐项相同。使用 `lh4090-node031` 的 Python 3.12.14、PyTorch 2.7.0+cu128、Transformers 4.53.0，两个测试命令均设置 `CUDA_VISIBLE_DEVICES=""`。
+
+- Task98-R 集成测试：**23/23 PASS**（最终复跑 17.170 秒）。
+- 原 Task98 batch regression：**4/4 PASS**（最终复跑 1.765 秒）。
+- 合计：**27/27 PASS**（最终复跑 18.935 秒；仅 CPU 测试，含少量合成模型 CPU forward/backward）。
+
+新增负向覆盖包括：目标磁盘空间不足时，即使备用目录空间充足仍拒绝；输出根不一致和同路径设备 ID 变化拒绝；无 GRPO 前序回执、伪造状态/更新数、前序摘要不一致、模型树身份不匹配、评估计划摘要/dispatch 状态篡改均拒绝。计划同时绑定规范化输出根、文件系统身份、完整 DEV40/evaluator 身份、模型身份和前序 GRPO 回执摘要。首次原 Task98 regression 调用因隔离目录未把 Task98 runtime 加入 `PYTHONPATH` 而在测试收集前报模块导入错误；显式设置 `PYTHONPATH` 后重跑并通过 4/4，该首次调用没有执行测试或模型代码。
+
+本轮未加载生产模型、未启用 GPU、未生成 rollout、未执行生产 optimizer/merge/训练/评估，未创建 claim 或 Task98 运行根。测试使用合成小模型和合成模型目录，仅用于 CPU 接口/身份合同回归。预检回执与阶段 SHA 仍是完整性绑定而非数字签名。
 
 **最终状态：P0 门禁修复 CPU 验收通过；P1 仍明确为组件级而非生产端到端；Task98 训练/评估继续 `NO_GO / NOT AUTHORIZED`。** 等当前网页端 Supervisor 审查本次修复 commit 后，再决定是否需要另行授权；本分支不会自行创建或消费 claim。
 
-## 9. 文件与 SHA256
+## 10. 文件与 SHA256
 
 完整清单见同目录 `SHA256SUMS.txt`。关键源码 SHA256：
 
@@ -87,7 +101,7 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 | `config/task98_sft_config.json` | `e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a` |
 | `runtime/task98_entrypoint.py` | `91fc98c18a41414f88d30408cdd3099a1ae259a42c479acb8229c472fc93a86f` |
 | `runtime/task98_sft_runtime.py` | `358c3105f9a85d6d29faa7f962f46745aba3e01f1110e4448095d7d836871e12` |
-| `runtime/task98_provenance.py` | `3329b90948c9d842caa5021a15accfb199415cd726acda8e6bab45a60e94fa7e` |
-| `runtime/task98_orchestrator.py` | `678093d3d31e496543690593129f0c256758fe1d1c9ded32eea5af472d8a922a` |
-| `runtime/task98_eval_adapter.py` | `1a0c9dc72775a0dfc0dc62c2d94838126d644eaab2b4c2c7c6dfa92356dfb07b` |
-| `tests/test_task98r_production_integration.py` | `61f9d0eaa74d665b548da48de44cb001bf05a2c29409e5ae51a1c354d3b0dd9b` |
+| `runtime/task98_provenance.py` | `34f6618fc0224e112761b68261b580f54cae2ff3d5042a2b2a5ca173ebcf8e46` |
+| `runtime/task98_orchestrator.py` | `182086657a207d20fc8144898b5ea807ce13e2fb6f2f17f4cbe04d6c6e9706cf` |
+| `runtime/task98_eval_adapter.py` | `254fb97c1d4781c24bd799da10d488e1017a19d83d7d7f20b7e83aff3752e8c8` |
+| `tests/test_task98r_production_integration.py` | `2203435036e942248a59354829cb8fbefd7da3f371e6109e118b60efaf143dfb` |
