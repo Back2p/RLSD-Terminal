@@ -1,5 +1,32 @@
 # Task98-PROD handoff
 
+## Latest continuation state: attempt-02 sealed; attempt-03 is the final permitted chain
+
+Attempt-02 completed its fresh SFT (34/34 optimizer updates) and M2-prime
+merge, then stopped during GRPO preflight. The controller environment held an
+explicit empty `CUDA_VISIBLE_DEVICES`; SFT had set the frozen eight-GPU UUID
+list only in its worker child, so the later GRPO bundle builder rejected the
+parent environment after the full-chain claim was consumed. This was an
+engineering environment-binding failure, not a GRPO result. Attempt-02 must
+not be resumed, and its SFT/M2-prime outputs remain immutable evidence.
+
+Failure receipt SHA256:
+`149ef4237fcc6e5a04ee21a9de417c01acdfec2cd17b96e4cf542662b2540859`.
+M2-prime merge receipt SHA256:
+`940ee58de2cf2943d07f4969b74805ef2c1e2f9e06965e3811fbd027d1eb504f`.
+M2-prime tree SHA256:
+`1b805ed5df0df8faa4ef0412b8bcfe395bc53b0f738f7cc05985037e9d0ea0d1`.
+
+The narrow attempt-03 candidate now requires the controller to expose exactly
+the frozen eight ordered GPU UUIDs during preclaim, before claim-budget checks
+or filesystem setup, and records that binding in the preclaim report. A fresh
+preclaim after authorization repeats the same validation. The controller must
+be launched with the same UUID list used by the SFT worker. No scientific
+field, model, dataset, schedule, optimizer, or evaluation setting changes.
+Attempt-01 and attempt-02 are consumed; attempt-03 is the last authorized
+independent full-chain attempt. No model/rollout/optimizer/evaluation activity
+has occurred in attempt-03.
+
 This package implements a Task98-only production chain for the frozen
 `M0 -> expanded SFT -> M2-prime merge -> GRPO5U -> DEV40` experiment.
 

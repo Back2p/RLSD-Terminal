@@ -1,5 +1,26 @@
 # Task98-PROD test results
 
+## Attempt-03 preclaim environment guard (local candidate)
+
+The attempt-02 failure was reproduced from its immutable failure receipt:
+GRPO preflight rejected an empty `CUDA_VISIBLE_DEVICES` after the full-chain
+claim had already been consumed. The candidate adds an early production
+preclaim guard that requires the exact frozen ordered eight-GPU UUID list,
+records it in the report, and rejects a missing, empty, partial, duplicate,
+or reordered list before claim-budget checks or path setup.
+
+Local Python model-free suite: 31 tests run, 30 passed and one expected skip
+because this Mac lacks `torch`/`accelerate`; the skipped test is the pinned
+server's real AcceleratedOptimizer wrapper regression. `py_compile` and
+`git diff --check` passed. These local checks do not qualify the pinned server
+runtime. The full pinned CPU suites and a new genuine live preclaim are still
+required before any attempt-03 authorization or claim.
+
+Attempt-02 evidence is sealed: SFT 34/34 updates and M2-prime merge completed;
+GRPO preflight failed before a GRPO stage claim, generation, GRPO optimizer
+update, or evaluation claim/trajectory. See
+`evidence/TASK98_PROD_ATTEMPT02_GRPO_ENVIRONMENT_FAILURE_RCA.md`.
+
 ## Latest update: attempt-01 SFT startup failure and hook repair
 
 Attempt-01 consumed its one-shot training claim and is sealed; see

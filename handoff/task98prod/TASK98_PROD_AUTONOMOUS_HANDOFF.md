@@ -1,5 +1,37 @@
 # Task98-PROD autonomous handoff
 
+## Current authoritative continuation (2026-10-20)
+
+Attempt-01 and attempt-02 are consumed and permanently sealed. Attempt-01
+failed during SFT Trainer startup before a training batch. Attempt-02 completed
+fresh SFT (34 optimizer updates) and M2-prime merge, then failed in GRPO
+preflight because the controller process inherited an empty
+`CUDA_VISIBLE_DEVICES`; the SFT child had configured GPU UUIDs only in its
+own environment. Its failure receipt SHA256 is
+`149ef4237fcc6e5a04ee21a9de417c01acdfec2cd17b96e4cf542662b2540859`.
+There was no GRPO stage claim, GRPO generation/rollout/update, evaluation
+claim, or evaluation trajectory. Do not resume attempt-02 or reuse its output
+as a new attempt's model.
+
+Attempt-03 is the final permitted independent full-chain claim. The current
+narrow candidate validates, before any claim-budget/path side effect, that
+the controller `CUDA_VISIBLE_DEVICES` exactly equals the frozen ordered eight
+GPU UUIDs and binds the result into the preclaim report. The execute-time
+fresh preclaim repeats the check. The controller must be launched with this
+same UUID list; no scientific setting changes. Candidate local model-free
+tests report 30 pass and one expected local skip (missing torch/accelerate),
+with syntax and diff checks passing. This is not pinned-server qualification.
+
+Next: commit and push a direct child of `af2640b`; verify commit and files from
+GitHub; deploy it to a new immutable server source root; run the complete
+pinned Python 3.12.14 suites; inspect resources and attempt-03 path; run a new
+live model-free preclaim with the exact UUID environment; only after every gate
+passes, publish/reverse-verify/install a new attempt-03 authorization and
+dispatch once. Any failure after the attempt-03 claim is terminal; no fourth
+claim, retry, or resume is allowed. If a preclaim gate fails before a claim,
+repair only a proven in-scope engineering defect and requalify without creating
+any claim.
+
 ## Goal and hard boundaries
 
 Deliver one evidence-backed Task98 chain: frozen M0 -> expanded SFT -> a new

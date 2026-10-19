@@ -79,6 +79,32 @@ class Task98ProductionError(RuntimeError):
     pass
 
 
+def _validate_production_gpu_visibility() -> dict[str, Any]:
+    """Require the controller environment to expose the frozen eight GPUs.
+
+    SFT sets this allowlist on its child process, while GRPO captures the
+    controller environment later. Validate it before any preclaim work so an
+    empty/missing/mismatched controller value cannot consume a full-chain
+    claim and fail only after SFT and merge.
+    """
+    raw = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if raw is None or not raw.strip():
+        raise Task98ProductionError(
+            "preclaim requires CUDA_VISIBLE_DEVICES to explicitly list the frozen eight GPU UUIDs"
+        )
+    observed = tuple(item.strip() for item in raw.split(","))
+    if any(not item for item in observed) or observed != tuple(pf.EXPECTED_GPU_UUIDS):
+        raise Task98ProductionError(
+            "preclaim CUDA_VISIBLE_DEVICES differs from the frozen ordered eight-GPU UUID set"
+        )
+    return {
+        "environment_key": "CUDA_VISIBLE_DEVICES",
+        "ordered_gpu_uuids": list(observed),
+        "gpu_count": len(observed),
+        "status": "PASS",
+    }
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
@@ -394,6 +420,10 @@ def _validate_sft_preclaim_inputs(*, claim_path: Path, adapter_root: Path,
 
 def preclaim(*, attempt_id: str, source_commit: str,
              persist_report: bool = True) -> dict[str, Any]:
+    # This must precede claim-budget checks, filesystem setup, and all other
+    # gates: the GRPO launcher snapshots the controller environment after the
+    # SFT child exits, so a CPU-only empty mask here would otherwise fail late.
+    gpu_visibility = _validate_production_gpu_visibility()
     if sys.executable != str(pf.PINNED_PYTHON):
         raise Task98ProductionError(
             f"preclaim must run under pinned Python {pf.PINNED_PYTHON}; got {sys.executable}"
@@ -463,6 +493,7 @@ def preclaim(*, attempt_id: str, source_commit: str,
                 "config_sha256": sft_inputs["config_sha256"],
                 "expected_updates": 34, "claim_created": False},
         "grpo": {"status": "PASS", "schedule": schedule,
+                 "controller_gpu_visibility": gpu_visibility,
                  "source_environment": source_environment,
                  "resolved_config": resolved_config,
                  "resolved_config_canonical_sha256": hashlib.sha256(canonical_bytes(resolved_config)).hexdigest(),

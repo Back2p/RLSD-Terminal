@@ -20,6 +20,53 @@ import task98_sft_executor as sft_executor
 
 
 class Task98ProductionRunnerTests(unittest.TestCase):
+    def test_preclaim_rejects_empty_gpu_visibility_before_any_claim_or_path_setup(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            attempt_root = Path(temporary) / "attempt-03"
+            with (
+                mock.patch.dict(runner.os.environ, {"CUDA_VISIBLE_DEVICES": ""}),
+                mock.patch.object(runner, "_attempt_path", return_value=attempt_root),
+                mock.patch.object(runner, "_assert_claim_budget") as claim_budget,
+                mock.patch.object(runner.pf, "configure_attempt_root") as configure_root,
+            ):
+                with self.assertRaisesRegex(
+                        runner.Task98ProductionError,
+                        "explicitly list the frozen eight GPU UUIDs"):
+                    runner.preclaim(attempt_id="attempt-03", source_commit="a" * 40)
+            claim_budget.assert_not_called()
+            configure_root.assert_not_called()
+            self.assertFalse(attempt_root.exists())
+
+    def test_preclaim_gpu_visibility_requires_exact_frozen_ordered_uuid_set(self) -> None:
+        expected = ",".join(runner.pf.EXPECTED_GPU_UUIDS)
+        with mock.patch.dict(runner.os.environ, {"CUDA_VISIBLE_DEVICES": expected}):
+            observed = runner._validate_production_gpu_visibility()
+        self.assertEqual(observed["ordered_gpu_uuids"], list(runner.pf.EXPECTED_GPU_UUIDS))
+        self.assertEqual(observed["gpu_count"], 8)
+        self.assertEqual(observed["status"], "PASS")
+
+        wrong_order = ",".join(reversed(runner.pf.EXPECTED_GPU_UUIDS))
+        with mock.patch.dict(runner.os.environ, {"CUDA_VISIBLE_DEVICES": wrong_order}):
+            with self.assertRaisesRegex(
+                    runner.Task98ProductionError,
+                    "differs from the frozen ordered eight-GPU UUID set"):
+                runner._validate_production_gpu_visibility()
+
+    def test_preclaim_gpu_visibility_rejects_missing_duplicate_or_partial_uuid_list(self) -> None:
+        invalid_values = (
+            None,
+            ",".join(runner.pf.EXPECTED_GPU_UUIDS[:-1]),
+            ",".join((*runner.pf.EXPECTED_GPU_UUIDS[:-1], runner.pf.EXPECTED_GPU_UUIDS[0])),
+            ",".join((*runner.pf.EXPECTED_GPU_UUIDS, "")),
+        )
+        for value in invalid_values:
+            with self.subTest(value=value):
+                env_patch = ({"CUDA_VISIBLE_DEVICES": value}
+                             if value is not None else {})
+                with mock.patch.dict(runner.os.environ, env_patch, clear=value is None):
+                    with self.assertRaises(runner.Task98ProductionError):
+                        runner._validate_production_gpu_visibility()
+
     def test_frozen_schedule_is_grouped_by_update_and_task_id_rows(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             manifest_path = Path(temporary) / "schedule.json"

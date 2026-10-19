@@ -1,5 +1,29 @@
 # Task98-PROD preclaim gate
 
+## Latest continuation: attempt-02 sealed; attempt-03 is last
+
+Attempt-02 passed the fresh preclaim and consumed its independent full-chain
+claim. Its SFT completed 34/34 updates and the M2-prime merge receipt was
+created. Before any GRPO stage claim, the GRPO bundle builder rejected the
+controller's inherited empty `CUDA_VISIBLE_DEVICES`. The SFT subprocess had
+its own explicit frozen UUID list, but that child-only setting did not update
+the controller environment later captured by GRPO. The failure receipt is
+`TASK98_TRAIN_CHAIN_FAILURE.json`, SHA256
+`149ef4237fcc6e5a04ee21a9de417c01acdfec2cd17b96e4cf542662b2540859`.
+No GRPO rollout/generation, GRPO update, or evaluation claim/trajectory
+occurred. The claim is consumed permanently; do not resume it.
+
+The attempt-03 candidate addresses only this identified environment handoff:
+the production controller preclaim now requires `CUDA_VISIBLE_DEVICES` to
+exactly match the frozen ordered eight-GPU UUID list, before claim-budget
+checks or path setup, and includes the binding in the preclaim identity so
+the execute-time fresh preclaim must match. The same UUID list will be set on
+the controller invocation. This changes no scientific configuration.
+Attempt-03 is the final permitted full-chain attempt. It remains unauthorized
+until the candidate is committed, reverse-verified, deployed immutably, all
+pinned CPU suites pass, the fresh preclaim passes, and a new independent
+attempt-03 authorization is reverse-verified and installed.
+
 Latest status: attempt-01's genuine preclaim and authorization passed for
 `daff16fe22ecba6daea47ec225c06219375e535e`, but the one-shot SFT startup then
 failed and its claim is permanently consumed. See
