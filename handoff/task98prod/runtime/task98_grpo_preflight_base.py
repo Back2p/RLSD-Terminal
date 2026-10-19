@@ -91,6 +91,17 @@ PYTHONPATH_ENV_ROOTS = [
     SKYRL_GYM_ROOT,
 ]
 
+# Ray adds its bundled ``thirdparty_files`` directory to worker ``sys.path``.
+# Those vendored metadata entries are not installed distributions in the
+# pinned runtime and must not perturb the frozen environment fingerprint.
+# Keep the identity inventory rooted in the venv plus the two intentional
+# editable SkyRL source roots, independent of Ray's worker-only path additions.
+PINNED_PYTHON_DISTRIBUTION_ROOTS = (
+    RUNTIME_ROOT / "venv/lib/python3.12/site-packages",
+    SKYRL_TRAIN_ROOT,
+    SKYRL_GYM_ROOT,
+)
+
 # These are new, non-existing roots.  This script only checks that they remain
 # absent; it does not create them.
 BUNDLE_ROOT = Path("/mnt/data/ywj/task86_grpo_sft_m2_seed17_raychildfix_20261018_bundle")
@@ -289,7 +300,8 @@ def code_tree_inventory(root: Path) -> dict[str, dict[str, Any]]:
 def python_environment_fingerprint() -> dict[str, Any]:
     executable = Path(sys.executable).resolve(strict=True)
     distributions = []
-    for dist in importlib.metadata.distributions():
+    for dist in importlib.metadata.distributions(
+            path=[str(root) for root in PINNED_PYTHON_DISTRIBUTION_ROOTS]):
         name = dist.metadata.get("Name", "")
         if not name:
             continue

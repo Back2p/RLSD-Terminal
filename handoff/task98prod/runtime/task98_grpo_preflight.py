@@ -110,6 +110,17 @@ PYTHONPATH_ENV_ROOTS = [
     SKYRL_GYM_ROOT,
 ]
 
+# Ray adds its bundled ``thirdparty_files`` directory to worker ``sys.path``.
+# Those vendored metadata entries are not installed distributions in the
+# pinned runtime and must not perturb the frozen environment fingerprint.
+# Keep the identity inventory rooted in the venv plus the two intentional
+# editable SkyRL source roots, independent of Ray's worker-only path additions.
+PINNED_PYTHON_DISTRIBUTION_ROOTS = (
+    RUNTIME_ROOT / "venv/lib/python3.12/site-packages",
+    SKYRL_TRAIN_ROOT,
+    SKYRL_GYM_ROOT,
+)
+
 DISK_BASE_RESERVE = 128 * 1024**3
 DISK_EVAL_RESERVE = 80 * 1024**3
 DISK_GUARD = 64 * 1024**3
@@ -277,7 +288,8 @@ def _verify_train_schedule() -> dict[str, Any]:
 def _python_environment() -> dict[str, Any]:
     executable = Path(sys.executable).resolve(strict=True)
     rows = []
-    for dist in importlib.metadata.distributions():
+    for dist in importlib.metadata.distributions(
+            path=[str(root) for root in PINNED_PYTHON_DISTRIBUTION_ROOTS]):
         name = dist.metadata.get("Name", "")
         if not name:
             continue

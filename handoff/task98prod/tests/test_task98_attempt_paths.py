@@ -24,9 +24,64 @@ from task98_provenance import artifact_tree_identity
 import task98_eval_executor as eval_executor
 import task98_real_ray_child_probe as ray_child_probe
 import task98_ray_child_template_hook as ray_child_hook
+import task98_grpo_preflight as task98_preflight
+import task98_grpo_preflight_base as task98_preflight_base
 
 
 class Task98AttemptPathTests(unittest.TestCase):
+    def test_python_runtime_fingerprint_ignores_ray_vendor_paths_but_pins_runtime_roots(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            pinned_roots = (root / "site-packages", root / "skyrl-train", root / "skyrl-gym")
+            ray_vendor = root / "ray-thirdparty"
+
+            def add_distribution(directory: Path, name: str, version: str) -> Path:
+                info = directory / f"{name}-{version}.dist-info"
+                info.mkdir(parents=True)
+                (info / "METADATA").write_text(
+                    f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n\n",
+                    encoding="utf-8",
+                )
+                (info / "RECORD").write_text("", encoding="utf-8")
+                return info
+
+            pinned_metadata = [
+                add_distribution(pinned_roots[0], "torch-fixture", "1.0"),
+                add_distribution(pinned_roots[1], "skyrl-train-fixture", "1.0"),
+                add_distribution(pinned_roots[2], "skyrl-gym-fixture", "1.0"),
+            ]
+            add_distribution(ray_vendor, "ray-vendored-fixture", "9.9")
+
+            with (
+                mock.patch.object(task98_preflight, "PINNED_PYTHON_DISTRIBUTION_ROOTS", pinned_roots),
+                mock.patch.object(task98_preflight_base, "PINNED_PYTHON_DISTRIBUTION_ROOTS", pinned_roots),
+                mock.patch.object(task98_preflight.sys, "path", [*sys.path, str(ray_vendor)]),
+                mock.patch.object(task98_preflight.importlib.metadata, "version", return_value="fixture"),
+            ):
+                primary_before = task98_preflight._python_environment()
+                base_before = task98_preflight_base.python_environment_fingerprint()
+                (pinned_metadata[0] / "METADATA").write_text(
+                    "Metadata-Version: 2.1\nName: torch-fixture\nVersion: 1.1\n\n",
+                    encoding="utf-8",
+                )
+                primary_after = task98_preflight._python_environment()
+                base_after = task98_preflight_base.python_environment_fingerprint()
+
+            self.assertEqual(primary_before["distribution_count"], 3)
+            self.assertEqual(base_before["distribution_count"], 3)
+            self.assertEqual(
+                primary_before["distribution_fingerprint_sha256"],
+                base_before["distribution_fingerprint_sha256"],
+            )
+            self.assertNotEqual(
+                primary_before["distribution_fingerprint_sha256"],
+                primary_after["distribution_fingerprint_sha256"],
+            )
+            self.assertNotEqual(
+                base_before["distribution_fingerprint_sha256"],
+                base_after["distribution_fingerprint_sha256"],
+            )
+
     def test_probe_only_serializes_dynamic_preflight_errors_as_plain_ray_results(self) -> None:
         def entrypoint():
             def run(cfg):
