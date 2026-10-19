@@ -39,7 +39,7 @@ AUTH_STATUS = "TASK95_M2_HINDSIGHT_MODEL_CALL_AUTHORIZED_ISSUE_11"
 TERMIGEN_CLASS = "n20_termigen_adapter:N20TermiGenSkyRLEnv"
 TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 PRODUCTION_PACKAGE_ROOT = pf.BUNDLE_ROOT
-PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation")
+PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v2")
 CLAIM_NAME = "TASK95_H_TRAIN_CLAIM.json"
 TEMPLATE_FIX_PATH = Path(__file__).resolve().with_name("task86_m2_qwen3_template_override.py")
 RAY_CHILD_TEMPLATE_HOOK_PATH = Path(__file__).resolve().with_name("task86_ray_child_template_hook.py")
@@ -114,7 +114,23 @@ HOST_OPTIONAL_ENV_KEYS = (
     "APPTAINER_LIBRARY_PATH",
 )
 STALE_RAY_ENV_KEYS = ("RAY_ADDRESS", "RAY_REDIS_ADDRESS", "RAY_JOB_ID")
-GPU_VISIBILITY_PROBE_SOURCE = r'''import json, os, sys, time
+GPU_UUID_NORMALIZER_SOURCE = r'''import uuid
+
+def normalize_gpu_uuid(value):
+    if isinstance(value, bytes):
+        value = value.decode("ascii", errors="strict")
+    elif isinstance(value, uuid.UUID):
+        value = str(value)
+    if not isinstance(value, str) or not value:
+        raise RuntimeError("PyTorch did not expose a physical CUDA UUID for every visible device")
+    raw = value[4:] if value.startswith("GPU-") else value
+    try:
+        return "GPU-" + str(uuid.UUID(raw))
+    except (ValueError, AttributeError) as exc:
+        raise RuntimeError("PyTorch exposed a malformed physical CUDA UUID: " + repr(value)) from exc
+'''
+
+GPU_VISIBILITY_PROBE_SOURCE = "import json, os, sys, time\n" + GPU_UUID_NORMALIZER_SOURCE + r'''
 import torch
 
 EXPECTED = set(json.loads(os.environ["TASK95_EXPECTED_GPU_UUIDS"]))
@@ -123,11 +139,7 @@ def device_uuids():
     values = []
     for index in range(torch.cuda.device_count()):
         value = getattr(torch.cuda.get_device_properties(index), "uuid", None)
-        if isinstance(value, bytes):
-            value = value.decode("ascii", errors="strict")
-        if not isinstance(value, str) or not value:
-            raise RuntimeError("PyTorch did not expose a physical UUID for every visible CUDA device")
-        values.append(value)
+        values.append(normalize_gpu_uuid(value))
     return values
 
 def inspect_devices():
@@ -150,16 +162,22 @@ def main():
     try:
         @ray.remote(num_gpus=8)
         def child_probe(expected):
-            import os, sys, torch
+            import os, sys, torch, uuid
             torch.cuda.init()
             uuids = []
             for index in range(torch.cuda.device_count()):
                 value = getattr(torch.cuda.get_device_properties(index), "uuid", None)
                 if isinstance(value, bytes):
                     value = value.decode("ascii", errors="strict")
+                elif isinstance(value, uuid.UUID):
+                    value = str(value)
                 if not isinstance(value, str) or not value:
                     raise RuntimeError("Ray child lacks physical CUDA UUID evidence")
-                uuids.append(value)
+                raw = value[4:] if value.startswith("GPU-") else value
+                try:
+                    uuids.append("GPU-" + str(uuid.UUID(raw)))
+                except (ValueError, AttributeError) as exc:
+                    raise RuntimeError("Ray child exposed malformed physical CUDA UUID: " + repr(value)) from exc
             forbidden = any(name == "transformers" or name.startswith("transformers.")
                 or name == "vllm" or name.startswith("vllm.") for name in sys.modules)
             result = {"count": torch.cuda.device_count(), "uuids": uuids,
@@ -1818,7 +1836,7 @@ def _write_prepared_bundle(bundle_root: Path) -> dict[str, Any]:
     # Snapshot before run_remote_preflight deliberately masks CUDA for its
     # model-free entrypoint validation. Never seal that temporary mask.
     host_snapshot = snapshot_host_environment(dict(os.environ))
-    preflight = pf.run_remote_preflight()
+    preflight = pf.run_remote_preflight(prepared_bundle_root=bundle_root)
     _frozen, execution, base = pf.verify_frozen_inputs()
     config, _changes = pf.operational_overlay(base)
     pf.validate_scientific_fields(config, execution)

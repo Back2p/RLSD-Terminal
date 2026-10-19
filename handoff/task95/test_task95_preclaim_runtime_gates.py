@@ -12,6 +12,34 @@ import task95_h_runner as runner
 
 
 class Task95PreclaimRuntimeGateTests(unittest.TestCase):
+    def test_gpu_uuid_normalizer_accepts_torch_uuid_bytes_and_nvidia_string(self):
+        import uuid
+
+        expected = "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+        namespace = {}
+        exec(runner.GPU_UUID_NORMALIZER_SOURCE, namespace)
+        normalize = namespace["normalize_gpu_uuid"]
+        variants = (
+            uuid.UUID("76a1c4d1-4f62-4d52-081d-0d3406025924"),
+            b"GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "76a1c4d1-4f62-4d52-081d-0d3406025924",
+            expected,
+        )
+        for variant in variants:
+            with self.subTest(variant=variant):
+                self.assertEqual(normalize(variant), expected)
+        self.assertIn("normalize_gpu_uuid(value)", runner.GPU_VISIBILITY_PROBE_SOURCE)
+        self.assertIn("isinstance(value, uuid.UUID)", runner.GPU_VISIBILITY_PROBE_SOURCE)
+
+    def test_gpu_uuid_normalizer_rejects_malformed_physical_uuid(self):
+        namespace = {}
+        exec(runner.GPU_UUID_NORMALIZER_SOURCE, namespace)
+        with self.assertRaisesRegex(RuntimeError, "malformed physical CUDA UUID"):
+            namespace["normalize_gpu_uuid"]("GPU-not-a-uuid")
+
+    def test_generated_gpu_visibility_probe_is_valid_python(self):
+        compile(runner.GPU_VISIBILITY_PROBE_SOURCE, "task95_gpu_visibility_probe", "exec")
+
     def test_task16_model_inventory_excludes_only_root_cache_and_binds_payload(self):
         with tempfile.TemporaryDirectory() as temp_root:
             root = Path(temp_root) / "critic"
