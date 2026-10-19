@@ -15,7 +15,9 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -268,6 +270,31 @@ def _customize_preflight(module: Any, preflight: dict[str, Any]) -> dict[str, An
     return result
 
 
+def _probe_production_python_gpu_visibility() -> dict[str, Any]:
+    probe_code = (
+        "import json,os,sys,torch; "
+        "print(json.dumps({'python':sys.executable,'cuda_visible_devices':os.environ.get('CUDA_VISIBLE_DEVICES','<unset>'),"
+        "'cuda_available':torch.cuda.is_available(),'device_count':torch.cuda.device_count(),"
+        "'cuda_initialized':torch.cuda.is_initialized()}))"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", probe_code], capture_output=True, text=True,
+        timeout=30, check=False, env=os.environ.copy(),
+    )
+    if completed.returncode != 0:
+        raise Task96EvalError(f"production Python GPU visibility probe failed: {completed.stderr[-2000:]}")
+    try:
+        result = json.loads(completed.stdout.strip().splitlines()[-1])
+    except Exception as exc:
+        raise Task96EvalError("production Python GPU visibility probe returned invalid JSON") from exc
+    visible = result.get("cuda_visible_devices")
+    if visible == "" or result.get("cuda_available") is not True or int(result.get("device_count", 0)) < 4:
+        raise Task96EvalError(f"evaluator Python cannot see the required four GPUs: {result}")
+    if result.get("cuda_initialized") is not False:
+        raise Task96EvalError(f"model-free visibility probe unexpectedly initialized CUDA: {result}")
+    return result
+
+
 def _configure_core(module: Any, core: Any, preflight: dict[str, Any], resources: dict[str, Any]) -> dict[str, Any]:
     training = preflight["training_evidence"]
     model = preflight["model"]
@@ -396,6 +423,7 @@ def mode_preflight() -> None:
     if sha256_file(module.FROZEN_EVAL_MANIFEST) != EXPECTED_MANIFEST_SHA256:
         raise Task96EvalError("frozen Task86 DEV40 manifest SHA256 changed")
     preflight = _customize_preflight(module, preflight)
+    preflight["production_python_gpu_visibility"] = _probe_production_python_gpu_visibility()
     preflight["free_bytes"] = resources["disk_free_bytes"]
     preflight["resource_snapshot"] = resources
     preflight["resource_snapshot_sha256"] = canonical_sha(resources)
@@ -420,6 +448,7 @@ def mode_preflight() -> None:
         "training_core_guard_attestation_sha256": core_gate_sha,
         "model_tree_sha256": preflight["model"]["tree_sha256"],
         "model_config_sha256": preflight["model"]["config_sha256"],
+        "production_python_gpu_visibility_sha256": canonical_sha(preflight["production_python_gpu_visibility"]),
         "parent_training_claim_sha256": preflight["training_evidence"]["training_claim_sha256"],
         "parent_training_updates": 5,
         "max_trajectories": 40,
@@ -469,6 +498,7 @@ def mode_launch() -> None:
 
     fresh, resources, core, manifest, split, rows = module.collect_gates(include_parameter_delta=False)
     fresh = _customize_preflight(module, fresh)
+    fresh["production_python_gpu_visibility"] = _probe_production_python_gpu_visibility()
     fresh["model"]["parameter_delta_bf16"] = recorded["model"]["parameter_delta_bf16"]
     for key in ("resource_snapshot_sha256", "resource_snapshot_file_sha256", "free_bytes", "disk_reservation_bytes", "disk_guard_bytes", "projected_free_after_reservation_bytes", "preflight_sha256"):
         fresh[key] = recorded[key]
@@ -482,6 +512,9 @@ def mode_launch() -> None:
         raise Task96EvalError("fresh Task96 eval RAM reserve failed")
     if sha256_file(module.FROZEN_EVAL_MANIFEST) != EXPECTED_MANIFEST_SHA256:
         raise Task96EvalError("Task86 frozen DEV manifest changed immediately before claim")
+    resources = module._load_harness()._resource_snapshot()
+    if resources["disk_free_bytes"] < DISK_RESERVATION_BYTES + DISK_GUARD_BYTES or len(resources.get("gpus", [])) != 8 or any(g["memory_used_mib"] != 0 for g in resources["gpus"]) or resources.get("compute_pids"):
+        raise Task96EvalError("final pre-claim resource snapshot failed")
     if RUN_ROOT.exists() or CLAIM_PATH.exists() or CLAIM_PATH.is_symlink():
         raise Task96EvalError("Task96 eval claim/run root already exists; no retry or resume")
 
