@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,14 +23,16 @@ from task98_sft_runtime import (
     Task98ActionCollator, Task98ActionDataset, build_task98_training_dataset,
     make_resolved_training_plan, make_task98_trainer,
 )
+import task98_identity as task98_identity_module
+import task98_provenance as task98_provenance_module
 from task98_identity import (
     DATASET_SHA256, MANIFEST_SHA256, M0_CONFIG_SHA256, M0_RECEIPT_SHA256,
-    M0_TREE_SHA256, canonical_sha, validate_task98_sft_config,
+    M0_TREE_SHA256, canonical_sha, sha256_file, validate_task98_sft_config,
 )
 from task98_provenance import (
     MERGE_COMPLETE, SFT_COMPLETE, TREE_HASH_ALGORITHM,
     artifact_tree_identity, build_m2prime_receipt, validate_grpo_initializer,
-    validate_grpo_completion_receipt,
+    validate_grpo_completion_receipt, validate_evaluation_model_binding,
 )
 from task98_orchestrator import Task98Orchestrator
 from task98_eval_adapter import (
@@ -38,7 +41,7 @@ from task98_eval_adapter import (
     EVALUATOR_RESERVE_BYTES, EXPECTED_CHAIN_EXPORT_BYTES,
     PREFLIGHT_MAX_AGE_SECONDS, build_evaluation_plan, build_resource_preflight,
     extract_core_source_guard, extract_effective_guard_from_adapter,
-    persist_preflight, validate_persisted_preflight,
+    persist_preflight, validate_evaluation_plan, validate_persisted_preflight,
 )
 import task98_eval_adapter as eval_adapter
 
@@ -49,6 +52,16 @@ TASK98_SFT_CONFIG = TASK98R_RUNTIME.parent / "config/task98_sft_config.json"
 TASK86_SFT_RUNNER = Path(os.environ.get(
     "TASK86_SFT_RUNNER",
     "/mnt/data/ywj/task86_sft_grpo_20261018/scripts/handoff/task86/recovery03/task86_train_sft_recovery03.py",
+))
+FROZEN_M0_ROOT = Path(os.environ.get(
+    "TASK98_M0_ROOT",
+    "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/"
+    "sft_candidate1_qwen3_8b_merged_seed17",
+))
+FROZEN_M0_RECEIPT = Path(os.environ.get(
+    "TASK98_M0_RECEIPT",
+    "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/"
+    "TASK83_MERGE_RECOVERY_RECEIPT_V2.json",
 ))
 
 
@@ -382,6 +395,166 @@ class Task98RProductionIntegrationTests(unittest.TestCase):
         }
         validate_grpo_completion_receipt(grpo)
         return grpo, m2prime
+
+    def _synthetic_m0(self):
+        tmp = tempfile.TemporaryDirectory(prefix="task98r-synthetic-m0-")
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name) / "frozen-m0"
+        root.mkdir()
+        fixture_config = TASK98R_RUNTIME.parent / "tests/fixtures/m0_qwen3_config.json"
+        config_bytes = fixture_config.read_bytes().rstrip(b"\n")
+        names = [
+            "config.json", "added_tokens.json", "chat_template.jinja",
+            "generation_config.json", "merges.txt",
+            "model-00001-of-00004.safetensors", "model-00002-of-00004.safetensors",
+            "model-00003-of-00004.safetensors", "model-00004-of-00004.safetensors",
+            "model.safetensors.index.json", "special_tokens_map.json", "tokenizer.json",
+            "tokenizer_config.json", "vocab.json",
+        ]
+        rows = []
+        for index, name in enumerate(names):
+            payload = config_bytes if name == "config.json" else f"synthetic-m0-{index}".encode()
+            path = root / name
+            path.write_bytes(payload)
+            rows.append({
+                "path": name,
+                "size_bytes": len(payload),
+                "sha256": hashlib.sha256(payload).hexdigest(),
+            })
+        tree_sha = canonical_sha(rows)
+        receipt_path = Path(tmp.name) / "m0-receipt.json"
+        receipt = {
+            "status": "RECOVERED_BY_POSTEXPORT_VALIDATION",
+            "final_path": str(root.resolve()),
+            "final_tree_inventory_sha256": tree_sha,
+            "final_files": rows,
+        }
+        receipt_path.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n",
+                                encoding="utf-8")
+        config_path = root / "config.json"
+        return {
+            "root": root,
+            "receipt_path": receipt_path,
+            "config_path": config_path,
+            "tree_sha256": tree_sha,
+            "receipt_sha256": sha256_file(receipt_path),
+            "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
+        }
+
+    @staticmethod
+    def _patch_synthetic_m0_constants(m0):
+        from contextlib import ExitStack
+        stack = ExitStack()
+        for module in (task98_identity_module, task98_provenance_module):
+            stack.enter_context(patch.object(module, "M0_TREE_SHA256", m0["tree_sha256"]))
+            stack.enter_context(patch.object(module, "M0_RECEIPT_SHA256", m0["receipt_sha256"]))
+            stack.enter_context(patch.object(module, "M0_CONFIG_SHA256", m0["config_sha256"]))
+        return stack
+
+    def _validate_m0_binding(self, m0, *, root=None, receipt_path=None, config_path=None):
+        root = Path(root or m0["root"])
+        return validate_evaluation_model_binding(
+            model_role="M0",
+            model_root=str(root.resolve(strict=False)),
+            model_tree_sha256=m0["tree_sha256"],
+            model_config_sha256=m0["config_sha256"],
+            model_receipt_sha256=m0["receipt_sha256"],
+            grpo_identity={},
+            model_receipt_path=Path(receipt_path or m0["receipt_path"]),
+            model_config_path=Path(config_path or m0["config_path"]),
+        )
+
+    def test_eval_plan_binds_and_revalidates_m0_receipt_config_and_root(self):
+        m0 = self._synthetic_m0()
+        # Keep this test focused on M0 path propagation; GRPO receipt validation
+        # has separate unmocked transition tests above.
+        grpo = {"status": "synthetic-GRPO-receipt-for-M0-plan-path-test"}
+        with self._patch_synthetic_m0_constants(m0), patch.object(
+                task98_provenance_module, "validate_grpo_completion_receipt", return_value={}):
+            self._validate_m0_binding(m0)
+            free = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 1000
+            identity = {
+                "manifest_sha256": DEV40_MANIFEST_SHA256,
+                "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
+                "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
+            }
+            with tempfile.TemporaryDirectory(prefix="task98r-m0-plan-") as tmp:
+                root = Path(tmp)
+                path, digest, _ = self._persist_eval_preflight(root, free=free)
+                args = {
+                    "model_role": "M0",
+                    "model_root": str(m0["root"].resolve()),
+                    "model_tree_sha256": m0["tree_sha256"],
+                    "model_config_sha256": m0["config_sha256"],
+                    "model_receipt_sha256": m0["receipt_sha256"],
+                    "dev_identity": identity,
+                    "preflight_path": path,
+                    "evaluation_output_root": root / "dev40-output",
+                    "expected_preflight_sha256": digest,
+                    "previous_grpo_receipt": grpo,
+                    "model_receipt_path": m0["receipt_path"],
+                    "model_config_path": m0["config_path"],
+                }
+                with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                    plan = build_evaluation_plan(**args)
+                    self.assertEqual(plan["model_receipt_path"], str(m0["receipt_path"].resolve()))
+                    self.assertEqual(plan["model_config_path"], str(m0["config_path"].resolve()))
+                    validate_evaluation_plan(plan, previous_grpo_receipt=grpo)
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_READY", self._eval_ready_receipt(plan),
+                        previous_receipt=grpo)
+                    wrong_root_plan = dict(
+                        plan, model_root=str((m0["root"].parent / "missing-m0").resolve()))
+                    with self.assertRaises(ValueError):
+                        validate_evaluation_plan(wrong_root_plan, previous_grpo_receipt=grpo)
+
+    def test_m0_evaluation_binding_rejects_nonexistent_model_directory(self):
+        m0 = self._synthetic_m0()
+        with self._patch_synthetic_m0_constants(m0):
+            with self.assertRaises(ValueError):
+                self._validate_m0_binding(m0, root=m0["root"].parent / "missing-m0")
+
+    def test_m0_evaluation_binding_rejects_changed_weight_file(self):
+        m0 = self._synthetic_m0()
+        with self._patch_synthetic_m0_constants(m0):
+            (m0["root"] / "model-00001-of-00004.safetensors").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                self._validate_m0_binding(m0)
+
+    def test_m0_evaluation_binding_rejects_config_outside_frozen_tree(self):
+        m0 = self._synthetic_m0()
+        with self._patch_synthetic_m0_constants(m0):
+            wrong_config = m0["root"].parent / "wrong-config.json"
+            wrong_config.write_bytes(m0["config_path"].read_bytes())
+            with self.assertRaises(ValueError):
+                self._validate_m0_binding(m0, config_path=wrong_config)
+
+    def test_m0_evaluation_binding_rejects_mismatched_receipt(self):
+        m0 = self._synthetic_m0()
+        with self._patch_synthetic_m0_constants(m0):
+            other_receipt = m0["receipt_path"].parent / "other-receipt.json"
+            other_receipt.write_text("{}\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                self._validate_m0_binding(m0, receipt_path=other_receipt)
+
+    @unittest.skipUnless(FROZEN_M0_ROOT.is_dir() and FROZEN_M0_RECEIPT.is_file(),
+                         "frozen M0 artifact is available only on lh4090-node031")
+    def test_actual_frozen_m0_passes_evaluation_identity_binding(self):
+        model_root = FROZEN_M0_ROOT.resolve()
+        receipt_path = FROZEN_M0_RECEIPT.resolve()
+        config_path = model_root / "config.json"
+        from task98_identity import verify_m0_tree
+        actual = verify_m0_tree(model_root, receipt_path, config_path)
+        self.assertEqual(actual["file_count"], 14)
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        self.assertEqual(receipt.get("final_path"), str(model_root))
+        validate_evaluation_model_binding(
+            model_role="M0", model_root=str(model_root),
+            model_tree_sha256=actual["model_tree_sha256"],
+            model_config_sha256=actual["config_sha256"],
+            model_receipt_sha256=actual["receipt_sha256"], grpo_identity={},
+            model_receipt_path=receipt_path, model_config_path=config_path,
+        )
 
     def test_synthetic_m2prime_receipt_and_grpo_initializer_chain(self):
         sft, merge, receipt = self._synthetic_receipts()

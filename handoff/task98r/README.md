@@ -6,7 +6,7 @@ This is an isolated CPU-only, **component-level** Task98 integration candidate b
 - `runtime/`, `config/`, `tests/`: candidate Task98-R integration code and regression coverage.
 - `evidence/`: copied server-generated test logs/preflight attestations and the 2026-10-20 CPU remediation records; hashes are listed in `SHA256SUMS.txt`.
 
-The 2026-10-20 review fixes harden frozen export/reserve budgets, persisted-preflight validation, target-filesystem binding, evaluation-plan binding, and the `EVAL_READY` transition. The latest 23 Task98-R tests and 4 Task98 regressions pass in the server's pinned CPU-capable Python environment with `CUDA_VISIBLE_DEVICES=""`.
+The 2026-10-20 review fixes harden frozen export/reserve budgets, persisted-preflight validation, target-filesystem binding, M0's on-disk identity, evaluation-plan binding, and the `EVAL_READY` transition. The latest 29 Task98-R tests and 4 Task98 regressions pass in the server's pinned CPU-capable Python environment with `CUDA_VISIBLE_DEVICES=""`.
 
 The new preflight/plan schema is v2. The older `task98r_eval_resource_preflight_20261020_final2.json` is retained as historical v1 evidence and is intentionally not accepted by the v2 validator.
 

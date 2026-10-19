@@ -12,7 +12,7 @@ from typing import Any, Mapping
 
 from task98_identity import (
     DATASET_SHA256, MANIFEST_SHA256, M0_CONFIG_SHA256, M0_RECEIPT_SHA256,
-    M0_TREE_SHA256, sha256_file,
+    M0_TREE_SHA256, sha256_file, verify_m0_tree,
 )
 
 SFT_COMPLETE = "TASK98_SFT_COMPLETE"
@@ -257,7 +257,9 @@ def validate_grpo_completion_receipt(receipt: Mapping[str, Any]) -> dict[str, An
 def validate_evaluation_model_binding(*, model_role: str, model_root: str,
                                       model_tree_sha256: str, model_config_sha256: str,
                                       model_receipt_sha256: str,
-                                      grpo_identity: Mapping[str, Any]) -> None:
+                                      grpo_identity: Mapping[str, Any],
+                                      model_receipt_path: Path | None = None,
+                                      model_config_path: Path | None = None) -> None:
     """Bind an evaluation target to a known predecessor/model receipt identity."""
     root = Path(model_root)
     if not root.is_absolute() or str(root.resolve(strict=False)) != model_root:
@@ -272,7 +274,26 @@ def validate_evaluation_model_binding(*, model_role: str, model_root: str,
 
     if model_role == "M0":
         expected = (M0_TREE_SHA256, M0_CONFIG_SHA256, M0_RECEIPT_SHA256)
+        if model_receipt_path is None or model_config_path is None:
+            raise ValueError("Task98 M0 evaluation requires its real receipt and config paths")
+        receipt_path = Path(model_receipt_path)
+        config_path = Path(model_config_path)
+        for label, path in (("receipt", receipt_path), ("config", config_path)):
+            if (not path.is_absolute() or path.is_symlink() or not path.is_file()
+                    or str(path.resolve()) != str(path)):
+                raise ValueError(f"Task98 M0 {label} path must be an absolute canonical regular file")
+        actual_m0 = verify_m0_tree(root, receipt_path, config_path)
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if receipt.get("final_path") != str(root.resolve()):
+            raise ValueError("Task98 M0 receipt final path differs from the evaluated model root")
+        if model_root != str(root.resolve()):
+            raise ValueError("Task98 M0 evaluation root differs from the verified frozen M0 root")
+        if (actual_m0["model_tree_sha256"], actual_m0["config_sha256"],
+                actual_m0["receipt_sha256"]) != expected:
+            raise ValueError("Task98 M0 on-disk files differ from the frozen model identity")
     elif model_role == "TASK98_M2_PRIME":
+        if model_receipt_path is not None or model_config_path is not None:
+            raise ValueError("Task98 M2' identity uses its verified GRPO predecessor receipt, not M0 paths")
         initializer = grpo_identity["initializer"]
         expected = (
             str(initializer["model_tree_sha256"]),
@@ -282,6 +303,8 @@ def validate_evaluation_model_binding(*, model_role: str, model_root: str,
         if model_root != str(Path(str(initializer["model_root"])).resolve()):
             raise ValueError("Task98 evaluation M2' root differs from the GRPO initializer")
     elif model_role == "TASK98_GRPO_FINAL":
+        if model_receipt_path is not None or model_config_path is not None:
+            raise ValueError("Task98 GRPO final identity uses its completion receipt, not M0 paths")
         final_model = grpo_identity["final_model_identity"]
         expected = (
             str(final_model["model_tree_sha256"]),

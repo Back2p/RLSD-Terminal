@@ -368,7 +368,9 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
                           model_receipt_sha256: str, dev_identity: Mapping[str, Any],
                           preflight_path: Path, evaluation_output_root: Path,
                           expected_preflight_sha256: str,
-                          previous_grpo_receipt: Mapping[str, Any]) -> dict[str, Any]:
+                          previous_grpo_receipt: Mapping[str, Any],
+                          model_receipt_path: Path | None = None,
+                          model_config_path: Path | None = None) -> dict[str, Any]:
     from task98_identity import canonical_sha
     from task98_provenance import (
         validate_evaluation_model_binding, validate_grpo_completion_receipt,
@@ -384,6 +386,8 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
         model_config_sha256=model_config_sha256,
         model_receipt_sha256=model_receipt_sha256,
         grpo_identity=grpo_identity,
+        model_receipt_path=model_receipt_path,
+        model_config_path=model_config_path,
     )
     if (dev_identity.get("manifest_sha256") != DEV40_MANIFEST_SHA256
             or dev_identity.get("evaluator_core_sha256") != EVALUATOR_CORE_SHA256
@@ -413,6 +417,10 @@ def build_evaluation_plan(*, model_role: str, model_root: str,
         "model_tree_sha256": model_tree_sha256,
         "model_config_sha256": model_config_sha256,
         "model_receipt_sha256": model_receipt_sha256,
+        "model_receipt_path": (str(Path(model_receipt_path).resolve())
+                                if model_receipt_path is not None else None),
+        "model_config_path": (str(Path(model_config_path).resolve())
+                              if model_config_path is not None else None),
         "dev40_manifest_sha256": DEV40_MANIFEST_SHA256,
         "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
         "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
@@ -459,6 +467,10 @@ def validate_evaluation_plan(plan: Mapping[str, Any], *,
         model_config_sha256=str(plan.get("model_config_sha256", "")),
         model_receipt_sha256=str(plan.get("model_receipt_sha256", "")),
         grpo_identity=grpo_identity,
+        model_receipt_path=(Path(str(plan["model_receipt_path"]))
+                            if plan.get("model_receipt_path") is not None else None),
+        model_config_path=(Path(str(plan["model_config_path"]))
+                           if plan.get("model_config_path") is not None else None),
     )
     preflight_path = Path(str(plan.get("resource_preflight_path", "")))
     output_root = Path(str(plan.get("evaluation_output_root", "")))

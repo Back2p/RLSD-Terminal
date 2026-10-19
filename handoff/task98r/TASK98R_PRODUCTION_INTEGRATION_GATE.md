@@ -1,6 +1,6 @@
 # Task98-R：生产入口集成门禁报告
 
-**最新裁定：`COMPONENT_LEVEL_ONLY / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的两轮窄修复已将 DEV40 磁盘预算、目标输出文件系统、持久化 preflight、前序 GRPO/模型身份和 `EVAL_READY` 转换设为 fail-closed；服务器 CPU 回归 **27/27 PASS**。Task98-R 仍是组件级接口验证，不是完整生产 SFT→merge→GRPO→DEV40 执行链。CLI 仍只有 `preflight`/`qualify`，没有训练或评估 dispatch。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
+**最新裁定：`COMPONENT_LEVEL_ONLY / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的三轮窄修复已将 DEV40 磁盘预算、目标输出文件系统、M0 实际文件身份、持久化 preflight、前序 GRPO/模型身份和 `EVAL_READY` 转换设为 fail-closed；服务器 CPU 回归 **33/33 PASS**。Task98-R 仍是组件级接口验证，不是完整生产 SFT→merge→GRPO→DEV40 执行链。CLI 仍只有 `preflight`/`qualify`，没有训练或评估 dispatch。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
 
 此前已验收的 Dataset、分片、Collator、真实 Transformers `Trainer` 数据加载器及候选 Action-only loss CPU 证据继续保留；本轮没有重复或推翻这些成果。
 
@@ -48,11 +48,13 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 
 评估计划升级为 v2，并绑定模型角色/目录/权重树/配置/模型回执摘要、前序 GRPO 回执摘要、DEV40 与 evaluator 身份、持久化 preflight 以及目标文件系统。`EVAL_READY` 必须收到前序 GRPO 回执和完整评估计划，验证 GRPO 完成状态、精确 5 次更新/80 条 rollout、M2′ initializer 链、GRPO final 文件树与配置，并校验计划摘要及其模型身份；计划中的 optimizer/generation 必须为零且 dispatch 仍为 false。该适配器仍只生成/验证计划，不 dispatch。SHA256 是本地完整性和绑定证据，不是数字签名；有权重写全部本地回执的主体仍可伪造整体证据，本轮不声称解决签名身份认证。
 
+**本轮 M0 身份补强：**当计划角色为 `M0` 时，必须显式绑定绝对、规范化的 `model_root`、真实 receipt 文件路径和模型内 `config.json` 路径。计划生成及 `EVAL_READY` 均调用 `verify_m0_tree()`，重新核对冻结 receipt SHA、receipt 声明的 `final_path`、14 个文件的路径/大小/逐文件 SHA、冻结 tree SHA，以及配置文件必须属于该目录且配置 SHA 正确。计划保存 receipt/config 路径；单独提供三个冻结 SHA 已不够。M2′ 与 GRPO final 继续通过其既有 GRPO predecessor/最终模型树合同校验，不接受 M0 专用路径字段。
+
 最终预检：可用 `747,531,776,000` bytes；预留 `137,438,953,472` bytes；预计保留两个完整模型导出 `32,794,865,824` bytes；投影剩余 `577,297,956,704` bytes；effective guard `68,719,476,736` bytes。此为本次资格快照，不可替代未来运行前刷新。
 
 ## 5. 测试及服务器快照
 
-以下是 `549733b7` 首次 Task98-R 提交时的历史快照；本次修订后的最新测试结果见第 8 节。
+以下是 `549733b7` 首次 Task98-R 提交时的历史快照；后续修订测试结果见第 8、9、11 节。
 
 - 新 Task98-R 集成测试：**16/16 PASS**，16.367 s，使用实际 Task86 overlay；日志 SHA256 `dc4ac0de881a2cd1d2ea3649a45707aa632632a3c52e5cb36d688d14e7e68bdf`。
 - 原 Task98 CPU 回归：**4/4 PASS**，1.806 s，同一 pinned 环境；日志见 evidence 目录。
@@ -101,7 +103,17 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 | `config/task98_sft_config.json` | `e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a` |
 | `runtime/task98_entrypoint.py` | `91fc98c18a41414f88d30408cdd3099a1ae259a42c479acb8229c472fc93a86f` |
 | `runtime/task98_sft_runtime.py` | `358c3105f9a85d6d29faa7f962f46745aba3e01f1110e4448095d7d836871e12` |
-| `runtime/task98_provenance.py` | `34f6618fc0224e112761b68261b580f54cae2ff3d5042a2b2a5ca173ebcf8e46` |
+| `runtime/task98_provenance.py` | `880ee6723861b94ab0fa063db526b04cb3df53e93977ca7c97f6f63f460f289c` |
 | `runtime/task98_orchestrator.py` | `182086657a207d20fc8144898b5ea807ce13e2fb6f2f17f4cbe04d6c6e9706cf` |
-| `runtime/task98_eval_adapter.py` | `254fb97c1d4781c24bd799da10d488e1017a19d83d7d7f20b7e83aff3752e8c8` |
-| `tests/test_task98r_production_integration.py` | `2203435036e942248a59354829cb8fbefd7da3f371e6109e118b60efaf143dfb` |
+| `runtime/task98_eval_adapter.py` | `ad0c3ac5509eaddb94cc30a8621dea7dfa020161b705a5d1ac806da1c20c3d6a` |
+| `tests/test_task98r_production_integration.py` | `4ce80925968c49f945393b9a9f0e610ee198521ec2d2e30c8b326d12d212c9d4` |
+
+## 11. 2026-10-20 M0 评估身份绑定修复
+
+最新只读复测证据见 `evidence/TASK98R_M0_MODEL_IDENTITY_TEST_RESULTS.md`。M0 评估绑定现在必须提供实际冻结模型目录、冻结 merge receipt 和目录内 `config.json`；`build_evaluation_plan()` 将规范化 receipt/config 路径写入计划，计划校验与 `EVAL_READY` 再次调用 `verify_m0_tree()`。该验证重新核对 receipt SHA、receipt 的 `final_path`、14 个文件的路径/大小/SHA、tree SHA 与 config SHA。不存在目录、替换权重、错绑 config 或 receipt 均有负向测试。M2′ 与 GRPO final 的绑定路径不变。
+
+在 `lh4090-node031` 固定 Python 3.12.14 环境中，Task98-R **29/29 PASS（42.520 s）**，原 Task98 回归 **4/4 PASS（1.795 s）**，合计 **33/33 PASS（44.315 s）**；`CUDA_VISIBLE_DEVICES` 为空。新增实际 M0 测试只读取冻结导出并验证 14/14 文件身份，没有加载模型。当前候选 SHA 见第 10 节及 `SHA256SUMS.txt`。
+
+有一次早期测试装配运行因合成 GRPO receipt 构造时继承了合成 M0 的 monkeypatch 而报错；修正为仅隔离该测试中与路径无关的 GRPO receipt 验证后，最终完整复测 29/29 与 4/4 均通过。该测试夹具问题没有触发生产模型路径、GPU 或 claim。
+
+**裁决不变：**此修复补齐 M0 文件身份门禁，不交付完整生产 SFT→merge→GRPO→DEV40 runner。`NO_GO / NOT AUTHORIZED` 继续适用；没有创建 claim、加载生产模型、训练、merge、GRPO 或评估。
