@@ -1,6 +1,38 @@
 # Task98-PROD autonomous handoff
 
-## Current authoritative continuation (2026-10-20)
+## Final authoritative status (2026-10-20)
+
+Task98-PROD is closed for the currently authorized work. Attempts 01, 02,
+and 03 have consumed the complete three-claim budget. The requested full
+M0 -> expanded SFT -> M2-prime -> GRPO5U/80 -> DEV40 chain did not complete.
+Do not resume attempt-03, manually continue its merge, use its adapter as a
+new run, create a fourth claim, or start evaluation. There is no Task98 DEV40
+score; the result is `NOT EVALUATED`, not 0/40.
+
+Attempt-03 did complete its SFT stage: 34/34 Trainer updates, 34 underlying
+AdamW post-step applies on each rank 0-7, 265 positive Action examples, 7
+zero-gradient padding rows, 26,654 real Action tokens, all eight rank digests
+changed, and a valid adapter receipt/tree. It failed before merge staging
+because the controller retained the exact eight-UUID `CUDA_VISIBLE_DEVICES`
+required by the following GRPO stage while the in-process CPU merge executor
+requires that variable to be empty. Failure receipt SHA256:
+`f70b66b65e7ac4268eaeffb5e636ad92ca4f5efd72f40690df5e051694b95a4d`.
+SFT receipt SHA256:
+`311ca846daec7b78793c29f3d471c464c77cb1d2122807f0af53be5f93f07fc8`.
+
+Post-exit snapshot at 2026-10-19T23:19:08Z: no Task98/Ray/torchrun worker;
+all eight GPUs 0 MiB; `/mnt/data/ywj` free 730,210,590,720 bytes; RAM
+available 526,296,768,512 bytes. No other user's processes or containers were
+touched, and no cleanup was performed.
+
+The confirmed causal analysis, raw evidence paths, and a non-authorizing
+future repair direction are recorded in
+`evidence/TASK98_PROD_ATTEMPT03_MERGE_ENV_FAILURE_RCA.md`; concise final
+status and scientific interpretation are in `TASK98_PROD_FINAL_CLOSEOUT.md`.
+Any future production run requires a separate Supervisor decision that
+changes the exhausted claim budget. Preserve all three attempts unchanged.
+
+## Prior attempt-03 prelaunch handoff (historical; superseded below)
 
 Attempt-01 and attempt-02 are consumed and permanently sealed. Attempt-01
 failed during SFT Trainer startup before a training batch. Attempt-02 completed
@@ -49,7 +81,7 @@ most three independent full-chain training claims (initial plus two
 evidence-backed engineering replacements) and at most two full evaluation
 claims (one technical replacement only after a sealed evaluation failure).
 
-## Latest continuation state (2026-10-20; supersedes older status below)
+## Historical attempt-01 failure and attempt-02 recovery (superseded by final status above)
 
 The genuine preclaim and canonical authorization for commit
 `daff16fe22ecba6daea47ec225c06219375e535e` passed, were reverse-verified, and
@@ -146,7 +178,7 @@ experiment root and candidate source roots were absent at this check. This is
 a time-stamped snapshot only; refresh before each actual gate and launch.
 No container was inspected or modified.
 
-## Current actions from the SFT-hook repair
+## Historical actions from the SFT-hook repair (completed; superseded)
 
 1. Run local tests, syntax checks, and diff checks for the SFT hook repair;
    update package SHA256 inventory and the attempt-01 incident note.

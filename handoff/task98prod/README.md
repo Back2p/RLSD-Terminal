@@ -1,6 +1,20 @@
 # Task98-PROD handoff
 
-## Latest continuation state: attempt-02 sealed; attempt-03 is the final permitted chain
+## Final state: Task98-PROD claim budget exhausted; no full result
+
+Attempts 01–03 consumed the complete training-claim allowance. Attempt-03
+completed SFT (34/34 updates) but failed before CPU merge staging because the
+controller's required eight-GPU visibility conflicted with the merge
+executor's empty-visibility precondition. Do not resume, manually merge its
+adapter, launch a fourth attempt, or evaluate. Full scientific result:
+`NOT EVALUATED` (not 0/40). See
+[`TASK98_PROD_FINAL_CLOSEOUT.md`](TASK98_PROD_FINAL_CLOSEOUT.md) and
+[`attempt-03 RCA`](evidence/TASK98_PROD_ATTEMPT03_MERGE_ENV_FAILURE_RCA.md).
+
+The production GPU run is stopped. A future run requires a new explicit
+Supervisor decision and a source-pinned stage-scoped environment fix.
+
+## Historical attempt-03 prelaunch state (superseded)
 
 Attempt-02 completed its fresh SFT (34/34 optimizer updates) and M2-prime
 merge, then stopped during GRPO preflight. The controller environment held an
@@ -67,12 +81,9 @@ only intended GRPO config changes. The Task86 evaluator reference and N20
 evaluator core remain SHA-pinned; Task98 uses a distinct adapter rather than
 silently changing the old evaluator identity.
 
-## Current status
+## Implementation scope (not execution status)
 
-See `TASK98_PROD_PRECLAIM_GATE.md`, `TEST_RESULTS.md`, and
-`TASK98_PROD_AUTONOMOUS_HANDOFF.md`. The SFT hook repair is undergoing
-model-free and pinned-runtime regression verification before the next fresh
-preclaim and independent attempt-02 authorization. Attempt-01 remains sealed;
-no replacement training, merge, GRPO, or DEV40 has started. Production
-authorization is consumed only by explicit `execute` after reverse-verified
-authorization bytes and a fresh repeated preclaim.
+The components above describe the Task98-only implementation. They are not a
+claim that the full chain completed. The authoritative execution outcome is
+the final state at the top of this README and in
+`TASK98_PROD_FINAL_CLOSEOUT.md`; the three consumed claims remain immutable.
