@@ -498,3 +498,66 @@ def mode_launch() -> None:
         "issue_authorization": "Task96 Issue #12 conditional authorization: after 5/5 Hindsight, 80/80 rollout, valid export and gate checks",
         "ready_to_evaluate_sha256": ready["ready_sha256"],
         "preflight_file_sha256": sha256_file(PREFLIGHT_PATH),
+        "core_guard_attestation_sha256": sha256_file(CORE_GATE_PATH),
+        "task96_eval_adapter_sha256": sha256_file(Path(__file__).resolve()),
+        "task86_harness_sha256": EXPECTED_TASK86_HARNESS_SHA256,
+        "n20_evaluator_core_sha256": EXPECTED_N20_CORE_SHA256,
+        "evaluation_manifest_sha256": EXPECTED_MANIFEST_SHA256,
+        "model": {
+            "path": str(MODEL_ROOT),
+            "tree_sha256": recorded["model"]["tree_sha256"],
+            "config_sha256": recorded["model"]["config_sha256"],
+            "parent_optimizer_updates": 5,
+            "parent_training_evidence": parent_evidence,
+        },
+        "resource_snapshot_sha256": canonical_sha(resources),
+        "resource_snapshot_file_sha256": resource_file_sha,
+        "max_trajectories": TRAJECTORIES,
+        "max_generation_requests": MAX_MODEL_CALLS,
+        "optimizer_updates": 0,
+        "critic_calls": 0,
+        "teacher_forwards": 0,
+        "no_retry_or_resume": True,
+        "consumed_unix": time.time(),
+    }
+    claim_raw = (json.dumps(claim, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    claim_sha = hashlib.sha256(claim_raw).hexdigest()
+    core.EVALUATION_RUNTIME_EVIDENCE["claim_sha256"] = claim_sha
+    actual_claim_sha = write_exclusive_json(module, CLAIM_PATH, claim)
+    if actual_claim_sha != claim_sha:
+        raise Task96EvalError("Task96 evaluation claim file/hash mismatch; consumed slot must not be retried")
+    # The next operation after the one-shot claim is the frozen evaluator.
+    core.run_base(manifest, entries, heldout_rows, core_preflight)
+    summary = json.loads((RUN_ROOT / "summary.json").read_text(encoding="utf-8"))
+    if summary.get("status") != SUMMARY_STATUS or summary.get("completed_trajectories") != TRAJECTORIES:
+        raise Task96EvalError("Task96 Hindsight DEV evaluation did not complete exactly 40 trajectories")
+    if int(summary.get("model_calls", -1)) > MAX_MODEL_CALLS:
+        raise Task96EvalError("Task96 Hindsight DEV evaluation exceeded its 320-request ceiling")
+    print(json.dumps({
+        "status": summary["status"],
+        "completed_trajectories": summary["completed_trajectories"],
+        "success_count": summary.get("success_count"),
+        "success_rate": summary.get("success_rate"),
+        "model_calls": summary.get("model_calls"),
+        "parser_failures": summary.get("parser_failure_count"),
+        "timeouts": summary.get("timeout_count"),
+        "claim_sha256": claim_sha,
+    }, sort_keys=True, indent=2), flush=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=("preflight", "launch"), required=True)
+    args = parser.parse_args()
+    if args.mode == "preflight":
+        mode_preflight()
+    else:
+        mode_launch()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(json.dumps({"status": "TASK96_H_EVAL_FAIL_CLOSED", "error_type": type(exc).__name__, "error": str(exc)}, sort_keys=True), file=sys.stderr, flush=True)
+        raise
