@@ -143,10 +143,12 @@ def _verify_task96_training(module: Any, harness: Any) -> dict[str, Any]:
     plan_sha = module.validate_execution_plan_bindings(
         plan,
         [claim.get("execution_plan_sha256"), boot.get("execution_plan_sha256"),
-         exit_record.get("execution_plan_sha256"), intent.get("execution_plan_sha256")],
+         exit_record.get("execution_plan_sha256")],
     )
     if plan_sha != EXPECTED_TASK96_PLAN_CANONICAL_SHA256:
         raise Task96EvalError("Task96 canonical execution-plan binding mismatch")
+    if intent.get("execution_plan_sha256") != plan_sha:
+        raise Task96EvalError("Task96 dispatch intent does not bind the verified execution plan")
     if claim.get("status") != "CLAIM_CONSUMED" or claim.get("authorization_sha256") != EXPECTED_TRAIN_AUTH_SHA256:
         raise Task96EvalError("Task96 training claim is not the authorized consumed claim")
     if exit_record.get("status") != "TRAINER_MAIN_RETURNED" or exit_record.get("terminal") is not True:
