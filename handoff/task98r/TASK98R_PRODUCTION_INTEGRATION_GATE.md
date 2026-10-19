@@ -1,6 +1,8 @@
 # Task98-R：生产入口集成门禁报告
 
-**结论：`MODEL_FREE_INTEGRATION_REVIEW_READY`。** 冻结数据进入候选 Task98 SFT Dataset、分布式分片、Collator、真实 Transformers `Trainer` 数据加载器及候选 Action-only loss 的 CPU 集成路径已验证；M0、M2′ provenance、GRPO 初始化契约、单 claim 编排与 DEV40 资源适配器也已完成 model-free 核验。**这不是训练 GO，也不是 GPU 授权。** Task98-R 的训练与评估入口仍未启动，最终是否满足 Supervisor 的生产接线标准由其审查决定。
+**最新裁定：`COMPONENT_LEVEL_ONLY / TRAINING_AND_EVALUATION_NO_GO`。** 2026-10-20 的窄范围修复已将 DEV40 磁盘预算、持久化 preflight、评估计划和 `EVAL_READY` 转换设为 fail-closed；针对修复的 CPU 测试通过。Task98-R 仍是组件级接口验证，不是完整生产 SFT→merge→GRPO→DEV40 执行链。CLI 仍只有 `preflight`/`qualify`，没有训练或评估 dispatch。**本报告不授权 claim、模型加载、训练、merge、GRPO 或评估。**
+
+此前已验收的 Dataset、分片、Collator、真实 Transformers `Trainer` 数据加载器及候选 Action-only loss CPU 证据继续保留；本轮没有重复或推翻这些成果。
 
 本轮未加载真实 Qwen3-8B/生产 checkpoint，也未执行生产模型 forward、SFT、merge、GRPO、generation、optimizer step、endpoint evaluation、claim 创建或 dispatch。CPU 集成测试确实用小型合成模型执行了测试用 forward/backward，以核验 loss 和 padding 梯度；不涉及生产模型或训练运行。没有创建 Task98 `runs/`、claim 或输出根。Task85 不涉及本任务。
 
@@ -38,11 +40,17 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 
 ## 4. 固定 DEV40 及磁盘门禁
 
-评估适配器绑定冻结 DEV40 manifest（40 个唯一 slot、10 个任务；SHA256 `abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4`）、冻结 evaluator core（`bc0c990c...ad9bb272`）与 Task86 adapter（`76931fd5...a2cdf2`）。AST 核验区分 core 源码中的 1,100,000,000,000-byte 常量与 Task86 adapter 在 `run_base()` 前设置的实际 effective guard：64 GiB = **68,719,476,736 bytes**。resource preflight 持久化并回读，绑定模型角色未来 receipt、DEV40/evaluator 哈希、当前可用空间、预计导出空间及 reserve；评估计划只生成计划，不 dispatch。
+评估适配器绑定冻结 DEV40 manifest（40 个唯一 slot、10 个任务；SHA256 `abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4`）、冻结 evaluator core（`bc0c990c...ad9bb272`）与 Task86 adapter（`76931fd5...a2cdf2`）。AST 核验区分 core 源码中的 1,100,000,000,000-byte 常量与 Task86 adapter 在 `run_base()` 前设置的实际 effective guard：64 GiB = **68,719,476,736 bytes**。
+
+**2026-10-20 门禁修复：**预计导出预算固定为 `32,794,865,824` bytes，reserve 固定为 `137,438,953,472` bytes；builder 和 persisted-record validator 都拒绝较小值、类型错误、缺失值和布尔值。验证器还要求 schema/DEV40 计数/零模型计数完全匹配，检查投影公式，并拒绝未来或超过 1800 秒的时间戳。验证时以 no-follow 方式读取同一个普通文件字节流并计算 SHA256；当前可用空间必须重新读取且满足 `64 GiB guard + fixed export + fixed reserve`。
+
+`build_evaluation_plan()` 不再接收调用方构造的 preflight 字典，而要求绝对文件路径、当前文件系统路径和预期文件 SHA256；函数本身重读并校验真实文件、freshness、预算、当前空间及摘要。`EVAL_READY` 状态转换也执行同一校验，并拒绝缺少凭证路径、文件系统路径或与落盘文件不一致的 SHA。适配器仍只生成计划，不 dispatch。SHA256 链是本地文件完整性/绑定检查，不是数字签名；有权同时改写 preflight 和阶段回执的主体仍可伪造二者，这不是本轮声称解决的身份认证问题。
 
 最终预检：可用 `747,531,776,000` bytes；预留 `137,438,953,472` bytes；预计保留两个完整模型导出 `32,794,865,824` bytes；投影剩余 `577,297,956,704` bytes；effective guard `68,719,476,736` bytes。此为本次资格快照，不可替代未来运行前刷新。
 
 ## 5. 测试及服务器快照
+
+以下是 `549733b7` 首次 Task98-R 提交时的历史快照；本次修订后的最新测试结果见第 8 节。
 
 - 新 Task98-R 集成测试：**16/16 PASS**，16.367 s，使用实际 Task86 overlay；日志 SHA256 `dc4ac0de881a2cd1d2ea3649a45707aa632632a3c52e5cb36d688d14e7e68bdf`。
 - 原 Task98 CPU 回归：**4/4 PASS**，1.806 s，同一 pinned 环境；日志见 evidence 目录。
@@ -50,18 +58,27 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 - 最终 GPU 快照：8 张 RTX 4090 均为 0 MiB；GPU 7 显示 1% 利用率但 compute-app 列表为空；未发现 Task98R/Task97 trainer/Task86 SFT/torchrun 进程。这里是资源瞬时快照，不构成训练授权或对 GPU 所有权的额外判断。
 - 磁盘可用 `747,531,743,232` bytes；`MemAvailable=514,261,780 kB`；Task98R `runs/` 与 `claims/` 均不存在。
 
-## 6. 未验证项与裁决边界
+## 6. 生产执行范围：组件级，不是端到端生产链
+
+当前候选仍只有 model-free `preflight` 与 `qualify` CLI。没有单一生产入口实际串起 M0/tokenizer 初始化、LoRA/FSDP 配置、Trainer 训练、adapter 导出、M2′ merge、GRPO 初始化及 DEV40 evaluator。既有测试验证了组件间的数据/loss/receipt 合同；合成模型 forward/backward 不等于生产执行路径。**因此本交付明确限定为组件级接口验证；生产 SFT→GRPO 执行链接线尚未交付，不能标记为已接通或可授权。**
+
+## 7. 未验证项与裁决边界
 
 1. 未加载真实 Qwen3-8B，也未验证 tokenizer/生产模型实际训练行为、LoRA adapter 产出、merge 权重连续性或最终 GRPO 参数身份。
 2. 未执行真实 optimizer step；测试中的 backward 是小型 CPU 模型梯度检查。没有真实 FSDP/NCCL、多进程 all-reduce 或跨 rank loss 数值证据。
 3. 未执行 Ray SFT/GRPO worker、generation、真实环境交互或 DEV evaluator。Task86 既有 Ray 可见性 smoke 仅证明此前环境中的 GPU 可见性，不等于本 Task98R 训练路径成功。
 4. 真实 M2′ receipt 和 GRPO 初始化只能在未来真实产物出现后验证；本轮仅测试身份拒绝/接续契约。
 5. 评估资源 preflight 是当前快照；实际评估仍需重新检查磁盘并验证新模型 receipt。
-6. CLI 目前只暴露 `preflight`/`qualify` 模式，没有可在本任务中调用的训练/评估模式；这是有意的安全边界。当前代码集成及 CPU 测试可以交 Supervisor 审查，但不得据此自行启动 Task98。
+6. CLI 目前只暴露 `preflight`/`qualify` 模式，没有训练/评估模式。此状态按组件级交付如实报告，不将其描述为完整生产链路。
+7. persisted preflight SHA256 不是签名；生产部署如需防御有权改写全部本地证据的主体，仍需独立的受保护签名/授权来源设计。本轮仅关闭预算降低、伪造/错绑摘要、过期和实时磁盘不足等已指出的门禁绕过。
 
-**最终状态：CPU-only 集成材料已提交待审；训练与评估仍为 NO-GO / NOT AUTHORIZED。** 下一步由当前网页端 Supervisor 审查本分支和上述边界，若认可，另行决定是否授权新的 Task98 运行；不得复用或隐式创建 claim。
+## 8. 2026-10-20 窄修复回归
 
-## 7. 文件与 SHA256
+在 `lh4090-node031` 的冻结 Python 3.12.14 / PyTorch 2.7.0+cu128 / Transformers 4.53.0 环境，设置 `CUDA_VISIBLE_DEVICES=""`，运行修订后的 Task98-R 集成文件 **21/21 PASS**，再运行原 Task98 batch regression **4/4 PASS**，合计 **25/25 PASS**。新增覆盖包括：预算下调并同步篡改投影、缺失/错误类型/非有限/未来时间戳、过期 preflight、实时磁盘不足、真实文件 SHA 不匹配、伪造调用方 preflight 字典、`EVAL_READY` 缺字段/过期/预算篡改/磁盘不足。测试没有加载生产模型、调用 GPU、创建 claim、训练、merge、生成 rollout 或评估。测试副本位于临时资格目录，不是 Task98 运行根。
+
+**最终状态：P0 门禁修复 CPU 验收通过；P1 仍明确为组件级而非生产端到端；Task98 训练/评估继续 `NO_GO / NOT AUTHORIZED`。** 等当前网页端 Supervisor 审查本次修复 commit 后，再决定是否需要另行授权；本分支不会自行创建或消费 claim。
+
+## 9. 文件与 SHA256
 
 完整清单见同目录 `SHA256SUMS.txt`。关键源码 SHA256：
 
@@ -71,6 +88,6 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 | `runtime/task98_entrypoint.py` | `91fc98c18a41414f88d30408cdd3099a1ae259a42c479acb8229c472fc93a86f` |
 | `runtime/task98_sft_runtime.py` | `358c3105f9a85d6d29faa7f962f46745aba3e01f1110e4448095d7d836871e12` |
 | `runtime/task98_provenance.py` | `3329b90948c9d842caa5021a15accfb199415cd726acda8e6bab45a60e94fa7e` |
-| `runtime/task98_orchestrator.py` | `1e2b93de896011bf13542d434bea5b0c74d313d29f9d6e9df14f1bc1d8430d18` |
-| `runtime/task98_eval_adapter.py` | `67759d01a408bd829f9e9de5fc7810e0942964ddbf4992be85e4661fc70cbbd8` |
-| `tests/test_task98r_production_integration.py` | `8461dc63f28309d30bb6f8dac7fc7c0f5a6e3d11fe4166a36f1f815a2c321e5e` |
+| `runtime/task98_orchestrator.py` | `678093d3d31e496543690593129f0c256758fe1d1c9ded32eea5af472d8a922a` |
+| `runtime/task98_eval_adapter.py` | `1a0c9dc72775a0dfc0dc62c2d94838126d644eaab2b4c2c7c6dfa92356dfb07b` |
+| `tests/test_task98r_production_integration.py` | `61f9d0eaa74d665b548da48de44cb001bf05a2c29409e5ae51a1c354d3b0dd9b` |

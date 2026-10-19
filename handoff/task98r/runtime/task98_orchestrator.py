@@ -92,15 +92,37 @@ class Task98Orchestrator:
             if int(receipt.get("fresh_rollouts", -1)) != 80:
                 raise ValueError("Task98 GRPO receipt must report exactly 80 fresh rollouts")
         elif next_stage == "EVAL_READY":
-            from task98_eval_adapter import DEV40_MANIFEST_SHA256, EVALUATOR_CORE_SHA256, EVALUATOR_ADAPTER_SHA256
+            from task98_eval_adapter import (
+                DEV40_MANIFEST_SHA256, EVALUATOR_CORE_SHA256,
+                EVALUATOR_ADAPTER_SHA256, current_free_bytes,
+                validate_persisted_preflight,
+            )
             if receipt.get("dev40_manifest_sha256") != DEV40_MANIFEST_SHA256:
                 raise ValueError("Task98 evaluation transition has a wrong DEV40 manifest")
             if receipt.get("evaluator_core_sha256") != EVALUATOR_CORE_SHA256:
                 raise ValueError("Task98 evaluation transition has a wrong evaluator core")
             if receipt.get("evaluator_adapter_sha256") != EVALUATOR_ADAPTER_SHA256:
                 raise ValueError("Task98 evaluation transition has a wrong evaluator adapter")
-            if not receipt.get("resource_preflight_sha256"):
-                raise ValueError("Task98 evaluation transition lacks a persisted resource preflight")
+            preflight_path = receipt.get("resource_preflight_path")
+            filesystem_path = receipt.get("filesystem_path")
+            expected_sha = receipt.get("resource_preflight_sha256")
+            if not isinstance(preflight_path, str) or not preflight_path:
+                raise ValueError("Task98 EVAL_READY requires the persisted preflight file path")
+            if not isinstance(filesystem_path, str) or not filesystem_path:
+                raise ValueError("Task98 EVAL_READY requires the evaluation filesystem path")
+            if not Path(preflight_path).is_absolute() or not Path(filesystem_path).is_absolute():
+                raise ValueError("Task98 EVAL_READY requires absolute preflight and filesystem paths")
+            if (not isinstance(expected_sha, str) or len(expected_sha) != 64
+                    or any(ch not in "0123456789abcdef" for ch in expected_sha)):
+                raise ValueError("Task98 EVAL_READY requires the bound preflight SHA256")
+            validated = validate_persisted_preflight(
+                Path(preflight_path), current_free=current_free_bytes(Path(filesystem_path)))
+            if validated["persisted_file_sha256"] != expected_sha:
+                raise ValueError("Task98 EVAL_READY preflight file hash differs from its bound SHA256")
+            if (validated["dev40_manifest_sha256"] != receipt["dev40_manifest_sha256"]
+                    or validated["evaluator_core_sha256"] != receipt["evaluator_core_sha256"]
+                    or validated["evaluator_adapter_sha256"] != receipt["evaluator_adapter_sha256"]):
+                raise ValueError("Task98 EVAL_READY receipt differs from the validated preflight identity")
 
     @staticmethod
     def preflight_grpo_initializer(initializer_plan: Mapping[str, Any],

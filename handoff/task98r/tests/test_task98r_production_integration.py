@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[3]
 TASK98_RUNTIME = REPO / "handoff/task98/runtime"
@@ -32,10 +34,11 @@ from task98_eval_adapter import (
     DEV40_MANIFEST_SHA256, EVALUATOR_CORE_SHA256, EVALUATOR_ADAPTER_SHA256,
     DISK_GUARD_BYTES, CORE_SOURCE_DISK_GUARD_BYTES,
     EVALUATOR_RESERVE_BYTES, EXPECTED_CHAIN_EXPORT_BYTES,
-    build_evaluation_plan, build_resource_preflight,
+    PREFLIGHT_MAX_AGE_SECONDS, build_evaluation_plan, build_resource_preflight,
     extract_core_source_guard, extract_effective_guard_from_adapter,
-    validate_persisted_preflight,
+    persist_preflight, validate_persisted_preflight,
 )
+import task98_eval_adapter as eval_adapter
 
 
 DATA = Path(os.environ.get("TASK98_DATASET", REPO / "handoff/task98/fixtures/task97_sft_examples.jsonl"))
@@ -453,8 +456,9 @@ class Task98RProductionIntegrationTests(unittest.TestCase):
                 expected_bindings={"task98_sft_config_sha256": self.task98_config_sha},
             )
 
-    def test_eval_disk_preflight_binds_exports_reserve_and_guard(self):
-        identity = {
+    @staticmethod
+    def _eval_identity():
+        return {
             "manifest_sha256": DEV40_MANIFEST_SHA256,
             "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
             "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
@@ -462,12 +466,29 @@ class Task98RProductionIntegrationTests(unittest.TestCase):
             "core_source_disk_guard_bytes": CORE_SOURCE_DISK_GUARD_BYTES,
             "entries": 40, "unique_slots": 40, "task_count": 10,
         }
+
+    @staticmethod
+    def _write_json(path: Path, value):
+        path.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+    def _persist_eval_preflight(self, root: Path, *, free=None, generated=None):
+        import time
+        free = free if free is not None else (
+            EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 1000)
+        record = build_resource_preflight(
+            manifest_identity=self._eval_identity(), free_bytes=free,
+            generated_unix=time.time() if generated is None else generated)
+        path = root / "resource-preflight.json"
+        digest = persist_preflight(path, record)
+        return path, digest, free
+
+    def test_eval_disk_preflight_binds_exports_reserve_and_guard(self):
+        identity = self._eval_identity()
         free = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 17
         record = build_resource_preflight(manifest_identity=identity, free_bytes=free, generated_unix=1000)
         self.assertEqual(record["projected_free_bytes"], DISK_GUARD_BYTES + 17)
         with tempfile.TemporaryDirectory(prefix="task98r-eval-preflight-") as tmp:
             path = Path(tmp) / "preflight.json"
-            from task98_eval_adapter import persist_preflight
             persist_preflight(path, record)
             verified = validate_persisted_preflight(path, current_free=free, now_unix=1100)
             self.assertEqual(verified["dev40_entries"], 40)
@@ -480,38 +501,222 @@ class Task98RProductionIntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_resource_preflight(manifest_identity=dict(identity, manifest_sha256="0" * 64), free_bytes=free)
 
-    def test_eval_plan_rejects_wrong_manifest_or_evaluator_binding(self):
-        preflight = {
+    def test_eval_preflight_rejects_lowered_budget_even_with_matching_projection(self):
+        identity = self._eval_identity()
+        free = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 17
+        for field, lowered in (("expected_export_bytes", 1), ("reserve_bytes", 0)):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
+                path, _, _ = self._persist_eval_preflight(Path(tmp), free=free, generated=1000)
+                record = json.loads(path.read_text(encoding="utf-8"))
+                record[field] = lowered
+                record["projected_free_bytes"] = (
+                    record["free_bytes"] - record["expected_export_bytes"] - record["reserve_bytes"])
+                self._write_json(path, record)
+                with self.assertRaises(ValueError):
+                    validate_persisted_preflight(path, current_free=free, now_unix=1100)
+        with self.assertRaises(ValueError):
+            build_resource_preflight(
+                manifest_identity=identity, free_bytes=free, expected_export_bytes=1, reserve_bytes=0)
+
+    def test_eval_preflight_rejects_missing_wrong_type_nonfinite_and_future_fields(self):
+        import time
+        free = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 1000
+        mutations = {
+            "missing generated time": lambda record: record.pop("generated_unix"),
+            "string export bytes": lambda record: record.__setitem__("expected_export_bytes", "32794865824"),
+            "boolean reserve": lambda record: record.__setitem__("reserve_bytes", False),
+            "future time": lambda record: record.__setitem__("generated_unix", time.time() + 100),
+            "infinite time": lambda record: record.__setitem__("generated_unix", float("inf")),
+        }
+        for label, mutate in mutations.items():
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                path, _, _ = self._persist_eval_preflight(Path(tmp), free=free)
+                record = json.loads(path.read_text(encoding="utf-8"))
+                mutate(record)
+                self._write_json(path, record)
+                with self.assertRaises(ValueError):
+                    validate_persisted_preflight(path, current_free=free)
+
+    def test_eval_preflight_rejects_current_disk_below_frozen_budget(self):
+        free = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 1000
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _, _ = self._persist_eval_preflight(Path(tmp), free=free)
+            needed = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES
+            with self.assertRaises(OSError):
+                validate_persisted_preflight(path, current_free=needed - 1)
+
+    def test_eval_plan_consumes_real_fresh_preflight_file_and_binds_its_hash(self):
+        import time
+        identity = {
+            "manifest_sha256": DEV40_MANIFEST_SHA256,
+            "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
+            "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
+        }
+        free = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES + 1000
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, digest, _ = self._persist_eval_preflight(root, free=free)
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                plan = build_evaluation_plan(
+                    model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                    model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                    model_receipt_sha256="b" * 64, dev_identity=identity,
+                    preflight_path=path, filesystem_path=root,
+                    expected_preflight_sha256=digest,
+                )
+            self.assertFalse(plan["evaluation_dispatch"])
+            self.assertEqual(plan["resource_preflight_sha256"], digest)
+            self.assertEqual(plan["resource_preflight_path"], str(path.resolve()))
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                with self.assertRaises(ValueError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64, dev_identity=identity,
+                        preflight_path=path, filesystem_path=root,
+                        expected_preflight_sha256="c" * 64,
+                    )
+                with self.assertRaises(TypeError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64, dev_identity=identity,
+                        preflight_path={"persisted_file_sha256": "c" * 64},
+                        filesystem_path=root, expected_preflight_sha256="c" * 64,
+                    )
+            needed = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES
+            with patch.object(eval_adapter, "current_free_bytes", return_value=needed - 1):
+                with self.assertRaises(OSError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64, dev_identity=identity,
+                        preflight_path=path, filesystem_path=root,
+                        expected_preflight_sha256=digest,
+                    )
+
+            # A real on-disk mutation cannot retain the previously bound digest.
+            payload = path.read_text(encoding="utf-8") + " "
+            path.write_text(payload, encoding="utf-8")
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                with self.assertRaises(ValueError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64, dev_identity=identity,
+                        preflight_path=path, filesystem_path=root,
+                        expected_preflight_sha256=digest,
+                    )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stale_root = root / "stale"
+            stale_root.mkdir()
+            stale_path, stale_digest, _ = self._persist_eval_preflight(
+                stale_root, free=free, generated=time.time() - PREFLIGHT_MAX_AGE_SECONDS - 1)
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                with self.assertRaises(ValueError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64, dev_identity=identity,
+                        preflight_path=stale_path, filesystem_path=root,
+                        expected_preflight_sha256=stale_digest,
+                    )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, digest, _ = self._persist_eval_preflight(root, free=free)
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                with self.assertRaises(ValueError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64,
+                        dev_identity=dict(identity, evaluator_core_sha256="0" * 64),
+                        preflight_path=path, filesystem_path=root,
+                        expected_preflight_sha256=digest,
+                    )
+                with self.assertRaises(ValueError):
+                    build_evaluation_plan(
+                        model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
+                        model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
+                        model_receipt_sha256="b" * 64,
+                        dev_identity=dict(identity, evaluator_adapter_sha256="0" * 64),
+                        preflight_path=path, filesystem_path=root,
+                        expected_preflight_sha256=digest,
+                    )
+
+    def _eval_ready_receipt(self, path: Path, filesystem: Path, digest: str):
+        return {
+            "status": "TASK98_EVAL_READY",
             "dev40_manifest_sha256": DEV40_MANIFEST_SHA256,
             "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
             "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256,
-            "disk_guard_bytes": DISK_GUARD_BYTES,
-            "core_source_disk_guard_bytes": CORE_SOURCE_DISK_GUARD_BYTES,
-            "persisted_file_sha256": "c" * 64,
+            "resource_preflight_path": str(path),
+            "resource_preflight_sha256": digest,
+            "filesystem_path": str(filesystem),
         }
-        identity = {"manifest_sha256": DEV40_MANIFEST_SHA256,
-                    "evaluator_core_sha256": EVALUATOR_CORE_SHA256,
-                    "evaluator_adapter_sha256": EVALUATOR_ADAPTER_SHA256}
-        plan = build_evaluation_plan(
-            model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
-            model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
-            model_receipt_sha256="b" * 64, dev_identity=identity, preflight=preflight,
-        )
-        self.assertFalse(plan["evaluation_dispatch"])
-        with self.assertRaises(ValueError):
-            build_evaluation_plan(
-                model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
-                model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
-                model_receipt_sha256="b" * 64,
-                dev_identity=dict(identity, evaluator_core_sha256="0" * 64), preflight=preflight,
-            )
-        with self.assertRaises(ValueError):
-            build_evaluation_plan(
-                model_role="TASK98_M2_PRIME", model_root="/synthetic/m2prime",
-                model_tree_sha256="a" * 64, model_config_sha256=M0_CONFIG_SHA256,
-                model_receipt_sha256="b" * 64,
-                dev_identity=dict(identity, evaluator_adapter_sha256="0" * 64), preflight=preflight,
-            )
+
+    def test_eval_ready_requires_real_preflight_file_hash_freshness_and_live_disk(self):
+        import time
+        needed = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, digest, free = self._persist_eval_preflight(root, free=needed + 1000)
+            receipt = self._eval_ready_receipt(path, root, digest)
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                Task98Orchestrator.validate_transition("GRPO_COMPLETE", "EVAL_READY", receipt)
+                with self.assertRaises(ValueError):
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_READY",
+                        dict(receipt, resource_preflight_sha256="f" * 64),
+                    )
+                with self.assertRaises(ValueError):
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_READY",
+                        {key: value for key, value in receipt.items()
+                         if key != "resource_preflight_path"},
+                    )
+                with self.assertRaises(ValueError):
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_READY",
+                        {key: value for key, value in receipt.items()
+                         if key != "resource_preflight_sha256"},
+                    )
+                with self.assertRaises(OSError):
+                    with patch.object(eval_adapter, "current_free_bytes", return_value=needed - 1):
+                        Task98Orchestrator.validate_transition(
+                            "GRPO_COMPLETE", "EVAL_READY", receipt)
+
+            expired_root = root / "expired"
+            expired_root.mkdir()
+            expired_path, expired_digest, _ = self._persist_eval_preflight(
+                expired_root, free=needed + 1000,
+                generated=time.time() - PREFLIGHT_MAX_AGE_SECONDS - 1)
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                with self.assertRaises(ValueError):
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_READY",
+                        self._eval_ready_receipt(expired_path, expired_root, expired_digest),
+                    )
+
+    def test_eval_ready_rejects_persisted_preflight_tampering_after_hash_binding(self):
+        needed = EXPECTED_CHAIN_EXPORT_BYTES + EVALUATOR_RESERVE_BYTES + DISK_GUARD_BYTES
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, digest, free = self._persist_eval_preflight(root, free=needed + 1000)
+            record = json.loads(path.read_text(encoding="utf-8"))
+            record["expected_export_bytes"] = 1
+            record["reserve_bytes"] = 0
+            record["projected_free_bytes"] = record["free_bytes"] - 1
+            self._write_json(path, record)
+            with patch.object(eval_adapter, "current_free_bytes", return_value=free):
+                with self.assertRaises(ValueError):
+                    Task98Orchestrator.validate_transition(
+                        "GRPO_COMPLETE", "EVAL_READY",
+                        self._eval_ready_receipt(path, root, digest),
+                    )
 
     def test_eval_adapter_verifies_source_guard_and_adapter_override_without_import(self):
         with tempfile.TemporaryDirectory(prefix="task98r-core-source-") as tmp:

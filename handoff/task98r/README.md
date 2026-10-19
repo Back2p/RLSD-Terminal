@@ -1,9 +1,11 @@
 # Task98-R handoff
 
-This is the isolated CPU-only production-integration candidate based on Task98 preclaim closeout `92c38d00b183b8461ab85e733c85488324c34369`.
+This is an isolated CPU-only, **component-level** Task98 integration candidate based on Task98 preclaim closeout `92c38d00b183b8461ab85e733c85488324c34369`. It is not a complete production SFT→merge→GRPO→DEV40 runner and does not authorize training or evaluation.
 
 - `TASK98R_PRODUCTION_INTEGRATION_GATE.md`: findings, evidence boundary, and current disposition.
 - `runtime/`, `config/`, `tests/`: candidate Task98-R integration code and regression coverage.
-- `evidence/`: copied server-generated test logs and preflight attestations; hashes are listed in `SHA256SUMS.txt`.
+- `evidence/`: copied server-generated test logs and preflight attestations, plus the 2026-10-20 review-remediation CPU test record; hashes are listed in `SHA256SUMS.txt`.
 
-Status is **production-checkpoint-free integration submitted for review**. This package does not authorize or execute production checkpoint loading, SFT, merge, GRPO, or evaluation. CPU tests use only tiny synthetic models. No one-shot claim was created.
+The 2026-10-20 review fix hardens frozen export/reserve budgets, persisted-preflight validation, evaluation-plan binding, and the `EVAL_READY` transition. The latest 21 Task98-R tests and 4 Task98 regressions pass in the server's pinned CPU-capable Python environment with `CUDA_VISIBLE_DEVICES=""`.
+
+Status remains **component-level verification only**. The CLI exposes only `preflight`/`qualify`; no production training or evaluation runner exists. This package does not authorize or execute production checkpoint loading, SFT, merge, GRPO, generation, optimizer updates, or evaluation. CPU tests use only tiny synthetic models. No one-shot claim was created.
