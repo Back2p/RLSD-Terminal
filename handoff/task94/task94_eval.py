@@ -346,6 +346,19 @@ def _verify_host_resources(harness) -> dict[str, Any]:
     return resource
 
 
+def _stable_gpu_identity_use(resource: dict[str, Any]) -> dict[str, Any]:
+    """Keep identity/use fields while excluding instantaneous utilization noise."""
+    gpus = sorted(
+        ({
+            "index": int(g.get("index", -1)),
+            "uuid": str(g.get("uuid")),
+            "memory_used_mib": int(g.get("memory_used_mib", -1)),
+        } for g in (resource.get("gpus") or [])),
+        key=lambda item: item["index"],
+    )
+    return {"gpus": gpus, "compute_pids": resource.get("compute_pids") or []}
+
+
 def _bind_task94_core(task93, helper, core, runtime: dict[str, Any], github_commit: str,
                       preflight_sha: str | None, resource_sha: str | None) -> None:
     # Reuse Task93's exact pinned scientific evaluator binding, then change only
@@ -425,8 +438,8 @@ def run_all_preclaim_gates(github_commit: str) -> dict[str, Any]:
 
     ray_probe = run_ray_gpu_visibility_probe(resource_before["gpus"])
     resource_after_probe = _verify_host_resources(harness)
-    if canonical_sha({k: resource_before[k] for k in ("gpus", "compute_pids")}) != canonical_sha(
-            {k: resource_after_probe[k] for k in ("gpus", "compute_pids")}):
+    if canonical_sha(_stable_gpu_identity_use(resource_before)) != canonical_sha(
+            _stable_gpu_identity_use(resource_after_probe)):
         raise GateError("host GPU identity/use changed during Ray probe")
 
     cpu_model = task93.model_cpu_structural_load(helper)

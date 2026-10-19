@@ -59,6 +59,22 @@ class Task94PreclaimTests(unittest.TestCase):
             with self.assertRaisesRegex(task94.GateError, "requires at least 4"):
                 task94.validate_gpu_visibility_environment(HOST_GPUS)
 
+    def test_stable_host_identity_ignores_utilization_but_not_identity_or_memory(self):
+        baseline = {"gpus": [
+            {"index": i, "uuid": g["uuid"], "memory_used_mib": 0, "utilization_percent": 0}
+            for i, g in enumerate(HOST_GPUS)
+        ], "compute_pids": []}
+        noisy = {"gpus": [dict(g, utilization_percent=2) for g in baseline["gpus"]], "compute_pids": []}
+        self.assertEqual(task94._stable_gpu_identity_use(baseline), task94._stable_gpu_identity_use(noisy))
+        changed_uuid = {"gpus": [dict(g) for g in noisy["gpus"]], "compute_pids": []}
+        changed_uuid["gpus"][0]["uuid"] = "GPU-not-frozen"
+        self.assertNotEqual(task94._stable_gpu_identity_use(baseline), task94._stable_gpu_identity_use(changed_uuid))
+        changed_memory = {"gpus": [dict(g) for g in noisy["gpus"]], "compute_pids": []}
+        changed_memory["gpus"][0]["memory_used_mib"] = 1
+        self.assertNotEqual(task94._stable_gpu_identity_use(baseline), task94._stable_gpu_identity_use(changed_memory))
+        with_pid = {"gpus": baseline["gpus"], "compute_pids": [12345]}
+        self.assertNotEqual(task94._stable_gpu_identity_use(baseline), task94._stable_gpu_identity_use(with_pid))
+
     def test_shared_ray_address_is_rejected(self):
         with mock.patch.dict(os.environ, {"RAY_ADDRESS": "auto"}, clear=True):
             with self.assertRaisesRegex(task94.GateError, "existing/shared Ray cluster"):
