@@ -1,0 +1,39 @@
+{
+  "status": "TASK96_M2_HINDSIGHT_MODEL_CALL_AUTHORIZED_ISSUE_12",
+  "one_shot": {
+    "no_retry_or_resume": true
+  },
+  "binding_hashes": {
+    "execution_plan_sha256": "193f51f71861c98dac8f0756ca067b187c1d282c312adee2580effca68da79ff",
+    "resolved_config_file_sha256": "7275fa7b0e046eef7bb1d8e14a1efebebb8585b64bd63bd74d0156356262d685",
+    "n20_trainer_sha256": "001068f670e98b5428860046adb99c990dee2f235b6ea385730d852074b37915",
+    "task96_trainer_sha256": "3e40b001693e4c1ef0b9461e61d83b3f19ab567368aa51cc3979aaff38f8e943",
+    "n20_termigen_adapter_sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+    "sft_model_tree_sha256": "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6",
+    "sft_adapter_inventory_sha256": "441031078ece1924517742f0a458e0b7f7dc6e871474ac4cd5ea2c691ab34a6a",
+    "sft_manifest_sha256": "9e1c44d6820ef2279496c43b767577b2be5ad95b2e6359e2a5d0e9a12b75e3ab",
+    "sft_training_authorization_sha256": "fe62270c511e7dab970ca53f3af78c7561def36d93df99d1409b95db3b8d13ed",
+    "sft_training_claim_sha256": "271676e8a4ceda6a34b1e52a9bc092919325c2b9a61a00554124ebd774c438b8",
+    "sft_training_launch_receipt_sha256": "7769a88fcce5322be6014b6e2dfa5508f9ad11c461d751a6752fa8435fc96aa9",
+    "sft_training_log_sha256": "fd9d8a5b4b58b4e9ecc4bab3e0525f1597151dd37c051e8ca38af6559a6e3af5",
+    "sft_merge_recovery_receipt_sha256": "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00",
+    "sft_merge_recovery_authorization_sha256": "fe62270c511e7dab970ca53f3af78c7561def36d93df99d1409b95db3b8d13ed",
+    "sft_merge_recovery_claim_sha256": "7cfba55fe587fa3d2de6eac9822cf35d4bf147c1a78b4f1a4d5cd3733941374c",
+    "task86_split_manifest_sha256": "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e",
+    "task86_schedule_manifest_file_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "task86_schedule_canonical_sha256": "43553bc1181a20fc638b754113db4a196b37e01fc054e2a1017e1e8ac374621d",
+    "task86_training_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "task83_source_training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "task83_grpo_config_sha256": "963de29589326e893326f4119e4dab1c27efcdffb3367d283550b2214fe0b26f",
+    "m2_merge_receipt_sha256": "1d1a28292a736f9fde768de9128af2d6a0cfee236e9aa68033353c7376270e00",
+    "task86_template_fix_sha256": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f",
+    "task86_ray_child_template_hook_sha256": "c3aa1764dbb06b7a61a21e98dc2730bcde59b3da7210f57cf1d8188e18950ebb",
+    "m2_model_tree_sha256": "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6",
+    "m2_config_json_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+    "task16_critic_model_tree_sha256": "573fd0c07b9e94208f7dccbd9cd54eefc1791693d47010aaea87e7317aeede89",
+    "task16_critic_model_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
+  },
+  "max_launches": 1,
+  "resume_mode": "none",
+  "authorization_source": "Back2p/RLSD-Terminal Issue #12, conditional Task96 authorization"
+}
