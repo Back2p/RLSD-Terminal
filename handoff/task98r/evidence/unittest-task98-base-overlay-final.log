@@ -1,0 +1,9 @@
+test_accelerate_actual_eight_rank_sharding_is_exact (test_task98_sft_batch.Task98BatchTests.test_accelerate_actual_eight_rank_sharding_is_exact) ... ok
+test_frozen_data_identity_and_coverage (test_task98_sft_batch.Task98BatchTests.test_frozen_data_identity_and_coverage) ... ok
+test_padding_is_seven_unique_zero_weight_sentinels (test_task98_sft_batch.Task98BatchTests.test_padding_is_seven_unique_zero_weight_sentinels) ... ok
+test_real_frozen_action_only_loss_is_finite_with_zero_weight_row (test_task98_sft_batch.Task98BatchTests.test_real_frozen_action_only_loss_is_finite_with_zero_weight_row) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.806s
+
+OK

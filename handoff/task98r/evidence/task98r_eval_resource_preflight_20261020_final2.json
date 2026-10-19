@@ -1,0 +1,23 @@
+{
+  "core_source_disk_guard_bytes": 1100000000000,
+  "dev40_entries": 40,
+  "dev40_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "dev40_task_count": 10,
+  "dev40_unique_slots": 40,
+  "disk_guard_bytes": 68719476736,
+  "evaluation": 0,
+  "evaluator_adapter_sha256": "76931fd558b4a55fd37adaeefa73e56ef7229874011606a12987843c63a2cdf2",
+  "evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+  "expected_export_bytes": 32794865824,
+  "free_bytes": 747531776000,
+  "generated_unix": 1792426620.3795097,
+  "generation": 0,
+  "model_calls": 0,
+  "model_identity": "PENDING_FUTURE_TASK98_M2PRIME_AND_GRPO_RECEIPTS",
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "projected_free_bytes": 577297956704,
+  "reserve_bytes": 137438953472,
+  "schema": "task98_eval_resource_preflight_v1",
+  "status": "TASK98R_EVAL_RESOURCE_PREFLIGHT_PASS"
+}
