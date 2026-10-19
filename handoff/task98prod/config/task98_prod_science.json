@@ -1,0 +1,76 @@
+{
+  "schema": "task98_expanded_sft_grpo_production_v1",
+  "authorization_issue": "Back2p/RLSD-Terminal#17",
+  "m0_model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+  "m0_receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+  "m0_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "dataset_sha256": "12ea28f6d52280ed9fe670ac2a8a985f05b9026fce9898e3ea23ffde5a62c3e6",
+  "data_manifest_sha256": "f7906b76010db3ef39a328ea36092a79b76e9a204a9ac5fb0751127cb320bcd8",
+  "grpo_schedule_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+  "grpo_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+  "dev40_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "sft": {
+    "epochs": 1,
+    "world_size": 8,
+    "per_device_batch_size": 1,
+    "gradient_accumulation_steps": 1,
+    "optimizer": "adamw_torch",
+    "learning_rate": 0.00005,
+    "lr_scheduler_type": "constant",
+    "warmup_steps": 0,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "precision": "bf16",
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.0,
+      "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+      "bias": "none"
+    },
+    "expected_examples": 265,
+    "expected_successful_rollouts": 48,
+    "expected_action_tokens": 26654,
+    "zero_weight_padding_rows": 7
+  },
+  "grpo": {
+    "algorithm": "grpo",
+    "seed": 17,
+    "updates": 5,
+    "rollouts": 80,
+    "learning_rate": 0.000001,
+    "kl_loss_coef": 0.001,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "horizon": 8,
+    "rollouts_per_task": 4,
+    "tensor_parallel_size": 4,
+    "sequence_parallel_size": 2,
+    "critic": false,
+    "teacher": false,
+    "resume": false
+  },
+  "evaluation": {
+    "slots": 40,
+    "tasks": 10,
+    "max_model_calls": 320,
+    "optimizer_updates": 0,
+    "critic_calls": 0,
+    "teacher_forwards": 0
+  },
+  "path_policy": {
+    "task_root": "/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020",
+    "attempts_root": "/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020/attempts",
+    "train_claim_limit": 3,
+    "eval_claim_limit": 2,
+    "attempt_layout": {
+      "sft_run": "attempt-NN/sft",
+      "m2_prime": "attempt-NN/models/m2_prime",
+      "grpo_run": "attempt-NN/grpo",
+      "grpo_final": "attempt-NN/models/grpo_final",
+      "eval_run": "eval-NN"
+    },
+    "no_resume_or_retry": true,
+    "no_intermediate_checkpoint": true
+  }
+}

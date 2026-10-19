@@ -1,0 +1,213 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parents[1]
+HANDOFF = HERE.parent
+for item in (HERE / "runtime", HANDOFF / "task98r" / "runtime", HANDOFF / "task98" / "runtime"):
+    if str(item) not in sys.path:
+        sys.path.insert(0, str(item))
+
+import task98_prod_runner as runner
+import task98_grpo_runner as grpo_runner
+
+
+class Task98ProductionRunnerTests(unittest.TestCase):
+    def test_frozen_schedule_is_grouped_by_update_and_task_id_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest_path = Path(temporary) / "schedule.json"
+            entries = []
+            parquet_rows = []
+            for update in range(1, 6):
+                for task_index in range(4):
+                    task_id = f"task-{update}-{task_index}"
+                    entries.append({"update": update, "task_id": task_id})
+                    parquet_rows.append({"extra_info": {"schedule_update": update,
+                                                         "task_id": task_id}})
+            manifest_path.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+            with (mock.patch.object(runner.pf, "_verify_train_schedule", return_value={}),
+                  mock.patch.object(runner.pf, "SCHEDULE_MANIFEST", manifest_path),
+                  mock.patch.object(runner.pf, "_read_train_rows", return_value=parquet_rows)):
+                observed = runner._load_schedule_expectations()
+            self.assertEqual(list(observed), [1, 2, 3, 4, 5])
+            self.assertEqual(observed[3], [f"task-3-{i}" for i in range(4)])
+
+    def test_schedule_order_or_duplicate_task_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest_path = Path(temporary) / "schedule.json"
+            entries = [{"update": update, "task_id": f"task-{update}-{i}"}
+                       for update in range(1, 6) for i in range(4)]
+            rows = [{"extra_info": {"schedule_update": item["update"],
+                                     "task_id": item["task_id"]}} for item in entries]
+            rows[1]["extra_info"]["task_id"] = rows[0]["extra_info"]["task_id"]
+            manifest_path.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+            with (mock.patch.object(runner.pf, "_verify_train_schedule", return_value={}),
+                  mock.patch.object(runner.pf, "SCHEDULE_MANIFEST", manifest_path),
+                  mock.patch.object(runner.pf, "_read_train_rows", return_value=rows),
+                  self.assertRaises(runner.Task98ProductionError)):
+                runner._load_schedule_expectations()
+
+    def test_generation_attempts_are_reconciled_without_an_unfrozen_count_cap(self) -> None:
+        counts = [90, 140, 155, 170, 100]
+        total = 0
+        batches = []
+        requests = []
+        for update, count in enumerate(counts, start=1):
+            total += count
+            batches.append({"target_model_call_attempts": count,
+                            "target_model_call_attempts_cumulative": total})
+            requests.extend({"schedule_update": update} for _ in range(count))
+        self.assertGreater(len(requests), 80 * 8)
+        self.assertEqual(runner._validate_request_attempt_counters(batches, requests),
+                         dict(enumerate(counts, start=1)))
+
+    def test_generation_attempt_counter_mismatch_is_rejected(self) -> None:
+        batches = [{"target_model_call_attempts": 1,
+                    "target_model_call_attempts_cumulative": 1} for _ in range(5)]
+        batches[0]["target_model_call_attempts_cumulative"] = 2
+        requests = [{"schedule_update": update} for update in range(1, 6)]
+        with self.assertRaises(runner.Task98ProductionError):
+            runner._validate_request_attempt_counters(batches, requests)
+
+    def test_authorization_binds_persisted_preclaim_sha_and_attempt(self) -> None:
+        report = {"status": "READY_FOR_AUTHORIZATION", "all_gates": "PASS",
+                  "attempt_id": "attempt-01", "claim_created": False,
+                  "run_roots_created": False}
+        auth = runner.build_authorization(
+            attempt_id="attempt-01", source_commit="a" * 40,
+            report=report, preclaim_report_sha256="b" * 64,
+        )
+        self.assertEqual(auth["preclaim_report_sha256"], "b" * 64)
+        self.assertEqual(auth["binding_hashes"]["sft_config_sha256"],
+                         runner.sha256_file(runner.sft.TASK98_CONFIG))
+        with self.assertRaises(runner.Task98ProductionError):
+            runner.build_authorization(
+                attempt_id="attempt-02", source_commit="a" * 40,
+                report=report, preclaim_report_sha256="b" * 64,
+            )
+
+    def test_authorization_byte_hash_and_preclaim_binding_are_both_required(self) -> None:
+        report = {"status": "READY_FOR_AUTHORIZATION", "all_gates": "PASS",
+                  "attempt_id": "attempt-01", "claim_created": False,
+                  "run_roots_created": False}
+        with tempfile.TemporaryDirectory() as temporary:
+            report_path = Path(temporary) / "preclaim.json"
+            report_path.write_bytes(runner.file_bytes(report))
+            observed_report_sha = runner.sha256_file(report_path)
+            auth = runner.build_authorization(
+                attempt_id="attempt-01", source_commit="a" * 40,
+                report=report, preclaim_report_sha256=observed_report_sha,
+            )
+            raw = runner.file_bytes(auth)
+            digest = runner.hashlib.sha256(raw).hexdigest()
+            validated = runner._validate_authorization_bytes(
+                raw, verified_sha256=digest, attempt_id="attempt-01",
+                source_commit="a" * 40, preclaim_report=report,
+                preclaim_report_sha256=observed_report_sha,
+            )
+            self.assertEqual(validated, auth)
+            with self.assertRaises(runner.Task98ProductionError):
+                runner._validate_authorization_bytes(
+                    raw, verified_sha256=digest, attempt_id="attempt-01",
+                    source_commit="a" * 40, preclaim_report=report,
+                    preclaim_report_sha256="b" * 64,
+                )
+
+    def test_grpo_stage_authorization_requires_exact_sft_config_binding(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            attempt_root = Path(temporary).resolve() / "attempt-01"
+            run_root = attempt_root / "grpo"
+            run_root.mkdir(parents=True)
+            bindings = {
+                "task98_source_commit_sha": "a" * 40,
+                "task98_science_config_sha256": "b" * 64,
+                "task98_grpo_base_config_sha256": "c" * 64,
+                "task98_sft_config_sha256": "d" * 64,
+                "task86_evaluator_reference_sha256": "e" * 64,
+                "task98_attempt_id": "attempt-01",
+                "frozen_input_hashes": {
+                    "task97_dataset": "f" * 64,
+                    "task97_manifest": "1" * 64,
+                    "task98_grpo_schedule": "2" * 64,
+                    "task98_grpo_parquet": "3" * 64,
+                    "dev40_manifest": "4" * 64,
+                },
+            }
+            plan = {"run_root": str(run_root), "source_bindings": bindings}
+            auth = {
+                "status": runner.AUTH_STATUS,
+                "one_shot": {"no_retry_or_resume": True},
+                "binding_hashes": {
+                    "source_commit_sha": bindings["task98_source_commit_sha"],
+                    "science_config_sha256": bindings["task98_science_config_sha256"],
+                    "sft_dataset_sha256": bindings["frozen_input_hashes"]["task97_dataset"],
+                    "sft_data_manifest_sha256": bindings["frozen_input_hashes"]["task97_manifest"],
+                    "sft_config_sha256": bindings["task98_sft_config_sha256"],
+                    "m0_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+                    "grpo_base_config_sha256": bindings["task98_grpo_base_config_sha256"],
+                    "grpo_schedule_sha256": bindings["frozen_input_hashes"]["task98_grpo_schedule"],
+                    "grpo_parquet_sha256": bindings["frozen_input_hashes"]["task98_grpo_parquet"],
+                    "dev40_manifest_sha256": bindings["frozen_input_hashes"]["dev40_manifest"],
+                    "evaluator_reference_sha256": bindings["task86_evaluator_reference_sha256"],
+                },
+                "attempt_id": "attempt-01",
+                "attempt_root": str(attempt_root),
+                "resume_mode": "none",
+                "stage_launches_allowed": {"sft": 1, "merge": 1, "grpo": 1},
+            }
+            grpo_runner._validate_authorization(auth, plan)
+            altered = json.loads(json.dumps(auth))
+            altered["binding_hashes"]["sft_config_sha256"] = "5" * 64
+            with self.assertRaises(grpo_runner.RunnerError):
+                grpo_runner._validate_authorization(altered, plan)
+            omitted = json.loads(json.dumps(auth))
+            omitted["binding_hashes"].pop("sft_config_sha256")
+            with self.assertRaises(grpo_runner.RunnerError):
+                grpo_runner._validate_authorization(omitted, plan)
+
+    def test_persisted_and_fresh_preclaim_must_match_immutable_inputs(self) -> None:
+        identity = {
+            "status": "READY_FOR_AUTHORIZATION", "all_gates": "PASS",
+            "attempt_id": "attempt-01", "claim_created": False,
+            "run_roots_created": False,
+            "source_commit": {"actual_commit": "a" * 40},
+            "source_files_sha256": {"runner": "b" * 64},
+            "binding_hashes": {"dataset": "c" * 64},
+            "sft": {"status": "PASS"}, "grpo": {"status": "PASS"},
+            "evaluator": {"status": "PASS"},
+        }
+        fresh = dict(identity, resource_snapshot_after_probe={"free": 1})
+        stored = dict(identity, resource_snapshot_after_probe={"free": 2})
+        runner._assert_preclaim_report_matches_fresh(
+            stored, fresh, attempt_id="attempt-01", source_commit="a" * 40)
+        changed = dict(fresh, binding_hashes={"dataset": "d" * 64})
+        with self.assertRaises(runner.Task98ProductionError):
+            runner._assert_preclaim_report_matches_fresh(
+                stored, changed, attempt_id="attempt-01", source_commit="a" * 40)
+
+    def test_source_inventory_has_no_missing_files(self) -> None:
+        missing = [str(path) for path in runner.SOURCE_FILES if not path.is_file()]
+        self.assertEqual(missing, [])
+
+    def test_resource_process_scan_can_exclude_only_invocation_ancestry(self) -> None:
+        parents = {40: 30, 30: 20, 20: 1, 1: 1}
+        self.assertEqual(runner.pf._process_ancestor_pids(40, parents.__getitem__),
+                         {40, 30, 20, 1})
+        command_rows = {
+            40: "python task98_prod_runner.py --mode preclaim",
+            30: "bash -c python task98_prod_runner.py --mode preclaim",
+            55: "python task98_grpo_runner.py --mode worker",
+        }
+        ancestry = runner.pf._process_ancestor_pids(40, parents.__getitem__)
+        remaining = {pid: command for pid, command in command_rows.items()
+                     if pid not in ancestry and "task98" in command}
+        self.assertEqual(remaining, {55: command_rows[55]})
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

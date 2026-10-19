@@ -1,0 +1,78 @@
+# Task98-PROD autonomous handoff
+
+## Goal and hard boundaries
+
+Deliver one evidence-backed Task98 chain: frozen M0 -> expanded SFT -> a new
+M2-prime merge -> five-update/fresh-80-rollout plain GRPO -> one frozen DEV40.
+The current best fully evaluated historical model remains Task86 M3 at 24/40
+(60%); Task96 Hindsight is 8/40 (20%). Task98 DEV40 is repeatedly observed
+in-pool exploratory evidence, not blind generalization or statistical
+significance. No score is promised.
+
+Do not change scientific fields, use DEV in training, reuse/overwrite old
+Task83/86/88/89/90/95/96/97/98/98R artifacts, touch other users' containers or
+processes, delete historical data to satisfy a resource gate, or edit `main`.
+An individual consumed claim is never retried/resumed. Issue #17 permits at
+most three independent full-chain training claims (initial plus two
+evidence-backed engineering replacements) and at most two full evaluation
+claims (one technical replacement only after a sealed evaluation failure).
+
+## Current implementation state
+
+- Repository: `Back2p/RLSD-Terminal`.
+- Isolated worktree: `/private/tmp/task98r-production-integration-20261019`.
+- Branch: `codex/task98-prod-20261020`.
+- Starting commit: `54c682575b6aedf1a250a83b90a2055b9c35c96f`.
+- Task98-PROD implementation and evidence files are isolated under `handoff/task98prod/`; `SHA256SUMS.txt` covers all package files except itself and ignored Python bytecode caches.
+- A GRPO master-authorization/worker-validator mismatch was found and fixed:
+  `sft_config_sha256` is now checked at the GRPO stage as it is in the master
+  authorization; the negative regression rejects both omission and tampering.
+- Local model-free suite: 18/18 PASS under the Mac Python 3.14.6, plus
+  `py_compile` and `git diff --check`. This is not the pinned production
+  runtime or a real model run.
+- No Task98 claim, attempt/run root, model call, generation, optimizer,
+  checkpoint/export, merge, or evaluation has been created or run.
+
+## Latest read-only server snapshot
+
+At `2026-10-19T21:30:43Z` (2026-10-20 05:30:43 Asia/Shanghai), host
+`lh4090-node031` reported the exact eight frozen GPU UUIDs, 0 MiB on all cards,
+no compute-app rows, no Task98/torchrun process matches, about 526.5 GB
+available RAM, and 747,531,743,232 bytes free on `/mnt/data/ywj`. The Task98
+experiment root and candidate source roots were absent at this check. This is
+a time-stamped snapshot only; refresh before each actual gate and launch.
+No container was inspected or modified.
+
+## Next actions
+
+1. Focused source review and local tests are complete; refresh package checksums
+   after any source/document change.
+2. Commit and push the exact candidate to this branch; verify parent, branch,
+   changed paths and GitHub-read SHA. Do not amend or force-push later.
+3. Materialize that exact source commit into a new immutable server source
+   directory, verify `git rev-parse`, clean status and every source hash.
+4. Under the pinned Python 3.12.14 environment, run the Task98-PROD suite and
+   applicable Task98/Task98R CPU regressions with the real frozen data/source
+   available. Then execute `--mode preclaim` only. It must prove all source,
+   input, trainer, evaluator, live resource, CPU Ray-child, and zero-activity
+   gates without a model or claim.
+5. If and only if the server preclaim returns all-gates PASS, create the
+   canonical authorization bytes, publish them to Issue #17, fetch them back,
+   verify exact bytes/SHA, install those bytes, and immediately repeat the
+   complete live preclaim within `execute` before its exclusive master claim.
+6. Follow SFT -> merge -> GRPO -> evaluator in order; write Issue #17 progress
+   at completed stages. On any consumed-claim error, first establish the
+   process tree is stopped, preserve evidence, classify root cause and only
+   consider a permitted fresh independent replacement if the cause is proven
+   and fixed. Never resume an individual claim.
+7. Seal terminal closeout and hashes; leave a complete handoff if the
+   conversation or process is interrupted.
+
+## Exact activity boundary
+
+Before a successful `execute` claim: no model load/forward, generation,
+optimizer update, merge, endpoint trajectory, or training run root. The
+model-free Ray child is CPU-only (`num_gpus=0`) and must restore the parent
+environment. SFT is the first production model load, after master claim
+consumption. A fully valid training receipt is required before the separate
+DEV40 claim. No endpoint is triggered by training reward or interim score.

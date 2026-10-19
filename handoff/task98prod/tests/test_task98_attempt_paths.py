@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+import os
+from types import SimpleNamespace
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parents[1]
+RUNTIME = HERE / "runtime"
+HANDOFF = HERE.parent
+for path in (RUNTIME, HANDOFF / "task98r" / "runtime", HANDOFF / "task98" / "runtime"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from task98_grpo_config import TRAIN_DATA, resolve_config
+from task98_grpo_runner import RunnerError, build_grpo_initializer_binding
+from task98_merge_executor import expected_m2prime_root
+from task98_grpo_preflight import task98_merged_tree_inventory
+from task98_provenance import artifact_tree_identity
+import task98_eval_executor as eval_executor
+import task98_real_ray_child_probe as ray_child_probe
+
+
+class Task98AttemptPathTests(unittest.TestCase):
+    def test_cpu_ray_child_probe_restores_controller_environment_after_early_rejection(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bundle = root / "bundle"
+            bundle.mkdir()
+            run_root = root / "attempt" / "grpo"
+            runner = SimpleNamespace(CLAIM_NAME="TASK98_GRPO_STAGE_CLAIM.json")
+            plan = {
+                "run_root": str(run_root),
+                "plan_sha256": "a" * 64,
+                "parent_environment": {
+                    "CUDA_VISIBLE_DEVICES": "GPU-should-be-restored",
+                    "TASK98_ATTEMPT_ID": "attempt-01",
+                },
+                "source_bindings": {"n20_trainer_path": str(root / "trainer.py")},
+            }
+            before = dict(os.environ)
+            vllm_module = SimpleNamespace(__name__="vllm")
+            with mock.patch.dict(sys.modules, {"vllm": vllm_module}), self.assertRaisesRegex(
+                RuntimeError, "vLLM was imported before"
+            ):
+                ray_child_probe.run_probe(bundle_root=bundle, plan=plan, runner=runner)
+            self.assertEqual(dict(os.environ), before)
+
+    def test_grpo_initializer_plan_requires_explicit_m2prime_provenance(self) -> None:
+        bindings = {
+            "task98_m2prime_provenance_receipt_canonical_sha256": "a" * 64,
+            "task98_sft_config_sha256": "b" * 64,
+            "m2prime_model_root": "/task98/attempt-01/models/m2_prime",
+            "m2prime_model_tree_sha256": "c" * 64,
+            "m2prime_model_config_sha256": "d" * 64,
+        }
+        self.assertEqual(build_grpo_initializer_binding(bindings), {
+            "model_role": "TASK98_M2_PRIME",
+            "model_root": bindings["m2prime_model_root"],
+            "model_tree_sha256": bindings["m2prime_model_tree_sha256"],
+            "model_config_sha256": bindings["m2prime_model_config_sha256"],
+            "m2prime_receipt_sha256": bindings[
+                "task98_m2prime_provenance_receipt_canonical_sha256"],
+            "task98_sft_config_sha256": bindings["task98_sft_config_sha256"],
+        })
+        with self.assertRaises(RunnerError):
+            build_grpo_initializer_binding({"task98_sft_config_sha256": "b" * 64})
+
+    def test_evaluation_preflight_passes_the_loaded_pinned_harness_to_resource_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "eval-01"
+            paths = {
+                "root": root,
+                "manifest": root / "TASK98_DEV40_MANIFEST.json",
+                "preflight": root / "TASK98_EVAL_PREFLIGHT.json",
+                "claim": root / "TASK98_DEV40_EVAL_CLAIM.json",
+                "run": root / "run",
+                "receipt": root / "TASK98_DEV40_EVAL_RECEIPT.json",
+            }
+            receipt_path = Path(temporary) / "grpo-receipt.json"
+            receipt_path.write_text(
+                '{"applied_global_updates":5,"fresh_rollouts":80,'
+                '"train_dev_disjoint":true}', encoding="utf-8")
+            harness = object()
+            prepared = {
+                "model": {"tree_sha256": "a" * 64},
+                "entries": [],
+                "evaluation_settings": {},
+                "source_dev40_manifest_sha256": "b" * 64,
+                "source_split_manifest_sha256": "c" * 64,
+                "source_n20_manifest_sha256": "d" * 64,
+                "source_parquet_sha256": "e" * 64,
+                "task98_evaluator_reference_sha256": "f" * 64,
+                "n20_evaluator_core_sha256": "1" * 64,
+                "tokenizer_preflight": {"vllm_architecture_resolution": {}},
+            }
+            grpo_identity = {"final_model_identity": {
+                "model_root": "/unused/model",
+                "model_tree_sha256": "a" * 64,
+                "model_config_sha256": "3" * 64,
+                "model_receipt_sha256": "4" * 64,
+            }}
+            seen: list[object] = []
+            with (
+                mock.patch.object(eval_executor, "_attempt_paths", return_value=paths),
+                mock.patch.object(eval_executor, "validate_grpo_completion_receipt",
+                                  return_value=grpo_identity),
+                mock.patch.object(eval_executor, "validate_evaluation_model_binding"),
+                mock.patch.object(eval_executor, "_prepare_inputs",
+                                  return_value=(object(), {},
+                                                {"model_free_environment_verifier_probe": {}},
+                                                prepared, {})),
+                mock.patch.object(eval_executor, "_target_fs", return_value={"free_bytes": 1}),
+                mock.patch.object(eval_executor, "_resource_gate",
+                                  side_effect=lambda _root, actual: seen.append(actual) or {}),
+                mock.patch.object(eval_executor, "_load_reference",
+                                  return_value=SimpleNamespace(_load_harness=lambda: harness)),
+            ):
+                result = eval_executor.preflight(eval_id="eval-01",
+                                                 grpo_receipt_path=receipt_path)
+
+            self.assertEqual(seen, [harness])
+            self.assertEqual(result["status"], "TASK98_DEV40_PREFLIGHT_PASS")
+            self.assertFalse(result["claim_created"])
+
+    def test_merge_receipt_and_grpo_preflight_use_the_same_tree_hash_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "m2_prime"
+            root.mkdir()
+            (root / "config.json").write_text('{"model_type":"qwen3"}', encoding="utf-8")
+            (root / "model.safetensors").write_bytes(b"synthetic weights")
+            expected = artifact_tree_identity(root)
+            rows, total, observed = task98_merged_tree_inventory(root)
+            self.assertEqual(rows, expected["files"])
+            self.assertEqual(total, expected["bytes"])
+            self.assertEqual(observed, expected["tree_sha256"])
+
+    def test_each_authorized_attempt_has_its_own_m2prime_root(self) -> None:
+        attempts_root = Path("/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020/attempts")
+        outputs = [expected_m2prime_root(attempts_root / f"attempt-{number:02d}")
+                   for number in range(1, 4)]
+        self.assertEqual(
+            outputs,
+            [attempts_root / f"attempt-{number:02d}" / "models" / "m2_prime"
+             for number in range(1, 4)],
+        )
+        self.assertEqual(len(set(outputs)), 3)
+
+    def test_merge_rejects_unapproved_attempt_names_and_roots(self) -> None:
+        attempts_root = Path("/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020/attempts")
+        for candidate in (
+            attempts_root / "attempt-04",
+            attempts_root.parent / "attempt-01",
+            Path("relative/attempt-01"),
+        ):
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                expected_m2prime_root(candidate)
+
+    def test_grpo_config_path_changes_are_per_attempt_only(self) -> None:
+        attempt = Path("/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020/attempts/attempt-02")
+        resolved, report = resolve_config(
+            model_root=attempt / "models" / "m2_prime",
+            run_root=attempt / "grpo",
+            export_root=attempt / "models" / "grpo_final",
+            train_data=TRAIN_DATA,
+        )
+        self.assertTrue(report["scientific_fields_unchanged"])
+        self.assertEqual(resolved["trainer"]["policy"]["model"]["path"],
+                         str(attempt / "models" / "m2_prime"))
+        self.assertEqual(resolved["trainer"]["export_path"],
+                         str(attempt / "models" / "grpo_final"))
+        self.assertEqual(resolved["trainer"]["turn_credit"]["condition"], "grpo")
+        self.assertEqual(resolved["turn_credit"]["condition"], "grpo")
+
+    def test_grpo_resolver_rejects_historical_task86_model_and_run_paths(self) -> None:
+        with self.assertRaises(ValueError):
+            resolve_config(
+                model_root=Path("/mnt/data/ywj/task86_sft_grpo_20261018/models/m2"),
+                run_root=Path("/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020/attempts/attempt-01/grpo"),
+                export_root=Path("/mnt/data/ywj/task98_prod_expanded_sft_grpo_20261020/attempts/attempt-01/models/grpo_final"),
+                train_data=TRAIN_DATA,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
