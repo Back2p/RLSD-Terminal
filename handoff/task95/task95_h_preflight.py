@@ -56,8 +56,8 @@ MODEL_FREE_RUNTIME_SRC_ROOT = Path(
     "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src"
 )
 TASK86_ROOT = Path("/mnt/data/ywj/task86_sft_grpo_20261018")
-TASK95_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019")
-TASK95_SOURCE_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_source_v5")
+TASK95_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_v6")
+TASK95_SOURCE_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_source_v6")
 TASK95_TRAINER = TASK95_SOURCE_ROOT / "task95_h_turn_credit_pilot_train.py"
 TASK16_CRITIC_MODEL_ROOT = Path("/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B")
 TASK16_CRITIC_HF_REPO_ID = "Qwen/Qwen3-8B"
@@ -112,7 +112,7 @@ PYTHONPATH_ENV_ROOTS = [
 
 # These are new, non-existing roots.  This script only checks that they remain
 # absent; it does not create them.
-BUNDLE_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_bundle_v5")
+BUNDLE_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_bundle_v6")
 RUN_ROOT = TASK95_ROOT
 
 EXPECTED = {

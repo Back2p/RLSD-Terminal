@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,11 +58,30 @@ class Task95PreclaimRuntimeGateTests(unittest.TestCase):
         exec(runner.RAY_PROBE_PATH_GUARD_SOURCE, namespace)
         validate = namespace["validate_ray_probe_temp_dir"]
         short_root = "/mnt/data/ywj/t80_xxxxxxxx"
-        self.assertEqual(validate(short_root), short_root)
+        probe_root = os.path.join(short_root, "probe")
+        self.assertEqual(validate(probe_root), probe_root)
         with self.assertRaisesRegex(RuntimeError, "exceeds 107 bytes"):
             validate("/" + "x" * 80)
         self.assertIn("_temp_dir=ray_temp_dir", runner.GPU_VISIBILITY_PROBE_SOURCE)
+        self.assertIn(
+            'validate_ray_probe_temp_dir(os.path.join(os.environ["RAY_TMPDIR"], "probe"))',
+            runner.GPU_VISIBILITY_PROBE_SOURCE,
+        )
         self.assertNotIn("task95_gpu_visibility_probe_", runner.GPU_VISIBILITY_PROBE_SOURCE)
+
+    def test_ray_gpu_probe_temp_subdir_cannot_widen_private_ipc_parent(self):
+        with tempfile.TemporaryDirectory() as temp_root:
+            ipc_parent = Path(temp_root) / "t80_abcdefgh"
+            ipc_parent.mkdir(mode=0o700)
+            os.chmod(ipc_parent, 0o700)
+            # This is the exact child component selected by the production
+            # probe; its short-path budget is covered by the preceding test.
+            probe_temp_dir = ipc_parent / "probe"
+            probe_temp_dir.mkdir(mode=0o700)
+            # Ray session setup may make its own _temp_dir broadly accessible.
+            os.chmod(probe_temp_dir, 0o777)
+            self.assertEqual(ipc_parent.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(probe_temp_dir.parent, ipc_parent)
 
     def test_task16_model_inventory_excludes_only_root_cache_and_binds_payload(self):
         with tempfile.TemporaryDirectory() as temp_root:

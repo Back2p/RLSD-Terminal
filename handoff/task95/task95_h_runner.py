@@ -39,7 +39,7 @@ AUTH_STATUS = "TASK95_M2_HINDSIGHT_MODEL_CALL_AUTHORIZED_ISSUE_11"
 TERMIGEN_CLASS = "n20_termigen_adapter:N20TermiGenSkyRLEnv"
 TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 PRODUCTION_PACKAGE_ROOT = pf.BUNDLE_ROOT
-PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v5")
+PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v6")
 CLAIM_NAME = "TASK95_H_TRAIN_CLAIM.json"
 TEMPLATE_FIX_PATH = Path(__file__).resolve().with_name("task86_m2_qwen3_template_override.py")
 RAY_CHILD_TEMPLATE_HOOK_PATH = Path(__file__).resolve().with_name("task86_ray_child_template_hook.py")
@@ -178,7 +178,10 @@ def main():
     if parent["count"] != 8 or set(parent["uuids"]) != EXPECTED or parent["forbidden_model_imports"]:
         raise RuntimeError("parent CUDA visibility/UUID/import gate failed")
     import ray
-    ray_temp_dir = validate_ray_probe_temp_dir(os.environ["RAY_TMPDIR"])
+    # Keep the GPU/Ray probe in a sibling child directory. Ray may chmod its
+    # _temp_dir while creating a session; never pass the private IPC parent
+    # itself, because the production worker validates that parent as 0700.
+    ray_temp_dir = validate_ray_probe_temp_dir(os.path.join(os.environ["RAY_TMPDIR"], "probe"))
     ray.init(address=None, num_cpus=8, include_dashboard=False, log_to_driver=False,
              _temp_dir=ray_temp_dir,
              object_store_memory=128 * 1024 * 1024)
