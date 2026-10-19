@@ -128,9 +128,9 @@ def load_frozen_runtime():
         raise GateError("frozen Task92 helper SHA256 mismatch")
     helper = load_module(TASK92_ADAPTER, "task93_immutable_task92_helpers")
     harness, core, runtime, manifest, split, rows = helper._imports_and_data()
-    if sha_file(harness.__file__) != TASK86_HARNESS_SHA256:
+    if sha_file(Path(harness.__file__)) != TASK86_HARNESS_SHA256:
         raise GateError("frozen Task86 harness SHA256 mismatch")
-    if sha_file(core.__file__) != N20_CORE_SHA256:
+    if sha_file(Path(core.__file__)) != N20_CORE_SHA256:
         raise GateError("frozen N20 core SHA256 mismatch")
     if sha_file(helper.FROZEN_MANIFEST) != DEV_MANIFEST_SHA256:
         raise GateError("frozen 40-slot DEV manifest SHA256 mismatch")
