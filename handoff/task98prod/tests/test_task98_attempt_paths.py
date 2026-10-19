@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 import os
+import json
 from types import SimpleNamespace
 from pathlib import Path
 from unittest import mock
@@ -22,9 +23,42 @@ from task98_grpo_preflight import task98_merged_tree_inventory
 from task98_provenance import artifact_tree_identity
 import task98_eval_executor as eval_executor
 import task98_real_ray_child_probe as ray_child_probe
+import task98_ray_child_template_hook as ray_child_hook
 
 
 class Task98AttemptPathTests(unittest.TestCase):
+    def test_probe_only_serializes_dynamic_preflight_errors_as_plain_ray_results(self) -> None:
+        def entrypoint():
+            def run(cfg):
+                return cfg
+            return run
+
+        target = entrypoint()
+        target.__module__ = "task83_frozen_n20_grpo_entrypoint"
+        target.__qualname__ = "main.<locals>.run"
+        dynamic_error_type = type(
+            "PreflightError", (RuntimeError,), {"__module__": "task98_raychild_probe_preflight"})
+        fake_ray = SimpleNamespace(is_initialized=lambda: True)
+
+        with (
+            mock.patch.dict(os.environ, {
+                "TASK98_RAY_CHILD_PROBE_ONLY": "1",
+                "TASK98_GRPO_STAGE_CLAIM_SHA256": "",
+            }),
+            mock.patch.dict(sys.modules, {"ray": fake_ray}),
+            mock.patch.object(ray_child_hook, "attest_model_free_child_imports",
+                              side_effect=dynamic_error_type("pinned source mismatch")),
+        ):
+            result = ray_child_hook.invoke_task_with_template(target, None)
+
+        self.assertEqual(result["status"], "TASK98_REAL_RAY_CHILD_PROBE_FAILED")
+        self.assertEqual(result["child_exception_module"], "task98_raychild_probe_preflight")
+        self.assertIn("pinned source mismatch", result["child_traceback"])
+        self.assertEqual(result["model_loads"], 0)
+        self.assertEqual(result["generation_requests"], 0)
+        self.assertEqual(result["optimizer_updates"], 0)
+        json.dumps(result)
+
     def test_preclaim_ray_probe_seals_required_runtime_environment_in_private_temp_roots(self) -> None:
         import task98_prod_runner as production_runner
 

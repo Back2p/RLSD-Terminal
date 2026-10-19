@@ -19,31 +19,42 @@ claims (one technical replacement only after a sealed evaluation failure).
 
 ## Latest continuation state (2026-10-20)
 
-The latest pushed implementation was `e8b2381ed9b45dcade84d0b774b32fbde885dbd6`.
-Its exact pinned-server suites passed 65/65 and its package hashes verified.
-A genuine, model-free production preclaim then reached the wrapped `ray.init`
-boundary and failed closed before calling Ray because the CPU probe plan lacked
-`PATH`, `HOME`, `TMPDIR`, `TEMP`, and `TMP`. No claim, Task98 run/attempt root,
-model load, generation, optimizer, merge, or evaluation was created.
+Commit `928064090e2e79be79a118f6f40faf9987a9c4db` was pushed as a direct child
+of `e8b2381ed9b45dcade84d0b774b32fbde885dbd6`, reverse-verified from GitHub,
+and materialized in a new immutable server source root. Its pinned Python
+3.12.14 suites passed 66/66 after correcting one test-command `PYTHONPATH`
+omission; all 22 package hashes matched and the detached source checkout was
+clean.
 
-The current local follow-up adds those five exact runtime environment values to
-the isolated CPU probe (`PATH` via the frozen stable-host policy; private,
-short-lived HOME and scratch directories for the remaining paths), and adds a
-regression that exercises the production `_preclaim_ray_probe()` plan builder.
-The local Task98-PROD suite is 25/25 PASS; this is still not pinned-server
-qualification and does not make the experiment ready to claim. The actual
-preclaim defect was in the CPU probe envelope, not in the controlled SFT/GRPO
-worker environment or scientific configuration.
+The next genuine CPU-only preclaim reached a real local Ray child but failed
+while the driver attempted to deserialize a child exception:
+`ModuleNotFoundError: No module named 'task98_raychild_probe_preflight'` inside
+Ray's serialized-exception recovery. Therefore the underlying child exception
+and its cause are `UNKNOWN`; the output does not prove the source check itself
+failed. The preclaim invocation also had two mistakenly typed parent
+`PYTHONPATH` roots (`20260927` instead of the frozen `20260926`); this run is
+not accepted as qualification. A read-only post-run check found no Task98
+attempt/run root or claim, no remaining Task98/Ray worker process under this
+user, and all GPUs still at 0 MiB. No model load, generation, optimizer,
+merge, or evaluation occurred.
 
-Current local changes are not yet committed or deployed. The next required
-steps are: finish the self-contained handoff and SHA256 manifest; run local
-hash/tests/diff checks; commit and push a direct child of e8; reverse-verify
-the commit and files from GitHub; deploy that exact commit to a new immutable
-server source root; run all pinned server CPU suites; refresh live resources;
-and execute a fresh model-free preclaim. Until that preclaim passes, status is
-`BLOCKED / NO CLAIM` and no production model may load.
+The current uncommitted follow-up keeps the CPU-only probe fail-closed while
+catching child exceptions inside the Ray task and returning only primitive
+diagnostics (type/module/message/traceback and zero-activity counters). The
+driver then rejects the failure status and surfaces that diagnostic rather
+than allowing a dynamically loaded exception class to cross Ray's pickle
+boundary. A new CPU regression reproduces a dynamically named
+`PreflightError`; the local Task98-PROD suite is 26/26 PASS. This is an
+observability/fail-safe correction, not proof of the underlying child gate.
 
-## Current implementation state
+Current local changes are not committed or deployed. Next: update evidence and
+hashes; run local checks; commit/push as a direct child of `9280640`; reverse
+verify on GitHub; deploy into a new immutable server root; run all pinned
+Python 3.12.14 suites; refresh resources; invoke the genuine preclaim with the
+exact frozen eight-root `PYTHONPATH`. No training claim or model activity is
+permitted until that preclaim completes with all gates PASS.
+
+## Earlier implementation state (historical; superseded above)
 
 - Repository: `Back2p/RLSD-Terminal`.
 - Isolated worktree: `/private/tmp/task98r-production-integration-20261019`.
@@ -60,7 +71,7 @@ and execute a fresh model-free preclaim. Until that preclaim passes, status is
   the environment afterwards, and rejecting conflicting values. Two new local
   CPU regressions cover this path; the follow-up source still needs a new
   immutable commit/deployment and a complete pinned-server rerun.
-- Local model-free suite: 18/18 PASS under the Mac Python 3.14.6, plus
+- Earlier local model-free suite: 18/18 PASS under Mac Python 3.14.6, plus
   `py_compile` and `git diff --check`. This is not the pinned production
   runtime or a real model run.
 - No Task98 claim, attempt/run root, model call, generation, optimizer,
@@ -103,11 +114,11 @@ No container was inspected or modified.
 
 ## Next actions from the current local follow-up
 
-1. Finish this latest Ray probe environment fix's documentation and package
-   checksums; run local tests, `py_compile`, and `git diff --check`.
-2. Commit and push the exact follow-up as a direct child of e8; reverse-verify
-   parent, branch, changed paths, commit, and file hashes from GitHub. Do not
-   amend or force-push.
+1. Finish the structured Ray-child failure diagnostic documentation and
+   package checksums; run local tests, `py_compile`, and `git diff --check`.
+2. Commit and push the exact follow-up as a direct child of `9280640`; reverse
+   verify parent, branch, changed paths, commit, and file hashes from GitHub.
+   Do not amend or force-push.
 3. Materialize that exact source commit into a new immutable server source
    directory; verify `git rev-parse`, clean status, and every source hash.
 4. Under pinned Python 3.12.14 and the frozen dependency/PYTHONPATH setup, run

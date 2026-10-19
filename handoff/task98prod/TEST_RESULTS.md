@@ -8,7 +8,7 @@ Environment: macOS local Python 3.14.6. This is not the pinned
 | Check | Result |
 |---|---:|
 | `python3 -m py_compile handoff/task98prod/runtime/*.py handoff/task98prod/tests/*.py` | PASS |
-| `python3 -m unittest discover -s handoff/task98prod/tests -v` | 25/25 PASS |
+| `python3 -m unittest discover -s handoff/task98prod/tests -v` | 26/26 PASS |
 | `git diff --check` | PASS |
 | Model loads / forwards / generation / optimizer / merge / endpoint | 0 |
 
@@ -17,7 +17,9 @@ validator. It accepts the exact SFT-config binding and rejects a missing or
 altered `sft_config_sha256`. Other tests cover frozen schedule row grouping,
 generation-counter reconciliation, preclaim freshness, stage paths, Ray
 probe environment restoration, evaluator resource-harness binding, and
-attempt-root isolation.
+attempt-root isolation. The latest regression injects a dynamically named
+Task98 `PreflightError` in probe-only mode and verifies the Ray task returns
+plain diagnostic data instead of raising a non-importable exception.
 
 After the first pinned-server preclaim exposed the missing SFT-config
 environment binding, two further local regressions were added. The Task98-PROD
@@ -47,16 +49,31 @@ the original `ray.init()` because the sealed environment omitted `PATH`,
 `HOME`, `TMPDIR`, `TEMP`, and `TMP`. The current narrow fix uses the frozen
 stable-host-PATH policy and private, short-lived HOME/scratch roots; a focused
 test exercises the production probe builder and the full local Task98-PROD
-suite passes 25/25. This candidate still needs a new immutable server
-deployment, pinned regressions, and another genuine preclaim. No claim, model
-load, generation, optimizer, merge, or endpoint exists.
+suite passed 25/25. Commit `928064090e2e79be79a118f6f40faf9987a9c4db` passed
+the pinned server suites: Task98-PROD 25/25, Task98R integration 31/31,
+Task98R runner/control 6/6, and Task98 batch 4/4 (66/66 total), with all 22
+package hashes matching. The first Task98 batch invocation lacked its
+`handoff/task98/runtime` import root and failed before test execution; the
+corrected invocation passed 4/4. The subsequent genuine preclaim reached a
+real CPU-only Ray child but returned `RaySystemError` while unpickling a child
+exception from dynamically loaded module
+`task98_raychild_probe_preflight`; the original child exception is unknown.
+That invocation also had two mistyped parent `PYTHONPATH` roots and is not
+qualified. Post-run inspection confirmed no claim, run root, or surviving
+Task98/Ray process and no model activity. The current uncommitted diagnostic
+follow-up catches child probe exceptions and returns primitive error details;
+its local Task98-PROD suite passes 26/26. It still needs a new immutable
+deployment, pinned regressions, and a fresh preclaim with the exact frozen
+eight-root `PYTHONPATH`. No claim, model load, generation, optimizer, merge,
+or endpoint exists.
 
 ## Still required on the server
 
 - Pinned Python 3.12.14, frozen dependency fingerprint and import paths.
 - All existing Task98/Task98R CPU regressions with the server-only frozen
   artifacts mounted.
-- Re-run all pinned-server CPU regressions for the follow-up source, then a
+- Deploy the current follow-up as a new immutable source, re-run all
+  pinned-server CPU regressions, then a
   successful real production `preclaim` including frozen source/data/M0/SIF/DEV
   checks, live GPU/RAM/disk checks, actual local CPU Ray child, and zero activity.
 - The post-M2-prime actual worker/template and full GRPO launcher-equivalent

@@ -97,6 +97,9 @@ def run_probe(*, bundle_root: Path, plan: Mapping[str, Any], runner: Any) -> dic
         remote = ray.remote(num_cpus=1)(target)
         child = ray.get(remote.remote(None), timeout=180)
         if child.get("status") != "TASK98_REAL_RAY_NESTED_TRAIN_TASK_DESERIALIZED":
+            if child.get("status") == "TASK98_REAL_RAY_CHILD_PROBE_FAILED":
+                detail = json.dumps(child, sort_keys=True, ensure_ascii=False)
+                raise RuntimeError(f"real Ray child model-free probe failed with serialized diagnostics: {detail}")
             raise RuntimeError("real Ray child did not attest nested Task83 task deserialization")
         if child.get("execution_plan_sha256") != plan["plan_sha256"]:
             raise RuntimeError("real Ray child attested a different Task98 execution plan")

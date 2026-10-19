@@ -14,6 +14,7 @@ import json
 import os
 import socket
 import sys
+import traceback
 from pathlib import Path
 from typing import Any, Callable
 
@@ -274,40 +275,60 @@ def _write_child_attestation(record: dict[str, Any]) -> Path:
 def invoke_task_with_template(function: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
     """Ray-serializable wrapper: attest/patch before the frozen Task83 run()."""
     if os.environ.get("TASK98_RAY_CHILD_PROBE_ONLY") == "1":
-        if os.environ.get("TASK98_GRPO_STAGE_CLAIM_SHA256"):
-            raise RayChildTemplateError("Ray-child preflight must precede the GRPO-stage claim")
-        import inspect
-        import ray
-        if ray.is_initialized() is not True:
-            raise RayChildTemplateError("serialization probe did not execute in a real initialized Ray child")
-        torch = sys.modules.get("torch")
-        cuda_initialized = bool(torch.cuda.is_initialized()) if torch is not None else False
-        if cuda_initialized or any(name == "vllm" or name.startswith("vllm.") for name in sys.modules):
-            raise RayChildTemplateError("model/CUDA activity occurred during Ray serialization probe")
-        source_file = inspect.getsourcefile(function)
-        if (function.__name__ != "run" or function.__module__ != "task83_frozen_n20_grpo_entrypoint"
-                or function.__qualname__ != "main.<locals>.run"
-                or source_file is None):
-            raise RayChildTemplateError("Ray child did not deserialize the exact nested Task83 run(cfg) function identity")
-        child_imports = attest_model_free_child_imports()
-        return {
-            "status": "TASK98_REAL_RAY_NESTED_TRAIN_TASK_DESERIALIZED",
-            "execution_plan_sha256": child_imports["execution_plan_sha256"],
-            "pid": os.getpid(),
-            "hostname": socket.gethostname(),
-            "function_module": function.__module__,
-            "function_qualname": function.__qualname__,
-            "function_source_path": str(Path(source_file).resolve()),
-            "function_code_sha256": hashlib.sha256(function.__code__.co_code).hexdigest(),
-            "child_import_attestation": child_imports,
-            "args_received": len(args),
-            "cuda_initialized": cuda_initialized,
-            "vllm_imported": False,
-            "model_loads": 0,
-            "forward_calls": 0,
-            "generation_requests": 0,
-            "optimizer_updates": 0,
-        }
+        try:
+            if os.environ.get("TASK98_GRPO_STAGE_CLAIM_SHA256"):
+                raise RayChildTemplateError("Ray-child preflight must precede the GRPO-stage claim")
+            import inspect
+            import ray
+            if ray.is_initialized() is not True:
+                raise RayChildTemplateError("serialization probe did not execute in a real initialized Ray child")
+            torch = sys.modules.get("torch")
+            cuda_initialized = bool(torch.cuda.is_initialized()) if torch is not None else False
+            if cuda_initialized or any(name == "vllm" or name.startswith("vllm.") for name in sys.modules):
+                raise RayChildTemplateError("model/CUDA activity occurred during Ray serialization probe")
+            source_file = inspect.getsourcefile(function)
+            if (function.__name__ != "run" or function.__module__ != "task83_frozen_n20_grpo_entrypoint"
+                    or function.__qualname__ != "main.<locals>.run"
+                    or source_file is None):
+                raise RayChildTemplateError("Ray child did not deserialize the exact nested Task83 run(cfg) function identity")
+            child_imports = attest_model_free_child_imports()
+            return {
+                "status": "TASK98_REAL_RAY_NESTED_TRAIN_TASK_DESERIALIZED",
+                "execution_plan_sha256": child_imports["execution_plan_sha256"],
+                "pid": os.getpid(),
+                "hostname": socket.gethostname(),
+                "function_module": function.__module__,
+                "function_qualname": function.__qualname__,
+                "function_source_path": str(Path(source_file).resolve()),
+                "function_code_sha256": hashlib.sha256(function.__code__.co_code).hexdigest(),
+                "child_import_attestation": child_imports,
+                "args_received": len(args),
+                "cuda_initialized": cuda_initialized,
+                "vllm_imported": False,
+                "model_loads": 0,
+                "forward_calls": 0,
+                "generation_requests": 0,
+                "optimizer_updates": 0,
+            }
+        except Exception as exc:
+            # Never let a dynamically loaded Task98 PreflightError cross Ray's
+            # pickle boundary. Return only primitive diagnostics; the driver
+            # rejects this status and surfaces the child traceback.
+            return {
+                "status": "TASK98_REAL_RAY_CHILD_PROBE_FAILED",
+                "pid": os.getpid(),
+                "hostname": socket.gethostname(),
+                "child_exception_type": type(exc).__name__,
+                "child_exception_module": type(exc).__module__,
+                "child_exception_message": str(exc),
+                "child_traceback": traceback.format_exc(),
+                "cuda_initialized": False,
+                "vllm_imported": False,
+                "model_loads": 0,
+                "forward_calls": 0,
+                "generation_requests": 0,
+                "optimizer_updates": 0,
+            }
     attestation = install_m2_template_in_current_ray_task()
     path = _write_child_attestation(attestation)
     attestation["attestation_path"] = str(path)

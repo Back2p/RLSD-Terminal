@@ -1,8 +1,13 @@
 # Task98-PROD preclaim gate
 
-Status at this revision: `IMPLEMENTATION_CANDIDATE / SERVER GATES NOT YET RUN`.
-This is not `GO`, not a training authorization receipt, and not evidence that
-the real Qwen3-8B chain completed.
+Status at this revision: `BLOCKED / NO CLAIM`. Commit
+`928064090e2e79be79a118f6f40faf9987a9c4db` passed its pinned-server CPU suites
+(66/66), but its genuine preclaim failed while Ray attempted to deserialize a
+child exception. The underlying exception is unknown because it was hidden by
+the dynamic-module pickle failure. A local, uncommitted follow-up now converts
+probe-only child exceptions to plain diagnostic results and keeps the gate
+fail-closed. It is not yet server-qualified and is not a training authorization
+receipt or evidence of a completed Qwen3-8B chain.
 
 ## Frozen experiment contract
 
@@ -95,3 +100,31 @@ pass 25/25. This candidate is not yet deployed to the pinned server. No claim,
 Task98 run root, model load, generation, optimizer, merge, or endpoint was
 created. State remains `BLOCKED / NO CLAIM`; refresh resources before another
 preclaim.
+
+## Latest pinned-server attempt
+
+Commit `928064090e2e79be79a118f6f40faf9987a9c4db` was detached in a new
+immutable source root on `lh4090-node031`; all 22 package hashes matched, the
+checkout was clean, and pinned Python 3.12.14 suites passed: Task98-PROD 25/25,
+Task98R integration 31/31, Task98R runner/control 6/6, and Task98 batch 4/4.
+One initial test command omitted the Task98 runtime import root and failed at
+test-module import; adding the correct frozen root made that suite pass 4/4.
+
+The genuine preclaim then reached the CPU-only local Ray child but failed with
+`RaySystemError: Failed to unpickle serialized exception`, whose fallback
+traceback reported `ModuleNotFoundError: No module named
+'task98_raychild_probe_preflight'`. The child exception's original type/message
+is unknown. The invocation also had two incorrect parent `PYTHONPATH` path
+roots (`20260927` rather than the frozen `20260926`), so it is not accepted as
+qualification. Post-run checks found no attempt root, preclaim report, claim,
+or lingering Task98/Ray process; GPUs remained at 0 MiB. No model activity
+occurred.
+
+The current local, uncommitted diagnostic change catches exceptions inside the
+probe-only Ray wrapper, returns primitive error fields and traceback, and has
+the driver reject that status with the details visible. A CPU regression uses
+a dynamically named `PreflightError` to verify that no non-importable exception
+crosses the Ray boundary. Local Task98-PROD tests pass 26/26. This diagnostic
+change still requires commit, reverse verification, fresh immutable server
+deployment, pinned suites, and a new genuine preclaim with the exact frozen
+eight-root environment before any claim may be considered.
