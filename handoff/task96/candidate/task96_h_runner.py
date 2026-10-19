@@ -223,7 +223,7 @@ def main():
                       "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
                       "forbidden_model_imports": forbidden,
                       "worker_effective_condition": worker_effective_condition,
-                      "worker_training_metadata_condition": str(cfg.turn_credit.condition),
+                      "worker_config_nested_condition": str(cfg.trainer.turn_credit.condition),
                       "strict_gate_environment": os.environ.get("TASK95_HINDSIGHT_STRICT_GATE")}
             if result["count"] != 8 or set(uuids) != expected or forbidden:
                 raise RuntimeError("Ray child CUDA visibility/UUID/import gate failed: " + repr(result))
@@ -1534,7 +1534,7 @@ def validate_gpu_visibility_report(report: Mapping[str, Any], expected_uuids: se
         raise RunnerError("GPU visibility probe omitted parent or Ray-child evidence")
     if (
         child.get("worker_effective_condition") != "hindsight"
-        or child.get("worker_training_metadata_condition") != "hindsight"
+        or child.get("worker_config_nested_condition") != "hindsight"
         or child.get("strict_gate_environment") != "1"
     ):
         raise RunnerError("Ray child did not resolve the sealed Task96 config as strict Hindsight")
@@ -1557,7 +1557,7 @@ def validate_gpu_visibility_report(report: Mapping[str, Any], expected_uuids: se
         "ray_child_device_count": child["count"],
         "ray_child_gpu_uuids": sorted(child["uuids"]),
         "ray_child_worker_effective_condition": child["worker_effective_condition"],
-        "ray_child_training_metadata_condition": child["worker_training_metadata_condition"],
+        "ray_child_config_nested_condition": child["worker_config_nested_condition"],
         "strict_pre_optimizer_gate_environment": child["strict_gate_environment"],
         "uuid_sets_match_frozen_host_inventory": True,
         "ray_shutdown": True,
