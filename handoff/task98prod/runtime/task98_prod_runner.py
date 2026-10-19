@@ -200,6 +200,30 @@ def _binding_hashes(source_commit: str) -> dict[str, str]:
     return expected
 
 
+def _validate_evaluator_split(split: Mapping[str, Any], rows: Mapping[str, Any],
+                              entries: list[Mapping[str, Any]]) -> dict[str, Any]:
+    train_ids = set(map(str, split["train_task_ids"]))
+    heldout_ids = list(map(str, split["heldout_eval_task_ids"]))
+    keys = [(str(row["task_id"]), int(row["eval_seed"]), int(row["eval_slot"])) for row in entries]
+    heldout_set = set(heldout_ids)
+    row_ids = set(map(str, rows))
+    manifest_task_ids = {key[0] for key in keys}
+    slots_per_task: dict[str, int] = {}
+    for task_id, _seed, _slot in keys:
+        slots_per_task[task_id] = slots_per_task.get(task_id, 0) + 1
+    if (len(train_ids) != 10 or len(heldout_ids) != 10 or len(heldout_set) != 10
+            or train_ids & heldout_set or row_ids != train_ids | heldout_set
+            or len(entries) != 40 or len(set(keys)) != 40
+            or manifest_task_ids != heldout_set
+            or set(slots_per_task.values()) != {4}):
+        raise Task98ProductionError(
+            "Task86 evaluator data must contain exact TRAIN10+DEV10 rows and a disjoint DEV40 manifest"
+        )
+    return {"train_task_count": len(train_ids), "heldout_task_count": len(heldout_set),
+            "loaded_task_row_count": len(row_ids), "canonical_slot_count": len(keys),
+            "train_dev_disjoint": True}
+
+
 def _verify_evaluator_data() -> dict[str, Any]:
     reference = evaluator._load_reference()
     harness = reference._load_harness()
@@ -207,15 +231,8 @@ def _verify_evaluator_data() -> dict[str, Any]:
     manifest_path = Path(harness.TASK86_EVAL_MANIFEST_PATH)
     if sha256_file(manifest_path) != evaluator.DEV40_SHA256:
         raise Task98ProductionError("frozen DEV40 source manifest SHA mismatch")
-    train_ids = set(map(str, split["train_task_ids"]))
-    heldout_ids = list(map(str, split["heldout_eval_task_ids"]))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    entries = manifest.get("entries", [])
-    keys = [(str(row["task_id"]), int(row["eval_seed"]), int(row["eval_slot"])) for row in entries]
-    if (len(entries) != 40 or len(set(keys)) != 40 or len(heldout_ids) != 10
-            or len(set(heldout_ids)) != 10 or set(heldout_ids) & train_ids
-            or set(map(str, rows)) != set(heldout_ids)):
-        raise Task98ProductionError("Task86 evaluator is not the exact frozen 40-slot disjoint DEV split")
+    partition = _validate_evaluator_split(split, rows, manifest.get("entries", []))
     if sha256_file(reference.N20_EVAL_CORE) != evaluator.N20_CORE_SHA256:
         raise Task98ProductionError("Task86 N20 evaluator core SHA changed")
     return {
@@ -224,9 +241,7 @@ def _verify_evaluator_data() -> dict[str, Any]:
         "evaluator_reference_sha256": sha256_file(evaluator.REFERENCE_PATH),
         "n20_core_sha256": sha256_file(reference.N20_EVAL_CORE),
         "evaluation_harness_sha256": harness.EXPECTED_EVAL_HARNESS_SHA256,
-        "heldout_task_count": len(heldout_ids),
-        "canonical_slot_count": len(keys),
-        "train_dev_disjoint": True,
+        **partition,
         "model_calls": 0,
     }
 

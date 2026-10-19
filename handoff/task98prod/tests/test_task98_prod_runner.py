@@ -74,6 +74,35 @@ class Task98ProductionRunnerTests(unittest.TestCase):
         with self.assertRaises(runner.Task98ProductionError):
             runner._validate_request_attempt_counters(batches, requests)
 
+    def test_evaluator_split_accepts_exact_train_dev_rows_and_dev40_slots(self) -> None:
+        train_ids = [f"train-{index}" for index in range(10)]
+        dev_ids = [f"dev-{index}" for index in range(10)]
+        split = {"train_task_ids": train_ids, "heldout_eval_task_ids": dev_ids}
+        rows = {task_id: {} for task_id in train_ids + dev_ids}
+        entries = [{"task_id": task_id, "eval_seed": 17, "eval_slot": slot}
+                   for task_id in dev_ids for slot in range(4)]
+        result = runner._validate_evaluator_split(split, rows, entries)
+        self.assertEqual(result["train_task_count"], 10)
+        self.assertEqual(result["heldout_task_count"], 10)
+        self.assertEqual(result["loaded_task_row_count"], 20)
+        self.assertEqual(result["canonical_slot_count"], 40)
+        self.assertTrue(result["train_dev_disjoint"])
+
+    def test_evaluator_split_rejects_missing_train_row_or_overlapping_task(self) -> None:
+        train_ids = [f"train-{index}" for index in range(10)]
+        dev_ids = [f"dev-{index}" for index in range(10)]
+        split = {"train_task_ids": train_ids, "heldout_eval_task_ids": dev_ids}
+        rows = {task_id: {} for task_id in train_ids + dev_ids}
+        entries = [{"task_id": task_id, "eval_seed": 17, "eval_slot": slot}
+                   for task_id in dev_ids for slot in range(4)]
+        with self.assertRaises(runner.Task98ProductionError):
+            runner._validate_evaluator_split(split, {key: value for key, value in rows.items()
+                                                     if key != train_ids[-1]}, entries)
+        overlapping = {"train_task_ids": train_ids,
+                       "heldout_eval_task_ids": [*dev_ids[:-1], train_ids[-1]]}
+        with self.assertRaises(runner.Task98ProductionError):
+            runner._validate_evaluator_split(overlapping, rows, entries)
+
     def test_authorization_binds_persisted_preclaim_sha_and_attempt(self) -> None:
         report = {"status": "READY_FOR_AUTHORIZATION", "all_gates": "PASS",
                   "attempt_id": "attempt-01", "claim_created": False,

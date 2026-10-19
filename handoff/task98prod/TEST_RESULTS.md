@@ -21,9 +21,14 @@ attempt-root isolation.
 
 After the first pinned-server preclaim exposed the missing SFT-config
 environment binding, two further local regressions were added. The Task98-PROD
-suite now passes 20/20 locally, including temporary binding/restoration and
-conflicting-environment rejection. This latest source delta has not yet been
-deployed or tested on the server.
+suite passed 20/20 locally, including temporary binding/restoration and
+conflicting-environment rejection. A second pinned-server preclaim then
+reached evaluator identity validation and exposed an incorrect row-set
+assumption: the frozen Task86 helper returns the exact TRAIN10+DEV10 task
+dictionary while the DEV40 manifest contains only four slots for each DEV
+task. A focused split validator and two regressions were added. The current
+candidate passes 22/22 locally; this latest source delta has not yet been
+deployed or tested on the pinned server.
 
 ## Still required on the server
 

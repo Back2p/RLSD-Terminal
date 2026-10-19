@@ -37,10 +37,18 @@ disjointness, strict parser/verifier setup, real target filesystem identity,
 RAM/GPU state, and a fresh resource snapshot before its separate exclusive
 claim. A legal full 40/40 receipt is never rerun because of its score.
 
-One discovered integration defect was fixed before any claim: the GRPO stage
-validator originally did not expect the SFT-config SHA that the master claim
-already bound. The validator now requires the same `sft_config_sha256`, with a
-negative regression for missing or altered SFT-config identity.
+Two integration defects have been found before any claim. First, the GRPO
+stage validator originally did not expect the SFT-config SHA that the master
+claim already bound. The validator now requires the same
+`sft_config_sha256`, with a negative regression for missing or altered
+SFT-config identity. Second, the real Task86 evaluation helper loads the
+combined TRAIN10+DEV10 task-row dictionary while the frozen DEV40 manifest
+contains only DEV task slots. The original preclaim incorrectly required the
+row dictionary to contain only DEV IDs. A candidate fix now requires the exact
+TRAIN10+DEV10 row set, disjoint TRAIN/DEV IDs, and exactly four unique frozen
+DEV slots per each of the ten held-out tasks. This split check has local
+positive and negative regressions; the candidate still requires immutable
+server deployment and a full pinned-runtime rerun.
 
 ## Resource contract
 
@@ -59,9 +67,12 @@ On commit `97505e5f826f5e49e1dee6ae9879fbb90c83cd0e`, the pinned server Python
 3.12.14 CPU suites passed 59/59 and all 22 package SHA entries verified. The
 first real `preclaim` stopped before resource/Ray gates at SFT input validation:
 the shared validator required `TASK98_SFT_CONFIG_SHA256`, but preclaim had not
-temporarily bound it. No claim, Task98 run root, model load, generation,
-optimizer, merge, or endpoint was created. A narrow fail-closed fix and two
-regressions are now in the candidate follow-up; they must be committed,
-deployed to a fresh immutable source directory, and revalidated on the pinned
-server. Current state remains `BLOCKED / NO CLAIM`; do not treat the earlier
-GPU/RAM/disk snapshot as a current gate.
+temporarily bound it. This was fixed in `92a22fd8c624d0a9a0bbabcf248734ac408436e9`;
+the pinned server suites then passed 61/61. With the complete frozen
+`PYTHONPATH`, preclaim progressed to evaluator validation and found the
+TRAIN10+DEV10 row-set assumption described above. No claim, Task98 run root,
+model load, generation, optimizer, merge, or endpoint was created. The focused
+split fix currently passes 22/22 locally and awaits a new immutable commit,
+server deployment, all server regressions, and another true preclaim. Current
+state remains `BLOCKED / NO CLAIM`; the earlier GPU/RAM/disk snapshot is stale
+and is not a current resource gate.

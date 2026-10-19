@@ -40,6 +40,26 @@ claims (one technical replacement only after a sealed evaluation failure).
 - No Task98 claim, attempt/run root, model call, generation, optimizer,
   checkpoint/export, merge, or evaluation has been created or run.
 
+## Latest preclaim diagnosis (2026-10-20)
+
+The immutable `92a22fd8c624d0a9a0bbabcf248734ac408436e9` server source passed
+the pinned Python 3.12.14 CPU regressions (20 Task98-PROD + 31 Task98R
+integration + 6 Task98R runner/control + 4 Task98 base = 61/61) with the exact
+frozen dataset, manifest, and eight `PYTHONPATH` roots. Its true model-free
+preclaim advanced through SFT, GRPO, and runtime checks, then stopped at a
+false-negative evaluator split assertion. The loader returns 20 task rows
+(TRAIN10+DEV10); the frozen manifest is 40 unique slots across exactly DEV10,
+four slots per task. Dataset, split, and manifest identities match their
+frozen hashes, and TRAIN/DEV are disjoint. The bug was the assertion that all
+loaded rows must equal DEV10, not an input identity mismatch.
+
+An isolated candidate fix requires exact TRAIN10+DEV10 loaded rows, disjoint
+TRAIN/DEV identities, and the frozen 40 unique DEV slots (four per held-out
+task). It passes 22/22 local tests. It is not yet committed or pinned-server
+tested. No preclaim status artifact, training claim, run root, model activity,
+or generation was created. The current decision remains no claim until this
+candidate is server-tested and a fresh live preclaim passes every gate.
+
 ## Latest read-only server snapshot
 
 At `2026-10-19T21:30:43Z` (2026-10-20 05:30:43 Asia/Shanghai), host
@@ -52,8 +72,8 @@ No container was inspected or modified.
 
 ## Next actions
 
-1. Complete the focused preclaim environment-binding fix, update checksums and
-   re-run local tests.
+1. Complete the focused evaluator-split fix, update checksums and re-run local
+   tests.
 2. Commit and push the exact follow-up to this branch; verify parent, branch,
    changed paths and GitHub-read SHA. Do not amend or force-push later.
 3. Materialize that exact source commit into a new immutable server source
