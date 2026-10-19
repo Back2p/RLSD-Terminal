@@ -271,6 +271,10 @@ def _preclaim_ray_probe(attempt_id: str) -> dict[str, Any]:
 
     with tempfile.TemporaryDirectory(prefix="t98ray-") as temporary:
         temp_root = Path(temporary)
+        home_path = temp_root / "home"
+        scratch_path = temp_root / "scratch"
+        home_path.mkdir(mode=0o700)
+        scratch_path.mkdir(mode=0o700)
         bundle = temp_root / "bundle"
         bundle.mkdir(mode=0o700)
         run_root = pf.RUN_ROOT
@@ -305,12 +309,17 @@ def _preclaim_ray_probe(attempt_id: str) -> dict[str, Any]:
         fsync_dir(bundle)
         env = {
             "TASK98_ATTEMPT_ID": attempt_id,
+            "PATH": grpo_runner.stable_host_path(os.environ.get("PATH")),
+            "HOME": str(home_path),
             "PYTHONPATH": os.pathsep.join(str(path) for path in (
                 HERE, *pf.PYTHONPATH_ENV_ROOTS)),
             "PYTHONNOUSERSITE": "1",
             "PYTHONDONTWRITEBYTECODE": "1",
             "TRANSFORMERS_OFFLINE": "1",
             "HF_HUB_OFFLINE": "1",
+            "TMPDIR": str(scratch_path),
+            "TEMP": str(scratch_path),
+            "TMP": str(scratch_path),
             "RAY_TMPDIR": str(temp_root),
             "VLLM_RPC_BASE_PATH": str(temp_root),
             "TASK98_RAY_CHILD_TEMPLATE_HOOK_PATH": str(hook_path),

@@ -17,6 +17,32 @@ most three independent full-chain training claims (initial plus two
 evidence-backed engineering replacements) and at most two full evaluation
 claims (one technical replacement only after a sealed evaluation failure).
 
+## Latest continuation state (2026-10-20)
+
+The latest pushed implementation was `e8b2381ed9b45dcade84d0b774b32fbde885dbd6`.
+Its exact pinned-server suites passed 65/65 and its package hashes verified.
+A genuine, model-free production preclaim then reached the wrapped `ray.init`
+boundary and failed closed before calling Ray because the CPU probe plan lacked
+`PATH`, `HOME`, `TMPDIR`, `TEMP`, and `TMP`. No claim, Task98 run/attempt root,
+model load, generation, optimizer, merge, or evaluation was created.
+
+The current local follow-up adds those five exact runtime environment values to
+the isolated CPU probe (`PATH` via the frozen stable-host policy; private,
+short-lived HOME and scratch directories for the remaining paths), and adds a
+regression that exercises the production `_preclaim_ray_probe()` plan builder.
+The local Task98-PROD suite is 25/25 PASS; this is still not pinned-server
+qualification and does not make the experiment ready to claim. The actual
+preclaim defect was in the CPU probe envelope, not in the controlled SFT/GRPO
+worker environment or scientific configuration.
+
+Current local changes are not yet committed or deployed. The next required
+steps are: finish the self-contained handoff and SHA256 manifest; run local
+hash/tests/diff checks; commit and push a direct child of e8; reverse-verify
+the commit and files from GitHub; deploy that exact commit to a new immutable
+server source root; run all pinned server CPU suites; refresh live resources;
+and execute a fresh model-free preclaim. Until that preclaim passes, status is
+`BLOCKED / NO CLAIM` and no production model may load.
+
 ## Current implementation state
 
 - Repository: `Back2p/RLSD-Terminal`.
@@ -40,7 +66,7 @@ claims (one technical replacement only after a sealed evaluation failure).
 - No Task98 claim, attempt/run root, model call, generation, optimizer,
   checkpoint/export, merge, or evaluation has been created or run.
 
-## Latest preclaim diagnosis (2026-10-20)
+## Earlier preclaim diagnoses (2026-10-20; superseded by latest state above)
 
 The immutable `92a22fd8c624d0a9a0bbabcf248734ac408436e9` server source passed
 the pinned Python 3.12.14 CPU regressions (20 Task98-PROD + 31 Task98R
@@ -65,7 +91,7 @@ tests, and a new preclaim. No preclaim status artifact, training claim, run
 root, model activity, or generation was created by the failed preclaim. No
 claim is allowed until all current server gates pass.
 
-## Latest read-only server snapshot
+## Historical read-only server snapshot (stale; refresh before any gate)
 
 At `2026-10-19T21:30:43Z` (2026-10-20 05:30:43 Asia/Shanghai), host
 `lh4090-node031` reported the exact eight frozen GPU UUIDs, 0 MiB on all cards,
@@ -75,19 +101,20 @@ experiment root and candidate source roots were absent at this check. This is
 a time-stamped snapshot only; refresh before each actual gate and launch.
 No container was inspected or modified.
 
-## Next actions
+## Next actions from the current local follow-up
 
-1. Complete the focused evaluator-split fix, update checksums and re-run local
-   tests.
-2. Commit and push the exact follow-up to this branch; verify parent, branch,
-   changed paths and GitHub-read SHA. Do not amend or force-push later.
+1. Finish this latest Ray probe environment fix's documentation and package
+   checksums; run local tests, `py_compile`, and `git diff --check`.
+2. Commit and push the exact follow-up as a direct child of e8; reverse-verify
+   parent, branch, changed paths, commit, and file hashes from GitHub. Do not
+   amend or force-push.
 3. Materialize that exact source commit into a new immutable server source
-   directory, verify `git rev-parse`, clean status and every source hash.
-4. Under the pinned Python 3.12.14 environment, run the Task98-PROD suite and
-   applicable Task98/Task98R CPU regressions with the real frozen data/source
-   available. Then execute `--mode preclaim` only. It must prove all source,
-   input, trainer, evaluator, live resource, CPU Ray-child, and zero-activity
-   gates without a model or claim.
+   directory; verify `git rev-parse`, clean status, and every source hash.
+4. Under pinned Python 3.12.14 and the frozen dependency/PYTHONPATH setup, run
+   all applicable Task98-PROD/Task98/Task98R CPU suites. Refresh GPU, RAM,
+   target-volume, process, and output-root state, then execute `--mode preclaim`
+   only. It must prove source/input/trainer/evaluator/live-resource/CPU-Ray and
+   zero-activity gates without a model or claim.
 5. If and only if the server preclaim returns all-gates PASS, create the
    canonical authorization bytes, publish them to Issue #17, fetch them back,
    verify exact bytes/SHA, install those bytes, and immediately repeat the

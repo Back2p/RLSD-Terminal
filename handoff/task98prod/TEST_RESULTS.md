@@ -8,7 +8,7 @@ Environment: macOS local Python 3.14.6. This is not the pinned
 | Check | Result |
 |---|---:|
 | `python3 -m py_compile handoff/task98prod/runtime/*.py handoff/task98prod/tests/*.py` | PASS |
-| `python3 -m unittest discover -s handoff/task98prod/tests -v` | 18/18 PASS |
+| `python3 -m unittest discover -s handoff/task98prod/tests -v` | 25/25 PASS |
 | `git diff --check` | PASS |
 | Model loads / forwards / generation / optimizer / merge / endpoint | 0 |
 
@@ -38,8 +38,18 @@ the Task86 harness. The current narrow fix reads that verified digest from
 the adapter and adds a regression where the harness has no self-hash
 attribute. Local Task98-PROD tests pass 24/24. This candidate still needs an
 immutable server deployment, pinned regression suites, and another genuine
-preclaim. No claim, model load, generation, optimizer, merge, or endpoint
-exists.
+preclaim. Commit `e8b2381ed9b45dcade84d0b774b32fbde885dbd6` passed all pinned
+server suites (Task98-PROD 24/24, Task98R integration 31/31, Task98R
+runner/control 6/6, Task98 batch 4/4; 65/65 total), all 22 package hashes,
+and left its source checkout clean. Its genuine preclaim advanced to the
+production Ray-init wrapper, which rejected the CPU probe plan before calling
+the original `ray.init()` because the sealed environment omitted `PATH`,
+`HOME`, `TMPDIR`, `TEMP`, and `TMP`. The current narrow fix uses the frozen
+stable-host-PATH policy and private, short-lived HOME/scratch roots; a focused
+test exercises the production probe builder and the full local Task98-PROD
+suite passes 25/25. This candidate still needs a new immutable server
+deployment, pinned regressions, and another genuine preclaim. No claim, model
+load, generation, optimizer, merge, or endpoint exists.
 
 ## Still required on the server
 

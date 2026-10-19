@@ -85,12 +85,13 @@ as `ae5cdb4230e500c3c41c244492ca531e5207cdc2`; pinned suites passed 63/63 and
 package hashes matched. The preclaim then showed the Task98 M3 adapter does
 not own the `N20_EVAL_CORE` path; the Task86 harness does. Commit
 `11bf6a225b713ea2bd277d701c71ae91f6f34ebd` corrected that ownership and its
-pinned suites passed 65/65. The next genuine preclaim showed that
-`EXPECTED_EVAL_HARNESS_SHA256` is owned by the Task98 reference adapter, not
-the Task86 harness object. The current candidate reads this digest from the
-adapter, whose `_load_harness()` verifies the actual file bytes, and tests
-that the harness need not export a self-hash. Local Task98-PROD tests pass
-24/24. This candidate still requires immutable server deployment, pinned
-regressions, and a new genuine preclaim. No claim or Task98 run root, model
-load, generation, optimizer, merge, or endpoint was created. State remains
-`BLOCKED / NO CLAIM`; earlier resource snapshots are stale.
+pinned suites passed 65/65. Commit `e8b2381ed9b45dcade84d0b774b32fbde885dbd6`
+then corrected the expected-harness-digest owner to the Task98 adapter; its
+pinned suites also passed 65/65. Its genuine preclaim next rejected the CPU
+Ray probe plan before calling `ray.init()` because `PATH`, `HOME`, `TMPDIR`,
+`TEMP`, and `TMP` were missing. The current candidate binds the frozen stable
+host PATH and private short-lived HOME/scratch paths; local Task98-PROD tests
+pass 25/25. This candidate is not yet deployed to the pinned server. No claim,
+Task98 run root, model load, generation, optimizer, merge, or endpoint was
+created. State remains `BLOCKED / NO CLAIM`; refresh resources before another
+preclaim.

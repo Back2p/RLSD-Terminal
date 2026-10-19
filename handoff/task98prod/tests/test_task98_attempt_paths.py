@@ -25,6 +25,49 @@ import task98_real_ray_child_probe as ray_child_probe
 
 
 class Task98AttemptPathTests(unittest.TestCase):
+    def test_preclaim_ray_probe_seals_required_runtime_environment_in_private_temp_roots(self) -> None:
+        import task98_prod_runner as production_runner
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            trainer = root / "trainer.py"
+            trainer.write_text("def main():\n    def run(cfg):\n        return None\n", encoding="utf-8")
+            attempts_root = root / "attempts"
+            captured: dict[str, object] = {}
+
+            def capture_probe(*, bundle_root: Path, plan: dict, runner: object) -> dict:
+                captured["plan"] = plan
+                captured["bundle_root"] = bundle_root
+                captured["runner"] = runner
+                return {
+                    "status": "TASK98_REAL_CPU_RAY_CHILD_IMPORT_PASS",
+                    "model_loads": 0, "forward_calls": 0,
+                    "generation_requests": 0, "optimizer_updates": 0,
+                }
+
+            with (
+                mock.patch.object(production_runner, "ATTEMPTS_ROOT", attempts_root),
+                mock.patch.object(production_runner.pf, "configure_attempt_root"),
+                mock.patch.object(production_runner.pf, "verify_sources",
+                                  return_value={"n20_trainer_sha256": "a" * 64}),
+                mock.patch.object(production_runner.pf, "N20_TRAINER", trainer),
+                mock.patch.object(production_runner, "task98_config_sha", return_value="b" * 64),
+                mock.patch("task98_real_ray_child_probe.run_probe", side_effect=capture_probe),
+            ):
+                production_runner._preclaim_ray_probe("attempt-01")
+
+            plan = captured["plan"]
+            env = plan["parent_environment"]
+            for key in ("PATH", "TMPDIR", "TEMP", "TMP", "HOME"):
+                self.assertTrue(env[key], key)
+            self.assertEqual(env["TMPDIR"], env["TEMP"])
+            self.assertEqual(env["TMPDIR"], env["TMP"])
+            private_root = Path(env["RAY_TMPDIR"])
+            self.assertEqual(Path(env["HOME"]).parent, private_root)
+            self.assertEqual(Path(env["TMPDIR"]).parent, private_root)
+            self.assertTrue(env["PATH"].startswith("/usr/bin:/bin"))
+            self.assertFalse(private_root.exists(), "TemporaryDirectory must be removed after the probe")
+
     def test_cpu_ray_child_probe_restores_controller_environment_after_early_rejection(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
