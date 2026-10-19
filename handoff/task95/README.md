@@ -5,6 +5,10 @@ copies, the Task86 M2 Qwen3 template bridge, and CPU-only gate tests. It does
 not contain a model-call authorization, run claim, training result, or DEV
 result.
 
+`build_task86_grpo_schedule.py` is copied byte-for-byte from the existing
+Task86 Recovery-04 source because the frozen schedule manifest binds its
+SHA256 (`14fb4d64891e47e5978d443ecb133e5747e14988185da5c955e3538320be9c84`).
+
 The candidate binds the student and KL reference to the sealed Task86 M2 tree
 and the Hindsight critic to the Task16 Qwen3-8B source contract. The critic
 payload is freshly inventoried and bound to its Hub revision and cached
