@@ -2,7 +2,7 @@
 
 **结论：`MODEL_FREE_INTEGRATION_REVIEW_READY`。** 冻结数据进入候选 Task98 SFT Dataset、分布式分片、Collator、真实 Transformers `Trainer` 数据加载器及候选 Action-only loss 的 CPU 集成路径已验证；M0、M2′ provenance、GRPO 初始化契约、单 claim 编排与 DEV40 资源适配器也已完成 model-free 核验。**这不是训练 GO，也不是 GPU 授权。** Task98-R 的训练与评估入口仍未启动，最终是否满足 Supervisor 的生产接线标准由其审查决定。
 
-本轮严格未执行模型加载/forward、SFT、merge、GRPO、generation、optimizer step、endpoint evaluation、claim 创建或 dispatch。没有创建 Task98 `runs/`、claim 或输出根。Task85 不涉及本任务。
+本轮未加载真实 Qwen3-8B/生产 checkpoint，也未执行生产模型 forward、SFT、merge、GRPO、generation、optimizer step、endpoint evaluation、claim 创建或 dispatch。CPU 集成测试确实用小型合成模型执行了测试用 forward/backward，以核验 loss 和 padding 梯度；不涉及生产模型或训练运行。没有创建 Task98 `runs/`、claim 或输出根。Task85 不涉及本任务。
 
 ## 1. 运行时与源码身份
 
@@ -52,7 +52,7 @@ M0 的真实目录完成 14/14 文件核验：文件树 SHA256 `54d03d8193142a59
 
 ## 6. 未验证项与裁决边界
 
-1. 未加载真实 Qwen3-8B，也未验证 tokenizer/模型实际训练行为、LoRA adapter 产出、merge 权重连续性或最终 GRPO 参数身份。
+1. 未加载真实 Qwen3-8B，也未验证 tokenizer/生产模型实际训练行为、LoRA adapter 产出、merge 权重连续性或最终 GRPO 参数身份。
 2. 未执行真实 optimizer step；测试中的 backward 是小型 CPU 模型梯度检查。没有真实 FSDP/NCCL、多进程 all-reduce 或跨 rank loss 数值证据。
 3. 未执行 Ray SFT/GRPO worker、generation、真实环境交互或 DEV evaluator。Task86 既有 Ray 可见性 smoke 仅证明此前环境中的 GPU 可见性，不等于本 Task98R 训练路径成功。
 4. 真实 M2′ receipt 和 GRPO 初始化只能在未来真实产物出现后验证；本轮仅测试身份拒绝/接续契约。

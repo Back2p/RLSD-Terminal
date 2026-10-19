@@ -6,4 +6,4 @@ This is the isolated CPU-only production-integration candidate based on Task98 p
 - `runtime/`, `config/`, `tests/`: candidate Task98-R integration code and regression coverage.
 - `evidence/`: copied server-generated test logs and preflight attestations; hashes are listed in `SHA256SUMS.txt`.
 
-Status is **model-free integration submitted for review**. This package does not authorize or execute training, model loading, merge, GRPO, or evaluation. No one-shot claim was created.
+Status is **production-checkpoint-free integration submitted for review**. This package does not authorize or execute production checkpoint loading, SFT, merge, GRPO, or evaluation. CPU tests use only tiny synthetic models. No one-shot claim was created.
