@@ -61,6 +61,27 @@ def canonical_sha(value: Any) -> str:
     return hashlib.sha256(canonical_bytes(value).rstrip(b"\n")).hexdigest()
 
 
+def register_applied_optimizer_step_hook(optimizer: Any, hook: Any) -> tuple[Any, dict[str, str]]:
+    """Attach PyTorch's applied-step hook to the object that owns its registry.
+
+    Accelerate 1.8.1 exposes ``register_step_post_hook`` on
+    ``AcceleratedOptimizer``, but the wrapper does not initialize PyTorch's
+    ``_optimizer_step_post_hooks`` registry. Its ``step`` method delegates to
+    the wrapped torch optimizer, so register on that underlying optimizer.
+    """
+    hook_target = getattr(optimizer, "optimizer", None)
+    if hook_target is None:
+        hook_target = optimizer
+    register_hook = getattr(hook_target, "register_step_post_hook", None)
+    if not callable(register_hook):
+        raise RuntimeError("Task98 optimizer lacks a non-invasive underlying post-step hook")
+    handle = register_hook(hook)
+    return handle, {
+        "wrapper_type": f"{type(optimizer).__module__}.{type(optimizer).__qualname__}",
+        "hook_target_type": f"{type(hook_target).__module__}.{type(hook_target).__qualname__}",
+    }
+
+
 def write_exclusive(path: Path, raw: bytes) -> str:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -317,6 +338,7 @@ def run_worker(*, claim_path: Path, run_root: Path) -> dict[str, Any]:
         def __init__(self) -> None:
             self.optimizer_apply_count = 0
             self.optimizer_post_hook = None
+            self.optimizer_hook_identity: dict[str, str] = {}
 
         def _record_digest(self, model_obj: Any, event_name: str) -> None:
             local_record = {"rank": rank, **_parameter_digest(model_obj, torch)}
@@ -327,18 +349,17 @@ def run_worker(*, claim_path: Path, run_root: Path) -> dict[str, Any]:
                                        "rank_digests": gathered})
         def on_train_begin(self, args, state, control, model=None, **kwargs):
             optimizer = trainer.optimizer
-            register_hook = getattr(optimizer, "register_step_post_hook", None)
-            if not callable(register_hook):
-                raise RuntimeError("Task98 optimizer lacks a non-invasive post-step hook")
 
             def count_applied_optimizer_step(_optimizer, _args, _kwargs):
                 self.optimizer_apply_count += 1
 
-            self.optimizer_post_hook = register_hook(count_applied_optimizer_step)
+            self.optimizer_post_hook, self.optimizer_hook_identity = register_applied_optimizer_step_hook(
+                optimizer, count_applied_optimizer_step)
             if rank == 0:
                 _append_event(events, {"event": "trainer_resolved_plan", **resolved,
                                        "dataset_rows": 272, "real_examples": 265,
                                        "zero_weight_padding_rows": 7, "world_size": world,
+                                       "optimizer_hook_identity": self.optimizer_hook_identity,
                                        "trainer_path": str(trainer_path),
                                        "trainer_sha256": PATCHED_TRAINER_SHA256,
                                        "task98_sft_config_sha256": inputs["config_sha256"]})
@@ -361,7 +382,8 @@ def run_worker(*, claim_path: Path, run_root: Path) -> dict[str, Any]:
             if rank == 0:
                 _append_event(events, {"event": "optimizer_step_applies",
                                        "rank_apply_counts": gathered,
-                                       "source": "torch.optim.Optimizer.register_step_post_hook"})
+                                       "source": "underlying_torch_optimizer.register_step_post_hook",
+                                       "optimizer_hook_identity": self.optimizer_hook_identity})
 
     trainer.add_callback(Audit())
     started = time.monotonic()

@@ -17,42 +17,44 @@ most three independent full-chain training claims (initial plus two
 evidence-backed engineering replacements) and at most two full evaluation
 claims (one technical replacement only after a sealed evaluation failure).
 
-## Latest continuation state (2026-10-20)
+## Latest continuation state (2026-10-20; supersedes older status below)
 
-Commit `928064090e2e79be79a118f6f40faf9987a9c4db` was pushed as a direct child
-of `e8b2381ed9b45dcade84d0b774b32fbde885dbd6`, reverse-verified from GitHub,
-and materialized in a new immutable server source root. Its pinned Python
-3.12.14 suites passed 66/66 after correcting one test-command `PYTHONPATH`
-omission; all 22 package hashes matched and the detached source checkout was
-clean.
+The genuine preclaim and canonical authorization for commit
+`daff16fe22ecba6daea47ec225c06219375e535e` passed, were reverse-verified, and
+the one-shot `attempt-01` full-chain claim was consumed. The training process
+is terminally sealed as `TASK98_TRAIN_CHAIN_FAILED_CLAIM_CONSUMED`; do not
+resume or retry attempt-01. Its claim SHA256 is
+`f566db0fa8a7ce7b5185bb2e506217fa25344ce159523bdad165d2f05223bbc2`.
 
-The next genuine CPU-only preclaim reached a real local Ray child but failed
-while the driver attempted to deserialize a child exception:
-`ModuleNotFoundError: No module named 'task98_raychild_probe_preflight'` inside
-Ray's serialized-exception recovery. Therefore the underlying child exception
-and its cause are `UNKNOWN`; the output does not prove the source check itself
-failed. The preclaim invocation also had two mistakenly typed parent
-`PYTHONPATH` roots (`20260927` instead of the frozen `20260926`); this run is
-not accepted as qualification. A read-only post-run check found no Task98
-attempt/run root or claim, no remaining Task98/Ray worker process under this
-user, and all GPUs still at 0 MiB. No model load, generation, optimizer,
-merge, or evaluation occurred.
+Failure occurred during SFT Trainer startup, after all eight ranks loaded M0,
+but in `Trainer.on_train_begin` before the first training batch. All eight
+ranks hit `AttributeError: 'AcceleratedOptimizer' object has no attribute
+'_optimizer_step_post_hooks'` while the audit callback registered a PyTorch
+post-step hook on Accelerate's wrapper. No SFT receipt/events, forward,
+backward, applied optimizer update, merge, GRPO, or DEV40 was produced. The
+failure receipt SHA256 is `ddc1422ef35773f1fb72411db0da57e0517959a2e5e145ac9696bc074729742d`;
+the immutable SFT torchrun log SHA256 is
+`eaf04e237b5a334def30ecd99c069c67e00d17b143a7b96407bbe4979a83c77d`.
+All Task98/rank processes exited and GPUs were released.
 
-The current uncommitted follow-up keeps the CPU-only probe fail-closed while
-catching child exceptions inside the Ray task and returning only primitive
-diagnostics (type/module/message/traceback and zero-activity counters). The
-driver then rejects the failure status and surfaces that diagnostic rather
-than allowing a dynamically loaded exception class to cross Ray's pickle
-boundary. A new CPU regression reproduces a dynamically named
-`PreflightError`; the local Task98-PROD suite is 26/26 PASS. This is an
-observability/fail-safe correction, not proof of the underlying child gate.
+The pinned Python 3.12.14 runtime (PyTorch 2.7.0+cu128, Accelerate 1.8.1)
+was independently inspected and exercised in CPU-only mode. The Accelerate
+wrapper exposes a hook method but has no PyTorch hook registry; its
+`step()` delegates to its underlying `torch.optim.Optimizer`. Registering on
+that underlying optimizer produced exactly one post-step callback and the
+expected toy parameter update with CUDA uninitialized. The current narrow
+source repair registers on the underlying optimizer (or the optimizer itself
+when unwrapped), records both wrapper and hook-target types, and adds a test
+through the real AcceleratedOptimizer wrapper. Local Python 3.14.6 suite:
+28 tests run, one skipped because this Mac lacks torch/accelerate; the pinned
+server must run the regression and complete suite before attempt-02.
 
-Current local changes are not committed or deployed. Next: update evidence and
-hashes; run local checks; commit/push as a direct child of `9280640`; reverse
-verify on GitHub; deploy into a new immutable server root; run all pinned
-Python 3.12.14 suites; refresh resources; invoke the genuine preclaim with the
-exact frozen eight-root `PYTHONPATH`. No training claim or model activity is
-permitted until that preclaim completes with all gates PASS.
+Attempt-02 is the only next safe candidate: a new commit and immutable server
+source directory, exact scientific-config/data/model identity, all relevant
+pinned CPU suites, fresh live preclaim, a new attempt-02 authorization
+published and reverse-verified from GitHub, then a fresh M0-to-SFT chain. The
+remaining budget is at most two independent full-chain claims total
+(attempt-02 and attempt-03), each one-shot; no score-driven replacement.
 
 ## Earlier implementation state (historical; superseded above)
 
@@ -112,31 +114,27 @@ experiment root and candidate source roots were absent at this check. This is
 a time-stamped snapshot only; refresh before each actual gate and launch.
 No container was inspected or modified.
 
-## Next actions from the current local follow-up
+## Current actions from the SFT-hook repair
 
-1. Finish the structured Ray-child failure diagnostic documentation and
-   package checksums; run local tests, `py_compile`, and `git diff --check`.
-2. Commit and push the exact follow-up as a direct child of `9280640`; reverse
-   verify parent, branch, changed paths, commit, and file hashes from GitHub.
-   Do not amend or force-push.
-3. Materialize that exact source commit into a new immutable server source
-   directory; verify `git rev-parse`, clean status, and every source hash.
-4. Under pinned Python 3.12.14 and the frozen dependency/PYTHONPATH setup, run
-   all applicable Task98-PROD/Task98/Task98R CPU suites. Refresh GPU, RAM,
-   target-volume, process, and output-root state, then execute `--mode preclaim`
-   only. It must prove source/input/trainer/evaluator/live-resource/CPU-Ray and
-   zero-activity gates without a model or claim.
-5. If and only if the server preclaim returns all-gates PASS, create the
-   canonical authorization bytes, publish them to Issue #17, fetch them back,
-   verify exact bytes/SHA, install those bytes, and immediately repeat the
-   complete live preclaim within `execute` before its exclusive master claim.
-6. Follow SFT -> merge -> GRPO -> evaluator in order; write Issue #17 progress
-   at completed stages. On any consumed-claim error, first establish the
-   process tree is stopped, preserve evidence, classify root cause and only
-   consider a permitted fresh independent replacement if the cause is proven
-   and fixed. Never resume an individual claim.
-7. Seal terminal closeout and hashes; leave a complete handoff if the
-   conversation or process is interrupted.
+1. Run local tests, syntax checks, and diff checks for the SFT hook repair;
+   update package SHA256 inventory and the attempt-01 incident note.
+2. Commit/push as a direct child of `daff16f`; reverse-verify the commit,
+   parent, changed paths, and exact file contents from GitHub. Do not amend or
+   force-push.
+3. Deploy the exact commit into a new immutable server source directory and
+   run the complete relevant pinned Python 3.12.14 suites, including the real
+   CPU AcceleratedOptimizer hook regression. Refresh GPU, RAM, disk, process,
+   and attempt-root state; then run a fresh model-free attempt-02 preclaim.
+4. Only if every gate passes, create the attempt-02 auth bytes from that fresh
+   persisted report, publish and reverse-hash-verify them from Issue #17,
+   install exact bytes, then launch exactly once. Fresh execute repeats live
+   gates before consuming claim.
+5. Follow SFT -> merge -> GRPO -> frozen DEV40. At any consumed-claim error,
+   prove all task processes exited, preserve evidence, and only use an unused
+   independent replacement if the cause is proven and fixed. No resume or
+   retry of any individual claim.
+6. Seal terminal closeout and hashes; keep this handoff updated for any
+   session interruption.
 
 ## Exact activity boundary
 

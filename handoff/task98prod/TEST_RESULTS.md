@@ -1,5 +1,25 @@
 # Task98-PROD test results
 
+## Latest update: attempt-01 SFT startup failure and hook repair
+
+Attempt-01 consumed its one-shot training claim and is sealed; see
+`evidence/TASK98_PROD_ATTEMPT01_SFT_HOOK_FAILURE_RCA.md`. The failure occurred
+before the first SFT training batch because Accelerate 1.8.1's
+`AcceleratedOptimizer` wrapper does not own PyTorch's optimizer post-step-hook
+registry. The Task98 audit callback now attaches to the underlying PyTorch
+optimizer and records wrapper/target type identities; no scientific field or
+optimizer behavior was changed.
+
+Local macOS Python 3.14.6 rerun: `py_compile` and `git diff --check` PASS;
+Task98-PROD suite ran 28 tests with 27 PASS and one expected skip because
+torch/accelerate are not installed locally. The new regression is specifically
+required to execute under the pinned server Python 3.12.14 and real CPU
+`AcceleratedOptimizer` wrapper before any replacement authorization. A separate
+pinned-runtime reproduction confirmed the root cause and that registering on
+the underlying optimizer produces exactly one hook callback and the expected
+toy-parameter change with CUDA uninitialized. No replacement model/training
+activity has started.
+
 ## Local model-free verification
 
 Environment: macOS local Python 3.14.6. This is not the pinned

@@ -1,13 +1,22 @@
 # Task98-PROD preclaim gate
 
-Status at this revision: `BLOCKED / NO CLAIM`. Commit
-`928064090e2e79be79a118f6f40faf9987a9c4db` passed its pinned-server CPU suites
-(66/66), but its genuine preclaim failed while Ray attempted to deserialize a
-child exception. The underlying exception is unknown because it was hidden by
-the dynamic-module pickle failure. A local, uncommitted follow-up now converts
-probe-only child exceptions to plain diagnostic results and keeps the gate
-fail-closed. It is not yet server-qualified and is not a training authorization
-receipt or evidence of a completed Qwen3-8B chain.
+Latest status: attempt-01's genuine preclaim and authorization passed for
+`daff16fe22ecba6daea47ec225c06219375e535e`, but the one-shot SFT startup then
+failed and its claim is permanently consumed. See
+`evidence/TASK98_PROD_ATTEMPT01_SFT_HOOK_FAILURE_RCA.md`. A narrowly repaired
+candidate now registers the optimizer-step audit hook on the actual underlying
+PyTorch optimizer rather than Accelerate 1.8.1's wrapper. Its local suite ran
+28 tests (27 pass, one skipped for missing local torch/accelerate); the exact
+real-wrapper regression still must pass in a new immutable pinned-server
+source. This document's preclaim/resource result below is historical and is
+not sufficient for attempt-02. Attempt-02 requires a new source commit,
+fresh complete pinned suites, a fresh genuine preclaim and separately
+reverse-verified authorization. No replacement claim has been created.
+
+Historical note: commit `928064090e2e79be79a118f6f40faf9987a9c4db` passed its
+pinned-server CPU suites (66/66), but its earlier preclaim failed while Ray
+attempted to deserialize a child exception. That diagnostic has since been
+fixed and superseded; it was before any claim or model activity.
 
 ## Frozen experiment contract
 

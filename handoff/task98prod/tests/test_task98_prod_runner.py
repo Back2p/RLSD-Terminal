@@ -16,6 +16,7 @@ for item in (HERE / "runtime", HANDOFF / "task98r" / "runtime", HANDOFF / "task9
 
 import task98_prod_runner as runner
 import task98_grpo_runner as grpo_runner
+import task98_sft_executor as sft_executor
 
 
 class Task98ProductionRunnerTests(unittest.TestCase):
@@ -314,6 +315,37 @@ class Task98ProductionRunnerTests(unittest.TestCase):
         remaining = {pid: command for pid, command in command_rows.items()
                      if pid not in ancestry and "task98" in command}
         self.assertEqual(remaining, {55: command_rows[55]})
+
+    def test_accelerated_optimizer_applied_step_hook_targets_real_torch_optimizer(self) -> None:
+        try:
+            import torch
+            from accelerate import Accelerator
+            from accelerate.optimizer import AcceleratedOptimizer
+        except ModuleNotFoundError as exc:
+            self.skipTest(f"pinned CPU regression requires torch/accelerate: {exc.name}")
+
+        accelerator = Accelerator(cpu=True)
+        parameter = torch.nn.Parameter(torch.tensor([1.0]))
+        base_optimizer = torch.optim.SGD([parameter], lr=0.1)
+        wrapped_optimizer = AcceleratedOptimizer(base_optimizer, device_placement=False)
+        observed = []
+        handle, identity = sft_executor.register_applied_optimizer_step_hook(
+            wrapped_optimizer,
+            lambda optimizer, _args, _kwargs: observed.append(
+                float(optimizer.param_groups[0]["params"][0].detach()[0])),
+        )
+        try:
+            parameter.grad = torch.tensor([1.0])
+            wrapped_optimizer.step()
+        finally:
+            handle.remove()
+
+        self.assertEqual(accelerator.device.type, "cpu")
+        self.assertFalse(torch.cuda.is_initialized())
+        self.assertEqual(identity["wrapper_type"], "accelerate.optimizer.AcceleratedOptimizer")
+        self.assertEqual(identity["hook_target_type"], "torch.optim.sgd.SGD")
+        self.assertEqual(len(observed), 1)
+        self.assertAlmostEqual(observed[0], 0.9, places=6)
 
 
 if __name__ == "__main__":
