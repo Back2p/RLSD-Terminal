@@ -194,6 +194,39 @@ class Task98ProductionRunnerTests(unittest.TestCase):
         missing = [str(path) for path in runner.SOURCE_FILES if not path.is_file()]
         self.assertEqual(missing, [])
 
+    def test_sft_preclaim_temporarily_binds_frozen_config_and_restores_environment(self) -> None:
+        expected = runner.sha256_file(runner.sft.TASK98_CONFIG)
+        observed = {}
+
+        def validate(**kwargs):
+            observed["config_sha"] = runner.os.environ.get("TASK98_SFT_CONFIG_SHA256")
+            observed["kwargs"] = kwargs
+            return {"status": "PASS"}
+
+        with mock.patch.dict(runner.os.environ, {}, clear=True), \
+             mock.patch.object(runner.sft, "validate_worker_inputs", side_effect=validate):
+            result = runner._validate_sft_preclaim_inputs(
+                claim_path=Path("claim"), adapter_root=Path("adapter"),
+                events_path=Path("events.jsonl"),
+            )
+            self.assertEqual(runner.os.environ.get("TASK98_SFT_CONFIG_SHA256"), None)
+        self.assertEqual(observed["config_sha"], expected)
+        self.assertFalse(observed["kwargs"]["require_claim"])
+        self.assertEqual(result, {"status": "PASS"})
+
+    def test_sft_preclaim_rejects_conflicting_config_environment_binding(self) -> None:
+        with mock.patch.dict(runner.os.environ,
+                             {"TASK98_SFT_CONFIG_SHA256": "0" * 64}), \
+             mock.patch.object(runner.sft, "validate_worker_inputs") as validate:
+            with self.assertRaisesRegex(
+                    runner.Task98ProductionError,
+                    "conflicting TASK98_SFT_CONFIG_SHA256"):
+                runner._validate_sft_preclaim_inputs(
+                    claim_path=Path("claim"), adapter_root=Path("adapter"),
+                    events_path=Path("events.jsonl"),
+                )
+        validate.assert_not_called()
+
     def test_resource_process_scan_can_exclude_only_invocation_ancestry(self) -> None:
         parents = {40: 30, 30: 20, 20: 1, 1: 1}
         self.assertEqual(runner.pf._process_ancestor_pids(40, parents.__getitem__),

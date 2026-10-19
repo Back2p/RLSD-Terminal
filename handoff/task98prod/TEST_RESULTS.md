@@ -19,13 +19,20 @@ generation-counter reconciliation, preclaim freshness, stage paths, Ray
 probe environment restoration, evaluator resource-harness binding, and
 attempt-root isolation.
 
+After the first pinned-server preclaim exposed the missing SFT-config
+environment binding, two further local regressions were added. The Task98-PROD
+suite now passes 20/20 locally, including temporary binding/restoration and
+conflicting-environment rejection. This latest source delta has not yet been
+deployed or tested on the server.
+
 ## Still required on the server
 
 - Pinned Python 3.12.14, frozen dependency fingerprint and import paths.
 - All existing Task98/Task98R CPU regressions with the server-only frozen
   artifacts mounted.
-- Real production `preclaim` including frozen source/data/M0/SIF/DEV checks,
-  live GPU/RAM/disk checks, actual local CPU Ray child, and zero activity.
+- Re-run all pinned-server CPU regressions for the follow-up source, then a
+  successful real production `preclaim` including frozen source/data/M0/SIF/DEV
+  checks, live GPU/RAM/disk checks, actual local CPU Ray child, and zero activity.
 - The post-M2-prime actual worker/template and full GRPO launcher-equivalent
   model-free gate.
 - Genuine SFT, merge, GRPO and DEV40 behavior; none is proven by this local

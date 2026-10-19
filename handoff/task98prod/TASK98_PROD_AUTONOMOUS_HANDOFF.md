@@ -27,6 +27,13 @@ claims (one technical replacement only after a sealed evaluation failure).
 - A GRPO master-authorization/worker-validator mismatch was found and fixed:
   `sft_config_sha256` is now checked at the GRPO stage as it is in the master
   authorization; the negative regression rejects both omission and tampering.
+- The first actual pinned-server preclaim on `97505e5f` stopped before
+  resources/Ray because the SFT validator requires a config-digest environment
+  binding that the model-free preclaim did not set. This was fixed narrowly by
+  binding the exact Task98 SFT-config SHA for the validation call, restoring
+  the environment afterwards, and rejecting conflicting values. Two new local
+  CPU regressions cover this path; the follow-up source still needs a new
+  immutable commit/deployment and a complete pinned-server rerun.
 - Local model-free suite: 18/18 PASS under the Mac Python 3.14.6, plus
   `py_compile` and `git diff --check`. This is not the pinned production
   runtime or a real model run.
@@ -45,9 +52,9 @@ No container was inspected or modified.
 
 ## Next actions
 
-1. Focused source review and local tests are complete; refresh package checksums
-   after any source/document change.
-2. Commit and push the exact candidate to this branch; verify parent, branch,
+1. Complete the focused preclaim environment-binding fix, update checksums and
+   re-run local tests.
+2. Commit and push the exact follow-up to this branch; verify parent, branch,
    changed paths and GitHub-read SHA. Do not amend or force-push later.
 3. Materialize that exact source commit into a new immutable server source
    directory, verify `git rev-parse`, clean status and every source hash.

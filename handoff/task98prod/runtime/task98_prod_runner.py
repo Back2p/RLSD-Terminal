@@ -338,6 +338,34 @@ def task98_config_sha() -> str:
     return M0_CONFIG_SHA256
 
 
+def _validate_sft_preclaim_inputs(*, claim_path: Path, adapter_root: Path,
+                                  events_path: Path) -> dict[str, Any]:
+    """Validate SFT inputs before authorization without leaving env residue.
+
+    The shared production validator requires the frozen config digest in the
+    environment. Before a claim, bind that variable from the already
+    hash-pinned Task98 config for this call only; reject a caller-supplied
+    conflicting value and restore the original environment afterwards.
+    """
+    expected = sha256_file(sft.TASK98_CONFIG)
+    previous = os.environ.get("TASK98_SFT_CONFIG_SHA256")
+    if previous is not None and previous != expected:
+        raise Task98ProductionError(
+            "preclaim found a conflicting TASK98_SFT_CONFIG_SHA256 environment binding"
+        )
+    os.environ["TASK98_SFT_CONFIG_SHA256"] = expected
+    try:
+        return sft.validate_worker_inputs(
+            claim_path=claim_path, adapter_root=adapter_root,
+            events_path=events_path, require_claim=False,
+        )
+    finally:
+        if previous is None:
+            os.environ.pop("TASK98_SFT_CONFIG_SHA256", None)
+        else:
+            os.environ["TASK98_SFT_CONFIG_SHA256"] = previous
+
+
 def preclaim(*, attempt_id: str, source_commit: str,
              persist_report: bool = True) -> dict[str, Any]:
     if sys.executable != str(pf.PINNED_PYTHON):
@@ -355,10 +383,9 @@ def preclaim(*, attempt_id: str, source_commit: str,
     # Exercise the actual production SFT Dataset/collator contract without
     # model construction, CUDA, training or creating a run/output directory.
     sft_run = _attempt_path(attempt_id) / "sft"
-    sft_inputs = sft.validate_worker_inputs(
+    sft_inputs = _validate_sft_preclaim_inputs(
         claim_path=_attempt_path(attempt_id) / TRAIN_CLAIM_NAME,
         adapter_root=sft_run / "adapter", events_path=sft_run / "events.jsonl",
-        require_claim=False,
     )
     sft_inputs.pop("dataset_object", None)
     schedule = pf._verify_train_schedule()

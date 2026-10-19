@@ -55,9 +55,13 @@ snapshot is not a substitute.
 
 ## Gate result
 
-The server-side pinned Python 3.12.14 suite, complete production preclaim,
-GitHub reverse-fetch of source, all live GPU/RAM/disk checks, and actual source
-directory/claim absence are still pending at this document revision. No
-production model activity or claim has occurred. Update this file only with
-the exact run time, commit, evidence paths, byte counts, and observed result;
-never infer a server PASS from the local tests.
+On commit `97505e5f826f5e49e1dee6ae9879fbb90c83cd0e`, the pinned server Python
+3.12.14 CPU suites passed 59/59 and all 22 package SHA entries verified. The
+first real `preclaim` stopped before resource/Ray gates at SFT input validation:
+the shared validator required `TASK98_SFT_CONFIG_SHA256`, but preclaim had not
+temporarily bound it. No claim, Task98 run root, model load, generation,
+optimizer, merge, or endpoint was created. A narrow fail-closed fix and two
+regressions are now in the candidate follow-up; they must be committed,
+deployed to a fresh immutable source directory, and revalidated on the pinned
+server. Current state remains `BLOCKED / NO CLAIM`; do not treat the earlier
+GPU/RAM/disk snapshot as a current gate.
