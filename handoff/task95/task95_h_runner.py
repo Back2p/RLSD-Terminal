@@ -39,7 +39,7 @@ AUTH_STATUS = "TASK95_M2_HINDSIGHT_MODEL_CALL_AUTHORIZED_ISSUE_11"
 TERMIGEN_CLASS = "n20_termigen_adapter:N20TermiGenSkyRLEnv"
 TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 PRODUCTION_PACKAGE_ROOT = pf.BUNDLE_ROOT
-PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v2")
+PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v3")
 CLAIM_NAME = "TASK95_H_TRAIN_CLAIM.json"
 TEMPLATE_FIX_PATH = Path(__file__).resolve().with_name("task86_m2_qwen3_template_override.py")
 RAY_CHILD_TEMPLATE_HOOK_PATH = Path(__file__).resolve().with_name("task86_ray_child_template_hook.py")
@@ -1836,7 +1836,10 @@ def _write_prepared_bundle(bundle_root: Path) -> dict[str, Any]:
     # Snapshot before run_remote_preflight deliberately masks CUDA for its
     # model-free entrypoint validation. Never seal that temporary mask.
     host_snapshot = snapshot_host_environment(dict(os.environ))
-    preflight = pf.run_remote_preflight(prepared_bundle_root=bundle_root)
+    # During prepare the bundle root must still be absent, so let the
+    # preflight validate its configured reserved path without asserting it is
+    # already materialized. Post-prepare --mode preflight supplies the root.
+    preflight = pf.run_remote_preflight()
     _frozen, execution, base = pf.verify_frozen_inputs()
     config, _changes = pf.operational_overlay(base)
     pf.validate_scientific_fields(config, execution)
