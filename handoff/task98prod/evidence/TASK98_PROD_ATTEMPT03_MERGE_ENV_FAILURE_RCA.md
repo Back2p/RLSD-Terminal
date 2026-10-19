@@ -1,10 +1,10 @@
 # Task98-PROD attempt-03 RCA — CPU merge rejected controller GPU mask
 
 **Incident time:** 2026-10-20 (Asia/Shanghai) 07:18, server snapshot at
-2026-10-19T23:19:08Z  
-**Classification:** `ENGINEERING_EXECUTION_FAILURE / MERGE_PREFLIGHT / CLAIM_CONSUMED`  
+2026-10-19T23:19:08Z
+**Classification:** `ENGINEERING_EXECUTION_FAILURE / MERGE_PREFLIGHT / CLAIM_CONSUMED`
 **Attempt:** `attempt-03`, source commit
-`f321126d4dc9081e823126e59ddbe0231adbff03`  
+`f321126d4dc9081e823126e59ddbe0231adbff03`
 **Decision:** sealed. No resume, manual merge continuation, retry, fourth
 training claim, or evaluation.
 
