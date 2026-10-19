@@ -39,7 +39,7 @@ AUTH_STATUS = "TASK95_M2_HINDSIGHT_MODEL_CALL_AUTHORIZED_ISSUE_11"
 TERMIGEN_CLASS = "n20_termigen_adapter:N20TermiGenSkyRLEnv"
 TERMIGEN_ENV_ID = "termigen_formal_v23_h8_screen"
 PRODUCTION_PACKAGE_ROOT = pf.BUNDLE_ROOT
-PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v4")
+PRODUCTION_OPERATION_ROOT = Path("/mnt/data/ywj/task95_hindsight_20261019_operation_v5")
 CLAIM_NAME = "TASK95_H_TRAIN_CLAIM.json"
 TEMPLATE_FIX_PATH = Path(__file__).resolve().with_name("task86_m2_qwen3_template_override.py")
 RAY_CHILD_TEMPLATE_HOOK_PATH = Path(__file__).resolve().with_name("task86_ray_child_template_hook.py")
@@ -136,7 +136,23 @@ def normalize_gpu_uuid(value):
         raise RuntimeError("PyTorch exposed a malformed physical CUDA UUID: " + repr(value)) from exc
 '''
 
-GPU_VISIBILITY_PROBE_SOURCE = "import json, os, sys, time\n" + GPU_UUID_NORMALIZER_SOURCE + r'''
+RAY_PROBE_PATH_GUARD_SOURCE = r'''import os
+
+def validate_ray_probe_temp_dir(ray_temp_dir):
+    # Ray appends this session/socket suffix beneath _temp_dir. Use a
+    # conservative maximum-width session name before starting Ray.
+    suffix = os.path.join(
+        "session_9999-12-31_23-59-59_999999_99999999",
+        "sockets",
+        "plasma_store",
+    )
+    socket_path = os.path.join(ray_temp_dir, suffix)
+    if len(os.fsencode(socket_path)) > 107:
+        raise RuntimeError("Ray GPU probe UNIX socket path exceeds 107 bytes")
+    return ray_temp_dir
+'''
+
+GPU_VISIBILITY_PROBE_SOURCE = "import json, os, sys, time\n" + GPU_UUID_NORMALIZER_SOURCE + RAY_PROBE_PATH_GUARD_SOURCE + r'''
 import torch
 
 EXPECTED = set(json.loads(os.environ["TASK95_EXPECTED_GPU_UUIDS"]))
@@ -162,8 +178,9 @@ def main():
     if parent["count"] != 8 or set(parent["uuids"]) != EXPECTED or parent["forbidden_model_imports"]:
         raise RuntimeError("parent CUDA visibility/UUID/import gate failed")
     import ray
+    ray_temp_dir = validate_ray_probe_temp_dir(os.environ["RAY_TMPDIR"])
     ray.init(address=None, num_cpus=8, include_dashboard=False, log_to_driver=False,
-             _temp_dir=os.path.join(os.environ["RAY_TMPDIR"], "task95_gpu_visibility_probe_" + str(os.getpid()) + "_" + str(time.time_ns())),
+             _temp_dir=ray_temp_dir,
              object_store_memory=128 * 1024 * 1024)
     try:
         @ray.remote(num_gpus=8)

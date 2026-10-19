@@ -52,6 +52,17 @@ class Task95PreclaimRuntimeGateTests(unittest.TestCase):
     def test_generated_gpu_visibility_probe_is_valid_python(self):
         compile(runner.GPU_VISIBILITY_PROBE_SOURCE, "task95_gpu_visibility_probe", "exec")
 
+    def test_ray_probe_temp_path_guard_reuses_short_unique_root(self):
+        namespace = {}
+        exec(runner.RAY_PROBE_PATH_GUARD_SOURCE, namespace)
+        validate = namespace["validate_ray_probe_temp_dir"]
+        short_root = "/mnt/data/ywj/t80_xxxxxxxx"
+        self.assertEqual(validate(short_root), short_root)
+        with self.assertRaisesRegex(RuntimeError, "exceeds 107 bytes"):
+            validate("/" + "x" * 80)
+        self.assertIn("_temp_dir=ray_temp_dir", runner.GPU_VISIBILITY_PROBE_SOURCE)
+        self.assertNotIn("task95_gpu_visibility_probe_", runner.GPU_VISIBILITY_PROBE_SOURCE)
+
     def test_task16_model_inventory_excludes_only_root_cache_and_binds_payload(self):
         with tempfile.TemporaryDirectory() as temp_root:
             root = Path(temp_root) / "critic"
