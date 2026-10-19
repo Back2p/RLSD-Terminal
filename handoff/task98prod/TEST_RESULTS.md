@@ -26,9 +26,17 @@ conflicting-environment rejection. A second pinned-server preclaim then
 reached evaluator identity validation and exposed an incorrect row-set
 assumption: the frozen Task86 helper returns the exact TRAIN10+DEV10 task
 dictionary while the DEV40 manifest contains only four slots for each DEV
-task. A focused split validator and two regressions were added. The current
-candidate passes 22/22 locally; this latest source delta has not yet been
-deployed or tested on the pinned server.
+task. A focused split validator and two regressions were added. Commit
+`ae5cdb4230e500c3c41c244492ca531e5207cdc2` passed pinned Python 3.12.14
+regressions (Task98-PROD 22/22, Task98R integration 31/31, Task98R
+runner/control 6/6, Task98 batch 4/4; 63/63 total), and all 22 package SHA256
+entries matched. Its true preclaim then exposed another module-ownership
+assumption: the Task86 paired-evaluation harness owns `N20_EVAL_CORE`, while
+the Task98 M3 adapter exposes only the expected core SHA. A focused candidate
+now reads the path from the loaded harness and compares both the harness and
+observed file SHA to the frozen Task98 SHA. It passes 24/24 local tests and
+needs a new immutable deployment, pinned regressions, and another true
+preclaim.
 
 ## Still required on the server
 

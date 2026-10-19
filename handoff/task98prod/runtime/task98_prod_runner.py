@@ -233,13 +233,12 @@ def _verify_evaluator_data() -> dict[str, Any]:
         raise Task98ProductionError("frozen DEV40 source manifest SHA mismatch")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     partition = _validate_evaluator_split(split, rows, manifest.get("entries", []))
-    if sha256_file(reference.N20_EVAL_CORE) != evaluator.N20_CORE_SHA256:
-        raise Task98ProductionError("Task86 N20 evaluator core SHA changed")
+    n20_core_sha256 = evaluator._verify_n20_core(harness)
     return {
         "status": "PASS",
         "dev40_manifest_sha256": sha256_file(manifest_path),
         "evaluator_reference_sha256": sha256_file(evaluator.REFERENCE_PATH),
-        "n20_core_sha256": sha256_file(reference.N20_EVAL_CORE),
+        "n20_core_sha256": n20_core_sha256,
         "evaluation_harness_sha256": harness.EXPECTED_EVAL_HARNESS_SHA256,
         **partition,
         "model_calls": 0,

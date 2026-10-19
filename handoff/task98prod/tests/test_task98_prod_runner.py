@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest import mock
 
@@ -102,6 +103,47 @@ class Task98ProductionRunnerTests(unittest.TestCase):
                        "heldout_eval_task_ids": [*dev_ids[:-1], train_ids[-1]]}
         with self.assertRaises(runner.Task98ProductionError):
             runner._validate_evaluator_split(overlapping, rows, entries)
+
+    def test_evaluator_preclaim_uses_n20_core_path_from_loaded_task86_harness(self) -> None:
+        train_ids = [f"train-{index}" for index in range(10)]
+        dev_ids = [f"dev-{index}" for index in range(10)]
+        split = {"train_task_ids": train_ids, "heldout_eval_task_ids": dev_ids}
+        rows = {task_id: {} for task_id in train_ids + dev_ids}
+        entries = [{"task_id": task_id, "eval_seed": 17, "eval_slot": slot}
+                   for task_id in dev_ids for slot in range(4)]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+            core_path = root / "n20_eval_core.py"
+            core_path.write_text("# pinned test fixture\n", encoding="utf-8")
+            core_sha = runner.sha256_file(core_path)
+            harness = SimpleNamespace(
+                _load_rows_and_manifests=lambda: (split, {}, rows, {}),
+                TASK86_EVAL_MANIFEST_PATH=manifest_path,
+                EXPECTED_EVAL_HARNESS_SHA256="a" * 64,
+                N20_EVAL_CORE=core_path,
+                EXPECTED_N20_EVAL_CORE_SHA256=core_sha,
+            )
+            reference = SimpleNamespace(_load_harness=lambda: harness)
+            with (mock.patch.object(runner.evaluator, "_load_reference", return_value=reference),
+                  mock.patch.object(runner.evaluator, "DEV40_SHA256",
+                                    runner.sha256_file(manifest_path)),
+                  mock.patch.object(runner.evaluator, "N20_CORE_SHA256", core_sha)):
+                report = runner._verify_evaluator_data()
+            self.assertEqual(report["n20_core_sha256"], core_sha)
+            self.assertEqual(report["loaded_task_row_count"], 20)
+            self.assertEqual(report["canonical_slot_count"], 40)
+
+    def test_n20_core_identity_rejects_harness_and_adapter_sha_disagreement(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            core = Path(temporary) / "n20_eval_core.py"
+            core.write_text("# pinned test fixture\n", encoding="utf-8")
+            harness = SimpleNamespace(N20_EVAL_CORE=core,
+                                      EXPECTED_N20_EVAL_CORE_SHA256="a" * 64)
+            with mock.patch.object(runner.evaluator, "N20_CORE_SHA256", "b" * 64):
+                with self.assertRaises(runner.evaluator.EvalError):
+                    runner.evaluator._verify_n20_core(harness)
 
     def test_authorization_binds_persisted_preclaim_sha_and_attempt(self) -> None:
         report = {"status": "READY_FOR_AUTHORIZATION", "all_gates": "PASS",

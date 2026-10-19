@@ -55,10 +55,15 @@ loaded rows must equal DEV10, not an input identity mismatch.
 
 An isolated candidate fix requires exact TRAIN10+DEV10 loaded rows, disjoint
 TRAIN/DEV identities, and the frozen 40 unique DEV slots (four per held-out
-task). It passes 22/22 local tests. It is not yet committed or pinned-server
-tested. No preclaim status artifact, training claim, run root, model activity,
-or generation was created. The current decision remains no claim until this
-candidate is server-tested and a fresh live preclaim passes every gate.
+task). It was committed and reverse-verified as
+`ae5cdb4230e500c3c41c244492ca531e5207cdc2`; pinned regressions passed 63/63,
+then preclaim found that the Task86 harness, not the Task98 M3 reference
+adapter, exports the actual `N20_EVAL_CORE` path. The current candidate uses
+the loaded harness path and verifies it against the frozen SHA; it passes
+24/24 local tests and awaits a fresh immutable commit/deployment, full pinned
+tests, and a new preclaim. No preclaim status artifact, training claim, run
+root, model activity, or generation was created by the failed preclaim. No
+claim is allowed until all current server gates pass.
 
 ## Latest read-only server snapshot
 

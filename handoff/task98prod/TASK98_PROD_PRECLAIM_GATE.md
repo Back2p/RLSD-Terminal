@@ -50,6 +50,16 @@ DEV slots per each of the ten held-out tasks. This split check has local
 positive and negative regressions; the candidate still requires immutable
 server deployment and a full pinned-runtime rerun.
 
+The `ae5cdb4230e500c3c41c244492ca531e5207cdc2` pinned regressions passed
+63/63, and the genuine preclaim advanced beyond split validation but failed
+while looking for `N20_EVAL_CORE` on the wrong module. The path is owned by the
+byte-pinned Task86 paired-evaluation harness returned by
+`reference._load_harness()`; the Task98 M3 adapter does not export that path.
+The current candidate verifies the harness-owned path and checks its expected
+SHA against the Task98-pinned value before recording the observed digest.
+Local tests are 24/24. No claim or Task98 run root exists; the candidate still
+requires immutable server deployment and a full pinned rerun.
+
 ## Resource contract
 
 The training preflight uses the Task98 reserve, not the canceled historical
@@ -70,9 +80,12 @@ the shared validator required `TASK98_SFT_CONFIG_SHA256`, but preclaim had not
 temporarily bound it. This was fixed in `92a22fd8c624d0a9a0bbabcf248734ac408436e9`;
 the pinned server suites then passed 61/61. With the complete frozen
 `PYTHONPATH`, preclaim progressed to evaluator validation and found the
-TRAIN10+DEV10 row-set assumption described above. No claim, Task98 run root,
-model load, generation, optimizer, merge, or endpoint was created. The focused
-split fix currently passes 22/22 locally and awaits a new immutable commit,
-server deployment, all server regressions, and another true preclaim. Current
-state remains `BLOCKED / NO CLAIM`; the earlier GPU/RAM/disk snapshot is stale
-and is not a current resource gate.
+TRAIN10+DEV10 row-set assumption described above. That split fix was committed
+as `ae5cdb4230e500c3c41c244492ca531e5207cdc2`; pinned suites passed 63/63 and
+package hashes matched. The preclaim then showed the Task98 M3 adapter does
+not own the `N20_EVAL_CORE` path; the Task86 harness does. A new candidate
+binds the harness-owned path to the frozen core SHA and passes 24/24 local
+tests. No claim or Task98 run root, model load, generation, optimizer, merge,
+or endpoint was created. The candidate still needs a fresh immutable server
+deployment, full pinned regressions, and another real preclaim. State remains
+`BLOCKED / NO CLAIM`; prior GPU/RAM/disk snapshots are not current gates.

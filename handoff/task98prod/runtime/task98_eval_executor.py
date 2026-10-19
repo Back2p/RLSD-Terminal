@@ -67,6 +67,20 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _verify_n20_core(harness: Any) -> str:
+    """Verify the evaluator core through the module that owns its path."""
+    expected = str(harness.EXPECTED_N20_EVAL_CORE_SHA256)
+    if expected != N20_CORE_SHA256:
+        raise EvalError("Task86 harness and Task98 adapter disagree on the frozen N20 core SHA256")
+    core_path = Path(harness.N20_EVAL_CORE)
+    if core_path.is_symlink() or not core_path.is_file():
+        raise EvalError("Task86 harness N20 evaluator core is absent or indirect")
+    observed = sha256_file(core_path)
+    if observed != N20_CORE_SHA256:
+        raise EvalError(f"Task98 N20 evaluator core SHA256 differs from the frozen value: {observed}")
+    return observed
+
+
 def canonical_bytes(value: Any) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":"),
                        ensure_ascii=False) + "\n").encode("utf-8")
@@ -275,8 +289,7 @@ def _prepare_inputs(model_root: Path) -> tuple[Any, dict[str, Any], dict[str, An
     heldout_rows = {task: rows[task] for task in heldout_ids}
     model = _model_identity(model_root)
     tokenizer = _check_tokenizer_identity(harness, Path(model["model_root"]), heldout_rows)
-    if sha256_file(reference.N20_EVAL_CORE) != N20_CORE_SHA256:
-        raise EvalError("Task98 N20 evaluator core SHA256 differs from the frozen successful core")
+    n20_core_sha256 = _verify_n20_core(harness)
     return core, runtime, cpu_report, {
         "source_dev40_manifest_sha256": manifest_file_sha,
         "source_split_manifest_sha256": harness.EXPECTED_SPLIT_SHA256,
@@ -284,7 +297,7 @@ def _prepare_inputs(model_root: Path) -> tuple[Any, dict[str, Any], dict[str, An
         "source_parquet_sha256": harness.EXPECTED_TRAIN_PARQUET_SHA256,
         "task98_evaluator_reference_sha256": sha256_file(REFERENCE_PATH),
         "task86_eval_harness_sha256": reference.EXPECTED_EVAL_HARNESS_SHA256,
-        "n20_evaluator_core_sha256": sha256_file(reference.N20_EVAL_CORE),
+        "n20_evaluator_core_sha256": n20_core_sha256,
         "entries": entries,
         "task_ids_in_manifest_order": [str(row["task_id"]) for row in entries],
         "canonical_slot_keys": [[str(row["task_id"]), int(row["eval_seed"]), int(row["eval_slot"])] for row in entries],
