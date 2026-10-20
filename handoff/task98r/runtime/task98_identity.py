@@ -122,6 +122,21 @@ def validate_task98_sft_config(path: Path) -> dict[str, Any]:
     for key, expected in expected_data.items():
         if config.get(key) != expected:
             raise ValueError(f"Task98 SFT data-derived contract mismatch: {key}")
+    expected_runtime_science = {
+        "optimizer": "adamw_torch",
+        "loss_reduction": "global mean of per-example mean action-token cross-entropy; zero-weight padding excluded",
+        "save_strategy": "no intermediate checkpoint; final adapter only",
+        "resume": False,
+        "fsdp": {
+            "strategy": "full_shard auto_wrap",
+            "transformer_layer_cls_to_wrap": ["Qwen3DecoderLayer"],
+            "use_orig_params": True,
+            "activation_checkpointing": True,
+        },
+    }
+    for key, expected in expected_runtime_science.items():
+        if config.get(key) != expected:
+            raise ValueError(f"Task98 frozen runtime/science contract mismatch: {key}")
     lora = config.get("lora") or {}
     if lora != {
         "r": 8, "alpha": 16, "dropout": 0.0,

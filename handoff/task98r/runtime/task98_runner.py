@@ -34,6 +34,7 @@ def audit_task98_executors(runtime_root: Path) -> dict[str, Any]:
         raise ValueError("Task98 runner runtime root must be an existing real directory")
     records = {}
     missing = []
+    unpinned = []
     for role, filename in REQUIRED_TASK98_EXECUTORS.items():
         path = root / filename
         if path.is_symlink():
@@ -51,12 +52,18 @@ def audit_task98_executors(runtime_root: Path) -> dict[str, Any]:
         }
         # A present file is not executable evidence until a future immutable
         # plan binds its SHA and its own model-free qualification.
-        missing.append(role)
+        unpinned.append(role)
+    not_ready = [role for role in REQUIRED_TASK98_EXECUTORS
+                 if role in missing or role in unpinned]
+    status = ("BLOCKED_MISSING_EXECUTORS" if missing else
+              "BLOCKED_UNPINNED_EXECUTORS" if unpinned else "PASS")
     return {
         "schema": "task98_executor_inventory_v1",
-        "status": "BLOCKED_MISSING_OR_UNPINNED_EXECUTORS" if missing else "PASS",
+        "status": status,
         "executors": records,
-        "not_ready_roles": missing,
+        "missing_roles": missing,
+        "unpinned_roles": unpinned,
+        "not_ready_roles": not_ready,
         "imports_performed": 0,
         "processes_started": 0,
     }
@@ -78,13 +85,15 @@ class Task98ProductionRunner:
         )
         preview = orchestrator.preview(validated_bindings=validated_bindings)
         executor_audit = audit_task98_executors(self.runtime_root)
-        missing = executor_audit["not_ready_roles"]
+        missing = executor_audit["missing_roles"]
+        unpinned = executor_audit["unpinned_roles"]
         return {
             "schema": RUNNER_SCHEMA,
             "status": "TASK98R_CONTROL_DRY_RUN_PASS",
             "production_status": (
-                "BLOCKED_TASK98_STAGE_EXECUTORS_NOT_DELIVERED_OR_PINNED"
-                if missing else "BLOCKED_PRODUCTION_DISPATCH_DISABLED"
+                "BLOCKED_TASK98_STAGE_EXECUTORS_MISSING" if missing else
+                "BLOCKED_TASK98_STAGE_EXECUTORS_UNPINNED" if unpinned else
+                "BLOCKED_PRODUCTION_DISPATCH_DISABLED"
             ),
             "stages": list(STAGES),
             "orchestrator_preview": preview,

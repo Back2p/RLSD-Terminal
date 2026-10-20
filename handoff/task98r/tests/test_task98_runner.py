@@ -44,8 +44,11 @@ class Task98RunnerControlTests(unittest.TestCase):
             self.assertEqual(result["status"], "TASK98R_CONTROL_DRY_RUN_PASS")
             self.assertEqual(
                 result["production_status"],
-                "BLOCKED_TASK98_STAGE_EXECUTORS_NOT_DELIVERED_OR_PINNED",
+                "BLOCKED_TASK98_STAGE_EXECUTORS_MISSING",
             )
+            self.assertEqual(result["executor_audit"]["missing_roles"],
+                             list(REQUIRED_TASK98_EXECUTORS))
+            self.assertEqual(result["executor_audit"]["unpinned_roles"], [])
             self.assertEqual(
                 result["executor_audit"]["not_ready_roles"],
                 list(REQUIRED_TASK98_EXECUTORS),
@@ -62,8 +65,10 @@ class Task98RunnerControlTests(unittest.TestCase):
             for filename in REQUIRED_TASK98_EXECUTORS.values():
                 (root / filename).write_text("# test-only placeholder\n", encoding="utf-8")
             result = audit_task98_executors(root)
-            self.assertEqual(result["status"], "BLOCKED_MISSING_OR_UNPINNED_EXECUTORS")
+            self.assertEqual(result["status"], "BLOCKED_UNPINNED_EXECUTORS")
             self.assertEqual(result["not_ready_roles"], list(REQUIRED_TASK98_EXECUTORS))
+            self.assertEqual(result["missing_roles"], [])
+            self.assertEqual(result["unpinned_roles"], list(REQUIRED_TASK98_EXECUTORS))
             self.assertTrue(all(
                 value["status"] == "PRESENT_UNPINNED"
                 for value in result["executors"].values()
@@ -157,31 +162,28 @@ class Task98RunnerControlTests(unittest.TestCase):
                 if key not in {"m0", "claim_path", "output_root", "m0_config"}:
                     path.write_text("test-only fixture\n", encoding="utf-8")
             paths["m0_config"].write_text("{}\n", encoding="utf-8")
-            data_identity = {
-                "dataset_sha256": task98_identity.DATASET_SHA256,
-                "manifest_sha256": task98_identity.MANIFEST_SHA256,
-                "examples": 265,
-                "action_tokens": 26654,
+            fake_record = {
+                "data_identity": {"dataset_sha256": "a" * 64, "manifest_sha256": "b" * 64,
+                                  "examples": 265, "action_tokens": 26654},
+                "m0_identity": {"model_tree_sha256": "c" * 64,
+                                "receipt_sha256": "d" * 64, "config_sha256": "e" * 64},
+                "task86_parent_sft_config_sha256": "f" * 64,
+                "task98_sft_config_sha256": "1" * 64,
+                "stage_config_sha256": {"sft": "2" * 64, "merge": "3" * 64},
+                "dataset_loader_identity": {"real_examples": 265, "padding_rows": 7,
+                                             "dataset_rows": 272, "action_tokens": 26654},
+                "bindings": {
+                    "dataset_sha256": "a" * 64,
+                    "data_manifest_sha256": "b" * 64,
+                    "m0_tree_sha256": "c" * 64,
+                    "m0_receipt_sha256": "d" * 64,
+                    "m0_config_sha256": "e" * 64,
+                    "task98_sft_config_sha256": "1" * 64,
+                },
+                "_dataset_object": object(),
             }
-            model_identity = {
-                "model_tree_sha256": task98_identity.M0_TREE_SHA256,
-                "receipt_sha256": task98_identity.M0_RECEIPT_SHA256,
-                "config_sha256": task98_identity.M0_CONFIG_SHA256,
-            }
-            loader_identity = {
-                "real_examples": 265, "padding_rows": 7,
-                "dataset_rows": 272, "action_tokens": 26654,
-            }
-            with patch.object(task98_entrypoint, "validate_task98_frozen_data",
-                              return_value=([], data_identity)), \
-                    patch.object(task98_entrypoint, "verify_m0_tree",
-                                 return_value=model_identity), \
-                    patch.object(task98_entrypoint, "validate_task98_sft_config",
-                                 return_value={"config_sha256": "f" * 64}), \
-                    patch.object(task98_entrypoint, "build_task98_training_dataset",
-                                 return_value=(object(), loader_identity)), \
-                    patch.object(task98_identity, "sha256_file",
-                                 return_value=task98_identity.TASK86_SFT_CONFIG_SHA256):
+            with patch.object(task98_entrypoint, "validate_sft_inputs",
+                              return_value=fake_record):
                 result = task98_entrypoint.preflight(
                     dataset=paths["dataset"], manifest=paths["manifest"],
                     m0=paths["m0"], m0_receipt=paths["m0_receipt"],
@@ -195,8 +197,12 @@ class Task98RunnerControlTests(unittest.TestCase):
             self.assertEqual(runner["status"], "TASK98R_CONTROL_DRY_RUN_PASS")
             self.assertEqual(
                 runner["production_status"],
-                "BLOCKED_TASK98_STAGE_EXECUTORS_NOT_DELIVERED_OR_PINNED",
+                "BLOCKED_TASK98_STAGE_EXECUTORS_MISSING",
             )
+            self.assertEqual(runner["executor_audit"]["executors"]["sft"]["status"],
+                             "PRESENT_UNPINNED")
+            self.assertEqual(runner["executor_audit"]["executors"]["merge"]["status"],
+                             "PRESENT_UNPINNED")
             self.assertEqual(set(runner["counters"].values()), {0})
             self.assertFalse(paths["claim_path"].exists())
             self.assertFalse(paths["output_root"].exists())

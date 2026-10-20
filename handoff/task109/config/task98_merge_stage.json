@@ -1,0 +1,22 @@
+{
+  "schema": "task109_task98_merge_stage_v1",
+  "task98_sft_config_sha256": "e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a",
+  "input_sft_receipt_status": "TASK98_SFT_COMPLETE",
+  "input_sft_receipt_name": "TASK98_SFT_RECEIPT.json",
+  "input_adapter_tree_hash_required": true,
+  "base_model_role": "FROZEN_M0",
+  "m0_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+  "m0_receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+  "m0_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "merge_method": "peft.PeftModel.merge_and_unload(safe_merge=True)",
+  "output_model_role": "TASK98_M2_PRIME",
+  "output_relative_path": "models/m2_prime",
+  "output_shard_size": "2500MB",
+  "require_cpu_only": true,
+  "require_parameter_change_vs_m0": true,
+  "structural_load_check": "AutoModelForCausalLM CPU load; no forward/generation",
+  "overwrite": false,
+  "resume": false,
+  "claim_creation_enabled": false,
+  "dispatch_enabled": false
+}

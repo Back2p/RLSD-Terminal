@@ -1,0 +1,42 @@
+{
+  "schema": "task109_task98_sft_stage_v1",
+  "task98_sft_config_path": "../../task98r/config/task98_sft_config.json",
+  "task98_sft_config_sha256": "e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a",
+  "dataset_sha256": "12ea28f6d52280ed9fe670ac2a8a985f05b9026fce9898e3ea23ffde5a62c3e6",
+  "data_manifest_sha256": "f7906b76010db3ef39a328ea36092a79b76e9a204a9ac5fb0751127cb320bcd8",
+  "m0_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+  "m0_receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+  "m0_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+  "world_size": 8,
+  "epochs": 1,
+  "per_device_batch_size": 1,
+  "gradient_accumulation_steps": 1,
+  "expected_optimizer_updates": 34,
+  "optimizer": "adamw_torch",
+  "learning_rate": 0.00005,
+  "lr_scheduler_type": "constant",
+  "warmup_steps": 0,
+  "weight_decay": 0.0,
+  "max_grad_norm": 1.0,
+  "precision": "bf16",
+  "gradient_checkpointing": false,
+  "loss_reduction": "global mean of per-example mean action-token cross-entropy; zero-weight padding excluded",
+  "seed": 17,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "bias": "none"
+  },
+  "fsdp": {
+    "strategy": "full_shard auto_wrap",
+    "transformer_layer_cls_to_wrap": ["Qwen3DecoderLayer"],
+    "use_orig_params": true,
+    "activation_checkpointing": true
+  },
+  "intermediate_checkpoints": false,
+  "resume": false,
+  "claim_creation_enabled": false,
+  "dispatch_enabled": false
+}

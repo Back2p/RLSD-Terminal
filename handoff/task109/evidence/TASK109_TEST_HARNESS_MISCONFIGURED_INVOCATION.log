@@ -1,0 +1,32 @@
+Python 3.12.14
+torch=2.7.0+cu128
+transformers=4.53.0
+peft=0.15.2
+accelerate=1.8.1
+ecc31efa718f54abef51b68f125775b870bb26c0e919ddf61530ecd72e0ad0e2  handoff/task98r/runtime/task98_sft_executor.py
+4d8998a4c08fc41d7b37bb4efb939c93689e9babf94011cfee9fb9d927efeec0  handoff/task98r/runtime/task98_merge_executor.py
+1845fccc215445080abfafd459f4aeba9335c4622c38a008743a83539f95e7a4  handoff/task98r/runtime/task98_executor_common.py
+setUpClass (test_task98_sft_batch.Task98BatchTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_task98_sft_batch.Task98BatchTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98/tests/test_task98_sft_batch.py", line 24, in setUpClass
+    cls.real_rows, cls.identity = validate_frozen_dataset(DATA, MANIFEST)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98/runtime/task98_sft_batch.py", line 27, in validate_frozen_dataset
+    if sha256_file(dataset_path) != DATASET_SHA256:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98/runtime/task98_sft_batch.py", line 20, in sha256_file
+    with Path(path).open("rb") as stream:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98/fixtures/task97_sft_examples.jsonl'
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.001s
+
+FAILED (errors=1)

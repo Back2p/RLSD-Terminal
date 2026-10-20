@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/task98_entrypoint.py", line 129, in <module>
+    main()
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/task98_entrypoint.py", line 114, in main
+    result = preflight(
+             ^^^^^^^^^^
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/task98_entrypoint.py", line 38, in preflight
+    sft_record = validate_sft_inputs(
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/task98_sft_executor.py", line 169, in validate_sft_inputs
+    name: _absolute(getattr(paths, name), name,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/task98_sft_executor.py", line 83, in _absolute
+    return reject_symlink_components(target, f"Task98 {label}", allow_missing=allow_missing)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/task98_executor_common.py", line 37, in reject_symlink_components
+    metadata = current.lstat()
+               ^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 847, in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 840, in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/data/ywj/task109_sft_merge_cpu_20261021/source/handoff/task98r/runtime/config'
