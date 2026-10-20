@@ -66,6 +66,23 @@ def test_runtime_identity_binds_task108_runner_and_task107_helper():
     ).hexdigest()
 
 
+def test_launch_revalidation_allows_only_the_qualified_directory_not_a_run_root(
+    tmp_path, monkeypatch
+):
+    run_root = tmp_path / "run"
+    qualification_root = tmp_path / "qualification"
+    monkeypatch.setattr(task108, "OUTPUT_PARENT", tmp_path)
+    monkeypatch.setattr(task108, "TASK108_RUN_ROOT", run_root)
+    monkeypatch.setattr(task108, "TASK108_QUALIFICATION_ROOT", qualification_root)
+    qualification_root.mkdir()
+    with pytest.raises(task108.Task108GateError, match="qualification path already exists"):
+        task108._assert_fresh_paths()
+    task108._assert_fresh_paths(allow_qualified_directory=True)
+    run_root.mkdir()
+    with pytest.raises(task108.Task108GateError, match="run root already exists"):
+        task108._assert_fresh_paths(allow_qualified_directory=True)
+
+
 def _install_control_fakes(monkeypatch, tmp_path):
     helper = task108.task106
     cache_seed = tmp_path / "cache-seed"

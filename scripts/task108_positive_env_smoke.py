@@ -23,9 +23,10 @@ import task106_real_env_smoke as task106
 
 
 TASK108_RUN_ID = "task108-train-only-positive-smoke-20261020"
+OUTPUT_PARENT = Path("/mnt/data/ywj")
 TASK108_RUN_ROOT = Path("/mnt/data/ywj/task108_positive_env_smoke_20261020")
 TASK108_QUALIFICATION_ROOT = Path(
-    "/mnt/data/ywj/task108_positive_env_smoke_20261020_qualification"
+    "/mnt/data/ywj/task108_positive_env_smoke_20261020_qualification_v2"
 )
 TASK108_CONTROL = "certified_reference_positive"
 TASK108_CLAIM_NAME = "TASK108_EXECUTION_CLAIM.json"
@@ -103,13 +104,18 @@ def _set_task108_roots() -> None:
     task106.QUALIFICATION_ROOT = TASK108_QUALIFICATION_ROOT
 
 
-def _assert_fresh_paths() -> None:
-    if (os.path.lexists(TASK108_RUN_ROOT)
-            or os.path.lexists(TASK108_QUALIFICATION_ROOT)):
-        raise Task108GateError("Task108 run or qualification path already exists; refusing reuse")
-    if TASK108_RUN_ROOT.parent != Path("/mnt/data/ywj"):
+def _assert_fresh_paths(*, allow_qualified_directory: bool = False) -> None:
+    if os.path.lexists(TASK108_RUN_ROOT):
+        raise Task108GateError("Task108 run root already exists; refusing reuse or retry")
+    qualification_exists = os.path.lexists(TASK108_QUALIFICATION_ROOT)
+    if qualification_exists and not allow_qualified_directory:
+        raise Task108GateError("Task108 qualification path already exists; refusing reuse")
+    if allow_qualified_directory and qualification_exists:
+        if TASK108_QUALIFICATION_ROOT.is_symlink() or not TASK108_QUALIFICATION_ROOT.is_dir():
+            raise Task108GateError("Task108 qualification path is not a private directory")
+    if TASK108_RUN_ROOT.parent != OUTPUT_PARENT:
         raise Task108GateError("Task108 run root escaped the frozen output parent")
-    if TASK108_QUALIFICATION_ROOT.parent != Path("/mnt/data/ywj"):
+    if TASK108_QUALIFICATION_ROOT.parent != OUTPUT_PARENT:
         raise Task108GateError("Task108 qualification root escaped the frozen output parent")
     if TASK108_RUN_ROOT == TASK108_QUALIFICATION_ROOT:
         raise Task108GateError("Task108 run and qualification roots must be distinct")
@@ -143,10 +149,11 @@ def _validate_frozen_contract(gate: Mapping[str, Any]) -> None:
         raise Task108GateError("selected TRAIN task is not proven disjoint from heldout tasks")
 
 
-def build_preflight_record(repo_root: Path, source_commit: str) -> dict[str, Any]:
+def build_preflight_record(repo_root: Path, source_commit: str,
+                           *, allow_qualified_directory: bool = False) -> dict[str, Any]:
     if not _source_commit_ok(source_commit):
         raise Task108GateError("a full 40-character Task108 source commit is required")
-    _assert_fresh_paths()
+    _assert_fresh_paths(allow_qualified_directory=allow_qualified_directory)
     _set_task108_roots()
     frozen = task106.preflight()
     _validate_frozen_contract(frozen)
@@ -171,7 +178,7 @@ def build_preflight_record(repo_root: Path, source_commit: str) -> dict[str, Any
         "run_root": str(TASK108_RUN_ROOT),
         "run_root_absent": True,
         "qualification_root": str(TASK108_QUALIFICATION_ROOT),
-        "qualification_root_absent": True,
+        "qualification_root_absent": not os.path.lexists(TASK108_QUALIFICATION_ROOT),
         "claim_absent": True,
         "active_matching_instances": 0,
         "frozen_environment_gate": frozen,
@@ -252,7 +259,9 @@ def _load_qualification(preflight: Mapping[str, Any]) -> dict[str, Any]:
 
 def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
     # All gates are re-evaluated in the same process immediately before claim.
-    preflight = build_preflight_record(repo_root, source_commit)
+    preflight = build_preflight_record(
+        repo_root, source_commit, allow_qualified_directory=True
+    )
     qualification = _load_qualification(preflight)
     if os.path.lexists(TASK108_RUN_ROOT):
         raise Task108GateError("Task108 run root appeared after preflight; refusing claim")
