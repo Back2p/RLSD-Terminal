@@ -181,6 +181,9 @@ class SyntheticPinnedAgentLoop:
             trajectory_id=trajectory_id,
             stop_reason="stop",
             reward=reward,
+            response_ids=[11, 12],
+            loss_mask=[1, 1],
+            prompt_ids=[3, 4],
         )
         return reward
 
@@ -256,7 +259,9 @@ def test_synthetic_generator_feedback_equals_persisted_and_next_model_input(tmp_
     assert verifier["evidence_origin"] == "synthetic_fixture"
     assert verifier["hidden_assertions"]["status"] == "NOT_EXPOSED"
     assert verifier["result"]["reward"]["value"] == 1.0
-    assert by_type["episode_ended"][0]["reward"]["value"] == 1.0
+    completed = by_type["generator_result_completed"][0]
+    assert completed["reward"]["value"] == 1.0
+    assert completed["generation_result"]["response_ids_count"] == 2
     assert stat.S_IMODE(receipt.stat().st_mode) == 0o600
 
 

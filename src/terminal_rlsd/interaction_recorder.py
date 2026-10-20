@@ -406,11 +406,47 @@ class InteractionEvidenceRecorder:
             status="ERROR",
         )
 
-    def record_episode_end(self, *, termination_reason: str, reward: Any = None) -> dict[str, Any]:
+    def record_episode_end(
+        self,
+        *,
+        termination_reason: str,
+        reward: Any = None,
+        environment_done: Any,
+        generation_result: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Mark that the generator constructed and is returning its full result.
+
+        This is deliberately later than ``env.close()``: the response token IDs,
+        prompt IDs, and loss mask must already have been postprocessed.  A
+        length stop is still a completed *generator result*, not proof that the
+        task succeeded or that the environment reached its terminal verifier.
+        """
+
+        if not isinstance(generation_result, Mapping):
+            raise InteractionRecorderContractError("generation_result must be an object")
         reward_field = available(reward) if reward is not None else unavailable("NOT_CAPTURED")
         return self._append(
-            "episode_ended",
-            {"termination_reason": termination_reason, "reward": reward_field},
+            "generator_result_completed",
+            {
+                "termination_reason": termination_reason,
+                "reward": reward_field,
+                "environment_done": _captured_or_missing(environment_done),
+                "generation_result": _json_value(generation_result),
+            },
+        )
+
+    def record_episode_abort(
+        self, *, stage: str, error_type: str
+    ) -> dict[str, Any]:
+        """Mark a known generator exception without claiming result completion."""
+
+        if not stage or not isinstance(stage, str):
+            raise InteractionRecorderContractError("abort stage must be non-empty text")
+        if not error_type or not isinstance(error_type, str):
+            raise InteractionRecorderContractError("abort error_type must be non-empty text")
+        return self._append(
+            "generator_result_aborted",
+            {"stage": stage, "error_type": error_type},
         )
 
 

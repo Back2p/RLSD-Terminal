@@ -28,6 +28,7 @@ from .interaction_recorder import (
     EpisodeIdentity,
     InteractionEvidenceRecorder,
     InteractionRecorderContractError,
+    sha256_json,
 )
 
 
@@ -188,18 +189,56 @@ class TermiGenSkyRLEnv(BaseTextEnv):
             )
 
     def record_generator_episode_end(
-        self, *, trajectory_id: str, stop_reason: str, reward: Any
+        self,
+        *,
+        trajectory_id: str,
+        stop_reason: str,
+        reward: Any,
+        response_ids: List[int],
+        loss_mask: List[int],
+        prompt_ids: List[int],
     ) -> None:
-        """Record normal generator-loop completion after its final feedback hook."""
+        """Record completion only after SkyRL has built its return values."""
 
         recorder = self._require_interaction_recorder()
         if recorder is not None:
             if str(trajectory_id) != self._interaction_trajectory_id:
                 raise InteractionRecorderContractError("generator end trajectory ID mismatch")
+            # Normalize tokenizer outputs to JSON-native integers without
+            # changing their values.  A conversion failure must not create a
+            # completion marker.
+            response_values = [int(token) for token in response_ids]
+            mask_values = [int(value) for value in loss_mask]
+            prompt_values = [int(token) for token in prompt_ids]
+            generation_result = {
+                "response_ids_count": len(response_values),
+                "response_ids_sha256": sha256_json(response_values),
+                "loss_mask_count": len(mask_values),
+                "loss_mask_sha256": sha256_json(mask_values),
+                "prompt_ids_count": len(prompt_values),
+                "prompt_ids_sha256": sha256_json(prompt_values),
+            }
             self._persist_evidence(
                 recorder.record_episode_end,
                 termination_reason=stop_reason,
                 reward=reward,
+                environment_done=self._done,
+                generation_result=generation_result,
+            )
+
+    def record_generator_episode_abort(
+        self, *, trajectory_id: str, stage: str, error_type: str
+    ) -> None:
+        """Persist a known generator exception as incomplete, never successful."""
+
+        recorder = self._require_interaction_recorder()
+        if recorder is not None:
+            if str(trajectory_id) != self._interaction_trajectory_id:
+                raise InteractionRecorderContractError("generator abort trajectory ID mismatch")
+            self._persist_evidence(
+                recorder.record_episode_abort,
+                stage=stage,
+                error_type=error_type,
             )
 
     def _persist_evidence(self, writer: Callable[..., Any], **kwargs: Any) -> Any:

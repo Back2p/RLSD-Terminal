@@ -1,0 +1,90 @@
+diff --git a/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py b/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+--- a/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
++++ b/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+@@ -133,15 +133,45 @@ class SkyRLGymGenerator(GeneratorInterface):
+-            engine_output = await self.inference_engine_client.generate(engine_input)
++            try:
++                engine_output = await self.inference_engine_client.generate(engine_input)
++            except Exception as exc:
++                if hasattr(env, "record_generator_episode_abort"):
++                    env.record_generator_episode_abort(
++                        trajectory_id=trajectory_id,
++                        stage="inference",
++                        error_type=type(exc).__name__,
++                    )
++                env.close()
++                raise
+             output = engine_output["responses"][0]
+             stop_reason = engine_output["stop_reasons"][0]
+             if self.env_executor is not None:
+                 loop = asyncio.get_running_loop()
+-                env_step_output: BaseTextEnvStepOutput = await loop.run_in_executor(self.env_executor, env.step, output)
++                try:
++                    env_step_output: BaseTextEnvStepOutput = await loop.run_in_executor(self.env_executor, env.step, output)
++                except Exception as exc:
++                    if hasattr(env, "record_generator_episode_abort"):
++                        env.record_generator_episode_abort(
++                            trajectory_id=trajectory_id,
++                            stage="environment_step",
++                            error_type=type(exc).__name__,
++                        )
++                    env.close()
++                    raise
+             else:
+-                env_step_output: BaseTextEnvStepOutput = env.step(output)
++                try:
++                    env_step_output: BaseTextEnvStepOutput = env.step(output)
++                except Exception as exc:
++                    if hasattr(env, "record_generator_episode_abort"):
++                        env.record_generator_episode_abort(
++                            trajectory_id=trajectory_id,
++                            stage="environment_step",
++                            error_type=type(exc).__name__,
++                        )
++                    env.close()
++                    raise
+             new_obs = env_step_output["observations"]
+             # This is the exact value the generator subsequently appends/encodes.
+             # Persist it before any further model request can be issued.
+             if hasattr(env, "record_generator_feedback"):
+                 env.record_generator_feedback(turn_index=turn_index, observation=new_obs)
+             reward = env_step_output["reward"]
+             done = env_step_output["done"]
+@@ -164,7 +194,3 @@ class SkyRLGymGenerator(GeneratorInterface):
+         env.close()  # does nothing for now
+-        if hasattr(env, "record_generator_episode_end"):
+-            env.record_generator_episode_end(
+-                trajectory_id=trajectory_id, stop_reason=stop_reason, reward=reward
+-            )
+-
++
+         prompt_ids = input_ids[:initial_prompt_length]
+@@ -171,11 +197,20 @@ class SkyRLGymGenerator(GeneratorInterface):
+         if self.custom_chat_template and self.use_conversation_multi_turn:
+-            response_encodings = self.tokenizer.apply_chat_template(
+-                chat_history[len(prompt) :],
+-                chat_template=self.custom_chat_template,
+-                add_generation_prompt=False,
+-                return_dict=True,
+-                return_assistant_tokens_mask=True,
+-                tokenize=True,
+-            )
++            try:
++                response_encodings = self.tokenizer.apply_chat_template(
++                    chat_history[len(prompt) :],
++                    chat_template=self.custom_chat_template,
++                    add_generation_prompt=False,
++                    return_dict=True,
++                    return_assistant_tokens_mask=True,
++                    tokenize=True,
++                )
++            except Exception as exc:
++                if hasattr(env, "record_generator_episode_abort"):
++                    env.record_generator_episode_abort(
++                        trajectory_id=trajectory_id,
++                        stage="result_finalization",
++                        error_type=type(exc).__name__,
++                    )
++                raise
+             loss_mask = response_encodings["assistant_masks"]
+             response_ids = response_encodings["input_ids"]

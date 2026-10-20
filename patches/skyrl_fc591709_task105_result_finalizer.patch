@@ -1,0 +1,25 @@
+diff --git a/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py b/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+--- a/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
++++ b/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+@@ -233,9 +233,18 @@
+         if len(response_ids) > max_response_tokens:
+             stop_reason = "length"
+         response_ids = response_ids[:max_response_tokens]
+         loss_mask = loss_mask[:max_response_tokens]
+-
++
+-        return response_ids, reward, stop_reason, loss_mask, prompt_ids
++        if hasattr(env, "record_generator_episode_end"):
++            env.record_generator_episode_end(
++                trajectory_id=trajectory_id,
++                stop_reason=stop_reason,
++                reward=reward,
++                response_ids=response_ids,
++                loss_mask=loss_mask,
++                prompt_ids=prompt_ids,
++            )
++        return response_ids, reward, stop_reason, loss_mask, prompt_ids
+-
++
+     async def generate_batched(
+         self,
