@@ -20,14 +20,14 @@
 
 Each `trajectories.jsonl` contained 40 task rows plus one event row. `summary.json` and trajectory SHA values are indexed by Task102's local handoff `outputs/2026-10-20_task101_task102_handoff/task102_capability/TASK102_EVIDENCE_INDEX.md`; full raw assistant outputs are intentionally not copied here.
 
-| Model | Run root under `/mnt/data/ywj/task86_sft_grpo_20261018` | Journal files / 40 | stdio files / 40 | `reward.txt` / 40 |
-|---|---|---:|---:|---:|
-| M0 | `runs/task86_m0_m2_eval_v1/M0` | 40 | 0 | 40 |
-| M2 | `runs/task86_m0_m2_eval_v1/M2` | 40 | 0 | 40 |
-| M3 | `runs/task86_m3_eval_v2/M3` | 40 | 0 | 40 |
-| Qwen3-8B | `raw_qwen3_8b_dev40_v1/run` | 40 | 0 | 40 |
-| DeepSeek Flash | `deepseek_flash_dev40_v2/run` | 39 | 0 | 40 |
-| DeepSeek V4 Pro | `deepseek_v4_pro_dev40_v1/run` | 36 | 0 | 40 |
+| Model | Run root under `/mnt/data/ywj/task86_sft_grpo_20261018` | summary SHA256 | trajectories SHA256 | Journal / 40 | stdio / 40 | `reward.txt` / 40 |
+|---|---|---|---|---:|---:|---:|
+| M0 | `runs/task86_m0_m2_eval_v1/M0` | `67faed59ef3be2ed6889d8a2662563c0a90880aba9c92c1bca1e4fe45b4bb7be` | `662589fff453b02e571eb4fa26c827c97f1cd81f243d2de2f777649ad299d899` | 40 | 0 | 40 |
+| M2 | `runs/task86_m0_m2_eval_v1/M2` | `277fb44a51b9c32b76517a0ec733c2d726780e17c9fe27a2d4fe1a7ba2b7e99b` | `77459dddd06e8f3836f2ee1fe9f5539064d77126821063c9152c656c71fbba0d` | 40 | 0 | 40 |
+| M3 | `runs/task86_m3_eval_v2/M3` | `c170db980de06c13769abdc06f5b94717e3fb0971e64becec975732dd3151516` | `dda9fbdd7fe53c3a1be1a12f4e05cd658ee42071f39015ef93c49c81a5d878d7` | 40 | 0 | 40 |
+| Qwen3-8B | `raw_qwen3_8b_dev40_v1/run` | `3a76aac61d16c8c7c483653b07bb1289bdd7dbcc3e4fb5b87fd2d1a778711cef` | `6538632cf0e21b1ff59f2b77ddefeead02c4d92f329e01f4981ce4e9a07a4d89` | 40 | 0 | 40 |
+| DeepSeek Flash | `deepseek_flash_dev40_v2/run` | `04908541facba02de695b07c306cac476b11713db3cf3704ba295612b4aa87e2` | `d9bccd5bf3c8337cf04a19b95f1230c2eceaa53cdba9af837b6717fbc53f3f41` | 39 | 0 | 40 |
+| DeepSeek V4 Pro | `deepseek_v4_pro_dev40_v1/run` | `fdcf26dd648bf7aa2ae012cdb759d382a671543cef46c120831d37e8940c68c0` | `6e7100a3a084c671d353f951d377d082bbd1eaa5f304c63c3d06f66f86b7c125` | 36 | 0 | 40 |
 
 Task102 local evidence documents:
 
