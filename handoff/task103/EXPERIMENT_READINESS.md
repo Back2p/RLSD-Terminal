@@ -14,7 +14,7 @@
 | 可用训练轨迹 | Task97 48 条认证成功轨迹、265 action examples、10 tasks | PASS（仅数据预检；没有实际训练） |
 | 新的独立盲测任务池 | Task87 固定 16 primary / 8 alternate，历史有身份；82 个合格 SIF 当前全缺失 | **BLOCKED** |
 | 反馈与失败证据闭环 | 代码可在运行时捕获部分字段；六组 DEV40 实际 stdout/stderr 为 0，observations/断言级 receipt 不可恢复 | **BLOCKED** |
-| 完整生产执行器 | Task98 当前仍是控制面/组件级；SFT、merge、GRPO、评估的受控端到端 runner 未交付 | **BLOCKED** |
+| 完整生产执行器 | Task98 runner-only / Task98-R handoff（commit `54c6825`、`732fec0`）记录为控制面/组件级；SFT、merge、GRPO、评估的受控端到端 runner 未交付 | **BLOCKED（按最近提交的审查状态；本轮未重新审计其代码）** |
 | GPU/共享资源权属 | 本次未查询 GPU 状态或资源独占授权；共享 `/mnt/data` 无配额保证 | UNKNOWN；不是本轮准入依据 |
 
 Task86 DEV40 不能充当新 blind 集，因为它已被多模型、多轮分析反复观察。Task87 82 个 current-missing SIF 中只有身份记录，没有可直接执行的环境。不能以历史 SIF SHA 冒充当前镜像文件。
