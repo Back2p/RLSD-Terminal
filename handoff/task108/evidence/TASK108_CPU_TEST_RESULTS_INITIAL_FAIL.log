@@ -1,0 +1,54 @@
+.......................................................FF.....           [100%]
+=================================== FAILURES ===================================
+____________ test_launch_consumes_one_positive_only_claim_and_stops ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-ywj/pytest-166/test_launch_consumes_one_posit0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f73fea6dd90>
+
+    def test_launch_consumes_one_positive_only_claim_and_stops(tmp_path, monkeypatch):
+        root, calls = _install_launch_fakes(monkeypatch, tmp_path)
+>       result = task108.launch(SCRIPT.resolve().parents[1], "c" * 40)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_task108_positive_env_smoke.py:204: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo_root = PosixPath('/mnt/data/ywj/task108_positive_env_smoke_preflight_20261020/repo')
+source_commit = 'cccccccccccccccccccccccccccccccccccccccc'
+
+    def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
+        # All gates are re-evaluated in the same process immediately before claim.
+>       preflight = build_preflight_record(
+            repo_root, source_commit, allow_qualified_directory=True
+        )
+E       TypeError: _install_launch_fakes.<locals>.<lambda>() got an unexpected keyword argument 'allow_qualified_directory'
+
+scripts/task108_positive_env_smoke.py:262: TypeError
+_________ test_launch_failure_after_claim_is_terminal_and_not_retried __________
+
+tmp_path = PosixPath('/tmp/pytest-of-ywj/pytest-166/test_launch_failure_after_clai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f73fea6f590>
+
+    def test_launch_failure_after_claim_is_terminal_and_not_retried(tmp_path, monkeypatch):
+        root, calls = _install_launch_fakes(monkeypatch, tmp_path, fail=True)
+        with pytest.raises(RuntimeError, match="synthetic"):
+>           task108.launch(SCRIPT.resolve().parents[1], "c" * 40)
+
+tests/test_task108_positive_env_smoke.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo_root = PosixPath('/mnt/data/ywj/task108_positive_env_smoke_preflight_20261020/repo')
+source_commit = 'cccccccccccccccccccccccccccccccccccccccc'
+
+    def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
+        # All gates are re-evaluated in the same process immediately before claim.
+>       preflight = build_preflight_record(
+            repo_root, source_commit, allow_qualified_directory=True
+        )
+E       TypeError: _install_launch_fakes.<locals>.<lambda>() got an unexpected keyword argument 'allow_qualified_directory'
+
+scripts/task108_positive_env_smoke.py:262: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_task108_positive_env_smoke.py::test_launch_consumes_one_positive_only_claim_and_stops
+FAILED tests/test_task108_positive_env_smoke.py::test_launch_failure_after_claim_is_terminal_and_not_retried
+2 failed, 60 passed in 1.11s
