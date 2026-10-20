@@ -31,6 +31,14 @@ from .termigen_env import (
     VerifyResult,
 )
 from .termigen_skyrl_env import TermiGenSkyRLEnv, extract_terminal_action
+from .interaction_recorder import (
+    EpisodeIdentity,
+    InteractionEvidenceRecorder,
+    InteractionRecorderContractError,
+    InteractionRecorderError,
+    InteractionRecorderWriteError,
+    sha256_json,
+)
 
 
 _LAZY_EXPORTS = {
@@ -84,4 +92,10 @@ __all__ = [
     "VerifyResult",
     "TermiGenSkyRLEnv",
     "extract_terminal_action",
+    "EpisodeIdentity",
+    "InteractionEvidenceRecorder",
+    "InteractionRecorderContractError",
+    "InteractionRecorderError",
+    "InteractionRecorderWriteError",
+    "sha256_json",
 ]

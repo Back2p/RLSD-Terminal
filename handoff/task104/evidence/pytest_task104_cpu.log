@@ -1,0 +1,31 @@
+$ CUDA_VISIBLE_DEVICES="" uvx --python 3.12 --with pytest==8.4.1 pytest -v tests/test_interaction_recorder.py tests/test_termigen_skyrl_env.py tests/test_termigen_env.py
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-8.4.1, pluggy-1.7.0
+collecting ... collected 24 items
+
+tests/test_interaction_recorder.py::test_synthetic_generator_feedback_equals_persisted_and_next_model_input PASSED
+tests/test_interaction_recorder.py::test_parser_rejection_is_recorded_and_tool_fields_are_not_applicable PASSED
+tests/test_interaction_recorder.py::test_identity_requires_environment_and_code_hashes PASSED
+tests/test_interaction_recorder.py::test_receipt_is_exclusive_and_never_overwrites PASSED
+tests/test_interaction_recorder.py::test_unavailable_fields_are_explicit_and_synthetic_verifier_is_not_hidden_truth PASSED
+tests/test_interaction_recorder.py::test_unbound_evidence_mode_fails_in_env_init_before_model_request PASSED
+tests/test_interaction_recorder.py::test_receipt_creation_failure_prevents_first_model_request PASSED
+tests/test_interaction_recorder.py::test_model_input_write_failure_prevents_model_request PASSED
+tests/test_interaction_recorder.py::test_feedback_write_failure_blocks_next_model_request PASSED
+tests/test_interaction_recorder.py::test_action_receipt_failure_prevents_tool_side_effect PASSED
+tests/test_interaction_recorder.py::test_event_payload_hash_is_canonical PASSED
+tests/test_termigen_skyrl_env.py::test_parser_matches_frozen_endless_contract PASSED
+tests/test_termigen_skyrl_env.py::test_wrapper_preserves_raw_and_postprocessed_action_and_terminal_lifecycle PASSED
+tests/test_termigen_skyrl_env.py::test_wrapper_propagates_frozen_dependency_relay_contract PASSED
+tests/test_termigen_env.py::test_step_ordering_and_action_observation_trace PASSED
+tests/test_termigen_env.py::test_nonzero_return_code_is_retained PASSED
+tests/test_termigen_env.py::test_timeout_is_explicit_and_bounded PASSED
+tests/test_termigen_env.py::test_inner_timeout_preserves_episode_for_next_command PASSED
+tests/test_termigen_env.py::test_outer_watchdog_fails_closed_and_force_cleans_owned_instance PASSED
+tests/test_termigen_env.py::test_verifier_missing_reward_fails_closed PASSED
+tests/test_termigen_env.py::test_pre_step_journal_is_written_before_adapter_step PASSED
+tests/test_termigen_env.py::test_cleanup_is_idempotent_and_invalid_lifecycle_is_clear PASSED
+tests/test_termigen_env.py::test_verifier_material_is_hidden_until_verify_and_step_closes_afterward PASSED
+tests/test_termigen_env.py::test_provenance_bridge_forwards_ordered_text_without_tokenizer_claim PASSED
+
+============================== 24 passed in 0.06s ==============================

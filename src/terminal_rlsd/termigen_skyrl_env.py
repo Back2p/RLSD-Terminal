@@ -24,6 +24,11 @@ except ImportError:  # pragma: no cover - lightweight local import fallback
 
 
 from .termigen_env import TermiGenSifEnv
+from .interaction_recorder import (
+    EpisodeIdentity,
+    InteractionEvidenceRecorder,
+    InteractionRecorderContractError,
+)
 
 
 ENDLESS_PARSER_SOURCE = "generator/sample_solutions.py::_extract_action"
@@ -84,6 +89,24 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         del env_config
         extras = extras or {}
         info = dict(extras.get("extra_info", {}))
+        self._interaction_evidence_config = extras.get("interaction_evidence")
+        self._interaction_recorder: InteractionEvidenceRecorder | None = None
+        self._interaction_trajectory_id: str | None = None
+        if self._interaction_evidence_config is not None:
+            if not isinstance(self._interaction_evidence_config, dict):
+                raise InteractionRecorderContractError("interaction_evidence must be an object")
+            directory = self._interaction_evidence_config.get("directory")
+            identity = self._interaction_evidence_config.get("identity")
+            if not isinstance(directory, str) or not directory.strip():
+                raise InteractionRecorderContractError(
+                    "interaction_evidence.directory must be a non-empty path"
+                )
+            if not isinstance(identity, dict):
+                raise InteractionRecorderContractError("interaction_evidence.identity must be an object")
+            if str(identity.get("task_id", "")) != str(info.get("task_id", "")):
+                raise InteractionRecorderContractError(
+                    "interaction evidence task_id must match the environment task_id"
+                )
         self.task_id = str(info["task_id"])
         self.task_instruction = str(info.get("task_instruction", "")).strip()
         if not self.task_instruction and info.get("instruction_path"):
@@ -120,9 +143,136 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         self._done = False
         self._verification_called = False
 
+    def bind_interaction_identity(self, trajectory_id: str) -> None:
+        """Bind the generator's trajectory ID before its first model request.
+
+        This method is a no-op unless the explicit Task104 evidence config is
+        supplied.  When enabled, receipt creation is exclusive and durable;
+        failure propagates before the generator can call the model.
+        """
+
+        if self._interaction_evidence_config is None:
+            return
+        if self._interaction_recorder is not None:
+            raise InteractionRecorderContractError("interaction identity is already bound")
+        identity = EpisodeIdentity.from_mapping(
+            self._interaction_evidence_config["identity"], str(trajectory_id)
+        )
+        if identity.task_id != self.task_id:
+            raise InteractionRecorderContractError("bound task_id differs from environment task_id")
+        path = Path(self._interaction_evidence_config["directory"]) / f"episode_{trajectory_id}.jsonl"
+        self._interaction_recorder = InteractionEvidenceRecorder(path, identity)
+        self._interaction_trajectory_id = str(trajectory_id)
+
+    def record_model_input(self, *, turn_index: int, input_kind: str, model_input: Any) -> None:
+        """Persist the exact prompt/ID payload immediately before inference."""
+
+        recorder = self._require_interaction_recorder()
+        if recorder is not None:
+            self._persist_evidence(
+                recorder.record_model_input,
+                turn_index=turn_index,
+                input_kind=input_kind,
+                model_input=model_input,
+            )
+
+    def record_generator_feedback(self, *, turn_index: int, observation: Any) -> None:
+        """Persist the exact ``new_obs`` value consumed by SkyRL generator code."""
+
+        recorder = self._require_interaction_recorder()
+        if recorder is not None:
+            self._persist_evidence(
+                recorder.record_generator_feedback,
+                turn_index=turn_index,
+                observation=observation,
+            )
+
+    def record_generator_episode_end(
+        self, *, trajectory_id: str, stop_reason: str, reward: Any
+    ) -> None:
+        """Record normal generator-loop completion after its final feedback hook."""
+
+        recorder = self._require_interaction_recorder()
+        if recorder is not None:
+            if str(trajectory_id) != self._interaction_trajectory_id:
+                raise InteractionRecorderContractError("generator end trajectory ID mismatch")
+            self._persist_evidence(
+                recorder.record_episode_end,
+                termination_reason=stop_reason,
+                reward=reward,
+            )
+
+    def _persist_evidence(self, writer: Callable[..., Any], **kwargs: Any) -> Any:
+        """Stop this owned environment if evidence persistence fails."""
+
+        try:
+            return writer(**kwargs)
+        except Exception as evidence_error:
+            try:
+                self.close()
+            except Exception as cleanup_error:  # preserve the evidence failure
+                if hasattr(evidence_error, "add_note"):
+                    evidence_error.add_note(f"environment cleanup also failed: {cleanup_error}")
+            raise
+
+    def _require_interaction_recorder(self) -> InteractionEvidenceRecorder | None:
+        if self._interaction_evidence_config is None:
+            return None
+        if self._interaction_recorder is None:
+            raise InteractionRecorderContractError(
+                "generator must bind trajectory identity before model or tool interaction"
+            )
+        return self._interaction_recorder
+
+    def _record_action(self, turn_index: int, raw_text: str, action: Dict[str, Optional[str]]) -> None:
+        recorder = self._require_interaction_recorder()
+        if recorder is not None:
+            self._persist_evidence(
+                recorder.record_action,
+                turn_index=turn_index,
+                raw_action=raw_text,
+                parser_result={
+                    "status": "AVAILABLE",
+                    "parser_source": self.PARSER_SOURCE,
+                    "action_type": action["type"],
+                    "command": action["command"],
+                },
+            )
+
+    def _record_tool_feedback(
+        self,
+        *,
+        turn_index: int,
+        observation: List[Dict[str, str]],
+        command: Any = None,
+        stdout: Any = None,
+        stderr: Any = None,
+        returncode: Any = None,
+        timed_out: Any = None,
+        tool_status: str = "NOT_APPLICABLE",
+    ) -> None:
+        recorder = self._require_interaction_recorder()
+        if recorder is not None:
+            self._persist_evidence(
+                recorder.record_tool_feedback,
+                turn_index=turn_index,
+                stdout=stdout,
+                stderr=stderr,
+                returncode=returncode,
+                timed_out=timed_out,
+                next_observation=observation,
+                command=command,
+                cwd=None,
+                tool_status=tool_status,
+            )
+
     def init(self, prompt: List[Dict[str, str]]) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
         """Return the supplied system prompt plus exactly one frozen user task."""
 
+        # In evidence mode, an unpatched generator must fail before its first
+        # inference request rather than discover the missing hook after a tool
+        # action has already run.
+        self._require_interaction_recorder()
         history = [dict(message) for message in prompt]
         if not history or history[-1].get("role") != "user" or history[-1].get("content") != self.task_instruction:
             history.append({"role": "user", "content": self.task_instruction})
@@ -145,15 +295,39 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         try:
             verifier_timeout = getattr(adapter, "verifier_timeout_s", None)
             verification = adapter.verify(timeout_s=verifier_timeout)
-        except Exception:
+        except Exception as exc:
             self._verification_called = True
             self._done = True
             try:
-                adapter.close()
+                recorder = self._require_interaction_recorder()
+                if recorder is not None:
+                    recorder.record_verifier_error(
+                        error_type=type(exc).__name__,
+                        message=str(exc),
+                        evidence_origin=getattr(adapter, "evidence_origin", "environment_adapter"),
+                    )
             finally:
-                raise
+                try:
+                    adapter.close()
+                finally:
+                    raise
         self._verification_called = True
         self._done = True
+        try:
+            recorder = self._require_interaction_recorder()
+            if recorder is not None:
+                verification_fields = verification.to_dict() if hasattr(verification, "to_dict") else {
+                    "reward": getattr(verification, "reward", None),
+                    "observation": getattr(verification, "observation", None),
+                }
+                recorder.record_verifier_result(
+                    result=verification_fields,
+                    evidence_origin=getattr(adapter, "evidence_origin", "environment_adapter"),
+                    status="COMPLETED" if verification.reward is not None else "INCOMPLETE",
+                )
+        except Exception:
+            self.close()
+            raise
         if verification.reward is None:
             try:
                 adapter.close()
@@ -166,25 +340,36 @@ class TermiGenSkyRLEnv(BaseTextEnv):
             raise RuntimeError("step() is forbidden after terminal verification")
         if not isinstance(model_output, str):
             raise TypeError("model_output must be text")
+        self._require_interaction_recorder()
         action = extract_terminal_action(model_output)
         turn_index = len(self.turn_records)
         self.turns = turn_index + 1
+        self._record_action(turn_index, model_output, action)
 
         if action["type"] == "done":
             reward, observation = self._finish()
+            observation_payload = self._observation(observation or "Verifier completed.")
             self.turn_records.append(
                 {
                     "turn_index": turn_index,
                     "raw_assistant_text": model_output,
                     "postprocessed_action": None,
                     "observation": observation,
+                    "parser_result": action,
+                    "stdout": None,
+                    "stderr": None,
                     "returncode": None,
                     "terminal": True,
                 }
             )
+            self._record_tool_feedback(
+                turn_index=turn_index,
+                observation=observation_payload,
+                tool_status="NOT_APPLICABLE",
+            )
             self.close()
             return {
-                "observations": self._observation(observation or "Verifier completed."),
+                "observations": observation_payload,
                 "reward": reward,
                 "done": True,
                 "metadata": {"parser": self.PARSER_SOURCE, "terminal_verifier": True, "returncode": None},
@@ -193,21 +378,31 @@ class TermiGenSkyRLEnv(BaseTextEnv):
 
         if action["type"] != "command":
             observation = self.INVALID_MESSAGE
+            observation_payload = self._observation(observation)
             self.turn_records.append(
                 {
                     "turn_index": turn_index,
                     "raw_assistant_text": model_output,
                     "postprocessed_action": None,
                     "observation": observation,
+                    "parser_result": action,
+                    "stdout": None,
+                    "stderr": None,
                     "returncode": None,
                     "terminal": False,
                 }
             )
             if len(self.turn_records) >= self.max_turns:
                 reward, final_observation = self._finish()
+                observation_payload = self._observation(final_observation or observation)
+                self._record_tool_feedback(
+                    turn_index=turn_index,
+                    observation=observation_payload,
+                    tool_status="NOT_APPLICABLE",
+                )
                 self.close()
                 return {
-                    "observations": self._observation(final_observation or observation),
+                    "observations": observation_payload,
                     "reward": reward,
                     "done": True,
                     "metadata": {
@@ -218,8 +413,13 @@ class TermiGenSkyRLEnv(BaseTextEnv):
                     },
                     "postprocessed_action": None,
                 }
+            self._record_tool_feedback(
+                turn_index=turn_index,
+                observation=observation_payload,
+                tool_status="NOT_APPLICABLE",
+            )
             return {
-                "observations": self._observation(observation),
+                "observations": observation_payload,
                 "reward": 0.0,
                 "done": False,
                 "metadata": {"parser": self.PARSER_SOURCE, "invalid_action": True, "returncode": None},
@@ -244,6 +444,9 @@ class TermiGenSkyRLEnv(BaseTextEnv):
                 "raw_assistant_text": model_output,
                 "postprocessed_action": command,
                 "observation": observation,
+                "parser_result": action,
+                "stdout": getattr(result, "stdout", None),
+                "stderr": getattr(result, "stderr", None),
                 "returncode": result.returncode,
                 "timed_out": bool(getattr(result, "timed_out", False)),
                 "terminal": False,
@@ -251,16 +454,38 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         )
         if len(self.turn_records) >= self.max_turns:
             reward, final_observation = self._finish()
+            observation_payload = self._observation(final_observation or observation)
+            self._record_tool_feedback(
+                turn_index=turn_index,
+                observation=observation_payload,
+                command=command,
+                stdout=getattr(result, "stdout", None),
+                stderr=getattr(result, "stderr", None),
+                returncode=result.returncode,
+                timed_out=bool(getattr(result, "timed_out", False)),
+                tool_status="EXECUTED",
+            )
             self.close()
             return {
-                "observations": self._observation(final_observation or observation),
+                "observations": observation_payload,
                 "reward": reward,
                 "done": True,
                 "metadata": {"parser": self.PARSER_SOURCE, "terminal_verifier": True, "returncode": result.returncode},
                 "postprocessed_action": command,
             }
+        observation_payload = self._observation(observation)
+        self._record_tool_feedback(
+            turn_index=turn_index,
+            observation=observation_payload,
+            command=command,
+            stdout=getattr(result, "stdout", None),
+            stderr=getattr(result, "stderr", None),
+            returncode=result.returncode,
+            timed_out=bool(getattr(result, "timed_out", False)),
+            tool_status="EXECUTED",
+        )
         return {
-            "observations": self._observation(observation),
+            "observations": observation_payload,
             "reward": 0.0,
             "done": False,
             "metadata": {"parser": self.PARSER_SOURCE, "terminal_verifier": False, "returncode": result.returncode},

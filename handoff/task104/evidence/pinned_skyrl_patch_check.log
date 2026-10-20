@@ -1,0 +1,13 @@
+Task104 pinned SkyRL patch check
+Repository: https://github.com/NovaSky-AI/SkyRL
+Commit: fc591709e31e215c0147db748cb03208bb1c9e8b
+Target: skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+
+In an isolated temporary clone of the exact pinned commit:
+1. `git apply patches/skyrl_fc591709_task104_interaction_recorder.patch` — PASS
+2. `git diff --check` — PASS
+3. `python3.12 -m py_compile skyrl-train/skyrl_train/generators/skyrl_gym_generator.py` — PASS
+4. Diff summary: 1 file changed, 31 insertions(+).
+
+No SkyRL source was changed in this repository or a production runtime. This is
+patch applicability and syntax evidence only, not a Ray/model execution test.

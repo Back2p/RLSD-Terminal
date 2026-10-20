@@ -1,0 +1,50 @@
+diff --git a/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py b/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+--- a/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
++++ b/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py
+@@ -83,2 +83,4 @@ class SkyRLGymGenerator(GeneratorInterface):
+         trajectory_id = uuid4().hex
++        if hasattr(env, "bind_interaction_identity"):
++            env.bind_interaction_identity(trajectory_id)
+         done = False
+@@ -102,1 +104,2 @@ class SkyRLGymGenerator(GeneratorInterface):
++        turn_index = 0
+         while not done:
+@@ -110,2 +113,21 @@ class SkyRLGymGenerator(GeneratorInterface):
+                 )
++            # Persist the exact model-visible prompt/IDs before dispatch.
++            # A write failure propagates and prevents this inference request.
++            if hasattr(env, "record_model_input"):
++                if self.use_conversation_multi_turn:
++                    env.record_model_input(
++                        turn_index=turn_index,
++                        input_kind="conversation",
++                        model_input={"prompts": engine_input.prompts,
++                                     "trajectory_ids": engine_input.trajectory_ids,
++                                     "sampling_params": sampling_params},
++                    )
++                else:
++                    env.record_model_input(
++                        turn_index=turn_index,
++                        input_kind="token_ids",
++                        model_input={"prompt_token_ids": engine_input.prompt_token_ids,
++                                     "trajectory_ids": engine_input.trajectory_ids,
++                                     "sampling_params": sampling_params},
++                    )
+             engine_output = await self.inference_engine_client.generate(engine_input)
+@@ -119,2 +141,6 @@ class SkyRLGymGenerator(GeneratorInterface):
+             new_obs = env_step_output["observations"]
++            # This is the exact value the generator subsequently appends/encodes.
++            # Persist it before any further model request can be issued.
++            if hasattr(env, "record_generator_feedback"):
++                env.record_generator_feedback(turn_index=turn_index, observation=new_obs)
+             reward = env_step_output["reward"]
+@@ -135,4 +161,9 @@ class SkyRLGymGenerator(GeneratorInterface):
+                 break
++            turn_index += 1
+ 
+         env.close()  # does nothing for now
++        if hasattr(env, "record_generator_episode_end"):
++            env.record_generator_episode_end(
++                trajectory_id=trajectory_id, stop_reason=stop_reason, reward=reward
++            )
+ 
