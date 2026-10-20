@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 from types import SimpleNamespace
+import types
 
 import pytest
 
@@ -158,3 +161,173 @@ def test_bind_parser_requires_explicit_mode(bind):
     else:
         with pytest.raises(task106.GateError):
             task106._split_bind(bind)
+
+
+def _install_control_fakes(monkeypatch, tmp_path):
+    cache_seed = tmp_path / "frozen-cache-seed"
+    cache_seed.mkdir()
+    (cache_seed / "seed.marker").write_text("synthetic", encoding="utf-8")
+    monkeypatch.setattr(task106, "FROZEN_UV_CACHE", cache_seed)
+    monkeypatch.setattr(task106, "_tree_size", lambda _path: 1)
+    monkeypatch.setattr(task106, "bind_tree_sha256", lambda _path: "frozen-cache-identity")
+
+    termigen_module = types.ModuleType("terminal_rlsd.termigen_skyrl_env")
+
+    class SyntheticTermiGenAdapter:
+        def __init__(self, *, extras):
+            self.extras = extras
+            self.adapter = SimpleNamespace(active=False)
+
+    termigen_module.TermiGenSkyRLEnv = SyntheticTermiGenAdapter
+    monkeypatch.setitem(sys.modules, "terminal_rlsd.termigen_skyrl_env", termigen_module)
+
+    assembled = []
+
+    def assemble(_repo_root, assembly_root, env_factory, phase_callback=None,
+                 phase="runtime_assembly"):
+        task106._set_phase(phase_callback, phase)
+        assembly_root.mkdir(parents=True, mode=0o700, exist_ok=False)
+        source = assembly_root / task106.SKYRL_RELATIVE
+        source.parent.mkdir(parents=True, mode=0o700, exist_ok=False)
+        source.write_text("synthetic generator assembly", encoding="utf-8")
+        assembled.append(assembly_root)
+
+        class SyntheticGenerator:
+            def __init__(self, _config, _gym_config, client, _tokenizer, model_name):
+                assert model_name == "task106-no-model"
+                self.client = client
+
+            async def agent_loop(self, prompt, env_class, extras, **_kwargs):
+                environment = env_factory(env_class, env_config={}, extras=extras)
+                control = extras["interaction_evidence"]["identity"]["runtime_assembly"]["control"]
+                request = SimpleNamespace(
+                    prompts=[[{"role": "user", "content": str(prompt)}]],
+                    trajectory_ids=[f"synthetic-{control}-uid"],
+                    sampling_params={"temperature": 0.0},
+                )
+                generated = await self.client.generate(request)
+                assert environment.extras is extras
+                return generated
+
+        return SyntheticGenerator, {}, {}, f"synthetic_{len(assembled)}", source
+
+    monkeypatch.setattr(task106, "_assemble_pinned_generator", assemble)
+    return assembled
+
+
+def _synthetic_row():
+    return {
+        "prompt": "synthetic Task106 control prompt",
+        "env_class": "task106_synthetic_termigen",
+        "extra_info": {"task_id": "task106-synthetic", "instance_binds": []},
+    }
+
+
+def test_sequential_controls_use_distinct_private_assembly_and_fake_feedback(
+    tmp_path, monkeypatch
+):
+    assembled = _install_control_fakes(monkeypatch, tmp_path)
+    run_root = tmp_path / "run"
+    repo_root = SCRIPT.resolve().parents[1]
+    run_root.mkdir()
+    observed = {}
+
+    for control in ("pristine_negative", "certified_reference_positive"):
+        pieces = task106._make_control_generator(
+            repo_root, run_root, control, _synthetic_row(), [f"reply-{control}"],
+            "task107-test-commit", "a" * 64,
+        )
+        generator, client, environments, extras, prompt, *_rest = pieces
+        generated = asyncio.run(generator.agent_loop(prompt, _synthetic_row()["env_class"], extras))
+        assert generated["responses"] == [f"reply-{control}"]
+        assert len(client.requests) == 1
+        assert len(environments) == 1
+        paths = task106._control_paths(run_root, control)
+        assert extras["interaction_evidence"]["identity"]["runtime_assembly"] == {
+            "control": control,
+            "root": str(paths["runtime_assembly"].resolve()),
+        }
+        assert paths["runtime_assembly"].is_dir()
+        observed[control] = paths
+
+    assert len(assembled) == 2
+    assert observed["pristine_negative"]["runtime_assembly"] != observed[
+        "certified_reference_positive"
+    ]["runtime_assembly"]
+    for key in ("runtime_root", "receipts", "private_cache", "private_logs",
+                "apptainer_cache", "apptainer_tmp", "apptainer_config"):
+        assert observed["pristine_negative"][key] != observed["certified_reference_positive"][key]
+
+
+def test_existing_control_directory_is_rejected_without_overwrite(tmp_path, monkeypatch):
+    assembled = _install_control_fakes(monkeypatch, tmp_path)
+    run_root = tmp_path / "run"
+    control_root = task106._control_paths(run_root, "pristine_negative")["control_root"]
+    control_root.mkdir(parents=True)
+    sentinel = control_root / "preserve.me"
+    sentinel.write_text("keep existing evidence", encoding="utf-8")
+    before = sentinel.read_bytes()
+
+    with pytest.raises(task106.GateError, match="already exists"):
+        task106._make_control_generator(
+            SCRIPT.resolve().parents[1], run_root, "pristine_negative", _synthetic_row(), ["unused"],
+            "task107-test-commit", "a" * 64,
+        )
+
+    assert sentinel.read_bytes() == before
+    assert assembled == []
+
+
+def test_existing_runtime_assembly_is_rejected_before_pinned_source_access(tmp_path):
+    assembly = tmp_path / "controls" / "pristine_negative" / "runtime_assembly"
+    assembly.mkdir(parents=True)
+    sentinel = assembly / "keep.me"
+    sentinel.write_text("do not replace", encoding="utf-8")
+
+    with pytest.raises(task106.GateError, match="refusing reuse"):
+        task106._assemble_pinned_generator(tmp_path, assembly, lambda *_args, **_kwargs: None)
+
+    assert sentinel.read_text(encoding="utf-8") == "do not replace"
+
+
+def test_shared_legacy_assembly_path_reproduces_original_file_exists_error(tmp_path):
+    run_root = tmp_path / "legacy-run"
+    for _control in ("pristine_negative", "certified_reference_positive"):
+        source = run_root / "runtime_assembly" / task106.SKYRL_RELATIVE
+        if _control == "pristine_negative":
+            source.parent.mkdir(parents=True, mode=0o700)
+        else:
+            with pytest.raises(FileExistsError):
+                source.parent.mkdir(parents=True, mode=0o700)
+
+
+def test_failure_marker_records_exact_phase_and_never_overwrites(tmp_path, monkeypatch):
+    _install_control_fakes(monkeypatch, tmp_path)
+    run_root = tmp_path / "run"
+    run_root.mkdir()
+
+    def fail_during_assembly(_repo_root, _assembly, _env_factory, phase_callback=None,
+                             phase="runtime_assembly"):
+        task106._set_phase(phase_callback, phase)
+        raise FileExistsError("synthetic assembly collision")
+
+    monkeypatch.setattr(task106, "_assemble_pinned_generator", fail_during_assembly)
+    phases = []
+    with pytest.raises(FileExistsError, match="synthetic") as caught:
+        task106._make_control_generator(
+            SCRIPT.resolve().parents[1], run_root, "certified_reference_positive", _synthetic_row(),
+            ["unused"], "task107-test-commit", "a" * 64, phase_callback=phases.append,
+        )
+
+    assert phases[-1] == "certified_reference_positive.runtime_assembly"
+    assert task106._persist_task106_failure(run_root, caught.value, phases[-1]) is True
+    marker = run_root / "TASK106_FAILURE.json"
+    record = json.loads(marker.read_text(encoding="utf-8"))
+    assert record["phase"] == phases[-1]
+    assert record["exception_type"] == "FileExistsError"
+    assert record["exception_message_redacted"] is True
+    assert "exception_message" not in record
+
+    before = marker.read_bytes()
+    assert task106._persist_task106_failure(run_root, RuntimeError("later"), "later") is False
+    assert marker.read_bytes() == before

@@ -1,0 +1,46 @@
+...........................................F.....                        [100%]
+=================================== FAILURES ===================================
+_________ test_failure_marker_records_exact_phase_and_never_overwrites _________
+
+tmp_path = PosixPath('/tmp/pytest-of-ywj/pytest-162/test_failure_marker_records_ex0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb97f371c10>
+
+    def test_failure_marker_records_exact_phase_and_never_overwrites(tmp_path, monkeypatch):
+        _install_control_fakes(monkeypatch, tmp_path)
+    
+        def fail_during_assembly(_repo_root, _assembly, _env_factory, phase_callback=None,
+                                 phase="runtime_assembly"):
+            task106._set_phase(phase_callback, phase)
+            raise FileExistsError("synthetic assembly collision")
+    
+        monkeypatch.setattr(task106, "_assemble_pinned_generator", fail_during_assembly)
+        phases = []
+        with pytest.raises(FileExistsError, match="synthetic") as caught:
+>           task106._make_control_generator(
+                SCRIPT.resolve().parents[1], tmp_path / "run", "certified_reference_positive", _synthetic_row(),
+                ["unused"], "task107-test-commit", "a" * 64, phase_callback=phases.append,
+            )
+
+tests/test_task106_real_env_smoke.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/task106_real_env_smoke.py:1021: in _make_control_generator
+    _create_control_root(paths)
+scripts/task106_real_env_smoke.py:557: in _create_control_root
+    controls_root.mkdir(mode=0o700, parents=False, exist_ok=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-ywj/pytest-162/test_failure_marker_records_ex0/run/controls')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-ywj/pytest-162/test_failure_marker_records_ex0/run/controls'
+
+../rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/pathlib.py:1311: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_task106_real_env_smoke.py::test_failure_marker_records_exact_phase_and_never_overwrites
+1 failed, 48 passed in 1.10s

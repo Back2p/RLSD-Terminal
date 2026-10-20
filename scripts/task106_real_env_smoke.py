@@ -515,6 +515,93 @@ def _write_exclusive(path: Path, value: Mapping[str, Any]) -> None:
         raise
 
 
+def _control_paths(run_root: Path, control: str) -> dict[str, Path]:
+    """Return deterministic, control-owned output paths; never share assembly state."""
+    if control not in {"pristine_negative", "certified_reference_positive"}:
+        raise GateError("unknown Task106 control identity")
+    control_root = run_root / "controls" / control
+    return {
+        "controls_root": run_root / "controls",
+        "control_root": control_root,
+        "runtime_root": control_root / "termigen_runtime",
+        "receipts": control_root / "receipts",
+        "private_cache": control_root / "private_uv_cache",
+        "private_logs": control_root / "private_relay_logs",
+        "runtime_assembly": control_root / "runtime_assembly",
+        "apptainer_cache": control_root / "apptainer_cache",
+        "apptainer_tmp": control_root / "apptainer_tmp",
+        "apptainer_config": control_root / "apptainer_config",
+    }
+
+
+def _require_fresh_control_paths(paths: Mapping[str, Path]) -> None:
+    """Fail before side effects if a control-owned path already exists."""
+    run_root = paths["controls_root"].parent
+    if not run_root.is_absolute() or run_root.is_symlink() or not run_root.is_dir():
+        raise GateError("Task106 run root must be an existing private absolute directory")
+    controls_root = paths["controls_root"]
+    if os.path.lexists(controls_root) and (
+        controls_root.is_symlink() or not controls_root.is_dir()
+    ):
+        raise GateError("Task106 controls root is not a private directory")
+    for name in ("control_root", "runtime_root", "receipts", "private_cache",
+                 "private_logs", "runtime_assembly", "apptainer_cache",
+                 "apptainer_tmp", "apptainer_config"):
+        path = paths[name]
+        if os.path.lexists(path):
+            raise GateError(f"Task106 control output path already exists: {name}")
+
+
+def _create_control_root(paths: Mapping[str, Path]) -> None:
+    """Create the shared parent if needed, then reserve this control root exclusively."""
+    controls_root = paths["controls_root"]
+    if not os.path.lexists(controls_root):
+        try:
+            controls_root.mkdir(mode=0o700, parents=False, exist_ok=False)
+        except FileExistsError:
+            # Another control may have created the parent concurrently; accept only
+            # that parent directory, never the control-owned child.
+            if controls_root.is_symlink() or not controls_root.is_dir():
+                raise GateError("Task106 controls root was concurrently occupied")
+    if controls_root.is_symlink() or not controls_root.is_dir():
+        raise GateError("Task106 controls root is not a private directory")
+    try:
+        paths["control_root"].mkdir(mode=0o700, parents=False, exist_ok=False)
+    except FileExistsError as exc:
+        raise GateError("Task106 control root was concurrently occupied") from exc
+
+
+def _set_phase(callback, value: str) -> None:
+    if callback is not None:
+        callback(value)
+
+
+def _task106_failure_record(run_root: Path, exc: Exception, phase: str) -> dict[str, Any]:
+    return {
+        "status": "BLOCKED_OR_FAILED_ONE_SHOT_TERMINAL",
+        "failed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "phase": phase,
+        "exception_type": type(exc).__name__,
+        "exception_message_sha256": hashlib.sha256(
+            str(exc).encode("utf-8", errors="replace")
+        ).hexdigest(),
+        "exception_message_redacted": True,
+        "evidence_root": str(run_root),
+        "no_retry": True,
+        "next_control_not_run_if_prior_gate_failed": True,
+    }
+
+
+def _persist_task106_failure(run_root: Path, exc: Exception, phase: str) -> bool:
+    """Persist a phase-labelled failure marker exclusively; never replace evidence."""
+    try:
+        _write_exclusive(run_root / "TASK106_FAILURE.json",
+                         _task106_failure_record(run_root, exc, phase))
+    except FileExistsError:
+        return False
+    return True
+
+
 def _write_replace(path: Path, value: Mapping[str, Any]) -> None:
     temp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -571,7 +658,7 @@ def qualify_pinned_source(repo_root: Path, qualification_root: Path,
     qualification_root.mkdir(mode=0o700, parents=False)
     try:
         generator_class, previous, modules, module_name, source = _assemble_pinned_generator(
-            repo_root, qualification_root,
+            repo_root, qualification_root / "runtime_assembly",
             lambda *args, **kwargs: (_ for _ in ()).throw(GateError("qualification must not create an environment")),
         )
         if not callable(getattr(generator_class, "agent_loop", None)):
@@ -729,12 +816,22 @@ class _DeterministicInferenceClient:
         return {"responses": [self.responses.pop(0)], "stop_reasons": ["stop"]}
 
 
-def _assemble_pinned_generator(repo_root: Path, run_root: Path, env_factory):
+def _assemble_pinned_generator(repo_root: Path, assembly: Path, env_factory,
+                              phase_callback=None, phase: str = "runtime_assembly"):
+    _set_phase(phase_callback, phase)
+    if os.path.lexists(assembly):
+        raise GateError("runtime assembly directory already exists; refusing reuse")
     if not PINNED_SKYRL_SOURCE.is_file() or sha256_file(PINNED_SKYRL_SOURCE) != EXPECTED_SKYRL_SHA256:
         raise GateError("cached pinned SkyRL source missing or hash mismatch")
-    assembly = run_root / "runtime_assembly"
     skyrl_file = assembly / SKYRL_RELATIVE
-    skyrl_file.parent.mkdir(parents=True, mode=0o700)
+    try:
+        assembly.mkdir(mode=0o700, parents=False, exist_ok=False)
+    except FileExistsError as exc:
+        raise GateError("runtime assembly directory was concurrently occupied") from exc
+    try:
+        skyrl_file.parent.mkdir(parents=True, mode=0o700, exist_ok=False)
+    except FileExistsError as exc:
+        raise GateError("runtime assembly source directory already exists; refusing reuse") from exc
     shutil.copyfile(PINNED_SKYRL_SOURCE, skyrl_file)
     if sha256_file(skyrl_file) != EXPECTED_SKYRL_SHA256:
         raise GateError("staged pinned SkyRL copy hash mismatch")
@@ -917,22 +1014,36 @@ def _verify_receipt(path: Path, *, expected_reward: float, expected_command_sha2
 
 
 def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: dict[str, Any],
-                            responses: list[str], source_commit: str, code_sha: str):
+                            responses: list[str], source_commit: str, code_sha: str,
+                            phase_callback=None):
+    paths = _control_paths(run_root, control)
+    _set_phase(phase_callback, f"{control}.validate_output_paths")
+    _require_fresh_control_paths(paths)
     from terminal_rlsd.termigen_skyrl_env import TermiGenSkyRLEnv
 
-    control_root = run_root / "controls" / control
-    receipts = control_root / "receipts"
-    runtime_root = control_root / "termigen_runtime"
-    runtime_root.mkdir(parents=True, exist_ok=False, mode=0o700)
-    receipts.mkdir(parents=True, exist_ok=False, mode=0o700)
-    private_cache = control_root / "private_uv_cache"
+    _create_control_root(paths)
+    control_root = paths["control_root"]
+    receipts = paths["receipts"]
+    runtime_root = paths["runtime_root"]
+    _set_phase(phase_callback, f"{control}.create_private_runtime_dirs")
+    runtime_root.mkdir(parents=False, exist_ok=False, mode=0o700)
+    receipts.mkdir(parents=False, exist_ok=False, mode=0o700)
+    private_cache = paths["private_cache"]
+    _set_phase(phase_callback, f"{control}.copy_private_cache")
     shutil.copytree(FROZEN_UV_CACHE, private_cache, symlinks=True)
     if not private_cache.is_dir() or _tree_size(private_cache) > 100 * 1024**2:
         raise GateError("private copy of frozen UV cache is invalid or exceeds budget")
     if bind_tree_sha256(private_cache) != bind_tree_sha256(FROZEN_UV_CACHE):
         raise GateError("private UV cache copy differs from frozen seed")
-    private_logs = control_root / "private_relay_logs"
+    private_logs = paths["private_logs"]
+    _set_phase(phase_callback, f"{control}.create_private_logs")
     private_logs.mkdir(mode=0o700)
+    apptainer_dirs = {
+        name: paths[name] for name in ("apptainer_cache", "apptainer_tmp", "apptainer_config")
+    }
+    _set_phase(phase_callback, f"{control}.create_apptainer_dirs")
+    for path in apptainer_dirs.values():
+        path.mkdir(mode=0o700)
     info = row["extra_info"]
     binds = []
     for raw in info.get("instance_binds", []):
@@ -971,6 +1082,13 @@ def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: 
         "code": {"source_commit": source_commit, "source_sha256": code_sha,
                  "parser_source": "terminal_rlsd.termigen_skyrl_env.extract_terminal_action",
                  "parser_sha256": sha256_file(repo_root / "src/terminal_rlsd/termigen_skyrl_env.py")},
+        "runtime_assembly": {"control": control,
+                             "root": str(paths["runtime_assembly"].resolve(strict=False))},
+        "control_runtime_paths": {
+            key: str(value.resolve(strict=False))
+            for key, value in paths.items()
+            if key not in {"controls_root", "control_root"}
+        },
     }
     env_extras = {
         "extra_info": task_info,
@@ -987,8 +1105,10 @@ def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: 
         return environment
 
     generator_class, previous, modules, module_name, patched_source = _assemble_pinned_generator(
-        repo_root, run_root, make_env
+        repo_root, paths["runtime_assembly"], make_env,
+        phase_callback=phase_callback, phase=f"{control}.runtime_assembly",
     )
+    _set_phase(phase_callback, f"{control}.generator_initialization")
     from types import SimpleNamespace
     config = _Config({
         "max_turns": 8,
@@ -1007,20 +1127,27 @@ def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: 
 
 def _run_control(repo_root: Path, run_root: Path, control: str, row: dict[str, Any],
                  responses: list[str], expected_reward: float, expected_command_sha256: str | None,
-                 source_commit: str, code_sha: str, expected_patched_sha: str) -> dict[str, Any]:
+                 source_commit: str, code_sha: str, expected_patched_sha: str,
+                 phase_callback=None) -> dict[str, Any]:
+    _set_phase(phase_callback, f"{control}.generator_setup")
     pieces = _make_control_generator(repo_root, run_root, control, row, responses,
-                                     source_commit, code_sha)
+                                     source_commit, code_sha, phase_callback=phase_callback)
     generator, client, environments, extras, prompt, previous, modules, module_name, patched_source = pieces
+    _set_phase(phase_callback, f"{control}.verify_qualified_runtime_identity")
     if sha256_file(patched_source) != expected_patched_sha:
         _restore_modules(previous, modules)
         sys.modules.pop(module_name, None)
         raise GateError("runtime-assembled SkyRL generator differs from qualified CPU source")
-    os.environ["APPTAINER_CACHEDIR"] = str(run_root / "apptainer_cache")
-    os.environ["APPTAINER_TMPDIR"] = str(run_root / "apptainer_tmp")
-    os.environ["APPTAINER_CONFIGDIR"] = str(run_root / "apptainer_config")
-    for name in ("APPTAINER_CACHEDIR", "APPTAINER_TMPDIR", "APPTAINER_CONFIGDIR"):
-        Path(os.environ[name]).mkdir(parents=True, exist_ok=True, mode=0o700)
+    paths = _control_paths(run_root, control)
+    apptainer_env = {
+        "APPTAINER_CACHEDIR": str(paths["apptainer_cache"]),
+        "APPTAINER_TMPDIR": str(paths["apptainer_tmp"]),
+        "APPTAINER_CONFIGDIR": str(paths["apptainer_config"]),
+    }
+    previous_apptainer_env = {name: os.environ.get(name) for name in apptainer_env}
+    os.environ.update(apptainer_env)
     try:
+        _set_phase(phase_callback, f"{control}.agent_loop")
         result = asyncio.run(generator.agent_loop(
             prompt,
             row["env_class"],
@@ -1041,6 +1168,7 @@ def _run_control(repo_root: Path, run_root: Path, control: str, row: dict[str, A
             raise GateError("owned TermiGen instance remained active after generator completion")
         if float(reward) != expected_reward:
             raise GateError("TermiGen returned unexpected control reward")
+        _set_phase(phase_callback, f"{control}.receipt_validation")
         trajectory_ids = {request["trajectory_ids"][0] for request in client.requests}
         if len(trajectory_ids) != 1:
             raise GateError("one environment episode used inconsistent trajectory identities")
@@ -1076,6 +1204,11 @@ def _run_control(repo_root: Path, run_root: Path, control: str, row: dict[str, A
     finally:
         _restore_modules(previous, modules)
         sys.modules.pop(module_name, None)
+        for name, value in previous_apptainer_env.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
 
 
 def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
@@ -1133,7 +1266,14 @@ def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
     }
     _write_exclusive(RUN_ROOT / "TASK106_EXECUTION_CLAIM.json", claim)
     _write_exclusive(RUN_ROOT / "TASK106_PREFLIGHT.json", gate)
+    current_phase = "post_claim.initialize"
+
+    def record_phase(value: str) -> None:
+        nonlocal current_phase
+        current_phase = value
+
     try:
+        record_phase("post_claim.verify_frozen_inputs")
         _require_sha(TASK86_MANIFEST, EXPECTED_TASK86_MANIFEST_SHA256, "Task86 split manifest")
         _require_sha(TASK86_SCHEDULE, EXPECTED_SCHEDULE_SHA256, "Task86 schedule")
         _require_sha(TASK83_PROVENANCE, EXPECTED_TASK83_PROVENANCE_SHA256, "Task83 provenance")
@@ -1142,9 +1282,11 @@ def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
         pristine = _run_control(
             repo_root, RUN_ROOT, "pristine_negative", row,
             ["<action>done</action>"], 0.0, None, source_commit, code_sha,
-            qualification["patched_agent_loop_sha256"],
+            qualification["patched_agent_loop_sha256"], phase_callback=record_phase,
         )
+        record_phase("pristine_negative.persist_control_result")
         _write_exclusive(RUN_ROOT / "controls/pristine_negative/CONTROL_RESULT.json", pristine)
+        record_phase("post_pristine.verify_live_inputs_and_runtime_identity")
         _validate_live_inputs(gate)
         current_code_sha, _ = _runtime_bundle_identity(repo_root)
         if current_code_sha != code_sha:
@@ -1154,8 +1296,9 @@ def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
         reference = _run_control(
             repo_root, RUN_ROOT, "certified_reference_positive", row,
             responses, 1.0, EXPECTED_REFERENCE_COMMAND_SHA256, source_commit, code_sha,
-            qualification["patched_agent_loop_sha256"],
+            qualification["patched_agent_loop_sha256"], phase_callback=record_phase,
         )
+        record_phase("certified_reference_positive.persist_control_result")
         if pristine["trajectory_id"] == reference["trajectory_id"]:
             raise GateError("pristine/reference controls reused a rollout UID")
         _write_exclusive(RUN_ROOT / "controls/certified_reference_positive/CONTROL_RESULT.json", reference)
@@ -1185,20 +1328,7 @@ def launch(repo_root: Path, source_commit: str) -> dict[str, Any]:
         _write_exclusive(RUN_ROOT / "TASK106_SUMMARY.json", final)
         return final
     except Exception as exc:
-        failure = {
-            "status": "BLOCKED_OR_FAILED_ONE_SHOT_TERMINAL",
-            "failed_at_utc": datetime.now(timezone.utc).isoformat(),
-            "exception_type": type(exc).__name__,
-            "exception_message_sha256": hashlib.sha256(str(exc).encode("utf-8", errors="replace")).hexdigest(),
-            "exception_message_redacted": True,
-            "evidence_root": str(RUN_ROOT),
-            "no_retry": True,
-            "next_control_not_run_if_prior_gate_failed": True,
-        }
-        try:
-            _write_exclusive(RUN_ROOT / "TASK106_FAILURE.json", failure)
-        except FileExistsError:
-            pass
+        _persist_task106_failure(RUN_ROOT, exc, current_phase)
         raise
 
 
