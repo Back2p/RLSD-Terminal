@@ -19,10 +19,10 @@ task106 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(task106)
 
 
-def _append(events, event_type, payload):
+def _append(events, event_type, payload, run_id=task106.TASK106_RUN_ID):
     previous = events[-1]["event_sha256"] if events else None
     identity = {
-        "run_id": "task106-train-only-real-environment-smoke-20261020",
+        "run_id": run_id,
         "task_id": task106.TASK_ID,
         "seed": 17,
         "slot_id": 0,
@@ -45,7 +45,10 @@ def _append(events, event_type, payload):
 
 
 def _receipt(tmp_path, *, reward=0.0, with_command=False, break_observation=False,
-             remove_completion=False, tamper_hash=False):
+             remove_completion=False, tamper_hash=False, run_id=None):
+    run_id = run_id or task106.TASK106_RUN_ID
+    def append(events, event_type, payload):
+        _append(events, event_type, payload, run_id=run_id)
     events = []
     request0 = {"prompts": [[{"role": "user", "content": "frozen task"}]],
                 "trajectory_ids": ["task106-uuid"], "sampling_params": {"temperature": 0.0}}
@@ -54,18 +57,18 @@ def _receipt(tmp_path, *, reward=0.0, with_command=False, break_observation=Fals
                              {"role": "user", "content": "actual observation"}]],
                 "trajectory_ids": ["task106-uuid"], "sampling_params": {"temperature": 0.0}}
     requests = [request0, request1] if with_command else [request0]
-    _append(events, "episode_started", {"identity": {"task_id": task106.TASK_ID}})
+    append(events, "episode_started", {"identity": {"task_id": task106.TASK_ID}})
     for index, request in enumerate(requests):
-        _append(events, "model_input", {"turn_index": index, "input_kind": "conversation",
+        append(events, "model_input", {"turn_index": index, "input_kind": "conversation",
                                         "model_input": request,
                                         "model_input_sha256": task106.sha256_json(request)})
         if with_command and index == 0:
-            _append(events, "assistant_action", {"turn_index": 0, "raw_action": "<command>ref</command>",
+            append(events, "assistant_action", {"turn_index": 0, "raw_action": "<command>ref</command>",
                                                   "parser_result": {"action_type": "command",
                                                                     "command": "ref"}})
             observation = [{"role": "user", "content": "actual observation"}]
             stored = [{"role": "user", "content": "wrong observation"}] if break_observation else observation
-            _append(events, "tool_feedback", {
+            append(events, "tool_feedback", {
                 "turn_index": 0,
                 "tool_status": "EXECUTED",
                 "command": {"status": "AVAILABLE", "value": "ref"},
@@ -77,33 +80,33 @@ def _receipt(tmp_path, *, reward=0.0, with_command=False, break_observation=Fals
                 "next_observation": {"status": "AVAILABLE", "value": stored},
                 "next_observation_sha256": task106.sha256_json(stored),
             })
-            _append(events, "generator_feedback", {"turn_index": 0, "observation": observation,
+            append(events, "generator_feedback", {"turn_index": 0, "observation": observation,
                                                     "observation_sha256": task106.sha256_json(observation)})
         elif not with_command:
-            _append(events, "assistant_action", {"turn_index": 0, "raw_action": "<action>done</action>",
+            append(events, "assistant_action", {"turn_index": 0, "raw_action": "<action>done</action>",
                                                   "parser_result": {"action_type": "done", "command": None}})
             observation = [{"role": "user", "content": "pristine verifier failed"}]
-            _append(events, "tool_feedback", {
+            append(events, "tool_feedback", {
                 "turn_index": 0, "tool_status": "NOT_APPLICABLE",
                 "next_observation": {"status": "AVAILABLE", "value": observation},
                 "next_observation_sha256": task106.sha256_json(observation),
             })
-            _append(events, "generator_feedback", {"turn_index": 0, "observation": observation,
+            append(events, "generator_feedback", {"turn_index": 0, "observation": observation,
                                                     "observation_sha256": task106.sha256_json(observation)})
         else:
-            _append(events, "assistant_action", {"turn_index": 1, "raw_action": "<action>done</action>",
+            append(events, "assistant_action", {"turn_index": 1, "raw_action": "<action>done</action>",
                                                   "parser_result": {"action_type": "done", "command": None}})
             observation = [{"role": "user", "content": "Verifier passed"}]
-            _append(events, "tool_feedback", {"turn_index": 1, "tool_status": "NOT_APPLICABLE",
+            append(events, "tool_feedback", {"turn_index": 1, "tool_status": "NOT_APPLICABLE",
                                                "next_observation": {"status": "AVAILABLE", "value": observation},
                                                "next_observation_sha256": task106.sha256_json(observation)})
-            _append(events, "generator_feedback", {"turn_index": 1, "observation": observation,
+            append(events, "generator_feedback", {"turn_index": 1, "observation": observation,
                                                     "observation_sha256": task106.sha256_json(observation)})
-    _append(events, "verifier_result", {"status": "COMPLETED", "evidence_origin": "TermiGenSifEnv.verify",
+    append(events, "verifier_result", {"status": "COMPLETED", "evidence_origin": "TermiGenSifEnv.verify",
                                         "result": {"reward": {"status": "AVAILABLE", "value": reward}},
                                         "hidden_assertions": {"status": "NOT_EXPOSED", "value": None}})
     if not remove_completion:
-        _append(events, "generator_result_completed", {
+        append(events, "generator_result_completed", {
             "termination_reason": "stop", "reward": {"status": "AVAILABLE", "value": reward},
             "environment_done": {"status": "AVAILABLE", "value": True},
             "generation_result": {"response_ids_count": 2},
@@ -130,6 +133,26 @@ def test_reference_receipt_requires_real_tool_feedback_and_observation_binding(t
                                     client=client)
     assert result["tool_command_count"] == 1
     assert result["inference_request_count"] == 2
+
+
+def test_receipt_can_bind_task108_without_accepting_task106_identity(tmp_path):
+    task108_run_id = "task108-train-only-positive-smoke-20261020"
+    path, client = _receipt(tmp_path, reward=1.0, with_command=True, run_id=task108_run_id)
+    result = task106._verify_receipt(
+        path,
+        expected_reward=1.0,
+        expected_command_sha256=hashlib.sha256(b"ref").hexdigest(),
+        client=client,
+        expected_run_id=task108_run_id,
+    )
+    assert result["tool_command_count"] == 1
+    with pytest.raises(task106.GateError, match="expected run"):
+        task106._verify_receipt(
+            path,
+            expected_reward=1.0,
+            expected_command_sha256=hashlib.sha256(b"ref").hexdigest(),
+            client=client,
+        )
 
 
 def test_reference_rejects_observation_not_used_by_next_request(tmp_path):

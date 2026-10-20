@@ -35,6 +35,7 @@ if str(SOURCE_ROOT) not in sys.path:
 
 
 TASK_ID = "task_000000_1ae11682"
+TASK106_RUN_ID = "task106-train-only-real-environment-smoke-20261020"
 EXPECTED_TASK86_MANIFEST_SHA256 = "b529ca5322cff1e7c7dfebf78075ab2a04cb4cc6e5efb953e5a7ec736d8a9b7e"
 TASK86_MANIFEST = Path("/mnt/data/ywj/task86_sft_grpo_20261018/manifests/task86_split_eval_manifest.json")
 TASK86_SCHEDULE = Path("/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet")
@@ -874,7 +875,8 @@ def _assemble_pinned_generator(repo_root: Path, assembly: Path, env_factory,
 
 
 def _verify_receipt(path: Path, *, expected_reward: float, expected_command_sha256: str | None,
-                    client: _DeterministicInferenceClient) -> dict[str, Any]:
+                    client: _DeterministicInferenceClient,
+                    expected_run_id: str = TASK106_RUN_ID) -> dict[str, Any]:
     if not path.is_file():
         raise GateError("interaction receipt is missing")
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -897,9 +899,9 @@ def _verify_receipt(path: Path, *, expected_reward: float, expected_command_sha2
         raise GateError("receipt event lacks its episode identity")
     identity = event_identities[0]
     if (identity.get("task_id") != TASK_ID
-            or identity.get("run_id") != "task106-train-only-real-environment-smoke-20261020"
+            or identity.get("run_id") != expected_run_id
             or any(item != identity for item in event_identities)):
-        raise GateError("receipt event identities are inconsistent or not bound to Task106")
+        raise GateError("receipt event identities are inconsistent or not bound to the expected run")
     request_trajectory_ids = {
         trajectory_id
         for request in client.requests
@@ -915,6 +917,8 @@ def _verify_receipt(path: Path, *, expected_reward: float, expected_command_sha2
     if len(verifier_events) != 1:
         raise GateError("receipt must contain exactly one real Verifier result")
     verifier = verifier_events[0]["payload"]
+    if verifier.get("status") != "COMPLETED" or not verifier.get("evidence_origin"):
+        raise GateError("receipt does not bind a completed Verifier result and evidence origin")
     reward_entry = verifier.get("result", {}).get("reward", {})
     if reward_entry.get("status") != "AVAILABLE" or reward_entry.get("value") != expected_reward:
         raise GateError("real Verifier reward differs from expected control outcome")
@@ -999,6 +1003,8 @@ def _verify_receipt(path: Path, *, expected_reward: float, expected_command_sha2
         "event_types": types_seen,
         "inference_request_count": len(client.requests),
         "tool_command_count": len(command_actions),
+        "verifier_status": verifier.get("status"),
+        "verifier_evidence_origin": verifier.get("evidence_origin"),
         "verifier_reward": expected_reward,
         "verifier_returncode": verifier_value("returncode"),
         "verifier_stdout_sha256": hashlib.sha256(str(verifier_stdout).encode("utf-8")).hexdigest()
@@ -1015,7 +1021,7 @@ def _verify_receipt(path: Path, *, expected_reward: float, expected_command_sha2
 
 def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: dict[str, Any],
                             responses: list[str], source_commit: str, code_sha: str,
-                            phase_callback=None):
+                            phase_callback=None, run_id: str = TASK106_RUN_ID):
     paths = _control_paths(run_root, control)
     _set_phase(phase_callback, f"{control}.validate_output_paths")
     _require_fresh_control_paths(paths)
@@ -1071,7 +1077,6 @@ def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: 
         "screen_rank": -1,
     })
     env_class = row["env_class"]
-    run_id = "task106-train-only-real-environment-smoke-20261020"
     identity_base = {
         "run_id": run_id,
         "task_id": TASK_ID,
@@ -1128,10 +1133,11 @@ def _make_control_generator(repo_root: Path, run_root: Path, control: str, row: 
 def _run_control(repo_root: Path, run_root: Path, control: str, row: dict[str, Any],
                  responses: list[str], expected_reward: float, expected_command_sha256: str | None,
                  source_commit: str, code_sha: str, expected_patched_sha: str,
-                 phase_callback=None) -> dict[str, Any]:
+                 phase_callback=None, run_id: str = TASK106_RUN_ID) -> dict[str, Any]:
     _set_phase(phase_callback, f"{control}.generator_setup")
     pieces = _make_control_generator(repo_root, run_root, control, row, responses,
-                                     source_commit, code_sha, phase_callback=phase_callback)
+                                     source_commit, code_sha, phase_callback=phase_callback,
+                                     run_id=run_id)
     generator, client, environments, extras, prompt, previous, modules, module_name, patched_source = pieces
     _set_phase(phase_callback, f"{control}.verify_qualified_runtime_identity")
     if sha256_file(patched_source) != expected_patched_sha:
@@ -1177,7 +1183,8 @@ def _run_control(repo_root: Path, run_root: Path, control: str, row: dict[str, A
             raise GateError("Task106 generated trajectory reused the historical reference UID")
         receipt_path = run_root / "controls" / control / "receipts" / f"episode_{trajectory_id}.jsonl"
         receipt = _verify_receipt(receipt_path, expected_reward=expected_reward,
-                                  expected_command_sha256=expected_command_sha256, client=client)
+                                  expected_command_sha256=expected_command_sha256, client=client,
+                                  expected_run_id=run_id)
         if len(response_ids) != len(loss_mask):
             raise GateError("pinned SkyRL returned response IDs/mask length mismatch")
         receipt.update({
