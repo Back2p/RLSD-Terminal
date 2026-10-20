@@ -24,11 +24,11 @@
 2. 只提取 `(task_id, eval_seed, eval_slot)`、`reward`、`parser_failure_count`、`target_model_generation_requests`、runtime/timeout 计数。没有读取或导出 prompts、assistant 输出、stdout/stderr 或环境内容。
 3. 对七组轨迹分别检查 40 条、40 个唯一键，并与冻结 manifest 的完整键序列逐项比较；七组全部严格一致。配对表按 reward>0 判 success，依据完整三元键对齐后统计四格转移。
 4. Parser 数字是轨迹内事件数之和；一条轨迹可能有多个事件，也可能发生 parser failure 后最终仍成功，不能当作独立 failed slots 或因果解释。
-5. 数据是单 seed、同一已反复观察的 in-pool DEV；每个任务 4 槽相关。没有 blind / Terminal-Bench / 多 seed，未做显著性检验。
+5. 数据为同一已反复观察的 in-pool DEV；每题含 eval_seed 311/313 × slot 0/1，四槽相关。2026-10-20 只读核验 manifest 的 sampling.temperature=0。训练 seed 与 eval_seed 不混用；这不是独立多训练 seed 复现，没有 blind / Terminal-Bench 或显著性检验。
 
 ## Task97 数据与 Task98 训练来源
 
-- [Task87 数据供给审计 commit `a451f2f2`](https://github.com/Back2p/RLSD-Terminal/blob/a451f2f2b6d61deb544e0c3824470ceb0c567c66/handoff/task87/TASK87_DATA_SUPPLY_AUDIT.md)：48 条唯一认证成功轨迹、265 个 Action 样本；Task98 最终 closeout 记录 TRAIN10、26,654 Action tokens。
+- 48 条唯一认证成功轨迹、265 个 Action 样本、TRAIN10 与 26,654 Action tokens 的证据归于下列 Task98 最终 closeout；不再误引更早的 Task87 候选数据供给审计来证明这批最终认证数据。
 - [Task98 最终 closeout](https://github.com/Back2p/RLSD-Terminal/blob/b875e8469cc9336f7345d41df68f3ebb7873dce2/handoff/task98prod/TASK98_PROD_FINAL_CLOSEOUT.md)：Attempt-03 failure receipt SHA256 `f70b66b65e7ac4268eaeffb5e636ad92ca4f5efd72f40690df5e051694b95a4d`；SFT receipt SHA256 `311ca846daec7b78793c29f3d471c464c77cb1d2122807f0af53be5f93f07fc8`；Attempt-03 source commit `f321126d4dc9081e823126e59ddbe0231adbff03`。
 
 ## 解释边界
