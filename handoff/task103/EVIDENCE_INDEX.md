@@ -15,6 +15,7 @@
 | Task97 SFT examples | `/mnt/data/ywj/task97_expanded_sft_grpo_20261019/preflight_20261019T1500Z/selected_dataset/task97_sft_examples.jsonl` | `12ea28f6d52280ed9fe670ac2a8a985f05b9026fce9898e3ea23ffde5a62c3e6` |
 | Task87 role plan | [GitHub commit `a451f2f2`](https://github.com/Back2p/RLSD-Terminal/blob/a451f2f2b6d61deb544e0c3824470ceb0c567c66/handoff/task87/TASK87_HELDOUT_PLAN.md) | dataset revision `26ecf78458e7f756e4d06780d5fbf3dd78e91815`; universe `398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2a7281c34cc1dfc`; qualification source `99f4c74b75faacf21e53d3dc01df170902e924cb` |
 | Task87 live qualification records | `/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/evidence/per_task/*.json` | 86 records: 82 qualified / 3 failed / 1 dependency-blocked; all 82 qualified SIF paths missing at recorded location |
+| Task98 runner-only review | [GitHub commit `54c682575b6aedf1a250a83b90a2055b9c35c96f`](https://github.com/Back2p/RLSD-Terminal/commit/54c682575b6aedf1a250a83b90a2055b9c35c96f) and [Task98-R evidence closeout `732fec0b`](https://github.com/Back2p/RLSD-Terminal/commit/732fec0b96b0757d1aa61f4d4553cd1c90cfc3e7) | supervisor handoff says control-plane/component tests passed; four production executors remained blocked; no training/evaluation authorization |
 
 ## Task86 evaluation evidence roots
 
