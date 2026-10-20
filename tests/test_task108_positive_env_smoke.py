@@ -161,7 +161,11 @@ def _install_launch_fakes(monkeypatch, tmp_path, *, fail=False):
         "frozen_environment_gate": {"status": "PASS"},
         "budget": dict(task108.TASK108_BUDGET),
     }
-    monkeypatch.setattr(task108, "build_preflight_record", lambda *_args: preflight)
+    monkeypatch.setattr(
+        task108,
+        "build_preflight_record",
+        lambda *_args, **_kwargs: preflight,
+    )
     qualification = {
         "status": "PASS",
         "source_commit": "c" * 40,
