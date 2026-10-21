@@ -1,0 +1,44 @@
+test_bus_difference_is_rejected (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_bus_difference_is_rejected) ... ok
+test_device_difference_is_rejected (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_device_difference_is_rejected) ... ok
+test_domain_difference_is_rejected (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_domain_difference_is_rejected) ... ok
+test_function_difference_is_rejected (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_function_difference_is_rejected) ... ok
+test_hexadecimal_case_difference_is_equivalent (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_hexadecimal_case_difference_is_equivalent) ... ok
+test_invalid_pci_is_recorded_and_rejected (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_invalid_pci_is_recorded_and_rejected) ... ok
+test_uuid_difference_is_rejected_even_when_pci_matches (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_uuid_difference_is_rejected_even_when_pci_matches) ... ok
+test_zero_padding_difference_is_equivalent (handoff.task120.tests.test_task120_device_mapping.DeviceIdentityComparisonTests.test_zero_padding_difference_is_equivalent) ... ok
+test_parses_nvidia_smi_csv_without_units (handoff.task120.tests.test_task120_device_mapping.NvidiaInventoryParsingTests.test_parses_nvidia_smi_csv_without_units) ... ok
+test_rejects_invalid_pci_address (handoff.task120.tests.test_task120_device_mapping.NvidiaInventoryParsingTests.test_rejects_invalid_pci_address) ... ok
+test_rejects_missing_inventory_columns (handoff.task120.tests.test_task120_device_mapping.NvidiaInventoryParsingTests.test_rejects_missing_inventory_columns) ... ok
+test_captured_probe_parser_rejects_missing_task120_record (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_captured_probe_parser_rejects_missing_task120_record) ... ok
+test_claim_hash_matches_exclusive_json_serialization (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_claim_hash_matches_exclusive_json_serialization) ... ok
+test_deployment_bundle_binds_exact_runtime_sources (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_deployment_bundle_binds_exact_runtime_sources) ... FAIL
+test_extracts_captured_probe_after_vllm_startup_info (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_extracts_captured_probe_after_vllm_startup_info) ... ok
+test_gpu_identity_ignores_volatile_memory_and_utilization_only (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_gpu_identity_ignores_volatile_memory_and_utilization_only) ... ok
+test_launch_refuses_to_change_device_map_after_torch_import (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_launch_refuses_to_change_device_map_after_torch_import) ... ok
+test_reconciliation_uses_separate_status_namespace_and_never_reuses_claim (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_reconciliation_uses_separate_status_namespace_and_never_reuses_claim) ... ok
+test_source_binds_real_probe_and_frozen_core_without_launching (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_source_binds_real_probe_and_frozen_core_without_launching) ... ok
+test_task120_has_fresh_claim_schema_and_distinct_paths (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_task120_has_fresh_claim_schema_and_distinct_paths) ... ok
+test_task120_is_bound_to_task119_final_baseline (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_task120_is_bound_to_task119_final_baseline) ... ok
+test_maps_authorized_uuids_to_numeric_cuda_ordinals (handoff.task120.tests.test_task120_device_mapping.VerifiedGpuIndexMappingTests.test_maps_authorized_uuids_to_numeric_cuda_ordinals) ... ok
+test_preserves_frozen_uuid_order_when_inventory_arrives_reordered (handoff.task120.tests.test_task120_device_mapping.VerifiedGpuIndexMappingTests.test_preserves_frozen_uuid_order_when_inventory_arrives_reordered) ... ok
+test_rejects_duplicate_pci_bus_id (handoff.task120.tests.test_task120_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_duplicate_pci_bus_id) ... ok
+test_rejects_duplicate_physical_identity (handoff.task120.tests.test_task120_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_duplicate_physical_identity) ... ok
+test_rejects_missing_or_extra_gpu (handoff.task120.tests.test_task120_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_missing_or_extra_gpu) ... ok
+test_rejects_nvml_index_that_disagrees_with_pci_order (handoff.task120.tests.test_task120_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_nvml_index_that_disagrees_with_pci_order) ... ok
+
+======================================================================
+FAIL: test_deployment_bundle_binds_exact_runtime_sources (handoff.task120.tests.test_task120_device_mapping.Task120GateTests.test_deployment_bundle_binds_exact_runtime_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/yaowenjia/Documents/读研/实习/.task115_source_checkout/handoff/task120/tests/test_task120_device_mapping.py", line 189, in test_deployment_bundle_binds_exact_runtime_sources
+    self.assertEqual(deployment["runner_sha256"], runner.sha256_file(RUNTIME / "task120_posthoc_eval.py"))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '79b889ea97931822088d34c8e261f5a052785313499103651efd9632cbdec9f5' != 'ea74193d00ff4c8aa3555de25d521fa7648d816e139b5f456f40e7462eb3c31f'
+- 79b889ea97931822088d34c8e261f5a052785313499103651efd9632cbdec9f5
++ ea74193d00ff4c8aa3555de25d521fa7648d816e139b5f456f40e7462eb3c31f
+
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.013s
+
+FAILED (failures=1)

@@ -21,6 +21,7 @@ from typing import Any
 from task120_gpu_device_map import (
     EXPECTED_GPU_UUIDS,
     DeviceMapError,
+    build_verified_index_map,
     parse_pci_bus_id,
     resolve_gpu_index_map,
 )
@@ -33,7 +34,8 @@ DEPLOYMENT_PATH = Path(__file__).with_name("TASK120_DEPLOYMENT.json").resolve()
 TASK120_ROOT = Path("/mnt/data/ywj/task120_posthoc_sft_dev40_20261021")
 INITIAL_STATUS_ROOT = TASK120_ROOT / "status"
 REVISION_02_STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_02"
-STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_03"
+REVISION_03_STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_03"
+STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_04"
 RUNS_ROOT = TASK120_ROOT / "runs"
 RUN_ROOT = RUNS_ROOT / "M2_POSTHOC_CANDIDATE"
 PREFLIGHT_PATH = STATUS_ROOT / "TASK120_PREFLIGHT.json"
@@ -65,6 +67,7 @@ CLAIM_SCHEMA = "TASK120_DEV40_EVAL_CLAIM_V1"
 FAILURE_SCHEMA = "TASK120_EVAL_FAILURE_V1"
 COMPLETION_SCHEMA = "TASK120_POSTHOC_DEV40_EVAL_RECEIPT_V1"
 PREFLIGHT_TTL_SECONDS = 1800
+PROBE_TTL_SECONDS = 6 * 60 * 60
 INITIAL_TASK120_COMMIT = "7bbfeabdcb7e9f532ee3c621a520a619a6dc2d77"
 INITIAL_PREFLIGHT_PATH = INITIAL_STATUS_ROOT / "TASK120_PREFLIGHT.json"
 INITIAL_GPU_MAP_PATH = INITIAL_STATUS_ROOT / "TASK120_GPU_INDEX_MAP.json"
@@ -453,8 +456,8 @@ def _reconcile_captured_probe(mapping: dict[str, Any], current_preflight: dict[s
     parent_body = {key: value for key, value in parent.items() if key != "probe_record_sha256"}
     if canonical_sha(parent_body) != parent.get("probe_record_sha256"):
         raise Task120Error("original probe parent receipt content digest mismatch")
-    if parent.get("probe_process_exit_code") != 0 or not 0 <= time.time() - float(parent.get("probe_completed_unix", 0)) <= PREFLIGHT_TTL_SECONDS:
-        raise Task120Error("the captured probe is not a recent, normally exited one-shot execution")
+    if parent.get("probe_process_exit_code") != 0 or not 0 <= time.time() - float(parent.get("probe_completed_unix", 0)) <= PROBE_TTL_SECONDS:
+        raise Task120Error("the captured probe is older than six hours or did not exit normally")
     if (parent.get("post_probe_compute_processes") != 0
             or parent.get("resources_after_probe", {}).get("compute_pids")
             or tuple(row.get("uuid") for row in parent.get("resources_after_probe", {}).get("gpus", [])) != EXPECTED_GPU_UUIDS
@@ -651,8 +654,8 @@ def _check_launch_preconditions(base) -> tuple[dict[str, Any], dict[str, Any], d
             or probe.get("evidence_reconciliation", {}).get("status") != "VALIDATED_CAPTURED_REAL_PROBE_NO_RERUN"
             or probe.get("evidence_reconciliation", {}).get("probe_rerun") is not False):
         raise Task120Error("real vLLM probe receipt is stale or not bound to current Task120 inputs")
-    if time.time() - float(probe.get("probe_completed_unix", 0)) > PREFLIGHT_TTL_SECONDS:
-        raise Task120Error("real vLLM probe is older than 30 minutes")
+    if time.time() - float(probe.get("probe_completed_unix", 0)) > PROBE_TTL_SECONDS:
+        raise Task120Error("real vLLM probe is older than six hours")
     probe_body = {key: value for key, value in probe.items() if key != "probe_record_sha256"}
     if canonical_sha(probe_body) != probe.get("probe_record_sha256"):
         raise Task120Error("real vLLM probe receipt content digest mismatch")

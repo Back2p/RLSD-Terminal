@@ -230,8 +230,8 @@ class Task120GateTests(unittest.TestCase):
 
     def test_reconciliation_uses_separate_status_namespace_and_never_reuses_claim(self):
         self.assertNotEqual(runner.STATUS_ROOT, runner.INITIAL_STATUS_ROOT)
-        self.assertEqual(runner.STATUS_ROOT.name, "revision_03")
-        self.assertIn("revision_03", str(runner.CLAIM_PATH))
+        self.assertEqual(runner.STATUS_ROOT.name, "revision_04")
+        self.assertIn("revision_04", str(runner.CLAIM_PATH))
         self.assertIn("TASK120_DEVICE_PROBE.json", str(runner.PROBE_PATH))
 
 
