@@ -1,8 +1,8 @@
 {
   "schema": "TASK118_DEPLOYMENT_V1",
-  "source_commit": "15535597bd1f23651f31fa96f369758e21eba07c",
+  "source_commit": "4e3efa85f95e9aa8711d790fc92fc8a4dac825d0",
   "branch": "codex/task118-posthoc-sft-dev40-20261021",
-  "runner_sha256": "c0db79807eb3a90b3bd632a04c3273062b45193ef623ce1753c0d95de3cb2664",
+  "runner_sha256": "0edc398f969fb43ef262cb7bd8f10ae842a32785b56809e43e992dc8fa188801",
   "task117_commit": "570d172b8941ffe7e477594b482d3c15422d84fc",
   "task117_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
   "task116_verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d",
@@ -19,5 +19,10 @@
     "M2_trajectories_sha256": "77459dddd06e8f3836f2ee1fe9f5539064d77126821063c9152c656c71fbba0d",
     "M3_summary_sha256": "c170db980de06c13769abdc06f5b94717e3fb0971e64becec975732dd3151516",
     "M3_trajectories_sha256": "dda9fbdd7fe53c3a1be1a12f4e05cd658ee42071f39015ef93c49c81a5d878d7"
+  },
+  "historical_m3_harness_sidecars": {
+    "preflight_sha256": "65af6cd5b546c374f784e16ea611110cb5dd27d50900f8d5f2f73292ba8db3d7",
+    "consumed_claim_sha256": "451e25436354af4181e599c20584981871f5f34f07ac5d79758baa8552eb7ab4",
+    "binding_note": "M3 RUN_STARTED omitted the paired harness field; source it only from the hash-verified preflight and consumed claim, cross-bound to RUN_STARTED claim/core/manifest identities."
   }
 }
