@@ -12,6 +12,10 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PROBE = Path(__file__).with_name("torchrun_worker_probe.py")
 BASELINE_ROOT = Path(os.environ.get("TASK111_BASELINE_SOURCE_ROOT", "/nonexistent/task110-baseline"))
+for relative in ("handoff/task98/runtime", "handoff/task98r/runtime"):
+    runtime_path = str(REPO_ROOT / relative)
+    if runtime_path not in sys.path:
+        sys.path.insert(0, runtime_path)
 
 
 class Task111TorchrunInitializationTests(unittest.TestCase):
