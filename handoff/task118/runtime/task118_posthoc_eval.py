@@ -851,8 +851,8 @@ def pair_counts(left: dict[tuple[str, int, int], int], right: dict[tuple[str, in
         raise Task118Error("paired trajectory maps do not have identical slot keys")
     return {
         "both_success": sum(left[key] == right[key] == 1 for key in left),
-        f"{left_name}_only": sum(left[key] == 1 and right[key] == 0 for key in left),
-        f"{right_name}_only": sum(left[key] == 0 and right[key] == 1 for key in left),
+        f"{left_name.lower()}_only": sum(left[key] == 1 and right[key] == 0 for key in left),
+        f"{right_name.lower()}_only": sum(left[key] == 0 and right[key] == 1 for key in left),
         "both_fail": sum(left[key] == right[key] == 0 for key in left),
     }
 
@@ -888,8 +888,8 @@ def build_transition_rows(maps: dict[str, dict[tuple[str, int, int], int]], cand
             "candidate": candidate_name,
             "comparator": name,
             "both_success": counts["both_success"],
-            "comparator_only": counts[f"{name}_only"],
-            "candidate_only": counts[f"{candidate_name}_only"],
+            "comparator_only": counts[f"{name.lower()}_only"],
+            "candidate_only": counts[f"{candidate_name.lower()}_only"],
             "both_fail": counts["both_fail"],
         })
     return result

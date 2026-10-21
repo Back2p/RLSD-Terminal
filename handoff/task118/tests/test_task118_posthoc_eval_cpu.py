@@ -113,8 +113,17 @@ class Task118IdentityAndPairingTests(unittest.TestCase):
         m0 = {key: int(i < 20) for i, key in enumerate(keys)}
         m3 = {key: int(i < 16 or 20 <= i < 28) for i, key in enumerate(keys)}
         self.assertEqual(task118.pair_counts(m0, m3, "M0", "M3"), {
-            "both_success": 16, "M0_only": 4, "M3_only": 8, "both_fail": 12,
+            "both_success": 16, "m0_only": 4, "m3_only": 8, "both_fail": 12,
         })
+
+    def test_accepted_historical_m0_m2_m3_pairings_pass_as_a_set(self):
+        keys = frozen_keys()
+        maps = {
+            "M0": {key: int(i < 20) for i, key in enumerate(keys)},
+            "M2": {key: int(i < 9) for i, key in enumerate(keys)},
+            "M3": {key: int(i < 16 or 20 <= i < 28) for i, key in enumerate(keys)},
+        }
+        task118._validate_historical_summaries_and_maps({"baselines": {"baseline_trajectory_maps": maps}})
 
     def test_pair_counts_reject_different_slot_sets(self):
         left = {frozen_keys()[0]: 1}
