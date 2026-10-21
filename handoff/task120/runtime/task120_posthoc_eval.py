@@ -21,6 +21,7 @@ from typing import Any
 from task120_gpu_device_map import (
     EXPECTED_GPU_UUIDS,
     DeviceMapError,
+    parse_pci_bus_id,
     resolve_gpu_index_map,
 )
 
@@ -31,7 +32,8 @@ PROBE_SCRIPT = Path(__file__).with_name("task120_vllm_device_probe.py").resolve(
 DEPLOYMENT_PATH = Path(__file__).with_name("TASK120_DEPLOYMENT.json").resolve()
 TASK120_ROOT = Path("/mnt/data/ywj/task120_posthoc_sft_dev40_20261021")
 INITIAL_STATUS_ROOT = TASK120_ROOT / "status"
-STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_02"
+REVISION_02_STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_02"
+STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_03"
 RUNS_ROOT = TASK120_ROOT / "runs"
 RUN_ROOT = RUNS_ROOT / "M2_POSTHOC_CANDIDATE"
 PREFLIGHT_PATH = STATUS_ROOT / "TASK120_PREFLIGHT.json"
@@ -338,7 +340,9 @@ def _check_preflight_freshness(base) -> tuple[dict[str, Any], dict[str, Any], di
         raise Task120Error("Task120 preflight vLLM probe source identity differs")
     saved_map = json.loads(GPU_MAP_PATH.read_text(encoding="utf-8"))
     current_map = resolve_gpu_index_map()
-    if saved_map != current_map or preflight.get("gpu_mapping_plan") != current_map:
+    if (_stable_gpu_mapping_identity(saved_map) != _stable_gpu_mapping_identity(current_map)
+            or _stable_gpu_mapping_identity(preflight.get("gpu_mapping_plan", {}))
+            != _stable_gpu_mapping_identity(current_map)):
         raise Task120Error("live UUID/index/PCI mapping differs from the sealed preflight")
     resources = json.loads(RESOURCE_PREFLIGHT_PATH.read_text(encoding="utf-8"))
     if canonical_sha(resources) != preflight.get("resource_snapshot_sha256"):
@@ -359,6 +363,39 @@ def _extract_captured_probe_record(stdout: str) -> dict[str, Any]:
         if isinstance(value, dict) and value.get("schema") == "TASK120_REAL_VLLM_DEVICE_PROBE_V1":
             return value
     raise Task120Error("captured stdout contains no Task120 real-device probe JSON")
+
+
+def _stable_gpu_mapping_identity(mapping: dict[str, Any]) -> dict[str, Any]:
+    """Keep device identity/order while excluding volatile NVML telemetry."""
+    rows = mapping.get("inventory_by_authorized_uuid")
+    if not isinstance(rows, list) or len(rows) != len(EXPECTED_GPU_UUIDS):
+        raise Task120Error("GPU mapping must contain exactly eight authorized inventory rows")
+    stable_rows = []
+    for row in rows:
+        try:
+            pci = parse_pci_bus_id(str(row["pci_bus_id"]))
+            index = row["index"]
+            uuid_value = row["uuid"]
+        except (KeyError, TypeError, DeviceMapError) as exc:
+            raise Task120Error("GPU mapping identity row is malformed") from exc
+        if type(index) is not int or not isinstance(uuid_value, str):
+            raise Task120Error("GPU mapping identity row has an invalid index or UUID")
+        stable_rows.append({
+            "index": index,
+            "uuid": uuid_value,
+            "pci_bus_id_numeric": list(pci),
+            "name": row.get("name"),
+            "memory_total_mib": row.get("memory_total_mib"),
+        })
+    return {
+        "schema": mapping.get("schema"),
+        "cuda_device_order": mapping.get("cuda_device_order"),
+        "authorized_uuid_order": mapping.get("authorized_uuid_order"),
+        "visible_device_indices": mapping.get("visible_device_indices"),
+        "cuda_visible_devices": mapping.get("cuda_visible_devices"),
+        "nvml_index_equals_pci_order_ordinal": mapping.get("nvml_index_equals_pci_order_ordinal"),
+        "inventory_by_authorized_uuid": stable_rows,
+    }
 
 
 def _git_blob_sha(commit: str, relative_path: str) -> str:
@@ -435,8 +472,9 @@ def _reconcile_captured_probe(mapping: dict[str, Any], current_preflight: dict[s
             or child.get("model_loads") != 0 or child.get("generation_requests") != 0
             or child.get("claim_created") is not False):
         raise Task120Error("captured child probe did not pass its frozen no-model/no-generation contract")
-    if (child.get("gpu_mapping_plan") != original_mapping
-            or canonical_sha(child.get("gpu_mapping_plan")) != parent.get("mapping_plan_sha256")):
+    if (_stable_gpu_mapping_identity(child.get("gpu_mapping_plan", {}))
+            != _stable_gpu_mapping_identity(original_mapping)
+            or canonical_sha(original_mapping) != parent.get("mapping_plan_sha256")):
         raise Task120Error("captured child numeric GPU mapping differs from its preflight binding")
     checks = child.get("device_identity_checks", [])
     cuda_rows = child.get("cuda_driver_devices", [])
@@ -490,7 +528,9 @@ def _reconcile_captured_probe(mapping: dict[str, Any], current_preflight: dict[s
             raise Task120Error(f"captured vLLM source identity failed: {source_key}")
 
     current_map = resolve_gpu_index_map()
-    if current_map != mapping or current_preflight.get("gpu_mapping_plan") != mapping:
+    if (_stable_gpu_mapping_identity(current_map) != _stable_gpu_mapping_identity(mapping)
+            or _stable_gpu_mapping_identity(current_preflight.get("gpu_mapping_plan", {}))
+            != _stable_gpu_mapping_identity(mapping)):
         raise Task120Error("live device map changed after the captured probe")
     base = _load_base_module()
     harness = base._load_harness()
@@ -505,7 +545,8 @@ def _reconcile_captured_probe(mapping: dict[str, Any], current_preflight: dict[s
         "probe_completed_unix": parent["probe_completed_unix"],
         "probe_source_sha256": parent["probe_source_sha256"],
         "device_map_source_sha256": parent["device_map_source_sha256"],
-        "mapping_plan_sha256": parent["mapping_plan_sha256"],
+        "mapping_plan_sha256": canonical_sha(_stable_gpu_mapping_identity(mapping)),
+        "original_probe_mapping_plan_sha256": parent["mapping_plan_sha256"],
         "stdout_log_sha256": parent["stdout_log_sha256"],
         "stderr_log_sha256": parent["stderr_log_sha256"],
         "probe_child_exited": True,
@@ -592,7 +633,7 @@ def _check_launch_preconditions(base) -> tuple[dict[str, Any], dict[str, Any], d
     base = _load_base_module()
     _assert_output_claim_absent(base)
     preflight, saved_mapping, _ = _check_preflight_freshness(base)
-    if saved_mapping != mapping:
+    if _stable_gpu_mapping_identity(saved_mapping) != _stable_gpu_mapping_identity(mapping):
         raise Task120Error("live numeric GPU mapping differs from preflight")
     if not PROBE_PATH.is_file() or PROBE_PATH.is_symlink():
         raise Task120Error("real vLLM 0.9.2 device probe is missing")
@@ -600,7 +641,7 @@ def _check_launch_preconditions(base) -> tuple[dict[str, Any], dict[str, Any], d
     if (probe.get("status") != "PASS_NO_MODEL_LOAD_NO_GENERATION"
             or probe.get("source_commit") != preflight.get("task120_source_commit")
             or probe.get("preflight_sha256") != sha256_file(PREFLIGHT_PATH)
-            or probe.get("mapping_plan_sha256") != canonical_sha(mapping)
+            or probe.get("mapping_plan_sha256") != canonical_sha(_stable_gpu_mapping_identity(mapping))
             or probe.get("probe_source_sha256") != sha256_file(PROBE_SCRIPT)
             or probe.get("device_map_source_sha256") != sha256_file(Path(__file__).with_name("task120_gpu_device_map.py"))
             or probe.get("probe_child_exited") is not True

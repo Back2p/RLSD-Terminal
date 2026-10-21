@@ -191,6 +191,22 @@ class Task120GateTests(unittest.TestCase):
         self.assertEqual(deployment["device_probe_sha256"], runner.sha256_file(RUNTIME / "task120_vllm_device_probe.py"))
         self.assertNotIn("PENDING", str(deployment))
 
+    def test_gpu_identity_ignores_volatile_memory_and_utilization_only(self):
+        before = device_map.build_verified_index_map(sample_inventory())
+        after = device_map.build_verified_index_map(sample_inventory())
+        for row in after["inventory_by_authorized_uuid"]:
+            row["memory_used_mib"] = 3
+            row["utilization_gpu_pct"] = 1
+        self.assertEqual(
+            runner._stable_gpu_mapping_identity(before),
+            runner._stable_gpu_mapping_identity(after),
+        )
+        after["inventory_by_authorized_uuid"][0]["pci_bus_id"] = "00000000:02:00.0"
+        self.assertNotEqual(
+            runner._stable_gpu_mapping_identity(before),
+            runner._stable_gpu_mapping_identity(after),
+        )
+
     def test_task120_is_bound_to_task119_final_baseline(self):
         import json
         deployment = json.loads((RUNTIME / "TASK120_DEPLOYMENT.json").read_text())
@@ -214,8 +230,8 @@ class Task120GateTests(unittest.TestCase):
 
     def test_reconciliation_uses_separate_status_namespace_and_never_reuses_claim(self):
         self.assertNotEqual(runner.STATUS_ROOT, runner.INITIAL_STATUS_ROOT)
-        self.assertEqual(runner.STATUS_ROOT.name, "revision_02")
-        self.assertIn("revision_02", str(runner.CLAIM_PATH))
+        self.assertEqual(runner.STATUS_ROOT.name, "revision_03")
+        self.assertIn("revision_03", str(runner.CLAIM_PATH))
         self.assertIn("TASK120_DEVICE_PROBE.json", str(runner.PROBE_PATH))
 
 
