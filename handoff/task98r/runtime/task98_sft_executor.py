@@ -647,6 +647,7 @@ def _save_sft_artifact_and_receipt(
                 "model_role": "TASK98_SFT_LORA_ADAPTER",
                 "binding": dict(sft_only_binding),
                 "task98_sft_config_sha256": plan_record["bindings"]["task98_sft_config_sha256"],
+                "grpo": 0,
                 "rank_training_updates": [
                     {"rank": rank, "optimizer_step_applies": int(optimizer_counts[str(rank)]),
                      "trainer_global_step": int(trainer.state.global_step)}
