@@ -136,6 +136,12 @@ class Task118IdentityAndPairingTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual([row["path"] for row in first[1]], ["config.json", "weights.safetensors"])
 
+    def test_sha256_helper_accepts_module_style_string_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "module.py"
+            path.write_text("value = 1\n")
+            self.assertEqual(task118.sha256_file(path), task118.sha256_file(str(path)))
+
     def test_inventory_rejects_symlinked_model_root(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve() / "real"
