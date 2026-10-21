@@ -142,6 +142,17 @@ class Task118IdentityAndPairingTests(unittest.TestCase):
             path.write_text("value = 1\n")
             self.assertEqual(task118.sha256_file(path), task118.sha256_file(str(path)))
 
+    def test_fixed_interpreter_check_accepts_samefile_symlink_but_not_wrong_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            real = root / "python-real"
+            link = root / "python"
+            real.write_text("runtime")
+            link.symlink_to(real)
+            task118.validate_fixed_python_executable(str(link), link)
+            with self.assertRaisesRegex(task118.Task118Error, "fixed Task86 Python executable path"):
+                task118.validate_fixed_python_executable(str(real), link)
+
     def test_inventory_rejects_symlinked_model_root(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve() / "real"

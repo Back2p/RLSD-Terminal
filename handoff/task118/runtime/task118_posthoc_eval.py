@@ -126,6 +126,17 @@ def canonical_sha(value: Any) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def validate_fixed_python_executable(actual: str, expected: Path) -> None:
+    if actual != str(expected) or not expected.is_file():
+        raise Task118Error("Task118 was not invoked through the fixed Task86 Python executable path")
+    try:
+        same_file = os.path.samefile(actual, expected)
+    except OSError as exc:
+        raise Task118Error("cannot verify the fixed Task86 Python executable identity") from exc
+    if not same_file:
+        raise Task118Error("invoked Python executable is not the fixed Task86 runtime binary")
+
+
 def write_exclusive_json(path: Path, payload: dict[str, Any]) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = (json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
@@ -567,8 +578,7 @@ def _runtime_versions(runtime: dict[str, Any]) -> dict[str, Any]:
     }
     if any(versions.get(key) != value for key, value in expected.items()):
         raise Task118Error(f"fixed Task86 runtime identity mismatch: {versions}")
-    if Path(sys.executable).resolve() != Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"):
-        raise Task118Error("Task118 is not running in the fixed Task86 Python environment")
+    validate_fixed_python_executable(sys.executable, Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python"))
     return versions
 
 
