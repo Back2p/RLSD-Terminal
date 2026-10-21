@@ -1,0 +1,16 @@
+{
+  "schema": "TASK119_DEPLOYMENT_V1",
+  "base_commit": "2791a2227cc308a458177316ac65aa4e549286e8",
+  "branch": "codex/task119-vllm-gpu-device-map-20261021",
+  "runner_sha256": "bf492e6dc31cec9f900dc5bc0c3474e7f26d302f0b5fc0fca62f9c12ef150817",
+  "device_map_sha256": "268490bba870a4e47aaf7241244ea240c164d1718666b9f7a2283caf53123444",
+  "device_probe_sha256": "422fb1660535f666cbb4d21c21d32a0c23fbb2239dfba6e46e47c39a980fcef9",
+  "candidate_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "task117_commit": "570d172b8941ffe7e477594b482d3c15422d84fc",
+  "task117_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+  "task116_verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d",
+  "task86_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "task86_harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4",
+  "task86_n20_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+  "scope": "one new fixed DEV40 evaluation of M2_POSTHOC_CANDIDATE after pre-claim real vLLM device probe; no training, merge, retry, or resume"
+}
