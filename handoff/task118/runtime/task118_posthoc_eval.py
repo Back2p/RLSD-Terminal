@@ -60,7 +60,7 @@ M2_CONFIG_SHA256 = "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e59
 M3_TREE_SHA256 = "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab"
 M3_CONFIG_SHA256 = "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8"
 
-STATUS_ROOT = TASK118_ROOT / "status"
+STATUS_ROOT = TASK118_ROOT / "status/revision_02"
 RUNS_ROOT = TASK118_ROOT / "runs"
 RUN_ROOT = RUNS_ROOT / "M2_POSTHOC_CANDIDATE"
 PREFLIGHT_PATH = STATUS_ROOT / "TASK118_PREFLIGHT.json"
@@ -553,7 +553,17 @@ def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str,
     }
 
 
-def _candidate_config_and_tokenizer(harness, frozen_manifest: dict[str, Any], split: dict[str, Any], rows: dict[str, Any]) -> dict[str, Any]:
+def _validate_cuda_visibility(*, cpu_only: bool, visible_devices: str | None, device_count: int,
+                              cuda_available: bool, cuda_initialized: bool) -> None:
+    if cpu_only:
+        if visible_devices != "" or device_count != 0 or cuda_available or cuda_initialized:
+            raise Task118Error("CPU-only preflight requires hidden, unavailable, uninitialized CUDA")
+    elif device_count != len(EXPECTED_GPU_UUIDS) or not cuda_available:
+        raise Task118Error("Task118 launch requires all eight authorized GPUs to be CUDA-visible")
+
+
+def _candidate_config_and_tokenizer(harness, frozen_manifest: dict[str, Any], split: dict[str, Any], rows: dict[str, Any],
+                                    *, cpu_only: bool) -> dict[str, Any]:
     from transformers import AutoConfig, AutoTokenizer
     from formal_v22_stage0a_action_format import ModeAwareTokenizer
     import torch
@@ -616,8 +626,14 @@ def _candidate_config_and_tokenizer(harness, frozen_manifest: dict[str, Any], sp
         max_tokens=MAX_GENERATE_TOKENS_PER_TURN,
         stop=["</command>", "</action>"], include_stop_str_in_output=True, seed=311,
     )
-    if torch.cuda.is_initialized() or torch.cuda.is_available():
-        raise Task118Error("CPU-only preflight unexpectedly initialized or exposed CUDA")
+    cuda_initialized = torch.cuda.is_initialized()
+    cuda_available = torch.cuda.is_available()
+    visible_devices = os.environ.get("CUDA_VISIBLE_DEVICES")
+    device_count = torch.cuda.device_count()
+    _validate_cuda_visibility(
+        cpu_only=cpu_only, visible_devices=visible_devices, device_count=device_count,
+        cuda_available=cuda_available, cuda_initialized=cuda_initialized,
+    )
     return {
         "tokenizer_file_sha256": file_hashes,
         "tokenizer_files_byte_identical": True,
@@ -633,7 +649,6 @@ def _candidate_config_and_tokenizer(harness, frozen_manifest: dict[str, Any], sp
             "max_tokens_per_turn": MAX_GENERATE_TOKENS_PER_TURN,
             "stop": ["</command>", "</action>"], "include_stop_str_in_output": True,
         },
-        "cuda_initialized": torch.cuda.is_initialized(),
         "model_weights_loaded": False,
         "generation_requests": 0,
     }
@@ -694,8 +709,8 @@ def _check_task118_process_conflicts() -> None:
         raise Task118Error(f"active Task118/competing Task86 evaluation process detected: {conflicts}")
 
 
-def _collect(*, include_baselines: bool = True) -> tuple[Any, Any, dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-    if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
+def _collect(*, include_baselines: bool = True, cpu_only: bool = True) -> tuple[Any, Any, dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    if cpu_only and os.environ.get("CUDA_VISIBLE_DEVICES") != "":
         raise Task118Error("model-free preflight requires CUDA_VISIBLE_DEVICES to be exactly empty")
     deployment = _load_deployment()
     harness = _load_harness()
@@ -713,7 +728,7 @@ def _collect(*, include_baselines: bool = True) -> tuple[Any, Any, dict[str, Any
         raise Task118Error("deployment bundle candidate tree identity mismatch")
     if TASK117_RECEIPT_SHA256 != deployment.get("task117_receipt_sha256"):
         raise Task118Error("deployment bundle Task117 receipt identity mismatch")
-    settings = _candidate_config_and_tokenizer(harness, frozen_manifest, split, rows)
+    settings = _candidate_config_and_tokenizer(harness, frozen_manifest, split, rows, cpu_only=cpu_only)
     versions = _runtime_versions(runtime)
     baselines = _historical_baselines(harness, frozen_manifest) if include_baselines else None
     _check_task118_process_conflicts()
@@ -799,7 +814,7 @@ def _preflight_static_payload(deployment: dict[str, Any], candidate: dict[str, A
 def mode_preflight() -> None:
     _check_output_paths()
     ensure_absent((PREFLIGHT_PATH, CORE_PREFLIGHT_PATH, RESOURCE_PREFLIGHT_PATH))
-    harness, core, runtime, candidate, settings, extra = _collect()
+    harness, core, runtime, candidate, settings, extra = _collect(cpu_only=True)
     _validate_historical_summaries_and_maps(extra)
     resources = _resource_snapshot(harness)
     static_payload = _preflight_static_payload(extra["deployment"], candidate, settings, extra["versions"], extra["baselines"])
@@ -963,7 +978,7 @@ def mode_launch() -> None:
     if time.time() - float(recorded_preflight.get("created_unix", 0)) > 1800:
         raise Task118Error("Task118 preflight is older than 30 minutes; no claim created")
 
-    harness, core, runtime, candidate, settings, extra = _collect()
+    harness, core, runtime, candidate, settings, extra = _collect(cpu_only=False)
     _validate_historical_summaries_and_maps(extra)
     fresh_resources = _resource_snapshot(harness)
     preflight_static = _static_preflight(recorded_preflight)

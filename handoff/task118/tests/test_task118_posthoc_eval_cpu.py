@@ -26,6 +26,26 @@ def frozen_keys():
 
 
 class Task118IdentityAndPairingTests(unittest.TestCase):
+    def test_cuda_visibility_gate_keeps_preflight_cpu_only_and_launch_gpu_ready(self):
+        task118._validate_cuda_visibility(
+            cpu_only=True, visible_devices="", device_count=0,
+            cuda_available=False, cuda_initialized=False,
+        )
+        task118._validate_cuda_visibility(
+            cpu_only=False, visible_devices=None, device_count=8,
+            cuda_available=True, cuda_initialized=False,
+        )
+        with self.assertRaisesRegex(task118.Task118Error, "CPU-only preflight"):
+            task118._validate_cuda_visibility(
+                cpu_only=True, visible_devices="0,1,2,3,4,5,6,7", device_count=8,
+                cuda_available=True, cuda_initialized=False,
+            )
+        with self.assertRaisesRegex(task118.Task118Error, "all eight authorized GPUs"):
+            task118._validate_cuda_visibility(
+                cpu_only=False, visible_devices="", device_count=0,
+                cuda_available=False, cuda_initialized=False,
+            )
+
     def _m3_harness_records(self):
         manifest = {"evaluation": {"seed": 311, "temperature": 0.6}}
         adapter_sha = "3bf806123707dfa024b0fca030186ddcec835bf5b1d0f0437ee0ebeb2048125a"
