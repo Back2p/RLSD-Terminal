@@ -192,6 +192,17 @@ def _load_deployment() -> dict[str, Any]:
         raise Task118Error("Task118 deployment branch identity mismatch")
     if deployment.get("harness_sha256") != HARNESS_SHA256 or deployment.get("n20_core_sha256") != N20_CORE_SHA256:
         raise Task118Error("deployment bundle does not pin frozen Task86 evaluator code")
+    expected_deployment_fields = {
+        "task117_commit": "570d172b8941ffe7e477594b482d3c15422d84fc",
+        "task117_receipt_sha256": TASK117_RECEIPT_SHA256,
+        "task116_verdict_sha256": TASK116_VERDICT_SHA256,
+        "candidate_tree_sha256": CANDIDATE_TREE_SHA256,
+        "m0_tree_sha256": M0_TREE_SHA256,
+        "task97_manifest_sha256": TASK97_MANIFEST_SHA256,
+        "task86_manifest_sha256": FROZEN_MANIFEST_SHA256,
+    }
+    if any(deployment.get(key) != value for key, value in expected_deployment_fields.items()):
+        raise Task118Error("Task118 deployment bundle does not bind all frozen model/data identities")
     return deployment
 
 
