@@ -108,6 +108,14 @@ class Task118IdentityAndPairingTests(unittest.TestCase):
             "both_success": 20, "m0_only": 0, "m2_only": 3, "both_fail": 17,
         })
 
+    def test_pair_counts_name_m3_only_cell_correctly(self):
+        keys = frozen_keys()
+        m0 = {key: int(i < 20) for i, key in enumerate(keys)}
+        m3 = {key: int(i < 16 or 20 <= i < 28) for i, key in enumerate(keys)}
+        self.assertEqual(task118.pair_counts(m0, m3, "M0", "M3"), {
+            "both_success": 16, "M0_only": 4, "M3_only": 8, "both_fail": 12,
+        })
+
     def test_pair_counts_reject_different_slot_sets(self):
         left = {frozen_keys()[0]: 1}
         right = {frozen_keys()[1]: 1}

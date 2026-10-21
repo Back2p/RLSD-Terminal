@@ -2,9 +2,9 @@
 
 状态：`PREPARING / PRECLAIM_ONLY`。截至本版本，尚未创建 Task118 claim，尚未加载模型、启动推理或运行 Verifier。
 
-已进行三次服务器侧 model-free preflight 尝试，均在 claim 创建前拒绝，没有运行模型或消费评估机会：前两次分别暴露了 Python 模块路径哈希处理错误和固定解释器 symlink 身份比较错误；第三次暴露 M3 `RUN_STARTED.json` 未记录 paired-harness SHA。前两项已修复并由回归测试覆盖。第三项仅在 `RUN_STARTED` 缺字段时，改用冻结的 M3 preflight 与已消费 claim 交叉验证；这两份原件 SHA 分别为 `65af6cd5…ba8db3d7` 和 `451e2543…52eb7ab4`，其 harness/core/manifest、M3 模型身份及 claim→preflight 绑定与冻结值一致。若 `RUN_STARTED` 自带的 harness 值与冻结值冲突，仍然拒绝。旁证不改变原始记录缺字段这一事实。
+已进行四次服务器侧 model-free preflight 尝试，均在 claim 创建前拒绝，没有运行模型或消费评估机会：前两次分别暴露 Python 模块路径哈希处理错误和固定解释器 symlink 身份比较错误；第三次暴露 M3 `RUN_STARTED.json` 未记录 paired-harness SHA；第四次发现配对统计函数把右侧模型独有成功固定命名为 `m2_only`，误拒了正确的 M0/M3 四格表。远端封存的逐槽 reward 复算为 M0 20/40、M3 24/40，配对为共同成功 16、M0-only 4、M3-only 8、共同失败 12，与 Task86 closeout 一致。前三项已修复并有回归覆盖；第四项改为按比较模型名称生成四格字段，并新增 M0/M3 专项测试。M3 的缺失 harness 字段仅在 `RUN_STARTED` 不含此字段时，由冻结 preflight 与已消费 claim 交叉验证；两份原件 SHA 分别为 `65af6cd5…ba8db3d7` 和 `451e2543…52eb7ab4`，其 harness/core/manifest、M3 模型身份及 claim→preflight 绑定与冻结值一致。若 `RUN_STARTED` 自带的 harness 值与冻结值冲突，仍然拒绝。旁证不改变原始记录缺字段这一事实。
 
-本轮新增旁证分支的 CPU 负向/正向测试覆盖，当前本机测试为 20 项通过；生产固定 Python 环境的完整 preflight 仍待从最终绑定提交重新执行。只有最终 preflight 与实时资源门禁全部通过，才会创建独立 claim 并启动唯一一次 DEV40 评估。
+本轮新增旁证分支与模型名称配对回归的 CPU 正向/负向测试覆盖，当前本机测试为 22 项通过；生产固定 Python 环境的完整 preflight 仍待从最终绑定提交重新执行。只有最终 preflight 与实时资源门禁全部通过，才会创建独立 claim 并启动唯一一次 DEV40 评估。
 
 本报告将在候选模型完成一次性评估后更新。若历史 M0 比较器等价性或生产前资源/身份门禁未通过，则保持未评估并记录 `COMPARATOR_NOT_EQUIVALENT` 或 `PRECLAIM_BLOCKED`，不消耗 claim。
 

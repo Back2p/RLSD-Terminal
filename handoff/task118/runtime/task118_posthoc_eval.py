@@ -841,17 +841,18 @@ def _validate_historical_summaries_and_maps(extra: dict[str, Any]) -> None:
     expected_m0_m3 = {"both_success": 16, "m0_only": 4, "m3_only": 8, "both_fail": 12}
     if pair_counts(baselines["M0"], baselines["M2"]) != expected_m0_m2:
         raise Task118Error("M0/M2 paired transitions differ from accepted Task86 closeout")
-    if pair_counts(baselines["M0"], baselines["M3"]) != expected_m0_m3:
+    if pair_counts(baselines["M0"], baselines["M3"], "M0", "M3") != expected_m0_m3:
         raise Task118Error("M0/M3 paired transitions differ from accepted Task86 closeout")
 
 
-def pair_counts(left: dict[tuple[str, int, int], int], right: dict[tuple[str, int, int], int]) -> dict[str, int]:
+def pair_counts(left: dict[tuple[str, int, int], int], right: dict[tuple[str, int, int], int],
+                left_name: str = "m0", right_name: str = "m2") -> dict[str, int]:
     if set(left) != set(right):
         raise Task118Error("paired trajectory maps do not have identical slot keys")
     return {
         "both_success": sum(left[key] == right[key] == 1 for key in left),
-        "m0_only": sum(left[key] == 1 and right[key] == 0 for key in left),
-        "m2_only": sum(left[key] == 0 and right[key] == 1 for key in left),
+        f"{left_name}_only": sum(left[key] == 1 and right[key] == 0 for key in left),
+        f"{right_name}_only": sum(left[key] == 0 and right[key] == 1 for key in left),
         "both_fail": sum(left[key] == right[key] == 0 for key in left),
     }
 
@@ -882,13 +883,13 @@ def build_transition_rows(maps: dict[str, dict[tuple[str, int, int], int]], cand
     candidate = maps[candidate_name]
     result = []
     for name in comparator_names:
-        counts = pair_counts(maps[name], candidate)
+        counts = pair_counts(maps[name], candidate, name, candidate_name)
         result.append({
             "candidate": candidate_name,
             "comparator": name,
             "both_success": counts["both_success"],
-            "comparator_only": counts["m0_only"],
-            "candidate_only": counts["m2_only"],
+            "comparator_only": counts[f"{name}_only"],
+            "candidate_only": counts[f"{candidate_name}_only"],
             "both_fail": counts["both_fail"],
         })
     return result
