@@ -1,0 +1,25 @@
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 71.75it/s]
+No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+  warnings.warn(
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_launcher.py", line 572, in <module>
+[rank0]:     raise SystemExit(main())
+[rank0]:                      ^^^^^^
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_launcher.py", line 562, in main
+[rank0]:     result = execute_sft_only_worker(
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 915, in execute_sft_only_worker
+[rank0]:     return execute_sft_worker(paths, sft_only_context={
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 902, in execute_sft_worker
+[rank0]:     return _run_sft_worker_after_group_init(
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 800, in _run_sft_worker_after_group_init
+[rank0]:     output = _save_sft_artifact_and_receipt(
+[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 656, in _save_sft_artifact_and_receipt
+[rank0]:     validate_sft_only_completion_receipt(
+[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_claim.py", line 363, in validate_sft_only_completion_receipt
+[rank0]:     raise ValueError(f"Task98 SFT-only completion receipt mismatch: {key}")
+[rank0]: ValueError: Task98 SFT-only completion receipt mismatch: grpo

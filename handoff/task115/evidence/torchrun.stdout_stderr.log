@@ -1,0 +1,281 @@
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[default3]:
+[default3]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s][default3]:
+[default3]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 71.15it/s]
+[default0]:
+[default0]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s][default0]:
+[default0]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 71.75it/s]
+[default4]:
+[default4]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s][default4]:
+[default4]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 71.94it/s]
+[default3]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default5]:
+[default5]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s][default1]:
+[default1]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]
+[default1]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 73.54it/s]
+[default6]:
+[default6]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s][default5]:
+[default5]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 72.35it/s]
+[default6]:
+[default6]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 69.77it/s]
+[default7]:
+[default7]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]
+[default7]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 73.20it/s]
+[default2]:
+[default2]:Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]
+[default2]:Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 71.10it/s]
+[default0]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default4]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default5]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default1]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default6]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default2]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default7]:No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+[default4]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default4]:  warnings.warn(
+[default2]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default3]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default3]:  warnings.warn(
+[default6]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default6]:  warnings.warn(
+[default7]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default7]:  warnings.warn(
+[default1]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default1]:  warnings.warn(
+[default2]:  warnings.warn(
+[default0]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default0]:  warnings.warn(
+[default5]:/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:680: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[default5]:  warnings.warn(
+[default1]:[rank1]:[E1021 10:52:08.373825692 ProcessGroupNCCL.cpp:632] [Rank 1] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600029 milliseconds before timing out.
+[default1]:[rank1]:[E1021 10:52:08.374661439 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 1]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default1]:[rank1]:[E1021 10:52:08.374695784 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default1]:[rank1]:[E1021 10:52:08.374776988 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 1] First PG on this rank to signal dumping.
+[default7]:[rank7]:[E1021 10:52:08.387114812 ProcessGroupNCCL.cpp:632] [Rank 7] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600043 milliseconds before timing out.
+[default7]:[rank7]:[E1021 10:52:08.387908119 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 7]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default7]:[rank7]:[E1021 10:52:08.387938336 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default7]:[rank7]:[E1021 10:52:08.388045299 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 7] First PG on this rank to signal dumping.
+[default4]:[rank4]:[E1021 10:52:08.421772954 ProcessGroupNCCL.cpp:632] [Rank 4] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600078 milliseconds before timing out.
+[default4]:[rank4]:[E1021 10:52:08.422490246 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 4]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default4]:[rank4]:[E1021 10:52:08.422522437 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default4]:[rank4]:[E1021 10:52:08.422594474 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 4] First PG on this rank to signal dumping.
+[default3]:[rank3]:[E1021 10:52:08.420134423 ProcessGroupNCCL.cpp:632] [Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600075 milliseconds before timing out.
+[default3]:[rank3]:[E1021 10:52:08.421059800 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 3]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default3]:[rank3]:[E1021 10:52:08.421090318 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default3]:[rank3]:[E1021 10:52:08.421156674 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 3] First PG on this rank to signal dumping.
+[default2]:[rank2]:[E1021 10:52:08.366809401 ProcessGroupNCCL.cpp:632] [Rank 2] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600021 milliseconds before timing out.
+[default2]:[rank2]:[E1021 10:52:08.368598177 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 2]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default2]:[rank2]:[E1021 10:52:08.368632141 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default2]:[rank2]:[E1021 10:52:08.368754183 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 2] First PG on this rank to signal dumping.
+[default5]:[rank5]:[E1021 10:52:08.363552047 ProcessGroupNCCL.cpp:632] [Rank 5] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600017 milliseconds before timing out.
+[default5]:[rank5]:[E1021 10:52:08.364434111 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 5]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default5]:[rank5]:[E1021 10:52:08.364471653 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default5]:[rank5]:[E1021 10:52:08.364544030 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 5] First PG on this rank to signal dumping.
+[default6]:[rank6]:[E1021 10:52:08.417296725 ProcessGroupNCCL.cpp:632] [Rank 6] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600075 milliseconds before timing out.
+[default6]:[rank6]:[E1021 10:52:08.418091194 ProcessGroupNCCL.cpp:2268] [PG ID 0 PG GUID 0(default_pg) Rank 6]  failure detected by watchdog at work sequence id: 42479 PG status: last enqueued work: 42479, last completed work: 42478
+[default6]:[rank6]:[E1021 10:52:08.418124166 ProcessGroupNCCL.cpp:670] Stack trace of the failed collective not found, potentially because FlightRecorder is disabled. You can enable it by setting TORCH_NCCL_TRACE_BUFFER_SIZE to a non-zero value.
+[default6]:[rank6]:[E1021 10:52:08.418214879 ProcessGroupNCCL.cpp:2103] [PG ID 0 PG GUID 0(default_pg) Rank 6] First PG on this rank to signal dumping.
+[default5]:[rank5]:[E1021 10:52:08.556935773 ProcessGroupNCCL.cpp:1743] [PG ID 0 PG GUID 0(default_pg) Rank 5] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 42479, last completed NCCL work: 42478.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[default6]:[rank6]:[E1021 10:52:08.595838423 ProcessGroupNCCL.cpp:1743] [PG ID 0 PG GUID 0(default_pg) Rank 6] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 42479, last completed NCCL work: 42478.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[default6]:[rank6]:[E1021 10:52:08.596173790 ProcessGroupNCCL.cpp:1533] [PG ID 0 PG GUID 0(default_pg) Rank 6] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+[default3]:[rank3]:[E1021 10:52:08.595922172 ProcessGroupNCCL.cpp:1743] [PG ID 0 PG GUID 0(default_pg) Rank 3] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 42479, last completed NCCL work: 42478.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[default3]:[rank3]:[E1021 10:52:08.596324917 ProcessGroupNCCL.cpp:1533] [PG ID 0 PG GUID 0(default_pg) Rank 3] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+[default3]:[rank3]:[E1021 10:52:08.625482645 ProcessGroupNCCL.cpp:684] [Rank 3] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[default3]:[rank3]:[E1021 10:52:08.625509787 ProcessGroupNCCL.cpp:698] [Rank 3] To avoid data inconsistency, we are taking the entire process down.
+[default3]:[rank3]:[E1021 10:52:08.627238248 ProcessGroupNCCL.cpp:1896] [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600075 milliseconds before timing out.
+[default3]:Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+[default3]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7fe0e05785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default3]:frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7fe07029b9fd in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7fe07029d780 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7fe07029ee8d in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #4: <unknown function> + 0xdc253 (0x7fe0e3711253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default3]:frame #5: <unknown function> + 0x94a83 (0x7fe0e6d5ca83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default3]:frame #6: <unknown function> + 0x1268e0 (0x7fe0e6dee8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default3]:
+[default3]:terminate called after throwing an instance of 'c10::DistBackendError'
+[default3]:  what():  [PG ID 0 PG GUID 0(default_pg) Rank 3] Process group watchdog thread terminated with exception: [Rank 3] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600075 milliseconds before timing out.
+[default3]:Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+[default3]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7fe0e05785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default3]:frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7fe07029b9fd in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7fe07029d780 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7fe07029ee8d in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #4: <unknown function> + 0xdc253 (0x7fe0e3711253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default3]:frame #5: <unknown function> + 0x94a83 (0x7fe0e6d5ca83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default3]:frame #6: <unknown function> + 0x1268e0 (0x7fe0e6dee8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default3]:
+[default3]:Exception raised from ncclCommWatchdog at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:1902 (most recent call first):
+[default3]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7fe0e05785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default3]:frame #1: <unknown function> + 0xcc7a4e (0x7fe07026da4e in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #2: <unknown function> + 0x9165ed (0x7fe06febc5ed in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default3]:frame #3: <unknown function> + 0xdc253 (0x7fe0e3711253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default3]:frame #4: <unknown function> + 0x94a83 (0x7fe0e6d5ca83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default3]:frame #5: <unknown function> + 0x1268e0 (0x7fe0e6dee8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default3]:
+[default5]:[rank5]:[E1021 10:52:08.557299474 ProcessGroupNCCL.cpp:1533] [PG ID 0 PG GUID 0(default_pg) Rank 5] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+[default5]:[rank5]:[E1021 10:52:08.623655867 ProcessGroupNCCL.cpp:684] [Rank 5] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[default5]:[rank5]:[E1021 10:52:08.623681496 ProcessGroupNCCL.cpp:698] [Rank 5] To avoid data inconsistency, we are taking the entire process down.
+[default5]:[rank5]:[E1021 10:52:08.625876253 ProcessGroupNCCL.cpp:1896] [PG ID 0 PG GUID 0(default_pg) Rank 5] Process group watchdog thread terminated with exception: [Rank 5] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600017 milliseconds before timing out.
+[default5]:Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+[default5]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f2b67f785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default5]:frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7f2af7c9b9fd in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7f2af7c9d780 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7f2af7c9ee8d in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #4: <unknown function> + 0xdc253 (0x7f2b6b0eb253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default5]:frame #5: <unknown function> + 0x94a83 (0x7f2b6e736a83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default5]:frame #6: <unknown function> + 0x1268e0 (0x7f2b6e7c88e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default5]:
+[default5]:terminate called after throwing an instance of 'c10::DistBackendError'
+[default5]:  what():  [PG ID 0 PG GUID 0(default_pg) Rank 5] Process group watchdog thread terminated with exception: [Rank 5] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600017 milliseconds before timing out.
+[default5]:Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+[default5]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f2b67f785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default5]:frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7f2af7c9b9fd in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7f2af7c9d780 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7f2af7c9ee8d in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #4: <unknown function> + 0xdc253 (0x7f2b6b0eb253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default5]:frame #5: <unknown function> + 0x94a83 (0x7f2b6e736a83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default5]:frame #6: <unknown function> + 0x1268e0 (0x7f2b6e7c88e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default5]:
+[default5]:Exception raised from ncclCommWatchdog at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:1902 (most recent call first):
+[default5]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f2b67f785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default5]:frame #1: <unknown function> + 0xcc7a4e (0x7f2af7c6da4e in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #2: <unknown function> + 0x9165ed (0x7f2af78bc5ed in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default5]:frame #3: <unknown function> + 0xdc253 (0x7f2b6b0eb253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default5]:frame #4: <unknown function> + 0x94a83 (0x7f2b6e736a83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default5]:frame #5: <unknown function> + 0x1268e0 (0x7f2b6e7c88e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default5]:
+[default6]:[rank6]:[E1021 10:52:08.623449225 ProcessGroupNCCL.cpp:684] [Rank 6] Some NCCL operations have failed or timed out. Due to the asynchronous nature of CUDA kernels, subsequent GPU operations might run on corrupted/incomplete data.
+[default6]:[rank6]:[E1021 10:52:08.623479422 ProcessGroupNCCL.cpp:698] [Rank 6] To avoid data inconsistency, we are taking the entire process down.
+[default6]:[rank6]:[E1021 10:52:08.625948690 ProcessGroupNCCL.cpp:1896] [PG ID 0 PG GUID 0(default_pg) Rank 6] Process group watchdog thread terminated with exception: [Rank 6] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600075 milliseconds before timing out.
+[default1]:[rank1]:[E1021 10:52:08.603698617 ProcessGroupNCCL.cpp:1743] [PG ID 0 PG GUID 0(default_pg) Rank 1] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 42479, last completed NCCL work: 42478.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[default1]:[rank1]:[E1021 10:52:08.603919245 ProcessGroupNCCL.cpp:1533] [PG ID 0 PG GUID 0(default_pg) Rank 1] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+[default6]:Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+[default6]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f95def785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default6]:frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7f956ec9b9fd in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7f956ec9d780 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7f956ec9ee8d in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #4: <unknown function> + 0xdc253 (0x7f95e20af253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default6]:frame #5: <unknown function> + 0x94a83 (0x7f95e571da83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default6]:frame #6: <unknown function> + 0x1268e0 (0x7f95e57af8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default6]:
+[default6]:terminate called after throwing an instance of 'c10::DistBackendError'
+[default6]:  what():  [PG ID 0 PG GUID 0(default_pg) Rank 6] Process group watchdog thread terminated with exception: [Rank 6] Watchdog caught collective operation timeout: WorkNCCL(SeqNum=42479, OpType=ALLREDUCE, NumelIn=1, NumelOut=1, Timeout(ms)=600000) ran for 600075 milliseconds before timing out.
+[default6]:Exception raised from checkTimeout at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:635 (most recent call first):
+[default6]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f95def785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default6]:frame #1: c10d::ProcessGroupNCCL::WorkNCCL::checkTimeout(std::optional<std::chrono::duration<long, std::ratio<1l, 1000l> > >) + 0x23d (0x7f956ec9b9fd in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #2: c10d::ProcessGroupNCCL::watchdogHandler() + 0xc80 (0x7f956ec9d780 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #3: c10d::ProcessGroupNCCL::ncclCommWatchdog() + 0x14d (0x7f956ec9ee8d in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #4: <unknown function> + 0xdc253 (0x7f95e20af253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default6]:frame #5: <unknown function> + 0x94a83 (0x7f95e571da83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default6]:frame #6: <unknown function> + 0x1268e0 (0x7f95e57af8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default6]:
+[default6]:Exception raised from ncclCommWatchdog at /pytorch/torch/csrc/distributed/c10d/ProcessGroupNCCL.cpp:1902 (most recent call first):
+[default6]:frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x7f95def785e8 in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libc10.so)
+[default6]:frame #1: <unknown function> + 0xcc7a4e (0x7f956ec6da4e in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #2: <unknown function> + 0x9165ed (0x7f956e8bc5ed in /mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/lib/libtorch_cuda.so)
+[default6]:frame #3: <unknown function> + 0xdc253 (0x7f95e20af253 in /lib/x86_64-linux-gnu/libstdc++.so.6)
+[default6]:frame #4: <unknown function> + 0x94a83 (0x7f95e571da83 in /lib/x86_64-linux-gnu/libc.so.6)
+[default6]:frame #5: <unknown function> + 0x1268e0 (0x7f95e57af8e0 in /lib/x86_64-linux-gnu/libc.so.6)
+[default6]:
+[default0]:[rank0]: Traceback (most recent call last):
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_launcher.py", line 572, in <module>
+[default0]:[rank0]:     raise SystemExit(main())
+[default0]:[rank0]:                      ^^^^^^
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_launcher.py", line 562, in main
+[default0]:[rank0]:     result = execute_sft_only_worker(
+[default0]:[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 915, in execute_sft_only_worker
+[default0]:[rank0]:     return execute_sft_worker(paths, sft_only_context={
+[default0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 902, in execute_sft_worker
+[default0]:[rank0]:     return _run_sft_worker_after_group_init(
+[default0]:[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 800, in _run_sft_worker_after_group_init
+[default0]:[rank0]:     output = _save_sft_artifact_and_receipt(
+[default0]:[rank0]:              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_executor.py", line 656, in _save_sft_artifact_and_receipt
+[default0]:[rank0]:     validate_sft_only_completion_receipt(
+[default0]:[rank0]:   File "/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_claim.py", line 363, in validate_sft_only_completion_receipt
+[default0]:[rank0]:     raise ValueError(f"Task98 SFT-only completion receipt mismatch: {key}")
+[default0]:[rank0]: ValueError: Task98 SFT-only completion receipt mismatch: grpo
+[default7]:[rank7]:[E1021 10:52:08.647640555 ProcessGroupNCCL.cpp:1743] [PG ID 0 PG GUID 0(default_pg) Rank 7] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 42479, last completed NCCL work: 42478.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[default7]:[rank7]:[E1021 10:52:08.647905347 ProcessGroupNCCL.cpp:1533] [PG ID 0 PG GUID 0(default_pg) Rank 7] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+[default2]:[rank2]:[E1021 10:52:08.666755917 ProcessGroupNCCL.cpp:1743] [PG ID 0 PG GUID 0(default_pg) Rank 2] Received a dump signal due to a collective timeout from this local rank and we will try our best to dump the debug info. Last enqueued NCCL work: 42479, last completed NCCL work: 42478.This is most likely caused by incorrect usages of collectives, e.g., wrong sizes used across ranks, the order of collectives is not same for all ranks or the scheduled collective, for some reason, didn't run. Additionally, this can be caused by GIL deadlock or other reasons such as network errors or bugs in the communications library (e.g. NCCL), etc. 
+[default2]:[rank2]:[E1021 10:52:08.667027562 ProcessGroupNCCL.cpp:1533] [PG ID 0 PG GUID 0(default_pg) Rank 2] ProcessGroupNCCL preparing to dump debug info. Include stack trace: 1
+W1021 10:52:09.103000 4091441 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 4091573 closing signal SIGTERM
+W1021 10:52:09.105000 4091441 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 4091574 closing signal SIGTERM
+W1021 10:52:09.106000 4091441 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 4091575 closing signal SIGTERM
+W1021 10:52:09.108000 4091441 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 4091576 closing signal SIGTERM
+W1021 10:52:09.109000 4091441 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 4091577 closing signal SIGTERM
+W1021 10:52:09.111000 4091441 torch/distributed/elastic/multiprocessing/api.py:900] Sending process 4091580 closing signal SIGTERM
+E1021 10:52:10.486000 4091441 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: -6) local_rank: 5 (pid: 4091578) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/mnt/data/ywj/task115_sft_only_20261021/source-final/handoff/task98r/runtime/task98_sft_only_launcher.py FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-21_10:52:09
+  host      : lh4090-node031
+  rank      : 5 (local_rank: 5)
+  exitcode  : -6 (pid: 4091578)
+  error_file: <N/A>
+  traceback : Signal 6 (SIGABRT) received by PID 4091578
+============================================================
+[default0]:{'loss': 0.1055, 'grad_norm': 0.9270532727241516, 'learning_rate': 5e-05, 'epoch': 0.029411764705882353}
+[default0]:{'loss': 0.0864, 'grad_norm': 0.580106794834137, 'learning_rate': 5e-05, 'epoch': 0.058823529411764705}
+[default0]:{'loss': 0.1059, 'grad_norm': 1.375049352645874, 'learning_rate': 5e-05, 'epoch': 0.08823529411764706}
+[default0]:{'loss': 0.1443, 'grad_norm': 0.34950098395347595, 'learning_rate': 5e-05, 'epoch': 0.11764705882352941}
+[default0]:{'loss': 0.0983, 'grad_norm': 0.6229258179664612, 'learning_rate': 5e-05, 'epoch': 0.14705882352941177}
+[default0]:{'loss': 0.0683, 'grad_norm': 0.35837695002555847, 'learning_rate': 5e-05, 'epoch': 0.17647058823529413}
+[default0]:{'loss': 0.0678, 'grad_norm': 0.23988738656044006, 'learning_rate': 5e-05, 'epoch': 0.20588235294117646}
+[default0]:{'loss': 0.1398, 'grad_norm': 0.6644803881645203, 'learning_rate': 5e-05, 'epoch': 0.23529411764705882}
+[default0]:{'loss': 0.0353, 'grad_norm': 0.24058468639850616, 'learning_rate': 5e-05, 'epoch': 0.2647058823529412}
+[default0]:{'loss': 0.0728, 'grad_norm': 0.6675045490264893, 'learning_rate': 5e-05, 'epoch': 0.29411764705882354}
+[default0]:{'loss': 0.0852, 'grad_norm': 0.3948337137699127, 'learning_rate': 5e-05, 'epoch': 0.3235294117647059}
+[default0]:{'loss': 0.1195, 'grad_norm': 0.6269868612289429, 'learning_rate': 5e-05, 'epoch': 0.35294117647058826}
+[default0]:{'loss': 0.081, 'grad_norm': 0.49558204412460327, 'learning_rate': 5e-05, 'epoch': 0.38235294117647056}
+[default0]:{'loss': 0.0757, 'grad_norm': 0.5291837453842163, 'learning_rate': 5e-05, 'epoch': 0.4117647058823529}
+[default0]:{'loss': 0.2211, 'grad_norm': 0.4418344497680664, 'learning_rate': 5e-05, 'epoch': 0.4411764705882353}
+[default0]:{'loss': 0.2045, 'grad_norm': 0.5209078192710876, 'learning_rate': 5e-05, 'epoch': 0.47058823529411764}
+[default0]:{'loss': 0.0573, 'grad_norm': 0.2821681797504425, 'learning_rate': 5e-05, 'epoch': 0.5}
+[default0]:{'loss': 0.0846, 'grad_norm': 0.41416195034980774, 'learning_rate': 5e-05, 'epoch': 0.5294117647058824}
+[default0]:{'loss': 0.0745, 'grad_norm': 0.3005920350551605, 'learning_rate': 5e-05, 'epoch': 0.5588235294117647}
+[default0]:{'loss': 0.0383, 'grad_norm': 0.21414366364479065, 'learning_rate': 5e-05, 'epoch': 0.5882352941176471}
+[default0]:{'loss': 0.0329, 'grad_norm': 0.24426178634166718, 'learning_rate': 5e-05, 'epoch': 0.6176470588235294}
+[default0]:{'loss': 0.0765, 'grad_norm': 0.7167777419090271, 'learning_rate': 5e-05, 'epoch': 0.6470588235294118}
+[default0]:{'loss': 0.0445, 'grad_norm': 0.25108855962753296, 'learning_rate': 5e-05, 'epoch': 0.6764705882352942}
+[default0]:{'loss': 0.0813, 'grad_norm': 0.5512935519218445, 'learning_rate': 5e-05, 'epoch': 0.7058823529411765}
+[default0]:{'loss': 0.0593, 'grad_norm': 0.23240801692008972, 'learning_rate': 5e-05, 'epoch': 0.7352941176470589}
+[default0]:{'loss': 0.0085, 'grad_norm': 0.1227949783205986, 'learning_rate': 5e-05, 'epoch': 0.7647058823529411}
+[default0]:{'loss': 0.0644, 'grad_norm': 0.6954759359359741, 'learning_rate': 5e-05, 'epoch': 0.7941176470588235}
+[default0]:{'loss': 0.083, 'grad_norm': 0.23134109377861023, 'learning_rate': 5e-05, 'epoch': 0.8235294117647058}
+[default0]:{'loss': 0.036, 'grad_norm': 0.3467559516429901, 'learning_rate': 5e-05, 'epoch': 0.8529411764705882}
+[default0]:{'loss': 0.0521, 'grad_norm': 0.22474455833435059, 'learning_rate': 5e-05, 'epoch': 0.8823529411764706}
+[default0]:{'loss': 0.0555, 'grad_norm': 0.27779334783554077, 'learning_rate': 5e-05, 'epoch': 0.9117647058823529}
+[default0]:{'loss': 0.0393, 'grad_norm': 0.30317336320877075, 'learning_rate': 5e-05, 'epoch': 0.9411764705882353}
+[default0]:{'loss': 0.06, 'grad_norm': 0.31419238448143005, 'learning_rate': 5e-05, 'epoch': 0.9705882352941176}
+[default0]:{'loss': 0.1014, 'grad_norm': 0.34065762162208557, 'learning_rate': 5e-05, 'epoch': 1.0}
+[default0]:{'train_runtime': 120.8521, 'train_samples_per_second': 2.251, 'train_steps_per_second': 0.281, 'train_loss': 0.0811995024628499, 'epoch': 1.0}

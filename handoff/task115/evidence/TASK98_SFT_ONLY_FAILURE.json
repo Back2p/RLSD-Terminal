@@ -1,0 +1,16 @@
+{
+  "authorized_stages": [
+    "SFT"
+  ],
+  "claim_id": "TASK115-SFT-d39b5319aa864a0d8a348c5368c6aef4",
+  "claim_sha256": "a1a58ff2c0b2c8c541ec21ebb51489a08a979a87fccaaf8a850fa17e7c35954b",
+  "error_type": "TorchrunNonZeroExit",
+  "resume": false,
+  "retry": false,
+  "run_started_sha256": "502ba9af817155472c19a669f5c232532077e4e6c80ad9973ff9d4acf558a4e4",
+  "schema": "TASK98_SFT_ONLY_FAILURE_V1",
+  "source_commit_sha": "18cd6b7a3053c699c9e78e38ddd374044324c696",
+  "status": "SFT_ONLY_FAILED",
+  "timestamp_utc": "2026-10-21T10:52:11.446153+00:00",
+  "torchrun_returncode": 1
+}
