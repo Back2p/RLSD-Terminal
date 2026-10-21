@@ -34,4 +34,6 @@ Task118 原 claim SHA256：`f4b93df71e0b6780b75fe7de3c311b66d5bf921f3b392cf233e4
 
 ## 当前执行阶段
 
-初始只读快照确认冻结八卡 UUID、NVML index 和 PCI bus 顺序一致；固定 Python 为 `/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python`，运行时报告 vLLM 0.9.2、PyTorch 2.7.0+cu128、Transformers 4.53.0。真实 vLLM CUDA 设备探针和最终 claim 前门禁仍须在服务器上执行并留档。
+服务器固定 Python 3.12.14 下的 Task119 CPU 回归为 14/14，Task118 回归为 24/24；model-free preflight 通过，候选、DEV40 manifest、运行时和资源门禁符合该时点冻结值。
+
+真实 vLLM 0.9.2 设备探针因 CUDA Driver API PCI 身份与 `nvidia-smi` PCI 字符串比较未通过而退出。探针没有完成 capability/TP4 验证，故 Task119 当前为 `PRECLAIM_BLOCKED`。Task119 claim 和 runs 目录均未创建，模型加载 0、生成请求 0，候选仍为 `NOT EVALUATED`。Task118 原 claim 与现场未改动。详见 `TASK119_PRECLAIM_REPORT.md`。

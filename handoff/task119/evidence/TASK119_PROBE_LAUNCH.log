@@ -1,0 +1,12 @@
+{"claim_exists": false, "error": "real vLLM device probe failed with exit code 1", "error_type": "Task119Error", "schema": "TASK119_PRECLAIM_FAILURE_V1", "status": "PRECLAIM_BLOCKED", "time_unix": 1792593734.3205829}
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task119_posthoc_sft_dev40_20261021/source/handoff/task119/runtime/task119_posthoc_eval.py", line 727, in <module>
+    main()
+  File "/mnt/data/ywj/task119_posthoc_sft_dev40_20261021/source/handoff/task119/runtime/task119_posthoc_eval.py", line 699, in main
+    mode_probe()
+  File "/mnt/data/ywj/task119_posthoc_sft_dev40_20261021/source/handoff/task119/runtime/task119_posthoc_eval.py", line 411, in mode_probe
+    probe = _run_real_vllm_probe(mapping)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task119_posthoc_sft_dev40_20261021/source/handoff/task119/runtime/task119_posthoc_eval.py", line 364, in _run_real_vllm_probe
+    raise Task119Error(f"real vLLM device probe failed with exit code {result.returncode}")
+Task119Error: real vLLM device probe failed with exit code 1

@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-`PRECLAIM_PENDING_REAL_VLLM_DEVICE_PROBE`。Task118 保持 `FAILED / ONE_SHOT_CONSUMED`；Task119 尚未创建 claim，模型尚未加载，生成请求为 0，候选模型能力结果仍为 `NOT EVALUATED`。
+`PRECLAIM_BLOCKED`。Task118 保持 `FAILED / ONE_SHOT_CONSUMED`；Task119 没有创建 claim，模型没有加载，生成请求为 0，候选模型能力结果仍为 `NOT EVALUATED`。真实 vLLM 探针在 CUDA Driver API PCI 身份比较处失败，未进入 capability 和 TP4 验证。
 
 不能把 Task118 的模型加载失败记成 0/40，也不能把设备枚举或 CPU 测试当作候选模型成绩。
 
@@ -11,8 +11,10 @@
 - 以 Task118 封存提交 `2791a2227cc308a458177316ac65aa4e549286e8` 为父提交，建立独立 Task119 分支。
 - 新增启动层设备映射：只有冻结 UUID 集合与 PCI/NVML 顺序核对通过，才构造数字格式 `CUDA_VISIBLE_DEVICES`。
 - 新增固定服务器 Python 下真实 vLLM 0.9.2 的模型无关设备探针；探针要求验证 CUDA Driver API UUID/PCI、vLLM 映射与 capability、TP4 子集及 UUID 负向控制。
-- Task119 CPU 设备映射与启动门禁测试 `14/14 PASS`；Task118 既有 CPU 回归 `24/24 PASS`；Python 语法检查和 `git diff --check` 通过。测试使用本机 Python 3.14，不能替代服务器固定 Python 的复跑。
-- 初始服务器资源快照中，八张冻结 GPU 的 UUID/index/PCI 顺序一致、显存为零；候选、Task117 receipt、Task86 manifest 路径存在且 receipt/manifest SHA 匹配。实时门禁仍需在执行前重查。
+- Task119 CPU 映射与启动门禁测试：本机及服务器固定 Python 均 `14/14 PASS`；Task118 回归两环境均 `24/24 PASS`。服务器 self-test、语法及 diff 检查通过。
+- 服务器 model-free preflight 通过，候选树 SHA、manifest SHA、40 槽、映射计划和资源门槛符合冻结值；当时可用磁盘约 712.7 GB，可用内存约 525.3 GB。
+- 真实 vLLM 0.9.2 子进程启动，但在 CUDA Driver API PCI 地址与 `nvidia-smi`/NVML PCI 身份比较处失败。未完成设备 capability/TP4 检查；退出后八卡显存和利用率为零。
+- Task119 claim、正式 probe receipt 和 runs 目录均不存在；模型加载和生成请求均为 0。Task118 仍封存且未改动。
 
 ## 结果
 
@@ -22,7 +24,7 @@
 | DEV40 成功率 | `NOT EVALUATED` |
 | 模型权重加载 | 0（尚未启动正式评估） |
 | 生成请求 | 0 |
-| Claim | 尚未创建 |
+| Claim | 尚未创建；preclaim probe 阻断 |
 
 ## 后续决策门
 

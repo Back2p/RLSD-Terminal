@@ -1,6 +1,6 @@
 # Task119｜GPU 设备映射与 vLLM 探针
 
-状态：`PRECLAIM_PENDING_REAL_PROBE`。本文件先记录 Task118 根因和映射规则；只有生产固定 Python 下的真实 vLLM 0.9.2 探针通过后，才可把设备兼容门记为 PASS。
+状态：`PRECLAIM_BLOCKED`。真实固定 Python/vLLM 0.9.2 探针已运行，但在 CUDA Driver API PCI 地址一致性比较处失败。没有创建 claim；不得把设备兼容门记为通过。
 
 ## 已确认的 Task118 根因
 
@@ -46,4 +46,10 @@ Task119 不改 vLLM、模型、采样、Verifier 或 Task86 evaluator。启动�
 
 ## 实际探针记录
 
-等待部署后填写：探针退出码、vLLM 源码 SHA、驱动读到的 8 个 UUID/PCI 映射、capability 对照、UUID 负向控制、探针退出后的 GPU 资源检查及其证据文件 SHA。
+2026-10-21，服务器 `lh4090-node031`，固定 Python 3.12.14，vLLM 0.9.2。model-free preflight 通过，候选树 SHA 与 DEV40 manifest SHA 符合冻结值，40 槽计划完整，映射计划为 `0,1,2,3,4,5,6,7`。
+
+真实 vLLM 子进程启动后，平台检测为 CUDA，UUID 格式负向控制按预期被拒绝；随后探针报错 `CUDA Driver API PCI identity disagrees with nvidia-smi/NVML` 并以退出码 1 结束。代码执行顺序表明，8 个 CUDA Driver API UUID 在此前已与冻结 UUID 顺序匹配；失败发生于 PCI 比较，因此 vLLM 数字设备映射循环、八卡 capability 对照及 TP4 capability 验证均未执行。
+
+探针未持久化失败前读取到的原始 PCI 地址列表，因此目前不能证明是地址格式差异还是设备映射实质不一致。不得把可能的字符串格式差异写成已确认根因。探针子进程退出后，复核显示 8 卡 `nvidia-smi` 显存均为 0、利用率均为 0，compute-app 列表为空；Task119 claim、runs 目录及正式 probe receipt 均不存在。模型加载数和生成请求数均为 0。
+
+证据位于 `evidence/`；结构化 preflight、映射计划与资源快照保留在受控服务器 Task119 目录。SHA256 见 `SHA256SUMS.txt` 和 `TASK119_PRECLAIM_REPORT.md`。

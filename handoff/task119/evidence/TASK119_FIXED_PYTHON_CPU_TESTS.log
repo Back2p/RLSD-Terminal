@@ -1,0 +1,58 @@
+python=Python 3.12.14
+head=989a09740e64d0cd297e2cedb424700a3d083a2a
+branch=codex/task119-vllm-gpu-device-map-20261021
+--- task119 tests ---
+test_parses_nvidia_smi_csv_without_units (test_task119_device_mapping.NvidiaInventoryParsingTests.test_parses_nvidia_smi_csv_without_units) ... ok
+test_rejects_invalid_pci_address (test_task119_device_mapping.NvidiaInventoryParsingTests.test_rejects_invalid_pci_address) ... ok
+test_rejects_missing_inventory_columns (test_task119_device_mapping.NvidiaInventoryParsingTests.test_rejects_missing_inventory_columns) ... ok
+test_claim_hash_matches_exclusive_json_serialization (test_task119_device_mapping.Task119GateTests.test_claim_hash_matches_exclusive_json_serialization) ... ok
+test_deployment_bundle_binds_exact_runtime_sources (test_task119_device_mapping.Task119GateTests.test_deployment_bundle_binds_exact_runtime_sources) ... ok
+test_launch_refuses_to_change_device_map_after_torch_import (test_task119_device_mapping.Task119GateTests.test_launch_refuses_to_change_device_map_after_torch_import) ... ok
+test_source_binds_real_probe_and_frozen_core_without_launching (test_task119_device_mapping.Task119GateTests.test_source_binds_real_probe_and_frozen_core_without_launching) ... ok
+test_task119_has_fresh_claim_schema_and_distinct_paths (test_task119_device_mapping.Task119GateTests.test_task119_has_fresh_claim_schema_and_distinct_paths) ... ok
+test_maps_authorized_uuids_to_numeric_cuda_ordinals (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_maps_authorized_uuids_to_numeric_cuda_ordinals) ... ok
+test_preserves_frozen_uuid_order_when_inventory_arrives_reordered (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_preserves_frozen_uuid_order_when_inventory_arrives_reordered) ... ok
+test_rejects_duplicate_pci_bus_id (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_duplicate_pci_bus_id) ... ok
+test_rejects_duplicate_physical_identity (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_duplicate_physical_identity) ... ok
+test_rejects_missing_or_extra_gpu (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_missing_or_extra_gpu) ... ok
+test_rejects_nvml_index_that_disagrees_with_pci_order (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_nvml_index_that_disagrees_with_pci_order) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.019s
+
+OK
+--- task118 regression ---
+test_accepted_historical_m0_m2_m3_pairings_pass_as_a_set (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_accepted_historical_m0_m2_m3_pairings_pass_as_a_set) ... ok
+test_claim_like_json_creation_is_exclusive (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_claim_like_json_creation_is_exclusive) ... ok
+test_completed_summary_matches_verifier_rewards (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_completed_summary_matches_verifier_rewards) ... ok
+test_completed_summary_rejects_mismatched_counts_and_nan (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_completed_summary_rejects_mismatched_counts_and_nan) ... ok
+test_completed_summary_rejects_request_budget_overflow (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_completed_summary_rejects_request_budget_overflow) ... ok
+test_cuda_visibility_gate_keeps_preflight_cpu_only_and_launch_gpu_ready (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_cuda_visibility_gate_keeps_preflight_cpu_only_and_launch_gpu_ready) ... ok
+test_exact_40_slot_grid_is_unique_and_ordered (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_exact_40_slot_grid_is_unique_and_ordered) ... ok
+test_fixed_interpreter_check_accepts_samefile_symlink_but_not_wrong_path (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_fixed_interpreter_check_accepts_samefile_symlink_but_not_wrong_path) ... ok
+test_historical_harness_binding_accepts_only_known_task86_field_names (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_harness_binding_accepts_only_known_task86_field_names) ... ok
+test_historical_m3_harness_can_be_proven_from_preflight_and_claim (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_m3_harness_can_be_proven_from_preflight_and_claim) ... ok
+test_historical_m3_harness_rejects_embedded_conflict (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_m3_harness_rejects_embedded_conflict) ... ok
+test_historical_m3_harness_rejects_preflight_file_hash_mismatch (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_m3_harness_rejects_preflight_file_hash_mismatch) ... ok
+test_historical_m3_harness_rejects_sidecar_mismatch (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_m3_harness_rejects_sidecar_mismatch) ... ok
+test_historical_trajectory_rows_reject_duplicate_or_missing_slot (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_trajectory_rows_reject_duplicate_or_missing_slot) ... ok
+test_historical_trajectory_rows_reject_nonbinary_reward (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_trajectory_rows_reject_nonbinary_reward) ... ok
+test_historical_trajectory_rows_reject_wrong_file_hash (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_trajectory_rows_reject_wrong_file_hash) ... ok
+test_historical_trajectory_rows_require_exact_key_order (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_historical_trajectory_rows_require_exact_key_order) ... ok
+test_inventory_is_deterministic_and_hashes_contents (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_inventory_is_deterministic_and_hashes_contents) ... ok
+test_inventory_rejects_symlinked_model_root (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_inventory_rejects_symlinked_model_root) ... ok
+test_pair_counts_name_m3_only_cell_correctly (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_pair_counts_name_m3_only_cell_correctly) ... ok
+test_pair_counts_preserve_all_four_cells (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_pair_counts_preserve_all_four_cells) ... ok
+test_pair_counts_reject_different_slot_sets (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_pair_counts_reject_different_slot_sets) ... ok
+test_sha256_helper_accepts_module_style_string_paths (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_sha256_helper_accepts_module_style_string_paths) ... ok
+test_transition_rows_use_explicit_comparator_candidate_columns (test_task118_posthoc_eval_cpu.Task118IdentityAndPairingTests.test_transition_rows_use_explicit_comparator_candidate_columns) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.007s
+
+OK
+--- self-test ---
+{"checks": 2, "status": "TASK119_CPU_SELF_TEST_PASS"}
+--- py_compile ---
+--- diff check ---
+PASS

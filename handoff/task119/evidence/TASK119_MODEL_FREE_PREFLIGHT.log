@@ -1,0 +1,23 @@
+INFO 10-21 14:40:06 [__init__.py:244] Automatically detected platform cuda.
+{
+  "candidate_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "claim_created": false,
+  "disk_free_bytes": 712726728704,
+  "generation_requests": 0,
+  "gpu_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "gpus": 8,
+  "manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "model_loads": 0,
+  "ram_available_bytes": 525335502848,
+  "slots": 40,
+  "status": "PRECLAIM_PASS_NO_MODEL_LOAD_NO_GENERATION"
+}
