@@ -24,15 +24,17 @@ Task119 探针将 CUDA Driver API 与 NVML 返回的 PCI Bus ID 做大小写折�
 - 失败探针仍将八张卡的逐卡证据写入独立 JSON；无模型加载、生成或 claim。
 - Task120 分支、基线提交和 deployment runtime SHA 绑定。
 
-Task120 本地 CPU 测试：24/24 PASS；Task119 回归 14/14 PASS；Task118 回归 24/24 PASS。完整日志分别见 `evidence/TASK120_CPU_TESTS.log`、`evidence/TASK119_REGRESSION_TESTS.log`、`evidence/TASK118_REGRESSION_TESTS.log`。此结果不证明服务器 GPU、真实 vLLM 或 DEV40 已通过。
+Task120 本地 CPU 测试：26/26 PASS；Task119 回归 14/14 PASS；Task118 回归 24/24 PASS。最新 Task120 日志见 `evidence/TASK120_CPU_TESTS_REVISION_03.log`，Task119/118 回归日志见 `evidence/TASK119_REGRESSION_REVISION_02.log` 与 `evidence/TASK118_REGRESSION_REVISION_02.log`；早期日志保留为历史测试快照。此结果不证明服务器 GPU 或 DEV40 已通过。
 
 ## 真实服务器探针状态
 
-状态：`PENDING_SERVER_PROBE`。
+真实固定服务器 Python、vLLM 0.9.2 探针已运行一次。子进程返回码为 0，原始 stdout 中的机器结果显示八张 GPU 的 UUID 与完整 PCI 四元组一致，numeric mapping、八卡 capability、PyTorch/vLLM capability 对照、TP4 子集及 UUID 字符串负控制均通过；没有模型加载、生成请求或 Claim。
 
-只有使用冻结服务器 Python 与 vLLM 0.9.2，在同一新鲜 Task120 根目录中完成真实探针，并确认八张 GPU UUID、四字段 PCI 身份、数值映射、capability、PyTorch/vLLM 对照、TP4 子集、UUID 负控制以及探针后资源释放，才可进入 claim 前评估门禁。
+第一次父 runner 误将该次执行标成 preclaim failure：vLLM 在 JSON 前向 stdout 写入了 platform auto-detection INFO 行，而父层当时仅接受纯 JSON。原始 stdout/stderr、父回执和 `TASK120_PRECLAIM_FAILURE.json` 均保留在服务器 `status/`，未覆盖。
 
-探针不加载 Qwen3-8B，不调用生成 API。失败时必须保留 `TASK120_DEVICE_PROBE.json` 和原始 stdout/stderr，并停止在 `PRECLAIM_BLOCKED`。
+为避免重跑真实探针，Task120 新版 runner 使用独立 `status/revision_02/`，仅离线解析并重新验证已捕获的子进程输出、原始父回执、源码与映射哈希，并重新检查当前资源。该恢复路径不调用 CUDA Driver/vLLM，不重跑探针；若任何原始证据、TTL、模型/评估器/资源门禁不匹配，仍停止且不创建 claim。
+
+探针本身不加载 Qwen3-8B，不调用生成 API。当前 GPU 探针子进程已退出，探针后的快照显示八卡显存为 0 且无 compute PID。只有离线证据重整和新版 fresh preflight 全通过，才允许进入唯一 DEV40 claim 门禁。
 
 ## 评估边界
 

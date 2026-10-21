@@ -1,0 +1,26 @@
+# Task120 首次设备探针输出解析问题与证据重整
+
+## 事实状态
+
+Task120 第一次服务器 preflight 通过，随后只运行了一次真实设备探针子进程。子进程退出码为 0，vLLM 0.9.2 输出了 `PASS_NO_MODEL_LOAD_NO_GENERATION`。八张 GPU 均完成 CUDA Driver 与 NVML 的 UUID/PCI 身份对照；CUDA Driver PCI 字符串使用四位 domain，NVML 使用八位 domain，但双方数值元组一致。实际 vLLM numeric mapping、八卡 capability、PyTorch capability 对照、TP4 四卡子集和 UUID parser 负控均通过。模型加载、生成请求及 claim 均为 0。
+
+第一次父 runner 将状态误判为 `PRECLAIM_BLOCKED`，原因是 stdout 第 1 行为 vLLM 的平台自动检测 INFO 文本，随后才是有效 JSON；父 runner 对整个 stdout 直接调用 `json.loads()`。父 receipt 的 `probe_process_exit_code` 为 0，并保存了 stdout/stderr SHA、原始 probe JSON 解析错误、探针后八卡显存为 0、无 compute PID 的资源快照。原始 stdout、stderr、父 receipt、首版 preflight 和失败标记全部保存在服务器 `status/`。
+
+## 修复边界
+
+没有再次运行真实探针，没有覆盖或改写第一次的日志、receipt、preflight 或失败记录。新版 runner：
+
+1. 使用独立的 `status/revision_02/` 和新的 claim 路径；初版 `status/` 只读保留。
+2. 仅离线解析第一次已捕获的 stdout，在日志前缀后提取带正确 schema 的 JSON 对象。
+3. 交叉核对首版 preflight、父 receipt、原始 stdout/stderr 摘要、Task120 首版 Git blob、probe/map 源码身份及 mapping plan。
+4. 重验八卡逐项 raw UUID/PCI、四字段数值 tuple、vLLM numeric ordinal、capability 与 TP4 结果；核验 child exit code 和 no-model/no-generation/no-claim。
+5. 重验探针后快照，并在离线重整时读取一次当前资源快照；不调用 CUDA Driver API、不导入 vLLM、不加载模型。
+6. 将新验证结果写入 revision_02 的独立证据文件，并保留对初版原始文件的路径和 SHA 引用。
+
+如果离线重整、TTL、任一原始证据摘要、当前资源、候选身份或评估器门禁失败，仍然停止在 preclaim，不创建 Claim。不能把本次父 runner 解析失败隐去；最终报告会同时列明“子探针通过”和“初版编排解析缺陷”。
+
+## 探针后门禁
+
+当前尚无 DEV40 Claim，候选模型也未加载。新版 CPU 测试及服务器固定 Python 回归通过后，必须在 revision_02 做一次新的 model-free preflight，再离线重整捕获证据。完成后还需在启动前立即重新检查八卡独占、内存、磁盘、模型/Verifier/DEV40 身份和所有新输出路径。仅这些条件全部通过时，才进入 Task120 已授权的唯一 DEV40 评估。
+
+本修订版本地 CPU 测试为 26/26 PASS；Task119 和 Task118 回归分别为 14/14、24/24 PASS。最新 Task120 测试日志为 `evidence/TASK120_CPU_TESTS_REVISION_03.log`，Task119/118 回归日志为各自的 `REVISION_02.log`。这些测试没有访问 GPU、真实 vLLM 或 Task120 服务器原始 stdout。

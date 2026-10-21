@@ -198,72 +198,25 @@ class Task120GateTests(unittest.TestCase):
         self.assertEqual(deployment["base_commit"], runner.EXPECTED_BASE_COMMIT)
         self.assertEqual(deployment["branch"], runner.EXPECTED_BRANCH)
 
-    def test_probe_failure_receipt_is_persisted_with_all_device_rows(self):
+    def test_extracts_captured_probe_after_vllm_startup_info(self):
         import json
-        import tempfile
-        from unittest.mock import patch
-
-        uuids = list(device_map.EXPECTED_GPU_UUIDS)
-        devices = [
-            {
-                "cuda_logical_ordinal": i,
-                "cuda_uuid_raw": uuids[i],
-                "nvml_uuid_raw": uuids[i],
-                "uuid_match": True,
-                "cuda_pci_bus_id_raw": f"0000:{i + 1:02x}:00.0",
-                "nvml_pci_bus_id_raw": f"00000000:{i + 1:02x}:00.0",
-                "cuda_pci_numeric": [0, i + 1, 0, 0],
-                "nvml_pci_numeric": [0, i + 1, 0, 0],
-                "pci_match_all_four_fields": True,
-                "pci_parse_errors": {},
-                "identity_match": i != 3,
-            }
-            for i in range(8)
-        ]
-        failed_probe = {
+        record = {
             "schema": "TASK120_REAL_VLLM_DEVICE_PROBE_V1",
-            "status": "FAILED_PRECLAIM",
-            "device_identity_checks": devices,
-            "cuda_driver_devices": [{"cuda_logical_ordinal": i} for i in range(8)],
-            "nvml_devices": [{"index": i, "uuid": uuids[i]} for i in range(8)],
-            "model_loads": 0,
-            "generation_requests": 0,
-            "claim_created": False,
+            "status": "PASS_NO_MODEL_LOAD_NO_GENERATION",
+            "device_identity_checks": [{"identity_match": True} for _ in range(8)],
         }
-        before = {"compute_pids": [], "gpus": [{"uuid": u, "memory_used_mib": 0} for u in uuids]}
-        after = {"compute_pids": [], "gpus": [{"uuid": u, "memory_used_mib": 0} for u in uuids]}
+        stdout = "INFO vLLM platform auto-detected cuda\n" + json.dumps(record, indent=2)
+        self.assertEqual(runner._extract_captured_probe_record(stdout), record)
 
-        class FakeBase:
-            def _load_harness(self):
-                return object()
+    def test_captured_probe_parser_rejects_missing_task120_record(self):
+        with self.assertRaisesRegex(runner.Task120Error, "contains no Task120 real-device probe JSON"):
+            runner._extract_captured_probe_record('{"schema":"OTHER"}')
 
-            @staticmethod
-            def write_exclusive_json(path, value):
-                return runner._exclusive_write_json(path, value)
-
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            preflight_path = root / "preflight.json"
-            preflight_path.write_text("{}\n")
-            probe_path = root / "TASK120_DEVICE_PROBE.json"
-            with (
-                patch.dict("os.environ", {"CUDA_VISIBLE_DEVICES": ""}),
-                patch.object(runner, "PREFLIGHT_PATH", preflight_path),
-                patch.object(runner, "PROBE_PATH", probe_path),
-                patch.object(runner, "_load_base_module", return_value=FakeBase()),
-                patch.object(runner, "_check_preflight_freshness", return_value=({"task120_source_commit": "a" * 40}, {"cuda_visible_devices": "0,1,2,3,4,5,6,7"}, {})),
-                patch.object(runner, "_resource_snapshot", side_effect=[before, after]),
-                patch.object(runner, "_run_real_vllm_probe", return_value=(failed_probe, 1)),
-            ):
-                with self.assertRaisesRegex(runner.Task120Error, "probe failed"):
-                    runner.mode_probe()
-            saved = json.loads(probe_path.read_text())
-            self.assertEqual(len(saved["device_identity_checks"]), 8)
-            self.assertFalse(saved["device_identity_checks"][3]["identity_match"])
-            self.assertEqual(len(saved["cuda_driver_devices"]), 8)
-            self.assertEqual(len(saved["nvml_devices"]), 8)
-            self.assertFalse(saved["claim_created"])
-            self.assertIn("probe_record_sha256", saved)
+    def test_reconciliation_uses_separate_status_namespace_and_never_reuses_claim(self):
+        self.assertNotEqual(runner.STATUS_ROOT, runner.INITIAL_STATUS_ROOT)
+        self.assertEqual(runner.STATUS_ROOT.name, "revision_02")
+        self.assertIn("revision_02", str(runner.CLAIM_PATH))
+        self.assertIn("TASK120_DEVICE_PROBE.json", str(runner.PROBE_PATH))
 
 
 if __name__ == "__main__":

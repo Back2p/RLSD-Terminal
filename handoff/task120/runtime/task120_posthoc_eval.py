@@ -30,7 +30,8 @@ TASK118_SCRIPT = REPOSITORY_ROOT / "handoff/task118/runtime/task118_posthoc_eval
 PROBE_SCRIPT = Path(__file__).with_name("task120_vllm_device_probe.py").resolve()
 DEPLOYMENT_PATH = Path(__file__).with_name("TASK120_DEPLOYMENT.json").resolve()
 TASK120_ROOT = Path("/mnt/data/ywj/task120_posthoc_sft_dev40_20261021")
-STATUS_ROOT = TASK120_ROOT / "status"
+INITIAL_STATUS_ROOT = TASK120_ROOT / "status"
+STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_02"
 RUNS_ROOT = TASK120_ROOT / "runs"
 RUN_ROOT = RUNS_ROOT / "M2_POSTHOC_CANDIDATE"
 PREFLIGHT_PATH = STATUS_ROOT / "TASK120_PREFLIGHT.json"
@@ -62,6 +63,13 @@ CLAIM_SCHEMA = "TASK120_DEV40_EVAL_CLAIM_V1"
 FAILURE_SCHEMA = "TASK120_EVAL_FAILURE_V1"
 COMPLETION_SCHEMA = "TASK120_POSTHOC_DEV40_EVAL_RECEIPT_V1"
 PREFLIGHT_TTL_SECONDS = 1800
+INITIAL_TASK120_COMMIT = "7bbfeabdcb7e9f532ee3c621a520a619a6dc2d77"
+INITIAL_PREFLIGHT_PATH = INITIAL_STATUS_ROOT / "TASK120_PREFLIGHT.json"
+INITIAL_GPU_MAP_PATH = INITIAL_STATUS_ROOT / "TASK120_GPU_INDEX_MAP.json"
+INITIAL_PROBE_PARENT_PATH = INITIAL_STATUS_ROOT / "TASK120_DEVICE_PROBE.json"
+INITIAL_PROBE_STDOUT_PATH = INITIAL_STATUS_ROOT / "TASK120_DEVICE_PROBE.stdout.log"
+INITIAL_PROBE_STDERR_PATH = INITIAL_STATUS_ROOT / "TASK120_DEVICE_PROBE.stderr.log"
+INITIAL_PRECLAIM_FAILURE_PATH = INITIAL_STATUS_ROOT / "TASK120_PRECLAIM_FAILURE.json"
 
 _base = None
 
@@ -338,74 +346,193 @@ def _check_preflight_freshness(base) -> tuple[dict[str, Any], dict[str, Any], di
     return preflight, saved_map, resources
 
 
-def _run_real_vllm_probe(mapping: dict[str, Any]) -> tuple[dict[str, Any], int]:
-    if PROBE_PATH.exists() or PROBE_STDOUT_PATH.exists() or PROBE_STDERR_PATH.exists():
-        raise Task120Error("Task120 vLLM probe evidence already exists; refusing overwrite/retry")
-    if "torch" in sys.modules or "vllm" in sys.modules:
-        raise Task120Error("parent process imported torch/vLLM before numeric device mapping")
-    env = {
-        key: os.environ[key]
-        for key in ("PATH", "HOME", "LD_LIBRARY_PATH", "PYTHONPATH", "VIRTUAL_ENV", "CUDA_HOME", "CUDA_PATH")
-        if key in os.environ
-    }
-    env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-    env["CUDA_VISIBLE_DEVICES"] = mapping["cuda_visible_devices"]
+def _extract_captured_probe_record(stdout: str) -> dict[str, Any]:
+    """Find the probe JSON object after harmless startup text in stdout."""
+    decoder = json.JSONDecoder()
+    for offset, char in enumerate(stdout):
+        if char != "{":
+            continue
+        try:
+            value, _ = decoder.raw_decode(stdout[offset:])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict) and value.get("schema") == "TASK120_REAL_VLLM_DEVICE_PROBE_V1":
+            return value
+    raise Task120Error("captured stdout contains no Task120 real-device probe JSON")
+
+
+def _git_blob_sha(commit: str, relative_path: str) -> str:
     try:
         result = subprocess.run(
-            [FIXED_PYTHON, str(PROBE_SCRIPT)],
-            cwd=str(PROBE_SCRIPT.parent), env=env,
-            capture_output=True, text=True, timeout=180,
+            ["git", "show", f"{commit}:{relative_path}"], cwd=REPOSITORY_ROOT,
+            check=True, capture_output=True, timeout=20,
         )
-        stdout, stderr, returncode = result.stdout, result.stderr, result.returncode
-    except subprocess.TimeoutExpired as exc:
-        stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
-        stdout += "\n[TASK120 probe subprocess timed out]\n"
-        returncode = 124
     except (OSError, subprocess.SubprocessError) as exc:
-        stdout = json.dumps({
-            "schema": "TASK120_REAL_VLLM_DEVICE_PROBE_V1",
-            "status": "FAILED_PRECLAIM",
-            "error_type": type(exc).__name__,
-            "error": str(exc),
-            "cuda_driver_devices": [],
-            "nvml_devices": [],
-            "device_identity_checks": [],
-            "model_loads": 0,
-            "generation_requests": 0,
-            "claim_created": False,
-        }, sort_keys=True)
-        stderr = ""
-        returncode = 125
-    _exclusive_text(PROBE_STDOUT_PATH, stdout)
-    _exclusive_text(PROBE_STDERR_PATH, stderr)
-    try:
-        probe = json.loads(stdout)
-        if not isinstance(probe, dict):
-            raise ValueError("probe JSON root must be an object")
-    except (json.JSONDecodeError, ValueError) as exc:
-        probe = {
-            "schema": "TASK120_REAL_VLLM_DEVICE_PROBE_V1",
-            "status": "FAILED_PRECLAIM",
-            "error_type": type(exc).__name__,
-            "error": "real vLLM probe did not return a JSON evidence object",
-            "stdout_sha256": hashlib.sha256(stdout.encode()).hexdigest(),
-            "cuda_driver_devices": [],
-            "nvml_devices": [],
-            "device_identity_checks": [],
-            "model_loads": 0,
-            "generation_requests": 0,
-            "claim_created": False,
-        }
-    probe["probe_process_exit_code"] = returncode
-    probe["probe_parent_pid"] = os.getpid()
-    probe["probe_completed_unix"] = time.time()
-    probe["probe_source_sha256"] = sha256_file(PROBE_SCRIPT)
-    probe["device_map_source_sha256"] = sha256_file(Path(__file__).with_name("task120_gpu_device_map.py"))
-    probe["mapping_plan_sha256"] = canonical_sha(mapping)
-    probe["stdout_log_sha256"] = sha256_file(PROBE_STDOUT_PATH)
-    probe["stderr_log_sha256"] = sha256_file(PROBE_STDERR_PATH)
-    return probe, returncode
+        raise Task120Error(f"cannot verify original Task120 source blob: {relative_path}") from exc
+    return hashlib.sha256(result.stdout).hexdigest()
+
+
+def _reconcile_captured_probe(mapping: dict[str, Any], current_preflight: dict[str, Any]) -> dict[str, Any]:
+    """Validate the one already-run probe from immutable captured output; do not call GPU APIs."""
+    required = (
+        INITIAL_PREFLIGHT_PATH, INITIAL_GPU_MAP_PATH, INITIAL_PROBE_PARENT_PATH,
+        INITIAL_PROBE_STDOUT_PATH, INITIAL_PROBE_STDERR_PATH, INITIAL_PRECLAIM_FAILURE_PATH,
+    )
+    for path in required:
+        if not path.is_file() or path.is_symlink():
+            raise Task120Error(f"captured one-shot probe evidence missing or unsafe: {path.name}")
+    original_preflight = json.loads(INITIAL_PREFLIGHT_PATH.read_text(encoding="utf-8"))
+    original_mapping = json.loads(INITIAL_GPU_MAP_PATH.read_text(encoding="utf-8"))
+    parent = json.loads(INITIAL_PROBE_PARENT_PATH.read_text(encoding="utf-8"))
+    previous_failure = json.loads(INITIAL_PRECLAIM_FAILURE_PATH.read_text(encoding="utf-8"))
+    stdout_bytes = INITIAL_PROBE_STDOUT_PATH.read_bytes()
+    stderr_bytes = INITIAL_PROBE_STDERR_PATH.read_bytes()
+    stdout = stdout_bytes.decode("utf-8", errors="replace")
+
+    if (original_preflight.get("status") != "PRECLAIM_PASS_NO_MODEL_LOAD_NO_GENERATION"
+            or original_preflight.get("task120_source_commit") != INITIAL_TASK120_COMMIT
+            or original_preflight.get("task120_branch") != EXPECTED_BRANCH
+            or original_preflight.get("task120_device_map_sha256") != sha256_file(Path(__file__).with_name("task120_gpu_device_map.py"))
+            or original_preflight.get("task120_probe_sha256") != sha256_file(PROBE_SCRIPT)
+            or original_preflight.get("task120_runner_sha256") != _git_blob_sha(INITIAL_TASK120_COMMIT, "handoff/task120/runtime/task120_posthoc_eval.py")
+            or original_preflight.get("task120_deployment_sha256") != _git_blob_sha(INITIAL_TASK120_COMMIT, "handoff/task120/runtime/TASK120_DEPLOYMENT.json")):
+        raise Task120Error("original preflight does not bind the frozen one-shot probe source")
+    if (previous_failure.get("status") != "PRECLAIM_BLOCKED"
+            or previous_failure.get("claim_exists") is not False
+            or parent.get("status") != "FAILED_PRECLAIM"
+            or parent.get("error_type") != "JSONDecodeError"
+            or parent.get("probe_process_exit_code") != 0
+            or parent.get("probe_child_exited") is not True):
+        raise Task120Error("original parent failure is not the expected stdout-JSON parsing defect")
+    if (parent.get("source_commit") != INITIAL_TASK120_COMMIT
+            or parent.get("preflight_sha256") != sha256_file(INITIAL_PREFLIGHT_PATH)
+            or parent.get("probe_source_sha256") != sha256_file(PROBE_SCRIPT)
+            or parent.get("device_map_source_sha256") != sha256_file(Path(__file__).with_name("task120_gpu_device_map.py"))
+            or parent.get("stdout_log_sha256") != hashlib.sha256(stdout_bytes).hexdigest()
+            or parent.get("stdout_sha256") != hashlib.sha256(stdout_bytes).hexdigest()
+            or parent.get("stderr_log_sha256") != hashlib.sha256(stderr_bytes).hexdigest()
+            or parent.get("mapping_plan_sha256") != canonical_sha(original_mapping)):
+        raise Task120Error("original probe parent receipt does not match the preserved logs and preflight")
+    parent_body = {key: value for key, value in parent.items() if key != "probe_record_sha256"}
+    if canonical_sha(parent_body) != parent.get("probe_record_sha256"):
+        raise Task120Error("original probe parent receipt content digest mismatch")
+    if parent.get("probe_process_exit_code") != 0 or not 0 <= time.time() - float(parent.get("probe_completed_unix", 0)) <= PREFLIGHT_TTL_SECONDS:
+        raise Task120Error("the captured probe is not a recent, normally exited one-shot execution")
+    if (parent.get("post_probe_compute_processes") != 0
+            or parent.get("resources_after_probe", {}).get("compute_pids")
+            or tuple(row.get("uuid") for row in parent.get("resources_after_probe", {}).get("gpus", [])) != EXPECTED_GPU_UUIDS
+            or any(int(row.get("memory_used_mib", -1)) != 0 for row in parent.get("resources_after_probe", {}).get("gpus", []))
+            or canonical_sha(parent.get("resources_after_probe")) != parent.get("resources_after_probe_sha256")):
+        raise Task120Error("preserved post-probe resource evidence is not clean")
+
+    child = _extract_captured_probe_record(stdout)
+    if (child.get("status") != "PASS_NO_MODEL_LOAD_NO_GENERATION"
+            or child.get("python_executable") != FIXED_PYTHON
+            or child.get("vllm_version") != "0.9.2"
+            or child.get("cuda_device_order") != "PCI_BUS_ID"
+            or child.get("cuda_visible_devices") != original_mapping.get("cuda_visible_devices")
+            or child.get("authorized_gpu_uuid_order") != list(EXPECTED_GPU_UUIDS)
+            or child.get("model_loads") != 0 or child.get("generation_requests") != 0
+            or child.get("claim_created") is not False):
+        raise Task120Error("captured child probe did not pass its frozen no-model/no-generation contract")
+    if (child.get("gpu_mapping_plan") != original_mapping
+            or canonical_sha(child.get("gpu_mapping_plan")) != parent.get("mapping_plan_sha256")):
+        raise Task120Error("captured child numeric GPU mapping differs from its preflight binding")
+    checks = child.get("device_identity_checks", [])
+    cuda_rows = child.get("cuda_driver_devices", [])
+    nvml_rows = child.get("nvml_devices", [])
+    if len(checks) != 8 or len(cuda_rows) != 8 or len(nvml_rows) != 8:
+        raise Task120Error("captured probe does not contain exactly eight CUDA, NVML and comparison rows")
+    for ordinal, expected_uuid in enumerate(EXPECTED_GPU_UUIDS):
+        row = checks[ordinal]
+        cuda_pci = parse_pci_bus_id(str(row.get("cuda_pci_bus_id_raw")))
+        nvml_pci = parse_pci_bus_id(str(row.get("nvml_pci_bus_id_raw")))
+        if (row.get("cuda_logical_ordinal") != ordinal
+                or row.get("expected_authorized_uuid") != expected_uuid
+                or str(row.get("cuda_uuid_raw", "")).casefold() != expected_uuid.casefold()
+                or str(row.get("nvml_uuid_raw", "")).casefold() != expected_uuid.casefold()
+                or row.get("cuda_pci_numeric") != list(cuda_pci)
+                or row.get("nvml_pci_numeric") != list(nvml_pci)
+                or cuda_pci != nvml_pci
+                or row.get("pci_match_all_four_fields") is not True
+                or row.get("identity_match") is not True):
+            raise Task120Error(f"captured probe identity check failed at logical device {ordinal}")
+    rebuilt_mapping = build_verified_index_map(nvml_rows)
+    if rebuilt_mapping != original_mapping:
+        raise Task120Error("captured NVML inventory does not reproduce the frozen numeric device map")
+
+    devices = child.get("devices", [])
+    if len(devices) != 8 or child.get("cuda_logical_device_count") != 8:
+        raise Task120Error("captured probe did not query all eight CUDA devices")
+    for ordinal, row in enumerate(devices):
+        expected_index = int(original_mapping["visible_device_indices"][ordinal])
+        if (row.get("cuda_logical_ordinal") != ordinal
+                or row.get("vllm_physical_device_id") != expected_index
+                or row.get("vllm_cuda_capability") != row.get("torch_cuda_capability")
+                or row.get("identity_match") is not True):
+            raise Task120Error(f"captured vLLM mapping/capability check failed at device {ordinal}")
+    if (child.get("negative_uuid_parser_control", {}).get("status") != "EXPECTED_REJECTION"
+            or child.get("negative_uuid_parser_control", {}).get("input") != EXPECTED_GPU_UUIDS[0]
+            or child.get("negative_uuid_parser_control", {}).get("error_type") != "ValueError"
+            or child.get("tp4_first_four_devices_resolved") is not True
+            or len(child.get("tp4_device_checks", [])) != 4
+            or any(row.get("cuda_logical_ordinal") != ordinal
+                   or row.get("identity_match") is not True
+                   or row.get("vllm_physical_device_id") != int(original_mapping["visible_device_indices"][ordinal])
+                   or row.get("vllm_cuda_capability") != row.get("torch_cuda_capability")
+                   for ordinal, row in enumerate(child["tp4_device_checks"]))):
+        raise Task120Error("captured probe lacks successful UUID negative control or TP4 checks")
+    for source_key, hash_key in (("vllm_mapping_source", "vllm_mapping_source_sha256"),
+                                 ("vllm_capability_source", "vllm_capability_source_sha256")):
+        source = Path(str(child.get(source_key, "")))
+        if (not source.is_file() or "site-packages/vllm/" not in str(source)
+                or sha256_file(source) != child.get(hash_key)):
+            raise Task120Error(f"captured vLLM source identity failed: {source_key}")
+
+    current_map = resolve_gpu_index_map()
+    if current_map != mapping or current_preflight.get("gpu_mapping_plan") != mapping:
+        raise Task120Error("live device map changed after the captured probe")
+    base = _load_base_module()
+    harness = base._load_harness()
+    current_resources = _resource_snapshot(base, harness)
+    if tuple(row["uuid"] for row in current_resources["gpus"]) != EXPECTED_GPU_UUIDS:
+        raise Task120Error("GPU identity differs during offline probe reconciliation")
+
+    proof = dict(child)
+    proof.update({
+        "probe_process_exit_code": parent["probe_process_exit_code"],
+        "probe_parent_pid": parent["probe_parent_pid"],
+        "probe_completed_unix": parent["probe_completed_unix"],
+        "probe_source_sha256": parent["probe_source_sha256"],
+        "device_map_source_sha256": parent["device_map_source_sha256"],
+        "mapping_plan_sha256": parent["mapping_plan_sha256"],
+        "stdout_log_sha256": parent["stdout_log_sha256"],
+        "stderr_log_sha256": parent["stderr_log_sha256"],
+        "probe_child_exited": True,
+        "post_probe_compute_processes": 0,
+        "resources_before_probe_sha256": parent.get("resources_before_probe_sha256"),
+        "resources_after_probe": parent.get("resources_after_probe"),
+        "resources_after_probe_sha256": parent.get("resources_after_probe_sha256"),
+        "resources_at_reconciliation": current_resources,
+        "resources_at_reconciliation_sha256": canonical_sha(current_resources),
+        "original_preflight_sha256": sha256_file(INITIAL_PREFLIGHT_PATH),
+        "original_parent_receipt_sha256": sha256_file(INITIAL_PROBE_PARENT_PATH),
+        "original_stdout_path": str(INITIAL_PROBE_STDOUT_PATH),
+        "original_stderr_path": str(INITIAL_PROBE_STDERR_PATH),
+        "original_source_commit": INITIAL_TASK120_COMMIT,
+        "preflight_sha256": sha256_file(PREFLIGHT_PATH),
+        "source_commit": current_preflight["task120_source_commit"],
+        "evidence_reconciliation": {
+            "status": "VALIDATED_CAPTURED_REAL_PROBE_NO_RERUN",
+            "reason": "vLLM startup INFO line preceded the child JSON; the parent initially required pure JSON stdout",
+            "method": "offline parse and revalidation of the preserved child stdout, parent receipt, source hashes, and resource snapshots",
+            "probe_rerun": False,
+            "original_premodel_failure_preserved": True,
+        },
+    })
+    proof["probe_record_sha256"] = canonical_sha(proof)
+    base.write_exclusive_json(PROBE_PATH, proof)
+    return proof
 
 
 def _exclusive_write_json(path: Path, value: dict[str, Any]) -> str:
@@ -413,52 +540,13 @@ def _exclusive_write_json(path: Path, value: dict[str, Any]) -> str:
     return _exclusive_text(path, raw)
 
 
-def mode_probe() -> None:
+def mode_reconcile_probe() -> None:
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
-        raise Task120Error("probe launcher must start with CUDA hidden; only the child receives numeric CVD")
+        raise Task120Error("offline probe reconciliation requires CUDA_VISIBLE_DEVICES to be empty")
     os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
     base = _load_base_module()
     preflight, mapping, _ = _check_preflight_freshness(base)
-    harness = base._load_harness()
-    before = _resource_snapshot(base, harness)
-    if before.get("compute_pids"):
-        raise Task120Error("compute process detected before the vLLM probe")
-    probe, probe_returncode = _run_real_vllm_probe(mapping)
-    after = None
-    post_probe_error = None
-    try:
-        after = _resource_snapshot(base, harness)
-    except Exception as exc:
-        post_probe_error = f"{type(exc).__name__}: {exc}"
-    probe["resources_before_probe_sha256"] = canonical_sha(before)
-    probe["resources_after_probe"] = after
-    probe["resources_after_probe_sha256"] = canonical_sha(after) if after is not None else None
-    probe["probe_child_exited"] = True
-    probe["post_probe_compute_processes"] = len(after.get("compute_pids", [])) if after is not None else None
-    probe["preflight_sha256"] = sha256_file(PREFLIGHT_PATH)
-    probe["source_commit"] = preflight["task120_source_commit"]
-    if post_probe_error:
-        probe["post_probe_resource_error"] = post_probe_error
-        probe["status"] = "FAILED_PRECLAIM"
-    if probe_returncode != 0 and probe.get("status") == "PASS_NO_MODEL_LOAD_NO_GENERATION":
-        probe["status"] = "FAILED_PRECLAIM"
-        probe["error"] = "probe subprocess returned nonzero despite a pass-shaped JSON record"
-    probe["probe_record_sha256"] = canonical_sha(probe)
-    base.write_exclusive_json(PROBE_PATH, probe)
-    if after is None:
-        raise Task120Error("probe child exited but post-probe resource snapshot could not be verified")
-    if after.get("compute_pids") or any(int(row["memory_used_mib"]) != 0 for row in after["gpus"]):
-        raise Task120Error("probe child exited but an authorized GPU process or memory allocation remains")
-    if tuple(row["uuid"] for row in after["gpus"]) != EXPECTED_GPU_UUIDS:
-        raise Task120Error("post-probe GPU inventory no longer matches authorized UUID order")
-    if (probe_returncode != 0 or probe.get("status") != "PASS_NO_MODEL_LOAD_NO_GENERATION"
-            or len(probe.get("device_identity_checks", [])) != 8
-            or not all(row.get("identity_match") is True for row in probe["device_identity_checks"])):
-        raise Task120Error(f"real vLLM device probe failed with exit code {probe_returncode}")
-    if (probe.get("negative_uuid_parser_control", {}).get("status") != "EXPECTED_REJECTION"
-            or probe.get("tp4_first_four_devices_resolved") is not True
-            or len(probe.get("devices", [])) != 8):
-        raise Task120Error("real vLLM probe did not resolve all eight devices, TP4 and UUID negative control")
+    probe = _reconcile_captured_probe(mapping, preflight)
     print(json.dumps({
         "status": probe["status"],
         "vllm_version": probe["vllm_version"],
@@ -468,6 +556,8 @@ def mode_probe() -> None:
         "probe_child_exited": True,
         "post_probe_compute_processes": 0,
         "claim_created": False,
+        "probe_rerun": False,
+        "reconciled_captured_stdout": True,
         "preflight_created_unix": preflight["created_unix"],
     }, sort_keys=True, indent=2), flush=True)
 
@@ -516,7 +606,9 @@ def _check_launch_preconditions(base) -> tuple[dict[str, Any], dict[str, Any], d
             or probe.get("probe_child_exited") is not True
             or probe.get("post_probe_compute_processes") != 0
             or len(probe.get("device_identity_checks", [])) != 8
-            or not all(row.get("identity_match") is True for row in probe["device_identity_checks"])):
+            or not all(row.get("identity_match") is True for row in probe["device_identity_checks"])
+            or probe.get("evidence_reconciliation", {}).get("status") != "VALIDATED_CAPTURED_REAL_PROBE_NO_RERUN"
+            or probe.get("evidence_reconciliation", {}).get("probe_rerun") is not False):
         raise Task120Error("real vLLM probe receipt is stale or not bound to current Task120 inputs")
     if time.time() - float(probe.get("probe_completed_unix", 0)) > PREFLIGHT_TTL_SECONDS:
         raise Task120Error("real vLLM probe is older than 30 minutes")
@@ -727,15 +819,15 @@ def _prepare_launch_environment() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("preflight", "probe", "launch", "self-test"), required=True)
+    parser.add_argument("--mode", choices=("preflight", "reconcile-probe", "launch", "self-test"), required=True)
     args = parser.parse_args()
     if args.mode == "launch":
         _prepare_launch_environment()
         mode_launch()
     elif args.mode == "preflight":
         mode_preflight()
-    elif args.mode == "probe":
-        mode_probe()
+    elif args.mode == "reconcile-probe":
+        mode_reconcile_probe()
     else:
         print(json.dumps(_self_test(), sort_keys=True), flush=True)
 
