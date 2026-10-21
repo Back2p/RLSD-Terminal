@@ -1,8 +1,8 @@
 {
   "schema": "TASK118_DEPLOYMENT_V1",
-  "source_commit": "89c925f3a3b47adce2b820434c708d10b8bd3b4f",
+  "source_commit": "590d0544a66654319961268c3403947cfee1d518",
   "branch": "codex/task118-posthoc-sft-dev40-20261021",
-  "runner_sha256": "dd772c02ecb20f6cea7030dfa74f190997cf2268e7a2049082a4a75af6a218f6",
+  "runner_sha256": "f8a1108233cbe7e131432d83f30d07856e5ca611fc945d56e0b72cc39802d967",
   "task117_commit": "570d172b8941ffe7e477594b482d3c15422d84fc",
   "task117_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
   "task116_verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d",
