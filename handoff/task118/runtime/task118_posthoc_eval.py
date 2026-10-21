@@ -318,6 +318,10 @@ def _runtime_source_identities(m0_started_unix: float) -> dict[str, Any]:
     return identities
 
 
+def historical_task86_harness_sha(runtime: dict[str, Any]) -> Any:
+    return runtime.get("task86_harness_sha256", runtime.get("task86_paired_harness_sha256"))
+
+
 def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str, Any]:
     expected_keys = [
         (str(row["task_id"]), int(row["seed"]), int(row["slot"]))
@@ -382,7 +386,7 @@ def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str,
         if (started.get("evaluation_manifest_sha256") != FROZEN_MANIFEST_SHA256
                 or started.get("evaluator_script_sha256") != N20_CORE_SHA256
                 or runtime.get("pinned_n20_evaluator_core_sha256") != N20_CORE_SHA256
-                or runtime.get("task86_harness_sha256") != HARNESS_SHA256
+                or historical_task86_harness_sha(runtime) != HARNESS_SHA256
                 or runtime.get("task86_manifest_sha256", runtime.get("task86_frozen_manifest_sha256")) != FROZEN_MANIFEST_SHA256):
             raise Task118Error(f"historical {name} evaluator/manifest binding mismatch")
         model_path, model_tree, model_config = MODEL_EXPECTATIONS[name]

@@ -153,6 +153,12 @@ class Task118IdentityAndPairingTests(unittest.TestCase):
             with self.assertRaisesRegex(task118.Task118Error, "fixed Task86 Python executable path"):
                 task118.validate_fixed_python_executable(str(real), link)
 
+    def test_historical_harness_binding_accepts_only_known_task86_field_names(self):
+        digest = task118.HARNESS_SHA256
+        self.assertEqual(task118.historical_task86_harness_sha({"task86_harness_sha256": digest}), digest)
+        self.assertEqual(task118.historical_task86_harness_sha({"task86_paired_harness_sha256": digest}), digest)
+        self.assertIsNone(task118.historical_task86_harness_sha({"other": digest}))
+
     def test_inventory_rejects_symlinked_model_root(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve() / "real"
