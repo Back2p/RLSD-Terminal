@@ -1,0 +1,192 @@
+# Initial combined suite diagnostic. Task111 lacked runtime binding/baseline path and Task114 shared a process that had already imported unpatched Transformers; later isolated reruns passed. Preserve as setup evidence, not final result.
+
+test_sft_only_builder_round_trips_through_completion_validator (task116_regression_0.Task116ReceiptBuilderTests.test_sft_only_builder_round_trips_through_completion_validator) ... 
+ok
+test_accelerate_actual_eight_rank_sharding_is_exact (task116_regression_1.Task98BatchTests.test_accelerate_actual_eight_rank_sharding_is_exact) ... ok
+test_frozen_data_identity_and_coverage (task116_regression_1.Task98BatchTests.test_frozen_data_identity_and_coverage) ... ok
+test_padding_is_seven_unique_zero_weight_sentinels (task116_regression_1.Task98BatchTests.test_padding_is_seven_unique_zero_weight_sentinels) ... ok
+test_real_frozen_action_only_loss_is_finite_with_zero_weight_row (task116_regression_1.Task98BatchTests.test_real_frozen_action_only_loss_is_finite_with_zero_weight_row) ... ok
+test_dev40_ledger_requires_exact_unique_manifest_slot_set (task116_regression_2.Task98RunnerControlTests.test_dev40_ledger_requires_exact_unique_manifest_slot_set) ... ok
+test_dispatch_is_hard_disabled_even_with_auth_shaped_input (task116_regression_2.Task98RunnerControlTests.test_dispatch_is_hard_disabled_even_with_auth_shaped_input) ... ok
+test_existing_worker_is_unpinned_not_implicitly_authorized (task116_regression_2.Task98RunnerControlTests.test_existing_worker_is_unpinned_not_implicitly_authorized) ... ok
+test_model_free_dry_run_reports_missing_workers_and_creates_nothing (task116_regression_2.Task98RunnerControlTests.test_model_free_dry_run_reports_missing_workers_and_creates_nothing) ... ok
+test_real_entrypoint_preflight_includes_runner_blocker_without_side_effects (task116_regression_2.Task98RunnerControlTests.test_real_entrypoint_preflight_includes_runner_blocker_without_side_effects) ... ok
+test_runner_receipt_chain_rejects_missing_stage_and_nonzero_preflight (task116_regression_2.Task98RunnerControlTests.test_runner_receipt_chain_rejects_missing_stage_and_nonzero_preflight) ... ok
+test_actual_frozen_m0_passes_evaluation_identity_binding (task116_regression_3.Task98RProductionIntegrationTests.test_actual_frozen_m0_passes_evaluation_identity_binding) ... ok
+test_actual_transformers_trainer_dataloader_keeps_custom_weights (task116_regression_3.Task98RProductionIntegrationTests.test_actual_transformers_trainer_dataloader_keeps_custom_weights) ... ok
+test_all_seven_padding_rows_have_zero_gradient_through_actual_trainer_loader_and_loss (task116_regression_3.Task98RProductionIntegrationTests.test_all_seven_padding_rows_have_zero_gradient_through_actual_trainer_loader_and_loss) ... ok
+test_eval_adapter_verifies_source_guard_and_adapter_override_without_import (task116_regression_3.Task98RProductionIntegrationTests.test_eval_adapter_verifies_source_guard_and_adapter_override_without_import) ... ok
+test_eval_complete_rejects_duplicate_slot_even_with_updated_file_hash (task116_regression_3.Task98RProductionIntegrationTests.test_eval_complete_rejects_duplicate_slot_even_with_updated_file_hash) ... ok
+test_eval_complete_validates_claim_manifest_ledger_and_grpo_chain (task116_regression_3.Task98RProductionIntegrationTests.test_eval_complete_validates_claim_manifest_ledger_and_grpo_chain) ... ok
+test_eval_disk_preflight_binds_exports_reserve_and_guard (task116_regression_3.Task98RProductionIntegrationTests.test_eval_disk_preflight_binds_exports_reserve_and_guard) ... ok
+test_eval_plan_binds_and_revalidates_m0_receipt_config_and_root (task116_regression_3.Task98RProductionIntegrationTests.test_eval_plan_binds_and_revalidates_m0_receipt_config_and_root) ... ok
+test_eval_plan_consumes_real_preflight_and_binds_model_grpo_dev_and_output (task116_regression_3.Task98RProductionIntegrationTests.test_eval_plan_consumes_real_preflight_and_binds_model_grpo_dev_and_output) ... ok
+test_eval_plan_rejects_wrong_grpo_model_identity (task116_regression_3.Task98RProductionIntegrationTests.test_eval_plan_rejects_wrong_grpo_model_identity) ... ok
+test_eval_preflight_rejects_current_disk_below_frozen_budget (task116_regression_3.Task98RProductionIntegrationTests.test_eval_preflight_rejects_current_disk_below_frozen_budget) ... ok
+test_eval_preflight_rejects_lowered_budget_even_with_matching_projection (task116_regression_3.Task98RProductionIntegrationTests.test_eval_preflight_rejects_lowered_budget_even_with_matching_projection) ... ok
+test_eval_preflight_rejects_missing_wrong_type_nonfinite_and_future_fields (task116_regression_3.Task98RProductionIntegrationTests.test_eval_preflight_rejects_missing_wrong_type_nonfinite_and_future_fields) ... ok
+test_eval_ready_rejects_persisted_preflight_tampering_after_hash_binding (task116_regression_3.Task98RProductionIntegrationTests.test_eval_ready_rejects_persisted_preflight_tampering_after_hash_binding) ... ok
+test_eval_ready_requires_and_validates_previous_grpo_receipt (task116_regression_3.Task98RProductionIntegrationTests.test_eval_ready_requires_and_validates_previous_grpo_receipt) ... ok
+test_eval_target_disk_below_budget_cannot_borrow_space_from_alternate_disk (task116_regression_3.Task98RProductionIntegrationTests.test_eval_target_disk_below_budget_cannot_borrow_space_from_alternate_disk) ... ok
+test_frozen_data_and_padding_enter_production_dataset (task116_regression_3.Task98RProductionIntegrationTests.test_frozen_data_and_padding_enter_production_dataset) ... ok
+test_m0_evaluation_binding_rejects_changed_weight_file (task116_regression_3.Task98RProductionIntegrationTests.test_m0_evaluation_binding_rejects_changed_weight_file) ... ok
+test_m0_evaluation_binding_rejects_config_outside_frozen_tree (task116_regression_3.Task98RProductionIntegrationTests.test_m0_evaluation_binding_rejects_config_outside_frozen_tree) ... ok
+test_m0_evaluation_binding_rejects_mismatched_receipt (task116_regression_3.Task98RProductionIntegrationTests.test_m0_evaluation_binding_rejects_mismatched_receipt) ... ok
+test_m0_evaluation_binding_rejects_nonexistent_model_directory (task116_regression_3.Task98RProductionIntegrationTests.test_m0_evaluation_binding_rejects_nonexistent_model_directory) ... ok
+test_orchestrator_accepts_only_receipt_bound_sft_merge_grpo_stages (task116_regression_3.Task98RProductionIntegrationTests.test_orchestrator_accepts_only_receipt_bound_sft_merge_grpo_stages) ... ok
+test_orchestrator_dry_run_creates_no_claim_and_cannot_dispatch (task116_regression_3.Task98RProductionIntegrationTests.test_orchestrator_dry_run_creates_no_claim_and_cannot_dispatch) ... ok
+test_production_dataset_builder_preserves_every_action_and_zero_weight_pad (task116_regression_3.Task98RProductionIntegrationTests.test_production_dataset_builder_preserves_every_action_and_zero_weight_pad) ... ok
+test_real_accelerate_shards_and_task98_collator_preserve_all_weights (task116_regression_3.Task98RProductionIntegrationTests.test_real_accelerate_shards_and_task98_collator_preserve_all_weights) ... ok
+test_resolved_update_count_changes_with_actual_gradient_accumulation (task116_regression_3.Task98RProductionIntegrationTests.test_resolved_update_count_changes_with_actual_gradient_accumulation) ... ok
+test_stage_transition_rejects_wrong_receipt_status_and_unbound_sft (task116_regression_3.Task98RProductionIntegrationTests.test_stage_transition_rejects_wrong_receipt_status_and_unbound_sft) ... ok
+test_state_machine_rejects_skipped_stage (task116_regression_3.Task98RProductionIntegrationTests.test_state_machine_rejects_skipped_stage) ... ok
+test_synthetic_m2prime_receipt_and_grpo_initializer_chain (task116_regression_3.Task98RProductionIntegrationTests.test_synthetic_m2prime_receipt_and_grpo_initializer_chain) ... ok
+test_task98_loss_matches_frozen_task86_action_only_loss (task116_regression_3.Task98RProductionIntegrationTests.test_task98_loss_matches_frozen_task86_action_only_loss) ... ok
+test_update_count_comes_from_hf_trainer_resolution_on_actual_shard (task116_regression_3.Task98RProductionIntegrationTests.test_update_count_comes_from_hf_trainer_resolution_on_actual_shard) ... ok
+test_actual_transformers_trainer_uses_task98_action_loss_with_zero_padding_gradient (task116_regression_4.Task109ExecutorContractTests.test_actual_transformers_trainer_uses_task98_action_loss_with_zero_padding_gradient) ... ok
+test_failed_synthetic_merge_preserves_staging_and_does_not_publish (task116_regression_4.Task109ExecutorContractTests.test_failed_synthetic_merge_preserves_staging_and_does_not_publish) ... ok
+test_import_is_model_free_and_does_not_load_training_dependencies (task116_regression_4.Task109ExecutorContractTests.test_import_is_model_free_and_does_not_load_training_dependencies) ... ok
+test_inventory_recognizes_sft_and_merge_but_keeps_production_blocked (task116_regression_4.Task109ExecutorContractTests.test_inventory_recognizes_sft_and_merge_but_keeps_production_blocked) ... ok
+test_m2prime_validator_rejects_shard_index_mismatch (task116_regression_4.Task109ExecutorContractTests.test_m2prime_validator_rejects_shard_index_mismatch) ... ok
+test_merge_publication_rejects_no_change_or_invalid_structural_load (task116_regression_4.Task109ExecutorContractTests.test_merge_publication_rejects_no_change_or_invalid_structural_load) ... ok
+test_merge_publish_path_with_synthetic_cpu_backend_is_unique_and_receipted (task116_regression_4.Task109ExecutorContractTests.test_merge_publish_path_with_synthetic_cpu_backend_is_unique_and_receipted) ... ok
+test_merge_source_contract_rejects_wrong_parent_adapter_and_forged_receipt (task116_regression_4.Task109ExecutorContractTests.test_merge_source_contract_rejects_wrong_parent_adapter_and_forged_receipt) ... ok
+test_receipts_are_exclusive_and_symlinked_ancestors_are_rejected (task116_regression_4.Task109ExecutorContractTests.test_receipts_are_exclusive_and_symlinked_ancestors_are_rejected) ... ok
+test_stage_configs_bind_the_actual_frozen_sft_config_path_and_hash (task116_regression_4.Task109ExecutorContractTests.test_stage_configs_bind_the_actual_frozen_sft_config_path_and_hash) ... ok
+test_task98_sft_completion_receipt_binds_34_updates_and_current_adapter_tree (task116_regression_4.Task109ExecutorContractTests.test_task98_sft_completion_receipt_binds_34_updates_and_current_adapter_tree) ... ok
+test_worker_without_real_claim_fails_closed_before_any_model_import (task116_regression_4.Task109ExecutorContractTests.test_worker_without_real_claim_fails_closed_before_any_model_import) ... ok
+test_actual_cpu_optimizer_step_audit_hook_observes_apply (task116_regression_5.Task110SFTOnlyContractTests.test_actual_cpu_optimizer_step_audit_hook_observes_apply) ... ok
+test_actual_trainer_resolves_34_steps_on_an_eight_rank_cpu_shard (task116_regression_5.Task110SFTOnlyContractTests.test_actual_trainer_resolves_34_steps_on_an_eight_rank_cpu_shard) ... ok
+test_attempt_root_is_exclusive_and_existing_outputs_are_never_overwritten (task116_regression_5.Task110SFTOnlyContractTests.test_attempt_root_is_exclusive_and_existing_outputs_are_never_overwritten) ... ok
+test_claim_rejects_merge_or_grpo_stage_and_retry_resume (task116_regression_5.Task110SFTOnlyContractTests.test_claim_rejects_merge_or_grpo_stage_and_retry_resume) ... ok
+test_claim_schema_declares_all_immutable_binding_fields (task116_regression_5.Task110SFTOnlyContractTests.test_claim_schema_declares_all_immutable_binding_fields) ... ok
+test_claim_sha_executor_sha_or_config_mismatch_fails_closed (task116_regression_5.Task110SFTOnlyContractTests.test_claim_sha_executor_sha_or_config_mismatch_fails_closed) ... ok
+test_failure_cleanup_targets_only_owned_torchrun_process_group (task116_regression_5.Task110SFTOnlyContractTests.test_failure_cleanup_targets_only_owned_torchrun_process_group) ... ok
+test_frozen_fsdp_arguments_and_torchrun_command_are_sft_only_no_retry (task116_regression_5.Task110SFTOnlyContractTests.test_frozen_fsdp_arguments_and_torchrun_command_are_sft_only_no_retry) ... ok
+test_live_resource_gate_matches_4090_usable_mib_and_rejects_low_free_vram (task116_regression_5.Task110SFTOnlyContractTests.test_live_resource_gate_matches_4090_usable_mib_and_rejects_low_free_vram) ... ok
+test_no_claim_rejects_worker_before_model_loader (task116_regression_5.Task110SFTOnlyContractTests.test_no_claim_rejects_worker_before_model_loader) ... ok
+test_old_atomic_claim_and_sft_only_claim_cannot_be_mixed (task116_regression_5.Task110SFTOnlyContractTests.test_old_atomic_claim_and_sft_only_claim_cannot_be_mixed) ... ok
+test_receipt_rejects_config_only_adapter_even_if_its_tree_hash_is_recomputed (task116_regression_5.Task110SFTOnlyContractTests.test_receipt_rejects_config_only_adapter_even_if_its_tree_hash_is_recomputed) ... ok
+test_receipt_without_completion_event_or_with_tampered_tree_is_rejected (task116_regression_5.Task110SFTOnlyContractTests.test_receipt_without_completion_event_or_with_tampered_tree_is_rejected) ... ok
+test_resolved_trainer_plan_is_written_to_the_claims_own_ledger (task116_regression_5.Task110SFTOnlyContractTests.test_resolved_trainer_plan_is_written_to_the_claims_own_ledger) ... ok
+test_sft_only_adapter_receipt_is_a_future_merge_input_not_m2prime (task116_regression_5.Task110SFTOnlyContractTests.test_sft_only_adapter_receipt_is_a_future_merge_input_not_m2prime) ... ok
+test_sft_only_claim_accepts_exact_stage_and_full_binding (task116_regression_5.Task110SFTOnlyContractTests.test_sft_only_claim_accepts_exact_stage_and_full_binding) ... ok
+test_sft_preflight_does_not_require_merge_config (task116_regression_5.Task110SFTOnlyContractTests.test_sft_preflight_does_not_require_merge_config) ... ok
+test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (task116_regression_6.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard) ... FAIL
+test_original_task110_worker_reproduces_uninitialized_group_failure (task116_regression_6.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure) ... FAIL
+test_two_rank_cpu_gloo_collective_and_normal_cleanup (task116_regression_6.Task111TorchrunInitializationTests.test_two_rank_cpu_gloo_collective_and_normal_cleanup) ... ok
+test_worker_rejects_unexpected_preinitialized_group_without_destroying_it (task116_regression_6.Task111TorchrunInitializationTests.test_worker_rejects_unexpected_preinitialized_group_without_destroying_it) ... ok
+setUpClass (task116_regression_7.Task114FsdpPatchTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (task116_regression_7.Task114FsdpPatchTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/task116_cpu_20261021_01/handoff/task114/tests/test_task114_fsdp_patch.py", line 39, in setUpClass
+    cls.binding = prepare_parent_runtime(run_root=cls.run_root, repo_root=REPO_ROOT)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/task116_cpu_20261021_01/handoff/task114/runtime/task114_fsdp_v1.py", line 260, in prepare_parent_runtime
+    configure_process(binding, run_root=run_root, repo_root=repo_root)
+  File "/tmp/task116_cpu_20261021_01/handoff/task114/runtime/task114_fsdp_v1.py", line 255, in configure_process
+    verify_active_runtime()
+  File "/tmp/task116_cpu_20261021_01/handoff/task114/runtime/task114_fsdp_v1.py", line 305, in verify_active_runtime
+    raise RuntimeError("Task114 process imported the unpatched/shared Trainer")
+RuntimeError: Task114 process imported the unpatched/shared Trainer
+
+======================================================================
+FAIL: test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (task116_regression_6.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/test_task111_torchrun_init.py", line 81, in test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard
+    rows, _ = self._run_two_rank(
+              ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/test_task111_torchrun_init.py", line 54, in _run_two_rank
+    self.assertEqual(completed.returncode, 0, combined[-12000:])
+AssertionError: 1 != 0 : 
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[default0]:Traceback (most recent call last):
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 215, in <module>
+[default0]:    raise SystemExit(main())
+[default0]:                     ^^^^^^
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 210, in main
+[default0]:    _worker_case(args.repo_root.resolve(), args.output_root.resolve(), args.expected_error)
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 164, in _worker_case
+[default0]:    executor.execute_sft_only_worker(
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 916, in execute_sft_only_worker
+[default0]:    return execute_sft_worker(paths, sft_only_context={
+[default0]:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 883, in execute_sft_worker
+[default0]:    from task114_fsdp_v1 import verify_active_runtime
+[default0]:ModuleNotFoundError: No module named 'task114_fsdp_v1'
+[default1]:Traceback (most recent call last):
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 215, in <module>
+[default1]:    raise SystemExit(main())
+[default1]:                     ^^^^^^
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 210, in main
+[default1]:    _worker_case(args.repo_root.resolve(), args.output_root.resolve(), args.expected_error)
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 164, in _worker_case
+[default1]:    executor.execute_sft_only_worker(
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 916, in execute_sft_only_worker
+[default1]:    return execute_sft_worker(paths, sft_only_context={
+[default1]:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 883, in execute_sft_worker
+[default1]:    from task114_fsdp_v1 import verify_active_runtime
+[default1]:ModuleNotFoundError: No module named 'task114_fsdp_v1'
+E1021 11:24:02.777000 4096475 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 0 (pid: 4096542) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-10-21_11:24:02
+  host      : lh4090-node031
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 4096543)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-21_11:24:02
+  host      : lh4090-node031
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 4096542)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+
+
+======================================================================
+FAIL: test_original_task110_worker_reproduces_uninitialized_group_failure (task116_regression_6.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/test_task111_torchrun_init.py", line 60, in test_original_task110_worker_reproduces_uninitialized_group_failure
+    self.assertTrue(BASELINE_ROOT.is_dir(),
+AssertionError: False is not true : set TASK111_BASELINE_SOURCE_ROOT to the clean Task110 source checkout
+
+----------------------------------------------------------------------
+Ran 75 tests in 61.585s
+
+FAILED (failures=2, errors=1)
+{'train_runtime': 0.0039, 'train_samples_per_second': 512.281, 'train_steps_per_second': 256.141, 'train_loss': 2.840294361114502, 'epoch': 1.0}
+TASK116_REGRESSION_SUMMARY ran=75 failures=2 errors=1 skipped=0 cuda_visible_devices=''

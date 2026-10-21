@@ -1,0 +1,13 @@
+# Task111 CPU/Gloo regression with valid Task114 patched-Trainer runtime binding; 2 ranks.
+
+test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (task111_final_bound.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard) ... TASK111_TASK114_RUNTIME=READY trainer_sha=5439ffe070b77685d77dc236356d0e8631c4ae0de4f0250f61ae5ef259aa1e88 fsdp_version=1 cuda_visible_devices=''
+ok
+test_original_task110_worker_reproduces_uninitialized_group_failure (task111_final_bound.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure) ... ok
+test_two_rank_cpu_gloo_collective_and_normal_cleanup (task111_final_bound.Task111TorchrunInitializationTests.test_two_rank_cpu_gloo_collective_and_normal_cleanup) ... ok
+test_worker_rejects_unexpected_preinitialized_group_without_destroying_it (task111_final_bound.Task111TorchrunInitializationTests.test_worker_rejects_unexpected_preinitialized_group_without_destroying_it) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 106.407s
+
+OK
+TASK111_FINAL_SUMMARY ran=4 failures=0 errors=0 skipped=0

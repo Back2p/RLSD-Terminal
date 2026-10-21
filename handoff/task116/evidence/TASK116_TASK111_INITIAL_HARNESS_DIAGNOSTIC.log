@@ -1,0 +1,98 @@
+# Initial Task111 isolated rerun without Task114 enforced binding; retained as diagnostic, superseded by TASK116_TASK111_FINAL.log.
+
+FAIL
+test_original_task110_worker_reproduces_uninitialized_group_failure (__main__.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure) ... ok
+test_two_rank_cpu_gloo_collective_and_normal_cleanup (__main__.Task111TorchrunInitializationTests.test_two_rank_cpu_gloo_collective_and_normal_cleanup) ... ok
+test_worker_rejects_unexpected_preinitialized_group_without_destroying_it (__main__.Task111TorchrunInitializationTests.test_worker_rejects_unexpected_preinitialized_group_without_destroying_it) ... ok
+
+======================================================================
+FAIL: test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (__main__.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/test_task111_torchrun_init.py", line 81, in test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard
+    rows, _ = self._run_two_rank(
+              ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/test_task111_torchrun_init.py", line 54, in _run_two_rank
+    self.assertEqual(completed.returncode, 0, combined[-12000:])
+AssertionError: 1 != 0 : 
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+[default0]:Traceback (most recent call last):
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 215, in <module>
+[default0]:    raise SystemExit(main())
+[default0]:                     ^^^^^^
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 210, in main
+[default0]:    _worker_case(args.repo_root.resolve(), args.output_root.resolve(), args.expected_error)
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 164, in _worker_case
+[default0]:    executor.execute_sft_only_worker(
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 916, in execute_sft_only_worker
+[default0]:    return execute_sft_worker(paths, sft_only_context={
+[default0]:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 884, in execute_sft_worker
+[default0]:    verify_active_runtime()
+[default0]:  File "/tmp/task116_cpu_20261021_01/handoff/task114/runtime/task114_fsdp_v1.py", line 277, in verify_active_runtime
+[default0]:    raise PermissionError("Task114 requires enforced, explicit FSDP-v1 runtime mode")
+[default0]:PermissionError: Task114 requires enforced, explicit FSDP-v1 runtime mode
+[default1]:Traceback (most recent call last):
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 215, in <module>
+[default1]:    raise SystemExit(main())
+[default1]:                     ^^^^^^
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 210, in main
+[default1]:    _worker_case(args.repo_root.resolve(), args.output_root.resolve(), args.expected_error)
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py", line 164, in _worker_case
+[default1]:    executor.execute_sft_only_worker(
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 916, in execute_sft_only_worker
+[default1]:    return execute_sft_worker(paths, sft_only_context={
+[default1]:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task98r/runtime/task98_sft_executor.py", line 884, in execute_sft_worker
+[default1]:    verify_active_runtime()
+[default1]:  File "/tmp/task116_cpu_20261021_01/handoff/task114/runtime/task114_fsdp_v1.py", line 277, in verify_active_runtime
+[default1]:    raise PermissionError("Task114 requires enforced, explicit FSDP-v1 runtime mode")
+[default1]:PermissionError: Task114 requires enforced, explicit FSDP-v1 runtime mode
+E1021 11:24:57.689000 4096788 torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 0 (pid: 4096858) of binary: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 896, in <module>
+    main()
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 892, in main
+    run(args)
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/run.py", line 883, in run
+    elastic_launch(
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+/tmp/task116_cpu_20261021_01/handoff/task111/tests/torchrun_worker_probe.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-10-21_11:24:57
+  host      : lh4090-node031
+  rank      : 1 (local_rank: 1)
+  exitcode  : 1 (pid: 4096859)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-21_11:24:57
+  host      : lh4090-node031
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 4096858)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 24.974s
+
+FAILED (failures=1)

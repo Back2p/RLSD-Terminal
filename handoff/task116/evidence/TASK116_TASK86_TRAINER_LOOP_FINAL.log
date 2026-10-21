@@ -1,0 +1,11 @@
+# Task86 actual Transformers Trainer-loop CPU regression under the isolated patched overlay.
+
+test_installed_overlay_is_exactly_one_upstream_style_assignment_change (task86_trainer_loop_final.FSDPV1PrepareAssignmentTests.test_installed_overlay_is_exactly_one_upstream_style_assignment_change) ... ok
+test_real_inner_training_loop_keeps_prepared_wrapper_before_first_forward (task86_trainer_loop_final.FSDPV1PrepareAssignmentTests.test_real_inner_training_loop_keeps_prepared_wrapper_before_first_forward) ... ok
+test_stale_unwrapped_reference_is_rejected (task86_trainer_loop_final.FSDPV1PrepareAssignmentTests.test_stale_unwrapped_reference_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK
+TASK86_TRAINER_LOOP_SUMMARY ran=3 failures=0 errors=0 skipped=0 cuda_visible_devices=''

@@ -1,0 +1,36 @@
+{
+  "schema": "TASK116_POSTHOC_ADAPTER_VERDICT_V1",
+  "verdict": "ARTIFACT_CANDIDATE_VERIFIED",
+  "task115_status": "FAILED / ONE_SHOT_CONSUMED",
+  "source_baseline_commit": "18cd6b7a3053c699c9e78e38ddd374044324c696",
+  "task115_closeout_commit": "a8536c7dbc2a9e926a793be96eca5fcfd44e4a6c",
+  "artifact": {
+    "path": "/mnt/data/ywj/task115_sft_only_20261021/attempt_01/run/adapter",
+    "file_count": 11,
+    "bytes": 46603507,
+    "tree_sha256": "7588c5f71f47f186aef538cbe20b52d0eba2cde0ee4df44222e050631440733b",
+    "safetensors_sha256": "aa397321f813d8b332b86d0ccb87bb307f5d58cef2267a7880286608634678c6"
+  },
+  "checks": {
+    "task115_claim_consumed_and_markers_unchanged": "PASS",
+    "adapter_file_tree_matches_frozen_inventory": "PASS",
+    "safetensors_inventory_shape_dtype_finite": "PASS",
+    "lora_config_matches_r8_alpha16_qkvo_and_m0": "PASS",
+    "tokenizer_compatible_with_frozen_m0": "PASS",
+    "cpu_m0_plus_adapter_load_without_forward_or_merge": "PASS",
+    "training_evidence_supports_34_global_steps": "PASS_WITH_RANK_RECEIPT_LIMITATION",
+    "original_sft_only_completion_receipt": "ABSENT"
+  },
+  "limitations": [
+    "Task115 remains FAILED / ONE_SHOT_CONSUMED; this post-hoc verdict does not create or imply SFT_ONLY_COMPLETE.",
+    "The final per-rank optimizer apply counts were not durably recorded in a completion receipt; control-flow and logs are not a substitute for that receipt.",
+    "CPU loading proves structural compatibility only. No forward, merge, generation, task evaluation, or capability improvement was tested.",
+    "The candidate is not M2-prime and is not automatically accepted as a Merge input."
+  ],
+  "downstream_authorized": {
+    "merge": false,
+    "grpo": false,
+    "dev40_or_other_evaluation": false
+  },
+  "evidence_log": "handoff/task116/evidence/TASK116_ADAPTER_CPU_AUDIT.log"
+}
