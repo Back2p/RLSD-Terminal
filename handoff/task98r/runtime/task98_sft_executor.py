@@ -687,6 +687,119 @@ def _save_sft_artifact_and_receipt(
     return {"status": "TASK98_SFT_SAVED_NONZERO_RANK", "rank": int(os.environ["RANK"])}
 
 
+def _initialize_task98_process_group(torch: Any, dist: Any, *, rank: int,
+                                    local_rank: int, world: int,
+                                    expected_world_size: int = EXPECTED_WORLD_SIZE) -> str:
+    """Initialize the torchrun default group once, after claim validation.
+
+    Task98's worker is the sole owner: torchrun supplies rendezvous/rank
+    environment variables, while Transformers/Accelerate consume the group
+    created here. An unexpected preinitialized group is rejected rather than
+    silently reused or initialized twice.
+    """
+    if not dist.is_available():
+        raise RuntimeError("Task98 requires an available torch.distributed backend")
+    if dist.is_initialized():
+        raise RuntimeError("Task98 worker owns process-group initialization; group was already initialized")
+    if (world != expected_world_size or not 0 <= rank < world
+            or not 0 <= local_rank < expected_world_size):
+        raise RuntimeError("Task98 process-group rank environment differs from the frozen world")
+
+    if torch.cuda.is_available():
+        device_count = torch.cuda.device_count()
+        if device_count < expected_world_size or local_rank >= device_count:
+            raise RuntimeError("Task98 LOCAL_RANK has no corresponding visible CUDA device")
+        # Bind this process to its torchrun-local GPU before NCCL initialization.
+        torch.cuda.set_device(local_rank)
+        backend = "nccl"
+    else:
+        # Used only for CPU/Gloo integration tests. Production worker below
+        # fails closed before model loading unless the backend is NCCL.
+        backend = "gloo"
+
+    try:
+        dist.init_process_group(
+            backend=backend, init_method="env://", rank=rank, world_size=world,
+        )
+        if (not dist.is_initialized() or dist.get_rank() != rank
+                or dist.get_world_size() != world):
+            raise RuntimeError("Task98 initialized process-group identity differs from torchrun")
+    except BaseException:
+        if dist.is_initialized():
+            dist.destroy_process_group()
+        raise
+    return backend
+
+
+def _destroy_task98_process_group(dist: Any, *, owns: bool) -> None:
+    """Destroy only the default process group initialized by this worker."""
+    if owns and dist.is_initialized():
+        dist.destroy_process_group()
+
+
+def _run_sft_worker_after_group_init(paths: SFTPaths, *, torch: Any, dist: Any,
+                                     rank: int, world: int, root: Path,
+                                     start_name: str,
+                                     contract_profile: str, record: Mapping[str, Any],
+                                     claim_info: Mapping[str, Any],
+                                     sft_only_binding: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Run Trainer work with a validated, worker-owned process group."""
+    model, tokenizer = load_frozen_m0_with_lora(
+        Path(record["paths"]["m0_root"]),
+        validate_task98_sft_config(paths.task98_sft_config)["config"],
+    )
+    args = make_training_arguments(
+        validate_task98_sft_config(paths.task98_sft_config)["config"],
+        root / "trainer_state",
+    )
+    trainer = build_task98_trainer(
+        model=model, tokenizer=tokenizer, dataset=record["_dataset_object"],
+        training_args=args, dist_module=dist,
+    )
+    _, resolved = resolve_production_update_plan(trainer)
+    if rank == 0:
+        _append_resolved_plan_event(
+            root, contract_profile=contract_profile, plan=resolved,
+            bindings=record["bindings"],
+            claim_sha256=(claim_info["claim_sha256"]
+                          if contract_profile == "sft_only_v1" else None),
+        )
+    runtime = _runtime_identity(trainer)
+    parameter_before = _tensor_digest(model, torch)
+    optimizer_audit = _make_optimizer_apply_audit(trainer)
+    trainer.add_callback(optimizer_audit)
+    started_at = time.monotonic()
+    result = trainer.train(resume_from_checkpoint=False)
+    elapsed = time.monotonic() - started_at
+    if optimizer_audit.handle is None:
+        raise RuntimeError("Task98 optimizer-step audit hook did not attach")
+    optimizer_audit.handle.remove()
+    if int(trainer.state.global_step) != EXPECTED_UPDATES:
+        raise RuntimeError("Task98 SFT worker did not finish exactly 34 Trainer global steps")
+    gathered: list[Any] = [None] * EXPECTED_WORLD_SIZE
+    dist.all_gather_object(gathered, {"rank": rank, "applied_steps": optimizer_audit.count})
+    counts = {str(row["rank"]): int(row["applied_steps"]) for row in gathered}
+    if set(counts) != {str(i) for i in range(EXPECTED_WORLD_SIZE)} or any(
+            value != EXPECTED_UPDATES for value in counts.values()):
+        raise RuntimeError("Task98 SFT underlying optimizer.step counts differ from 34 on eight ranks")
+    record_for_save = {
+        **record,
+        "run_started_sha256": sha256_file(root / start_name),
+        "resolved_trainer_plan": resolved,
+    }
+    dist.barrier()
+    output = _save_sft_artifact_and_receipt(
+        trainer=trainer, tokenizer=tokenizer, run_root=root,
+        plan_record=record_for_save, claim_info=claim_info, runtime=runtime,
+        parameter_before=parameter_before, optimizer_counts=counts,
+        metrics=getattr(result, "metrics", {}), elapsed_seconds=elapsed,
+        contract_profile=contract_profile, sft_only_binding=sft_only_binding,
+    )
+    dist.barrier()
+    return {**output, "rank": rank, "world_size": world,
+            "trainer_global_step": EXPECTED_UPDATES, "elapsed_seconds": elapsed}
+
+
 def execute_sft_worker(paths: SFTPaths, *, sft_only_context: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """One torchrun worker; requires an externally-created stage-specific claim.
 
@@ -765,57 +878,24 @@ def execute_sft_worker(paths: SFTPaths, *, sft_only_context: Mapping[str, Any] |
     import torch
     import torch.distributed as dist
 
-    if not dist.is_available() or not dist.is_initialized() or dist.get_world_size() != EXPECTED_WORLD_SIZE:
-        raise RuntimeError("Task98 SFT requires initialized eight-rank torch.distributed")
-    model, tokenizer = load_frozen_m0_with_lora(Path(record["paths"]["m0_root"]),
-                                                 validate_task98_sft_config(paths.task98_sft_config)["config"])
-    args = make_training_arguments(
-        validate_task98_sft_config(paths.task98_sft_config)["config"],
-        root / "trainer_state",
+    backend = _initialize_task98_process_group(
+        torch, dist, rank=rank, local_rank=local_rank, world=world,
+        expected_world_size=EXPECTED_WORLD_SIZE,
     )
-    trainer = build_task98_trainer(
-        model=model, tokenizer=tokenizer, dataset=record["_dataset_object"],
-        training_args=args, dist_module=dist,
-    )
-    _, resolved = resolve_production_update_plan(trainer)
-    if rank == 0:
-        _append_resolved_plan_event(
-            root, contract_profile=contract_profile, plan=resolved,
-            bindings=record["bindings"],
-            claim_sha256=(claim_info["claim_sha256"]
-                          if contract_profile == "sft_only_v1" else None),
+    owns_process_group = True
+    try:
+        if backend != "nccl":
+            raise RuntimeError("Task98 production SFT worker requires CUDA/NCCL; CPU/Gloo is test-only")
+        if dist.get_world_size() != EXPECTED_WORLD_SIZE or dist.get_rank() != rank:
+            raise RuntimeError("Task98 worker initialized process group with the wrong rank/world")
+        return _run_sft_worker_after_group_init(
+            paths, torch=torch, dist=dist, rank=rank, world=world, root=root,
+            start_name=start_name,
+            contract_profile=contract_profile, record=record,
+            claim_info=claim_info, sft_only_binding=sft_only_binding,
         )
-    runtime = _runtime_identity(trainer)
-    parameter_before = _tensor_digest(model, torch)
-    optimizer_audit = _make_optimizer_apply_audit(trainer)
-    trainer.add_callback(optimizer_audit)
-    started_at = time.monotonic()
-    result = trainer.train(resume_from_checkpoint=False)
-    elapsed = time.monotonic() - started_at
-    if optimizer_audit.handle is None:
-        raise RuntimeError("Task98 optimizer-step audit hook did not attach")
-    optimizer_audit.handle.remove()
-    if int(trainer.state.global_step) != EXPECTED_UPDATES:
-        raise RuntimeError("Task98 SFT worker did not finish exactly 34 Trainer global steps")
-    gathered: list[Any] = [None] * EXPECTED_WORLD_SIZE
-    dist.all_gather_object(gathered, {"rank": rank, "applied_steps": optimizer_audit.count})
-    counts = {str(row["rank"]): int(row["applied_steps"]) for row in gathered}
-    if set(counts) != {str(i) for i in range(EXPECTED_WORLD_SIZE)} or any(
-            value != EXPECTED_UPDATES for value in counts.values()):
-        raise RuntimeError("Task98 SFT underlying optimizer.step counts differ from 34 on eight ranks")
-    record = {**record, "run_started_sha256": sha256_file(root / start_name),
-              "resolved_trainer_plan": resolved}
-    dist.barrier()
-    output = _save_sft_artifact_and_receipt(
-        trainer=trainer, tokenizer=tokenizer, run_root=root, plan_record=record,
-        claim_info=claim_info, runtime=runtime, parameter_before=parameter_before,
-        optimizer_counts=counts, metrics=getattr(result, "metrics", {}),
-        elapsed_seconds=elapsed, contract_profile=contract_profile,
-        sft_only_binding=sft_only_binding,
-    )
-    dist.barrier()
-    return {**output, "rank": rank, "world_size": world,
-            "trainer_global_step": EXPECTED_UPDATES, "elapsed_seconds": elapsed}
+    finally:
+        _destroy_task98_process_group(dist, owns=owns_process_group)
 
 
 def execute_sft_only_worker(paths: SFTPaths, *, repo_root: Path,
