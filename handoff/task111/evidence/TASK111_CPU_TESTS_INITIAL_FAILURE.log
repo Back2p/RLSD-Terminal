@@ -1,0 +1,25 @@
+test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard) ... FAIL
+test_original_task110_worker_reproduces_uninitialized_group_failure (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure) ... FAIL
+test_two_rank_cpu_gloo_collective_and_normal_cleanup (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_two_rank_cpu_gloo_collective_and_normal_cleanup) ... ok
+test_worker_rejects_unexpected_preinitialized_group_without_destroying_it (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_worker_rejects_unexpected_preinitialized_group_without_destroying_it) ... ok
+
+======================================================================
+FAIL: test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task111/tests/test_task111_torchrun_init.py", line 75, in test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard
+    self.assertEqual(len(rows), 2)
+AssertionError: 3 != 2
+
+======================================================================
+FAIL: test_original_task110_worker_reproduces_uninitialized_group_failure (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task111/tests/test_task111_torchrun_init.py", line 57, in test_original_task110_worker_reproduces_uninitialized_group_failure
+    self.assertEqual(len(rows), 2)
+AssertionError: 3 != 2
+
+----------------------------------------------------------------------
+Ran 4 tests in 36.307s
+
+FAILED (failures=2)

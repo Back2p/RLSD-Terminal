@@ -68,6 +68,7 @@ def _lifecycle_case(repo_root: Path, output_root: Path) -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     (output_root / f"lifecycle_rank{rank}.json").write_text(
         json.dumps(result, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(result, sort_keys=True), flush=True)
 
 
 def _worker_case(repo_root: Path, output_root: Path, expected_error: str) -> None:
@@ -193,6 +194,7 @@ def _worker_case(repo_root: Path, output_root: Path, expected_error: str) -> Non
               **observed}
     (output_root / f"worker_rank{rank}.json").write_text(
         json.dumps(result, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(result, sort_keys=True), flush=True)
 
 
 def main() -> int:
