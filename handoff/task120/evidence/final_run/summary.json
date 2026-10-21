@@ -1,0 +1,179 @@
+{
+  "baseline_model_config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+  "blind_evaluation_trajectories": 0,
+  "checkpoint_path": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+  "checkpoint_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "completed_trajectories": 40,
+  "condition": "TASK120_M2_POSTHOC_CANDIDATE_FIXED_DEV40",
+  "critic_calls": 0,
+  "evaluation_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "evaluation_optimizer_updates": 0,
+  "evaluation_runtime": {
+    "claim_sha256": "0f9e24ed407d63adc5137d5241aa918efebd281f37031e0864e34be3f44f5c4d",
+    "cuda_device_order": "PCI_BUS_ID",
+    "cuda_visible_devices": "0,1,2,3,4,5,6,7",
+    "historical_m0_summary_sha256": "67faed59ef3be2ed6889d8a2662563c0a90880aba9c92c1bca1e4fe45b4bb7be",
+    "historical_m0_trajectories_sha256": "662589fff453b02e571eb4fa26c827c97f1cd81f243d2de2f777649ad299d899",
+    "historical_runtime_limit": "M0 RUN_STARTED did not separately serialize vLLM version or package-lock hash. The exact Python executable/prefix is bound; current vLLM is 0.9.2 and all installed distribution files including RECORD have filesystem ctime before M0 started_unix. This is strong timestamp-backed environment continuity, not a historical package-lock digest.",
+    "pinned_n20_evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+    "resource_snapshot_before_claim_sha256": "8a91aefa1b7f0db8770be7fcc669d488a52ec62bfcc576e5d8a70c1277ff1198",
+    "runtime": {
+      "func_timeout_locked_sdist_sha256": "74cd3c428ec94f4edfba81f9b2f14904846d5ffccc27c92433b8b5939b5575dd",
+      "func_timeout_module_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/pydeps_skyrl_fc591_20260927/func_timeout/__init__.py",
+      "func_timeout_module_sha256": "ae70271677c53f2e7fc77970e3171127f7f38c766ec56add2dd56e8ea8251f08",
+      "func_timeout_version": "4.3.5",
+      "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+      "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+      "python_version": "3.12.14",
+      "pythonpath": [
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean/skyrl-gym",
+        "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/pydeps_skyrl_fc591_20260927"
+      ],
+      "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+      "skyrl_gym_module_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean/skyrl-gym/skyrl_gym/__init__.py",
+      "skyrl_source_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean",
+      "skyrl_worktree_clean": true
+    },
+    "task117_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+    "task118_source_commit": "81bf2a9d3089355ae638c68ddbdd057dcc6aa4cd",
+    "task120_device_map_sha256": "26b5c3c6e0cd2885cb4340df09120d9c0e3d8aeb824a8c693508060d79811eed",
+    "task120_gpu_mapping": {
+      "authorized_uuid_order": [
+        "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+        "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+        "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+        "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+        "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+        "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+        "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+        "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      ],
+      "cuda_device_order": "PCI_BUS_ID",
+      "cuda_visible_devices": "0,1,2,3,4,5,6,7",
+      "inventory_by_authorized_uuid": [
+        {
+          "index": 0,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:01:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+        },
+        {
+          "index": 1,
+          "memory_total_mib": 24564,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:23:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+        },
+        {
+          "index": 2,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:41:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+        },
+        {
+          "index": 3,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:61:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+        },
+        {
+          "index": 4,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:81:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+        },
+        {
+          "index": 5,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:A1:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+        },
+        {
+          "index": 6,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:C1:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+        },
+        {
+          "index": 7,
+          "memory_total_mib": 23028,
+          "memory_used_mib": 0,
+          "name": "NVIDIA GeForce RTX 4090",
+          "pci_bus_id": "00000000:E1:00.0",
+          "utilization_gpu_pct": 0,
+          "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+        }
+      ],
+      "nvml_index_equals_pci_order_ordinal": true,
+      "schema": "TASK120_GPU_INDEX_MAP_V1",
+      "visible_device_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "task120_gpu_mapping_sha256": "ccf7cf3f8baf833f12274042208254d0b8e24ccecd5b47ec10f1d65cd0ada500",
+    "task120_probe_receipt_sha256": "efe4fd4d0fb6834a4b6e37bf1cdfd37902b64931669a925d047413f4bc88dfc8",
+    "task120_probe_sha256": "dbd39926a44e6af6ef8643ec68d0d825ad19f27b718aedb59797fd181d2a032c",
+    "task120_runner_sha256": "36f890ebe02ba78b513bfd0f73e7a11328fde7af04fe343c883c1211e077a885",
+    "task86_frozen_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+    "task86_paired_harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4"
+  },
+  "inference_dtype": "bfloat16",
+  "mean_turns": 4.3,
+  "model_calls": 172,
+  "model_config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+  "optimizer_updates": 0,
+  "parent_training_evidence": {
+    "evaluation_optimizer_updates": 0,
+    "grpo_updates": 0,
+    "source": "Task117 POSTHOC_CPU_MERGE_COMPLETE; Task116 ARTIFACT_CANDIDATE_VERIFIED",
+    "task115_original_completion_receipt": "ABSENT",
+    "task115_status": "FAILED / ONE_SHOT_CONSUMED",
+    "task116_verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d",
+    "task117_merge_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+    "task117_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
+  },
+  "parent_training_optimizer_updates": 0,
+  "parser_failure_count": 7,
+  "runtime_failure_count": 0,
+  "scope": "TASK86_FIXED_DEV40_REPEATEDLY_OBSERVED_IN_POOL_NOT_EXTERNAL_GENERALIZATION",
+  "status": "TASK120_POSTHOC_DEV40_EVAL_COMPLETE",
+  "success_count": 28,
+  "success_rate": 0.7,
+  "target_trajectories": 40,
+  "teacher_forwards": 0,
+  "terminal_bench_trajectories": 0,
+  "timeout_count": 0,
+  "training_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+  "vllm_hf_overrides": {}
+}

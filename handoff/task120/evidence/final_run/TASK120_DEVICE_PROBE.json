@@ -1,0 +1,1050 @@
+{
+  "all_eight_uuid_and_pci_identities_match": true,
+  "authorized_gpu_uuid_order": [
+    "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+    "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+    "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+    "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+    "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+    "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+    "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+    "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+  ],
+  "claim_created": false,
+  "cuda_device_order": "PCI_BUS_ID",
+  "cuda_driver_devices": [
+    {
+      "cuda_device_ordinal": 0,
+      "cuda_logical_ordinal": 0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:01:00.0",
+      "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+    },
+    {
+      "cuda_device_ordinal": 1,
+      "cuda_logical_ordinal": 1,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:23:00.0",
+      "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+    },
+    {
+      "cuda_device_ordinal": 2,
+      "cuda_logical_ordinal": 2,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:41:00.0",
+      "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+    },
+    {
+      "cuda_device_ordinal": 3,
+      "cuda_logical_ordinal": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:61:00.0",
+      "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+    },
+    {
+      "cuda_device_ordinal": 4,
+      "cuda_logical_ordinal": 4,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:81:00.0",
+      "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+    },
+    {
+      "cuda_device_ordinal": 5,
+      "cuda_logical_ordinal": 5,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:A1:00.0",
+      "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+    },
+    {
+      "cuda_device_ordinal": 6,
+      "cuda_logical_ordinal": 6,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:C1:00.0",
+      "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+    },
+    {
+      "cuda_device_ordinal": 7,
+      "cuda_logical_ordinal": 7,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "0000:E1:00.0",
+      "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+    }
+  ],
+  "cuda_logical_device_count": 8,
+  "cuda_visible_devices": "0,1,2,3,4,5,6,7",
+  "device_identity_checks": [
+    {
+      "cuda_logical_ordinal": 0,
+      "cuda_pci_bus_id_raw": "0000:01:00.0",
+      "cuda_pci_numeric": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "expected_authorized_uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:01:00.0",
+      "nvml_pci_numeric": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 1,
+      "cuda_pci_bus_id_raw": "0000:23:00.0",
+      "cuda_pci_numeric": [
+        0,
+        35,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "expected_authorized_uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:23:00.0",
+      "nvml_pci_numeric": [
+        0,
+        35,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 2,
+      "cuda_pci_bus_id_raw": "0000:41:00.0",
+      "cuda_pci_numeric": [
+        0,
+        65,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "expected_authorized_uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:41:00.0",
+      "nvml_pci_numeric": [
+        0,
+        65,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 3,
+      "cuda_pci_bus_id_raw": "0000:61:00.0",
+      "cuda_pci_numeric": [
+        0,
+        97,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "expected_authorized_uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:61:00.0",
+      "nvml_pci_numeric": [
+        0,
+        97,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 4,
+      "cuda_pci_bus_id_raw": "0000:81:00.0",
+      "cuda_pci_numeric": [
+        0,
+        129,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "expected_authorized_uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:81:00.0",
+      "nvml_pci_numeric": [
+        0,
+        129,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 5,
+      "cuda_pci_bus_id_raw": "0000:A1:00.0",
+      "cuda_pci_numeric": [
+        0,
+        161,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "expected_authorized_uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:A1:00.0",
+      "nvml_pci_numeric": [
+        0,
+        161,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 6,
+      "cuda_pci_bus_id_raw": "0000:C1:00.0",
+      "cuda_pci_numeric": [
+        0,
+        193,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "expected_authorized_uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:C1:00.0",
+      "nvml_pci_numeric": [
+        0,
+        193,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    },
+    {
+      "cuda_logical_ordinal": 7,
+      "cuda_pci_bus_id_raw": "0000:E1:00.0",
+      "cuda_pci_numeric": [
+        0,
+        225,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "expected_authorized_uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:E1:00.0",
+      "nvml_pci_numeric": [
+        0,
+        225,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "uuid_match": true
+    }
+  ],
+  "device_map_source_sha256": "26b5c3c6e0cd2885cb4340df09120d9c0e3d8aeb824a8c693508060d79811eed",
+  "devices": [
+    {
+      "cuda_logical_ordinal": 0,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:01:00.0",
+      "cuda_pci_numeric": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "expected_authorized_uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:01:00.0",
+      "nvml_pci_numeric": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 0
+    },
+    {
+      "cuda_logical_ordinal": 1,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:23:00.0",
+      "cuda_pci_numeric": [
+        0,
+        35,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "expected_authorized_uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:23:00.0",
+      "nvml_pci_numeric": [
+        0,
+        35,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 25250627584,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 1
+    },
+    {
+      "cuda_logical_ordinal": 2,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:41:00.0",
+      "cuda_pci_numeric": [
+        0,
+        65,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "expected_authorized_uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:41:00.0",
+      "nvml_pci_numeric": [
+        0,
+        65,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 2
+    },
+    {
+      "cuda_logical_ordinal": 3,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:61:00.0",
+      "cuda_pci_numeric": [
+        0,
+        97,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "expected_authorized_uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:61:00.0",
+      "nvml_pci_numeric": [
+        0,
+        97,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 3
+    },
+    {
+      "cuda_logical_ordinal": 4,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:81:00.0",
+      "cuda_pci_numeric": [
+        0,
+        129,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "expected_authorized_uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:81:00.0",
+      "nvml_pci_numeric": [
+        0,
+        129,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 4
+    },
+    {
+      "cuda_logical_ordinal": 5,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:A1:00.0",
+      "cuda_pci_numeric": [
+        0,
+        161,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "expected_authorized_uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:A1:00.0",
+      "nvml_pci_numeric": [
+        0,
+        161,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 5
+    },
+    {
+      "cuda_logical_ordinal": 6,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:C1:00.0",
+      "cuda_pci_numeric": [
+        0,
+        193,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "expected_authorized_uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:C1:00.0",
+      "nvml_pci_numeric": [
+        0,
+        193,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 6
+    },
+    {
+      "cuda_logical_ordinal": 7,
+      "cuda_name": "NVIDIA GeForce RTX 4090",
+      "cuda_pci_bus_id_raw": "0000:E1:00.0",
+      "cuda_pci_numeric": [
+        0,
+        225,
+        0,
+        0
+      ],
+      "cuda_row_errors": {},
+      "cuda_uuid_raw": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "expected_authorized_uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:E1:00.0",
+      "nvml_pci_numeric": [
+        0,
+        225,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c",
+      "pci_match_all_four_fields": true,
+      "pci_parse_errors": {},
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "torch_name": "NVIDIA GeForce RTX 4090",
+      "torch_total_memory_bytes": 23649648640,
+      "uuid_match": true,
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 7
+    }
+  ],
+  "evidence_reconciliation": {
+    "method": "offline parse and revalidation of the preserved child stdout, parent receipt, source hashes, and resource snapshots",
+    "original_premodel_failure_preserved": true,
+    "probe_rerun": false,
+    "reason": "vLLM startup INFO line preceded the child JSON; the parent initially required pure JSON stdout",
+    "status": "VALIDATED_CAPTURED_REAL_PROBE_NO_RERUN"
+  },
+  "generation_requests": 0,
+  "gpu_mapping_plan": {
+    "authorized_uuid_order": [
+      "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+    ],
+    "cuda_device_order": "PCI_BUS_ID",
+    "cuda_visible_devices": "0,1,2,3,4,5,6,7",
+    "inventory_by_authorized_uuid": [
+      {
+        "index": 0,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:01:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_total_mib": 24564,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:23:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:41:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:61:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:81:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:A1:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:C1:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 3,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:E1:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "nvml_index_equals_pci_order_ordinal": true,
+    "schema": "TASK120_GPU_INDEX_MAP_V1",
+    "visible_device_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "identity_check_count": 8,
+  "identity_match_count": 8,
+  "mapping_plan_sha256": "61364163d1ac87cf9b2815db70dbae7b3ee054ea4944af680feef571529f4127",
+  "model_loads": 0,
+  "negative_uuid_parser_control": {
+    "error": "invalid literal for int() with base 10: 'GPU-76a1c4d1-4f62-4d52-081d-0d3406025924'",
+    "error_type": "ValueError",
+    "input": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+    "status": "EXPECTED_REJECTION"
+  },
+  "nvml_devices": [
+    {
+      "index": 0,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:01:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+    },
+    {
+      "index": 1,
+      "memory_total_mib": 24564,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:23:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+    },
+    {
+      "index": 2,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:41:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+    },
+    {
+      "index": 3,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:61:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+    },
+    {
+      "index": 4,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:81:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+    },
+    {
+      "index": 5,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:A1:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+    },
+    {
+      "index": 6,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:C1:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+    },
+    {
+      "index": 7,
+      "memory_total_mib": 23028,
+      "memory_used_mib": 3,
+      "name": "NVIDIA GeForce RTX 4090",
+      "pci_bus_id": "00000000:E1:00.0",
+      "utilization_gpu_pct": 0,
+      "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+    }
+  ],
+  "original_parent_receipt_sha256": "995e9019c2875d1e8a36a1e846bba71a7516d1b65de09b4e0bb75be1337abe63",
+  "original_preflight_sha256": "5446e2b1ef4f20cfd892c2dec159c48b9b61ba328a54f01f31e343c4836123fa",
+  "original_probe_mapping_plan_sha256": "ccf7cf3f8baf833f12274042208254d0b8e24ccecd5b47ec10f1d65cd0ada500",
+  "original_source_commit": "7bbfeabdcb7e9f532ee3c621a520a619a6dc2d77",
+  "original_stderr_path": "/mnt/data/ywj/task120_posthoc_sft_dev40_20261021/status/TASK120_DEVICE_PROBE.stderr.log",
+  "original_stdout_path": "/mnt/data/ywj/task120_posthoc_sft_dev40_20261021/status/TASK120_DEVICE_PROBE.stdout.log",
+  "post_probe_compute_processes": 0,
+  "preflight_sha256": "c9a38d0202654f398c0ec7c1f1c7511e854a8d1a6c4d4949a506ce0cd18e2740",
+  "probe_child_exited": true,
+  "probe_completed_unix": 1792595350.8111596,
+  "probe_parent_pid": 4122885,
+  "probe_process_exit_code": 0,
+  "probe_record_sha256": "5eed31ac5a67df01fa3d7257ef6ac24ded6007a625d09a5a73afde5dbe5343c6",
+  "probe_source_sha256": "dbd39926a44e6af6ef8643ec68d0d825ad19f27b718aedb59797fd181d2a032c",
+  "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+  "python_version": "3.12.14",
+  "resources_after_probe": {
+    "authorization_id_kind": "Task120 claim/run tracking identifier, not an administrator-issued grant",
+    "authorization_source": "Conditional Task120 one-shot evaluation authorization in the user-provided Supervisor directive; user GPU-use confirmation is the authority; no administrator approval is claimed.",
+    "compute_pids": [],
+    "disk_free_bytes": 712635318272,
+    "disk_guard_bytes": 68719476736,
+    "disk_projected_after_reservation_bytes": 575196364800,
+    "disk_reservation_bytes": 137438953472,
+    "docker_note": "No container was entered, stopped, or modified; active containers are not treated as compute unless a GPU compute PID appears.",
+    "docker_ps_read_only": "c1635be4f670459ad765885659db31db91f1113d648c634199f08ac6656f0a64 verl Up 13 days",
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 1,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "host": "lh4090-node031",
+    "ram_available_bytes": 526017703936,
+    "ram_min_bytes": 137438953472,
+    "timestamp_unix": 1792595365.2589352,
+    "user_gpu_access_authorization": "Prior explicit user authorization for this eight-GPU server; no conflicting GPU compute PID in this snapshot."
+  },
+  "resources_after_probe_sha256": "99517b55ef59334545e32a64bf5b21e32badffe95fceb0883b0b6b6be46ede17",
+  "resources_at_reconciliation": {
+    "authorization_id_kind": "Task120 claim/run tracking identifier, not an administrator-issued grant",
+    "authorization_source": "Conditional Task120 one-shot evaluation authorization in the user-provided Supervisor directive; user GPU-use confirmation is the authority; no administrator approval is claimed.",
+    "compute_pids": [],
+    "disk_free_bytes": 712270659584,
+    "disk_guard_bytes": 68719476736,
+    "disk_projected_after_reservation_bytes": 574831706112,
+    "disk_reservation_bytes": 137438953472,
+    "docker_note": "No container was entered, stopped, or modified; active containers are not treated as compute unless a GPU compute PID appears.",
+    "docker_ps_read_only": "c1635be4f670459ad765885659db31db91f1113d648c634199f08ac6656f0a64 verl Up 13 days",
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 1,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "host": "lh4090-node031",
+    "ram_available_bytes": 526017761280,
+    "ram_min_bytes": 137438953472,
+    "timestamp_unix": 1792597809.82979,
+    "user_gpu_access_authorization": "Prior explicit user authorization for this eight-GPU server; no conflicting GPU compute PID in this snapshot."
+  },
+  "resources_at_reconciliation_sha256": "052957d549fda6606c41a20c70d086046b75a367d5911a1fc43c83ee9ad5a30b",
+  "resources_before_probe_sha256": "516d183969119a926e1fdf2faa9f66e87f9a68bec77f65f4f6ac306f6b18ff9e",
+  "schema": "TASK120_REAL_VLLM_DEVICE_PROBE_V1",
+  "source_commit": "81bf2a9d3089355ae638c68ddbdd057dcc6aa4cd",
+  "status": "PASS_NO_MODEL_LOAD_NO_GENERATION",
+  "stderr_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_log_sha256": "3b2fa7029c805bcb4f8bbae67032385a26226c4333166522a6b73266e7c274f2",
+  "tp4_device_checks": [
+    {
+      "cuda_logical_ordinal": 0,
+      "cuda_pci_bus_id_raw": "0000:01:00.0",
+      "cuda_pci_numeric": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "cuda_uuid_raw": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:01:00.0",
+      "nvml_pci_numeric": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 0
+    },
+    {
+      "cuda_logical_ordinal": 1,
+      "cuda_pci_bus_id_raw": "0000:23:00.0",
+      "cuda_pci_numeric": [
+        0,
+        35,
+        0,
+        0
+      ],
+      "cuda_uuid_raw": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:23:00.0",
+      "nvml_pci_numeric": [
+        0,
+        35,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 1
+    },
+    {
+      "cuda_logical_ordinal": 2,
+      "cuda_pci_bus_id_raw": "0000:41:00.0",
+      "cuda_pci_numeric": [
+        0,
+        65,
+        0,
+        0
+      ],
+      "cuda_uuid_raw": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:41:00.0",
+      "nvml_pci_numeric": [
+        0,
+        65,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 2
+    },
+    {
+      "cuda_logical_ordinal": 3,
+      "cuda_pci_bus_id_raw": "0000:61:00.0",
+      "cuda_pci_numeric": [
+        0,
+        97,
+        0,
+        0
+      ],
+      "cuda_uuid_raw": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "identity_match": true,
+      "nvml_pci_bus_id_raw": "00000000:61:00.0",
+      "nvml_pci_numeric": [
+        0,
+        97,
+        0,
+        0
+      ],
+      "nvml_uuid_raw": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "torch_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_cuda_capability": [
+        8,
+        9
+      ],
+      "vllm_physical_device_id": 3
+    }
+  ],
+  "tp4_first_four_devices_resolved": true,
+  "vllm_capability_source": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/platforms/cuda.py",
+  "vllm_capability_source_sha256": "33e1d638ad378b3e8506070e2f7a1120f5afc002fdc35c18bd14bcc54da0a0da",
+  "vllm_mapping_source": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/platforms/interface.py",
+  "vllm_mapping_source_sha256": "d76976de367389cd8b43f3a19f2d18b31fa16da79923c45b79c0b644ca9a3946",
+  "vllm_module_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/__init__.py",
+  "vllm_platform_class": "vllm.platforms.cuda.NvmlCudaPlatform",
+  "vllm_version": "0.9.2"
+}

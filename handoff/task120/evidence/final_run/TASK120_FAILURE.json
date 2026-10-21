@@ -1,0 +1,12 @@
+{
+  "claim_sha256": "0f9e24ed407d63adc5137d5241aa918efebd281f37031e0864e34be3f44f5c4d",
+  "error": "historical trajectory key/order mismatch: /mnt/data/ywj/task120_posthoc_sft_dev40_20261021/runs/M2_POSTHOC_CANDIDATE/trajectories.jsonl",
+  "error_type": "Task118Error",
+  "events_exists": true,
+  "failed_unix": 1792600637.2458777,
+  "run_root_exists": true,
+  "schema": "TASK120_EVAL_FAILURE_V1",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "summary_exists": true,
+  "trajectories_exists": true
+}

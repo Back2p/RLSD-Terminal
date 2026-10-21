@@ -1,0 +1,508 @@
+{
+  "branch": "codex/task120-pci-normalization-dev40-20261021",
+  "candidate_model_free_checks": {
+    "candidate_raw_config_differences_from_m0": {
+      "layer_types": {
+        "M0": null,
+        "candidate": [
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention"
+        ]
+      },
+      "transformers_version": {
+        "M0": "4.51.0",
+        "candidate": "4.53.0"
+      }
+    },
+    "effective_layer_types_equal": true,
+    "effective_qwen3_config_fields": {
+      "head_dim": {
+        "M0": 128,
+        "candidate": 128
+      },
+      "hidden_size": {
+        "M0": 4096,
+        "candidate": 4096
+      },
+      "intermediate_size": {
+        "M0": 12288,
+        "candidate": 12288
+      },
+      "max_position_embeddings": {
+        "M0": 40960,
+        "candidate": 40960
+      },
+      "model_type": {
+        "M0": "qwen3",
+        "candidate": "qwen3"
+      },
+      "num_attention_heads": {
+        "M0": 32,
+        "candidate": 32
+      },
+      "num_hidden_layers": {
+        "M0": 36,
+        "candidate": 36
+      },
+      "num_key_value_heads": {
+        "M0": 8,
+        "candidate": 8
+      },
+      "rms_norm_eps": {
+        "M0": 1e-06,
+        "candidate": 1e-06
+      },
+      "rope_theta": {
+        "M0": 1000000,
+        "candidate": 1000000
+      },
+      "tie_word_embeddings": {
+        "M0": false,
+        "candidate": false
+      },
+      "use_sliding_window": {
+        "M0": false,
+        "candidate": false
+      },
+      "vocab_size": {
+        "M0": 151936,
+        "candidate": 151936
+      }
+    },
+    "generation_requests": 0,
+    "model_weights_loaded": false,
+    "prompt_lengths": {
+      "task_000000_08d6deda": 815,
+      "task_000000_1d4e5ca1": 981,
+      "task_000000_3e3b1919": 707,
+      "task_000000_4b4baeb2": 754,
+      "task_000000_665388ba": 792,
+      "task_000000_6943a3e3": 785,
+      "task_000000_952b8148": 818,
+      "task_000000_a01cdd99": 1247,
+      "task_000000_a539b78a": 698,
+      "task_000000_bee558b4": 596
+    },
+    "prompt_token_ids_equal_to_m0_m2_m3_for_all_10_tasks": true,
+    "sampling_parameters": {
+      "include_stop_str_in_output": true,
+      "max_tokens_per_turn": 4096,
+      "min_p": 0,
+      "stop": [
+        "</command>",
+        "</action>"
+      ],
+      "temperature": 0,
+      "top_k": -1,
+      "top_p": 1
+    },
+    "tokenizer_file_sha256": {
+      "M0": {
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "M2": {
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "M3": {
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "candidate": {
+        "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+        "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    },
+    "tokenizer_files_byte_identical": true,
+    "tokenizer_vocab_size": 151669,
+    "vllm_architecture_resolution": {
+      "hf_overrides": {},
+      "model_architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "resolved": "Qwen3ForCausalLM"
+    }
+  },
+  "core_preflight_sha256": "da4461e9281a665d7108ee2c95d38490457717465a501b54a80c207a755e4fda",
+  "created_unix": 1792597752.6292078,
+  "evaluation_settings_sha256": "2840cbcfda18601fc2193a0d1055618cc16804df1596fcf28bdab174e041e562",
+  "evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+  "evaluator_harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4",
+  "generation_requests": 0,
+  "gpu_mapping_plan": {
+    "authorized_uuid_order": [
+      "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+      "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+      "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+      "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+      "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+    ],
+    "cuda_device_order": "PCI_BUS_ID",
+    "cuda_visible_devices": "0,1,2,3,4,5,6,7",
+    "inventory_by_authorized_uuid": [
+      {
+        "index": 0,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:01:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_total_mib": 24564,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:23:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:41:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:61:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:81:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:A1:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:C1:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_total_mib": 23028,
+        "memory_used_mib": 0,
+        "name": "NVIDIA GeForce RTX 4090",
+        "pci_bus_id": "00000000:E1:00.0",
+        "utilization_gpu_pct": 0,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "nvml_index_equals_pci_order_ordinal": true,
+    "schema": "TASK120_GPU_INDEX_MAP_V1",
+    "visible_device_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "historical_m0_comparator": "PASS_MODEL_EVALUATOR_MANIFEST_TOKENIZER_VERIFIER_SIF_AND_RUNTIME_CONTINUITY; HISTORICAL_VLLM_LOCK_HASH_ABSENT",
+  "historical_m0_live_model_tree": {
+    "bytes": 16397432912,
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "files": 14,
+    "path": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
+  },
+  "historical_m3_harness_binding": {
+    "binding_source": "M3_PREFLIGHT and consumed EVAL_CLAIM; RUN_STARTED omitted the harness field",
+    "claim_sha256": "451e25436354af4181e599c20584981871f5f34f07ac5d79758baa8552eb7ab4",
+    "evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+    "evaluator_harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4",
+    "manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+    "model_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+    "preflight_sha256": "65af6cd5b546c374f784e16ea611110cb5dd27d50900f8d5f2f73292ba8db3d7"
+  },
+  "historical_runtime_limit": "M0 RUN_STARTED did not separately serialize vLLM version or package-lock hash. The exact Python executable/prefix is bound; current vLLM is 0.9.2 and all installed distribution files including RECORD have filesystem ctime before M0 started_unix. This is strong timestamp-backed environment continuity, not a historical package-lock digest.",
+  "historical_runtime_packages": {
+    "safetensors": {
+      "distribution_latest_file_ctime_unix": 1789376364.8357885,
+      "distribution_latest_file_mtime_unix": 1789376364.8357885,
+      "distribution_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/safetensors-0.5.3.dist-info",
+      "distribution_record_sha256_current": "1a2719fe85cac0d99418676e546cb920a6e0f5cdc611e43cc685b5ee7959df92",
+      "module_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/safetensors/__init__.py",
+      "predates_m0_by_mtime_and_ctime": true,
+      "version": "0.5.3"
+    },
+    "tokenizers": {
+      "distribution_latest_file_ctime_unix": 1789376364.855788,
+      "distribution_latest_file_mtime_unix": 1789376364.855788,
+      "distribution_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/tokenizers-0.21.2.dist-info",
+      "distribution_record_sha256_current": "15c6816cea5e4b7b340ef62ea1a9cd1462103f95981c6d76779ae22bc26d2256",
+      "module_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/tokenizers/__init__.py",
+      "predates_m0_by_mtime_and_ctime": true,
+      "version": "0.21.2"
+    },
+    "torch": {
+      "distribution_latest_file_ctime_unix": 1789376365.1397834,
+      "distribution_latest_file_mtime_unix": 1789376365.1397834,
+      "distribution_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch-2.7.0+cu128.dist-info",
+      "distribution_record_sha256_current": "a622b0f623c08a6ac685bd54c8029d1fec739006c276ded63773debfec2a7683",
+      "module_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/__init__.py",
+      "predates_m0_by_mtime_and_ctime": true,
+      "version": "2.7.0+cu128"
+    },
+    "transformers": {
+      "distribution_latest_file_ctime_unix": 1789376364.9637864,
+      "distribution_latest_file_mtime_unix": 1789376364.9637864,
+      "distribution_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/transformers-4.53.0.dist-info",
+      "distribution_record_sha256_current": "e66118fbd587de2fa6de79bea3411014087e69413dfa22740af908f4613e762b",
+      "module_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/transformers/__init__.py",
+      "predates_m0_by_mtime_and_ctime": true,
+      "version": "4.53.0"
+    },
+    "vllm": {
+      "distribution_latest_file_ctime_unix": 1789376364.9237869,
+      "distribution_latest_file_mtime_unix": 1789376364.9237869,
+      "distribution_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm-0.9.2.dist-info",
+      "distribution_record_sha256_current": "d63b75ec77de64305e63a8e6aa1f9ad44b99a9b5515ee2a313ae205343d154e6",
+      "module_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/vllm/__init__.py",
+      "predates_m0_by_mtime_and_ctime": true,
+      "version": "0.9.2"
+    }
+  },
+  "historical_runtime_source_modules": {
+    "formal_v22_stage0a_action_format": {
+      "ctime_predates_m0": true,
+      "ctime_unix": 1790386885.5801125,
+      "mtime_predates_m0": true,
+      "mtime_unix": 1790386885.5801125,
+      "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts/formal_v22_stage0a_action_format.py",
+      "sha256": "66eee97ccc3977e2d5b370bd2dd2ba6d4e599ffcfd4b1a64afa288a4a44da3c3",
+      "size_bytes": 46485
+    },
+    "n20_termigen_adapter": {
+      "ctime_predates_m0": true,
+      "ctime_unix": 1790501114.357489,
+      "mtime_predates_m0": true,
+      "mtime_unix": 1790501114.357489,
+      "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_termigen_adapter.py",
+      "sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+      "size_bytes": 875
+    },
+    "terminal_rlsd.termigen_env": {
+      "ctime_predates_m0": true,
+      "ctime_unix": 1790003705.736295,
+      "mtime_predates_m0": true,
+      "mtime_unix": 1790003705.736295,
+      "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/src/terminal_rlsd/termigen_env.py",
+      "sha256": "88ab88f728084a34fab977a62cd6ca6c91a1de0e3c6856fb25910a3db290590a",
+      "size_bytes": 28833
+    },
+    "terminal_rlsd.termigen_skyrl_env": {
+      "ctime_predates_m0": true,
+      "ctime_unix": 1790003703.2442951,
+      "mtime_predates_m0": true,
+      "mtime_unix": 1790003703.2442951,
+      "path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/src/terminal_rlsd/termigen_skyrl_env.py",
+      "sha256": "416ff8d7d1c72aeac8a856c4024c22533889a0ff845bfd3ef7890a52ff47d7ce",
+      "size_bytes": 12526
+    }
+  },
+  "model_loads": 0,
+  "resource_snapshot": {
+    "authorization_id_kind": "Task120 claim/run tracking identifier, not an administrator-issued grant",
+    "authorization_source": "Conditional Task120 one-shot evaluation authorization in the user-provided Supervisor directive; user GPU-use confirmation is the authority; no administrator approval is claimed.",
+    "compute_pids": [],
+    "disk_free_bytes": 712270700544,
+    "disk_guard_bytes": 68719476736,
+    "disk_projected_after_reservation_bytes": 574831747072,
+    "disk_reservation_bytes": 137438953472,
+    "docker_note": "No container was entered, stopped, or modified; active containers are not treated as compute unless a GPU compute PID appears.",
+    "docker_ps_read_only": "c1635be4f670459ad765885659db31db91f1113d648c634199f08ac6656f0a64 verl Up 13 days",
+    "gpus": [
+      {
+        "index": 0,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+      },
+      {
+        "index": 1,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+      },
+      {
+        "index": 2,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+      },
+      {
+        "index": 3,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+      },
+      {
+        "index": 4,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+      },
+      {
+        "index": 5,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+      },
+      {
+        "index": 6,
+        "memory_used_mib": 0,
+        "utilization_percent": 0,
+        "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+      },
+      {
+        "index": 7,
+        "memory_used_mib": 0,
+        "utilization_percent": 2,
+        "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+      }
+    ],
+    "host": "lh4090-node031",
+    "ram_available_bytes": 525341306880,
+    "ram_min_bytes": 137438953472,
+    "timestamp_unix": 1792597752.6236773,
+    "user_gpu_access_authorization": "Prior explicit user authorization for this eight-GPU server; no conflicting GPU compute PID in this snapshot."
+  },
+  "resource_snapshot_sha256": "a955085f26369d6aea001819f0ddb8a9d9b7532b625af48a3d41f4cf8ef018ab",
+  "runtime": {
+    "accelerate": "1.8.1",
+    "func_timeout": "4.3.5",
+    "python": "3.12.14",
+    "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "pythonpath": [
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean/skyrl-gym",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/pydeps_skyrl_fc591_20260927"
+    ],
+    "safetensors": "0.5.3",
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "skyrl_worktree_clean": true,
+    "tokenizers": "0.21.2",
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0",
+    "vllm": "0.9.2"
+  },
+  "schema": "TASK120_MODEL_FREE_PREFLIGHT_V1",
+  "slot_count": 40,
+  "slot_order_sha256": "8be239dae93e68e0a14f24a43d4ce0dcd5e037afff9643cf425764a10887bf45",
+  "source_commit": "81bf2a9d3089355ae638c68ddbdd057dcc6aa4cd",
+  "status": "PRECLAIM_PASS_NO_MODEL_LOAD_NO_GENERATION",
+  "task117_candidate": {
+    "bytes": 16397433728,
+    "config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+    "files": 14,
+    "path": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+    "role": "M2_POSTHOC_CANDIDATE",
+    "task115_original_completion_receipt": "ABSENT",
+    "task115_status": "FAILED / ONE_SHOT_CONSUMED",
+    "task116_verdict": "ARTIFACT_CANDIDATE_VERIFIED",
+    "task116_verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d",
+    "task117_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+    "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
+  },
+  "task118_claim_reused": false,
+  "task120_branch": "codex/task120-pci-normalization-dev40-20261021",
+  "task120_claim_schema": "TASK120_DEV40_EVAL_CLAIM_V1",
+  "task120_deployment_sha256": "08a5ba6bf64c6dd928cbe259776468e425c3e502a917158dbcadb03cf5c4ce51",
+  "task120_device_map_sha256": "26b5c3c6e0cd2885cb4340df09120d9c0e3d8aeb824a8c693508060d79811eed",
+  "task120_probe_sha256": "dbd39926a44e6af6ef8643ec68d0d825ad19f27b718aedb59797fd181d2a032c",
+  "task120_runner_sha256": "36f890ebe02ba78b513bfd0f73e7a11328fde7af04fe343c883c1211e077a885",
+  "task120_source_commit": "81bf2a9d3089355ae638c68ddbdd057dcc6aa4cd",
+  "task86_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "train_dev_disjoint": true,
+  "training_updates": 0
+}
