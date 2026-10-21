@@ -1,0 +1,9 @@
+test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard) ... ok
+test_original_task110_worker_reproduces_uninitialized_group_failure (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure) ... ok
+test_two_rank_cpu_gloo_collective_and_normal_cleanup (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_two_rank_cpu_gloo_collective_and_normal_cleanup) ... ok
+test_worker_rejects_unexpected_preinitialized_group_without_destroying_it (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_worker_rejects_unexpected_preinitialized_group_without_destroying_it) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 36.849s
+
+OK

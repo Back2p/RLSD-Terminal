@@ -1,0 +1,18 @@
+test_actual_transformers_trainer_uses_task98_action_loss_with_zero_padding_gradient (test_task109_executors.Task109ExecutorContractTests.test_actual_transformers_trainer_uses_task98_action_loss_with_zero_padding_gradient) ... ok
+test_failed_synthetic_merge_preserves_staging_and_does_not_publish (test_task109_executors.Task109ExecutorContractTests.test_failed_synthetic_merge_preserves_staging_and_does_not_publish) ... ok
+test_import_is_model_free_and_does_not_load_training_dependencies (test_task109_executors.Task109ExecutorContractTests.test_import_is_model_free_and_does_not_load_training_dependencies) ... ok
+test_inventory_recognizes_sft_and_merge_but_keeps_production_blocked (test_task109_executors.Task109ExecutorContractTests.test_inventory_recognizes_sft_and_merge_but_keeps_production_blocked) ... ok
+test_m2prime_validator_rejects_shard_index_mismatch (test_task109_executors.Task109ExecutorContractTests.test_m2prime_validator_rejects_shard_index_mismatch) ... ok
+test_merge_publication_rejects_no_change_or_invalid_structural_load (test_task109_executors.Task109ExecutorContractTests.test_merge_publication_rejects_no_change_or_invalid_structural_load) ... ok
+test_merge_publish_path_with_synthetic_cpu_backend_is_unique_and_receipted (test_task109_executors.Task109ExecutorContractTests.test_merge_publish_path_with_synthetic_cpu_backend_is_unique_and_receipted) ... ok
+test_merge_source_contract_rejects_wrong_parent_adapter_and_forged_receipt (test_task109_executors.Task109ExecutorContractTests.test_merge_source_contract_rejects_wrong_parent_adapter_and_forged_receipt) ... ok
+test_receipts_are_exclusive_and_symlinked_ancestors_are_rejected (test_task109_executors.Task109ExecutorContractTests.test_receipts_are_exclusive_and_symlinked_ancestors_are_rejected) ... ok
+test_stage_configs_bind_the_actual_frozen_sft_config_path_and_hash (test_task109_executors.Task109ExecutorContractTests.test_stage_configs_bind_the_actual_frozen_sft_config_path_and_hash) ... ok
+test_task98_sft_completion_receipt_binds_34_updates_and_current_adapter_tree (test_task109_executors.Task109ExecutorContractTests.test_task98_sft_completion_receipt_binds_34_updates_and_current_adapter_tree) ... ok
+test_worker_without_real_claim_fails_closed_before_any_model_import (test_task109_executors.Task109ExecutorContractTests.test_worker_without_real_claim_fails_closed_before_any_model_import) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 15.914s
+
+OK
+{'train_runtime': 0.0045, 'train_samples_per_second': 441.041, 'train_steps_per_second': 220.521, 'train_loss': 1.760453701019287, 'epoch': 1.0}

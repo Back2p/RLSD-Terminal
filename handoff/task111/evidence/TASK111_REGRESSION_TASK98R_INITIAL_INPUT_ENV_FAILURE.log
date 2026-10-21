@@ -1,0 +1,30 @@
+test_dev40_ledger_requires_exact_unique_manifest_slot_set (test_task98_runner.Task98RunnerControlTests.test_dev40_ledger_requires_exact_unique_manifest_slot_set) ... ok
+test_dispatch_is_hard_disabled_even_with_auth_shaped_input (test_task98_runner.Task98RunnerControlTests.test_dispatch_is_hard_disabled_even_with_auth_shaped_input) ... ok
+test_existing_worker_is_unpinned_not_implicitly_authorized (test_task98_runner.Task98RunnerControlTests.test_existing_worker_is_unpinned_not_implicitly_authorized) ... ok
+test_model_free_dry_run_reports_missing_workers_and_creates_nothing (test_task98_runner.Task98RunnerControlTests.test_model_free_dry_run_reports_missing_workers_and_creates_nothing) ... ok
+test_real_entrypoint_preflight_includes_runner_blocker_without_side_effects (test_task98_runner.Task98RunnerControlTests.test_real_entrypoint_preflight_includes_runner_blocker_without_side_effects) ... ok
+test_runner_receipt_chain_rejects_missing_stage_and_nonzero_preflight (test_task98_runner.Task98RunnerControlTests.test_runner_receipt_chain_rejects_missing_stage_and_nonzero_preflight) ... ok
+setUpClass (test_task98r_production_integration.Task98RProductionIntegrationTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_task98r_production_integration.Task98RProductionIntegrationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task98r/tests/test_task98r_production_integration.py", line 95, in setUpClass
+    cls.real_rows, cls.data_identity = validate_frozen_dataset(DATA, MANIFEST)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task98/runtime/task98_sft_batch.py", line 27, in validate_frozen_dataset
+    if sha256_file(dataset_path) != DATASET_SHA256:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task98/runtime/task98_sft_batch.py", line 20, in sha256_file
+    with Path(path).open("rb") as stream:
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/rlsd_terminal_server_unblock/tools/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task98/fixtures/task97_sft_examples.jsonl'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+FAILED (errors=1)
