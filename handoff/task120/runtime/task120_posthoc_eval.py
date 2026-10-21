@@ -35,7 +35,8 @@ TASK120_ROOT = Path("/mnt/data/ywj/task120_posthoc_sft_dev40_20261021")
 INITIAL_STATUS_ROOT = TASK120_ROOT / "status"
 REVISION_02_STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_02"
 REVISION_03_STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_03"
-STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_04"
+REVISION_04_STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_04"
+STATUS_ROOT = INITIAL_STATUS_ROOT / "revision_05"
 RUNS_ROOT = TASK120_ROOT / "runs"
 RUN_ROOT = RUNS_ROOT / "M2_POSTHOC_CANDIDATE"
 PREFLIGHT_PATH = STATUS_ROOT / "TASK120_PREFLIGHT.json"
@@ -499,7 +500,7 @@ def _reconcile_captured_probe(mapping: dict[str, Any], current_preflight: dict[s
                 or row.get("identity_match") is not True):
             raise Task120Error(f"captured probe identity check failed at logical device {ordinal}")
     rebuilt_mapping = build_verified_index_map(nvml_rows)
-    if rebuilt_mapping != original_mapping:
+    if _stable_gpu_mapping_identity(rebuilt_mapping) != _stable_gpu_mapping_identity(original_mapping):
         raise Task120Error("captured NVML inventory does not reproduce the frozen numeric device map")
 
     devices = child.get("devices", [])
