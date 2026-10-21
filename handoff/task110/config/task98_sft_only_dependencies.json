@@ -1,0 +1,13 @@
+{
+  "schema": "task98_sft_only_dependency_lock_v1",
+  "python": "3.12.14",
+  "packages": {
+    "torch": "2.7.0+cu128",
+    "transformers": "4.53.0",
+    "peft": "0.15.2",
+    "accelerate": "1.8.1"
+  },
+  "runtime_platform": "linux-x86_64",
+  "cuda_execution_required_for_training": true,
+  "model_free_preflight_must_not_initialize_cuda": true
+}

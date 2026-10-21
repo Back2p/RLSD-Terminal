@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "TASK98_SFT_ONLY_CLAIM_V1.schema.json",
+  "title": "Task98 SFT-only one-shot authorization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "contract_version", "claim_id", "authorized_stages",
+    "one_shot", "binding", "authorization", "resource_authorization"
+  ],
+  "properties": {
+    "schema": {"const": "TASK98_SFT_ONLY_CLAIM_V1"},
+    "contract_version": {"const": 1},
+    "claim_id": {"type": "string", "minLength": 1},
+    "authorized_stages": {"const": ["SFT"]},
+    "one_shot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_attempts", "retry", "resume"],
+      "properties": {
+        "max_attempts": {"const": 1},
+        "retry": {"const": false},
+        "resume": {"const": false}
+      }
+    },
+    "binding": {
+      "type": "object",
+      "description": "Must exactly equal the runtime-generated immutable binding in the preflight record.",
+      "additionalProperties": true,
+      "required": [
+        "source_commit_sha", "runtime_files", "runtime_bundle_sha256",
+        "dependency_manifest_sha256", "dependency_versions",
+        "dependency_module_bundle_sha256", "dataset_sha256", "data_manifest_sha256",
+        "dataset_path", "manifest_path", "m0_tree_sha256", "m0_receipt_sha256",
+        "m0_config_sha256", "m0_model_root", "task98_sft_config_sha256",
+        "task86_parent_sft_config_sha256", "task109_sft_stage_config_sha256",
+        "task98_sft_executor_sha256", "task98_executor_common_sha256",
+        "task98_sft_runtime_sha256", "seed", "world_size", "task98_run_root"
+      ],
+      "properties": {
+        "source_commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "runtime_files": {
+          "type": "object", "minProperties": 10,
+          "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "runtime_bundle_sha256": {"$ref": "#/$defs/sha256"},
+        "dependency_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "dependency_versions": {"type": "object", "minProperties": 5},
+        "dependency_module_bundle_sha256": {"$ref": "#/$defs/sha256"},
+        "dataset_sha256": {"$ref": "#/$defs/sha256"},
+        "data_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "dataset_path": {"type": "string", "pattern": "^/"},
+        "manifest_path": {"type": "string", "pattern": "^/"},
+        "m0_tree_sha256": {"$ref": "#/$defs/sha256"},
+        "m0_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "m0_config_sha256": {"$ref": "#/$defs/sha256"},
+        "m0_model_root": {"type": "string", "pattern": "^/"},
+        "task98_sft_config_sha256": {"$ref": "#/$defs/sha256"},
+        "task86_parent_sft_config_sha256": {"$ref": "#/$defs/sha256"},
+        "task109_sft_stage_config_sha256": {"$ref": "#/$defs/sha256"},
+        "task98_sft_executor_sha256": {"$ref": "#/$defs/sha256"},
+        "task98_executor_common_sha256": {"$ref": "#/$defs/sha256"},
+        "task98_sft_runtime_sha256": {"$ref": "#/$defs/sha256"},
+        "seed": {"const": 17},
+        "world_size": {"const": 8},
+        "task98_run_root": {"type": "string", "pattern": "^/"}
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["authorization_id", "approved_by"],
+      "properties": {
+        "authorization_id": {"type": "string", "minLength": 1},
+        "approved_by": {"type": "string", "minLength": 1}
+      }
+    },
+    "resource_authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["owner", "exclusive", "gpu_uuids"],
+      "properties": {
+        "owner": {"const": "ywj"},
+        "exclusive": {"const": true},
+        "gpu_uuids": {
+          "type": "array", "minItems": 8, "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

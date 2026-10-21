@@ -1,0 +1,26 @@
+{
+  "schema": "task98_sft_only_resource_gate_v1",
+  "gpu": {
+    "count": 8,
+    "model": "NVIDIA GeForce RTX 4090",
+    "minimum_total_vram_gib_per_gpu": 23,
+    "minimum_free_vram_gib_per_gpu_before_start": 20,
+    "compute_processes_allowed_before_start": 0,
+    "exclusive_uuid_authorization_required": true
+  },
+  "host": {
+    "minimum_available_ram_gib": 256
+  },
+  "output_filesystem": {
+    "minimum_free_bytes": 34359738368,
+    "reserve_gib": 32,
+    "intermediate_checkpoints": false,
+    "full_hf_export": false,
+    "planned_output": "LoRA adapter, tokenizer, receipts, rank logs, and training log only"
+  },
+  "retry_policy": {
+    "torchrun_max_restarts": 0,
+    "resume": false,
+    "retry": false
+  }
+}
