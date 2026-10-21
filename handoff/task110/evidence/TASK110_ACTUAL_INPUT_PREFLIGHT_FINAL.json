@@ -1,0 +1,166 @@
+{
+  "authorized_stages": [
+    "SFT"
+  ],
+  "binding": {
+    "data_manifest_sha256": "f7906b76010db3ef39a328ea36092a79b76e9a204a9ac5fb0751127cb320bcd8",
+    "dataset_path": "/mnt/data/ywj/task97_expanded_sft_grpo_20261019/preflight_20261019T1500Z/selected_dataset/task97_sft_examples.jsonl",
+    "dataset_sha256": "12ea28f6d52280ed9fe670ac2a8a985f05b9026fce9898e3ea23ffde5a62c3e6",
+    "dependency_manifest_sha256": "b925e2cb0783bab1f05726a4509286a7b97a20b1f2e18551a5296e8955ee463b",
+    "dependency_module_bundle_sha256": "5af96bee0f9d20a613eb59e36afd42db3ff75d214be92d1c0b28bacaacaa3377",
+    "dependency_versions": {
+      "accelerate": "1.8.1",
+      "peft": "0.15.2",
+      "python": "3.12.14",
+      "torch": "2.7.0+cu128",
+      "transformers": "4.53.0"
+    },
+    "m0_config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "m0_model_root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "m0_receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+    "m0_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+    "manifest_path": "/mnt/data/ywj/task97_expanded_sft_grpo_20261019/preflight_20261019T1500Z/selected_dataset/task97_sft_data_manifest.json",
+    "runtime_bundle_sha256": "986d5b7753f27925e0debbafb3de3d147d0bf77ee097030d678860dc093fba0e",
+    "runtime_files": {
+      "handoff/task109/config/task98_sft_stage.json": "3fae62d2039a5a3e970ef341147d16b28b3f6b436e02ab532b22991cf5fb8e21",
+      "handoff/task110/config/TASK98_SFT_ONLY_CLAIM_V1.schema.json": "309bc139b062eac2ebb2b9ee93c3b12c1cddcd5959e4d8846140b5c90e31ec06",
+      "handoff/task110/config/task98_sft_only_dependencies.json": "b925e2cb0783bab1f05726a4509286a7b97a20b1f2e18551a5296e8955ee463b",
+      "handoff/task110/config/task98_sft_only_resource_budget.json": "9956f05d31bc5e4d035b76ea2ea408f9d2757bb4666c0d74f61cdfd5ecb5556c",
+      "handoff/task98/runtime/task98_sft_batch.py": "777fa6ae8573f58c0a537e854195156401b16956955c2adeac3d88eed844c3ad",
+      "handoff/task98r/config/task98_sft_config.json": "e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a",
+      "handoff/task98r/runtime/task98_executor_common.py": "1845fccc215445080abfafd459f4aeba9335c4622c38a008743a83539f95e7a4",
+      "handoff/task98r/runtime/task98_identity.py": "0f931219aae80b16dff44047841291fb8485f318851f1b322920d8a4f35cb956",
+      "handoff/task98r/runtime/task98_provenance.py": "880ee6723861b94ab0fa063db526b04cb3df53e93977ca7c97f6f63f460f289c",
+      "handoff/task98r/runtime/task98_sft_executor.py": "41b7ccc0456e86249e0f0b17564641f668291a0324654c7a3ba109498077ca49",
+      "handoff/task98r/runtime/task98_sft_only_claim.py": "f53e03a84e84b6bcca47730d63f7f5866d56ffe686536f0ca11b3a3180baf44b",
+      "handoff/task98r/runtime/task98_sft_only_launcher.py": "84c0002ac2f203f4b7489f358186f55419d738b5afea29bcdbf0f01be09bf576",
+      "handoff/task98r/runtime/task98_sft_runtime.py": "358c3105f9a85d6d29faa7f962f46745aba3e01f1110e4448095d7d836871e12"
+    },
+    "seed": 17,
+    "source_commit_sha": "ba7e99a2765b010c44c2e09bd796e1525531067f",
+    "task109_sft_stage_config_sha256": "3fae62d2039a5a3e970ef341147d16b28b3f6b436e02ab532b22991cf5fb8e21",
+    "task86_parent_sft_config_sha256": "e61655bab27d965cccdcf5d598c74008279948c711a782b5db72d5b748bc194b",
+    "task98_executor_common_sha256": "1845fccc215445080abfafd459f4aeba9335c4622c38a008743a83539f95e7a4",
+    "task98_run_root": "/mnt/data/ywj/task110_sft_only_20261021/authorized_attempt_01/run",
+    "task98_sft_config_sha256": "e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a",
+    "task98_sft_executor_sha256": "41b7ccc0456e86249e0f0b17564641f668291a0324654c7a3ba109498077ca49",
+    "task98_sft_runtime_sha256": "358c3105f9a85d6d29faa7f962f46745aba3e01f1110e4448095d7d836871e12",
+    "world_size": 8
+  },
+  "candidate_optimizer_updates": 34,
+  "claim_created": false,
+  "claim_schema": "TASK98_SFT_ONLY_CLAIM_V1",
+  "dependency_identity": {
+    "manifest_path": "/mnt/data/ywj/task110_sft_only_20261021/source/handoff/task110/config/task98_sft_only_dependencies.json",
+    "manifest_sha256": "b925e2cb0783bab1f05726a4509286a7b97a20b1f2e18551a5296e8955ee463b",
+    "module_bundle_sha256": "5af96bee0f9d20a613eb59e36afd42db3ff75d214be92d1c0b28bacaacaa3377",
+    "module_files": {
+      "accelerate": "c7e2297eb5ccebf2258915e1bb44a03b80e453fafb10c4a749c6c4b3058f6c15",
+      "peft": "80a877bcbbf8344ff411835d5051f2be411a83c93e3e77ff577b3adbab73c2b8",
+      "torch": "9801e75447c7f585545f989f8a21940b60e0c4cc888effb2f08e739664b4b904",
+      "transformers": "f95550375b7a5cc6b8fda558b12c988d5072ba454b7be9e8614943b4d98de981",
+      "transformers.trainer": "59bfefda3c026dbf3c05ba1ff235ca2b9e044bc6c2c4f0603ac165218fd7812d"
+    },
+    "packages": {
+      "accelerate": "1.8.1",
+      "peft": "0.15.2",
+      "torch": "2.7.0+cu128",
+      "transformers": "4.53.0"
+    },
+    "python": "3.12.14"
+  },
+  "dispatch_called": false,
+  "evaluation": 0,
+  "frozen_input_identity": {
+    "data": {
+      "action_tokens": 26654,
+      "dataset_sha256": "12ea28f6d52280ed9fe670ac2a8a985f05b9026fce9898e3ea23ffde5a62c3e6",
+      "examples": 265,
+      "heldout_overlap": 0,
+      "manifest_sha256": "f7906b76010db3ef39a328ea36092a79b76e9a204a9ac5fb0751127cb320bcd8",
+      "task_ids": [
+        "task_000000_15ad2bda",
+        "task_000000_1ae11682",
+        "task_000000_4ad2b6d1",
+        "task_000000_7a8866ec",
+        "task_000000_86043975",
+        "task_000000_99eebca3",
+        "task_000000_cc48ff40",
+        "task_000000_d4f2a584",
+        "task_000000_ed4f1aa3",
+        "task_000000_f4786414"
+      ],
+      "unique_rollouts": 48
+    },
+    "m0": {
+      "bytes": 16397432912,
+      "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "file_count": 14,
+      "model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402"
+    },
+    "science_config_sha256": "e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a",
+    "sft_stage_config_sha256": "3fae62d2039a5a3e970ef341147d16b28b3f6b436e02ab532b22991cf5fb8e21"
+  },
+  "grpo": 0,
+  "live_gpu_resource_check_performed": false,
+  "merge": 0,
+  "model_loads": 0,
+  "optimizer_updates": 0,
+  "paths": {
+    "claim_path": "/mnt/data/ywj/task110_sft_only_20261021/authorized_attempt_01/TASK98_SFT_ONLY_CLAIM.json",
+    "dataset": "/mnt/data/ywj/task97_expanded_sft_grpo_20261019/preflight_20261019T1500Z/selected_dataset/task97_sft_examples.jsonl",
+    "m0_config": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17/config.json",
+    "m0_receipt": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/TASK83_MERGE_RECOVERY_RECEIPT_V2.json",
+    "m0_root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "manifest": "/mnt/data/ywj/task97_expanded_sft_grpo_20261019/preflight_20261019T1500Z/selected_dataset/task97_sft_data_manifest.json",
+    "run_root": "/mnt/data/ywj/task110_sft_only_20261021/authorized_attempt_01/run",
+    "sft_stage_config": "/mnt/data/ywj/task110_sft_only_20261021/source/handoff/task109/config/task98_sft_stage.json",
+    "task86_parent_config": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/TASK86_SFT_CONFIG.json",
+    "task98_sft_config": "/mnt/data/ywj/task110_sft_only_20261021/source/handoff/task98r/config/task98_sft_config.json"
+  },
+  "run_root_created": false,
+  "runtime_identity": {
+    "bundle_sha256": "986d5b7753f27925e0debbafb3de3d147d0bf77ee097030d678860dc093fba0e",
+    "files": {
+      "handoff/task109/config/task98_sft_stage.json": "3fae62d2039a5a3e970ef341147d16b28b3f6b436e02ab532b22991cf5fb8e21",
+      "handoff/task110/config/TASK98_SFT_ONLY_CLAIM_V1.schema.json": "309bc139b062eac2ebb2b9ee93c3b12c1cddcd5959e4d8846140b5c90e31ec06",
+      "handoff/task110/config/task98_sft_only_dependencies.json": "b925e2cb0783bab1f05726a4509286a7b97a20b1f2e18551a5296e8955ee463b",
+      "handoff/task110/config/task98_sft_only_resource_budget.json": "9956f05d31bc5e4d035b76ea2ea408f9d2757bb4666c0d74f61cdfd5ecb5556c",
+      "handoff/task98/runtime/task98_sft_batch.py": "777fa6ae8573f58c0a537e854195156401b16956955c2adeac3d88eed844c3ad",
+      "handoff/task98r/config/task98_sft_config.json": "e2112fbae7e452a5def1d534c599903db6cefc02f6a636055dfe6cc5cf01594a",
+      "handoff/task98r/runtime/task98_executor_common.py": "1845fccc215445080abfafd459f4aeba9335c4622c38a008743a83539f95e7a4",
+      "handoff/task98r/runtime/task98_identity.py": "0f931219aae80b16dff44047841291fb8485f318851f1b322920d8a4f35cb956",
+      "handoff/task98r/runtime/task98_provenance.py": "880ee6723861b94ab0fa063db526b04cb3df53e93977ca7c97f6f63f460f289c",
+      "handoff/task98r/runtime/task98_sft_executor.py": "41b7ccc0456e86249e0f0b17564641f668291a0324654c7a3ba109498077ca49",
+      "handoff/task98r/runtime/task98_sft_only_claim.py": "f53e03a84e84b6bcca47730d63f7f5866d56ffe686536f0ca11b3a3180baf44b",
+      "handoff/task98r/runtime/task98_sft_only_launcher.py": "84c0002ac2f203f4b7489f358186f55419d738b5afea29bcdbf0f01be09bf576",
+      "handoff/task98r/runtime/task98_sft_runtime.py": "358c3105f9a85d6d29faa7f962f46745aba3e01f1110e4448095d7d836871e12"
+    }
+  },
+  "schema": "TASK98_SFT_ONLY_PREFLIGHT_V1",
+  "source_commit_sha": "ba7e99a2765b010c44c2e09bd796e1525531067f",
+  "status": "SFT_ONLY_INPUT_PREFLIGHT_PASS",
+  "trainer_plan": {
+    "cuda_initialized": false,
+    "epoch_based": true,
+    "forward_calls": 0,
+    "gradient_accumulation_steps": 1,
+    "max_steps": 34,
+    "model_loads": 0,
+    "num_examples": 272,
+    "num_train_epochs": 1.0,
+    "num_train_samples": 272,
+    "optimizer_updates_per_epoch": 34,
+    "rank": 0,
+    "scheduler_steps": 34,
+    "shard_source": "Accelerate BatchSamplerShard over frozen 272-row Dataset",
+    "tiny_cpu_model_only": true,
+    "train_dataloader_steps": 34,
+    "trainer_class": "task98_sft_runtime.Task98Trainer",
+    "update_count_source": "installed Transformers Trainer.set_initial_training_values",
+    "updates_per_epoch": 34,
+    "world_size": 8
+  },
+  "training_forwards": 0
+}
