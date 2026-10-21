@@ -1,0 +1,8 @@
+test_installed_overlay_is_exactly_one_upstream_style_assignment_change (handoff.task114.tests.test_task86_fsdp_v1_prepare_assignment.FSDPV1PrepareAssignmentTests.test_installed_overlay_is_exactly_one_upstream_style_assignment_change) ... ok
+test_real_inner_training_loop_keeps_prepared_wrapper_before_first_forward (handoff.task114.tests.test_task86_fsdp_v1_prepare_assignment.FSDPV1PrepareAssignmentTests.test_real_inner_training_loop_keeps_prepared_wrapper_before_first_forward) ... ok
+test_stale_unwrapped_reference_is_rejected (handoff.task114.tests.test_task86_fsdp_v1_prepare_assignment.FSDPV1PrepareAssignmentTests.test_stale_unwrapped_reference_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK

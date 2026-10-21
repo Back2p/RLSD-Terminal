@@ -1,0 +1,12 @@
+{
+  "schema": "TASK114_FSDP_V1_RUNTIME_BINDING_V1",
+  "transformers_version": "4.53.0",
+  "fsdp_version": 1,
+  "base_trainer_sha256": "59bfefda3c026dbf3c05ba1ff235ca2b9e044bc6c2c4f0603ac165218fd7812d",
+  "patch_sha256": "8eed6017af279f169270889a13daecb4aac9a10178a16497db0d82e34660d9ee",
+  "patched_trainer_sha256": "5439ffe070b77685d77dc236356d0e8631c4ae0de4f0250f61ae5ef259aa1e88",
+  "overlay_inventory_sha256": "6baace54ec6cae370cd0074079a774edb9e11d3ed7ca864ad1891be2bb05d912",
+  "patch_path": "handoff/task114/patches/transformers-4.53.0-fsdp-v1.patch",
+  "sitecustomize_path": "handoff/task114/runtime/sitecustomize.py",
+  "runtime_binding_key": "task114_fsdp_runtime"
+}

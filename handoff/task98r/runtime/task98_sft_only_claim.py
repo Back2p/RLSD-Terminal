@@ -45,6 +45,11 @@ SFT_RUNTIME_FILES = (
     "handoff/task110/config/task98_sft_only_dependencies.json",
     "handoff/task110/config/task98_sft_only_resource_budget.json",
     "handoff/task110/config/TASK98_SFT_ONLY_CLAIM_V1.schema.json",
+    "handoff/task114/runtime/task114_fsdp_v1.py",
+    "handoff/task114/runtime/task114_sft_launcher.py",
+    "handoff/task114/runtime/sitecustomize.py",
+    "handoff/task114/config/task114_fsdp_v1_runtime.json",
+    "handoff/task114/patches/transformers-4.53.0-fsdp-v1.patch",
 )
 
 
@@ -161,6 +166,11 @@ def build_sft_only_binding(*, repo_root: Path, input_bindings: Mapping[str, Any]
         "world_size": 8,
         "task98_run_root": str(run_root_normalized),
     })
+    # Task114 extends only the immutable runtime binding inside the existing
+    # SFT-only one-shot contract; authorized stages and retry semantics stay fixed.
+    if os.environ.get("TASK114_RUNTIME_ENFORCE") == "1":
+        from task114_fsdp_v1 import runtime_binding_from_env
+        merged["task114_fsdp_runtime"] = runtime_binding_from_env()
     expected_static = {
         "dataset_sha256": DATASET_SHA256,
         "data_manifest_sha256": MANIFEST_SHA256,

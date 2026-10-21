@@ -440,11 +440,13 @@ def load_frozen_m0_with_lora(model_root: Path, config: Mapping[str, Any]) -> tup
 
 def build_task98_trainer(*, model: Any, tokenizer: Any, dataset: Any,
                          training_args: Any, dist_module: Any | None = None,
-                         base_trainer: type | None = None) -> Any:
+                         base_trainer: type | None = None,
+                         pre_forward_probe: Any | None = None) -> Any:
     """Build the actual Transformers Trainer subclass and frozen Action loss."""
     if base_trainer is None:
         from transformers import Trainer as base_trainer
-    trainer_class = make_task98_trainer(base_trainer, dist_module=dist_module)
+    trainer_class = make_task98_trainer(
+        base_trainer, dist_module=dist_module, pre_forward_probe=pre_forward_probe)
     collator = Task98ActionCollator(
         pad_token_id=(tokenizer.pad_token_id if tokenizer.pad_token_id is not None
                       else tokenizer.eos_token_id))
@@ -752,9 +754,16 @@ def _run_sft_worker_after_group_init(paths: SFTPaths, *, torch: Any, dist: Any,
         validate_task98_sft_config(paths.task98_sft_config)["config"],
         root / "trainer_state",
     )
+    pre_forward_probe = None
+    if contract_profile == "sft_only_v1":
+        from task114_fsdp_v1 import make_pre_forward_probe
+        pre_forward_probe = make_pre_forward_probe(
+            run_root=root, rank=rank, world_size=world,
+        )
     trainer = build_task98_trainer(
         model=model, tokenizer=tokenizer, dataset=record["_dataset_object"],
         training_args=args, dist_module=dist,
+        pre_forward_probe=pre_forward_probe,
     )
     _, resolved = resolve_production_update_plan(trainer)
     if rank == 0:
@@ -870,6 +879,8 @@ def execute_sft_worker(paths: SFTPaths, *, sft_only_context: Mapping[str, Any] |
                 or started.get("binding") != sft_only_binding
                 or started.get("source_commit_sha") != claim_info["source_commit_sha"]):
             raise ValueError("Task98 SFT-only start receipt is not bound to the exact claim and runtime")
+        from task114_fsdp_v1 import verify_active_runtime
+        verify_active_runtime()
     for name in (ADAPTER_DIRNAME, receipt_name, events_name):
         target = root / name
         if target.exists() or target.is_symlink():

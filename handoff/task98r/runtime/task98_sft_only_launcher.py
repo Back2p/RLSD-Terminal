@@ -454,6 +454,10 @@ def _run_owned_torchrun(command: list[str], *, root: Path,
 def dispatch_sft_only_once(paths: SFTPaths, *, repo_root: Path = REPO_ROOT,
                            dependency_manifest: Path = DEPENDENCY_LOCK) -> dict[str, Any]:
     """Future live path: validate everything, atomically start, torchrun once."""
+    # The Task114 wrapper is mandatory for production dispatch. It binds the
+    # exact isolated Trainer overlay before any one-shot claim can be consumed.
+    from task114_fsdp_v1 import verify_active_runtime
+    verify_active_runtime()
     from task98_sft_only_claim import build_sft_only_binding
 
     preflight = validate_sft_only_preflight(

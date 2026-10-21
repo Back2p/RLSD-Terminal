@@ -180,7 +180,8 @@ def task98_action_only_loss(
     return loss
 
 
-def make_task98_trainer(base_trainer: type, dist_module: Any | None = None) -> type:
+def make_task98_trainer(base_trainer: type, dist_module: Any | None = None,
+                        pre_forward_probe: Any | None = None) -> type:
     """Build the actual Trainer subclass; no Trainer/model is created here."""
     class Task98Trainer(base_trainer):
         def compute_loss(self, model, inputs, return_outputs=False,
@@ -198,6 +199,8 @@ def make_task98_trainer(base_trainer: type, dist_module: Any | None = None) -> t
             if not torch.equal(padding_flags.to(dtype=torch.bool), weights.eq(0)):
                 raise ValueError("Task98 padding metadata was lost or changed before loss")
 
+            if pre_forward_probe is not None:
+                pre_forward_probe(self, model)
             outputs = model(**batch, use_cache=False)
             local_active = weights.sum().detach()
             global_active = local_active.clone()

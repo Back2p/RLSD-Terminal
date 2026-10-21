@@ -1,0 +1,13 @@
+test_actual_task98_compute_loss_calls_probe_before_forward (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_actual_task98_compute_loss_calls_probe_before_forward) ... ok
+test_existing_run_root_is_refused (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_existing_run_root_is_refused) ... ok
+test_overlay_exact_hash_and_single_source_line (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_overlay_exact_hash_and_single_source_line) ... ok
+test_parent_import_and_runtime_binding_are_patched (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_parent_import_and_runtime_binding_are_patched) ... ok
+test_pre_forward_probe_records_and_rejects_wrong_model_reference (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_pre_forward_probe_records_and_rejects_wrong_model_reference) ... ok
+test_two_real_torchrun_gloo_ranks_import_overlay_and_collective (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_two_real_torchrun_gloo_ranks_import_overlay_and_collective) ... ok
+test_unpatched_import_is_rejected (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_unpatched_import_is_rejected) ... ok
+test_wrong_fsdp_version_is_rejected (handoff.task114.tests.test_task114_fsdp_patch.Task114FsdpPatchTests.test_wrong_fsdp_version_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 68.630s
+
+OK
