@@ -52,6 +52,8 @@ M2_SUMMARY_SHA256 = "277fb44a51b9c32b76517a0ec733c2d726780e17c9fe27a2d4fe1a7ba2b
 M2_TRAJECTORIES_SHA256 = "77459dddd06e8f3836f2ee1fe9f5539064d77126821063c9152c656c71fbba0d"
 M3_SUMMARY_SHA256 = "c170db980de06c13769abdc06f5b94717e3fb0971e64becec975732dd3151516"
 M3_TRAJECTORIES_SHA256 = "dda9fbdd7fe53c3a1be1a12f4e05cd658ee42071f39015ef93c49c81a5d878d7"
+M3_PREFLIGHT_SHA256 = "65af6cd5b546c374f784e16ea611110cb5dd27d50900f8d5f2f73292ba8db3d7"
+M3_CLAIM_SHA256 = "451e25436354af4181e599c20584981871f5f34f07ac5d79758baa8552eb7ab4"
 M0_CONFIG_SHA256 = "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30"
 M2_TREE_SHA256 = "2e27af6f7052456061d120b645ce739d69bbc70b14e247fc8cdcae9efd1d11a6"
 M2_CONFIG_SHA256 = "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4"
@@ -322,6 +324,71 @@ def historical_task86_harness_sha(runtime: dict[str, Any]) -> Any:
     return runtime.get("task86_harness_sha256", runtime.get("task86_paired_harness_sha256"))
 
 
+def _validate_historical_m3_harness_records(
+    started: dict[str, Any], frozen_manifest: dict[str, Any], preflight: dict[str, Any],
+    claim: dict[str, Any], preflight_file_sha256: str,
+) -> dict[str, Any]:
+    runtime_evidence = started.get("evaluation_runtime", {})
+    embedded_harness_sha = historical_task86_harness_sha(runtime_evidence)
+    expected_model = {
+        "path": str(M3_ROOT),
+        "tree_sha256": M3_TREE_SHA256,
+        "config_sha256": M3_CONFIG_SHA256,
+    }
+    checks = (
+        embedded_harness_sha in (None, HARNESS_SHA256),
+        preflight.get("status") == "TASK86_M3_EVAL_PREFLIGHT_PASS_NO_MODEL_CALL",
+        preflight.get("condition") == "TASK86_M3_M2_AFTER_FIVE_GRPO_UPDATES",
+        preflight.get("evaluation_manifest_sha256") == FROZEN_MANIFEST_SHA256,
+        preflight.get("evaluator_harness_sha256") == HARNESS_SHA256,
+        preflight.get("evaluator_script_sha256") == HARNESS_SHA256,
+        preflight.get("n20_eval_core_sha256") == N20_CORE_SHA256,
+        preflight.get("m3_adapter_sha256") == "3bf806123707dfa024b0fca030186ddcec835bf5b1d0f0437ee0ebeb2048125a",
+        preflight.get("model", {}).get("path") == expected_model["path"],
+        preflight.get("model", {}).get("tree_sha256") == expected_model["tree_sha256"],
+        preflight.get("model", {}).get("config_sha256") == expected_model["config_sha256"],
+        preflight.get("evaluation_settings_sha256") == canonical_sha(frozen_manifest["evaluation"]),
+        claim.get("status") == "TASK86_M3_EVAL_CLAIM_CONSUMED",
+        claim.get("condition") == preflight.get("condition"),
+        claim.get("evaluation_manifest_sha256") == FROZEN_MANIFEST_SHA256,
+        claim.get("evaluator_harness_sha256") == HARNESS_SHA256,
+        claim.get("evaluator_core_sha256") == N20_CORE_SHA256,
+        claim.get("m3_adapter_sha256") == preflight.get("m3_adapter_sha256"),
+        claim.get("model", {}).get("path") == expected_model["path"],
+        claim.get("model", {}).get("tree_sha256") == expected_model["tree_sha256"],
+        claim.get("model", {}).get("config_sha256") == expected_model["config_sha256"],
+        claim.get("preflight_sha256") == preflight_file_sha256,
+        runtime_evidence.get("claim_sha256") == M3_CLAIM_SHA256,
+        runtime_evidence.get("task86_frozen_manifest_sha256") == FROZEN_MANIFEST_SHA256,
+        runtime_evidence.get("pinned_n20_evaluator_core_sha256") == N20_CORE_SHA256,
+    )
+    if not all(checks):
+        raise Task118Error("historical M3 Task86 manifest/evaluator/model binding did not pass")
+    return {
+        "preflight_sha256": M3_PREFLIGHT_SHA256,
+        "claim_sha256": M3_CLAIM_SHA256,
+        "evaluator_harness_sha256": HARNESS_SHA256,
+        "evaluator_core_sha256": N20_CORE_SHA256,
+        "manifest_sha256": FROZEN_MANIFEST_SHA256,
+        "model_tree_sha256": M3_TREE_SHA256,
+        "binding_source": "M3_PREFLIGHT and consumed EVAL_CLAIM; RUN_STARTED omitted the harness field",
+    }
+
+
+def _verify_historical_m3_harness_binding(started: dict[str, Any], frozen_manifest: dict[str, Any]) -> dict[str, Any]:
+    status_root = TASK86_ROOT / "status/task86_m3_eval_v2"
+    preflight_path = status_root / "M3_PREFLIGHT.json"
+    claim_path = status_root / "M3_EVAL_CLAIM.json"
+    if (not preflight_path.is_file() or sha256_file(preflight_path) != M3_PREFLIGHT_SHA256
+            or not claim_path.is_file() or sha256_file(claim_path) != M3_CLAIM_SHA256):
+        raise Task118Error("historical M3 evaluator/harness preflight or claim identity mismatch")
+    preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
+    claim = json.loads(claim_path.read_text(encoding="utf-8"))
+    return _validate_historical_m3_harness_records(
+        started, frozen_manifest, preflight, claim, M3_PREFLIGHT_SHA256,
+    )
+
+
 def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str, Any]:
     expected_keys = [
         (str(row["task_id"]), int(row["seed"]), int(row["slot"]))
@@ -383,10 +450,16 @@ def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str,
         trajectories = _load_historical_trajectories(trajectory_path, trajectories_sha, expected_keys)
         started = json.loads(started_path.read_text(encoding="utf-8"))
         runtime = started.get("evaluation_runtime", {})
+        m3_harness_binding = None
+        if name == "M3" and historical_task86_harness_sha(runtime) is None:
+            m3_harness_binding = _verify_historical_m3_harness_binding(started, frozen_manifest)
+            harness_bound = m3_harness_binding["evaluator_harness_sha256"]
+        else:
+            harness_bound = historical_task86_harness_sha(runtime)
         if (started.get("evaluation_manifest_sha256") != FROZEN_MANIFEST_SHA256
                 or started.get("evaluator_script_sha256") != N20_CORE_SHA256
                 or runtime.get("pinned_n20_evaluator_core_sha256") != N20_CORE_SHA256
-                or historical_task86_harness_sha(runtime) != HARNESS_SHA256
+                or harness_bound != HARNESS_SHA256
                 or runtime.get("task86_manifest_sha256", runtime.get("task86_frozen_manifest_sha256")) != FROZEN_MANIFEST_SHA256):
             raise Task118Error(f"historical {name} evaluator/manifest binding mismatch")
         model_path, model_tree, model_config = MODEL_EXPECTATIONS[name]
@@ -418,6 +491,10 @@ def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str,
             "summary_sha256": summary_sha,
             "trajectories_sha256": trajectories_sha,
             "run_started_sha256": started_sha_expected[name],
+            "harness_binding": m3_harness_binding or {
+                "evaluator_harness_sha256": harness_bound,
+                "binding_source": "RUN_STARTED evaluation_runtime",
+            },
             "run_started": started,
         }
     # Prove the shared inference packages predate the historical M0 start.
@@ -467,6 +544,7 @@ def _historical_baselines(harness, frozen_manifest: dict[str, Any]) -> dict[str,
             name: {key: value for key, value in record.items() if key != "trajectories" and key != "run_started"}
             for name, record in comparisons.items()
         },
+        "historical_m3_harness_binding": comparisons["M3"]["harness_binding"],
         "baseline_trajectory_maps": {name: record["trajectories"] for name, record in comparisons.items()},
         "runtime_packages": package_versions,
         "runtime_source_modules": runtime_sources,
@@ -705,6 +783,7 @@ def _preflight_static_payload(deployment: dict[str, Any], candidate: dict[str, A
         "historical_runtime_packages": baselines["runtime_packages"],
         "historical_runtime_source_modules": baselines["runtime_source_modules"],
         "historical_m0_live_model_tree": baselines["m0_live_model_tree"],
+        "historical_m3_harness_binding": baselines["historical_m3_harness_binding"],
         "historical_runtime_limit": baselines["vllm_version_historical_binding_note"],
         "candidate_model_free_checks": settings,
         "runtime": versions,
@@ -927,6 +1006,7 @@ def mode_launch() -> None:
         "preflight_sha256": sha256_file(PREFLIGHT_PATH),
         "core_preflight_sha256": sha256_file(CORE_PREFLIGHT_PATH),
         "historical_baselines": extra["baselines"]["baselines"],
+        "historical_m3_harness_binding": extra["baselines"]["historical_m3_harness_binding"],
         "historical_m0_live_model_tree": extra["baselines"]["m0_live_model_tree"],
         "historical_m0": {"summary_sha256": M0_SUMMARY_SHA256, "trajectories_sha256": M0_TRAJECTORIES_SHA256, "successes": 20, "total": 40},
         "historical_m0_runtime_limit": extra["baselines"]["vllm_version_historical_binding_note"],

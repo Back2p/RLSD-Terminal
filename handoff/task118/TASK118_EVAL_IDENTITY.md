@@ -36,6 +36,8 @@ M0 的实时目录会在候选评估前重新逐文件计算并与冻结树 SHA 
 
 ### 历史推理运行时证据边界
 
+M3 的 `RUN_STARTED.json` 未写入 paired-harness SHA。其 harness 身份仅在该运行文件中缺失时，由同一 M3 评估的持久化 `M3_PREFLIGHT.json` 与已消费 `M3_EVAL_CLAIM.json` 共同补证：两文件各自必须匹配冻结 SHA；两者均绑定相同的 DEV40 manifest、Task86 evaluator harness/core、M3 adapter 和模型树，claim 还绑定该 preflight 文件 SHA；M3 `RUN_STARTED` 则绑定该 claim SHA 与 manifest/core。若 `RUN_STARTED` 自带 harness SHA，则它必须与冻结值一致。该旁证不等于 M3 `RUN_STARTED` 自身记录了 harness SHA，审计收据会明确保留这个记录缺口。
+
 历史 M0 的 RUN_STARTED 绑定了固定 Python 可执行文件/前缀、Python 版本、Task86 evaluator/harness、Python path、SkyRL commit 和 `func_timeout` 身份，但没有单独记录 vLLM 版本或整个推理依赖锁文件的哈希。
 
 因此，当前预检将核验当前 vLLM 版本为 0.9.2，且 vLLM、Transformers、PyTorch、Tokenizers、Safetensors 的安装文件（含 distribution RECORD）ctime 均早于历史 M0 的 `started_unix`；同时核对当前模块路径、版本和完整评估代码身份。这能提供强的固定环境连续性证据，但不是事后恢复出的历史 package-lock 哈希。若现场核验发现运行时文件晚于 M0、版本不符或其他影响可比性的差异，必须在 claim 前停止为 `COMPARATOR_NOT_EQUIVALENT`。

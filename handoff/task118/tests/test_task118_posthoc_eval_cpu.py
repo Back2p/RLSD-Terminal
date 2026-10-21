@@ -26,6 +26,73 @@ def frozen_keys():
 
 
 class Task118IdentityAndPairingTests(unittest.TestCase):
+    def _m3_harness_records(self):
+        manifest = {"evaluation": {"seed": 311, "temperature": 0.6}}
+        adapter_sha = "3bf806123707dfa024b0fca030186ddcec835bf5b1d0f0437ee0ebeb2048125a"
+        expected_model = {
+            "path": str(task118.M3_ROOT),
+            "tree_sha256": task118.M3_TREE_SHA256,
+            "config_sha256": task118.M3_CONFIG_SHA256,
+        }
+        started = {"evaluation_runtime": {
+            "claim_sha256": task118.M3_CLAIM_SHA256,
+            "task86_frozen_manifest_sha256": task118.FROZEN_MANIFEST_SHA256,
+            "pinned_n20_evaluator_core_sha256": task118.N20_CORE_SHA256,
+        }}
+        preflight = {
+            "status": "TASK86_M3_EVAL_PREFLIGHT_PASS_NO_MODEL_CALL",
+            "condition": "TASK86_M3_M2_AFTER_FIVE_GRPO_UPDATES",
+            "evaluation_manifest_sha256": task118.FROZEN_MANIFEST_SHA256,
+            "evaluator_harness_sha256": task118.HARNESS_SHA256,
+            "evaluator_script_sha256": task118.HARNESS_SHA256,
+            "n20_eval_core_sha256": task118.N20_CORE_SHA256,
+            "m3_adapter_sha256": adapter_sha,
+            "model": expected_model,
+            "evaluation_settings_sha256": task118.canonical_sha(manifest["evaluation"]),
+        }
+        claim = {
+            "status": "TASK86_M3_EVAL_CLAIM_CONSUMED",
+            "condition": preflight["condition"],
+            "evaluation_manifest_sha256": task118.FROZEN_MANIFEST_SHA256,
+            "evaluator_harness_sha256": task118.HARNESS_SHA256,
+            "evaluator_core_sha256": task118.N20_CORE_SHA256,
+            "m3_adapter_sha256": adapter_sha,
+            "model": expected_model,
+            "preflight_sha256": task118.M3_PREFLIGHT_SHA256,
+        }
+        return started, manifest, preflight, claim
+
+    def test_historical_m3_harness_can_be_proven_from_preflight_and_claim(self):
+        started, manifest, preflight, claim = self._m3_harness_records()
+        proof = task118._validate_historical_m3_harness_records(
+            started, manifest, preflight, claim, task118.M3_PREFLIGHT_SHA256,
+        )
+        self.assertEqual(proof["evaluator_harness_sha256"], task118.HARNESS_SHA256)
+        self.assertIn("RUN_STARTED omitted", proof["binding_source"])
+
+    def test_historical_m3_harness_rejects_sidecar_mismatch(self):
+        started, manifest, preflight, claim = self._m3_harness_records()
+        claim["evaluator_harness_sha256"] = "0" * 64
+        with self.assertRaisesRegex(task118.Task118Error, "binding did not pass"):
+            task118._validate_historical_m3_harness_records(
+                started, manifest, preflight, claim, task118.M3_PREFLIGHT_SHA256,
+            )
+
+    def test_historical_m3_harness_rejects_embedded_conflict(self):
+        started, manifest, preflight, claim = self._m3_harness_records()
+        started["evaluation_runtime"]["task86_harness_sha256"] = "0" * 64
+        with self.assertRaisesRegex(task118.Task118Error, "binding did not pass"):
+            task118._validate_historical_m3_harness_records(
+                started, manifest, preflight, claim, task118.M3_PREFLIGHT_SHA256,
+            )
+
+    def test_historical_m3_harness_rejects_preflight_file_hash_mismatch(self):
+        started, manifest, preflight, claim = self._m3_harness_records()
+        with self.assertRaisesRegex(task118.Task118Error, "binding did not pass"):
+            task118._validate_historical_m3_harness_records(
+                started, manifest, preflight, claim, "0" * 64,
+            )
+
     def test_exact_40_slot_grid_is_unique_and_ordered(self):
         keys = frozen_keys()
         self.assertEqual(len(keys), 40)
