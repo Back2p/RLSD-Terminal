@@ -1,0 +1,17 @@
+test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_actual_worker_crosses_init_gate_and_cleans_group_on_cpu_guard) ... ok
+test_original_task110_worker_reproduces_uninitialized_group_failure (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure) ... FAIL
+test_two_rank_cpu_gloo_collective_and_normal_cleanup (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_two_rank_cpu_gloo_collective_and_normal_cleanup) ... ok
+test_worker_rejects_unexpected_preinitialized_group_without_destroying_it (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_worker_rejects_unexpected_preinitialized_group_without_destroying_it) ... ok
+
+======================================================================
+FAIL: test_original_task110_worker_reproduces_uninitialized_group_failure (test_task111_torchrun_init.Task111TorchrunInitializationTests.test_original_task110_worker_reproduces_uninitialized_group_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task111_sft_only_20261021/source/handoff/task111/tests/test_task111_torchrun_init.py", line 68, in test_original_task110_worker_reproduces_uninitialized_group_failure
+    self.assertTrue(all(not row["worker_process_group_initialized"] for row in rows))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 4 tests in 36.359s
+
+FAILED (failures=1)

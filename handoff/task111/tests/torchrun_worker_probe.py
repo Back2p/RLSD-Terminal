@@ -187,7 +187,7 @@ def _worker_case(repo_root: Path, output_root: Path, expected_error: str) -> Non
     result = {"case": "actual_execute_sft_worker", "rank": rank,
               "local_rank": local_rank, "torchrun_world_size": world,
               "expected_error_observed": error,
-              "worker_process_group_initialized": bool(observed),
+              "worker_process_group_initialized": observed.get("is_initialized") is True,
               "worker_process_group_destroyed_after_error": not dist.is_initialized(),
               "model_loader_called": False,
               "claim_validated_before_init": bool(observed.get("claim_validated_before_init")),
