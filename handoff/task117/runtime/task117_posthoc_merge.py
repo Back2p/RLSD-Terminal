@@ -87,10 +87,13 @@ def inventory(root: Path) -> tuple[str, list[dict[str, object]]]:
                 "size_bytes": path.stat().st_size,
                 "sha256": sha256_file(path),
             })
-    canonical = "\n".join(
-        f"{row['path']}\t{row['size_bytes']}\t{row['sha256']}" for row in rows
-    ) + "\n"
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest(), rows
+    # Task116/M0 receipts use the repository's canonical sorted file-inventory
+    # identity: SHA256(canonical JSON(rows)), with sorted object keys and no
+    # trailing newline. Keep this identical for both frozen inputs and output.
+    canonical = json.dumps(
+        rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest(), rows
 
 
 def _require_file(path: Path, expected_sha256: str, label: str) -> str:

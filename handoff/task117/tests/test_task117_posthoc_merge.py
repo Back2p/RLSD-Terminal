@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 from pathlib import Path
 import tempfile
@@ -10,6 +11,18 @@ from handoff.task117.runtime import task117_posthoc_merge as merge
 
 
 class Task117PosthocMergeTests(unittest.TestCase):
+    def test_inventory_uses_frozen_canonical_sorted_json_identity(self):
+        with tempfile.TemporaryDirectory(prefix="task117-tree-identity-") as temporary:
+            root = Path(temporary)
+            (root / "b.txt").write_bytes(b"second")
+            (root / "a.txt").write_bytes(b"first")
+            tree_sha, rows = merge.inventory(root)
+            canonical = json.dumps(
+                rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            ).encode("utf-8")
+            self.assertEqual(tree_sha, hashlib.sha256(canonical).hexdigest())
+            self.assertEqual([row["path"] for row in rows], ["a.txt", "b.txt"])
+
     def test_posthoc_contract_accepts_only_task116_candidate_without_old_success(self):
         record = {
             "schema": "TASK116_POSTHOC_ADAPTER_VERDICT_V1",
