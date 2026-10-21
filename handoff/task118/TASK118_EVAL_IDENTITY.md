@@ -47,3 +47,7 @@ M3 的 `RUN_STARTED.json` 未写入 paired-harness SHA。其 harness 身份仅�
 新 claim、资源快照、预检文件和 run root 均使用 Task118 独立路径。未完成所有门禁前不创建 claim、不加载候选模型、不调用 vLLM。claim 创建后只允许一次完整运行，禁止 retry/resume/补跑缺失槽位。
 
 即使完成，结果也只是同一固定、已反复观察的 in-pool DEV40 上的开发诊断，不代表独立泛化、统计显著性，也不能把 Task115 改写为标准 SFT 完成。
+
+## Task118 最终现场
+
+Task118 的 revision-02 preflight 通过，但唯一正式 launch 在 vLLM engine configuration 的 CUDA device-capability 查询阶段失败。Claim SHA256 为 `f4b93df71e0b6780b75fe7de3c311b66d5bf921f3b392cf233e41a65d5290240`，failure receipt SHA256 为 `4a94bff06d2c7995390bf38b1157e194661d6ef195f5afe218f8d1a9eed9ecdc`。Task118 状态为 `FAILED / ONE_SHOT_CONSUMED`，候选模型结果为 `NOT EVALUATED`；不将本次记为 0/40。具体故障和各证据摘要见 [TASK118_DEV40_EVAL_REPORT.md](TASK118_DEV40_EVAL_REPORT.md) 与 [TASK118_EVAL_OUTCOME.json](TASK118_EVAL_OUTCOME.json)。任何后续评估需另行授权、另立任务和新 claim。

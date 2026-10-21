@@ -1,0 +1,40 @@
+{
+  "schema": "TASK118_EVAL_OUTCOME_V1",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "capability_result": "NOT_EVALUATED",
+  "claim_sha256": "f4b93df71e0b6780b75fe7de3c311b66d5bf921f3b392cf233e41a65d5290240",
+  "claim_status": "TASK118_EVAL_CLAIM_CONSUMED",
+  "claim_path": "/mnt/data/ywj/task118_posthoc_sft_dev40_20261021/status/revision_02/TASK118_EVAL_CLAIM.json",
+  "failure_receipt_sha256": "4a94bff06d2c7995390bf38b1157e194661d6ef195f5afe218f8d1a9eed9ecdc",
+  "run_started_sha256": "d8e7122c64d2055a890309ae96fd2e3cf4c8a0596efb53aafc8f08e2cfc8239c",
+  "preflight_sha256": "e197ebfe9abd12c7a63ed916d96630d35f82216025aeefa1648448fef0d0d4ae",
+  "resource_before_claim_sha256": "793d64c1c6118ef16a59e8af5e76da473490afd5c4f064f058bf86c63184c8f5",
+  "candidate_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "task86_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+  "error": {
+    "type": "ValueError",
+    "message": "invalid literal for int() with base 10: 'GPU-76a1c4d1-4f62-4d52-081d-0d3406025924'",
+    "stage": "vLLM LLMEngine.create_engine_config device-capability lookup",
+    "cause": "vLLM 0.9.2 converted a CUDA_VISIBLE_DEVICES GPU UUID token to an integer physical index",
+    "evidence": "launch traceback terminates in device_id_to_physical_device_id during get_device_capability, before LLMEngine workers/model-weight loading"
+  },
+  "execution_counts": {
+    "model_weights_loaded": 0,
+    "generation_requests": 0,
+    "completed_trajectories": 0,
+    "verifier_runs": 0,
+    "summary_present": false,
+    "assistant_outputs_file_present": true,
+    "assistant_outputs_file_bytes": 26,
+    "assistant_outputs_content_read": false
+  },
+  "post_exit_resource_check": {
+    "task118_runner_alive": false,
+    "gpu_compute_apps": 0,
+    "authorized_gpu_memory_used_mib": [0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  "retry_or_resume": false,
+  "scientific_score": null,
+  "score_interpretation": "NOT_EVALUATED; do not report as 0/40"
+}
