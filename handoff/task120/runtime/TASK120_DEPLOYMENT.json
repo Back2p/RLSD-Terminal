@@ -1,0 +1,16 @@
+{
+  "schema": "TASK120_DEPLOYMENT_V1",
+  "base_commit": "d5e2f0de3a7613fdcd3a095d387a6685bd203bdc",
+  "branch": "codex/task120-pci-normalization-dev40-20261021",
+  "runner_sha256": "dc49868912be944d71fd5cf41212b88025b147ba395f9173b4fb717cff41eb32",
+  "device_map_sha256": "26b5c3c6e0cd2885cb4340df09120d9c0e3d8aeb824a8c693508060d79811eed",
+  "device_probe_sha256": "dbd39926a44e6af6ef8643ec68d0d825ad19f27b718aedb59797fd181d2a032c",
+  "candidate_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "task117_commit": "570d172b8941ffe7e477594b482d3c15422d84fc",
+  "task117_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+  "task116_verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d",
+  "task86_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "task86_harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4",
+  "task86_n20_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+  "scope": "one new fixed DEV40 evaluation of M2_POSTHOC_CANDIDATE only after a passing real vLLM 0.9.2 PCI and capability probe; no training, merge, retry, or resume"
+}

@@ -1,0 +1,19 @@
+test_parses_nvidia_smi_csv_without_units (test_task119_device_mapping.NvidiaInventoryParsingTests.test_parses_nvidia_smi_csv_without_units) ... ok
+test_rejects_invalid_pci_address (test_task119_device_mapping.NvidiaInventoryParsingTests.test_rejects_invalid_pci_address) ... ok
+test_rejects_missing_inventory_columns (test_task119_device_mapping.NvidiaInventoryParsingTests.test_rejects_missing_inventory_columns) ... ok
+test_claim_hash_matches_exclusive_json_serialization (test_task119_device_mapping.Task119GateTests.test_claim_hash_matches_exclusive_json_serialization) ... ok
+test_deployment_bundle_binds_exact_runtime_sources (test_task119_device_mapping.Task119GateTests.test_deployment_bundle_binds_exact_runtime_sources) ... ok
+test_launch_refuses_to_change_device_map_after_torch_import (test_task119_device_mapping.Task119GateTests.test_launch_refuses_to_change_device_map_after_torch_import) ... ok
+test_source_binds_real_probe_and_frozen_core_without_launching (test_task119_device_mapping.Task119GateTests.test_source_binds_real_probe_and_frozen_core_without_launching) ... ok
+test_task119_has_fresh_claim_schema_and_distinct_paths (test_task119_device_mapping.Task119GateTests.test_task119_has_fresh_claim_schema_and_distinct_paths) ... ok
+test_maps_authorized_uuids_to_numeric_cuda_ordinals (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_maps_authorized_uuids_to_numeric_cuda_ordinals) ... ok
+test_preserves_frozen_uuid_order_when_inventory_arrives_reordered (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_preserves_frozen_uuid_order_when_inventory_arrives_reordered) ... ok
+test_rejects_duplicate_pci_bus_id (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_duplicate_pci_bus_id) ... ok
+test_rejects_duplicate_physical_identity (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_duplicate_physical_identity) ... ok
+test_rejects_missing_or_extra_gpu (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_missing_or_extra_gpu) ... ok
+test_rejects_nvml_index_that_disagrees_with_pci_order (test_task119_device_mapping.VerifiedGpuIndexMappingTests.test_rejects_nvml_index_that_disagrees_with_pci_order) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.012s
+
+OK
