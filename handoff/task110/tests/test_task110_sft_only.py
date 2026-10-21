@@ -42,7 +42,7 @@ from task98_sft_only_claim import (
 from task98_sft_runtime import build_task98_training_dataset
 from task98_sft_batch import with_zero_weight_padding
 from task98_sft_only_launcher import (
-    build_torchrun_command, initialize_sft_only_attempt_once,
+    build_torchrun_command, check_live_resources, initialize_sft_only_attempt_once,
     resolve_actual_trainer_plan_cpu, terminate_owned_process_group,
 )
 
@@ -538,6 +538,40 @@ class Task110SFTOnlyContractTests(unittest.TestCase):
         self.assertNotIn("M2_PRIME_MERGE", command)
         self.assertNotIn("GRPO", command)
         self.assertNotIn("evaluation", command)
+
+    def test_live_resource_gate_matches_4090_usable_mib_and_rejects_low_free_vram(self):
+        uuids = [f"GPU-task110-fixture-{index}" for index in range(8)]
+        resource_auth = {"gpu_uuids": uuids}
+        gib = 1024 ** 3
+        gpu_text = "\n".join(
+            f"NVIDIA GeForce RTX 4090,{uuid},23028,22555" for uuid in uuids
+        ) + "\n"
+        empty_apps = SimpleNamespace(stdout="", stderr="", returncode=0)
+        inventory = SimpleNamespace(stdout=gpu_text, stderr="", returncode=0)
+        fs = SimpleNamespace(f_bavail=64 * gib, f_frsize=1)
+        with tempfile.TemporaryDirectory(prefix="task110-resource-gate-") as tmp:
+            run_root = Path(tmp).resolve() / "run"
+            with patch("task98_sft_only_launcher.shutil.which", return_value="/usr/bin/nvidia-smi"), \
+                    patch("task98_sft_only_launcher.subprocess.run", side_effect=[inventory, empty_apps]), \
+                    patch("task98_sft_only_launcher._available_ram_bytes", return_value=300 * gib), \
+                    patch("task98_sft_only_launcher.os.statvfs", return_value=fs), \
+                    patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ",".join(uuids)}):
+                result = check_live_resources(run_root, resource_auth)
+            self.assertEqual(result["status"], "TASK110_LIVE_RESOURCES_PASS")
+            self.assertEqual(result["gpu_count"], 8)
+            self.assertTrue(all(row["total_mib"] == 23028 for row in result["gpu_rows"]))
+
+            low_gpu_text = "\n".join(
+                f"NVIDIA GeForce RTX 4090,{uuid},23028,19455" for uuid in uuids
+            ) + "\n"
+            low_inventory = SimpleNamespace(stdout=low_gpu_text, stderr="", returncode=0)
+            with patch("task98_sft_only_launcher.shutil.which", return_value="/usr/bin/nvidia-smi"), \
+                    patch("task98_sft_only_launcher.subprocess.run", side_effect=[low_inventory, empty_apps]), \
+                    patch("task98_sft_only_launcher._available_ram_bytes", return_value=300 * gib), \
+                    patch("task98_sft_only_launcher.os.statvfs", return_value=fs), \
+                    patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ",".join(uuids)}):
+                with self.assertRaisesRegex(RuntimeError, "free VRAM below"):
+                    check_live_resources(run_root, resource_auth)
 
     def test_sft_preflight_does_not_require_merge_config(self):
         with tempfile.TemporaryDirectory(prefix="task110-stage-isolation-") as tmp:

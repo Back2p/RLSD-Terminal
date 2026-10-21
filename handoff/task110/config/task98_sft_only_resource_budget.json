@@ -3,7 +3,7 @@
   "gpu": {
     "count": 8,
     "model": "NVIDIA GeForce RTX 4090",
-    "minimum_total_vram_gib_per_gpu": 23,
+    "minimum_total_vram_gib_per_gpu": 22,
     "minimum_free_vram_gib_per_gpu_before_start": 20,
     "compute_processes_allowed_before_start": 0,
     "exclusive_uuid_authorization_required": true
