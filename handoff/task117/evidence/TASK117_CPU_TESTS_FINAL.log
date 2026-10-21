@@ -1,0 +1,12 @@
+Command: fixed server Python 3.12.14, CUDA_VISIBLE_DEVICES="", TRANSFORMERS_OFFLINE=1, HF_HUB_OFFLINE=1
+Source commit: 57738d48a290540a554e7a05f4c20dcfa82a91b6
+
+test_actual_peft_safe_merge_saves_and_reloads_tiny_qwen3_on_cpu ... ok
+test_existing_output_paths_are_rejected_without_overwrite ... ok
+test_inventory_uses_frozen_canonical_sorted_json_identity ... ok
+test_posthoc_contract_accepts_only_task116_candidate_without_old_success ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 15.201s
+
+OK

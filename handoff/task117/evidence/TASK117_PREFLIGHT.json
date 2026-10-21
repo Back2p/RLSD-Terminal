@@ -1,0 +1,95 @@
+{
+  "adapter": {
+    "base_model_root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "bytes": 46603507,
+    "file_count": 11,
+    "lora_alpha": 16,
+    "lora_r": 8,
+    "root": "/mnt/data/ywj/task115_sft_only_20261021/attempt_01/run/adapter",
+    "safetensors_sha256": "aa397321f813d8b332b86d0ccb87bb307f5d58cef2267a7880286608634678c6",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ],
+    "tree_sha256": "7588c5f71f47f186aef538cbe20b52d0eba2cde0ee4df44222e050631440733b"
+  },
+  "m0": {
+    "bytes": 16397432912,
+    "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+    "file_count": 14,
+    "receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+    "root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
+  },
+  "operations_before_claim": {
+    "adapter_loads": 0,
+    "evaluation": 0,
+    "forward": 0,
+    "generation": 0,
+    "merge": 0,
+    "model_loads": 0
+  },
+  "paths": {
+    "all_absent": true,
+    "claim": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/status/TASK117_POSTHOC_MERGE_CLAIM.json",
+    "failure": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/status/TASK117_FAILURE.json",
+    "log": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/evidence/TASK117_MERGE_EVENTS.jsonl",
+    "merge_receipt": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/status/TASK117_MERGE_RECEIPT.json",
+    "output": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+    "run_started": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/status/TASK117_RUN_STARTED.json",
+    "staging": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/.staging/M2_POSTHOC_CANDIDATE",
+    "task117_root": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021"
+  },
+  "resources": {
+    "available_ram_bytes": 525547491328,
+    "cuda_available": false,
+    "cuda_initialized": false,
+    "cuda_visible_devices": "",
+    "disk_free_bytes": 729215442944,
+    "disk_reservation_bytes": 250000000000,
+    "minimum_available_ram_bytes": 64000000000,
+    "minimum_projected_free_bytes": 300000000000,
+    "output_parent_writable": true,
+    "projected_free_bytes": 479215442944
+  },
+  "runtime": {
+    "peft": "0.15.2",
+    "peft_module": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/peft/__init__.py",
+    "python": "3.12.14",
+    "safetensors": "0.5.3",
+    "torch": "2.7.0+cu128",
+    "torch_module": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/torch/__init__.py",
+    "transformers": "4.53.0",
+    "transformers_module": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/lib/python3.12/site-packages/transformers/__init__.py"
+  },
+  "schema": "TASK117_POSTHOC_MERGE_CLAIM_V1",
+  "source": {
+    "commit": "57738d48a290540a554e7a05f4c20dcfa82a91b6",
+    "status": "clean",
+    "task116_commit_is_ancestor": "true"
+  },
+  "status": "PRECLAIM_PASS",
+  "task115": {
+    "claim_sha256": "a1a58ff2c0b2c8c541ec21ebb51489a08a979a87fccaaf8a850fa17e7c35954b",
+    "consumed_marker_sha256": "7b0f3b0a7286f63fa91ede64fb01066383889ffeddde2b4faa0893f5bff3780b",
+    "failure_sha256": "ae2395f2d89ffed4165f983542248406bcd54a6ad34f613e683081ad2e4196ef",
+    "original_completion_receipt": "ABSENT",
+    "run_started_sha256": "502ba9af817155472c19a669f5c232532077e4e6c80ad9973ff9d4acf558a4e4",
+    "task115_status": "FAILED / ONE_SHOT_CONSUMED"
+  },
+  "task116": {
+    "commit": "7bf46d18334622368b4ad6c6cc7a5335989f9f04",
+    "verdict": "ARTIFACT_CANDIDATE_VERIFIED",
+    "verdict_sha256": "284379da3398c9fb18eec505a0f1470411d9915609228804294152c3f346929d"
+  },
+  "tokenizer": {
+    "eos_id_equal": true,
+    "pad_id_equal": true,
+    "special_tokens_equal": true,
+    "status": "PASS",
+    "vocab_equal": true,
+    "vocab_size": 151669
+  }
+}

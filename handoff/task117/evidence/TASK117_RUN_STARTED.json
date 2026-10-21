@@ -1,0 +1,10 @@
+{
+  "claim_sha256": "225a8e03e68173dfebdbfa25054ee1ee732e1163687aa0e58a7326bc127f5671",
+  "cuda_visible_devices": "",
+  "model_loads_before_start": 0,
+  "runner_sha256": "a59b461272a1a1fb8ff58908993c08cd2d51ad1d81790b308fc73c4d231810ed",
+  "schema": "TASK117_RUN_STARTED_V1",
+  "source_commit": "57738d48a290540a554e7a05f4c20dcfa82a91b6",
+  "started_at_utc": "2026-10-21T12:40:27.507373+00:00",
+  "status": "TASK117_RUN_STARTED"
+}
