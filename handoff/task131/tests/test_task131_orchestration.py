@@ -191,6 +191,21 @@ class Task131OrchestrationTests(unittest.TestCase):
             )
         self.assertEqual(called, ["pristine"])
 
+    def test_wrong_phase_identity_stops_before_validation_and_next_phase(self):
+        executed = []
+        def prepare(_phase): return {"event_fields": {}}
+        def execute(phase, _context):
+            executed.append(phase)
+            return {"phase": f"engineering-{phase}", "returncode": 0,
+                    "stop_reason": None, "evidence_dir": "e", "logs_dir": "l"}
+        def validate(*_): self.fail("validation must not run for a mismatched phase identity")
+        with self.assertRaisesRegex(runner.GateError, "identity/exit state is invalid"):
+            runner.orchestrate_four_phases(
+                prepare_phase=prepare, execute_phase=execute, validate_phase=validate,
+                emit_event=lambda _event: None, persist_phase_result=lambda *_: None,
+            )
+        self.assertEqual(executed, ["pristine"])
+
     def test_callback_signature_error_is_exposed_before_any_phase(self):
         called = []
         with self.assertRaisesRegex(runner.GateError, "callback signature mismatch"):

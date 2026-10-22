@@ -225,7 +225,7 @@ def run_e2e(bundle: Path, attempt: Path, code_commit: str) -> dict[str, object]:
 
     def execute_phase(phase: str, context: dict[str, object]) -> dict[str, object]:
         result = runner.run_container_once(
-            context["command"], phase=f"engineering-{phase}",
+            context["command"], phase=phase,
             log_path=pipeline_root / f"{phase}.docker.log",
             docker_root=Path(base["docker_root"]), baseline_free=baseline_free,
             timeout_seconds=180, disk_log_path=pipeline_root / f"{phase}.docker-disk.tsv",
