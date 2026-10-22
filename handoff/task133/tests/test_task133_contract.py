@@ -12,6 +12,7 @@ sys.path.insert(0, str(REPO / "handoff/task132/runtime"))
 sys.path.insert(0, str(REPO / "handoff/task133/runtime"))
 
 import task130_runner as core
+import task133_assembly_probe as assembly_probe
 import task133_contract as contract
 import task133_runner as runner
 
@@ -299,6 +300,18 @@ class Task133ContainerIsolationTests(unittest.TestCase):
         self.assertIn("--network=none", command)
         self.assertNotIn("--privileged", command)
         self.assertFalse(any("docker.sock" in item for item in command))
+
+    def test_probe_frozen_input_paths_match_production_mounts(self):
+        config = {
+            "verifier": {"sha256": "a" * 64},
+            "initial_state": {"sha256": "b" * 64},
+            "reference": {"sha256": "c" * 64},
+        }
+        self.assertEqual(assembly_probe.expected_frozen_input_paths(config), {
+            "/tests/test_final_state.py": "a" * 64,
+            "/task133/test_initial_state.py": "b" * 64,
+            "/task133-reference/solve.sh": "c" * 64,
+        })
 
 
 class Task133SharedStateMachineTests(unittest.TestCase):

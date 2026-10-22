@@ -40,6 +40,14 @@ def container_capability_snapshot() -> dict[str, str]:
     return observed
 
 
+def expected_frozen_input_paths(config: dict[str, Any]) -> dict[str, str]:
+    return {
+        "/tests/test_final_state.py": config["verifier"]["sha256"],
+        "/task133/test_initial_state.py": config["initial_state"]["sha256"],
+        "/task133-reference/solve.sh": config["reference"]["sha256"],
+    }
+
+
 def main() -> int:
     config_path = Path("/task133/task_config.json")
     config: dict[str, Any] = json.loads(config_path.read_text(encoding="utf-8"))
@@ -70,11 +78,7 @@ def main() -> int:
                    for name, digest in manifest.items())):
         raise SystemExit("runtime bundle file inventory or SHA256 differs from its manifest")
 
-    expected_files = {
-        "/tests/test_final_state.py": config["verifier"]["sha256"],
-        "/tests/test_initial_state.py": config["initial_state"]["sha256"],
-        "/task133-reference/solve.sh": config["reference"]["sha256"],
-    }
+    expected_files = expected_frozen_input_paths(config)
     observed_files = {}
     for raw_path, expected_sha in expected_files.items():
         path = Path(raw_path)
