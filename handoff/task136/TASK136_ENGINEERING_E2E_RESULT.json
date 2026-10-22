@@ -1,0 +1,16 @@
+{
+  "schema": "TASK136_ENGINEERING_E2E_V1",
+  "status": "NOT_RUN",
+  "reason": "Awaiting exact-commit fixed-server preflight and real Docker engineering gates.",
+  "code_commit": null,
+  "preflight_sha256": null,
+  "runtime_identity_sha256": null,
+  "docker_image_id": null,
+  "assembly_probe": "NOT_RUN",
+  "synthetic_phases": ["NOT_RUN", "NOT_RUN", "NOT_RUN", "NOT_RUN"],
+  "synthetic_summary_readback": "NOT_RUN",
+  "formal_claim_created": false,
+  "run_started_created": false,
+  "frozen_verifier_executed": false,
+  "frozen_reference_executed": false
+}

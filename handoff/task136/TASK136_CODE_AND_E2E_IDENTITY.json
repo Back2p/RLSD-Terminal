@@ -1,0 +1,21 @@
+{
+  "schema": "TASK136_CODE_AND_E2E_IDENTITY_V1",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "task_role": "PRIMARY_CANDIDATE",
+  "accepted_task135_commit": "7aafad4af395b6fb7c95d270f6509b43b2ce876e",
+  "task136_code_commit": "PENDING_CODE_FREEZE",
+  "task136_runtime_identity_sha256": null,
+  "task135_policy_sha256": null,
+  "task135_static_evidence_sha256": null,
+  "fixed_server_python": "3.12.14",
+  "fixed_server_regressions": "NOT_RUN",
+  "docker_image_id": null,
+  "docker_assembly_probe": "NOT_RUN",
+  "synthetic_four_phase_e2e": "NOT_RUN",
+  "formal_claim_created": false,
+  "run_started_created": false,
+  "frozen_verifier_executed": false,
+  "frozen_reference_executed": false,
+  "gpu_or_model_used": false
+}
