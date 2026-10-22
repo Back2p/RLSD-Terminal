@@ -179,6 +179,7 @@ def run_e2e(bundle: Path, attempt: Path, code_commit: str) -> dict[str, object]:
     baseline_free = base["docker_root_free_bytes"]
     pipeline_root = attempt / "pipeline"
     pipeline_root.mkdir(mode=0o700)
+    (pipeline_root / "evidence").mkdir(mode=0o700)
     events_path = pipeline_root / "events.jsonl"
     events_path.open("x", encoding="utf-8").close()
     phase_contexts: dict[str, dict[str, object]] = {}
