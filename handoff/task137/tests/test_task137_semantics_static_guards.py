@@ -87,6 +87,24 @@ python3 -m venv /home/user/docs/venv
         self.assertEqual(result["writes"], [])
         self.assertTrue(result["unresolved"])
 
+    def test_access_site_inventory_binds_helper_call_frame(self) -> None:
+        verifier = self.write("test_final_state.py", """from pathlib import Path
+STATUS = Path('/home/user/docs/status.log')
+def _read_status():
+    return STATUS.read_bytes()
+def test_status():
+    return _read_status()
+""")
+        sites = semantics.access_site_inventory(verifier)
+        case_id = semantics.sha256_text("test_final_state::test_status")
+        self.assertEqual(len(sites[case_id]), 1)
+        self.assertEqual(sites[case_id][0]["line"], 4)
+        self.assertEqual(sites[case_id][0]["operation"], "read_bytes")
+        self.assertEqual(sites[case_id][0]["path_sha256"],
+                         semantics.sha256_text("/home/user/docs/status.log"))
+        self.assertEqual(sites[case_id][0]["function"], "_read_status")
+        self.assertEqual(len(sites[case_id][0]["call_sha256"]), 64)
+
 
 if __name__ == "__main__":
     unittest.main()

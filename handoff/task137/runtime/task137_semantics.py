@@ -544,6 +544,80 @@ def _audit_python_path_inventory(path: Path) -> dict[str, Any]:
     }
 
 
+def access_site_inventory(test_file: Path) -> dict[str, list[dict[str, Any]]]:
+    """Bind each audited path observation to its exact function and call AST.
+
+    This is separate from the legacy audit payload so existing frozen policy
+    hashes and Task137 lineage remain unchanged. Callers use it only when
+    creating a new versioned policy that needs precise exception-site identity.
+    """
+    tree = ast.parse(test_file.read_text(encoding="utf-8"), filename=test_file.name)
+    module_values = _module_path_values(tree)
+    functions = [node for node in ast.walk(tree)
+                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    helpers = {node.name: node for node in functions}
+    cases: dict[str, list[dict[str, Any]]] = {}
+    for test_function, _classes, case_id in _test_functions(tree, test_file.name):
+        accesses, unresolved = _resolve_function_accesses(test_function, module_values, helpers)
+        if unresolved:
+            raise SemanticAuditError("cannot bind an unresolved testcase access to a source call")
+        sites: list[dict[str, Any]] = []
+        for access in accesses:
+            matches: list[tuple[ast.FunctionDef | ast.AsyncFunctionDef, ast.Call]] = []
+            for owner in functions:
+                if not owner.lineno <= access["line"] <= owner.end_lineno:
+                    continue
+                values = dict(module_values)
+                for statement in owner.body:
+                    if isinstance(statement, (ast.Assign, ast.AnnAssign)):
+                        targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+                        value = _path_expr(statement.value, values) if statement.value is not None else None
+                        if value is not None:
+                            for target in targets:
+                                if isinstance(target, ast.Name):
+                                    values[target.id] = value
+                for node in _executed_nodes(owner):
+                    if not isinstance(node, ast.Call) or node.lineno != access["line"]:
+                        continue
+                    operation = None
+                    expression: ast.AST | None = None
+                    if (isinstance(node.func, ast.Attribute)
+                            and isinstance(node.func.value, ast.Attribute)
+                            and isinstance(node.func.value.value, ast.Name)
+                            and node.func.value.value.id == "os"
+                            and node.func.value.attr == "path"
+                            and node.func.attr in {"exists", "isfile", "isdir", "lexists", "getsize"}
+                            and node.args):
+                        operation, expression = f"os.path.{node.func.attr}", node.args[0]
+                    elif (isinstance(node.func, ast.Attribute)
+                          and isinstance(node.func.value, ast.Name)
+                          and node.func.value.id == "os" and node.func.attr == "access"
+                          and len(node.args) == 2 and _static_access_mode(node.args[1])):
+                        operation, expression = "os.access", node.args[0]
+                    elif isinstance(node.func, ast.Attribute) and node.func.attr in FILE_ACCESS_METHODS:
+                        operation, expression = node.func.attr, node.func.value
+                    elif isinstance(node.func, ast.Name) and node.func.id == "open":
+                        operation, expression = "open", _open_target(node)
+                    if operation != access["operation"] or expression is None:
+                        continue
+                    resolved = _path_expr(expression, values)
+                    if (resolved is not None
+                            and sha256_text(_normalized_task_path(resolved)) == access["path_sha256"]):
+                        matches.append((owner, node))
+            if len(matches) != 1:
+                raise SemanticAuditError("a path observation has no unique source-call identity")
+            owner, call = matches[0]
+            sites.append({
+                "line": access["line"], "operation": access["operation"],
+                "path_sha256": access["path_sha256"], "function": owner.name,
+                "call_sha256": sha256_text(ast.dump(call, include_attributes=False)),
+            })
+        cases[case_id] = sorted(sites, key=lambda item: (
+            item["line"], item["operation"], item["path_sha256"], item["function"],
+        ))
+    return cases
+
+
 def audit_test_semantics(test_file: Path, solution_file: Path | None,
                          initial_state_file: Path | None = None) -> dict[str, Any]:
     source = test_file.read_text(encoding="utf-8")
