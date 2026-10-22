@@ -1,0 +1,313 @@
+import hashlib
+import sys
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "handoff/task130/runtime"))
+sys.path.insert(0, str(REPO / "handoff/task132/runtime"))
+sys.path.insert(0, str(REPO / "handoff/task133/runtime"))
+
+import task130_runner as core
+import task133_contract as contract
+import task133_runner as runner
+
+
+NORMALIZATION = "Excludes mtimes, container ID/hostname, and other ephemeral metadata."
+
+
+def digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def six_case_config():
+    names = [f"test_{index}" for index in range(6)]
+    ids = [digest(f"test_frozen::test_{index}") for index in range(6)]
+    paths = {ids[index]: digest(f"/home/user/expected-output-{index}.txt") for index in range(6)}
+    return {
+        "schema": "TASK133_TASK_ENV_CONFIG_V1",
+        "task_id": "synthetic-task133-six-case-contract",
+        "synthetic_only": True,
+        "formal_claim_created": False,
+        "source": {"tree_sha256": "a" * 64, "files": {"test.py": "b" * 64}},
+        "verifier": {"expected_case_count": 6, "expected_case_id_sha256": ids,
+                     "negative_semantics": {"expected_missing_output_path_sha256": paths}},
+        "initial_state": {"expected_case_count": 1, "expected_case_id_sha256": [digest("initial::test_ok")]},
+    }, names, paths
+
+
+def junit_for(config, outcomes):
+    root = ET.Element("testsuite", {
+        "name": "pytest", "tests": str(len(outcomes)),
+        "failures": str(sum(kind in {"assert", "missing"} for kind, _ in outcomes)),
+        "errors": str(sum(kind == "error" for kind, _ in outcomes)),
+        "skipped": "0",
+    })
+    for index, (kind, target_path) in enumerate(outcomes):
+        case = ET.SubElement(root, "testcase", {"classname": "test_frozen", "name": f"test_{index}"})
+        if kind == "assert":
+            ET.SubElement(case, "failure", {"type": "AssertionError", "message": "not satisfied"})
+        elif kind == "missing":
+            ET.SubElement(case, "failure", {
+                "type": "FileNotFoundError",
+                "message": f"No such file or directory: '{target_path}'",
+            })
+        elif kind == "error":
+            ET.SubElement(case, "error", {"type": "ImportError", "message": "cannot import dependency"})
+    return ET.tostring(root, encoding="unicode")
+
+
+def console_summary(text):
+    return f"===== {text} =====\n"
+
+
+class Task133DynamicContractTests(unittest.TestCase):
+    def setUp(self):
+        self.config, self.names, self.paths = six_case_config()
+        contract.validate_config(self.config)
+
+    def test_six_exact_output_absences_are_valid_negative(self):
+        outcomes = [("missing", f"/home/user/expected-output-{index}.txt") for index in range(6)]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=1,
+            stdout=console_summary("6 failed in 0.01s"), phase="pristine",
+        )
+        self.assertEqual((result["status"], result["reward"]), ("VALID_NEGATIVE", "0"))
+
+    def test_mixed_assertion_and_exact_absence_are_valid_negative(self):
+        outcomes = [("assert", None)] + [
+            ("missing", f"/home/user/expected-output-{index}.txt") for index in range(1, 6)
+        ]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=1,
+            stdout=console_summary("6 failed in 0.02s"), phase="pristine",
+        )
+        self.assertEqual((result["status"], result["reward"]), ("VALID_NEGATIVE", "0"))
+
+    def test_unlisted_missing_output_is_invalid(self):
+        outcomes = [("missing", "/home/user/unregistered.txt")] + [
+            ("assert", None) for _ in range(5)
+        ]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=1,
+            stdout=console_summary("6 failed in 0.02s"), phase="pristine",
+        )
+        self.assertEqual(result["reward"], None)
+
+    def test_execution_error_is_invalid(self):
+        outcomes = [("error", None)] + [("assert", None) for _ in range(5)]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=1,
+            stdout=console_summary("5 failed, 1 error in 0.02s"), phase="pristine",
+        )
+        self.assertEqual(result["status"], "INVALID_EXECUTION_ERROR")
+        self.assertIsNone(result["reward"])
+
+    def test_all_pass_is_valid_positive(self):
+        outcomes = [("pass", None) for _ in range(6)]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=0,
+            stdout=console_summary("6 passed in 0.01s"), phase="reference",
+        )
+        self.assertEqual((result["status"], result["reward"]), ("VALID_POSITIVE", "1"))
+
+    def test_missing_test_identity_is_rejected(self):
+        config = dict(self.config)
+        config["verifier"] = dict(self.config["verifier"])
+        config["verifier"]["expected_case_id_sha256"] = self.config["verifier"]["expected_case_id_sha256"][:-1]
+        with self.assertRaises(contract.Task133ContractError):
+            contract.validate_config(config)
+
+    def test_synthetic_config_cannot_claim_production_status(self):
+        config = dict(self.config)
+        config["formal_claim_created"] = True
+        with self.assertRaises(contract.Task133ContractError):
+            contract.validate_config(config)
+
+    def test_python_source_case_identity_derivation(self):
+        fixture = REPO / "handoff/task133/tests/fixtures/synthetic_verifier.py"
+        observed = runner.derive_pytest_case_ids(fixture)
+        self.assertEqual(len(observed), 4)
+        self.assertEqual(len(set(observed)), 4)
+
+    def test_frozen_task_configs_are_distinct_and_have_dynamic_case_counts(self):
+        configs = [
+            runner.load_config(REPO / "handoff/task133/config/task133_task149.json"),
+            runner.load_config(REPO / "handoff/task133/config/task133_task135.json"),
+        ]
+        self.assertEqual(
+            [(item["ordered_index"], item["task_id"], item["task133_role"]) for item in configs],
+            [(149, "task_000000_d1b8653e", "ENGINEERING_CANARY"),
+             (135, "task_000000_77c55706", "PRIMARY_ENV_CANDIDATE")],
+        )
+        self.assertEqual([item["verifier"]["expected_case_count"] for item in configs], [14, 5])
+        self.assertEqual([item["initial_state"]["expected_case_count"] for item in configs], [3, 5])
+        self.assertNotEqual(configs[0]["source"]["tree_sha256"], configs[1]["source"]["tree_sha256"])
+
+
+class Task133BuildRecipeTests(unittest.TestCase):
+    def test_recipe_pins_base_and_uses_mounted_pytest(self):
+        config = {"task_id": "task_000000_77c55706", "source": {
+            "tree_sha256": "a" * 64,
+            "files": {"environment/Dockerfile": "b" * 64},
+        }}
+        dockerfile = """FROM ubuntu:22.04
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt,sharing=locked set -e && \\
+    apt-get update && apt-get install -y python3-pip procps ca-certificates
+RUN --mount=type=cache,target=/root/.cache/pip pip3 install --no-cache-dir pytest
+"""
+        with __import__("tempfile").TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "environment").mkdir()
+            (root / "environment/Dockerfile").write_text(dockerfile)
+            derived, identity = runner.derive_build_recipe(config, root)
+        self.assertIn(runner.BASE_REFERENCE, derived)
+        self.assertNotIn("--mount=type=cache", derived)
+        self.assertIn("RUN true", derived)
+        self.assertEqual(identity["schema"], "TASK133_DERIVED_DOCKER_RECIPE_V1")
+
+    def test_recipe_rejects_unrecognized_base_or_pip_step(self):
+        config = {"task_id": "task_000000_77c55706", "source": {
+            "tree_sha256": "a" * 64, "files": {"environment/Dockerfile": "b" * 64},
+        }}
+        with __import__("tempfile").TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "environment").mkdir()
+            (root / "environment/Dockerfile").write_text("FROM ubuntu:24.04\nRUN true\n")
+            with self.assertRaises(runner.GateError):
+                runner.derive_build_recipe(config, root)
+
+    def test_recipe_rejects_copy_context_and_unbound_pip_dependency(self):
+        config = {"task_id": "task_000000_77c55706", "source": {
+            "tree_sha256": "a" * 64,
+            "files": {"environment/Dockerfile": "b" * 64},
+        }}
+        with __import__("tempfile").TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "environment").mkdir()
+            dockerfile = root / "environment/Dockerfile"
+            dockerfile.write_text("FROM ubuntu:22.04\nCOPY . /app\nRUN pip3 install pytest\n")
+            with self.assertRaises(runner.GateError):
+                runner.derive_build_recipe(config, root)
+            dockerfile.write_text("FROM ubuntu:22.04\nRUN pip3 install pytest another-package\n")
+            with self.assertRaises(runner.GateError):
+                runner.derive_build_recipe(config, root)
+
+    def test_recipe_preserves_cleanup_after_removed_pytest_step(self):
+        config = {"task_id": "task_000000_d1b8653e", "source": {
+            "tree_sha256": "a" * 64,
+            "files": {"environment/Dockerfile": "b" * 64},
+        }}
+        dockerfile = (
+            "FROM ubuntu:22.04\n"
+            "RUN apt-get update && pip3 install --no-cache-dir pytest "
+            "&& rm -rf /var/lib/apt/lists/*\n"
+        )
+        with __import__("tempfile").TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "environment").mkdir()
+            (root / "environment/Dockerfile").write_text(dockerfile)
+            derived, _ = runner.derive_build_recipe(config, root)
+        self.assertIn("RUN apt-get update && true && rm -rf /var/lib/apt/lists/*", derived)
+
+
+class Task133ReferenceScopeTests(unittest.TestCase):
+    def test_container_shebang_and_relative_workspace_script_are_allowed(self):
+        reference = (
+            "#!/usr/bin/env bash\nset -eu\nmkdir -p /home/user/work\n"
+            "cd /home/user/work\n./watchdog.sh\nprintf done > result.txt\n"
+        )
+        with __import__("tempfile").TemporaryDirectory() as temporary:
+            path = Path(temporary) / "solve.sh"
+            path.write_text(reference)
+            config = {"reference": {"sha256": digest(reference), "mode_octal": "600"}}
+            result = runner.verify_reference_scope(path, config)
+        self.assertEqual(result["status"], "PASS")
+
+    def test_reference_scope_rejects_external_paths_and_parent_traversal(self):
+        samples = (
+            "#!/usr/bin/env bash\nprintf x > /etc/hosts\n",
+            "#!/usr/bin/env bash\ncd /home/user/../root\n",
+        )
+        for reference in samples:
+            with self.subTest(reference_hash=digest(reference)):
+                with __import__("tempfile").TemporaryDirectory() as temporary:
+                    path = Path(temporary) / "solve.sh"
+                    path.write_text(reference)
+                    config = {"reference": {"sha256": digest(reference), "mode_octal": "600"}}
+                    with self.assertRaises(runner.GateError):
+                        runner.verify_reference_scope(path, config)
+
+
+class Task133SharedStateMachineTests(unittest.TestCase):
+    def _run_pipeline(self, *, fail_phase=None, mismatch_reset=False):
+        events, persisted, invoked = [], [], []
+
+        def prepare(phase):
+            return {"event_fields": {"test_mode": True}}
+
+        def execute(phase, _context):
+            invoked.append(phase)
+            if phase == fail_phase:
+                return {"phase": phase, "returncode": 9, "stop_reason": None,
+                        "evidence_dir": "/synthetic/evidence", "logs_dir": "/synthetic/logs"}
+            return {"phase": phase, "returncode": 0, "stop_reason": None,
+                    "evidence_dir": "/synthetic/evidence", "logs_dir": "/synthetic/logs"}
+
+        def validate(phase, result, _context):
+            if result["returncode"]:
+                raise runner.GateError(f"failed at {phase}")
+            status = core.PHASE_VALIDATION_STATUS[phase]
+            snapshot = {"normalization": NORMALIZATION, "empty": True}
+            if mismatch_reset and phase == "reset-02":
+                snapshot["empty"] = False
+            output = {"status": status, "snapshot": snapshot}
+            if phase == "pristine":
+                output["verifier"] = {"status": "VALID_NEGATIVE", "reward": "0"}
+            if phase == "reference":
+                output["verifier"] = {"status": "VALID_POSITIVE", "reward": "1"}
+            return output
+
+        try:
+            pipeline = core.orchestrate_four_phases(
+                prepare_phase=prepare, execute_phase=execute, validate_phase=validate,
+                emit_event=events.append, persist_phase_result=lambda phase, item: persisted.append(phase),
+            )
+        except runner.core.GateError:
+            pipeline = None
+        return pipeline, invoked, events, persisted
+
+    def test_success_uses_shared_order_and_persists_all_phases(self):
+        pipeline, invoked, events, persisted = self._run_pipeline()
+        self.assertEqual(tuple(invoked), core.PHASE_SEQUENCE)
+        self.assertEqual(pipeline["pipeline_status"], "ALL_FOUR_PHASES_VALIDATED")
+        self.assertEqual(len(persisted), 4)
+        self.assertEqual(sum(event["event"] == "phase_validated" for event in events), 4)
+
+    def test_failure_short_circuits_later_phases(self):
+        cases = (
+            ("pristine", ["pristine"], []),
+            ("reference", ["pristine", "reference"], ["pristine"]),
+        )
+        for failed_phase, expected_invoked, expected_persisted in cases:
+            with self.subTest(failed_phase=failed_phase):
+                pipeline, invoked, _, persisted = self._run_pipeline(fail_phase=failed_phase)
+                self.assertIsNone(pipeline)
+                self.assertEqual(invoked, expected_invoked)
+                self.assertEqual(persisted, expected_persisted)
+
+    def test_reset_mismatch_rejects_pipeline(self):
+        pipeline, invoked, events, persisted = self._run_pipeline(mismatch_reset=True)
+        self.assertIsNone(pipeline)
+        self.assertEqual(tuple(invoked), core.PHASE_SEQUENCE)
+        self.assertEqual(persisted, list(core.PHASE_SEQUENCE))
+        self.assertEqual(sum(event["event"] == "phase_validated" for event in events), 4)
+
+    def test_canary_gate_requires_claim_run_and_event_identity(self):
+        with self.assertRaises(runner.GateError):
+            runner.verify_canary_for_primary("0" * 40)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,115 @@
+{
+  "schema": "TASK133_TASK_ENV_CONFIG_V1",
+  "task_id": "task_000000_d1b8653e",
+  "ordered_index": 149,
+  "prior_role": "ALTERNATE",
+  "task133_role": "ENGINEERING_CANARY",
+  "pool_status_after_qualification": "ENGINEERING_CANARY",
+  "source": {
+    "dataset": "obiwan96/endless-terminals",
+    "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_d1b8653e",
+    "tree_sha256": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+    "files": {
+      "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "instruction.md": "d31b016a5ae4579c5bea5a738ff84972335ad136d04ba39edfc2f231b540114d",
+      "environment/task.json": "a710c55bfbb3311c2cec897c41000f6105e58b0fc7e042cc0b370da1541e32c9",
+      "environment/Dockerfile": "2cbc96d4b59cd301e722f22b8fe05bdb21594d168e8a939a7f3bd86205a9e07a",
+      "environment/test_initial_state.py": "8cbef1d1eac1372d503306a668e2c0321d541ee15060dfa9d669aa1879da0ff0",
+      "tests/test.sh": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+      "tests/test_final_state.py": "0419f0b8dcbf0b94c459946391242fe2b223b7a7cdfc8a1f4ce0614212151aa9",
+      "solution/solve.sh": "accedfb1259671d8ee5fc92c0d8dbcadabcb93352b0fc56c8a7ae4a7c8f9015b"
+    },
+    "container_def_sha256_not_used": "40dd7ef43d7143829746f59d3b541fcf0ef78afcd2c5452a664daa87bbae2304",
+    "historical_sif_sha256_absent": "d442dc5ab43cbf053c789ad43f04bb3256f4c8e6ac9281b00de4e6ce33d28f6b"
+  },
+  "build": {
+    "platform": "linux/amd64",
+    "requested_base": "ubuntu:22.04",
+    "resolved_base": "docker.m.daocloud.io/library/ubuntu@sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956",
+    "base_image_id": "sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956",
+    "pytest_distribution_lock": {
+      "pytest": "8.4.1",
+      "pluggy": "1.6.0",
+      "iniconfig": "2.3.0",
+      "packaging": "25.0",
+      "pygments": "2.19.2"
+    },
+    "container_python_version_prefix": "3.10.",
+    "required_debian_packages": ["python3", "python3-pip", "procps", "jq"],
+    "apt_resolution": "record actual installed package versions at build; not claimed globally reproducible",
+    "network_during_runtime": "none",
+    "build_context_policy": "derived Dockerfile only; frozen task tree and solution are not copied into build context"
+  },
+  "verifier": {
+    "path": "tests/test_final_state.py",
+    "sha256": "0419f0b8dcbf0b94c459946391242fe2b223b7a7cdfc8a1f4ce0614212151aa9",
+    "expected_case_count": 14,
+    "expected_case_id_sha256": [
+      "1acf4fc6348923e5868228f7eb6851e502135c6b4e11fc76a9406b5c0b1ea417",
+      "431369f7e2abca98c1709c18a092fa6c89749dc70778d655ba502b642a61941f",
+      "46463da005b2ccd03963aaacbd33c2a73e63f76a1e101d95a186e636a2483dbf",
+      "4e11a969a96aa4e1c0b8429c2b2d2b2f356c04ff42660a8f81793d4cce110300",
+      "515620510611e0c90006c5843f5daf1b98d155f4068bd0c1410aeb7ba51cdbee",
+      "60468c996c634e2bf7655f812c16a593e6eb8d7a49567c2fc833a001666c90b3",
+      "774529ef60a419bdb77d78354ca8791d0fd4ef07728238cfe24449f4edd81b23",
+      "9396b96d0cfd5a599621a9a0091b871bc8bed3d88be69269f77c3fb730579742",
+      "9420aba86b2f5e9bcc8f2dae51812964192870ccdcdd3e3d33b34e6f953e324a",
+      "a3db1d5b3de2d5e198cc10c298e30f12449085cb96a4f3cb07c9f12fb81712a2",
+      "c1fe0cec25bd76e0bc2e0c371a979f564321abeaf01f939420b0d02ddea4e43f",
+      "dfc6cf99a04f71c5c6fa7aed957655732b0b63466d17439b80b0e222b95e4a49",
+      "f7099b62fec3ddcd0e0ef6bc972a96ac7f570ff35455e346563af49c01f1f16b",
+      "febd68926e3e2bccaeb0788136cbb552d8e9c17cdff030977b1288ef6a323624"
+    ],
+    "negative_semantics": {
+      "assertion_failure": "valid task-negative when all frozen cases completed normally",
+      "expected_missing_output_path_sha256": {
+        "774529ef60a419bdb77d78354ca8791d0fd4ef07728238cfe24449f4edd81b23": "2bb19940ae41e80eda6e122143555627a26d958fb6d95725bf5481fd2a53b4f4",
+        "9420aba86b2f5e9bcc8f2dae51812964192870ccdcdd3e3d33b34e6f953e324a": "2bb19940ae41e80eda6e122143555627a26d958fb6d95725bf5481fd2a53b4f4",
+        "1acf4fc6348923e5868228f7eb6851e502135c6b4e11fc76a9406b5c0b1ea417": "2bb19940ae41e80eda6e122143555627a26d958fb6d95725bf5481fd2a53b4f4",
+        "a3db1d5b3de2d5e198cc10c298e30f12449085cb96a4f3cb07c9f12fb81712a2": "2bb19940ae41e80eda6e122143555627a26d958fb6d95725bf5481fd2a53b4f4",
+        "febd68926e3e2bccaeb0788136cbb552d8e9c17cdff030977b1288ef6a323624": "4de1e7dba40dcb0f8837c19fae76748e5618ea8cf8f42e437a8e1b741ab58b91",
+        "9396b96d0cfd5a599621a9a0091b871bc8bed3d88be69269f77c3fb730579742": "4de1e7dba40dcb0f8837c19fae76748e5618ea8cf8f42e437a8e1b741ab58b91"
+      },
+      "policy_evidence": "Each allowlisted path is a task-produced output written by the frozen Reference; only exact testcase/path hash pairs qualify. Collection/setup errors, missing source inputs, and any other missing path remain INVALID."
+    }
+  },
+  "initial_state": {
+    "path": "environment/test_initial_state.py",
+    "sha256": "8cbef1d1eac1372d503306a668e2c0321d541ee15060dfa9d669aa1879da0ff0",
+    "expected_case_count": 3,
+    "expected_case_id_sha256": [
+      "a21e0018add9280e3911b5c9320208d795d477374f203181afbde99c4f271930",
+      "a46a0cd5f4906eb510afe5a0c98c4487dd856183e8da7cb81018bdc065c1cd16",
+      "a85748c792034c977a9c33ed6cb575a5dfb95120a594d29c5245a926934fb9a0"
+    ]
+  },
+  "reference": {
+    "sha256": "accedfb1259671d8ee5fc92c0d8dbcadabcb93352b0fc56c8a7ae4a7c8f9015b",
+    "mode_octal": "600",
+    "scope_review": "container-local /home/user state only; no network, host mount, Docker control, privilege escalation, or GPU"
+  },
+  "reset": {
+    "normalization": "recursive /home/user entries, type, mode, size, content SHA256; OS identity, uid/gid, cwd and fixed tool availability/version; excludes mtime, container ID/hostname and transient PIDs",
+    "fresh_instances": 2,
+    "reference_pre_action_snapshot_must_equal_pristine": true
+  },
+  "resource_limits": {
+    "cpus": 1,
+    "memory": "2g",
+    "pids": 256,
+    "network": "none",
+    "gpu": 0,
+    "privileged": false,
+    "docker_socket": false,
+    "minimum_docker_free_bytes": 42949672960,
+    "warning_docker_free_bytes": 47244640256,
+    "build_growth_stop_bytes": 2415919104
+  },
+  "leakage_boundary": {
+    "researcher_blind": false,
+    "model_held_out_relative_to_audited_runs": true,
+    "task_source_and_reference_seen_during_task87": true,
+    "use_after_qualification": "ENGINEERING_CANARY only; no model score"
+  }
+}
