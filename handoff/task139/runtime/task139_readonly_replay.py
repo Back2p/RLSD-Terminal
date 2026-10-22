@@ -67,7 +67,9 @@ EXPECTED_SHA256 = {
     "preflight/runtime_bundle/TASK135_STATIC_COVERAGE_EVIDENCE.json": "817b6f2b7e3d09d48c64c8b696d8ea9cef8f6ecc6d5dd0e227c199f6337c4b8a",
     "preflight/runtime_bundle/TASK137_SOURCE_HASH_RECHECK.json": "ffbb6b11e443a4f253bf9ae80d32c30fd18c89895a76615e65413b52b6a0a533",
     "preflight/runtime_bundle/TASK137_RUNTIME_SHA256SUMS.txt": "60918fcf21c2b43be7ab8ef4ae02cc99950b9851756ed78eda4604e0b481f974",
-    "preflight/runtime_bundle/task_tests/test_final_state.py": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+    "preflight/task_tests/test_final_state.py": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+    "preflight/reference_bundle/solve.sh": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
+    "preflight/runtime_bundle/test_initial_state.py": "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70",
 }
 
 
@@ -214,18 +216,18 @@ def replay(task_root: Path, preflight_root: Path) -> dict[str, Any]:
         if not matches:
             raise ReplayBlocked("Task138 staged file manifest differs from the sealed preflight")
 
-    source_matches = [path for path in (preflight_root / "runtime_bundle").rglob("test_final_state.py")
+    source_matches = [path for path in preflight_root.rglob("test_final_state.py")
                       if _sha256(path) == config["verifier"]["sha256"]]
     if len(source_matches) != 1:
         raise ReplayBlocked("frozen Verifier source is missing or not uniquely identified")
     reference_sha = config["reference"]["sha256"]
-    reference_matches = [path for path in (preflight_root / "runtime_bundle").rglob("solve.sh")
+    reference_matches = [path for path in preflight_root.rglob("solve.sh")
                          if _sha256(path) == reference_sha]
     if len(reference_matches) != 1:
         raise ReplayBlocked("frozen Reference source is missing or not uniquely identified")
     if config["initial_state"]["sha256"] != "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70":
         raise ReplayBlocked("frozen initial-state source identity differs")
-    initial_matches = [path for path in (preflight_root / "runtime_bundle").rglob("test_initial_state.py")
+    initial_matches = [path for path in preflight_root.rglob("test_initial_state.py")
                        if _sha256(path) == config["initial_state"]["sha256"]]
     if len(initial_matches) != 1:
         raise ReplayBlocked("frozen initial-state source is missing or not uniquely identified")
