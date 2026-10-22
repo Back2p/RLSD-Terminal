@@ -1,0 +1,82 @@
+Task121 CPU regression capture
+Date: 2026-10-22 (Asia/Shanghai)
+Python: 3.14.6
+Execution: local CPU-only Python unittest; no torch/vLLM import in Task121 tests; CUDA/model/evaluator/Verifier not invoked.
+
+$ python3 -m unittest discover -s handoff/task121/tests -v
+test_duplicate_or_missing_manifest_slot_is_rejected ... ok
+test_file_created_metadata_is_filtered_not_counted_as_trajectory ... ok
+test_key_normalizer_rejects_wrong_shape_and_types ... ok
+test_list_and_tuple_keys_normalize_from_actual_helper_output ... ok
+test_machine_verdict_preserves_failure_and_posthoc_boundary ... ok
+test_manifest_helper_order_mismatch_is_rejected ... ok
+test_metadata_must_be_unique_and_precede_trajectories ... ok
+test_nonbinary_rewards_fail_closed ... ok
+test_paired_csv_matches_candidate_and_frozen_baseline_maps ... ok
+test_reordered_missing_and_duplicate_trajectory_slots_fail ... ok
+test_task120_real_file_and_frozen_helper_projection_reconcile ... ok
+test_trajectory_file_sha_mismatch_is_rejected ... ok
+Ran 12 tests in 0.003s
+OK
+
+$ python3 -m unittest discover -s handoff/task118/tests -v
+test_accepted_historical_m0_m2_m3_pairings_pass_as_a_set ... ok
+test_claim_like_json_creation_is_exclusive ... ok
+test_completed_summary_matches_verifier_rewards ... ok
+test_completed_summary_rejects_mismatched_counts_and_nan ... ok
+test_completed_summary_rejects_request_budget_overflow ... ok
+test_cuda_visibility_gate_keeps_preflight_cpu_only_and_launch_gpu_ready ... ok
+test_exact_40_slot_grid_is_unique_and_ordered ... ok
+test_fixed_interpreter_check_accepts_samefile_symlink_but_not_wrong_path ... ok
+test_historical_harness_binding_accepts_only_known_task86_field_names ... ok
+test_historical_m3_harness_can_be_proven_from_preflight_and_claim ... ok
+test_historical_m3_harness_rejects_embedded_conflict ... ok
+test_historical_m3_harness_rejects_preflight_file_hash_mismatch ... ok
+test_historical_m3_harness_rejects_sidecar_mismatch ... ok
+test_historical_trajectory_rows_reject_duplicate_or_missing_slot ... ok
+test_historical_trajectory_rows_reject_nonbinary_reward ... ok
+test_historical_trajectory_rows_reject_wrong_file_hash ... ok
+test_historical_trajectory_rows_require_exact_key_order ... ok
+test_inventory_is_deterministic_and_hashes_contents ... ok
+test_inventory_rejects_symlinked_model_root ... ok
+test_pair_counts_name_m3_only_cell_correctly ... ok
+test_pair_counts_preserve_all_four_cells ... ok
+test_pair_counts_reject_different_slot_sets ... ok
+test_sha256_helper_accepts_module_style_string_paths ... ok
+test_transition_rows_use_explicit_comparator_candidate_columns ... ok
+Ran 24 tests in 0.004s
+OK
+
+$ python3 -m unittest discover -s handoff/task120/tests -v
+test_bus_difference_is_rejected ... ok
+test_device_difference_is_rejected ... ok
+test_domain_difference_is_rejected ... ok
+test_function_difference_is_rejected ... ok
+test_hexadecimal_case_difference_is_equivalent ... ok
+test_invalid_pci_is_recorded_and_rejected ... ok
+test_uuid_difference_is_rejected_even_when_pci_matches ... ok
+test_zero_padding_difference_is_equivalent ... ok
+test_parses_nvidia_smi_csv_without_units ... ok
+test_rejects_invalid_pci_address ... ok
+test_rejects_missing_inventory_columns ... ok
+test_captured_probe_parser_rejects_missing_task120_record ... ok
+test_claim_hash_matches_exclusive_json_serialization ... ok
+test_deployment_bundle_binds_exact_runtime_sources ... ok
+test_extracts_captured_probe_after_vllm_startup_info ... ok
+test_gpu_identity_ignores_volatile_memory_and_utilization_only ... ok
+test_launch_refuses_to_change_device_map_after_torch_import ... ok
+test_reconciliation_uses_separate_status_namespace_and_never_reuses_claim ... ok
+test_source_binds_real_probe_and_frozen_core_without_launching ... ok
+test_task120_has_fresh_claim_schema_and_distinct_paths ... ok
+test_task120_is_bound_to_task119_final_baseline ... ok
+test_maps_authorized_uuids_to_numeric_cuda_ordinals ... ok
+test_preserves_frozen_uuid_order_when_inventory_arrives_reordered ... ok
+test_rejects_duplicate_pci_bus_id ... ok
+test_rejects_duplicate_physical_identity ... ok
+test_rejects_missing_or_extra_gpu ... ok
+test_rejects_nvml_index_that_disagrees_with_pci_order ... ok
+Ran 27 tests in 0.014s
+OK
+
+Totals: Task121 12/12; Task118 24/24; Task120 27/27; overall 63/63 PASS.
+The original Task120 run files and Claim were read-only throughout.

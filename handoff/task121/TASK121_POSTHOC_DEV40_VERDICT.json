@@ -1,0 +1,82 @@
+{
+  "schema": "TASK121_POSTHOC_DEV40_VERDICT_V1",
+  "verdict": "POSTHOC_EVAL_DATA_ACCEPTED",
+  "task120_runner_status": "FAILED / ONE_SHOT_CONSUMED",
+  "task120_completion_receipt_exists": false,
+  "task120_claim_reused_or_retried": false,
+  "scope": "One-shot, repeatedly observed in-pool Task86 DEV40; descriptive development evidence, not independent generalization.",
+  "source_commit": "50aa6772e5096c82c7fd605812c4b215799dae74",
+  "candidate": "M2_POSTHOC_CANDIDATE",
+  "candidate_model_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "evaluation_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "evidence_sha256": {
+    "claim": "0f9e24ed407d63adc5137d5241aa918efebd281f37031e0864e34be3f44f5c4d",
+    "run_started": "2a04510072c4c1551befa86143dabe7cc70140fac32c1b7dbf1a86604804461b",
+    "summary": "3df59334316ab3397569a388a06cc0f6350955741a1717972d62d374b18e2e91",
+    "trajectories": "4ef9b5f54ee1d889ca9b0b6b8126a8daec3726de78e3c8c148cfc3c382084e56",
+    "events": "c5fd477434d7ef8c1156926d3874676325ef4c7b3e6a2646b1698c202a11c164",
+    "failure_receipt": "70de8e06c15558857443d81da5e17e5efaa62b5ab92a6809cbca52397bcd4ca8"
+  },
+  "trajectory_audit": {
+    "jsonl_rows_including_metadata": 41,
+    "file_created_metadata_rows": 1,
+    "actual_trajectory_rows": 40,
+    "unique_keys": 40,
+    "keys_match_frozen_manifest_and_order": true,
+    "reward_values_binary_integer_only": true,
+    "successes": 28,
+    "total": 40,
+    "success_rate": 0.7
+  },
+  "runtime_aggregates": {
+    "summary_generation_requests": 172,
+    "event_generation_request_attempts": 172,
+    "trajectory_generation_request_sum": 172,
+    "parser_failures": 7,
+    "runtime_failures": 0,
+    "timeouts": 0,
+    "mean_turns": 4.3
+  },
+  "paired_transitions": {
+    "M0": {"both_success": 16, "baseline_only": 4, "candidate_only": 12, "both_fail": 8},
+    "old_M2": {"both_success": 9, "baseline_only": 0, "candidate_only": 19, "both_fail": 12},
+    "M3": {"both_success": 24, "baseline_only": 0, "candidate_only": 4, "both_fail": 12}
+  },
+  "historical_baseline_trajectory_sha256": {
+    "M0": "662589fff453b02e571eb4fa26c827c97f1cd81f243d2de2f777649ad299d899",
+    "old_M2": "77459dddd06e8f3836f2ee1fe9f5539064d77126821063c9152c656c71fbba0d",
+    "M3": "dda9fbdd7fe53c3a1be1a12f4e05cd658ee42071f39015ef93c49c81a5d878d7"
+  },
+  "case_prompt_and_verifier_sha256": {
+    "952b8148": {
+      "student_prompt": "19297ed75b35783be84a1565c841b640d8a919f23a83164bccb677b19654764d",
+      "test_final_state_py": "c2af933494d266be14d93227a2629ffb9a25e42a546ee4ea8b2b62cc7e75adc5"
+    },
+    "bee558b4": {
+      "student_prompt": "5f6e31fc8b97945793028fa9d466a6c03f743a250890d8c5c6ccb962c44e9579",
+      "test_final_state_py": "8affce1d603784eeaee4fdbe4f6f89bfeeb86c9b69066fa6f3aa14030fc744f6"
+    },
+    "a01cdd99": {
+      "student_prompt": "2bd195eec483fc98ec688afd61f070c211842398c6ebb000dff98f596d087975",
+      "test_final_state_py": "a0561071ed28f36593983a5a1b08fd76d6db0473a6367d9624126611a621dfda"
+    },
+    "a539b78a": {
+      "student_prompt": "b8a98fa0a7525d6f96397abb269e8f8420c980cc97ecf82c2c91c650bfcc1251",
+      "test_final_state_py": "1df4409ebb2af0e55a41bcd025dab5ac92928bcc996cf6b97454e31e439d8a17"
+    }
+  },
+  "runner_failure": {
+    "error_type": "Task118Error",
+    "error": "historical trajectory key/order mismatch",
+    "cause": "Task118 _historical_baselines returned list-of-lists; Task120 parsed observed keys as tuples and compared them without normalization.",
+    "phase": "post-generation final identity validation",
+    "did_not_change_model_or_trajectory_data": true
+  },
+  "limitations": [
+    "This verdict accepts the integrity and arithmetic of the sealed post-hoc evaluation data; it does not create or imply a Task120 completion receipt.",
+    "Only 10 task clusters were evaluated; 40 seed/slot rows are not 40 independent task samples.",
+    "All four candidate-only gains versus M3 are concentrated in bee558b4; nine other task-level outcomes match M3.",
+    "The new and old SFT runs differ in both data volume and training update budget, so the improvement cannot be attributed to sample count alone.",
+    "No new model inference, environment execution, verifier execution, training, merge, or evaluation was performed by Task121."
+  ]
+}
