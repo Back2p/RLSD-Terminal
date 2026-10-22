@@ -1,0 +1,51 @@
+{
+  "schema": "TASK142_PRIMARY_ENV_RESULT_V1",
+  "status": "TASK142_PRIMARY_ENV_QUALIFIED",
+  "task": {
+    "ordered_index": 136,
+    "task_id": "task_000000_edfab650",
+    "original_role": "PRIMARY",
+    "source_tree_sha256": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca",
+    "verifier_sha256": "7bec989ffd2726a11221b0350078522cb9aaac12969f365ce9aa0e85f0671e9d",
+    "initial_state_sha256": "7b73379998c11879343d4abd607c225d11b6ac59f470c6279676382f5d4ce268",
+    "reference_sha256": "4bca6445b21a08526a454be911203b13f23fd0279e012088fe6ab7673631d7c5",
+    "docker_image_id": "sha256:03ed35d28662ad58aad8f07b23debc7bcb2fb1c022d4f90577d37ddba2e95402"
+  },
+  "execution": {
+    "commit": "bcce1ea730234438763d5d5a98cc438c637f2eac",
+    "fixed_server_python": "3.12.14",
+    "regression_suites_passed": 17,
+    "regression_tests_passed": 418,
+    "engineering_e2e": "TASK142_ENGINEERING_E2E_PASS",
+    "formal_claim_created": true,
+    "claim_sha256": "ef7948863795fb34780e56791cbb16dabe303005abb24644fbb08825d8e19547",
+    "claim_status": "CONSUMED_AND_CLOSED",
+    "one_shot": true,
+    "retry_allowed": false
+  },
+  "phases": {
+    "pristine": {"initial_state_tests": "5/5 PASS", "verifier_cases": 3, "verifier_status": "VALID_NEGATIVE", "reward": 0},
+    "reference": {"action_returncode": 0, "verifier_cases": "3/3 PASS", "verifier_status": "VALID_POSITIVE", "reward": 1},
+    "reference_pre_action_snapshot_matches_pristine": true,
+    "reset_01_matches_pristine": true,
+    "reset_02_matches_pristine": true,
+    "normalized_snapshot_sha256": "a21473ea84dd7390dde4054f4ea7a1580692c54a1b987a6533a668d81aa07816"
+  },
+  "evidence": {
+    "result_sha256": "14adc9e57d226240a6bb8d46b0083407cff0cf0bc1021ea6372dfd4ba68b4199",
+    "summary_sha256": "cbfc0befd622b59e0eac4eddad4614809d40362037d6b24a8c9fc470e1d5d4c4",
+    "events_sha256": "a4c39c4e8881c7348ee5a947c3b4e418d6d479fbfa29ea8b795a1400b83517c2",
+    "event_count": 11,
+    "event_chain_valid": true,
+    "final_claim_sha256": "78659efc326ee834ececc432bb50418e6bad33cc4c46c0ec199b93efa57cadec",
+    "raw_evidence_publication": "RETAINED_ON_CONTROLLED_SERVER_ONLY"
+  },
+  "resource_safety": {
+    "docker_root_free_bytes_after_run_approx": 50919305216,
+    "above_44_gib_warning_threshold": true,
+    "owned_containers_remaining": 0,
+    "gpu_or_model_execution": false,
+    "shared_asset_cleanup": false
+  },
+  "scope_limit": "Environment qualification only; not model evaluation, training, or external-generalization evidence."
+}

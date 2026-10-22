@@ -1,0 +1,56 @@
+{
+  "schema": "OVERNIGHT_MODEL_ASSET_INVENTORY_V1",
+  "observed_date": "2026-10-23",
+  "method": "Read-only file-tree hashing with each artifact's frozen source algorithm; no model load, forward, generation, evaluation, training, or GPU use.",
+  "models": [
+    {
+      "name": "M0",
+      "role": "Task83 merged-SFT initialization; not raw Qwen3-8B",
+      "tree_sha256_expected": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "tree_sha256_observed": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "tree_match": true,
+      "tree_algorithm": "Task98/M0 frozen canonical file-inventory algorithm",
+      "file_count": 14,
+      "bytes": 16397432912,
+      "config_sha256": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+      "status": "LIVE_TREE_AND_RECEIPT_MATCH"
+    },
+    {
+      "name": "M3",
+      "role": "Task86 M2-to-GRPO five-update export",
+      "tree_sha256_expected": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+      "tree_sha256_observed": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+      "tree_match": true,
+      "tree_algorithm": "Task86 original M3 evaluator: sorted path/size/SHA rows serialized as tab-separated lines",
+      "file_count": 17,
+      "bytes": 32778904174,
+      "config_sha256_expected": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "config_sha256_observed": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8",
+      "preflight_sha256": "65af6cd5b546c374f784e16ea611110cb5dd27d50900f8d5f2f73292ba8db3d7",
+      "export_receipt_status": "PARTIAL_NO_INDEPENDENTLY_NAMED_EXPORT_RECEIPT",
+      "status": "LIVE_TREE_AND_PREFLIGHT_MATCH_LINEAGE_PARTIAL"
+    },
+    {
+      "name": "M2_POSTHOC_CANDIDATE",
+      "role": "Task115 expanded-SFT candidate accepted post hoc and CPU-merged by Task117",
+      "tree_sha256_expected": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+      "tree_sha256_observed": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+      "tree_match": true,
+      "tree_algorithm": "Task117/Task98 canonical file-inventory algorithm",
+      "file_count": 14,
+      "bytes": 16397433728,
+      "config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+      "merge_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+      "upstream_sft_status": "FAILED / ONE_SHOT_CONSUMED",
+      "posthoc_verdict": "ARTIFACT_CANDIDATE_VERIFIED",
+      "merge_status": "POSTHOC_CPU_MERGE_COMPLETE",
+      "status": "LIVE_TREE_AND_POSTHOC_RECEIPT_MATCH_NOT_STANDARD_SFT_COMPLETE"
+    }
+  ],
+  "authorization": {
+    "model_load_authorized": false,
+    "evaluation_authorized": false,
+    "gpu_used": false
+  }
+}

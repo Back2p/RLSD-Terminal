@@ -1,56 +1,53 @@
 # Overnight Progress｜Task140–143
 
-Updated: 2026-10-23
+更新时间：2026-10-23（Asia/Shanghai）
 
-## Current state
+## 当前状态
 
-| Field | Value |
+| 字段 | 状态 |
 |---|---|
-| Current task | Task142 / frozen PRIMARY index136 (`task_000000_edfab650`) |
-| Stage | Static policy and engineering gates; no Task142 claim created |
-| Current branch | `codex/task142-index136-20261023` |
-| Formal Claims used | 2 / 3 (Task140 qualified; Task141 consumed and failed) |
-| Newly qualified PRIMARY environments | 1 (index135) |
-| Existing engineering canaries | index134 and index150 |
-| Docker policy | 44-GiB warning / 40-GiB hard floor; no shared cleanup |
-| Model/GPU work | Not authorized; none performed |
+| 当前任务 | Task142 已结案；Task143/index137 只读静态准备已完成 |
+| 当前阶段 | closeout / read-only model identity review |
+| 已消费正式 Claim | **3/3**（Task140、Task141、Task142） |
+| 新合格 PRIMARY | **2**（index135、index136） |
+| 工程 Canary | 2（index134、index150；不计入模型评估 PRIMARY） |
+| 模型/GPU/训练/正式评估 | 本轮均未执行 |
+| 下一动作 | 完成交接材料、哈希、独立 closeout commit 并推送分支；不再创建 Claim |
 
-## Completed
+## 逐项状态
 
-- Task140/index135 is closed `TASK140_PRIMARY_ENV_QUALIFIED`; its original claim and evidence remain immutable.
-- Read the frozen Task122 PRIMARY manifest and confirmed index133 is next; index134 remains an engineering canary and is not rerun.
-- Confirmed index133 source tree, Verifier, task metadata, Dockerfile, prompt and source-file identities against the frozen Task122 record. No Task123 qualification entry is available for this index and none is claimed.
-- Built a Task141-specific semantic-policy path using frozen-source analysis only. It records seven Verifier cases, four initial-state cases, ten Verifier accesses, four initial-state accesses, four Reference file outputs, two Reference directories, and no unresolved file accesses/writes. No frozen Verifier or Reference has run.
-- Added Task141 namespace and index133 config to the shared Task137/Task131 runner; formal artifacts, runtime identity, paths, and container names are task-scoped. The existing shared four-phase state machine remains in use.
-- Corrected two integration defects found during engineering: formal Task141 configs no longer fall through to index135 identity validation; the pre-existing docs directory is treated as an initial-state path rather than a Reference output.
-- Added exact-source negative-policy tests, non-root identity checks, cross-version AST-span guard tests, and a Task141-only CLI namespace test.
-- Local Python 3.14 CPU tests: Task141 9/9 pass; changed Python files compile; `git diff --check` passes.
-- Task141's first actual Docker assembly probe exposed a missing `sys` import in the Task141 policy validator. Added the import and a regression; fixed-server tests then passed.
-- The next preflight reached all probes, but its CLI summary expected the legacy `coverage_reconciliation` field. Added a Task141-native `STATIC_COVERAGE_COMPLETE` summary branch with a negative test; subsequent preflight passed.
-- Task141 fixed-server regressions passed 391 tests across 14 suites. Pristine and Reference source-only probes, actual Docker assembly, and the same-commit four-phase synthetic Docker E2E passed.
-- Task141 formal index133 Claim was created once and is permanently `FAILED / ONE_SHOT_CONSUMED`. Pristine initial-state tests passed 4/4, but the 7-case Verifier had 5 failed, 1 passed, 1 skipped, 0 errors; the frozen permission test skipped because the runner used UID 0. The adapter returned `INVALID_TEST_IDENTITY_OR_COUNT` with no reward. Reference and Reset were not run. No Task141 retry is authorized.
-- Follow-up diagnosis: the frozen Dockerfile creates a root-owned `0755` home while the task's statically identified outputs are under writable `docs`; the synthetic fixture instead wrote at the non-writable home root, prompting an incorrect root identity. Next candidates should use the frozen non-root/no-capability identity where the source contract requires it; synthetic writes must use isolated writable paths. This does not alter Task141's failure status.
-- No Task141-owned containers remain. Docker free space after the formal attempt: 50,919,493,632 bytes (~47.43 GiB), above the 44-GiB warning threshold.
+| Task | 目标 | 工程门禁 | 正式 Claim | Pristine | Reference | Reset | 终态 |
+|---|---|---|---|---|---|---|---|
+| Task140 | index135 / PRIMARY | PASS | 已消费并关闭 | reward 0 | reward 1 | 两次一致 | `TASK140_PRIMARY_ENV_QUALIFIED` |
+| Task141 | index133 / PRIMARY | PASS | 已消费 | INVALID（测试身份/数量） | NOT_RUN | NOT_RUN | `FAILED / ONE_SHOT_CONSUMED` |
+| Task142 | index136 / PRIMARY | PASS；17 套件、418 tests；Docker 合成四阶段通过 | 已消费并关闭 | reward 0 | reward 1 | 两次一致 | `TASK142_PRIMARY_ENV_QUALIFIED` |
+| Task143 prep | index137 / PRIMARY | 源树 SHA 匹配；静态结构盘点 | **未创建** | NOT_RUN | NOT_RUN | NOT_RUN | `STATIC_PREPARED_SEMANTIC_POLICY_PENDING` |
 
-## Current blocker / evidence boundary
+## Task142 执行身份
 
-- Index133 is not qualified and must not be rerun. Task141's terminal evidence is in `handoff/task141/`.
-- Index136 is next in the frozen Task122 PRIMARY order. Its Task142-specific semantic policy, task image, and qualification contract must be source-derived; Task141's task policy cannot be reused as if it described index136.
-- Task122 records prior prompt/truth-fragment exposure for index133. It is not researcher-blind; any future use must preserve the model-held-out caveat and confirm no answer use in training, selection, or tuning.
-- Task141 has a consumed formal Claim and remains failed; do not retry. Task140/index135 is the only newly qualified PRIMARY. Formal Claim usage is 2/3.
+- 执行 commit：`bcce1ea730234438763d5d5a98cc438c637f2eac`
+- Task142 最终结果 SHA：`14adc9e57d226240a6bb8d46b0083407cff0cf0bc1021ea6372dfd4ba68b4199`
+- 最终 Summary SHA：`cbfc0befd622b59e0eac4eddad4614809d40362037d6b24a8c9fc470e1d5d4c4`
+- Claim 已关闭；Task142 未修改历史 Task125–141 结果。
+- Docker 根盘运行后约 47.43 GiB 可用，高于 44 GiB 警戒线；本任务容器无残留；未清理共享资产。
 
-## Next actions
+## 自主修复闭环
 
-1. Keep the Task141 closeout immutable; execution and closeout commits are `43f2953b12315ebfee16d5d0d830871e015ac7eb` and `ebdaa8e118e1e9fe5155db2b35554bda2482559b`.
-2. Derive Task142/index136 semantics from frozen source and manifest; never run its frozen Verifier or Reference before Claim.
-3. Bind every negative case to exact test/access/line/source identities, including parametrized initial-state IDs; do not allow broad exception classes.
-4. Fix synthetic writes to isolated writable paths. Complete fixed-server regressions, production probes, and same-commit Docker synthetic four-phase E2E before any Task142 Claim.
-5. At most one Claim remains. If Task142 preclaim gates do not all pass, do not create it; continue safe model-asset inventory and evaluation-plan work.
-6. Prepare `PRIMARY_MODEL_EVAL_PLAN.md` read-only; do not load models or GPUs.
+1. 参数化 testcase 聚合误报 → 按函数聚合并保留每个访问 → 回归通过。
+2. Reference `printf` 模板解析不一致 → 绑定模板摘要并拒绝结构变更 → 回归通过。
+3. 旧 capability 夹具缺字段 → 缺省视为空集合，其他未授权 capability 仍拒绝 → 固定服务器回归通过。
+4. 冻结 Dockerfile 未含 syntax 指令 → 按 Docker 默认 frontend 接受无指令输入，非允许显式指令仍拒绝 → 固定服务器回归通过。
 
-## Decision ledger
+四项工程问题均在 Claim 前解决；正式资格只执行一次。
 
-- Task140/index135: one formal Claim consumed; qualified and closed; never rerun.
-- Task141/index133: one formal Claim consumed; failed and closed; never rerun.
-- Overall limit: at most three independent new Claims this overnight authorization.
-- Any formal failure remains failed; no history rewrite, reward fabrication, or cross-Claim phase stitching.
+## P2 模型身份复核
+
+- M0：14 文件树当前重算匹配 Task83 receipt。
+- M3：17 文件树使用 Task86 原始 inventory 算法重算匹配；历史来源仍缺独立 export receipt，标 `PARTIAL`。
+- M2_POSTHOC_CANDIDATE：14 文件树当前重算匹配 Task117 receipt；Task115 原状态仍 `FAILED / ONE_SHOT_CONSUMED`，不得改称标准 SFT 完成。
+- 未加载模型，没有 GPU、forward、generation 或评估调用。
+- 详见 `PRIMARY_MODEL_EVAL_PLAN.md`。
+
+## 资源与范围
+
+Task140–142 共用授权上限已满。后续只读、文档和 CPU-only 独立准备可以继续；本轮不再 build/pull/run Docker、不创建 Claim、不执行 Verifier/Reference、不进行模型推理/训练/评估，也不触碰其他用户资产。
