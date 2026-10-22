@@ -103,17 +103,19 @@ def parse_junit_xml(xml_text: str) -> dict[str, Any]:
     cases = [child for child in suite if child.tag == "testcase"]
 
     identifiers: set[str] = set()
+    identity_complete = True
     outcome = {"passed": 0, "failures": 0, "errors": 0, "skipped": 0}
     failure_evidence: list[str] = []
     for case in cases:
         name = case.attrib.get("name", "")
         classname = case.attrib.get("classname", "")
         if not name or not classname:
-            raise VerifierContractError("JUnit testcase identity is missing")
-        identifier = f"{classname}::{name}"
-        if identifier in identifiers:
-            raise VerifierContractError("duplicate JUnit testcase identity")
-        identifiers.add(identifier)
+            identity_complete = False
+        else:
+            identifier = f"{classname}::{name}"
+            if identifier in identifiers:
+                raise VerifierContractError("duplicate JUnit testcase identity")
+            identifiers.add(identifier)
         markers = [child for child in case if child.tag in {"failure", "error", "skipped"}]
         if len(markers) > 1 or any(child.tag not in {"failure", "error", "skipped", "system-out", "system-err"} for child in case):
             raise VerifierContractError("JUnit testcase has ambiguous outcome elements")
@@ -149,6 +151,7 @@ def parse_junit_xml(xml_text: str) -> dict[str, Any]:
         **outcome,
         "tests": len(cases),
         "unique_testcases": len(identifiers),
+        "identity_complete": identity_complete,
         "assertion_failure_evidence": failure_evidence,
     }
 
@@ -183,6 +186,9 @@ def classify_result(
                 "junit": junit, "console": console}
     if junit["errors"]:
         return {"status": "INVALID_EXECUTION_ERROR", "reason": "pytest recorded execution errors", "reward": None,
+                "junit": junit, "console": console}
+    if not junit["identity_complete"]:
+        return {"status": "INVALID_TEST_IDENTITY", "reason": "JUnit testcase identity is incomplete", "reward": None,
                 "junit": junit, "console": console}
     if junit["skipped"] or console["xfailed"] or console["xpassed"]:
         return {"status": "INVALID_SKIPPED_OR_XFAIL", "reason": "skipped/xfail outcomes are not scored", "reward": None,

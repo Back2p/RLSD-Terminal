@@ -61,6 +61,27 @@ class Task129StructuredVerifierContractTests(unittest.TestCase):
         self.assertEqual(result["status"], "INVALID_EXECUTION_ERROR")
         self.assertIsNone(result["reward"])
 
+    def test_collection_error_with_empty_pytest_classname_is_execution_error(self):
+        xml = junit(
+            '<testcase classname="" name="test_case.py"><error type="SyntaxError" message="collection failed" /></testcase>',
+            tests=1, errors=1,
+        )
+        result = contract.classify_result(
+            junit_xml=xml, returncode=2,
+            stdout="============================== 1 error in 0.01s ==============================\n",
+        )
+        self.assertEqual(result["status"], "INVALID_EXECUTION_ERROR")
+        self.assertIsNone(result["reward"])
+
+    def test_incomplete_identity_without_error_is_never_scored(self):
+        xml = junit('<testcase classname="" name="test_0" />', tests=1)
+        result = contract.classify_result(
+            junit_xml=xml, returncode=0,
+            stdout="============================== 1 passed in 0.01s ==============================\n",
+        )
+        self.assertEqual(result["status"], "INVALID_TEST_IDENTITY")
+        self.assertIsNone(result["reward"])
+
     def test_non_assertion_failure_is_invalid(self):
         result = contract.classify_result(
             junit_xml=junit(failed_cases(kind="RuntimeError"), failures=4), returncode=1,
@@ -104,13 +125,12 @@ class Task129StructuredVerifierContractTests(unittest.TestCase):
         self.assertEqual(result["status"], "INVALID_EXIT_OR_MIXED_RESULT")
         self.assertIsNone(result["reward"])
 
-    def test_duplicate_and_incomplete_testcase_identities_are_rejected(self):
+    def test_duplicate_testcase_identities_reject_and_incomplete_identity_is_flagged(self):
         duplicate = passed_cases(2).replace('name="test_1"', 'name="test_0"')
         with self.assertRaises(contract.VerifierContractError):
             contract.parse_junit_xml(junit(duplicate, tests=2))
         incomplete = junit('<testcase name="test_0" />', tests=1)
-        with self.assertRaises(contract.VerifierContractError):
-            contract.parse_junit_xml(incomplete)
+        self.assertFalse(contract.parse_junit_xml(incomplete)["identity_complete"])
 
 
 if __name__ == "__main__":
