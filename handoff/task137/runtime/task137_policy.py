@@ -5,6 +5,8 @@ from __future__ import annotations
 import ast
 import hashlib
 import os
+import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -13,8 +15,7 @@ import task137_source_hash_recheck as independent_source_audit
 from task137_policy_contract import Task137PolicyError, validate_v2_lineage
 
 
-class Task137PolicyError(ValueError):
-    pass
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def sha256_file(path: Path) -> str:
@@ -73,6 +74,98 @@ def _assertions_as_pairs(items: Any) -> set[tuple[int, str]]:
             raise Task137PolicyError("frozen assertion site is duplicated")
         pairs.add(pair)
     return pairs
+
+
+def reconcile_reviewed_legacy_warnings(
+    audit_result: Mapping[str, Any], evidence_v1: Mapping[str, Any]
+) -> dict[str, int]:
+    """Accept only the exact Task135-reviewed non-file analyzer warnings.
+
+    The legacy analyzer calls process-table command matching a path operation
+    and flags one bounded directory enumeration. Those cases were reviewed in
+    immutable Task135 evidence. This reconciliation does not waive any new or
+    changed filesystem-access warning.
+    """
+    reviewed = evidence_v1.get("reviewed_non_file_observations")
+    source_analysis = evidence_v1.get("source_analysis")
+    if not isinstance(reviewed, list) or not isinstance(source_analysis, dict):
+        raise Task137PolicyError("Task135 reviewed-warning evidence is missing")
+
+    expected: Counter[tuple[str, str, int, str, str]] = Counter()
+    for item in reviewed:
+        if not isinstance(item, dict):
+            raise Task137PolicyError("Task135 reviewed-warning entry is malformed")
+        source = item.get("source")
+        case_id = item.get("case_id_sha256")
+        line = item.get("line")
+        operation = item.get("analyzer_operation")
+        expression_sha = item.get("expression_sha256")
+        if (source not in {"verifier", "initial_state"}
+                or not isinstance(case_id, str) or not _SHA256_RE.fullmatch(case_id)
+                or type(line) is not int or line < 1
+                or not isinstance(operation, str) or not operation
+                or not isinstance(expression_sha, str) or not _SHA256_RE.fullmatch(expression_sha)
+                or not isinstance(item.get("resolution"), str) or not item["resolution"]):
+            raise Task137PolicyError("Task135 reviewed-warning identity is invalid")
+        expected[(source, case_id, line, operation, expression_sha)] += 1
+    if any(count != 1 for count in expected.values()):
+        raise Task137PolicyError("Task135 reviewed-warning identities are duplicated")
+
+    actual: Counter[tuple[str, str, int, str, str]] = Counter()
+
+    def collect(source: str, cases: Any) -> None:
+        if not isinstance(cases, list):
+            raise Task137PolicyError(f"legacy {source} analyzer cases are missing")
+        seen_cases: set[str] = set()
+        for case in cases:
+            if not isinstance(case, dict):
+                raise Task137PolicyError(f"legacy {source} analyzer case is malformed")
+            case_id = case.get("case_id_sha256")
+            if not isinstance(case_id, str) or not _SHA256_RE.fullmatch(case_id) or case_id in seen_cases:
+                raise Task137PolicyError(f"legacy {source} analyzer testcase identity is invalid")
+            seen_cases.add(case_id)
+            warnings = case.get("unresolved_file_accesses")
+            if not isinstance(warnings, list):
+                raise Task137PolicyError(f"legacy {source} warning list is malformed")
+            for warning in warnings:
+                if not isinstance(warning, dict):
+                    raise Task137PolicyError(f"legacy {source} warning is malformed")
+                line = warning.get("line")
+                operation = warning.get("operation")
+                expression_sha = warning.get("expression_sha256")
+                if (type(line) is not int or line < 1
+                        or not isinstance(operation, str) or not operation
+                        or not isinstance(expression_sha, str) or not _SHA256_RE.fullmatch(expression_sha)
+                        or warning.get("path_sha256") is not None):
+                    raise Task137PolicyError(f"legacy {source} warning is not a reviewed non-file observation")
+                actual[(source, case_id, line, operation, expression_sha)] += 1
+
+    collect("verifier", audit_result.get("cases"))
+    initial_inventory = audit_result.get("initial_state_path_inventory")
+    if not isinstance(initial_inventory, dict):
+        raise Task137PolicyError("legacy initial-state path inventory is missing")
+    collect("initial_state", initial_inventory.get("cases"))
+
+    if actual != expected:
+        raise Task137PolicyError("legacy analyzer warnings differ from exact Task135-reviewed observations")
+
+    expected_counts = {
+        "verifier": source_analysis.get("task134_verifier_unresolved_warning_count"),
+        "initial_state": source_analysis.get("task134_initial_state_unresolved_warning_count"),
+        "reviewed_total": source_analysis.get("reviewed_non_file_warning_count"),
+    }
+    observed_counts = {
+        "verifier": sum(count for (source, *_), count in actual.items() if source == "verifier"),
+        "initial_state": sum(count for (source, *_), count in actual.items() if source == "initial_state"),
+    }
+    observed_counts["reviewed_total"] = observed_counts["verifier"] + observed_counts["initial_state"]
+    if observed_counts != expected_counts:
+        raise Task137PolicyError("legacy analyzer warning counts differ from frozen Task135 evidence")
+    initial_inventory = audit_result["initial_state_path_inventory"]
+    if (audit_result.get("unresolved_file_access_count") != observed_counts["verifier"]
+            or initial_inventory.get("unresolved_file_access_count") != observed_counts["initial_state"]):
+        raise Task137PolicyError("legacy analyzer aggregate warning counts differ from case-level records")
+    return observed_counts
 
 
 def runtime_path_bindings(test_file: Path, policy: Mapping[str, Any]) -> dict[str, str]:
@@ -179,8 +272,11 @@ def validate_task137_runtime_sources(
         if actual_pair != _assertions_as_pairs(declared.get("assertion_sites")):
             raise Task137PolicyError("initial-state assertion line/hash differs from Task135 policy")
 
-    if audit_result.get("unresolved_file_access_count") != 0:
-        raise Task137PolicyError("raw frozen tests retain an unresolved filesystem access")
+    reviewed_warning_counts = reconcile_reviewed_legacy_warnings(audit_result, evidence_v1)
+    reference_warning_count = len(audit_result.get("unresolved_reference_writes", []))
+    if (reference_warning_count != evidence_v1.get("reference", {}).get("shell_parser_warning_count")
+            or evidence_v1.get("reference", {}).get("shell_parser_warnings_reconciled") is not True):
+        raise Task137PolicyError("legacy Reference parser warnings differ from frozen reviewed evidence")
 
     # The inherited line-oriented shell analyzer cannot parse this frozen
     # Reference's compound commands. Do not treat its partial write inventory
@@ -217,7 +313,8 @@ def validate_task137_runtime_sources(
         "reference_task_output_files": len(expected_outputs),
         "reference_task_output_directories": len(expected_dirs),
         "reference_independent_parser_status": "PASS",
-        "inherited_line_parser_unresolved_count": len(audit_result.get("unresolved_reference_writes", [])),
+        "reviewed_legacy_warning_counts": reviewed_warning_counts,
+        "inherited_line_parser_unresolved_count": reference_warning_count,
         "runtime_path_binding_sha256": hashlib.sha256(
             str(sorted(bindings.items())).encode("utf-8")
         ).hexdigest(),

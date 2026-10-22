@@ -13,6 +13,7 @@ sys.path.insert(0, str(REPO_ROOT / "handoff/task135/runtime"))
 sys.path.insert(0, str(REPO_ROOT / "handoff/task137/runtime"))
 
 from task137_policy_contract import Task137PolicyError, validate_v2_lineage
+from task137_policy import reconcile_reviewed_legacy_warnings
 from task137_source_hash_recheck import AuditError, audit_python_source, sha256_text
 
 
@@ -104,6 +105,60 @@ class Task137PolicyCorrectionTests(unittest.TestCase):
             self.inputs["source_recheck"]["reference_auxiliary_side_effects"]["status"],
             "RETAINED_FROM_TASK135_V1_EVIDENCE",
         )
+
+    def _reviewed_warning_fixture(self):
+        grouped = {"verifier": {}, "initial_state": {}}
+        evidence = self.inputs["evidence_v1"]
+        for item in evidence["reviewed_non_file_observations"]:
+            warning = {
+                "line": item["line"],
+                "operation": item["analyzer_operation"],
+                "expression_sha256": item["expression_sha256"],
+            }
+            grouped[item["source"]].setdefault(item["case_id_sha256"], []).append(warning)
+        return {
+            "unresolved_file_access_count": evidence["source_analysis"][
+                "task134_verifier_unresolved_warning_count"],
+            "cases": [
+                {"case_id_sha256": case_id, "unresolved_file_accesses": warnings}
+                for case_id, warnings in grouped["verifier"].items()
+            ],
+            "initial_state_path_inventory": {
+                "unresolved_file_access_count": evidence["source_analysis"][
+                    "task134_initial_state_unresolved_warning_count"],
+                "cases": [
+                    {"case_id_sha256": case_id, "unresolved_file_accesses": warnings}
+                    for case_id, warnings in grouped["initial_state"].items()
+                ]
+            },
+        }
+
+    def test_exact_task135_reviewed_legacy_warnings_reconcile(self):
+        result = reconcile_reviewed_legacy_warnings(
+            self._reviewed_warning_fixture(), self.inputs["evidence_v1"])
+        self.assertEqual(result, {"verifier": 2, "initial_state": 3, "reviewed_total": 5})
+
+    def test_unreviewed_legacy_warning_is_rejected(self):
+        audit = self._reviewed_warning_fixture()
+        audit["cases"][0]["unresolved_file_accesses"].append({
+            "line": 999,
+            "operation": "read_text",
+            "expression_sha256": "1" * 64,
+        })
+        with self.assertRaises(Task137PolicyError):
+            reconcile_reviewed_legacy_warnings(audit, self.inputs["evidence_v1"])
+
+    def test_reviewed_warning_becoming_filesystem_path_is_rejected(self):
+        audit = self._reviewed_warning_fixture()
+        audit["cases"][0]["unresolved_file_accesses"][0]["path_sha256"] = "2" * 64
+        with self.assertRaises(Task137PolicyError):
+            reconcile_reviewed_legacy_warnings(audit, self.inputs["evidence_v1"])
+
+    def test_legacy_warning_aggregate_must_match_case_records(self):
+        audit = self._reviewed_warning_fixture()
+        audit["unresolved_file_access_count"] -= 1
+        with self.assertRaises(Task137PolicyError):
+            reconcile_reviewed_legacy_warnings(audit, self.inputs["evidence_v1"])
 
     def test_dynamic_source_path_is_rejected_by_independent_checker(self):
         source = (
