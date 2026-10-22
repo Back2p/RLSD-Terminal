@@ -18,13 +18,20 @@ class VerifierContractError(ValueError):
 
 
 def parse_pytest_summary(text: str, *, expected_count: int, expected_kind: str) -> dict[str, int | str | float]:
-    """Accept one exact pytest result line, allowing only optional warnings."""
+    """Accept one exact pytest result line, allowing only optional warnings.
+
+    Pytest uses the same ``==== ... ====`` framing for session banners and
+    summary headings. First retain only framed bodies matching the complete
+    result grammar; then require exactly one such result. This avoids treating
+    banners such as ``test session starts`` as additional summaries while
+    remaining fail-closed on multiple or malformed result lines.
+    """
     if expected_kind not in {"passed", "failed"}:
         raise ValueError("expected_kind must be passed or failed")
     candidates: list[str] = []
     for line in text.splitlines():
         match = _SUMMARY_LINE.fullmatch(line.strip())
-        if match:
+        if match and _SUMMARY_BODY.fullmatch(match.group(1)):
             candidates.append(match.group(1))
     if len(candidates) != 1:
         raise VerifierContractError(

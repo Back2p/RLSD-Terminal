@@ -28,6 +28,12 @@ python3 -S -m pytest /tests/test_final_state.py -v
 
 Task128 所有 Docker 阶段使用 `--network none`。真实容器装配探针仅检查文件、权限、哈希、Python/pytest/uv 版本和语法；不执行任务快照、参考动作或 Verifier。实际四条断言只在正式 Pristine 和 Reference 阶段各运行一次。
 
+## Task128 单次执行后的解析器修正（未在正式容器重跑）
+
+实际正式运行发现，旧解析器会把 pytest 的等号框 session banner 和 summary 标题也计入摘要候选。本次 Pristine 因找到 5 个候选而 fail-closed，未写 reward，Task128 Claim 已消费。正式运行状态不因后续修复而改变。
+
+当前分支中的修复先筛选完整匹配结果正文的等号框行，再要求恰有一条，并校验测试数量、`passed/failed` 类型、warnings 格式和预期退出码。服务器 Python CPU 合成 transcript 回归覆盖 pytest banner、多项失败行、short-summary 标题和最终计数行；修复版本没有在 Docker 中执行冻结 Verifier。后续若继续环境资格试点，必须申请独立任务和新 Claim；本合同不授权重用 Task128。
+
 ## 不变项与差异
 
 - `tests/test_final_state.py` 和 `tests/test.sh` 都从冻结任务源只读挂载；Task128 不修改原件。

@@ -1,0 +1,42 @@
+{
+  "schema": "TASK128_ONE_SHOT_RESULT_V1",
+  "task_id": "task_000000_f592bd63",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "executed_code_commit": "d8c4ecebfa5d1237bae2f23b432114490dbe4396",
+  "claim": {
+    "schema": "TASK128_ENV_QUALIFICATION_CLAIM_V1",
+    "authorized_stages": ["PRISTINE", "REFERENCE_POSITIVE", "RESET_01", "RESET_02"],
+    "retry": false,
+    "resume": false,
+    "sha256": "ba184309edecd69a98598868f15edfdf5567b548b32f9fcc8e3baf6d0f33df48"
+  },
+  "run_started": {
+    "at_utc": "2026-10-22T05:33:48+00:00",
+    "sha256": "cf1fb6247056b6e103c4a7e7bd9463bc8ba30a891d6b8a626117c5cce6d69953"
+  },
+  "pristine": {
+    "container_phase_started": true,
+    "pytest_invoked": true,
+    "pytest_returncode": 1,
+    "adapter_status": "PYTEST_EXECUTION_INVALID",
+    "adapter_exit_code": 51,
+    "reason": "expected exactly one pytest summary line, found 5",
+    "reward_written": false,
+    "valid_reward": null
+  },
+  "subsequent_stages": {
+    "reference_positive": "NOT_RUN",
+    "reset_01": "NOT_RUN",
+    "reset_02": "NOT_RUN"
+  },
+  "final_checks": {
+    "summary_exists": false,
+    "completion_receipt_exists": false,
+    "failure_stage": "pristine",
+    "failure_sha256": "b733d143b7277d5cfe0b01394f658da5e73ca525ed21caccd27d5b942ee27c3b",
+    "task128_containers_remaining": 0,
+    "task127_modified": false,
+    "retry_or_resume_attempted": false
+  },
+  "interpretation": "No Task128 environment qualification result was obtained. Do not report pristine reward 0 or combine this attempt with Task125-127."
+}

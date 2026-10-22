@@ -1,24 +1,89 @@
 {
-  "schema": "TASK128_RUNTIME_PREFLIGHT_V1",
-  "status": "PENDING_REAL_SERVER_PREFLIGHT",
+  "schema": "TASK128_RUNTIME_PREFLIGHT_AND_OUTCOME_V2",
   "task_id": "task_000000_f592bd63",
   "baseline_commit": "5e7b9aa37a4b459cd90676bc3d13471b2ec56fa6",
-  "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
-  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
-  "frozen_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
-  "frozen_test_final_state_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
-  "dependency_lock": {
-    "python_container": "3.12.15",
-    "pytest": "8.4.1",
-    "pluggy": "1.6.0",
-    "iniconfig": "2.3.0",
-    "packaging": "25.0",
-    "pygments": "2.19.2",
-    "uv_probe_only": "0.9.5",
-    "uvx_probe_only": "0.9.5"
+  "executed_code_commit": "d8c4ecebfa5d1237bae2f23b432114490dbe4396",
+  "status": "FAILED_ONE_SHOT_CONSUMED",
+  "preclaim": {
+    "checked_at_utc": "2026-10-22T05:33:48+00:00",
+    "status": "TASK128_PREFLIGHT_PASS",
+    "code_commit": "d8c4ecebfa5d1237bae2f23b432114490dbe4396",
+    "preflight_receipt_sha256": "8ede52e812e6afad196e85d8efe8fdef03998dc49c1e555c3f84080a3401f9af",
+    "final_precheck_sha256": "f9f804b8f8a2db6cde2ccb5e4378c83ebbd4132c982c32443d06b02df695fd53",
+    "runtime_bundle_manifest_sha256": "845be273045bf16437cf7c07b3a0ddc5394c04e38579e0d3cb812f513e0044f8",
+    "pytest_dependency_tree_sha256": "31039265d53924a765ff2fd865f1690ae7b5093ec37390ef798db3ecb1249972",
+    "server_cpu_regressions_before_claim": {
+      "task126": "22/22 PASS",
+      "task127": "22/22 PASS",
+      "task128": "26/26 PASS",
+      "python": "3.12.14"
+    },
+    "docker_assembly_probe": {
+      "status": "PASS",
+      "exit_code": 0,
+      "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+      "network": "none",
+      "cpu_limit": 1,
+      "memory_limit": "2g",
+      "pids_limit": 256,
+      "docker_root_growth_bytes": 4096,
+      "container_removed": true,
+      "task_snapshot_executed": false,
+      "reference_solution_executed": false,
+      "verifier_executed": false,
+      "log_sha256": "9a7f8d2e7ab40c6765937e0b385286ab84d13d4996567837410603cc08214542"
+    },
+    "resources": {
+      "docker_root_free_bytes_after_probe": 50984300544,
+      "mnt_data_free_bytes": 709972316160,
+      "host_available_memory_bytes": 525881327616
+    }
   },
-  "formal_run_started": false,
-  "claim_created": false,
-  "verifier_invoked": false,
-  "gpu_or_model": false
+  "formal_attempt": {
+    "claim_schema": "TASK128_ENV_QUALIFICATION_CLAIM_V1",
+    "claim_created_at_utc": "2026-10-22T05:33:48+00:00",
+    "claim_sha256": "ba184309edecd69a98598868f15edfdf5567b548b32f9fcc8e3baf6d0f33df48",
+    "run_started_sha256": "cf1fb6247056b6e103c4a7e7bd9463bc8ba30a891d6b8a626117c5cce6d69953",
+    "failure_stage": "pristine",
+    "failure_at_utc": "2026-10-22T05:33:52+00:00",
+    "failure_sha256": "b733d143b7277d5cfe0b01394f658da5e73ca525ed21caccd27d5b942ee27c3b",
+    "failure_reason": "container phase failed: pristine, rc=51, stop=None",
+    "pytest_returncode": 1,
+    "adapter_status": "PYTEST_EXECUTION_INVALID",
+    "adapter_reason": "expected exactly one pytest summary line, found 5",
+    "reward_written": false,
+    "summary_created": false,
+    "reference_positive": "NOT_RUN",
+    "reset_01": "NOT_RUN",
+    "reset_02": "NOT_RUN",
+    "task128_containers_remaining": 0,
+    "one_shot_consumed": true,
+    "retry_or_resume": false
+  },
+  "private_server_evidence": {
+    "run_root": "/mnt/data/ywj/task128_f592bd63_20261022/run",
+    "adapter_result_sha256": "123e3767ea70ce9bf914d0ca2a38df97afc0290e74de37118f9f58fb694ebd81",
+    "verifier_stdout_bytes": 6312,
+    "verifier_stdout_sha256": "a08247cd55e2836c0e483b2ac9fb26bdf15665ea901731ad732ebc33f52f709a",
+    "verifier_stderr_bytes": 0,
+    "verifier_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "events_sha256": "a699b2c66815c27b3b70ac5352f1e3d0b50952e83cbecd555b7d67268827aec3",
+    "events": ["run_started", "phase_started", "run_failed"],
+    "raw_test_output_published": false
+  },
+  "post_failure_cpu_remediation": {
+    "runtime_contract_sha256": "f92f4449ec20e8f67ddcf8eb1abab784aad0687e049ecbaad4237e8c3bc88931",
+    "runtime_bundle_manifest_sha256": "1dd0d8451fa0c2aeea4ea629725979f2d7557ee2288cd76d249a4af1f56e1689",
+    "regression_test_sha256": "59841551118401c1a9e8264f7f7afbceb710f92d6fc2a827f98b9540e0c74e51",
+    "summary_parser_fix": "Only framed bodies matching the complete N passed/failed result grammar count as result lines; multiplicity and expected-result checks remain fail-closed.",
+    "server_python": "3.12.14",
+    "regressions": {
+      "task126": "22/22 PASS",
+      "task127": "22/22 PASS",
+      "task128": "29/29 PASS",
+      "total": "73/73 PASS"
+    },
+    "docker_or_verifier_reexecuted": false,
+    "second_claim_created": false
+  }
 }
