@@ -796,6 +796,28 @@ def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
     }
 
 
+def runtime_bundle_matches(runtime: Path, expected_files: dict[str, str],
+                           expected_manifest_sha256: str) -> bool:
+    """Validate payload files and their detached manifest without self-inclusion."""
+    manifest_path = runtime / "TASK134_RUNTIME_SHA256SUMS.txt"
+    if not manifest_path.is_file() or sha256_file(manifest_path) != expected_manifest_sha256:
+        return False
+    actual = file_manifest(runtime)
+    actual.pop("TASK134_RUNTIME_SHA256SUMS.txt", None)
+    if actual != expected_files:
+        return False
+    try:
+        manifest: dict[str, str] = {}
+        for line in manifest_path.read_text(encoding="ascii").splitlines():
+            digest, name = line.split("  ", 1)
+            if name in manifest or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                return False
+            manifest[name] = digest
+    except (OSError, UnicodeError, ValueError):
+        return False
+    return manifest == expected_files
+
+
 def stage_inputs(config: dict[str, Any], attempt_root: Path) -> dict[str, Any]:
     runtime = attempt_root / "runtime_bundle"
     tests = attempt_root / "task_tests"
@@ -1727,7 +1749,8 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
         raise GateError("Task134 runtime/dependency SHA changed since preflight")
     staged = record["staged_inputs"]
     paths = staged["paths"]
-    if (file_manifest(Path(paths["runtime"])) != staged["runtime_files_sha256"]
+    if (not runtime_bundle_matches(Path(paths["runtime"]), staged["runtime_files_sha256"],
+                                   staged["runtime_manifest_sha256"])
             or file_manifest(Path(paths["tests"])) != staged["test_files_sha256"]
             or file_manifest(Path(paths["reference"])) != staged["reference_files_sha256"]
             or sha256_file(Path(paths["config"])) != record["config_sha256"]):

@@ -10,7 +10,7 @@ from task134_assembly_probe import REQUIRED_RUNTIME_FILES
 import task134_runner as runner
 from task134_runner import (
     GateError, _make_summary, _validate_summary, config_file_sha256, image_tag,
-    use_bundled_docker_frontend,
+    runtime_bundle_matches, use_bundled_docker_frontend,
 )
 
 
@@ -33,6 +33,19 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
         expected = runner.sha256_bytes(runner.canonical_bytes(value) + b"\n")
         self.assertEqual(config_file_sha256(value), expected)
         self.assertNotEqual(config_file_sha256(value), runner.canonical_sha256(value))
+
+    def test_runtime_bundle_manifest_does_not_hash_itself(self):
+        with TemporaryDirectory() as temporary:
+            runtime = Path(temporary)
+            (runtime / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+            expected = runner.file_manifest(runtime)
+            manifest = runner.manifest_text(expected).encode("ascii")
+            (runtime / "TASK134_RUNTIME_SHA256SUMS.txt").write_bytes(manifest)
+            self.assertTrue(runtime_bundle_matches(
+                runtime, expected, runner.sha256_bytes(manifest)))
+            (runtime / "module.py").write_text("VALUE = 2\n", encoding="utf-8")
+            self.assertFalse(runtime_bundle_matches(
+                runtime, expected, runner.sha256_bytes(manifest)))
 
     def test_build_recipe_uses_bundled_frontend_without_registry_fetch(self):
         original = "# syntax=docker/dockerfile:1\nFROM ubuntu:22.04\nRUN true\n"
