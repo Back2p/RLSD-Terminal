@@ -256,8 +256,9 @@ def replay(task_root: Path, preflight_root: Path) -> dict[str, Any]:
     pytest_rc = int((evidence / "pytest.returncode.txt").read_text(encoding="ascii").strip())
     verifier_script_rc = int(
         (evidence / "verifier_script.returncode.txt").read_text(encoding="ascii").strip())
-    if pytest_rc != adapter["pytest_returncode"] or verifier_script_rc != pytest_rc:
-        raise ReplayBlocked("pytest and adapter exit codes do not agree")
+    expected_script_rc = 0 if adapter.get("reward_written") is True else 2
+    if pytest_rc != adapter["pytest_returncode"] or verifier_script_rc != expected_script_rc:
+        raise ReplayBlocked("pytest exit code or adapter process outcome is inconsistent")
     classifier_result = classify_result(
         config=config,
         junit_xml=junit_xml,
