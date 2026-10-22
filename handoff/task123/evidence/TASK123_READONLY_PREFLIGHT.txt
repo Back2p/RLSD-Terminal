@@ -1,0 +1,32 @@
+Task123 read-only preflight evidence (summarized command output)
+Baseline: 5692ebac12b605cf7ada3c0f51c820f05d7cb7cd
+Scope: fixed task IDs f592bd63, 77c55706, d1b8653e, 6c29145d only.
+
+Identity and asset checks
+- Four source-tree hashes recomputed with Task122 tree-hash algorithm: all match frozen manifest.
+- Four tests/test_final_state.py file SHA256 values: all match frozen manifest.
+- Exact historical SIF paths: ABSENT for all four tasks.
+- Bounded searches under Task87 clean-pool and Endless roots: no matching task SIF and no ubuntu_22.04.sif found.
+- Task123 remote output root: ABSENT; not created.
+
+Resource snapshot
+- /mnt/data filesystem available: 712268222464 bytes.
+- Memory available snapshot: 526071726080 bytes.
+- quota executable: unavailable; user quota UNKNOWN.
+- Task123 disk budget consumed: 0 bytes; 60 GiB cap not approached.
+
+Runtime and isolation checks
+- apptainer/singularity/podman/buildah: not installed.
+- Docker 29.7.1: daemon root /var/lib/docker; security options do not identify rootless mode.
+- Current account is in docker group. Shared rootful Docker was not used.
+- dockerd-rootless-setuptool.sh check: refused because rootful Docker is running and accessible.
+- newuidmap, newgidmap, fuse-overlayfs, slirp4netns, vpnkit: unavailable.
+- nerdctl 2.3.0 client present; user-level docker/containerd services inactive; no connection made.
+- unshare -Ur temporary namespace probe succeeded; this alone is not a builder/runtime qualification.
+
+Build recipe notes
+- Four Dockerfiles use FROM ubuntu:22.04 and apt/pip installation; dependencies are not all digest-pinned.
+- Four container.def recipes refer to a local ubuntu_22.04.sif base that was not found in the bounded known roots.
+- tests/test.sh downloads/installs uv and invokes pytest; no verifier was run.
+
+No container build/start, reference action, Verifier, model, GPU, training, evaluation, claim, or remote output directory was created or invoked.

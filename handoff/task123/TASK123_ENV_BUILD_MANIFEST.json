@@ -1,0 +1,107 @@
+{
+  "schema": "TASK123_ENV_BUILD_MANIFEST_V1",
+  "task123_status": "ENV_RECOVERY_BLOCKED",
+  "baseline_commit": "5692ebac12b605cf7ada3c0f51c820f05d7cb7cd",
+  "result_scope": "four fixed CPU environment recovery candidates; no model evaluation",
+  "server_preflight": {
+    "task123_remote_root_preexisting": false,
+    "task123_remote_root_created": false,
+    "filesystem_available_bytes": 712268222464,
+    "filesystem_available_decimal_gb": 712.268222464,
+    "filesystem_available_gib_approx": 663.35,
+    "user_quota": "UNKNOWN; quota command unavailable",
+    "memory_available_bytes_snapshot": 526071726080,
+    "disk_budget_cap_gib": 60,
+    "disk_budget_consumed_bytes": 0,
+    "container_runtime": {
+      "apptainer": "NOT_INSTALLED",
+      "singularity": "NOT_INSTALLED",
+      "podman": "NOT_INSTALLED",
+      "buildah": "NOT_INSTALLED",
+      "docker": "29.7.1; rootful shared daemon at /var/lib/docker; not used",
+      "docker_rootless_check": "REFUSED: rootful Docker is running and accessible",
+      "rootless_helpers_missing": [
+        "newuidmap",
+        "newgidmap",
+        "fuse-overlayfs",
+        "slirp4netns",
+        "vpnkit"
+      ],
+      "nerdctl": "2.3.0 client present; no active user-level containerd service; not connected",
+      "user_namespace_probe": "unshare -Ur succeeded; this is not a container runtime"
+    },
+    "claim_created": false,
+    "container_started": false,
+    "reference_solution_read_or_executed": false,
+    "verifier_invoked": false,
+    "gpu_model_training_or_formal_evaluation": false
+  },
+  "asset_search_scope": [
+    "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921",
+    "/mnt/data/ywj/formal_v22_endless_scale_v22"
+  ],
+  "asset_search_limitations": [
+    "No whole-filesystem scan was performed.",
+    "The shared Docker image inventory was not queried because it may contain other users' assets.",
+    "No Docker or containerd build was started."
+  ],
+  "tasks": [
+    {
+      "ordered_index": 134,
+      "role": "PRIMARY",
+      "task_id": "task_000000_f592bd63",
+      "source_tree_sha256_expected": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+      "source_tree_sha256_recomputed": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+      "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "instruction_sha256": "81292d3d2e463fddbc5cabc647994c9ae03e4129097efe61f3f4752749e6c168",
+      "verifier_path": "tests/test_final_state.py",
+      "verifier_sha256_expected_and_recomputed": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+      "historical_sif_path_absent": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_f592bd63.sif",
+      "historical_sif_sha256_expected": "dfda1ec917a8f3af8eaee39f741eee46de14629ab8becc1ad28790a7273fc049",
+      "qualification": "ENV_NOT_QUALIFIED; build and verifier not run"
+    },
+    {
+      "ordered_index": 135,
+      "role": "PRIMARY",
+      "task_id": "task_000000_77c55706",
+      "source_tree_sha256_expected": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+      "source_tree_sha256_recomputed": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+      "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "instruction_sha256": "e5a683dd49f97afd12e1e7a174eeac50bbd995731ab187e0686ccf5f896ad97a",
+      "verifier_path": "tests/test_final_state.py",
+      "verifier_sha256_expected_and_recomputed": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+      "historical_sif_path_absent": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_77c55706.sif",
+      "historical_sif_sha256_expected": "8551e41d4ba8f9d5787516c41424ab6d8ecd2b3bf676176470124a6665f33668",
+      "qualification": "ENV_NOT_QUALIFIED; build and verifier not run"
+    },
+    {
+      "ordered_index": 149,
+      "role": "ALTERNATE",
+      "task_id": "task_000000_d1b8653e",
+      "source_tree_sha256_expected": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+      "source_tree_sha256_recomputed": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+      "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "instruction_sha256": "d31b016a5ae4579c5bea5a738ff84972335ad136d04ba39edfc2f231b540114d",
+      "verifier_path": "tests/test_final_state.py",
+      "verifier_sha256_expected_and_recomputed": "0419f0b8dcbf0b94c459946391242fe2b223b7a7cdfc8a1f4ce0614212151aa9",
+      "historical_sif_path_absent": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_d1b8653e.sif",
+      "historical_sif_sha256_expected": "d442dc5ab43cbf053c789ad43f04bb3256f4c8e6ac9281b00de4e6ce33d28f6b",
+      "qualification": "ENV_NOT_QUALIFIED; build and verifier not run"
+    },
+    {
+      "ordered_index": 150,
+      "role": "ALTERNATE",
+      "task_id": "task_000000_6c29145d",
+      "source_tree_sha256_expected": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+      "source_tree_sha256_recomputed": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+      "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+      "instruction_sha256": "28b3a54c764d47154133c7515b0c304ca72af543c1391e3647c49c58bbbb095d",
+      "verifier_path": "tests/test_final_state.py",
+      "verifier_sha256_expected_and_recomputed": "972c0dff55d1558fd73b01d1893c7e1a1d4f6230b6237a6a745814ffacafacf0",
+      "historical_sif_path_absent": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_6c29145d.sif",
+      "historical_sif_sha256_expected": "fdb7fd5552a36c0ca7a8718002a1c163d66f01826ed4212d0c0aef384f041601",
+      "qualification": "ENV_NOT_QUALIFIED; build and verifier not run"
+    }
+  ],
+  "outcome": "0/4 passed complete environment qualification; ENV_RECOVERY_BLOCKED"
+}

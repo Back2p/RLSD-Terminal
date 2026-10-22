@@ -1,0 +1,13 @@
+{
+  "schema": "TASK123_VERIFIER_QUALIFICATION_V1",
+  "overall_status": "ENV_RECOVERY_BLOCKED",
+  "qualification_count": 0,
+  "required_count_for_feasibility": 3,
+  "tasks": [
+    {"task_id": "task_000000_f592bd63", "verifier_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15", "pristine_invoked": false, "pristine_reward": "NOT_RUN", "reference_invoked": false, "reference_reward": "NOT_RUN", "fresh_instance_reset_checks": "NOT_RUN", "qualification": "ENV_NOT_QUALIFIED"},
+    {"task_id": "task_000000_77c55706", "verifier_sha256": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424", "pristine_invoked": false, "pristine_reward": "NOT_RUN", "reference_invoked": false, "reference_reward": "NOT_RUN", "fresh_instance_reset_checks": "NOT_RUN", "qualification": "ENV_NOT_QUALIFIED"},
+    {"task_id": "task_000000_d1b8653e", "verifier_sha256": "0419f0b8dcbf0b94c459946391242fe2b223b7a7cdfc8a1f4ce0614212151aa9", "pristine_invoked": false, "pristine_reward": "NOT_RUN", "reference_invoked": false, "reference_reward": "NOT_RUN", "fresh_instance_reset_checks": "NOT_RUN", "qualification": "ENV_NOT_QUALIFIED"},
+    {"task_id": "task_000000_6c29145d", "verifier_sha256": "972c0dff55d1558fd73b01d1893c7e1a1d4f6230b6237a6a745814ffacafacf0", "pristine_invoked": false, "pristine_reward": "NOT_RUN", "reference_invoked": false, "reference_reward": "NOT_RUN", "fresh_instance_reset_checks": "NOT_RUN", "qualification": "ENV_NOT_QUALIFIED"}
+  ],
+  "evidence_boundary": "Task87 historical qualification records are not fresh Task123 verifier calls and were not substituted. No reference command was read or executed in Task123."
+}
