@@ -5,13 +5,19 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNTIME = ROOT / "handoff/task129/runtime"
+TASK129 = ROOT / "handoff/task129"
 sys.path.insert(0, str(RUNTIME))
+sys.path.insert(0, str(TASK129))
 
 import task129_runner as runner
+import task129_engineering_e2e as engineering_e2e
 
 
 def prepare_deps(root: Path) -> Path:
@@ -25,6 +31,23 @@ def prepare_deps(root: Path) -> Path:
 
 
 class Task129RunnerContracts(unittest.TestCase):
+    def test_engineering_e2e_cli_accepts_four_arguments_after_script(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            argv = [
+                "task129_engineering_e2e.py", str(RUNTIME), str(root / "attempt"),
+                str(ROOT), "a" * 40,
+            ]
+            stderr = StringIO()
+            with patch.object(engineering_e2e.sys, "argv", argv), \
+                    patch.object(engineering_e2e, "run_e2e", side_effect=runner.GateError("test sentinel")) as run_e2e, \
+                    redirect_stderr(stderr):
+                self.assertEqual(engineering_e2e.main(), 2)
+            run_e2e.assert_called_once_with(
+                RUNTIME, root / "attempt", repo_root=ROOT, code_commit="a" * 40,
+            )
+            self.assertIn("test sentinel", stderr.getvalue())
+
     def test_runtime_manifest_matches_exact_container_files(self):
         self.assertEqual(set(runner.parse_runtime_manifest(RUNTIME)), runner.RUNTIME_REQUIRED)
 

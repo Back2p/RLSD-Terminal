@@ -13,6 +13,7 @@ import sys
 import time
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "runtime"))
 import task129_runner as runner
 
 
@@ -241,7 +242,7 @@ def run_e2e(source_bundle: Path, root: Path, *, repo_root: Path, code_commit: st
 
 
 def main() -> int:
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 5:
         print("usage: task129_engineering_e2e.py RUNTIME_BUNDLE ATTEMPT_ROOT REPO_ROOT CODE_COMMIT", file=sys.stderr)
         return 2
     source_bundle, root, repo_root = map(Path, sys.argv[1:4])
