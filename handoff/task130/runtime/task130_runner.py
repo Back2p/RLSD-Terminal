@@ -910,7 +910,10 @@ def validate_stage(
     contract: Any,
     *,
     synthetic_case: dict[str, Any] | None = None,
+    identity_namespace: str = "TASK130",
 ) -> dict[str, Any]:
+    if identity_namespace not in {"TASK130", "TASK132"}:
+        raise GateError("unsupported phase-result identity namespace")
     if result["returncode"] != 0 or result["stop_reason"] is not None:
         raise GateError(f"container phase failed: {phase}, rc={result['returncode']}, stop={result['stop_reason']}")
     evidence = Path(result["evidence_dir"])
@@ -945,6 +948,7 @@ def validate_stage(
         verifier = validate_structured_verifier(
             evidence, logs,
             contract, phase=phase, expected="VALID_NEGATIVE", reward="0",
+            identity_namespace=identity_namespace,
             **verifier_kwargs,
         )
         snapshot, snapshot_file_sha = _load_normalized_snapshot(evidence, phase)
@@ -981,6 +985,7 @@ def validate_stage(
         verifier = validate_structured_verifier(
             evidence, logs,
             contract, phase=phase, expected="VALID_POSITIVE", reward="1",
+            identity_namespace=identity_namespace,
             **verifier_kwargs,
         )
         snapshot, snapshot_file_sha = _load_normalized_snapshot(evidence, phase)
@@ -1117,6 +1122,8 @@ def build_pipeline_summary(
     metadata: dict[str, Any],
     *,
     synthetic_only: bool = False,
+    qualification_namespace: str = "TASK130",
+    synthetic_namespace: str = "TASK131",
 ) -> dict[str, Any]:
     """Build a summary only from a complete result returned by the shared core."""
     if pipeline.get("pipeline_status") != "ALL_FOUR_PHASES_VALIDATED":
@@ -1135,18 +1142,22 @@ def build_pipeline_summary(
     if {"schema", "status", "phase_results", "phase_sequence", "reset",
         "synthetic_only", "formal_claim_created", "run_started_created"} & set(metadata):
         raise GateError("summary metadata cannot override contract fields")
+    if qualification_namespace not in {"TASK130", "TASK132"}:
+        raise GateError("unsupported qualification summary namespace")
+    if synthetic_namespace not in {"TASK131", "TASK132"}:
+        raise GateError("unsupported synthetic summary namespace")
     if synthetic_only:
         summary = {
-            "schema": "TASK131_SYNTHETIC_SUMMARY_V1",
-            "status": "TASK131_SYNTHETIC_ENGINEERING_PASS",
+            "schema": f"{synthetic_namespace}_SYNTHETIC_SUMMARY_V1",
+            "status": f"{synthetic_namespace}_SYNTHETIC_ENGINEERING_PASS",
             "synthetic_only": True,
             "formal_claim_created": False,
             "run_started_created": False,
         }
     else:
         summary = {
-            "schema": "TASK130_SINGLE_ENV_RESULT_V1",
-            "status": "TASK130_SINGLE_ENV_QUALIFIED",
+            "schema": f"{qualification_namespace}_SINGLE_ENV_RESULT_V1",
+            "status": f"{qualification_namespace}_SINGLE_ENV_QUALIFIED",
         }
     summary.update(metadata)
     summary["phase_results"] = results
@@ -1165,11 +1176,17 @@ def validate_pipeline_summary(summary: dict[str, Any]) -> dict[str, Any]:
     """Independently validate a summary after serialization and read-back."""
     if not isinstance(summary, dict):
         raise GateError("summary must be a JSON object")
-    synthetic = summary.get("schema") == "TASK131_SYNTHETIC_SUMMARY_V1"
-    expected = (
-        ("TASK131_SYNTHETIC_SUMMARY_V1", "TASK131_SYNTHETIC_ENGINEERING_PASS")
-        if synthetic else ("TASK130_SINGLE_ENV_RESULT_V1", "TASK130_SINGLE_ENV_QUALIFIED")
-    )
+    schema_status = {
+        "TASK130_SINGLE_ENV_RESULT_V1": "TASK130_SINGLE_ENV_QUALIFIED",
+        "TASK132_SINGLE_ENV_RESULT_V1": "TASK132_SINGLE_ENV_QUALIFIED",
+        "TASK131_SYNTHETIC_SUMMARY_V1": "TASK131_SYNTHETIC_ENGINEERING_PASS",
+        "TASK132_SYNTHETIC_SUMMARY_V1": "TASK132_SYNTHETIC_ENGINEERING_PASS",
+    }
+    schema = summary.get("schema")
+    if schema not in schema_status:
+        raise GateError("summary schema is not an accepted version")
+    synthetic = schema in {"TASK131_SYNTHETIC_SUMMARY_V1", "TASK132_SYNTHETIC_SUMMARY_V1"}
+    expected = (schema, schema_status.get(schema))
     if (summary.get("schema"), summary.get("status")) != expected:
         raise GateError("summary schema/status mismatch")
     if synthetic and (summary.get("synthetic_only") is not True
@@ -1229,8 +1246,11 @@ def validate_structured_verifier(
     expected: str,
     reward: str,
     synthetic_case: dict[str, Any] | None = None,
+    identity_namespace: str = "TASK130",
 ) -> dict[str, Any]:
     """Independently reconcile adapter receipt, JUnit, console, rc, and reward."""
+    if identity_namespace not in {"TASK130", "TASK132"}:
+        raise GateError("unsupported Verifier receipt identity namespace")
     result_path = evidence / "verifier_adapter_result.json"
     xml_path = evidence / "verifier.junit.xml"
     stdout_path = evidence / "verifier.stdout.txt"
@@ -1240,7 +1260,7 @@ def validate_structured_verifier(
         raise GateError("structured Verifier result is missing a required artifact")
     receipt = json.loads(result_path.read_text(encoding="utf-8"))
     expected_mode = "production" if synthetic_case is None else "synthetic-e2e"
-    if (receipt.get("schema") != "TASK130_VERIFIER_ADAPTER_RESULT_V1"
+    if (receipt.get("schema") != f"{identity_namespace}_VERIFIER_ADAPTER_RESULT_V1"
             or receipt.get("mode") != expected_mode or receipt.get("phase") != phase):
         raise GateError("structured Verifier receipt schema/mode mismatch")
     if receipt.get("status") != expected or receipt.get("reward") != reward or receipt.get("reward_written") is not True:
@@ -1249,9 +1269,10 @@ def validate_structured_verifier(
         if receipt.get("test_sha256") != SOURCE_FILE_SHA256["tests/test_final_state.py"]:
             raise GateError("structured Verifier receipt is not bound to the frozen assertion file")
     else:
-        if (synthetic_case.get("schema") != "TASK130_SYNTHETIC_CASE_V1"
+        expected_synthetic_prefix = "synthetic-task131-" if identity_namespace == "TASK130" else "synthetic-task132-"
+        if (synthetic_case.get("schema") != f"{identity_namespace}_SYNTHETIC_CASE_V1"
                 or synthetic_case.get("phase") != phase
-                or not str(synthetic_case.get("case_id", "")).startswith("synthetic-task131-")
+                or not str(synthetic_case.get("case_id", "")).startswith(expected_synthetic_prefix)
                 or receipt.get("case_id") != synthetic_case.get("case_id")
                 or receipt.get("test_sha256") != synthetic_case.get("test_file_sha256")):
             raise GateError("synthetic verifier receipt identity mismatch")
