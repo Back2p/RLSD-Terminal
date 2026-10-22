@@ -1,0 +1,1927 @@
+{
+  "schema": "TASK122_FROZEN_EVAL_MANIFEST_V1",
+  "created_utc": "2026-10-22T01:21:13Z",
+  "source_basis": {
+    "task121_accepted_commit": "5911f1e9138f6201a7da23e814876c26cb9242a2",
+    "task87_plan_commit": "a451f2f2b6d61deb544e0c3824470ceb0c567c66",
+    "task87_candidate_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+    "task87_blind_primary_alternate_identity_sha256": "71f6cfd76bad368c595b35e87d327876b2193040a7eda38b951c1f1485fb3625",
+    "task87_source_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815"
+  },
+  "status": "INDEPENDENT_POOL_NOT_READY",
+  "readiness": {
+    "candidate_task_count": 24,
+    "task_ids_disjoint_from_audited_Task83_Task36_Task53_Task86_and_Task97_121_sets": true,
+    "source_tree_hashes_verified": 24,
+    "exact_prompt_hashes_unique": 24,
+    "historical_task87_reference_qualification": 24,
+    "historical_sif_files_present_at_frozen_paths": 0,
+    "currently_usable_task_count": 0,
+    "semantic_independence": "PARTIAL_NOT_PROVEN",
+    "strict_researcher_blindness": "NO"
+  },
+  "selection": {
+    "rule": "Include the complete previously preassigned Task87 PRIMARY(16)+ALTERNATE(8) set in frozen ordered_index ascending order. No outcome-dependent replacement or post-result selection.",
+    "reward_independent": true,
+    "model_results_consulted": false,
+    "note": "These are model-unseen relative to the audited Task83/Task86/Task97-121 model runs, but the pool is not researcher-blind: prompts and historical reference solutions were exposed during qualification."
+  },
+  "planned_evaluation": {
+    "slot_order": [
+      [
+        311,
+        0
+      ],
+      [
+        311,
+        1
+      ],
+      [
+        313,
+        0
+      ],
+      [
+        313,
+        1
+      ]
+    ],
+    "key_format": [
+      "task_id",
+      "seed",
+      "slot"
+    ],
+    "slots_per_task": 4,
+    "slots_per_model": 96,
+    "model_conditions_total": 3,
+    "planned_total_slots": 288,
+    "max_generation_requests_per_slot": 8,
+    "planned_upper_bound_requests_per_model": 768,
+    "planned_upper_bound_requests_all_models": 2304,
+    "ordered_slot_keys": [
+      [
+        "task_000000_b4502202",
+        311,
+        0
+      ],
+      [
+        "task_000000_b4502202",
+        311,
+        1
+      ],
+      [
+        "task_000000_b4502202",
+        313,
+        0
+      ],
+      [
+        "task_000000_b4502202",
+        313,
+        1
+      ],
+      [
+        "task_000000_f592bd63",
+        311,
+        0
+      ],
+      [
+        "task_000000_f592bd63",
+        311,
+        1
+      ],
+      [
+        "task_000000_f592bd63",
+        313,
+        0
+      ],
+      [
+        "task_000000_f592bd63",
+        313,
+        1
+      ],
+      [
+        "task_000000_77c55706",
+        311,
+        0
+      ],
+      [
+        "task_000000_77c55706",
+        311,
+        1
+      ],
+      [
+        "task_000000_77c55706",
+        313,
+        0
+      ],
+      [
+        "task_000000_77c55706",
+        313,
+        1
+      ],
+      [
+        "task_000000_edfab650",
+        311,
+        0
+      ],
+      [
+        "task_000000_edfab650",
+        311,
+        1
+      ],
+      [
+        "task_000000_edfab650",
+        313,
+        0
+      ],
+      [
+        "task_000000_edfab650",
+        313,
+        1
+      ],
+      [
+        "task_000000_bd9b4fcf",
+        311,
+        0
+      ],
+      [
+        "task_000000_bd9b4fcf",
+        311,
+        1
+      ],
+      [
+        "task_000000_bd9b4fcf",
+        313,
+        0
+      ],
+      [
+        "task_000000_bd9b4fcf",
+        313,
+        1
+      ],
+      [
+        "task_000000_164fd07b",
+        311,
+        0
+      ],
+      [
+        "task_000000_164fd07b",
+        311,
+        1
+      ],
+      [
+        "task_000000_164fd07b",
+        313,
+        0
+      ],
+      [
+        "task_000000_164fd07b",
+        313,
+        1
+      ],
+      [
+        "task_000000_8113449f",
+        311,
+        0
+      ],
+      [
+        "task_000000_8113449f",
+        311,
+        1
+      ],
+      [
+        "task_000000_8113449f",
+        313,
+        0
+      ],
+      [
+        "task_000000_8113449f",
+        313,
+        1
+      ],
+      [
+        "task_000000_c9374b3c",
+        311,
+        0
+      ],
+      [
+        "task_000000_c9374b3c",
+        311,
+        1
+      ],
+      [
+        "task_000000_c9374b3c",
+        313,
+        0
+      ],
+      [
+        "task_000000_c9374b3c",
+        313,
+        1
+      ],
+      [
+        "task_000000_9435cb15",
+        311,
+        0
+      ],
+      [
+        "task_000000_9435cb15",
+        311,
+        1
+      ],
+      [
+        "task_000000_9435cb15",
+        313,
+        0
+      ],
+      [
+        "task_000000_9435cb15",
+        313,
+        1
+      ],
+      [
+        "task_000000_8b2995db",
+        311,
+        0
+      ],
+      [
+        "task_000000_8b2995db",
+        311,
+        1
+      ],
+      [
+        "task_000000_8b2995db",
+        313,
+        0
+      ],
+      [
+        "task_000000_8b2995db",
+        313,
+        1
+      ],
+      [
+        "task_000000_b6d23170",
+        311,
+        0
+      ],
+      [
+        "task_000000_b6d23170",
+        311,
+        1
+      ],
+      [
+        "task_000000_b6d23170",
+        313,
+        0
+      ],
+      [
+        "task_000000_b6d23170",
+        313,
+        1
+      ],
+      [
+        "task_000000_7c1151c2",
+        311,
+        0
+      ],
+      [
+        "task_000000_7c1151c2",
+        311,
+        1
+      ],
+      [
+        "task_000000_7c1151c2",
+        313,
+        0
+      ],
+      [
+        "task_000000_7c1151c2",
+        313,
+        1
+      ],
+      [
+        "task_000000_8c253e57",
+        311,
+        0
+      ],
+      [
+        "task_000000_8c253e57",
+        311,
+        1
+      ],
+      [
+        "task_000000_8c253e57",
+        313,
+        0
+      ],
+      [
+        "task_000000_8c253e57",
+        313,
+        1
+      ],
+      [
+        "task_000000_11d81a33",
+        311,
+        0
+      ],
+      [
+        "task_000000_11d81a33",
+        311,
+        1
+      ],
+      [
+        "task_000000_11d81a33",
+        313,
+        0
+      ],
+      [
+        "task_000000_11d81a33",
+        313,
+        1
+      ],
+      [
+        "task_000000_b505a6c1",
+        311,
+        0
+      ],
+      [
+        "task_000000_b505a6c1",
+        311,
+        1
+      ],
+      [
+        "task_000000_b505a6c1",
+        313,
+        0
+      ],
+      [
+        "task_000000_b505a6c1",
+        313,
+        1
+      ],
+      [
+        "task_000000_2cc4e981",
+        311,
+        0
+      ],
+      [
+        "task_000000_2cc4e981",
+        311,
+        1
+      ],
+      [
+        "task_000000_2cc4e981",
+        313,
+        0
+      ],
+      [
+        "task_000000_2cc4e981",
+        313,
+        1
+      ],
+      [
+        "task_000000_d1b8653e",
+        311,
+        0
+      ],
+      [
+        "task_000000_d1b8653e",
+        311,
+        1
+      ],
+      [
+        "task_000000_d1b8653e",
+        313,
+        0
+      ],
+      [
+        "task_000000_d1b8653e",
+        313,
+        1
+      ],
+      [
+        "task_000000_6c29145d",
+        311,
+        0
+      ],
+      [
+        "task_000000_6c29145d",
+        311,
+        1
+      ],
+      [
+        "task_000000_6c29145d",
+        313,
+        0
+      ],
+      [
+        "task_000000_6c29145d",
+        313,
+        1
+      ],
+      [
+        "task_000000_ae44ef80",
+        311,
+        0
+      ],
+      [
+        "task_000000_ae44ef80",
+        311,
+        1
+      ],
+      [
+        "task_000000_ae44ef80",
+        313,
+        0
+      ],
+      [
+        "task_000000_ae44ef80",
+        313,
+        1
+      ],
+      [
+        "task_000000_94e9a126",
+        311,
+        0
+      ],
+      [
+        "task_000000_94e9a126",
+        311,
+        1
+      ],
+      [
+        "task_000000_94e9a126",
+        313,
+        0
+      ],
+      [
+        "task_000000_94e9a126",
+        313,
+        1
+      ],
+      [
+        "task_000000_eb9c4db3",
+        311,
+        0
+      ],
+      [
+        "task_000000_eb9c4db3",
+        311,
+        1
+      ],
+      [
+        "task_000000_eb9c4db3",
+        313,
+        0
+      ],
+      [
+        "task_000000_eb9c4db3",
+        313,
+        1
+      ],
+      [
+        "task_000000_25f37b29",
+        311,
+        0
+      ],
+      [
+        "task_000000_25f37b29",
+        311,
+        1
+      ],
+      [
+        "task_000000_25f37b29",
+        313,
+        0
+      ],
+      [
+        "task_000000_25f37b29",
+        313,
+        1
+      ],
+      [
+        "task_000000_cb554308",
+        311,
+        0
+      ],
+      [
+        "task_000000_cb554308",
+        311,
+        1
+      ],
+      [
+        "task_000000_cb554308",
+        313,
+        0
+      ],
+      [
+        "task_000000_cb554308",
+        313,
+        1
+      ],
+      [
+        "task_000000_5b37fd81",
+        311,
+        0
+      ],
+      [
+        "task_000000_5b37fd81",
+        311,
+        1
+      ],
+      [
+        "task_000000_5b37fd81",
+        313,
+        0
+      ],
+      [
+        "task_000000_5b37fd81",
+        313,
+        1
+      ]
+    ],
+    "execution_authorized": false,
+    "claim_created": false
+  },
+  "model_conditions": [
+    {
+      "name": "M0",
+      "role": "Task83 merged-SFT initialization baseline",
+      "model_root": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+      "model_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "identity_evidence": "Task86 frozen eval manifest; Task117 M0 receipt",
+      "model_load_authorized": false
+    },
+    {
+      "name": "M3",
+      "role": "Task86 M2→GRPO five-update model",
+      "model_root": "/mnt/data/ywj/task86_sft_grpo_20261018/runs/grpo_sft_m2_seed17_raychildfix_20261018/exports/global_step_6/policy",
+      "model_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+      "identity_evidence": "Task86 M3 preflight SHA256 65af6cd5b546c374f784e16ea611110cb5dd27d50900f8d5f2f73292ba8db3d7; live tree must be rehashed before any future load",
+      "model_load_authorized": false
+    },
+    {
+      "name": "M2_POSTHOC_CANDIDATE",
+      "role": "Task115 expanded-SFT post-hoc CPU-merged candidate",
+      "model_root": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+      "model_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+      "merge_receipt_sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+      "posthoc_lineage_status": "Task115 FAILED / ONE_SHOT_CONSUMED; Task116 ARTIFACT_CANDIDATE_VERIFIED; Task117 POSTHOC_CPU_MERGE_COMPLETE",
+      "model_load_authorized": false
+    }
+  ],
+  "runtime_protocol_binding": {
+    "task86_dev40_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+    "task86_evaluator_harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4",
+    "task86_n20_evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+    "generation_parameters": {
+      "horizon_turns": 8,
+      "tensor_parallel_size": 4,
+      "dtype": "bfloat16",
+      "temperature": 0,
+      "top_k": -1,
+      "top_p": 1,
+      "min_p": 0,
+      "stop_strings": ["</command>", "</action>"],
+      "include_stop_str_in_output": true,
+      "max_generate_tokens_per_turn": 4096,
+      "max_input_tokens": 36608,
+      "max_environment_output_chars": 20000,
+      "max_num_batched_tokens": 4096,
+      "max_num_seqs": 4,
+      "gpu_memory_utilization": 0.4,
+      "trust_remote_code": false
+    },
+    "historical_decode_protocol_reference": "Task86 frozen Task118 identity: H8, TP4, BF16, temperature=0, top_k=-1, top_p=1, min_p=0, stop strings and output limits bound by original evaluator.",
+    "task121_key_normalization": "Reuse Task121 normalize_key; do not use its hard-coded 40-slot validate_key_contract unchanged. A 96-slot generalized validator is required and must be integrated into a future production runner and tested under the fixed server Python before any evaluation.",
+    "verifier_execution": "Not executed by Task122; exact frozen verifier source identities are recorded per candidate."
+  },
+  "caveats": [
+    "This is a prospective, non-launchable manifest. It does not establish current SIF availability, environment validity, or a usable evaluator.",
+    "Task87 source/reference qualification and Task122 prompt lexical screening exposed the pool to researchers; do not describe it as blind or untouched.",
+    "Task122 analyst accidentally displayed a short truth-field fragment for b4502202; retain this contamination note and do not use that task in a claim of researcher-blind evaluation.",
+    "No Task122 task prompt body, solution text, Verifier assertion, or model output is included."
+  ],
+  "candidates": [
+    {
+      "ordered_index": 133,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_b4502202",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b4502202",
+        "source_tree_sha256_expected": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+        "source_tree_sha256_observed_2026_10_22": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+        "source_tree_match": true,
+        "task_json_sha256": "eb6d43ba1b7e736bdffffbb0c85238a40396fcd09859a6957c4489949077f113",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "3ec955365f6d43215de1618c10689f909b06fa7195dbf3b169418b18e5df27f0",
+        "model_visible_description_sha256": "6b02755418004447e60c6fdc4477b643e29a7e8a5e18d4708ce1e95ded918b5d"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "4326858cac92e901e378e19e71b83f1ac439511e1bc0b13d25fb78935944d343",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "eb0e25ac3b88a853685a9f0d19628888625a9ffe2fef4a3340bcf516d06a0d1c",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_b4502202.sif",
+        "expected_sha256": "3e583c1f12ebd020ba25154dde545a01d10e912a9ef592656b419d5ce2ec199b",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "A short truth-field fragment was accidentally displayed to analysis; no verifier was called and no model output was generated."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 134,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_f592bd63",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_f592bd63",
+        "source_tree_sha256_expected": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+        "source_tree_sha256_observed_2026_10_22": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+        "source_tree_match": true,
+        "task_json_sha256": "9c019a261777e64de4158a4115dcd56a795c80047ee43ba8b75b77a60cfaef93",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "81292d3d2e463fddbc5cabc647994c9ae03e4129097efe61f3f4752749e6c168",
+        "model_visible_description_sha256": "350e46187ada076062ebc3340fcddfe82cae9b85678c2dc77c9c7de25e01872c"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "4725ec2ca3f0d3ac9b30213ea6da6d01e93c92fa9f2d393f42f1624a617d2ca3",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "8aac814b6e1def966cc5fda7c4fc91080500469cef0b8a4d396c62ea01216985",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_f592bd63.sif",
+        "expected_sha256": "dfda1ec917a8f3af8eaee39f741eee46de14629ab8becc1ad28790a7273fc049",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 135,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_77c55706",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_77c55706",
+        "source_tree_sha256_expected": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+        "source_tree_sha256_observed_2026_10_22": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+        "source_tree_match": true,
+        "task_json_sha256": "039a3b7fb0afd0062acb0be989a54d9c8a853f79c4cbb1f43d298a9072f33906",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "e5a683dd49f97afd12e1e7a174eeac50bbd995731ab187e0686ccf5f896ad97a",
+        "model_visible_description_sha256": "0192e7463d881f3d173975bbbd869cce7d77ac537923c460afbb7c2e8cf6ac57"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "c6499d3cd4b50d4226d6aa99bf25879a538dd448da4246ddaed47388cea87f5a",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "cac4d8ee48283b7e57ea87bd739fd6f4d7883885d4ee70edc4b3c53ec9eecc33",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_77c55706.sif",
+        "expected_sha256": "8551e41d4ba8f9d5787516c41424ab6d8ecd2b3bf676176470124a6665f33668",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 136,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_edfab650",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_edfab650",
+        "source_tree_sha256_expected": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca",
+        "source_tree_sha256_observed_2026_10_22": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca",
+        "source_tree_match": true,
+        "task_json_sha256": "49f95515084e3b76900e8c0d636d9a036600a114393fe7f68a7bcaf79ef9a94b",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "46d2f046fedb9ee1175ffd62ee4d6bb8e923af576d989e96359c76a0dd8f7c25",
+        "model_visible_description_sha256": "b03e265edf86d28d6487df1b27769d798011aa0420c881ff6228b91fd09978fe"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "71ab14ef081267156cd47c170fe77f55961b8f74de80828c9756580950631825",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "7bec989ffd2726a11221b0350078522cb9aaac12969f365ce9aa0e85f0671e9d",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "27168433e13a0c946de8727c6d829132a7240ae903285ba40637f1ca71f72e0a",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_edfab650.sif",
+        "expected_sha256": "e91ecc7d37e4b3d0011f062a32e72b6ecd038acfda8a0cf018d2f5b6cbf24494",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 137,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_bd9b4fcf",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_bd9b4fcf",
+        "source_tree_sha256_expected": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+        "source_tree_sha256_observed_2026_10_22": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+        "source_tree_match": true,
+        "task_json_sha256": "5fe1bfa68b58d0042f0a9c6333e3228c6188b493dd79296c092a85985c6a52e9",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "927b44687502a10a707302fa7654a5ca2f37411ff842ea08a8ba7cb17fe596cf",
+        "model_visible_description_sha256": "01c43b2e6fd4178058403c7973908c3a7fe7f3ef528c38e2f49da5aa397cba3c"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "ba4bee4ac6dee66df06b66f7a8866f148b2066f000b65b3ac7007d1cbe80c879",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "69855577ef9a78e5ac8da9a0fc5879c093a5fcb689ffa0540ce1bb5a7ecc7b54",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "7ebd8f77410a83481185bc6d1237983611210640786020fbe61d0f4427afac9a",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_bd9b4fcf.sif",
+        "expected_sha256": "3ed297b7bf4fd0b6c0b750eae2873efae527aecf56011c315bb3aaf187684d53",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 138,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_164fd07b",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_164fd07b",
+        "source_tree_sha256_expected": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+        "source_tree_sha256_observed_2026_10_22": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+        "source_tree_match": true,
+        "task_json_sha256": "b70a15466e2e77fc68eac14d56d1c9306715a974522e829ede218b59d48f03e1",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "c9729e4631bcb3774be5b158ae8f00670fd3958ce9c4bec08318ba5ca1aa7a4d",
+        "model_visible_description_sha256": "3a4c1e2d616637d001c40a72c4a723b21f9b41541344638f9ebbd5ff49d3bb44"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "58f8780e4072d208ad57c017811c55bdeb522407f858a14e292244edf2dcdb62",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "717c2ebc849ec655ae5a9ff1c73c1bebf19c67713b55f91e117c9dce13452bc3",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "1e5ea5987b4faeb2ea542a82cc01cb60fba52421a05778f48005a109d670b9b9",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_164fd07b.sif",
+        "expected_sha256": "907daa62fc32ea438db4b4d4efdff0fdaa870399134aa55a777832dd9497706e",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 139,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_8113449f",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_8113449f",
+        "source_tree_sha256_expected": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+        "source_tree_sha256_observed_2026_10_22": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+        "source_tree_match": true,
+        "task_json_sha256": "db08b35639cf9668103dfb67f66a7c1c5fe137b7bf8725235ad252269bca1dcc",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "efa0b4caac7ee949c8807f2b0eae8ce338b906ff9c5a65b9eaede0d9c8e7faf0",
+        "model_visible_description_sha256": "8ac0c91ac873988c9d1d64b8e4530906319b14e9d0074781c74586455afa5663"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "27b7a8ce6e6dbd02e800e2d2dc07aba7a50b453bdab05338481ba41d9884ec4b",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "92889e20480c698025af6a99b827c6561181d55a4eb5e2772191cad80e067e1b",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "80a415c867e9eceb1f9fd41d56b13fb9e833acdf3c3fe840c5dcbb0db0588df3",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_8113449f.sif",
+        "expected_sha256": "7ae560f0d1e7b5e1e6359831172f5639ca546319f25467b1b4f868830fc89237",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 140,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_c9374b3c",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_c9374b3c",
+        "source_tree_sha256_expected": "c67659bf8672dfb703cea6a07e84cb905f4a8f0b67d503144b3d2ea79402358c",
+        "source_tree_sha256_observed_2026_10_22": "c67659bf8672dfb703cea6a07e84cb905f4a8f0b67d503144b3d2ea79402358c",
+        "source_tree_match": true,
+        "task_json_sha256": "f0a384985d076d185dd1674652f0760febba4d41460478ae49bd7dacd558d748",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "172c65ddc8c1df7760fb55c458a1f1bd112296a6fb28f4e2d0f7185f32f6f229",
+        "model_visible_description_sha256": "383123154d946d4d5a810e79689981755a5c881a7e37d0cc3b5753499cbadabb"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "b6606ea6625621393a54e6215dfbd84f4740b3446f34a8bd1ad724f280661d1e",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "bff66c2225545ca4d598b9e10c6a2d852a19fb1067bdac4022b844928810f3d7",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "8aac814b6e1def966cc5fda7c4fc91080500469cef0b8a4d396c62ea01216985",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_c9374b3c.sif",
+        "expected_sha256": "1b76f8a3a023634725970f95ea98e8542dc79dfb9fb0807e544b3b3f0ee7d14b",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 141,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_9435cb15",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_9435cb15",
+        "source_tree_sha256_expected": "979eeb407d020a3ff6c2f5ba0dae1154c195eff285e061fc14866103da59fc3a",
+        "source_tree_sha256_observed_2026_10_22": "979eeb407d020a3ff6c2f5ba0dae1154c195eff285e061fc14866103da59fc3a",
+        "source_tree_match": true,
+        "task_json_sha256": "05fdac66672428f06522879bbf46278044d1f0351503c343cbec1a5740543d4c",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "27afa4e52b5c5354a251f9333674ce04f3fd341ed94493e38d3de52a9f31d9f9",
+        "model_visible_description_sha256": "cac80908ea595c03c0024369b745d590b4a03352d0077d4b926374f593e6bc1e"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "a9542a47c9a8bb71cbe26d560db778b8a9fed92d26e7de067136a2addf68bd19",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "8df653fcb4821e6cd3db3c7ccda6a1aae00f7aa78a96b852bec58d7bae3f2479",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "8ace2bd6a74a5a2f37f2618c554eaf85746bfa1ef7b9adc3dd62eaeae8b90cf7",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_9435cb15.sif",
+        "expected_sha256": "5ee127fd34d3dd410f7f7085f7d2b6ebca4c4077fa2f634ab95df96cb514acef",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 142,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_8b2995db",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_8b2995db",
+        "source_tree_sha256_expected": "6df6295afb5cfcf2441d5ecc949dc8b7d04622e815bcb933bd6afe5e32e084d8",
+        "source_tree_sha256_observed_2026_10_22": "6df6295afb5cfcf2441d5ecc949dc8b7d04622e815bcb933bd6afe5e32e084d8",
+        "source_tree_match": true,
+        "task_json_sha256": "93b145190c9890d34a9f5e8d2303d6069d06875087e84e15dfae1a5bbc3110e5",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "9bfd0bd9e6f4fac76c6f53014b005b42769fe7922358733efed1ee2b777a1df5",
+        "model_visible_description_sha256": "da8b2bb269797712a6e90443187351d39023a693d0d1d21dcc6ba16956cc9e3b"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "9e9319743274287b89c55232695e5682b27f40108dcca433e1ef37206a660296",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "4682f965ca072aace9d95a2a9ffb8eca783046e7977f25f2ad498f07c84aeec2",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "8aac814b6e1def966cc5fda7c4fc91080500469cef0b8a4d396c62ea01216985",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_8b2995db.sif",
+        "expected_sha256": "eba294b90664d12f91ee2853e39badef561ee024101746c2bc48247d93633694",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 143,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_b6d23170",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b6d23170",
+        "source_tree_sha256_expected": "7695d8675a49a8e690c4af3f167b6a1f8d793e592d4e6eb568949509f2676e54",
+        "source_tree_sha256_observed_2026_10_22": "7695d8675a49a8e690c4af3f167b6a1f8d793e592d4e6eb568949509f2676e54",
+        "source_tree_match": true,
+        "task_json_sha256": "52c9735ade8c79fae66b21481c6f6d4bb94bbf76bc3d546796713b13c46b6995",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "0f7858246bbbf0de4b79723af3432884527811bfdf05d789f2ff7338a56e6f93",
+        "model_visible_description_sha256": "f6f9f77a6347c504bfdc5e089234152dddad52e348720384e4f9d10933eeeeaa"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "4d1b355f116ac5cc7c247d1fd659fc919fe62b7910f115ebae96594c71c50155",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "06ef1687788f86dbc3257ce9f3c9dc6c4b6be6beae2e1590ce47786989c2e587",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "9e43f3fb678897df12f641f711554edda1566e865c9cdd517b547fbaae0e5c8a",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_b6d23170.sif",
+        "expected_sha256": "75d2d451d6cab07c7670fef0a332466d75f169b295fc7398dc55000be81749cf",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 144,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_7c1151c2",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_7c1151c2",
+        "source_tree_sha256_expected": "fd5ba272ca5ad351ba654b5ff08abce027e772c3abded1cb0c09a17a58e094d0",
+        "source_tree_sha256_observed_2026_10_22": "fd5ba272ca5ad351ba654b5ff08abce027e772c3abded1cb0c09a17a58e094d0",
+        "source_tree_match": true,
+        "task_json_sha256": "1f43488aba53d720436bd570bd8e9b05304052a28bcf7faff37ab88daf04775a",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "3d85bea3a99020f857174fab1c5dcbd5a79884b51af3e3af20aa156793e452a9",
+        "model_visible_description_sha256": "4ba7c9ef2168c0f027d11f76b5ab74c51ea3e8de059d36f2a7e8734b46154d1f"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "f628f2255b3c4eb4c17a5eee71f29767003b0422812ea4a172e22b63ae27ec61",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "0df3d2884856c7453b3ae76cb9e4edde8ee552a1225973fa559e5c1e30734ce7",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_7c1151c2.sif",
+        "expected_sha256": "2d99e896e7c6ddd59ee30f9aaff419da98eb6ed3a67e602c6dababd7c6744269",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 145,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_8c253e57",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_8c253e57",
+        "source_tree_sha256_expected": "6efc9ef9fd019ba6f2688584af2542f6e121e059232ed6371c6bd325c0d895d8",
+        "source_tree_sha256_observed_2026_10_22": "6efc9ef9fd019ba6f2688584af2542f6e121e059232ed6371c6bd325c0d895d8",
+        "source_tree_match": true,
+        "task_json_sha256": "1f164047180026b6c7ff5f6836008a7adb25de7d5e96d56c4c959e558467fe2d",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "2e7d96df1283b779a1d3fd4a75fae3bc7ada0bb3fe6967ae9744b06ec5cfe155",
+        "model_visible_description_sha256": "4de2f5f8ac3740990c6ce9c3f4262160f2bedaf273721fb7aaf2067b06c3e69e"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "448bf5743c6426d6cedc44253c6803be1a61187a4401fdf8e06fcfa9de324d70",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "8a6e9e779fa338eaa27fdaf909c7028531ff6d07594f836447a95f20e652c038",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "c6f061818e40df0189a41bb648d8616765e4c9ba86b12f0093c0af3a7af7dfaf",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_8c253e57.sif",
+        "expected_sha256": "2b5ce6a1492b07000e0046aa0d7d2628e94a61bee6d5f92717cf0fc6273c15c3",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 146,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_11d81a33",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_11d81a33",
+        "source_tree_sha256_expected": "937adee0256a424bb4a25a9d5b0d466823b97517ec27b590b934f88a713726ba",
+        "source_tree_sha256_observed_2026_10_22": "937adee0256a424bb4a25a9d5b0d466823b97517ec27b590b934f88a713726ba",
+        "source_tree_match": true,
+        "task_json_sha256": "ee709c03692a1742461c4138ab7ddba1e76e17c4fc218602a146f39cb2e2e6df",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "547fb2050a7d6ceb00ee6788772758ccbc34267221baf77bbc58ec8247e6cfba",
+        "model_visible_description_sha256": "423a4203eb25254479bdf86254c2c7cdadcd1b39a6cb73b301a4a81de31d8c4f"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "4fd1204370d5a42ce2cd57d91533eb54ea75d6810054b640c418bc560bc70cb7",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "e50b2868ee7b4f4ef269bd78bbcb6e20fcd8653e18355aaeb3b407e62571749e",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "f3dcaaafe017c304e5b1e9494e77bdbf5150ae0ef285772d83ade771918f7807",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_11d81a33.sif",
+        "expected_sha256": "f96a795499009ba613bb8fb254b406f9ab8954f13a57b18bd052ddc6bd0f44f2",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 147,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_b505a6c1",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_b505a6c1",
+        "source_tree_sha256_expected": "e191e495b338d11100df37df9f7e734f704c2e7acb768294e1f5ac8657060dfc",
+        "source_tree_sha256_observed_2026_10_22": "e191e495b338d11100df37df9f7e734f704c2e7acb768294e1f5ac8657060dfc",
+        "source_tree_match": true,
+        "task_json_sha256": "2974863f8af1845c3a1b0d9cadc1fe42c9f6ba4cadf7bef5bfde80d772c65309",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "58373e73cd25e3088681faf7f2152773f8ee1852a6d9226207ea4067b42e0ad8",
+        "model_visible_description_sha256": "30cc5d810a026432b7fd99cca9316479cf5444ea6a951db5bddb424277dff742"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "f764ba9d963f27d76cde224774db79e5eff3a351bc97ace70104756e87f7f8f7",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "405fbc6bf55a0f1a76c4b8dd75a7917d7a5a5a22abd80cc06821c95888c2bf5f",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "1c23e35438e3f9c0f007b4a1cb14ab182e387305fc3e179b0590f10bb0821c66",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_b505a6c1.sif",
+        "expected_sha256": "c45b36fabcc827e5ed509ee8273b088ac87fca0b5734ef9919923fdb1bf7bc54",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 148,
+      "prior_preassigned_role": "PRIMARY",
+      "task_id": "task_000000_2cc4e981",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_2cc4e981",
+        "source_tree_sha256_expected": "02dd8a5b961da49b4ea8509d898ad0eb2dea59b3a3b9a384a3d9450c0c5c97a5",
+        "source_tree_sha256_observed_2026_10_22": "02dd8a5b961da49b4ea8509d898ad0eb2dea59b3a3b9a384a3d9450c0c5c97a5",
+        "source_tree_match": true,
+        "task_json_sha256": "3af9c369172570a20144f1147f701b7b1c4b6d64c43fe3091f350a5a5dc14065",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "653a243f044f42b474da14268d25d491cbfb07ce1d631694a8632e5da57bb730",
+        "model_visible_description_sha256": "973f6a8485ca078c990af38a1df8555c08e78d80b3932ef535f39edf9cf6d680"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "011675c345abf723f75fdb314abc77bd89b42c50068e0b11af381fa28e03c9d7",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "8294c34ee9f5aaaaead2162d1ade04f16748bd9eb82ed17c2a7cfbcf7950427e",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "86f29a0efba5cda48f816533494b6d9cab3be2dbb27c574295d8071bca48b5f5",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_2cc4e981.sif",
+        "expected_sha256": "dd16e97807706fb905d6beb8efd0e8c9cfbe6144849f0fc19d75446006d2ea1e",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 149,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_d1b8653e",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_d1b8653e",
+        "source_tree_sha256_expected": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+        "source_tree_sha256_observed_2026_10_22": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+        "source_tree_match": true,
+        "task_json_sha256": "a710c55bfbb3311c2cec897c41000f6105e58b0fc7e042cc0b370da1541e32c9",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "d31b016a5ae4579c5bea5a738ff84972335ad136d04ba39edfc2f231b540114d",
+        "model_visible_description_sha256": "1b45edf19e2daa80c7b457ce4611db155fbbbb3428e5c528642755c4d57239a6"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "635effae6a7bc832c684f9e12e3173ef9a04a3bfaf9eecf15094d57a7006a5b1",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "0419f0b8dcbf0b94c459946391242fe2b223b7a7cdfc8a1f4ce0614212151aa9",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "d57f1454fc75066b621b9993debad8ea4d39bb14c77ee55a7c1f9375360fa7b4",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_d1b8653e.sif",
+        "expected_sha256": "d442dc5ab43cbf053c789ad43f04bb3256f4c8e6ac9281b00de4e6ce33d28f6b",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 150,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_6c29145d",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_6c29145d",
+        "source_tree_sha256_expected": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+        "source_tree_sha256_observed_2026_10_22": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+        "source_tree_match": true,
+        "task_json_sha256": "b27394b155b92ca387de5846ca880a4f73e9908bb0b4a6aa710cf68193fed9ef",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "28b3a54c764d47154133c7515b0c304ca72af543c1391e3647c49c58bbbb095d",
+        "model_visible_description_sha256": "52a9f18207ba860330360b0464b1dc2fa6525bb0121d9726c2fd1fc45d40defa"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "b7e1a9d874609d906974c745695d37ca917ed478e1db3d4b700faf1885ef6f29",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "972c0dff55d1558fd73b01d1893c7e1a1d4f6230b6237a6a745814ffacafacf0",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_6c29145d.sif",
+        "expected_sha256": "fdb7fd5552a36c0ca7a8718002a1c163d66f01826ed4212d0c0aef384f041601",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 151,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_ae44ef80",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_ae44ef80",
+        "source_tree_sha256_expected": "95a3417dba426388be10d67ba38855d3394d3755a05561c16789a3acfc34237f",
+        "source_tree_sha256_observed_2026_10_22": "95a3417dba426388be10d67ba38855d3394d3755a05561c16789a3acfc34237f",
+        "source_tree_match": true,
+        "task_json_sha256": "368d7c520791419ce5365f35dcc858af3b5aece7156f7ae7e38dc956ff4da221",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "9dad5145f967db2d0c3dedc5b52a2f6d630139aeda3f11391cfa061b7aa7a2af",
+        "model_visible_description_sha256": "ef0041c8c39ecb43778a42e3c3d402a4af7fb166f467ad2ba51c523230c8b388"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "d0ee0e4c37445e4323f30edca5b4cb8c1e94d510080914ba5d3452ae8f138768",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "58e5c2909f4c8897f81203120fdbf277d4c3cd0ed540d354f43534593422a7a5",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "0c25064c604c2e37d7bf47375362c0d2a57ca53e15e0a8eb8f8f89e8db7e2628",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_ae44ef80.sif",
+        "expected_sha256": "7c059d3a322702fdbaa51aa1271c3455127debc0f445ce3cb99421ca8cbbb469",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 152,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_94e9a126",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_94e9a126",
+        "source_tree_sha256_expected": "fd76909be6648d9efabe26f4603321b926ddc594d8163d826bc950c621bd61e4",
+        "source_tree_sha256_observed_2026_10_22": "fd76909be6648d9efabe26f4603321b926ddc594d8163d826bc950c621bd61e4",
+        "source_tree_match": true,
+        "task_json_sha256": "a80b3ea3ccd8b3fff73f5f421600a8244ae8a6375494a463b98db81bd459374c",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "f8ed77eb1acc5e9addf80a0f215fd61a047d72ed8bf3793d8f7f71bedac59b5f",
+        "model_visible_description_sha256": "6a810ed9357b57a82d989e43a18b5e37bd17f7c04031b24b1d8c03237b211b34"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "84a87021c3be1a2b8a1ffc51ffa30c72a4ce5cd6e4156a18017bacda9b6a6a0b",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "b2fecab6d055d17dde11a7142468177a1cec73567057b5a983c26eb5732288a8",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "8aac814b6e1def966cc5fda7c4fc91080500469cef0b8a4d396c62ea01216985",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_94e9a126.sif",
+        "expected_sha256": "140b413f22db236d4fa281a1fc8a1102f640ae740b58f9664d043723e4ec583a",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 153,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_eb9c4db3",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_eb9c4db3",
+        "source_tree_sha256_expected": "8ae8304665960960cb048725e3d6c4a33e8591944a47b5be09be6f2d20a830e3",
+        "source_tree_sha256_observed_2026_10_22": "8ae8304665960960cb048725e3d6c4a33e8591944a47b5be09be6f2d20a830e3",
+        "source_tree_match": true,
+        "task_json_sha256": "2ff7ab453e18c5ab24385bda50e385893400fdd66c4cbbe065d8a76f2b87d32a",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "d4238d9064df6021dc6e8b2f90b3b0cc8d3cc06e3c7fcc70484eb8094ab98475",
+        "model_visible_description_sha256": "c8b2ffabd8b14117b1c7349fa9a28c07546ff849d171d8c61b3504dd19f7de1c"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "19f829634ca4d24f68be64a367f42fcab66dc93a1c0cc357ad393ad59e16b338",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "299bf12bc041c932be1325692d1dc84277edd77567da84bbc4b4a896417916cc",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "678240297b14b4e721b870de3631f657514e5942285469ea74bb30c04aaf41a4",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_eb9c4db3.sif",
+        "expected_sha256": "bad7e666e1ee11b2a34d6aa9ef2e043da609f593ff923fa6928c483f92af402e",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 154,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_25f37b29",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_25f37b29",
+        "source_tree_sha256_expected": "96dd2e5bfa935e8dd0da5762f5fed93f32ac5dd5d92593b6a365bfd7ebcd662c",
+        "source_tree_sha256_observed_2026_10_22": "96dd2e5bfa935e8dd0da5762f5fed93f32ac5dd5d92593b6a365bfd7ebcd662c",
+        "source_tree_match": true,
+        "task_json_sha256": "d488d4937045800f055de2f6b7a7f77112d62a700fc7f4cbe2f1e59d33eebac8",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "19729bac6e08a2c9712cffe4556ef77ac5906087273274023e48bc804093a075",
+        "model_visible_description_sha256": "edd06f98b20a1ac79a38d2c839bc3cf79a7c735368a554ed653ab2b4d65b2be5"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "968d0ac2543059c48e8a1bfc128871dcac7961ea6e9e0c1bbb1759a58ae1bb06",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "5de43dde718cb0202492c35fc3185eacd25dfd464d34d40bbcb466800338d7ed",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "8aac814b6e1def966cc5fda7c4fc91080500469cef0b8a4d396c62ea01216985",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_25f37b29.sif",
+        "expected_sha256": "5bac791fd1c69d67870f00c864736ff0d8b10f6f0d1c0d9c9ccbec9f62621f08",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 155,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_cb554308",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_cb554308",
+        "source_tree_sha256_expected": "de42f887049d7bc947c3e01439f87ac742f0069ccb47da27cda5b9e993fd96cc",
+        "source_tree_sha256_observed_2026_10_22": "de42f887049d7bc947c3e01439f87ac742f0069ccb47da27cda5b9e993fd96cc",
+        "source_tree_match": true,
+        "task_json_sha256": "89352ab16cba2bba9c8ea60ec821ed0d4ab424c0da996bc5f6b7e35259e12d63",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "6fdbea74eda19cdca75ebf92845a7ac42f652e49c76b04c2bb80ee023cbc6a13",
+        "model_visible_description_sha256": "b589f275b3ff2cfe6ffd881103b6a0606e23d4b61dea061285fd454fc3da62a1"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "516e7bbd8739017891199e422cdaf500d8ee76888cbc85d645d455fda3ad66f1",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "94ce67e8f77d6c44c11c9f44bf585604ff13797f65ada7b8be1e78f258301ab1",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "764351c7834ee1343bd9124042b8df096c627ec3d651bdaea5480b7274da13c2",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_cb554308.sif",
+        "expected_sha256": "003f527798f76d7ec39fbc28dc9c0d2e31044434ba23fbcba4e639e02d19c382",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    },
+    {
+      "ordered_index": 156,
+      "prior_preassigned_role": "ALTERNATE",
+      "task_id": "task_000000_5b37fd81",
+      "coarse_category": "programming",
+      "environment_source": {
+        "dataset": "obiwan96/endless-terminals",
+        "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+        "ordered_universe_sha256": "398faa239d1ab49954ea6275bd0b2337c4dc08814b134af2e2a7281c34cc1dfc",
+        "source_tree_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01/task_000000_5b37fd81",
+        "source_tree_sha256_expected": "664fd722b7a4673e863f31cc75b8c555112499d561cf247e697b1cb9456a5ea1",
+        "source_tree_sha256_observed_2026_10_22": "664fd722b7a4673e863f31cc75b8c555112499d561cf247e697b1cb9456a5ea1",
+        "source_tree_match": true,
+        "task_json_sha256": "a7d7ccd934e5c0ee7e157c67408daee60101fdc5c2bba60c59d6030d92d24631",
+        "task_toml_sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+        "instruction_md_sha256": "23496ca90da2b96f2896067b646101b472b1eb904f051bc4bd4c290977d50edc",
+        "model_visible_description_sha256": "f388ccfe25e4976800c504d4741253632f54826b20a2f8f31fa12fee5a491035"
+      },
+      "historical_runtime_qualification": {
+        "task87_qualification_record_sha256": "f5e242a41f0fd1d7d40df0a8c61168b631e13d441f8c158cf82400f97d57aa59",
+        "status": "RUNTIME_QUALIFIED",
+        "historical_pristine_reward": 0,
+        "historical_reference_reward": 1,
+        "evidence_note": "Historical Task87 qualification only; not a Task122 run or fresh Verifier call."
+      },
+      "verifier": {
+        "relative_path": "tests/test_final_state.py",
+        "sha256": "ac0bb041a3f81b3417f906c5305a8116fc6752d7cee5e88eee4bcc768fc3a34f",
+        "executable_status": "NOT_CURRENTLY_QUALIFIED_FOR_TASK122"
+      },
+      "frozen_input_state": {
+        "task87_initial_observation_sha256": "e88bbbc62ab2fd2bbf5e4b91cd7770c585f05fbb2da78a2d87e81d8852b37df8",
+        "complete_environment_snapshot_available": false,
+        "note": "Observation digest only; does not reconstruct or prove a full pristine filesystem/container snapshot."
+      },
+      "sif": {
+        "historical_path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_5b37fd81.sif",
+        "expected_sha256": "9b3b0c05d384ae8cdb25a2e4d0590d3a6f4b79b7655aafaa72a972fbd34b8097",
+        "present_at_frozen_path_on_2026_10_22": false,
+        "usable_for_task122": false,
+        "note": "Historical image bytes absent at the frozen path; no substitute or rebuild was authorized."
+      },
+      "exposure": {
+        "historical_task_source_and_reference_solution_seen_during_task87_qualification": true,
+        "prompt_seen_during_task122_lexical_duplicate_screen": true,
+        "model_evaluations_in_task87_qualification": 0,
+        "task122_partial_truth_field_exposure": "No truth field read in Task122 audit; historical reference exposure from Task87 still applies."
+      },
+      "lexical_similarity_screen": {
+        "exact_model_visible_description_sha_unique": true,
+        "pairwise_method": "token-set Jaccard after fixed generic stopword removal",
+        "pool_level_summary": "55/276 pairs >= 0.18; maximum 0.268; not a semantic-equivalence judgment."
+      },
+      "candidate_status": "CANDIDATE_NOT_EXECUTABLE"
+    }
+  ]
+}
+

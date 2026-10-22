@@ -1,0 +1,23 @@
+Task122 fixed-server-Python in-memory contract smoke
+Date: 2026-10-22 UTC
+Interpreter: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Python: 3.12.14
+Transport: SSH stdin only; no remote files created or modified.
+Loaded source SHA256:
+  Task121 runtime/task121_posthoc_validator.py ec38631e94be593b6249ae1ff756e3aeec91beb769dfe337e89ef6f0922e4d2c
+  Task122 runtime/task122_eval_key_contract.py 2f8d9d485003ac2f21e105434d5e9113f4b5e1bb7baf90abf60657dfaa04b7c9
+
+The first two generated smoke invocations exposed an SSH-stdin test-harness newline-escaping error. They failed while parsing the synthetic JSONL input; no task, Verifier, environment, model, or runner was invoked, and no server file was written. The harness was corrected before the accepted run.
+
+Accepted run:
+python_version=3.12.14
+task121_normalizer_source_sha256=ec38631e94be593b6249ae1ff756e3aeec91beb769dfe337e89ef6f0922e4d2c
+task122_contract_source_sha256=2f8d9d485003ac2f21e105434d5e9113f4b5e1bb7baf90abf60657dfaa04b7c9
+task121_frozen_helper_projection=40/40 keys validated
+task122_builder_slots=96/96 unique
+task122_synthetic_builder_validator_roundtrip=96/96 PASS
+metadata_filtered=1; trajectories=96; synthetic_reward_sum=48
+negative_bool_reward=REJECTED
+model_gpu_container_verifier_calls=0
+
+Boundary: this is an in-memory contract smoke using the exact Task121 and Task122 source bytes and a captured Task121 helper projection. It does not exercise or qualify a production evaluation runner, environment, SIF, Verifier, model loading, or GPU execution.

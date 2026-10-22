@@ -1,0 +1,23 @@
+Task122 local CPU-only regression
+Date: 2026-10-22 (Asia/Shanghai)
+Python: 3.14.6
+Command: python3 -m unittest discover -s handoff/task122/tests -v
+Scope: standard-library contracts only; no task execution, model, Verifier, container, API, GPU, claim, or production evaluator.
+
+test_bool_float_and_nonbinary_rewards_rejected ... ok
+test_builder_rejects_duplicate_task_or_seed_slot ... ok
+test_duplicate_observed_slot_rejected ... ok
+test_jsonl_hash_mismatch_rejected ... ok
+test_list_and_tuple_trajectory_keys_compare_equal_in_order ... ok
+test_manifest_key_grid_matches_reward_independent_builder ... ok
+test_metadata_must_be_unique_and_precede_trajectories ... ok
+test_missing_or_reordered_slot_rejected ... ok
+test_prospective_manifest_is_blocked_and_identity_complete ... ok
+test_task121_captured_real_helper_projection_has_40_ordered_keys ... ok
+test_task121_legacy_40_slot_contract_rejects_96_grid ... ok
+test_task121_normalizer_accepts_list_and_tuple_equivalently ... ok
+test_task122_builder_makes_reward_independent_96_slot_grid ... ok
+test_trajectory_metadata_is_filtered_and_not_counted ... ok
+
+Ran 14 tests in 0.001s
+OK
