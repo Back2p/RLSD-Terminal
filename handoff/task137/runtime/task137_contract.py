@@ -23,6 +23,13 @@ class Task137ContractError(ValueError):
     pass
 
 
+def pytest_trace_lineno_to_source_line(lineno: Any) -> int:
+    """Convert pytest's zero-based traceback offset to a one-based source line."""
+    if type(lineno) is not int or lineno < 0:
+        raise Task137ContractError("pytest traceback line offset is invalid")
+    return lineno + 1
+
+
 def _digest(value: Any, label: str) -> None:
     if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
         raise Task137ContractError(f"invalid {label} SHA256")

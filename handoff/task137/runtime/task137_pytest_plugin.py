@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from task137_contract import pytest_trace_lineno_to_source_line
+
 
 SCHEMA = "TASK137_PYTEST_CALL_REPORT_V1"
 
@@ -58,7 +60,7 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[object]):
                 raise RuntimeError("pytest traceback frame lacks stable path/name metadata")
             frames.append({
                 "filename": Path(str(filename)).as_posix(),
-                "lineno": int(entry.lineno),
+                "lineno": pytest_trace_lineno_to_source_line(entry.lineno),
                 "function": function,
             })
     identity = _case_identity(item)

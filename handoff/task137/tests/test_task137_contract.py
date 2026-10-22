@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from task137_contract import classify_result, validate_config
+from task137_contract import (Task137ContractError, classify_result,
+                              pytest_trace_lineno_to_source_line, validate_config)
 from task137_policy import testcase_function_inventory
 import task137_runner as runner
 
@@ -36,6 +37,15 @@ class Task137ContractTests(unittest.TestCase):
         self.functions = testcase_function_inventory(self.verifier)
         self.cases = {item["test_function"]: item
                       for item in self.config["semantic_audit"]["policy"]["verifier_cases"]}
+
+    def test_pytest_trace_line_is_converted_to_one_based_source_line(self):
+        self.assertEqual(pytest_trace_lineno_to_source_line(0), 1)
+        self.assertEqual(pytest_trace_lineno_to_source_line(8), 9)
+
+    def test_invalid_pytest_trace_line_is_rejected(self):
+        for value in (-1, True, 1.5):
+            with self.subTest(value=value), self.assertRaises(Task137ContractError):
+                pytest_trace_lineno_to_source_line(value)
 
     def _make_result(self, *, phase="pristine", directory_state="ABSENT",
                      outcomes=None, line_overrides=None, exception_overrides=None,
