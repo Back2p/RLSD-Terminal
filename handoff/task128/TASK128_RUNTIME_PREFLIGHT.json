@@ -1,0 +1,24 @@
+{
+  "schema": "TASK128_RUNTIME_PREFLIGHT_V1",
+  "status": "PENDING_REAL_SERVER_PREFLIGHT",
+  "task_id": "task_000000_f592bd63",
+  "baseline_commit": "5e7b9aa37a4b459cd90676bc3d13471b2ec56fa6",
+  "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "frozen_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+  "frozen_test_final_state_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+  "dependency_lock": {
+    "python_container": "3.12.15",
+    "pytest": "8.4.1",
+    "pluggy": "1.6.0",
+    "iniconfig": "2.3.0",
+    "packaging": "25.0",
+    "pygments": "2.19.2",
+    "uv_probe_only": "0.9.5",
+    "uvx_probe_only": "0.9.5"
+  },
+  "formal_run_started": false,
+  "claim_created": false,
+  "verifier_invoked": false,
+  "gpu_or_model": false
+}
