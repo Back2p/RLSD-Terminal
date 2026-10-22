@@ -1,0 +1,50 @@
+{
+  "schema": "TASK129_RUNTIME_PREFLIGHT_PUBLIC_V1",
+  "status": "TASK129_PREFLIGHT_PASS_AND_DOCKER_ASSEMBLY_PREFLIGHT_PASS",
+  "checked_at_utc": "2026-10-22T06:18:28Z",
+  "code_commit": "7bf72a46045a93010fe086f209a21d02483f03b6",
+  "task_id": "task_000000_f592bd63",
+  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "frozen_inputs": {
+    "verifier_wrapper_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+    "verifier_tests_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+    "initial_state_test_sha256": "6ddb98087f33b87b51e55b58ad4c578877ca1e2dec9c85272386da076b0e823d",
+    "reference_action_sha256": "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81fef"
+  },
+  "image": {
+    "id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "tag": "rlsd-task125/f592bd63:repair1",
+    "os": "linux",
+    "architecture": "amd64",
+    "docker_server": "29.7.1"
+  },
+  "runtime_manifest_sha256": "1c31fcf7dd88e82dc694b7d3606df724eae6440c9edc4d1f1b76b58d6d716df2",
+  "pytest_dependency_tree_sha256": "49797191ffced4c21c1132327f8771c73ab68d6c3db54cc2afcb47cea481a1af",
+  "runtime_versions": {
+    "host_python": "3.12.14",
+    "container_python": "3.12.15",
+    "pytest": "8.4.1",
+    "uv": "0.9.5",
+    "uvx": "0.9.5"
+  },
+  "resource_gates_at_preflight": {
+    "docker_root_free_bytes": 50983821312,
+    "docker_root_warning_floor_bytes": 47244640256,
+    "mnt_data_free_bytes": 709586788352,
+    "host_available_memory_bytes": 525400080384,
+    "run_root_absent": true,
+    "claim_absent": true,
+    "task129_containers_absent": true
+  },
+  "real_docker_assembly_probe": {
+    "status": "DOCKER_ASSEMBLY_PREFLIGHT_PASS",
+    "container_returncode": 0,
+    "container_removed": true,
+    "container_growth_bytes": 0,
+    "receipt_sha256": "9d10b40073f5daae3709eddc7a71a80d66ea4df0f6893ba97a9998f320ab5b04",
+    "task_logic_executed": false,
+    "reference_solution_executed": false,
+    "verifier_executed": false
+  },
+  "engineering_e2e_receipt_sha256": "c50b899579d5017dbf40f654cb5d16807a7a393b02bc6465f664779a7afaf114"
+}

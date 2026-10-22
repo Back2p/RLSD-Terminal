@@ -1,0 +1,91 @@
+{
+  "schema": "TASK129_ENV_IDENTITY_PUBLIC_V1",
+  "task129_status": "FAILED / ONE_SHOT_CONSUMED",
+  "qualification_status": "ENV_NOT_QUALIFIED",
+  "task_id": "task_000000_f592bd63",
+  "task_index": 134,
+  "source_baseline_commit": "7c96a8dd5f5ecd6f0396347c60db6f993d29abbf",
+  "executed_code_commit": "7bf72a46045a93010fe086f209a21d02483f03b6",
+  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "verifier_wrapper_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+  "verifier_tests_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+  "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+  "runtime_bundle_manifest_sha256": "1c31fcf7dd88e82dc694b7d3606df724eae6440c9edc4d1f1b76b58d6d716df2",
+  "pytest_dependency_tree_sha256": "49797191ffced4c21c1132327f8771c73ab68d6c3db54cc2afcb47cea481a1af",
+  "engineering_e2e_receipt_sha256": "c50b899579d5017dbf40f654cb5d16807a7a393b02bc6465f664779a7afaf114",
+  "docker_probe_receipt_sha256": "9d10b40073f5daae3709eddc7a71a80d66ea4df0f6893ba97a9998f320ab5b04",
+  "task128_stdout_rechecked_after_task129_sha256": "a08247cd55e2836c0e483b2ac9fb26bdf15665ea901731ad732ebc33f52f709a",
+  "claim": {
+    "status": "CONSUMED",
+    "schema": "TASK129_ENV_QUALIFICATION_CLAIM_V1",
+    "one_shot": true,
+    "retry": false,
+    "resume": false,
+    "authorized_stages": ["PRISTINE", "REFERENCE_POSITIVE", "RESET_01", "RESET_02"],
+    "sha256": "0c3cd260b0af4d9fb5197862e99dc5f61b9c6fda6c20b058c84e66d226dbdf2a"
+  },
+  "run_started": {
+    "present": true,
+    "sha256": "68d10063f2437c146e9a29eed0ee1e8e56e4111f06aa79b681b0e6515918ea50"
+  },
+  "failure": {
+    "stage": "pristine",
+    "status": "TASK129_FAILED_ONE_SHOT",
+    "reason": "container phase failed: pristine, rc=51, stop=None",
+    "sha256": "f4553adb1eb76eff63359c662b5abd4b08fa88f2924ffd69dc0ec28e0b1d920b"
+  },
+  "stage_outcomes": {
+    "initial_snapshot": "PASS",
+    "initial_state_check": "PASS",
+    "pristine_pytest": {
+      "tests": 4,
+      "passed": 0,
+      "failed": 4,
+      "junit_errors": 0,
+      "skipped": 0,
+      "warnings": 2,
+      "pytest_returncode": 1,
+      "assertionerror_failures": 2,
+      "other_failure_exceptions": 2,
+      "adapter_status": "INVALID_EXIT_OR_MIXED_RESULT",
+      "reward": null,
+      "reward_written": false,
+      "container_returncode": 51
+    },
+    "reference_positive": "NOT_RUN",
+    "reset_01": "NOT_RUN",
+    "reset_02": "NOT_RUN",
+    "summary": "NOT_CREATED"
+  },
+  "resource_and_cleanup": {
+    "gpu": false,
+    "model": false,
+    "docker_build": false,
+    "docker_pull": false,
+    "task129_owned_containers_after_run": 0,
+    "docker_root_free_bytes_after_run": 50983809024,
+    "minimum_docker_root_free_bytes": 42949672960
+  },
+  "private_server_evidence_sha256": {
+    "FAILURE.json": "f4553adb1eb76eff63359c662b5abd4b08fa88f2924ffd69dc0ec28e0b1d920b",
+    "PRECHECK.json": "9ab50029ee1b2281b9292c46f44db41c5c7a5dca3840b27fda27ac7bd475a93f",
+    "RUN_STARTED.json": "68d10063f2437c146e9a29eed0ee1e8e56e4111f06aa79b681b0e6515918ea50",
+    "TASK129_QUALIFICATION_CLAIM.json": "0c3cd260b0af4d9fb5197862e99dc5f61b9c6fda6c20b058c84e66d226dbdf2a",
+    "events.jsonl": "d93d044d6de36dab86d83bb9e3c04b1a05b9a6a855444270a2cf59171f54fee6",
+    "logs/pristine-disk.tsv": "ba7815c197dc700c084788803a2024cc5549613f3dbda43b5c3c42f5ae0e1bbb",
+    "logs/pristine.log": "a0f70091093aeb48693f47d95e55bc8f86412695465aeede5de7a08f48741f68",
+    "runs/pristine/evidence/initial_snapshot.json": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "runs/pristine/evidence/initial_snapshot.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/pristine/evidence/initial_state.returncode.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "runs/pristine/evidence/initial_state.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/pristine/evidence/initial_state.stdout.txt": "5a3a2b27a57abbf820de9e09946504c8faaa3bdf4ae0f237b22d94a86cd86b25",
+    "runs/pristine/evidence/pytest.returncode.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "runs/pristine/evidence/verifier.junit.xml": "b975a9c154fbf07324b102c6bca79c81a285ac8738f2ed311a0089a3ea1d002b",
+    "runs/pristine/evidence/verifier.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/pristine/evidence/verifier.stdout.txt": "815d46af223f35be0e6d2979ca81bd22169464f7dc9b1eefcd9832f72bb4db94",
+    "runs/pristine/evidence/verifier_adapter_result.json": "43ece9d59ce4d0944aa322a49136436d4e3081725f60592a46a5b02d02b7770d",
+    "runs/pristine/evidence/verifier_script.returncode.txt": "9e62e6489fcc4bc58be7cb23e74d25cbfcc3732c1f70e8c37f12a756d1db9381"
+  },
+  "raw_task_output_uploaded": false,
+  "reference_solution_uploaded": false
+}

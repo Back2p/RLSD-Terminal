@@ -1,0 +1,55 @@
+{
+  "schema": "TASK129_DOCKER_E2E_PUBLIC_RESULTS_V1",
+  "status": "TASK129_ENGINEERING_E2E_PASS",
+  "checked_at_utc": "2026-10-22T06:17:52Z",
+  "code_commit": "7bf72a46045a93010fe086f209a21d02483f03b6",
+  "private_receipt_sha256": "c50b899579d5017dbf40f654cb5d16807a7a393b02bc6465f664779a7afaf114",
+  "python_host": "3.12.14",
+  "python_container": "3.12.15",
+  "pytest": "8.4.1",
+  "docker_image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+  "runtime_manifest_sha256": "1c31fcf7dd88e82dc694b7d3606df724eae6440c9edc4d1f1b76b58d6d716df2",
+  "pytest_dependency_tree_sha256": "49797191ffced4c21c1132327f8771c73ab68d6c3db54cc2afcb47cea481a1af",
+  "fixed_server_cpu_regressions": {
+    "status": "PASS",
+    "suite_test_counts": {
+      "task126": 22,
+      "task127": 22,
+      "task128": 29,
+      "task129": 38
+    },
+    "total": 111,
+    "returncodes": [0, 0, 0, 0],
+    "log_sha256": "5b07b26139a771621a7b4aefff81e57ca00bf42df80967eaca9a6bb4dd220222"
+  },
+  "docker_root_free_before_bytes": 50983845888,
+  "docker_root_free_after_bytes": 50983825408,
+  "docker_root_growth_bytes": 20480,
+  "container_limits": {
+    "cpus": 1,
+    "memory": "2g",
+    "pids": 256,
+    "network": "none",
+    "gpu": false,
+    "privileged": false,
+    "docker_socket_mounted": false
+  },
+  "frozen_task_tests_executed": false,
+  "reference_solution_executed": false,
+  "formal_claim_created": false,
+  "run_started_created": false,
+  "image_built_or_pulled": false,
+  "scenario_count": 10,
+  "scenario_results": [
+    {"case_id":"all-pass","status":"VALID_POSITIVE","reward":"1","container_rc":0,"container_removed":true,"case_pass":true,"adapter_sha256":"cc37d7e69110b4c77a50ff6ec12e028ca55abc9ede950e5d394d1a031af92592","junit_sha256":"900c3729c240c075153805d1bbbb0e3699016b3fb5b5ec0cd2671266d33582d9","docker_log_sha256":"2a7a9ff209c6d19d8ad5744000cf41745156f78c859f87a6ae766b709daed521"},
+    {"case_id":"all-assertion-fail","status":"VALID_NEGATIVE","reward":"0","container_rc":0,"container_removed":true,"case_pass":true,"adapter_sha256":"e2b90e1985c45a817d4dc2aded946af7fdb0b52ed4acb77eef6d9e2d98c7c0b1","junit_sha256":"38798dfc5661bfae82dadfafc531b82fabdaffc3b438289c3cdb81f358a26619","docker_log_sha256":"c87feb821a07f6630b3f4c824dcf495f0c86b4c9368b50a949ea55b6f651fbac"},
+    {"case_id":"collection-error","status":"INVALID_EXECUTION_ERROR","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"096e2091b78b5c11a924045d4e991dec6782cfd0cb3c8e6edea02fec02d78573","junit_sha256":"7fb61fe711c6ab59381512632c41850f0300247c8f0e61ac7a1038d00e0654c8","docker_log_sha256":"0baf3a68378668d61f3279062cb68f14ac1b13686af6681011460bc9a60ca601"},
+    {"case_id":"import-error","status":"INVALID_EXECUTION_ERROR","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"725c8b7a99c6bdd443586697b043807976f6ee0ec66847c920e646fac72e2858","junit_sha256":"defacca5542009178ab4ced511f9c23d7d03ed06e947eab20410fb89b1d174f6","docker_log_sha256":"4d585c8f69aa8bf9afd5f36fd640f130f65509b4c1f2f4e2b26a7ebbcb74c9b9"},
+    {"case_id":"insufficient-count","status":"INVALID_TEST_COUNT","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"923f456609bef811eabaf712d2f92544e02bdb3a4589f92b6641c01df14aca8e","junit_sha256":"59843d5aa6af1bfb26d380c8afdf7fca5b8b7f0eedf656e4ba9c785b925f045c","docker_log_sha256":"14a230fe251fa2be5e0d8c5ca7745fcca314616aecc7e113942f3373d713e478"},
+    {"case_id":"missing-xml","status":"INVALID_XML_MISSING","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"e959702693cdd4d720baa24898518a31dce0f45f5fa9cc418b7de93b7292da4d","junit_sha256":null,"docker_log_sha256":"3686884b41f145667ecb8ba536d459a4ef41451d9fcf3241d9e6dec3ec8c91a8"},
+    {"case_id":"corrupt-xml","status":"INVALID_XML","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"8f8c32ae1f6c5c1ecc84e2812afbfbdc38fe621a2a2a8362772ef724330663af","junit_sha256":"22273beafa15197b1b63581a07da34554d6a172301f3d325f583f5e5d98108b4","docker_log_sha256":"409f7d5934997c051ede4c99b4f9d703af462d09309f2a94d771f4104c7bea1b"},
+    {"case_id":"warning-does-not-change-result","status":"VALID_POSITIVE","reward":"1","container_rc":0,"container_removed":true,"case_pass":true,"adapter_sha256":"88993d01653ad24082a09a2de5f57218ed558b10c9f1ae68b7586601c6f7007f","junit_sha256":"01c7da9c1e77253fd187ca7f9db6db0b68505f2ca838b6183cef975c7574f541","docker_log_sha256":"59e456cd5dddb4cfd681bc501b98243665d21484d534773493367b42f9c595f1"},
+    {"case_id":"returncode-mismatch","status":"INVALID_EXIT_OR_MIXED_RESULT","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"19a41fc75e2087ca4ac95b502391b3471859137a2d86488675ce1110735beb2a","junit_sha256":"467b2372d6169341d9d5d7909420df6ae7f160ccacf65b4bf9bced843591453f","docker_log_sha256":"fcf64cf7bd59fbd84f9a9035e12913b03408b6ad998243fa9dbbceff2c0667de"},
+    {"case_id":"console-mismatch","status":"INVALID_CONSOLE_SUMMARY","reward":null,"container_rc":51,"container_removed":true,"case_pass":true,"adapter_sha256":"22d26275aca6b8aae7e136aa750c2437a008b10e9265e45dc4c8b954d5793d85","junit_sha256":"7844ae74fbd2ff79efd1e2297ed6ce6e2d80e509a3b4cff6207ceb5f1e4c7f3f","docker_log_sha256":"2a63a1c43b8882e7d6f4d527690f21bf2cea4095c2e652334dddc8548ab68562"}
+  ]
+}
