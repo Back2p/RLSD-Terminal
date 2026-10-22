@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import tempfile
 import unittest
 
 import task142_policy
@@ -74,7 +75,17 @@ class Task142PolicyTests(unittest.TestCase):
         self.assertEqual(len(reference["created_file_path_sha256"]), 1)
         self.assertEqual(len(reference["modified_file_path_sha256"]), 1)
         self.assertEqual(reference["created_directory_path_sha256"], [])
+        self.assertEqual(reference["printf_format_sha256"],
+                         task142_policy.REFERENCE_PRINTF_FORMAT_SHA256)
         self.assertEqual(reference["unknown_command_count"], 0)
+
+    def test_reference_source_mutation_is_rejected(self):
+        frozen = (self.source_root / "solution/solve.sh").read_bytes()
+        with tempfile.TemporaryDirectory(prefix="task142-reference-identity-") as temp:
+            candidate = Path(temp) / "solve.sh"
+            candidate.write_bytes(frozen + b"\n")
+            with self.assertRaises(task142_policy.Task142PolicyError):
+                task142_policy._audit_reference(candidate)
 
     def test_runtime_path_bindings_are_exact_and_policy_has_no_raw_paths(self):
         bindings = task142_policy.runtime_path_bindings(

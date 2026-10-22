@@ -26,6 +26,7 @@ VERIFIER_SHA256 = "7bec989ffd2726a11221b0350078522cb9aaac12969f365ce9aa0e85f0671
 INITIAL_SHA256 = "7b73379998c11879343d4abd607c225d11b6ac59f470c6279676382f5d4ce268"
 REFERENCE_SHA256 = "4bca6445b21a08526a454be911203b13f23fd0279e012088fe6ab7673631d7c5"
 DOCKERFILE_SHA256 = "2d550d0a743bfd070fb1c51c6c6911c04ec923d59c24e3916289e0617d1c1487"
+REFERENCE_PRINTF_FORMAT_SHA256 = "996523bb3223576d72d3205b87494a924f9ce9b2acbc9acb4c2ad13d49e58c2d"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 PATH_SHA256 = {
@@ -484,6 +485,7 @@ def _audit_reference(path: Path | None) -> dict[str, Any]:
                 "created_file_path_sha256": [PATH_SHA256["archive"]],
                 "modified_file_path_sha256": [PATH_SHA256["backup_log"]],
                 "created_directory_path_sha256": [],
+                "printf_format_sha256": REFERENCE_PRINTF_FORMAT_SHA256,
                 "scope_contract": "exact frozen source SHA; tar archive, chmod archive, append backup log; date/stat substitutions are read-only"}
     if sha256_file(path) != REFERENCE_SHA256:
         raise Task142PolicyError("frozen Reference bytes differ from Task122 identity")
@@ -497,8 +499,12 @@ def _audit_reference(path: Path | None) -> dict[str, Any]:
     if len(tokens) != 17 or tokens[0:2] != ["tar", "-czf"] or tokens[3:6] != ["-C", "/home/user/important_data", "."]:
         raise Task142PolicyError("Reference command sequence is outside the reviewed static grammar")
     archive, archive_2, archive_stat, log_path = tokens[2], tokens[9], tokens[14].removeprefix("$(stat -c%s ").removesuffix(")"), tokens[16]
+    format_sha256 = sha256_bytes(tokens[12].encode("utf-8"))
+    archive_name = posixpath.basename(archive)
     if (tokens[6:9] != ["&&", "chmod", "600"] or tokens[10:12] != ["&&", "printf"]
-            or tokens[12] != "%s\\t%s\\t%s\\n"
+            or format_sha256 != REFERENCE_PRINTF_FORMAT_SHA256
+            or tokens[12].count("%s") != 2 or not tokens[12].endswith("\\n")
+            or archive_name not in tokens[12]
             or tokens[13] != "$(date '+%F %T')" or tokens[15] != ">>"
             or archive != archive_2 or archive != archive_stat
             or _path_sha(archive) != PATH_SHA256["archive"]
@@ -508,6 +514,7 @@ def _audit_reference(path: Path | None) -> dict[str, Any]:
             "created_file_path_sha256": [PATH_SHA256["archive"]],
             "modified_file_path_sha256": [PATH_SHA256["backup_log"]],
             "created_directory_path_sha256": [],
+            "printf_format_sha256": format_sha256,
             "commands": ["tar-create-archive", "chmod-archive-0600", "append-backup-log"],
             "read_only_substitutions": ["date", "stat-archive-size"],
             "unknown_command_count": 0}
