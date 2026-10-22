@@ -346,6 +346,15 @@ def container_mount_args(
     ]
 
 
+def network_mode_for_phase(phase: str) -> str:
+    """Return the exact network mode used by the production container argv."""
+    if phase == "probe" or phase.startswith("reset-"):
+        return "none"
+    if phase in {"pristine", "reference"}:
+        return "bridge"
+    raise GateError(f"unsupported Task127 container phase: {phase}")
+
+
 def container_argv(
     phase: str,
     runtime_dir: Path,
@@ -362,7 +371,7 @@ def container_argv(
         "--label", f"{TASK127_LABEL_KEY}={TASK127_LABEL}",
         "--label", f"{TASK127_LABEL_KEY}.phase={phase}",
         "--cpus=1", "--memory=2g", "--pids-limit=256",
-        "--network", "none" if phase == "probe" or phase.startswith("reset-") else "bridge",
+        "--network", network_mode_for_phase(phase),
         "--cap-drop=NET_RAW", "--security-opt=no-new-privileges",
         "--env", "CUDA_VISIBLE_DEVICES=",
         "--env", "PYTHONDONTWRITEBYTECODE=1",
@@ -900,7 +909,8 @@ def launch(
             )
             append_event(RUN_ROOT / "events.jsonl", {
                 "event": "phase_started", "phase": phase, "at_utc": utc_now(),
-                "container_name": CONTAINER_NAMES[phase], "network": "none",
+                "container_name": CONTAINER_NAMES[phase],
+                "network": network_mode_for_phase(phase),
                 "container_argv_sha256": hashlib.sha256(json.dumps(command).encode()).hexdigest(),
             })
             result = run_container_once(

@@ -1,0 +1,31 @@
+{
+  "schema": "TASK127_ENV_IDENTITY_V1",
+  "task_id": "task_000000_f592bd63",
+  "task_index": 134,
+  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "task_source_files_verified": 8,
+  "verifier_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+  "verifier_test_final_state_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+  "initial_state_test_sha256": "6ddb98087f33b87b51e55b58ad4c578877ca1e2dec9c85272386da076b0e823d",
+  "reused_image": {
+    "tag": "rlsd-task125/f592bd63:repair1",
+    "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "platform": "linux/amd64",
+    "size_bytes": 182215002
+  },
+  "executed_code_commit": "1afa576839e6c3dec2a1fe52ea5576c5a0d9bfa6",
+  "run_started_receipt_sha256": "69fa295c478bb2c08f3d4de8ce367b5fe2fac17072be52b5261d85c4f883a1ae",
+  "failure_receipt_sha256": "bcec59556e9c1f7679d4adb10a0c07a636e0075223e19fa08f7a39a828bc7725",
+  "events_sha256": "c521a8bcbf7b083b5a39af911a6b7e845d330075625113374b42151d47870de0",
+  "executed_host_runner_sha256": "2398aa6d7e143d1cb3c6262e327d6916dab8f78801944716253b020154c93172",
+  "task126_helper_sha256": "4777c5fe465b53c6d1623d34d3fcfa175e7ed8ef0e527e7734512586bcf82fbb",
+  "task126_verifier_contract_sha256": "2199804c060c84a700beb604967e8a28b603e8cb0cce53e5b596ece8a6882744",
+  "runtime_bundle_manifest_sha256": "f19ebc120f25659b2315f0db2eecb1c81d4f57610face1089d2aa671b4c9cc74",
+  "reference_solution_sha256": "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81fef",
+  "reference_solution_mode_octal": "0600",
+  "gpu_or_model": false,
+  "task127_container_residual_count_after_closeout": 0,
+  "task125_immutable_evidence_files_reverified": 13,
+  "task125_immutable_hashes_match": true,
+  "qualification_status": "ENV_NOT_QUALIFIED"
+}

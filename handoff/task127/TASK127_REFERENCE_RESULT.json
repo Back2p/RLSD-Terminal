@@ -1,0 +1,8 @@
+{
+  "schema": "TASK127_REFERENCE_RESULT_V1",
+  "status": "NOT_RUN",
+  "reason": "Fail-closed after Pristine Verifier phase timed out; no reference-positive container was started.",
+  "reward": null,
+  "reference_solution_executed": false,
+  "reset_or_reuse_of_pristine_container": false
+}

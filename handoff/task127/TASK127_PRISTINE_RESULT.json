@@ -1,0 +1,41 @@
+{
+  "schema": "TASK127_PRISTINE_RESULT_V1",
+  "overall_task_status": "TASK127_FAILED / ONE_SHOT_CONSUMED",
+  "phase_status": "TIMEOUT",
+  "task_id": "task_000000_f592bd63",
+  "run_started": true,
+  "initial_snapshot": {
+    "created": true,
+    "script_exit_code": 0,
+    "sha256": "f03a9a769e2fe13a6c62e4b51b306ec9e6afc5ac2acd28bb928cad8ec40a5ce8"
+  },
+  "initial_state_test": {
+    "started": true,
+    "exit_code": 0,
+    "stdout_sha256": "88d6e6fe22035e94363b62407450ce78cbe3c3d8edad744379738051afdf4b79"
+  },
+  "verifier": {
+    "started": true,
+    "completed": false,
+    "script_exit_code": null,
+    "pytest_summary": null,
+    "reward": null,
+    "stdout_bytes": 1746,
+    "stdout_sha256": "94f8a63134c36b0e3b89c7aa9c00e39a6eaf66fc4bfcdb2bcb1f9d2eaf2ea723",
+    "stderr_bytes": 46,
+    "stderr_sha256": "14327efd773f30ab846eeda866f307ba9a08605a1148e86b5a6c9b2d2e56a088"
+  },
+  "container": {
+    "exit_code": -9,
+    "stop_reason": "phase-timeout",
+    "timeout_seconds": 600,
+    "actual_network_mode_read_during_run": "bridge",
+    "actual_network_mode_evidence": "Read-only inspection during the live phase; no separate inspect receipt was persisted.",
+    "event_log_network_mode": "none",
+    "event_log_mismatch": true
+  },
+  "failure_receipt_sha256": "bcec59556e9c1f7679d4adb10a0c07a636e0075223e19fa08f7a39a828bc7725",
+  "events_sha256": "c521a8bcbf7b083b5a39af911a6b7e845d330075625113374b42151d47870de0",
+  "verifier_cause": "UNCONFIRMED; a curl process was observed waiting before the phase timeout, but the specific network or endpoint cause was not established.",
+  "reward_interpretation": "NOT_OBSERVED; do not report reward=0."
+}

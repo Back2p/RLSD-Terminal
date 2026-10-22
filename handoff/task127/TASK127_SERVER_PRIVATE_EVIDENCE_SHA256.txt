@@ -1,0 +1,12 @@
+# Original run evidence remains on the controlled server and was not uploaded.
+# Paths are relative to /mnt/data/ywj/task127_f592bd63_20261022/.
+# This index records identities only; it does not publish private raw verifier output.
+0e7fb8ba3ce0c06d1a637428b60095467d6617bd94fc3f8d344aeec422dbb7c1  TASK127_REAL_DOCKER_PREFLIGHT.json (server original)
+69fa295c478bb2c08f3d4de8ce367b5fe2fac17072be52b5261d85c4f883a1ae  run/RUN_STARTED.json (server only)
+bcec59556e9c1f7679d4adb10a0c07a636e0075223e19fa08f7a39a828bc7725  run/FAILURE.json (server only)
+c521a8bcbf7b083b5a39af911a6b7e845d330075625113374b42151d47870de0  run/events.jsonl (server only; contains the noted network metadata mismatch)
+f03a9a769e2fe13a6c62e4b51b306ec9e6afc5ac2acd28bb928cad8ec40a5ce8  run/runs/pristine/evidence/initial_snapshot.json (server only)
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  run/runs/pristine/evidence/initial_state.returncode.txt (server only; value 0)
+88d6e6fe22035e94363b62407450ce78cbe3c3d8edad744379738051afdf4b79  run/runs/pristine/evidence/initial_state.stdout.txt (server only)
+94f8a63134c36b0e3b89c7aa9c00e39a6eaf66fc4bfcdb2bcb1f9d2eaf2ea723  run/runs/pristine/evidence/verifier.stdout.txt (server only; hash only)
+14327efd773f30ab846eeda866f307ba9a08605a1148e86b5a6c9b2d2e56a088  run/runs/pristine/evidence/verifier.stderr.txt (server only; hash only)

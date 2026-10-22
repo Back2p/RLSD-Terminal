@@ -1,0 +1,7 @@
+{
+  "schema": "TASK127_RESET_RESULT_V1",
+  "status": "NOT_RUN",
+  "instances_started": 0,
+  "reason": "Fail-closed after Pristine Verifier phase timed out.",
+  "reset_comparison": null
+}

@@ -84,6 +84,7 @@ class Task127RunnerContracts(unittest.TestCase):
             self.assertNotIn("--gpus", argv)
             self.assertNotIn("/var/run/docker.sock", " ".join(argv))
             self.assertIn("CUDA_VISIBLE_DEVICES=", argv)
+            self.assertEqual(runner.network_mode_for_phase("probe"), "none")
 
     def test_formal_phase_network_matches_task126_environment_contract(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -98,6 +99,13 @@ class Task127RunnerContracts(unittest.TestCase):
             )
             self.assertEqual(reference[reference.index("--network") + 1], "bridge")
             self.assertEqual(reset[reset.index("--network") + 1], "none")
+            self.assertEqual(runner.network_mode_for_phase("pristine"), "bridge")
+            self.assertEqual(runner.network_mode_for_phase("reference"), "bridge")
+            self.assertEqual(runner.network_mode_for_phase("reset-01"), "none")
+
+    def test_network_mode_rejects_unknown_phase(self):
+        with self.assertRaises(runner.GateError):
+            runner.network_mode_for_phase("unexpected")
 
     def test_probe_and_formal_stages_have_distinct_names_and_labels(self):
         self.assertEqual(len(set(runner.CONTAINER_NAMES.values())), 5)
