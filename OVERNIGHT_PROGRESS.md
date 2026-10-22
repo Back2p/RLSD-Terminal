@@ -7,42 +7,43 @@ Updated: 2026-10-23
 | Field | Value |
 |---|---|
 | Current task | Task141 / index133 (`task_000000_b4502202`) |
-| Stage | Task140 closed qualified; Task141 identity/semantic preflight |
-| Execution baseline | Task140 code `f618935eab3691d36af058fbcff740af92dd893e`; Task140 closeout artifacts in this branch |
-| Current code branch | `codex/task140-index135-20261023` |
-| Formal Claims used this overnight authorization | 1 / 3 (Task140 index135 qualified) |
+| Stage | Engineering integration; no formal Claim created |
+| Current branch | `codex/task141-index133-20261023` |
+| Formal Claims used | 1 / 3 (Task140, index135, qualified) |
 | Newly qualified PRIMARY environments | 1 (index135) |
-| Existing engineering canaries | index134 and index150; not model-evaluation scores |
-| Task138 | `FAILED / ONE_SHOT_CONSUMED`, immutable |
+| Existing engineering canaries | index134 and index150 |
+| Docker policy | 44-GiB warning / 40-GiB hard floor; no shared cleanup |
+| Model/GPU work | Not authorized; none performed |
 
 ## Completed
 
-- Reviewed Task139 classifier fix and its bound server evidence.
-- Created an isolated Task140 worktree from the Task139 delivery commit.
-- Read the frozen Task122 PRIMARY candidate manifest and confirmed the requested next candidates are index133, index135, index136 (index134 already reserved as engineering canary).
-- Added a Task140 namespace/wrapper over the existing Task137/131 production runner; no duplicate orchestration state machine.
-- Added a Task140-only read-only replay command for Task138, bound to the exact Task140 code commit, runtime identity, V2 policy/evidence hashes, and all 32 sealed evidence hashes. Formal launch revalidates the immutable Task138 evidence through the Task139 production replay before it can create a new Claim.
-- Added Task140-specific claim/run/result paths, reuses the verified Task138 image without build/pull, and refuses new Docker work at or below the 44-GiB warning threshold.
-- Local Python 3.14 engineering checks: Task140 10/10, Task139 8/8, Task137 57/57, Task138 11/11, Task136 31/31; syntax checks and `git diff --check` pass. These are local checks only; fixed-server Python 3.12.14 remains required.
-- First fixed-server preflight safely stopped before any Docker probe or formal Claim: existing regression runtime path omitted Task139/Task140 module directories, so Task140's regression test could not import the shared read-only replay module. Upstream Task137/138/139 suites passed on server Python 3.12.14; the specific missing import is isolated to the new Task140 suite.
-- Corrected fixed-regression `PYTHONPATH` and committed `f618935`; on the exact commit, 15/15 fixed-server suites, Docker assembly probe, production Pristine/Reference source probes, Task138's 32-file read-only historical replay, and synthetic Docker four-phase E2E passed.
-- Task140 formal Claim ran once and closed `TASK140_PRIMARY_ENV_QUALIFIED`: Pristine reward 0, Reference reward 1, Reference pre-state and both independent Reset snapshots match, 11-event chain and Summary readback pass. Docker root remained about 47.43 GiB free; no build/pull; zero Task140 containers remain.
+- Task140/index135 is closed `TASK140_PRIMARY_ENV_QUALIFIED`; its original claim and evidence remain immutable.
+- Read the frozen Task122 PRIMARY manifest and confirmed index133 is next; index134 remains an engineering canary and is not rerun.
+- Confirmed index133 source tree, Verifier, task metadata, Dockerfile, prompt and source-file identities against the frozen Task122 record. No Task123 qualification entry is available for this index and none is claimed.
+- Built a Task141-specific semantic-policy path using frozen-source analysis only. It records seven Verifier cases, four initial-state cases, ten Verifier accesses, four initial-state accesses, four Reference file outputs, two Reference directories, and no unresolved file accesses/writes. No frozen Verifier or Reference has run.
+- Added Task141 namespace and index133 config to the shared Task137/Task131 runner; formal artifacts, runtime identity, paths, and container names are task-scoped. The existing shared four-phase state machine remains in use.
+- Corrected two integration defects found during engineering: formal Task141 configs no longer fall through to index135 identity validation; the pre-existing docs directory is treated as an initial-state path rather than a Reference output.
+- Added exact-source negative-policy tests, non-root identity checks, cross-version AST-span guard tests, and a Task141-only CLI namespace test.
+- Local Python 3.14 CPU tests: Task141 9/9 pass; changed Python files compile; `git diff --check` passes.
 
-## Current blocker / risk
+## Current blocker / evidence boundary
 
-- Task140/index135 is closed and must not be rerun. Task141/index133 must be treated as researcher-exposed because Task122 records a truth-fragment exposure; it may only be considered model-held-out if data lineage confirms no training, model selection, or tuning used its answer.
-- Task137 production runner currently hardcodes index135 and its V2 policy. Task141 needs a strict source-derived per-task semantic contract for index133 without weakening index135; unresolved static semantics means stop pre-Claim and advance to index136.
-- No Task141 formal Claim has been created or consumed.
+- Task141 source-derived policy has not yet been built and validated on the fixed server Python 3.12.14 against the actual frozen index133 source tree.
+- The server preflight, fixed-server regression, Docker image build, production assembly/source probes, synthetic Docker E2E and Claim decision remain pending.
+- Task122 records prior prompt/truth-fragment exposure for index133. It is not researcher-blind; any future use must preserve the model-held-out caveat and confirm no answer use in training, selection, or tuning.
+- No Task141 formal Claim or run root has been created. The only overnight formal Claim so far is Task140 (1/3).
 
 ## Next actions
 
-1. Commit Task140 closeout artifacts; retain the exact execution commit and server evidence hashes.
-2. Create an independent Task141 branch for index133 in frozen PRIMARY order; inspect Task122/123 source, build, verifier, reference, and truth-exposure lineage.
-3. Build a strict source-derived per-task semantic policy and CPU contracts. Do not execute the frozen verifier or reference before a Claim.
-4. If Task141 passes every pre-Claim gate, run same-commit fixed-server/Docker probes and E2E; only then consider Claim 2/3.
-5. After Task141 closes or is safely blocked pre-Claim, advance to index136, then subsequent PRIMARYs only within the three-Claim cap and shared-bug stop rule.
+1. Commit and push the Task141 engineering code; bind all checks to the exact commit.
+2. Sync that commit to the server and run the fixed-Python regression plus static-only `make_config`/policy build first. Do not run frozen tests or Reference before a Claim.
+3. If source semantics, code contracts, resource limits and Docker headroom pass, complete the production assembly probe and same-commit synthetic four-phase Docker E2E.
+4. Only after every pre-Claim gate passes, perform Task141's single authorized qualification run. If blocked before Claim, advance in the frozen PRIMARY order; if formally consumed, never retry it.
+5. After Task141 closes or is safely blocked, continue to index136 within the three-Claim cap, then prepare the model-evaluation plan without loading models or using GPUs.
 
 ## Decision ledger
 
-- Task140 index135 Claim is consumed and closed as qualified; it is the single authorized attempt for this index.
-- Overall maximum remains three independent new qualification Claims; no later attempt may reuse a consumed Claim.
+- Task140/index135: one formal Claim consumed; qualified and closed; never rerun.
+- Task141/index133: engineering only so far; Claim not created.
+- Overall limit: at most three independent new Claims this overnight authorization.
+- Any formal failure remains failed; no history rewrite, reward fabrication, or cross-Claim phase stitching.

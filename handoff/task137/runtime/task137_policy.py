@@ -276,9 +276,14 @@ def runtime_path_bindings(test_file: Path, policy: Mapping[str, Any]) -> dict[st
     verifier = policy.get("verifier", {})
     initial = policy.get("initial_state", {})
     reference = policy.get("reference", {})
-    wanted = set(initial.get("expected_absent_output_path_sha256", []))
-    wanted.add(initial.get("policy_directory_path_sha256"))
-    wanted.update(reference.get("created_directory_path_sha256", []))
+    if policy.get("schema") == "TASK141_INDEX133_SEMANTIC_POLICY_V1":
+        wanted = set(reference.get("created_file_path_sha256", []))
+        wanted.update(reference.get("created_directory_path_sha256", []))
+        wanted.update(initial.get("required_present_directory_path_sha256", []))
+    else:
+        wanted = set(initial.get("expected_absent_output_path_sha256", []))
+        wanted.add(initial.get("policy_directory_path_sha256"))
+        wanted.update(reference.get("created_directory_path_sha256", []))
     if None in wanted or not wanted:
         raise Task137PolicyError("Task135 policy path inventory is incomplete")
     tree = ast.parse(test_file.read_text(encoding="utf-8"), filename=test_file.name)
@@ -484,6 +489,12 @@ def validate_task137_runtime_sources(
 
 def observe_pristine_path_state(config: Mapping[str, Any]) -> dict[str, Any]:
     """Read only the predeclared output paths and the conditional output directory."""
+    if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
+        try:
+            import task141_policy
+            return task141_policy.observe_pristine_path_state(config)
+        except (ImportError, KeyError, TypeError, OSError) as exc:
+            raise Task137PolicyError("Task141 Pristine path-state inspection failed closed") from exc
     policy = config["semantic_audit"]["policy"]
     bindings = config["runtime_path_bindings"]
     initial = policy["initial_state"]
@@ -526,6 +537,34 @@ def validate_runtime_verifier_source(
     if (phase == "pristine" and reference_path is not None) or (
             phase == "reference" and reference_path is None):
         raise Task137PolicyError("Reference source path does not match the phase contract")
+    if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
+        try:
+            import task141_policy
+            semantic = config["semantic_audit"]
+            policy_path = Path(__file__).with_name("TASK141_INDEX133_SEMANTIC_POLICY_V1.json")
+            evidence_path = Path(__file__).with_name("TASK141_INDEX133_STATIC_COVERAGE_EVIDENCE_V1.json")
+            if (not policy_path.is_file() or not evidence_path.is_file()
+                    or sha256_file(policy_path) != semantic.get("policy_sha256")
+                    or sha256_file(evidence_path) != semantic.get("evidence_sha256")):
+                raise Task137PolicyError("Task141 staged policy/evidence bytes differ from config identity")
+            disk_policy = json.loads(policy_path.read_text(encoding="utf-8"))
+            disk_evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+            if (disk_policy != semantic.get("policy")
+                    or disk_evidence != semantic.get("policy_evidence")):
+                raise Task137PolicyError("Task141 staged policy/evidence objects differ from config")
+            initial_path = Path(__file__).with_name("test_initial_state.py")
+            result = task141_policy.validate_policy(
+                disk_policy, disk_evidence,
+                expected_policy_sha256=semantic["policy_sha256"],
+                expected_evidence_sha256=semantic["evidence_sha256"],
+                verifier_path=verifier_path, initial_state_path=initial_path,
+                reference_path=reference_path, phase=phase, config=config,
+            )
+            return result
+        except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
+            if isinstance(exc, Task137PolicyError):
+                raise
+            raise Task137PolicyError("Task141 runtime source validation failed closed") from exc
     if config.get("synthetic_only") is True:
         if sha256_file(verifier_path) != config["verifier"]["sha256"]:
             raise Task137PolicyError("synthetic verifier SHA mismatch")

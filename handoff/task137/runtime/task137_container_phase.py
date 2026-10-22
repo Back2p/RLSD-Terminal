@@ -20,15 +20,15 @@ from task137_policy import observe_pristine_path_state
 NORMALIZATION = "Excludes mtimes, container ID/hostname, and other ephemeral metadata."
 
 
-def capability_masks() -> dict[str, str]:
+def capability_masks(expected_masks: dict[str, str]) -> dict[str, str]:
     values = {}
     for line in Path("/proc/self/status").read_text().splitlines():
         name, separator, value = line.partition(":")
         if separator and name in {"CapEff", "CapPrm", "CapInh", "CapBnd"}:
             values[name] = int(value.strip(), 16)
-    expected = {"CapEff": 0x2, "CapPrm": 0x2, "CapInh": 0, "CapBnd": 0x2}
+    expected = {name: int(value, 16) for name, value in expected_masks.items()}
     if values != expected:
-        raise RuntimeError(f"container capability masks violate DAC_OVERRIDE-only contract: {values}")
+        raise RuntimeError(f"container capability masks violate the frozen restricted contract: {values}")
     return {name: f"0x{value:x}" for name, value in values.items()}
 
 
@@ -96,7 +96,8 @@ def snapshot_home(env: dict[str, str], config: dict[str, object]) -> dict[str, o
     return {
         "cwd": os.getcwd(), "uid": os.getuid(), "gid": os.getgid(),
         "home_env": os.environ.get("HOME"),
-        "effective_capabilities": ["DAC_OVERRIDE"], "capability_masks": capability_masks(),
+        "effective_capabilities": config["container_identity"]["capabilities"],
+        "capability_masks": capability_masks(config["container_identity"]["capability_masks"]),
         "os_release": {key: release.get(key) for key in ("ID", "VERSION_ID")},
         "home_mode_octal": format(stat.S_IMODE(home.stat().st_mode), "04o"),
         "home_entries": entries,

@@ -98,19 +98,30 @@ def _validate_pristine_expectation(expectation: Any) -> tuple[str, dict[str, str
 
 
 def validate_config(config: Mapping[str, Any]) -> None:
-    if config.get("schema") != "TASK137_TASK_ENV_CONFIG_V1":
+    config_schema = config.get("schema")
+    task141 = config_schema == "TASK141_TASK_ENV_CONFIG_V1"
+    if config_schema not in {"TASK137_TASK_ENV_CONFIG_V1", "TASK141_TASK_ENV_CONFIG_V1"}:
         raise Task137ContractError("Task137 config schema mismatch")
     synthetic = config.get("synthetic_only") is True
+    if task141 and synthetic:
+        raise Task137ContractError("Task141 does not accept a synthetic config as a formal task config")
+    if task141:
+        if (config.get("task_id") != "task_000000_b4502202"
+                or type(config.get("ordered_index")) is not int
+                or config.get("ordered_index") != 133
+                or config.get("task_role") != "PRIMARY_CANDIDATE"
+                or config.get("execution_namespace") != "TASK141"):
+            raise Task137ContractError("formal config is not frozen Task141 index133")
     if synthetic:
         if (config.get("task_id") != "synthetic-task137-four-phase"
                 or type(config.get("ordered_index")) is not int
                 or config.get("ordered_index") != 0
                 or config.get("formal_claim_created") is not False):
             raise Task137ContractError("synthetic Task137 identity is invalid")
-    elif (config.get("task_id") != "task_000000_77c55706"
+    elif (not task141 and (config.get("task_id") != "task_000000_77c55706"
           or type(config.get("ordered_index")) is not int
           or config.get("ordered_index") != 135
-          or config.get("task_role") != "PRIMARY_CANDIDATE"):
+          or config.get("task_role") != "PRIMARY_CANDIDATE")):
         raise Task137ContractError("formal config is not frozen index135")
 
     for key in ("source", "verifier", "initial_state", "reference", "semantic_audit",
@@ -125,12 +136,18 @@ def validate_config(config: Mapping[str, Any]) -> None:
                          ("initial-state tests", initial.get("sha256")),
                          ("Reference", reference.get("sha256"))):
         _digest(value, label)
-    if identity != {
+    expected_identity = ({
+        "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
+        "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                             "CapInh": "0x0", "CapBnd": "0x0"},
+        "privilege_mode": "non-root-no-capabilities",
+    } if task141 or (synthetic and config.get("execution_namespace") == "TASK141") else {
         "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
         "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2", "CapInh": "0x0", "CapBnd": "0x2"},
         "privilege_mode": "container-root-single-capability",
-    }:
-        raise Task137ContractError("Task137 must retain the verified restricted container identity")
+    })
+    if identity != expected_identity:
+        raise Task137ContractError("container identity differs from its frozen restricted capability contract")
     if build.get("platform") != "linux/amd64" or build.get("container_python_version_prefix") != "3.10.":
         raise Task137ContractError("Task137 build/runtime identity is incomplete")
     if not isinstance(build.get("required_debian_packages"), list) or not build["required_debian_packages"]:
@@ -176,6 +193,16 @@ def validate_config(config: Mapping[str, Any]) -> None:
                 _digest(site.get("sha256"), "synthetic assertion site")
             if not isinstance(case.get("allowed_failure_modes"), list):
                 raise Task137ContractError("synthetic failure-mode inventory is missing")
+    elif task141:
+        semantic = config["semantic_audit"]
+        evidence = semantic.get("policy_evidence")
+        if not isinstance(evidence, Mapping):
+            raise Task137ContractError("Task141 static policy evidence is absent")
+        try:
+            import task141_policy
+            task141_policy.validate_policy_structure(policy, evidence, config)
+        except (ImportError, ValueError, TypeError, KeyError) as exc:
+            raise Task137ContractError("Task141 frozen semantic policy is invalid") from exc
     else:
         policy_evidence = semantic.get("policy_evidence")
         policy_v1 = semantic.get("policy_v1")
@@ -220,6 +247,8 @@ def validate_config(config: Mapping[str, Any]) -> None:
     path_bindings = config["runtime_path_bindings"]
     required = (set(policy["reference"]["created_file_path_sha256"])
                 | set(policy["reference"]["created_directory_path_sha256"]))
+    if task141:
+        required |= set(policy["initial_state"]["required_present_directory_path_sha256"])
     if set(path_bindings) != required:
         raise Task137ContractError("runtime path bindings do not exactly cover frozen outputs")
     values = list(path_bindings.values())
@@ -313,12 +342,40 @@ def _failure_matches(*, record: Mapping[str, Any], case: Mapping[str, Any],
                      expected_function: str) -> bool:
     if record.get("when") != "call" or record.get("outcome") != "failed":
         return False
-    if (record.get("exception_type") != "AssertionError"
-            or record.get("test_function") != expected_function
+    if (record.get("test_function") != expected_function
             or record.get("case_identity", "").rsplit("::", 1)[-1] != expected_function):
         return False
     frames = record.get("source_frames")
     if not isinstance(frames, list):
+        return False
+    exception_type = record.get("exception_type")
+    if exception_type == "FileNotFoundError":
+        # Task141's two missing-output reads are the only non-AssertionError
+        # negative paths accepted. Bind the traceback frame and the exact
+        # frozen read call; the caller/testcase identity is checked above.
+        for mode in case.get("allowed_failure_modes", []):
+            if mode.get("exception_type") != "FileNotFoundError":
+                continue
+            line = mode.get("frame_line")
+            function = mode.get("frame_function")
+            if (type(line) is not int or not isinstance(function, str)
+                    or mode.get("trigger_path_sha256") not in case.get("task_output_path_sha256", [])):
+                continue
+            matching_frames = [frame for frame in frames if isinstance(frame, Mapping)
+                               and frame.get("filename") == test_source_path
+                               and frame.get("lineno") == line
+                               and frame.get("function") == function]
+            accesses = [access for access in case.get("file_accesses", [])
+                        if isinstance(access, Mapping)
+                        and access.get("line") == line
+                        and access.get("operation") == mode.get("access_operation")
+                        and access.get("function") == mode.get("access_function")
+                        and access.get("call_sha256") == mode.get("access_call_sha256")
+                        and access.get("path_sha256") == mode.get("trigger_path_sha256")]
+            if len(matching_frames) == 1 and len(accesses) == 1:
+                return True
+        return False
+    if exception_type != "AssertionError":
         return False
     relevant = [frame for frame in frames if isinstance(frame, Mapping)
                 and frame.get("filename") == test_source_path]
@@ -440,10 +497,29 @@ def classify_result(*, config: Mapping[str, Any], junit_xml: str | None, returnc
         observed_state = path_state.get("directory_state")
         permitted_states = policy_initial.get("policy_directory_valid_states",
                             ["ABSENT", "PRESENT_WITHOUT_REFERENCE_ARTIFACTS"])
-        if (path_state.get("status") != "PASS" or not isinstance(output_states, Mapping)
+        if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
+            expected_dirs = set(policy_reference.get("created_directory_path_sha256", []))
+            expected_required = set(policy_initial.get("required_present_directory_path_sha256", []))
+            dir_states = path_state.get("created_directory_states")
+            required_states = path_state.get("required_directory_states")
+            path_state_invalid = (
+                not isinstance(output_states, Mapping)
+                or set(output_states) != expected_outputs
+                or any(value != "ABSENT" for value in output_states.values())
+                or not isinstance(dir_states, Mapping) or set(dir_states) != expected_dirs
+                or any(value != "ABSENT" for value in dir_states.values())
+                or not isinstance(required_states, Mapping) or set(required_states) != expected_required
+                or any(value != "PRESENT" for value in required_states.values())
+                or observed_state != "PRESENT_WITHOUT_REFERENCE_ARTIFACTS"
+            )
+        else:
+            path_state_invalid = (
+                not isinstance(output_states, Mapping)
                 or set(output_states) != expected_outputs
                 or any(value != "ABSENT" for value in output_states.values())
                 or observed_state not in permitted_states
+            )
+        if (path_state.get("status") != "PASS" or path_state_invalid
                 or (directory_state is not None and observed_state != directory_state)):
             return {"status": "INVALID_INITIAL_PATH_STATE",
                     "reason": "path-state receipt does not match the frozen clean-state contract", "reward": None}

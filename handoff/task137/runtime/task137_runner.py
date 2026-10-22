@@ -29,7 +29,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUN_NAMESPACE = os.environ.get("RLSD_TASK_QUALIFICATION_NAMESPACE", "TASK137")
-if RUN_NAMESPACE not in {"TASK137", "TASK138", "TASK139", "TASK140"}:
+if RUN_NAMESPACE not in {"TASK137", "TASK138", "TASK139", "TASK140", "TASK141"}:
     raise RuntimeError("unsupported qualification-run namespace")
 RUN_SLUG = RUN_NAMESPACE.lower()
 STATE_ROOT = {
@@ -37,6 +37,7 @@ STATE_ROOT = {
     "TASK138": Path("/mnt/data/ywj/task138_index135_primary_20261023"),
     "TASK139": Path("/mnt/data/ywj/task139_v2_replay_20261023"),
     "TASK140": Path("/mnt/data/ywj/task140_overnight_20261023"),
+    "TASK141": Path("/mnt/data/ywj/task141_index133_20261023/state"),
 }[RUN_NAMESPACE]
 TASK122_MANIFEST = REPO_ROOT / "handoff/task122/TASK122_FROZEN_EVAL_MANIFEST.json"
 TASK123_MANIFEST = REPO_ROOT / "handoff/task123/TASK123_ENV_BUILD_MANIFEST.json"
@@ -52,6 +53,7 @@ TASK137_RUNTIME = Path(__file__).resolve().parent
 TASK138_RUNTIME = REPO_ROOT / "handoff/task138/runtime"
 TASK139_RUNTIME = REPO_ROOT / "handoff/task139/runtime"
 TASK140_RUNTIME = REPO_ROOT / "handoff/task140/runtime"
+TASK141_RUNTIME = REPO_ROOT / "handoff/task141/runtime"
 TASK137_CONFIG_DIR = REPO_ROOT / "handoff/task137/config"
 TASK135_POLICY = TASK137_CONFIG_DIR / "TASK135_INDEX135_FROZEN_POLICY.json"
 TASK135_EVIDENCE = TASK137_CONFIG_DIR / "TASK135_STATIC_COVERAGE_EVIDENCE.json"
@@ -69,6 +71,7 @@ TASK138_BUILD_COMMIT = "42ec5c85ef8c46b133f03d5939e4a5e38dc5c595"
 FIXED_REGRESSION_RUNTIME_PATHS = (
     TASK137_RUNTIME, TASK132_RUNTIME, TASK133_RUNTIME, TASK134_RUNTIME,
     TASK135_RUNTIME, TASK136_RUNTIME, TASK130_RUNTIME, TASK139_RUNTIME, TASK140_RUNTIME,
+    TASK141_RUNTIME,
 )
 
 sys.path.insert(0, str(TASK130_RUNTIME))
@@ -76,6 +79,7 @@ sys.path.insert(0, str(TASK132_RUNTIME))
 sys.path.insert(0, str(TASK133_RUNTIME))
 sys.path.insert(0, str(TASK135_RUNTIME))
 sys.path.insert(0, str(TASK137_RUNTIME))
+sys.path.insert(0, str(TASK141_RUNTIME))
 
 import task130_runner as core
 import task133_runner as prior
@@ -98,11 +102,14 @@ from task137_policy import (
 from task135_semantics import Task135PolicyError, validate_static_policy
 from task137_policy_contract import validate_v2_lineage
 import task137_source_hash_recheck as independent_source_audit
+import task141_policy
 
 
 TASKS = {
     135: "task_000000_77c55706",
 }
+if RUN_NAMESPACE == "TASK141":
+    TASKS = {133: "task_000000_b4502202"}
 BASE_DIGEST = prior.BASE_DIGEST
 BASE_REFERENCE = prior.BASE_REFERENCE
 DOCKER_OWNER_LABEL = f"org.rlsd.{RUN_SLUG}.owner"
@@ -319,7 +326,143 @@ def _required_apt_packages(dockerfile: Path) -> list[str]:
     return sorted(packages)
 
 
+def _make_task141_config(index: int, frozen: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    if index != 133 or frozen.get("prior_preassigned_role") != "PRIMARY":
+        raise GateError("Task141 only accepts the frozen index133 PRIMARY candidate")
+    source_info = frozen["environment_source"]
+    source_root = Path(source_info["source_tree_root"])
+    observed_tree, files, total = tree_digest(source_root)
+    expected_tree = source_info["source_tree_sha256_expected"]
+    if observed_tree != expected_tree or source_info.get("source_tree_match") is not True:
+        raise GateError("current index133 source tree differs from Task122 frozen identity")
+    expected_file_sha = {
+        "task.json": source_info.get("task_json_sha256"),
+        "task.toml": source_info.get("task_toml_sha256"),
+        "instruction.md": source_info.get("instruction_md_sha256"),
+        "tests/test_final_state.py": frozen.get("verifier", {}).get("sha256"),
+    }
+    for relative, expected in expected_file_sha.items():
+        if expected and files.get(relative) != expected:
+            raise GateError(f"Task122 frozen index133 source-file hash mismatch: {relative}")
+
+    verifier_path = source_root / "tests/test_final_state.py"
+    initial_path = source_root / "environment/test_initial_state.py"
+    reference_path = source_root / "solution/solve.sh"
+    dockerfile_path = source_root / "environment/Dockerfile"
+    tests_wrapper_path = source_root / "tests/test.sh"
+    if any(not path.is_file() for path in
+           (verifier_path, initial_path, reference_path, dockerfile_path, tests_wrapper_path)):
+        raise GateError("Task122 frozen index133 source omits a required environment or test input")
+    if sha256_file(verifier_path) != frozen.get("verifier", {}).get("sha256"):
+        raise GateError("Task122 frozen index133 Verifier SHA mismatch")
+
+    task122_sha = sha256_file(TASK122_MANIFEST)
+    try:
+        policy, policy_evidence = task141_policy.build_policy(
+            source_root=source_root, task122_manifest_sha256=task122_sha,
+            source_tree_sha256=expected_tree,
+        )
+        audit = audit_test_semantics(verifier_path, reference_path, initial_path)
+    except (task141_policy.Task141PolicyError, SemanticAuditError) as exc:
+        raise GateError("index133 static semantic policy could not be established fail-closed") from exc
+    if (policy_evidence.get("verifier_case_count") != 7
+            or policy_evidence.get("initial_state_case_count") != 4
+            or policy_evidence.get("unresolved_verifier_access_count") != 0
+            or policy_evidence.get("unresolved_reference_write_count") != 0):
+        raise GateError("index133 static semantic policy is incomplete")
+
+    test_ids = prior.derive_pytest_case_ids(verifier_path)
+    initial_ids = prior.derive_pytest_case_ids(initial_path)
+    if sorted(test_ids) != sorted(policy["verifier"]["case_id_sha256"]):
+        raise GateError("index133 pytest collection identities differ from the static policy")
+    if sorted(initial_ids) != sorted(policy["initial_state"]["case_id_sha256"]):
+        raise GateError("index133 initial-state pytest identities differ from the static policy")
+
+    dockerfile_sha = sha256_file(dockerfile_path)
+    packages = _required_apt_packages(dockerfile_path)
+    reference_identity = {
+        "path": "solution/solve.sh", "sha256": sha256_file(reference_path),
+        "mode_octal": format(stat.S_IMODE(reference_path.stat().st_mode), "03o"),
+    }
+    reference_scope = prior.verify_reference_scope(
+        reference_path, {"task_id": TASKS[index], "source": {"tree_sha256": expected_tree},
+                         "reference": reference_identity},
+    )
+    path_bindings = runtime_path_bindings(verifier_path, policy)
+    policy_sha = hashlib.sha256(canonical_bytes(policy)).hexdigest()
+    evidence_sha = hashlib.sha256(canonical_bytes(policy_evidence)).hexdigest()
+    config = {
+        "schema": "TASK141_TASK_ENV_CONFIG_V1", "execution_namespace": "TASK141",
+        "task_id": TASKS[index], "ordered_index": index,
+        "task_role": "PRIMARY_CANDIDATE",
+        "source": {
+            "dataset": source_info["dataset"], "revision": source_info["revision"],
+            "root": str(source_root), "tree_sha256": expected_tree,
+            "files": files, "files_sha256": files,
+            "task122_manifest_sha256": task122_sha,
+            "source_bytes": total,
+        },
+        "build": {
+            "platform": "linux/amd64", "requested_base": "ubuntu:22.04",
+            "resolved_base": BASE_REFERENCE, "base_image_id": BASE_DIGEST,
+            "dockerfile_sha256": dockerfile_sha,
+            "container_python_version_prefix": "3.10.",
+            "required_debian_packages": packages,
+            "build_context_policy": "Task133-derived frozen Dockerfile only; no source or task data in build context",
+        },
+        "verifier": {"path": "tests/test_final_state.py", "sha256": sha256_file(verifier_path),
+                     "expected_case_count": len(test_ids), "expected_case_id_sha256": test_ids},
+        "initial_state": {"path": "environment/test_initial_state.py",
+                           "sha256": sha256_file(initial_path),
+                           "expected_case_count": len(initial_ids), "expected_case_id_sha256": initial_ids},
+        "reference": reference_identity | {"scope_audit": reference_scope},
+        "container_identity": {
+            "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
+            "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                                 "CapInh": "0x0", "CapBnd": "0x0"},
+            "privilege_mode": "non-root-no-capabilities",
+        },
+        "semantic_audit": {
+            "audit": audit, "policy": policy, "policy_evidence": policy_evidence,
+            "policy_sha256": policy_sha, "evidence_sha256": evidence_sha,
+            "policy_evidence_sha256": evidence_sha,
+            "policy_source": "Task141 source-derived per-test policy from Task122 frozen source",
+        },
+        "runtime_path_bindings": path_bindings,
+        "runtime_verifier_source_path": "/tests/test_final_state.py",
+        "reset": {"normalization": NORMALIZATION, "fresh_instances": 2,
+                  "reference_pre_action_snapshot_must_equal_pristine": True},
+        "execution": {"pytest_timeout_seconds": 600, "phase_timeout_seconds": PHASE_TIMEOUT},
+        "resource_limits": {"cpus": 1, "memory": "2g", "pids": 256,
+                            "network": "none", "gpu": 0, "privileged": False,
+                            "docker_socket": False, "min_docker_free_bytes": MIN_DOCKER_FREE,
+                            "warn_docker_free_bytes": WARN_DOCKER_FREE,
+                            "build_growth_stop_bytes": BUILD_GROWTH_STOP},
+        "research_boundary": {
+            "model_runs": 0, "gpu_runs": 0, "evaluation_score": "not authorized by Task141",
+            "task122_prior_role": frozen.get("prior_preassigned_role"),
+            "task122_candidate_status": frozen.get("candidate_status"),
+            "task87_reference_exposure": frozen.get("exposure", {}).get(
+                "historical_task_source_and_reference_solution_seen_during_task87_qualification"),
+            "task122_prompt_seen": frozen.get("exposure", {}).get("prompt_seen_during_task122_lexical_duplicate_screen"),
+            "task122_partial_truth_exposure": frozen.get("exposure", {}).get("task122_partial_truth_field_exposure"),
+            "researcher_blind": False,
+        },
+    }
+    try:
+        validate_config(config)
+    except (Task137ContractError, Task137PolicyError, TypeError, KeyError) as exc:
+        raise GateError("generated Task141 index133 contract failed validation") from exc
+    return config, {"task122": frozen, "task123": None}
+
+
 def make_config(index: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    if RUN_NAMESPACE == "TASK141":
+        task_id = TASKS.get(index)
+        if task_id is None:
+            raise GateError("Task141 only accepts index133 from the frozen Task122 PRIMARY order")
+        frozen = _manifest_entry(TASK122_MANIFEST, index, task_id, kind="task122")
+        return _make_task141_config(index, frozen)
     task_id = TASKS[index]
     frozen = _manifest_entry(TASK122_MANIFEST, index, task_id, kind="task122")
     earlier = _manifest_entry(TASK123_MANIFEST, index, task_id, kind="task123")
@@ -438,6 +581,37 @@ def make_config(index: int) -> tuple[dict[str, Any], dict[str, Any]]:
     return config, {"task122": frozen, "task123": earlier}
 
 
+def verify_task141_static_gate(commit: str, expected_runtime_identity: dict[str, Any]) -> dict[str, Any]:
+    if RUN_NAMESPACE != "TASK141" or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise GateError("Task141 static gate requires its own frozen namespace and full commit")
+    config, manifests = make_config(133)
+    frozen = manifests["task122"]
+    if (frozen.get("candidate_status") != "CANDIDATE_NOT_EXECUTABLE"
+            or config["source"]["tree_sha256"] != "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc"
+            or config["verifier"]["sha256"] != "eb0e25ac3b88a853685a9f0d19628888625a9ffe2fef4a3340bcf516d06a0d1c"
+            or config["semantic_audit"]["policy_evidence"].get("coverage_status") != "STATIC_COVERAGE_COMPLETE"):
+        raise GateError("Task141 static policy is not bound to the frozen Task122 index133 candidate")
+    return {
+        "status": "TASK141_STATIC_SEMANTICS_PASS",
+        "code_commit": commit,
+        "task122_manifest_sha256": config["source"]["task122_manifest_sha256"],
+        "source_tree_sha256": config["source"]["tree_sha256"],
+        "verifier_sha256": config["verifier"]["sha256"],
+        "initial_state_sha256": config["initial_state"]["sha256"],
+        "reference_sha256": config["reference"]["sha256"],
+        "policy_sha256": config["semantic_audit"]["policy_sha256"],
+        "evidence_sha256": config["semantic_audit"]["evidence_sha256"],
+        "verifier_case_count": config["verifier"]["expected_case_count"],
+        "initial_state_case_count": config["initial_state"]["expected_case_count"],
+        "reference_output_file_count": len(config["semantic_audit"]["policy"]["reference"]["created_file_path_sha256"]),
+        "reference_output_directory_count": len(config["semantic_audit"]["policy"]["reference"]["created_directory_path_sha256"]),
+        "unresolved_access_count": config["semantic_audit"]["policy_evidence"]["unresolved_verifier_access_count"],
+        "unresolved_reference_write_count": config["semantic_audit"]["policy_evidence"]["unresolved_reference_write_count"],
+        "runtime_identity_sha256": expected_runtime_identity.get("identity_sha256"),
+        "task123_entry_for_index133": "NOT_AVAILABLE_NOT_USED",
+    }
+
+
 def task_state_dir(index: int) -> Path:
     return STATE_ROOT / "tasks" / f"index{index}-{TASKS[index].rsplit('_', 1)[-1]}"
 
@@ -501,6 +675,10 @@ def runtime_identity() -> dict[str, Any]:
         paths["task140_runner.py"] = TASK140_RUNTIME / "task140_runner.py"
         paths["task140_readonly_replay.py"] = TASK140_RUNTIME / "task140_readonly_replay.py"
         paths["task140_regression_tests.py"] = REPO_ROOT / "handoff/task140/tests/test_task140_namespace_and_gates.py"
+    elif RUN_NAMESPACE == "TASK141":
+        paths["task141_runner.py"] = TASK141_RUNTIME / "task141_runner.py"
+        paths["task141_policy.py"] = TASK141_RUNTIME / "task141_policy.py"
+        paths["task141_regression_tests.py"] = REPO_ROOT / "handoff/task141/tests/test_task141_policy.py"
     if any(not path.is_file() for path in paths.values()):
         raise GateError("a Task137 runtime dependency is missing")
     observed = {name: sha256_file(path) for name, path in sorted(paths.items())}
@@ -554,8 +732,8 @@ def resource_snapshot(*, before_build: bool = False) -> dict[str, Any]:
 
 
 def require_task140_docker_headroom(resources: dict[str, Any], operation: str) -> None:
-    """Task140 must not start a new Docker container in the 44-GiB warning band."""
-    if RUN_NAMESPACE != "TASK140":
+    """Keep the 44-GiB warning band closed for overnight qualification work."""
+    if RUN_NAMESPACE not in {"TASK140", "TASK141"}:
         return
     free = resources.get("docker_root_free_bytes")
     warning = resources.get("docker_44_gib_warning")
@@ -591,6 +769,8 @@ def wait_for_docker_root_quiescence(root: Path, baseline_free: int,
 
 def verify_task137_static_gate(commit: str, expected_runtime_identity: dict[str, Any]) -> dict[str, Any]:
     """Bind immutable Task135 V1 and its reviewed Task137 V2 correction to this checkout."""
+    if RUN_NAMESPACE == "TASK141":
+        return verify_task141_static_gate(commit, expected_runtime_identity)
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise GateError("Task137 requires a full source commit")
     try:
@@ -660,7 +840,7 @@ def _copy_file(source: Path, target: Path, mode: int = 0o444) -> None:
 
 
 def runtime_source_paths() -> dict[str, Path]:
-    return {
+    paths = {
         "task137_contract.py": TASK137_RUNTIME / "task137_contract.py",
         "task137_semantics.py": TASK137_RUNTIME / "task137_semantics.py",
         "task137_policy.py": TASK137_RUNTIME / "task137_policy.py",
@@ -678,6 +858,9 @@ def runtime_source_paths() -> dict[str, Path]:
         "TASK137_SOURCE_HASH_RECHECK.json": TASK137_SOURCE_RECHECK,
         "task132_verifier_contract.py": TASK132_RUNTIME / "task132_verifier_contract.py",
     }
+    if RUN_NAMESPACE == "TASK141":
+        paths["task141_policy.py"] = TASK141_RUNTIME / "task141_policy.py"
+    return paths
 
 
 def file_manifest(root: Path) -> dict[str, str]:
@@ -930,6 +1113,12 @@ def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
     sources = runtime_source_paths()
     for name, path in sources.items():
         _copy_file(path, runtime / name)
+    if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
+        semantic = config["semantic_audit"]
+        write_exclusive(runtime / "TASK141_INDEX133_SEMANTIC_POLICY_V1.json",
+                        canonical_bytes(semantic["policy"]), 0o444)
+        write_exclusive(runtime / "TASK141_INDEX133_STATIC_COVERAGE_EVIDENCE_V1.json",
+                        canonical_bytes(semantic["policy_evidence"]), 0o444)
     _copy_file(source_root / config["verifier"]["path"], tests / "test_final_state.py")
     _copy_file(source_root / config["initial_state"]["path"], runtime / "test_initial_state.py")
     _copy_file(source_root / config["reference"]["path"], reference / "solve.sh",
@@ -1065,6 +1254,11 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         entry = ["-lc", f"exec python3 -S /task137/task137_container_phase.py {phase}"]
         reference = phase == "reference"
     name = _docker_name(index, owner, suffix)
+    cap_args = ["--cap-drop=ALL"]
+    if config["container_identity"]["capabilities"] == ["DAC_OVERRIDE"]:
+        cap_args.append("--cap-add=DAC_OVERRIDE")
+    elif config["container_identity"]["capabilities"] != []:
+        raise GateError("container capability list is not an approved restricted identity")
     argv = [
         "docker", "run", "--rm", "--pull=never", "--name", name,
         "--label", f"{DOCKER_OWNER_LABEL}={owner}",
@@ -1072,7 +1266,7 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         "--label", f"org.rlsd.{RUN_SLUG}.phase={'probe' if readonly_probe else phase}",
         "--label", f"org.rlsd.{RUN_SLUG}.task-id={config['task_id']}",
         "--cpus=1", "--memory=2g", "--pids-limit=256", "--network=none",
-        "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE", "--security-opt=no-new-privileges",
+        *cap_args, "--security-opt=no-new-privileges",
         "--user", f"{config['container_identity']['uid']}:{config['container_identity']['gid']}",
         "--env", "CUDA_VISIBLE_DEVICES=", "--env", "PYTHONDONTWRITEBYTECODE=1",
         "--env", f"HOME={config['container_identity']['home']}",
@@ -1233,7 +1427,8 @@ def _synthetic_config(root: Path, actual_config: dict[str, Any]) -> tuple[dict[s
                                     "initial_state": sha256_file(initial),
                                     "reference": sha256_file(reference)})
     config = {
-        "schema": "TASK137_TASK_ENV_CONFIG_V1", "task_id": "synthetic-task137-four-phase",
+        "schema": "TASK137_TASK_ENV_CONFIG_V1", "execution_namespace": RUN_NAMESPACE,
+        "task_id": "synthetic-task137-four-phase",
         "ordered_index": 0, "synthetic_only": True, "formal_claim_created": False,
         "source": {"tree_sha256": source_hash, "root": str(source_root),
                    "files_sha256": {"test_final_state.py": sha256_file(verifier),
@@ -1656,10 +1851,11 @@ def _validate_summary(summary: dict[str, Any], *, namespace: str = RUN_NAMESPACE
             or summary.get("formal_claim_created") is not (not synthetic)
             or summary.get("run_started_created") is not (not synthetic)):
         raise GateError("Task137 summary namespace or Claim state mismatch")
-    if not synthetic and (summary.get("task_id") != TASKS[135]
-                          or summary.get("ordered_index") != 135
+    expected_formal_index = 133 if namespace == "TASK141" else 135
+    if not synthetic and (summary.get("task_id") != TASKS[expected_formal_index]
+                          or summary.get("ordered_index") != expected_formal_index
                           or summary.get("task_role") != "PRIMARY_CANDIDATE"):
-        raise GateError("Task137 formal summary is not bound to the frozen PRIMARY task")
+        raise GateError("formal summary is not bound to the frozen PRIMARY task")
     if not synthetic:
         required_hashes = (
             "claim_sha256", "config_sha256", "source_tree_sha256", "verifier_sha256",
@@ -1688,15 +1884,19 @@ def _validate_summary(summary: dict[str, Any], *, namespace: str = RUN_NAMESPACE
             or reset.get("independent_fresh_instances") != 2):
         raise GateError("Task137 summary omits phases or Reset equivalence")
     identity = summary.get("container_identity")
-    if (not isinstance(identity, dict) or type(identity.get("uid")) is not int
-            or identity["uid"] != 0 or type(identity.get("gid")) is not int
-            or identity["gid"] != 0
-            or identity.get("home") != "/home/user"
-            or identity.get("capabilities") != ["DAC_OVERRIDE"]
-            or identity.get("capability_masks") != {"CapEff": "0x2", "CapPrm": "0x2",
-                                                     "CapInh": "0x0", "CapBnd": "0x2"}
-            or identity.get("privilege_mode") != "container-root-single-capability"):
-        raise GateError("Task137 summary omits its frozen container-root/capability contract")
+    expected_identity = ({
+        "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
+        "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                             "CapInh": "0x0", "CapBnd": "0x0"},
+        "privilege_mode": "non-root-no-capabilities",
+    } if namespace == "TASK141" else {
+        "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
+        "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                             "CapInh": "0x0", "CapBnd": "0x2"},
+        "privilege_mode": "container-root-single-capability",
+    })
+    if not isinstance(identity, dict) or identity != expected_identity:
+        raise GateError("summary omits its frozen container UID/capability contract")
     for phase in PHASE_SEQUENCE:
         phase_record = results[phase]
         phase_identity = phase_record.get("container_identity")
@@ -2068,6 +2268,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         terminal_name = {
             "TASK138": "TASK138_FINAL_CLAIM.json",
             "TASK140": "TASK140_FINAL_CLAIM.json",
+            "TASK141": "TASK141_FINAL_CLAIM.json",
         }.get(RUN_NAMESPACE, "TASK137_CLAIM_TERMINAL.json")
         write_json_exclusive(state_dir / terminal_name, close_record)
         return result_record | {"summary_path": str(summary_path), "result_path": str(result_path)}
@@ -2085,9 +2286,12 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         failure_path = state_dir / f"{RUN_NAMESPACE}_FAILURE.json"
         if not failure_path.exists():
             write_json_exclusive(failure_path, failure)
-        if RUN_NAMESPACE in {"TASK138", "TASK140"}:
-            final_claim_name = ("TASK138_FINAL_CLAIM.json" if RUN_NAMESPACE == "TASK138"
-                                else "TASK140_FINAL_CLAIM.json")
+        if RUN_NAMESPACE in {"TASK138", "TASK140", "TASK141"}:
+            final_claim_name = {
+                "TASK138": "TASK138_FINAL_CLAIM.json",
+                "TASK140": "TASK140_FINAL_CLAIM.json",
+                "TASK141": "TASK141_FINAL_CLAIM.json",
+            }[RUN_NAMESPACE]
             final_claim_path = state_dir / final_claim_name
             if not final_claim_path.exists():
                 write_json_exclusive(final_claim_path, {
@@ -2109,7 +2313,8 @@ def _fixed_server_regressions(attempt_root: Path) -> dict[str, Any]:
                  if RUN_NAMESPACE in {"TASK138", "TASK139", "TASK140"} else [])
               + ([REPO_ROOT / "handoff/task139/tests"]
                  if RUN_NAMESPACE in {"TASK139", "TASK140"} else [])
-              + ([REPO_ROOT / "handoff/task140/tests"] if RUN_NAMESPACE == "TASK140" else []))
+              + ([REPO_ROOT / "handoff/task140/tests"] if RUN_NAMESPACE in {"TASK140", "TASK141"} else [])
+              + ([REPO_ROOT / "handoff/task141/tests"] if RUN_NAMESPACE == "TASK141" else []))
     log_path = attempt_root / "fixed-server-regressions.log"
     env = core.minimal_env()
     env["PYTHONPATH"] = os.pathsep.join(str(path) for path in FIXED_REGRESSION_RUNTIME_PATHS)
@@ -2141,6 +2346,14 @@ def _task_source_identity(index: int, config: dict[str, Any]) -> dict[str, Any]:
     if current != config["source"]["tree_sha256"] or files != config["source"]["files"]:
         raise GateError("Task137 frozen source tree/files changed after static audit")
     task122 = _manifest_entry(TASK122_MANIFEST, index, config["task_id"], kind="task122")
+    if RUN_NAMESPACE == "TASK141":
+        if (task122["environment_source"]["source_tree_sha256_expected"] != current
+                or task122.get("prior_preassigned_role") != "PRIMARY"):
+            raise GateError("Task141 source identity differs from the frozen Task122 PRIMARY record")
+        return {"status": "PASS", "tree_sha256": current, "file_count": len(files),
+                "total_bytes": total, "source_files_sha256": files,
+                "task122_manifest_sha256": sha256_file(TASK122_MANIFEST),
+                "task123_candidate_entry": "NOT_AVAILABLE_NOT_USED"}
     task123 = _manifest_entry(TASK123_MANIFEST, index, config["task_id"], kind="task123")
     if (task122["environment_source"]["source_tree_sha256_expected"] != current
             or task123["source_tree_sha256_expected"] != current
@@ -2154,8 +2367,9 @@ def _task_source_identity(index: int, config: dict[str, Any]) -> dict[str, Any]:
 
 def run_preflight(index: int, commit: str) -> dict[str, Any]:
     core.verify_git_identity(REPO_ROOT, commit)
-    if index != 135 or index not in TASKS:
-        raise GateError("Task137 only accepts the frozen index135 PRIMARY candidate")
+    expected_index = 133 if RUN_NAMESPACE == "TASK141" else 135
+    if index != expected_index or index not in TASKS:
+        raise GateError(f"{RUN_NAMESPACE} only accepts its frozen index{expected_index} candidate")
     if any(os.path.lexists(path) for path in
            (claim_path(index), task_run_dir(index), task_state_dir(index))):
         raise GateError("Task137 formal Claim or run root already exists; refusing reuse")
@@ -2186,10 +2400,10 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
         "config": config, "config_sha256": config_sha,
         "source_identity": source_identity, "manifest_identities": {
             "task122_sha256": sha256_file(TASK122_MANIFEST),
-            "task123_sha256": sha256_file(TASK123_MANIFEST),
+            "task123_sha256": (None if RUN_NAMESPACE == "TASK141" else sha256_file(TASK123_MANIFEST)),
             "policy_sha256": config["semantic_audit"]["policy_sha256"],
         },
-        "task135_static_gate": static_gate, "fixed_server_regressions": regressions,
+        "static_semantic_gate": static_gate, "fixed_server_regressions": regressions,
         "resources": resources, "build": build, "image": image,
         "staged_inputs": staged, "host_runtime_identity": identity,
         "formal_paths": {"claim_absent": True, "run_root_absent": True},
@@ -2284,8 +2498,9 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
             raise GateError("Task137 consumed run does not match this preflight")
     elif any(os.path.lexists(item) for item in (claim_path(index), task_run_dir(index), task_state_dir(index))):
         raise GateError("Task137 formal path appeared after preflight")
-    if index != 135:
-        raise GateError("Task137 preflight is not bound to the index135 PRIMARY candidate")
+    expected_index = 133 if RUN_NAMESPACE == "TASK141" else 135
+    if index != expected_index:
+        raise GateError(f"{RUN_NAMESPACE} preflight is not bound to index{expected_index}")
     verify_task137_static_gate(commit, record["host_runtime_identity"])
     return record
 

@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 from task137_contract import validate_config
-from task137_policy import validate_task137_runtime_sources
+from task137_policy import validate_runtime_verifier_source, validate_task137_runtime_sources
 
 
 REQUIRED_RUNTIME_FILES = (
@@ -33,13 +33,13 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def capability_masks() -> dict[str, str]:
+def capability_masks(expected_masks: dict[str, str]) -> dict[str, str]:
     values = {}
     for line in Path("/proc/self/status").read_text().splitlines():
         name, separator, value = line.partition(":")
         if separator and name in {"CapEff", "CapPrm", "CapInh", "CapBnd"}:
             values[name] = int(value.strip(), 16)
-    expected = {"CapEff": 0x2, "CapPrm": 0x2, "CapInh": 0, "CapBnd": 0x2}
+    expected = {name: int(value, 16) for name, value in expected_masks.items()}
     if values != expected:
         raise SystemExit(f"Task137 capability masks differ from the frozen DAC_OVERRIDE-only contract: {values}")
     return {name: f"0x{value:x}" for name, value in values.items()}
@@ -51,14 +51,21 @@ def main() -> int:
     validate_config(config)
     expected_identity = config["container_identity"]
     observed_identity = {"uid": os.getuid(), "gid": os.getgid(), "home": os.environ.get("HOME"),
-                         "capabilities": ["DAC_OVERRIDE"], "capability_masks": capability_masks()}
+                         "capabilities": expected_identity["capabilities"],
+                         "capability_masks": capability_masks(expected_identity["capability_masks"])}
     if observed_identity != {"uid": expected_identity["uid"], "gid": expected_identity["gid"],
                             "home": expected_identity["home"],
                             "capabilities": expected_identity["capabilities"],
                             "capability_masks": expected_identity["capability_masks"]}:
         raise SystemExit("Task137 container identity differs from the frozen config")
-    required = REQUIRED_RUNTIME_FILES
     runtime = Path("/task137")
+    required = set(REQUIRED_RUNTIME_FILES)
+    if (runtime / "task141_policy.py").is_file():
+        required.add("task141_policy.py")
+    if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
+        required.update({"TASK141_INDEX133_SEMANTIC_POLICY_V1.json",
+                         "TASK141_INDEX133_STATIC_COVERAGE_EVIDENCE_V1.json"})
+    required = tuple(sorted(required))
     observed = {}
     for name in required:
         path = runtime / name
@@ -85,31 +92,42 @@ def main() -> int:
     if not Path("/home/user").is_dir() or not Path("/tests").is_dir():
         raise SystemExit("Task137 task workdir/test mount is absent")
     semantic = config["semantic_audit"]
-    artifact_hashes = {
-        "TASK135_INDEX135_FROZEN_POLICY.json": semantic["policy_v1_sha256"],
-        "TASK135_STATIC_COVERAGE_EVIDENCE.json": semantic["policy_evidence_v1_sha256"],
-        "TASK137_INDEX135_SEMANTIC_POLICY_V2.json": semantic["policy_sha256"],
-        "TASK137_STATIC_COVERAGE_EVIDENCE_V2.json": semantic["policy_evidence_sha256"],
-        "TASK137_SOURCE_HASH_RECHECK.json": semantic["source_recheck_sha256"],
-    }
-    if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
-        raise SystemExit("Task135 V1 / Task137 V2 policy artifacts differ from the bound config")
-    static_binding = validate_task137_runtime_sources(
-        policy_v1=semantic["policy_v1"], evidence_v1=semantic["policy_evidence_v1"],
-        policy=semantic["policy"], evidence=semantic["policy_evidence"],
-        source_recheck=semantic["source_recheck"],
-        policy_v1_sha256=semantic["policy_v1_sha256"],
-        evidence_v1_sha256=semantic["policy_evidence_v1_sha256"],
-        source_recheck_sha256=semantic["source_recheck_sha256"],
-        source_recheck_code_sha256=semantic["source_recheck_code_sha256"],
-        verifier_path=test_file, initial_state_path=initial, reference_path=None,
-        phase="pristine",
-        declared_path_bindings=config["runtime_path_bindings"],
-        allow_python310_ast_dump_variance=(
-            tuple(sys.version_info[:2]) == (3, 10)
-            and config["build"]["container_python_version_prefix"] == "3.10."
-        ),
-    )
+    if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
+        artifact_hashes = {
+            "TASK141_INDEX133_SEMANTIC_POLICY_V1.json": semantic["policy_sha256"],
+            "TASK141_INDEX133_STATIC_COVERAGE_EVIDENCE_V1.json": semantic["evidence_sha256"],
+        }
+        if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
+            raise SystemExit("Task141 policy/evidence bytes differ from the bound config")
+        static_binding = validate_runtime_verifier_source(
+            config, test_file, phase="pristine", reference_path=None,
+        )
+    else:
+        artifact_hashes = {
+            "TASK135_INDEX135_FROZEN_POLICY.json": semantic["policy_v1_sha256"],
+            "TASK135_STATIC_COVERAGE_EVIDENCE.json": semantic["policy_evidence_v1_sha256"],
+            "TASK137_INDEX135_SEMANTIC_POLICY_V2.json": semantic["policy_sha256"],
+            "TASK137_STATIC_COVERAGE_EVIDENCE_V2.json": semantic["policy_evidence_sha256"],
+            "TASK137_SOURCE_HASH_RECHECK.json": semantic["source_recheck_sha256"],
+        }
+        if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
+            raise SystemExit("Task135 V1 / Task137 V2 policy artifacts differ from the bound config")
+        static_binding = validate_task137_runtime_sources(
+            policy_v1=semantic["policy_v1"], evidence_v1=semantic["policy_evidence_v1"],
+            policy=semantic["policy"], evidence=semantic["policy_evidence"],
+            source_recheck=semantic["source_recheck"],
+            policy_v1_sha256=semantic["policy_v1_sha256"],
+            evidence_v1_sha256=semantic["policy_evidence_v1_sha256"],
+            source_recheck_sha256=semantic["source_recheck_sha256"],
+            source_recheck_code_sha256=semantic["source_recheck_code_sha256"],
+            verifier_path=test_file, initial_state_path=initial, reference_path=None,
+            phase="pristine",
+            declared_path_bindings=config["runtime_path_bindings"],
+            allow_python310_ast_dump_variance=(
+                tuple(sys.version_info[:2]) == (3, 10)
+                and config["build"]["container_python_version_prefix"] == "3.10."
+            ),
+        )
     if importlib.metadata.version("pytest") != "8.4.1":
         raise SystemExit("Task137 pinned pytest is unavailable")
     for package, version in {"pluggy": "1.6.0", "iniconfig": "2.3.0",
@@ -140,7 +158,7 @@ def main() -> int:
         "frozen_mounts": {"verifier": sha256_file(test_file), "initial_state": sha256_file(initial),
                           "reference": "NOT_MOUNTED_BY_DESIGN",
                           "reference_sha256_expected": config["reference"]["sha256"]},
-        "task137_v1_to_v2_static_source_binding": static_binding,
+        "static_source_binding": static_binding,
         "python": sys.version.split()[0], "pytest": importlib.metadata.version("pytest"),
         "container_identity": observed_identity,
         "python3_version_output": python_version.stdout.strip(),
