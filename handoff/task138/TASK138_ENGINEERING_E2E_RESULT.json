@@ -1,0 +1,30 @@
+{
+  "schema": "TASK138_ENGINEERING_E2E_RESULT_V1",
+  "status": "TASK138_ENGINEERING_E2E_PASS",
+  "execution_commit": "42ec5c85ef8c46b133f03d5939e4a5e38dc5c595",
+  "preflight": {
+    "status": "TASK138_PREFLIGHT_PASS",
+    "sha256": "c89d0ca5937b45687a1ad9b776413701d216f1b6caf3bf73d5a38d14277db350"
+  },
+  "fixed_server_regressions": {
+    "python": "3.12.14",
+    "suite_count": 13,
+    "returncodes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "status": "PASS",
+    "log_sha256": "e50c76728e0c53265b7688be325a4abb89a57ad8066bbbe2fd17b80741f51672"
+  },
+  "synthetic_four_phase_e2e": {
+    "status": "TASK138_ENGINEERING_E2E_PASS",
+    "phase_sequence": ["pristine", "reference", "reset-01", "reset-02"],
+    "phase_events": 9,
+    "event_chain_sha256": "f91a839c798ea1b897d3ae6ad9e1de310d073e6538a6dfbff660c90881b4dc29",
+    "result_sha256": "c139ecafe86110c232bb68193bdc3f42a79317c094090af1643587748040a5d1",
+    "scope": {
+      "formal_claim_created": false,
+      "frozen_verifier_executed": false,
+      "frozen_reference_executed": false,
+      "model_or_gpu_used": false
+    }
+  },
+  "formal_qualification_result": "NOT_ESTABLISHED_BY_ENGINEERING_E2E"
+}

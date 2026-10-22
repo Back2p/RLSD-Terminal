@@ -1,0 +1,18 @@
+{
+  "schema": "TASK138_FINAL_CLAIM_REDACTED_PROJECTION_V1",
+  "record_type": "redacted_projection_of_immutable_server_receipt",
+  "source_receipt_sha256": "6cb2dd2f3ac98ce87b2cb214772695d0dc10605c7882b7a16a6bb5f4afe8ce01",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "claim_status": "CONSUMED",
+  "terminal_status": "FAILED / ONE_SHOT_CONSUMED",
+  "closed_at_utc": "2026-10-22T16:54:24+00:00",
+  "retry_allowed": false,
+  "claim_sha256": "63f7549e2b6458f9d95fd21af71e15a1df73652bee6723a8da2f3fed8042dc23",
+  "failure_sha256": "828f72bff6b7cc6e4e9fd638b6681d86e0f980cd27f453da200094bf4e2756e5",
+  "qualification": "NOT_ESTABLISHED",
+  "reward_issued": false,
+  "reference_phase": "NOT_RUN",
+  "reset_phases": "NOT_RUN",
+  "summary_written": false
+}

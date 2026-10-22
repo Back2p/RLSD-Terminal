@@ -1,0 +1,40 @@
+{
+  "schema": "TASK138_PRODUCTION_SOURCE_PROBE_V1",
+  "status": "PASS",
+  "execution_commit": "42ec5c85ef8c46b133f03d5939e4a5e38dc5c595",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "image_id": "sha256:a16268c822dc52d33d3a2cab71b7b703f8276264c7bdeec5eebfa27695fc9645",
+  "source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+  "verifier_sha256": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+  "initial_state_sha256": "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70",
+  "policy_sha256": "a9a83ecbbd2c77a8ea8726be22dfc90519bf70d13c9d887ae8ca7e760246d54f",
+  "runtime_identity_sha256": "d6b06782af2d6df9c4ab512a313db7e90b534c766587a25c9ca85d3fa9158a29",
+  "config_sha256": "69d6125b061a181dff5abbb15d47865cfdf131b130041b420c37c4b6692d2d91",
+  "probes": {
+    "pristine": {
+      "status": "PASS",
+      "production_mount_builder": true,
+      "reference_mount_argument_present": false,
+      "reference_mounted": false,
+      "reference_script_read": false,
+      "production_source_check_invoked": true,
+      "pytest_executed": false,
+      "reference_executed": false,
+      "container_removed": true
+    },
+    "reference_source_only": {
+      "status": "PASS",
+      "production_mount_builder": true,
+      "reference_mount_argument_present": true,
+      "reference_mounted_read_only": true,
+      "reference_identity_checked": true,
+      "production_source_check_invoked": true,
+      "pytest_executed": false,
+      "reference_executed": false,
+      "container_removed": true
+    }
+  },
+  "claim_created_for_probes": false,
+  "raw_container_output_published": false
+}
