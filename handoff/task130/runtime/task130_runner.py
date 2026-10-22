@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import hashlib
 import importlib.util
+import inspect
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ import signal
 import subprocess
 import sys
 import time
-from typing import Any
+from typing import Any, Callable
 
 
 TASK_ID = "task_000000_f592bd63"
@@ -35,6 +36,15 @@ SOLUTION_SHA256 = "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81
 TASK125_LABEL = "task125-f592bd63-20261022"
 TASK130_LABEL = "task130-f592bd63-20261022"
 TASK130_LABEL_KEY = "org.rlsd.task130"
+TASK131_LABEL = "task131-orchestration-e2e-20261022"
+TASK131_LABEL_KEY = "org.rlsd.task131"
+PHASE_SEQUENCE = ("pristine", "reference", "reset-01", "reset-02")
+PHASE_VALIDATION_STATUS = {
+    "pristine": "PRISTINE_EXPECTED_NEGATIVE_PASS",
+    "reference": "REFERENCE_EXPECTED_POSITIVE_PASS",
+    "reset-01": "RESET_SNAPSHOT_CAPTURED",
+    "reset-02": "RESET_SNAPSHOT_CAPTURED",
+}
 CONTAINER_NAMES = {
     "probe": "task130-f592bd63-assembly-probe",
     "pristine": "task130-f592bd63-pristine",
@@ -422,6 +432,7 @@ def preflight(bundle_dir: Path, helper: Any) -> dict[str, Any]:
     source = verify_task_source(helper)
     task125 = verify_task125_evidence(helper)
     bundle = parse_runtime_manifest(bundle_dir)
+    runtime_interfaces = validate_runtime_interfaces(load_contract(bundle_dir))
     daemon = verify_image_and_daemon()
     docker_free = daemon["docker_root_free_bytes"]
     if docker_free <= WARNING_DOCKER_FREE_BYTES:
@@ -446,6 +457,7 @@ def preflight(bundle_dir: Path, helper: Any) -> dict[str, Any]:
         "reusable_image": daemon,
         "runtime_bundle": bundle,
         "runtime_bundle_manifest_sha256": sha256_file(bundle_dir / RUNTIME_MANIFEST_NAME),
+        "runtime_interfaces": runtime_interfaces,
         "run_root_absent": True,
         "task130_parent_writable": True,
         "mnt_data_free_bytes": data_free,
@@ -480,18 +492,25 @@ def container_mount_args(
     task_tests: Path,
     evidence_dir: Path,
     logs_dir: Path,
+    *,
+    home_dir: Path | None = None,
 ) -> list[str]:
     """Single production mount contract shared by probe and all stages."""
     pytest_deps = runtime_dir.parent / "pytest_deps"
     verify_pytest_dependencies(pytest_deps)
-    return [
+    mounts = [
         "--mount", f"type=bind,src={runtime_dir.resolve()},dst=/task130,readonly",
         "--mount", f"type=bind,src={task_tests.resolve()},dst=/tests,readonly",
         "--mount", f"type=bind,src={pytest_deps.resolve()},dst=/task130-deps,readonly",
         "--mount", f"type=bind,src={evidence_dir.resolve()},dst=/evidence",
         "--mount", f"type=bind,src={logs_dir.resolve()},dst=/logs",
-        "--workdir", "/home/user",
     ]
+    if home_dir is not None:
+        if not home_dir.is_dir():
+            raise GateError("optional container home mount is missing")
+        mounts.extend(["--mount", f"type=bind,src={home_dir.resolve()},dst=/home/user"])
+    mounts.extend(["--workdir", "/home/user"])
+    return mounts
 
 
 def network_mode_for_phase(phase: str) -> str:
@@ -587,12 +606,50 @@ def synthetic_container_argv(
     return argv
 
 
+def task131_synthetic_container_argv(
+    name: str,
+    runtime_dir: Path,
+    synthetic_tests: Path,
+    evidence_dir: Path,
+    logs_dir: Path,
+    home_dir: Path,
+    *,
+    phase: str,
+) -> list[str]:
+    """Build a Task131-only container command using the production mount builder."""
+    if not re.fullmatch(r"task131-e2e-(?:pristine|reference|reset-01|reset-02)", name):
+        raise GateError("synthetic container name is outside the Task131 namespace")
+    if phase not in PHASE_SEQUENCE:
+        raise GateError("unknown Task131 synthetic phase")
+    argv = [
+        "docker", "run", "--rm", "--pull=never", "--name", name,
+        "--label", f"{TASK131_LABEL_KEY}={TASK131_LABEL}",
+        "--label", f"{TASK131_LABEL_KEY}.phase={phase}",
+        "--cpus=1", "--memory=2g", "--pids-limit=256",
+        "--network", "none", "--cap-drop=NET_RAW", "--security-opt=no-new-privileges",
+        "--env", "CUDA_VISIBLE_DEVICES=", "--env", "PYTHONDONTWRITEBYTECODE=1",
+        "--env", "PYTHONPATH=/task130-deps", "--env", "PYTHONNOUSERSITE=1",
+        "--env", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "--env", "NO_COLOR=1",
+    ]
+    argv.extend(container_mount_args(
+        runtime_dir, synthetic_tests, evidence_dir, logs_dir, home_dir=home_dir,
+    ))
+    argv.extend([
+        "--entrypoint", "/bin/bash", IMAGE_ID,
+        f"/task130/task131_synthetic_phase.sh", phase,
+    ])
+    return argv
+
+
 def host_runtime_identity(repo_root: Path) -> dict[str, str]:
     paths = {
         "task130_runner.py": Path(__file__).resolve(),
         "task130_engineering_e2e.py": repo_root / "handoff/task130/task130_engineering_e2e.py",
         "task130_verifier_adapter.py": repo_root / "handoff/task130/runtime/task130_verifier_adapter.py",
         "task130_verifier_contract.py": repo_root / "handoff/task130/runtime/task130_verifier_contract.py",
+        "task131_full_pipeline_e2e.py": repo_root / "handoff/task131/task131_full_pipeline_e2e.py",
+        "task131_evidence_replay.py": repo_root / "handoff/task131/task131_evidence_replay.py",
+        "task131_synthetic_phase.sh": repo_root / "handoff/task130/runtime/task131_synthetic_phase.sh",
         "task126_runner.py": repo_root / "handoff/task126/runtime/task126_runner.py",
         "task126_verifier_contract.py": repo_root / "handoff/task126/runtime/task126_verifier_contract.py",
     }
@@ -605,7 +662,7 @@ def host_runtime_identity(repo_root: Path) -> dict[str, str]:
     if observed["task126_verifier_contract.py"] != PINNED_TASK126_CONTRACT_SHA256:
         raise GateError("Task126 verifier contract differs from the approved 467b053 source")
     regression_files: dict[str, str] = {}
-    for suite in ("task126", "task127", "task128", "task129", "task130"):
+    for suite in ("task126", "task127", "task128", "task129", "task130", "task131"):
         tests_root = repo_root / f"handoff/{suite}/tests"
         if not tests_root.is_dir():
             raise GateError(f"pinned regression suite is missing: {suite}")
@@ -698,13 +755,19 @@ def verify_staged_runtime(runtime: Path, positive: Path, expected_bundle: dict[s
         raise GateError("reference solution leaked into pristine runtime")
 
 
-def stop_owned_container(name: str, log: Any) -> bool:
+def stop_owned_container(
+    name: str,
+    log: Any,
+    *,
+    label_key: str = TASK130_LABEL_KEY,
+    label_value: str = TASK130_LABEL,
+) -> bool:
     result = subprocess.run(
-        ["docker", "inspect", "--format", f'{{{{index .Config.Labels "{TASK130_LABEL_KEY}"}}}}', name],
+        ["docker", "inspect", "--format", f'{{{{index .Config.Labels "{label_key}"}}}}', name],
         check=False, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         text=True, timeout=15, env=minimal_env(),
     )
-    if result.returncode or result.stdout.strip() != TASK130_LABEL:
+    if result.returncode or result.stdout.strip() != label_value:
         return False
     subprocess.run(
         ["docker", "stop", "--time", "10", name], check=False,
@@ -713,7 +776,14 @@ def stop_owned_container(name: str, log: Any) -> bool:
     return True
 
 
-def stop_process_group(child: subprocess.Popen[Any], name: str, log: Any) -> None:
+def stop_process_group(
+    child: subprocess.Popen[Any],
+    name: str,
+    log: Any,
+    *,
+    label_key: str = TASK130_LABEL_KEY,
+    label_value: str = TASK130_LABEL,
+) -> None:
     for sig, timeout in ((signal.SIGINT, 15), (signal.SIGTERM, 10), (signal.SIGKILL, 5)):
         if child.poll() is not None:
             break
@@ -726,7 +796,7 @@ def stop_process_group(child: subprocess.Popen[Any], name: str, log: Any) -> Non
             break
         except subprocess.TimeoutExpired:
             continue
-    stop_owned_container(name, log)
+    stop_owned_container(name, log, label_key=label_key, label_value=label_value)
 
 
 def run_container_once(
@@ -738,8 +808,11 @@ def run_container_once(
     baseline_free: int,
     timeout_seconds: int,
     disk_log_path: Path,
+    container_name: str | None = None,
+    owner_label_key: str = TASK130_LABEL_KEY,
+    owner_label_value: str = TASK130_LABEL,
 ) -> dict[str, Any]:
-    name = CONTAINER_NAMES[phase]
+    name = container_name or CONTAINER_NAMES[phase]
     with log_path.open("x", encoding="utf-8") as log, disk_log_path.open("x", encoding="utf-8") as disk_log:
         disk_log.write("utc\tfree_bytes\tgrowth_from_baseline_bytes\tstate\n")
         disk_log.flush()
@@ -762,11 +835,17 @@ def run_container_once(
                 )
                 disk_log.flush()
                 if stop_reason:
-                    stop_process_group(child, name, log)
+                    stop_process_group(
+                        child, name, log,
+                        label_key=owner_label_key, label_value=owner_label_value,
+                    )
                     break
                 time.sleep(2)
         except BaseException:
-            stop_process_group(child, name, log)
+            stop_process_group(
+                child, name, log,
+                label_key=owner_label_key, label_value=owner_label_value,
+            )
             raise
         returncode = child.wait()
         final_free = free_space_bytes(docker_root)
@@ -781,7 +860,10 @@ def run_container_once(
     remaining = docker_output(["docker", "ps", "-aq", "--filter", f"name=^{name}$"])
     if remaining:
         with log_path.open("a", encoding="utf-8") as cleanup_log:
-            stop_owned_container(name, cleanup_log)
+            stop_owned_container(
+                name, cleanup_log,
+                label_key=owner_label_key, label_value=owner_label_value,
+            )
         raise GateError(f"Task130 container remains after phase: {phase}")
     return {
         "phase": phase,
@@ -808,7 +890,27 @@ def create_phase_dirs(root: Path, phase: str) -> tuple[Path, Path, Path]:
     return stage, evidence, logs
 
 
-def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[str, Any]:
+def _load_normalized_snapshot(evidence: Path, phase: str) -> tuple[dict[str, Any], str]:
+    path = evidence / "initial_snapshot.json"
+    if not path.is_file():
+        raise GateError(f"initial environment snapshot is missing: {phase}")
+    try:
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise GateError(f"initial environment snapshot is invalid: {phase}") from exc
+    if not isinstance(snapshot, dict) or snapshot.get("normalization") != (
+            "Excludes mtimes, container ID/hostname, and other ephemeral metadata."):
+        raise GateError(f"initial environment snapshot schema/normalization mismatch: {phase}")
+    return snapshot, sha256_file(path)
+
+
+def validate_stage(
+    phase: str,
+    result: dict[str, Any],
+    contract: Any,
+    *,
+    synthetic_case: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     if result["returncode"] != 0 or result["stop_reason"] is not None:
         raise GateError(f"container phase failed: {phase}, rc={result['returncode']}, stop={result['stop_reason']}")
     evidence = Path(result["evidence_dir"])
@@ -837,10 +939,15 @@ def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[st
         verifier_rc = evidence / "verifier_script.returncode.txt"
         if not verifier_rc.is_file() or verifier_rc.read_text(encoding="ascii").strip() != "0":
             raise GateError("Pristine Verifier adapter did not complete normally")
+        verifier_kwargs = {}
+        if synthetic_case is not None:
+            verifier_kwargs["synthetic_case"] = synthetic_case
         verifier = validate_structured_verifier(
             evidence, logs,
             contract, phase=phase, expected="VALID_NEGATIVE", reward="0",
+            **verifier_kwargs,
         )
+        snapshot, snapshot_file_sha = _load_normalized_snapshot(evidence, phase)
         return {
             "status": "PRISTINE_EXPECTED_NEGATIVE_PASS",
             "initial_state_tests": initial_summary,
@@ -848,6 +955,8 @@ def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[st
             "initial_state_stderr_sha256": sha256_file(evidence / "initial_state.stderr.txt"),
             "verifier": verifier,
             "verifier_script_returncode": 0,
+            "snapshot": snapshot,
+            "snapshot_file_sha256": snapshot_file_sha,
         }
     elif phase == "reference":
         action_rc = evidence / "action.returncode.txt"
@@ -858,15 +967,23 @@ def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[st
             raise GateError("Reference action evidence is missing or unsuccessful")
         action_sha = action_sha_path.read_text(encoding="ascii").strip()
         action_mode = action_mode_path.read_text(encoding="ascii").strip()
-        if action_sha != SOLUTION_SHA256 or action_mode != "600":
+        expected_solution_sha = (
+            SOLUTION_SHA256 if synthetic_case is None else synthetic_case.get("solution_sha256")
+        )
+        if not isinstance(expected_solution_sha, str) or action_sha != expected_solution_sha or action_mode != "600":
             raise GateError("Reference action identity or protected mode mismatch")
         verifier_rc = evidence / "verifier_script.returncode.txt"
         if not verifier_rc.is_file() or verifier_rc.read_text(encoding="ascii").strip() != "0":
             raise GateError("Reference Verifier adapter did not complete normally")
+        verifier_kwargs = {}
+        if synthetic_case is not None:
+            verifier_kwargs["synthetic_case"] = synthetic_case
         verifier = validate_structured_verifier(
             evidence, logs,
             contract, phase=phase, expected="VALID_POSITIVE", reward="1",
+            **verifier_kwargs,
         )
+        snapshot, snapshot_file_sha = _load_normalized_snapshot(evidence, phase)
         return {
             "status": "REFERENCE_EXPECTED_POSITIVE_PASS",
             "initial_state_tests": initial_summary,
@@ -879,6 +996,8 @@ def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[st
             "action_stderr_sha256": sha256_file(evidence / "action.stderr.txt"),
             "verifier": verifier,
             "verifier_script_returncode": 0,
+            "snapshot": snapshot,
+            "snapshot_file_sha256": snapshot_file_sha,
         }
     elif phase.startswith("reset-"):
         snapshot_path = evidence / "initial_snapshot.json"
@@ -900,6 +1019,207 @@ def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[st
     raise GateError(f"unknown Task130 phase: {phase}")
 
 
+def _check_callback_signature(name: str, callback: Callable[..., Any], positional: int) -> str:
+    if not callable(callback):
+        raise GateError(f"orchestration callback missing: {name}")
+    try:
+        signature = inspect.signature(callback)
+        signature.bind(*([None] * positional))
+    except (TypeError, ValueError) as exc:
+        raise GateError(f"orchestration callback signature mismatch: {name}") from exc
+    return str(signature)
+
+
+def orchestrate_four_phases(
+    *,
+    prepare_phase: Callable[[str], dict[str, Any]],
+    execute_phase: Callable[[str, dict[str, Any]], dict[str, Any]],
+    validate_phase: Callable[[str, dict[str, Any], dict[str, Any]], dict[str, Any]],
+    emit_event: Callable[[dict[str, Any]], None],
+    persist_phase_result: Callable[[str, dict[str, Any]], None],
+) -> dict[str, Any]:
+    """Shared fail-closed state machine used by formal launch and engineering E2E."""
+    signatures = {
+        "prepare_phase": _check_callback_signature("prepare_phase", prepare_phase, 1),
+        "execute_phase": _check_callback_signature("execute_phase", execute_phase, 2),
+        "validate_phase": _check_callback_signature("validate_phase", validate_phase, 3),
+        "emit_event": _check_callback_signature("emit_event", emit_event, 1),
+        "persist_phase_result": _check_callback_signature("persist_phase_result", persist_phase_result, 2),
+    }
+    phase_results: dict[str, Any] = {}
+    snapshots: dict[str, dict[str, Any]] = {}
+    snapshot_hashes: dict[str, str] = {}
+
+    for phase in PHASE_SEQUENCE:
+        context = prepare_phase(phase)
+        if not isinstance(context, dict):
+            raise GateError(f"phase preparation returned an invalid context: {phase}")
+        event_fields = context.get("event_fields", {})
+        if (not isinstance(event_fields, dict)
+                or {"event", "phase"} & set(event_fields)):
+            raise GateError(f"phase event fields are invalid: {phase}")
+        emit_event({"event": "phase_started", "phase": phase, **event_fields})
+
+        result = execute_phase(phase, context)
+        if not isinstance(result, dict):
+            raise GateError(f"phase execution returned an invalid result: {phase}")
+        required_result = {"phase", "returncode", "stop_reason", "evidence_dir", "logs_dir"}
+        if not required_result.issubset(result):
+            missing = sorted(required_result - set(result))
+            raise GateError(f"phase result missing required fields ({phase}): {','.join(missing)}")
+        if (result["phase"] != phase or type(result["returncode"]) is not int
+                or result["returncode"] != 0 or result["stop_reason"] is not None):
+            raise GateError(f"phase result identity/exit state is invalid: {phase}")
+
+        validation = validate_phase(phase, result, context)
+        if not isinstance(validation, dict) or validation.get("status") != PHASE_VALIDATION_STATUS[phase]:
+            raise GateError(f"phase validation returned an unexpected status: {phase}")
+        snapshot = validation.get("snapshot")
+        if (not isinstance(snapshot, dict) or snapshot.get("normalization") != (
+                "Excludes mtimes, container ID/hostname, and other ephemeral metadata.")):
+            raise GateError(f"phase validation did not provide a normalized snapshot: {phase}")
+        snapshot_digest = canonical_sha256(snapshot)
+        saved_validation = {key: value for key, value in validation.items() if key != "snapshot"}
+        record = dict(result) | saved_validation | {
+            "phase": phase,
+            "validation_status": validation["status"],
+            "normalized_snapshot_sha256": snapshot_digest,
+        }
+
+        # The durable stage record must exist before a phase_validated event.
+        persist_phase_result(phase, record)
+        emit_event({
+            "event": "phase_validated", "phase": phase,
+            "status": validation["status"],
+            "normalized_snapshot_sha256": snapshot_digest,
+        })
+        phase_results[phase] = record
+        snapshots[phase] = snapshot
+        snapshot_hashes[phase] = snapshot_digest
+
+    comparisons = {
+        phase: snapshots[phase] == snapshots["pristine"]
+        for phase in PHASE_SEQUENCE[1:]
+    }
+    if set(phase_results) != set(PHASE_SEQUENCE) or not all(comparisons.values()):
+        raise GateError("four-phase pipeline incomplete or normalized snapshots differ")
+    return {
+        "phase_results": phase_results,
+        "snapshot_sha256": snapshot_hashes,
+        "comparison_to_pristine": comparisons,
+        "callback_signatures": signatures,
+        "pipeline_status": "ALL_FOUR_PHASES_VALIDATED",
+    }
+
+
+def build_pipeline_summary(
+    pipeline: dict[str, Any],
+    metadata: dict[str, Any],
+    *,
+    synthetic_only: bool = False,
+) -> dict[str, Any]:
+    """Build a summary only from a complete result returned by the shared core."""
+    if pipeline.get("pipeline_status") != "ALL_FOUR_PHASES_VALIDATED":
+        raise GateError("cannot summarize an incomplete phase pipeline")
+    results = pipeline.get("phase_results")
+    comparisons = pipeline.get("comparison_to_pristine")
+    hashes = pipeline.get("snapshot_sha256")
+    if (not isinstance(results, dict) or tuple(results) != PHASE_SEQUENCE
+            or not isinstance(comparisons, dict)
+            or set(comparisons) != set(PHASE_SEQUENCE[1:])
+            or not all(comparisons.values())
+            or not isinstance(hashes, dict) or set(hashes) != set(PHASE_SEQUENCE)):
+        raise GateError("pipeline summary fields do not satisfy the four-phase contract")
+    if not isinstance(metadata, dict):
+        raise GateError("summary metadata must be an object")
+    if {"schema", "status", "phase_results", "phase_sequence", "reset",
+        "synthetic_only", "formal_claim_created", "run_started_created"} & set(metadata):
+        raise GateError("summary metadata cannot override contract fields")
+    if synthetic_only:
+        summary = {
+            "schema": "TASK131_SYNTHETIC_SUMMARY_V1",
+            "status": "TASK131_SYNTHETIC_ENGINEERING_PASS",
+            "synthetic_only": True,
+            "formal_claim_created": False,
+            "run_started_created": False,
+        }
+    else:
+        summary = {
+            "schema": "TASK130_SINGLE_ENV_RESULT_V1",
+            "status": "TASK130_SINGLE_ENV_QUALIFIED",
+        }
+    summary.update(metadata)
+    summary["phase_results"] = results
+    summary["phase_sequence"] = list(PHASE_SEQUENCE)
+    summary["reset"] = {
+        "status": "RESET一致",
+        "comparison_to_pristine": comparisons,
+        "snapshot_sha256": hashes,
+        "independent_fresh_instances": 2,
+    }
+    validate_pipeline_summary(summary)
+    return summary
+
+
+def validate_pipeline_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    """Independently validate a summary after serialization and read-back."""
+    if not isinstance(summary, dict):
+        raise GateError("summary must be a JSON object")
+    synthetic = summary.get("schema") == "TASK131_SYNTHETIC_SUMMARY_V1"
+    expected = (
+        ("TASK131_SYNTHETIC_SUMMARY_V1", "TASK131_SYNTHETIC_ENGINEERING_PASS")
+        if synthetic else ("TASK130_SINGLE_ENV_RESULT_V1", "TASK130_SINGLE_ENV_QUALIFIED")
+    )
+    if (summary.get("schema"), summary.get("status")) != expected:
+        raise GateError("summary schema/status mismatch")
+    if synthetic and (summary.get("synthetic_only") is not True
+                      or summary.get("formal_claim_created") is not False
+                      or summary.get("run_started_created") is not False):
+        raise GateError("synthetic summary could be confused with a formal qualification")
+    results = summary.get("phase_results")
+    reset = summary.get("reset")
+    if (not isinstance(results, dict) or set(results) != set(PHASE_SEQUENCE)
+            or summary.get("phase_sequence") != list(PHASE_SEQUENCE)
+            or not isinstance(reset, dict)
+            or reset.get("comparison_to_pristine") != {phase: True for phase in PHASE_SEQUENCE[1:]}
+            or reset.get("status") != "RESET一致"
+            or reset.get("independent_fresh_instances") != 2):
+        raise GateError("summary omits a phase or has invalid reset results")
+    if any(not isinstance(results[phase], dict)
+           or results[phase].get("validation_status") != PHASE_VALIDATION_STATUS[phase]
+           for phase in PHASE_SEQUENCE):
+        raise GateError("summary contains an invalid phase validation status")
+    expected_rewards = {"pristine": ("VALID_NEGATIVE", "0"),
+                        "reference": ("VALID_POSITIVE", "1")}
+    for phase, (expected_status, expected_reward) in expected_rewards.items():
+        verifier = results[phase].get("verifier")
+        if (not isinstance(verifier, dict) or verifier.get("status") != expected_status
+                or verifier.get("reward") != expected_reward):
+            raise GateError(f"summary contains an invalid Verifier outcome: {phase}")
+    if any("verifier" in results[phase] for phase in PHASE_SEQUENCE[2:]):
+        raise GateError("reset phases cannot contain Verifier rewards")
+    hashes = reset.get("snapshot_sha256")
+    if (not isinstance(hashes, dict) or set(hashes) != set(PHASE_SEQUENCE)
+            or any(not re.fullmatch(r"[0-9a-f]{64}", str(value)) for value in hashes.values())):
+        raise GateError("summary snapshot identities are incomplete")
+    if any(results[phase].get("normalized_snapshot_sha256") != hashes[phase]
+           for phase in PHASE_SEQUENCE):
+        raise GateError("summary phase snapshot identities disagree")
+    return {"status": "PASS", "phase_count": len(PHASE_SEQUENCE), "synthetic_only": synthetic}
+
+
+def write_and_revalidate_summary(path: Path, summary: dict[str, Any]) -> dict[str, Any]:
+    write_exclusive_json(path, summary)
+    try:
+        observed = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise GateError("serialized summary cannot be reloaded") from exc
+    validate_pipeline_summary(observed)
+    if observed != summary:
+        raise GateError("serialized summary differs from the validated in-memory object")
+    return {"status": "PASS", "summary_sha256": sha256_file(path)}
+
+
 def validate_structured_verifier(
     evidence: Path,
     logs: Path,
@@ -908,6 +1228,7 @@ def validate_structured_verifier(
     phase: str,
     expected: str,
     reward: str,
+    synthetic_case: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Independently reconcile adapter receipt, JUnit, console, rc, and reward."""
     result_path = evidence / "verifier_adapter_result.json"
@@ -918,13 +1239,22 @@ def validate_structured_verifier(
     if any(not item.is_file() for item in (result_path, xml_path, stdout_path, rc_path, reward_path)):
         raise GateError("structured Verifier result is missing a required artifact")
     receipt = json.loads(result_path.read_text(encoding="utf-8"))
+    expected_mode = "production" if synthetic_case is None else "synthetic-e2e"
     if (receipt.get("schema") != "TASK130_VERIFIER_ADAPTER_RESULT_V1"
-            or receipt.get("mode") != "production" or receipt.get("phase") != phase):
+            or receipt.get("mode") != expected_mode or receipt.get("phase") != phase):
         raise GateError("structured Verifier receipt schema/mode mismatch")
     if receipt.get("status") != expected or receipt.get("reward") != reward or receipt.get("reward_written") is not True:
         raise GateError("structured Verifier receipt does not authorize the expected reward")
-    if receipt.get("test_sha256") != SOURCE_FILE_SHA256["tests/test_final_state.py"]:
-        raise GateError("structured Verifier receipt is not bound to the frozen assertion file")
+    if synthetic_case is None:
+        if receipt.get("test_sha256") != SOURCE_FILE_SHA256["tests/test_final_state.py"]:
+            raise GateError("structured Verifier receipt is not bound to the frozen assertion file")
+    else:
+        if (synthetic_case.get("schema") != "TASK130_SYNTHETIC_CASE_V1"
+                or synthetic_case.get("phase") != phase
+                or not str(synthetic_case.get("case_id", "")).startswith("synthetic-task131-")
+                or receipt.get("case_id") != synthetic_case.get("case_id")
+                or receipt.get("test_sha256") != synthetic_case.get("test_file_sha256")):
+            raise GateError("synthetic verifier receipt identity mismatch")
     xml_text = xml_path.read_text(encoding="utf-8", errors="strict")
     stdout = stdout_path.read_text(encoding="utf-8", errors="replace")
     rc_text = rc_path.read_text(encoding="ascii").strip()
@@ -932,9 +1262,15 @@ def validate_structured_verifier(
         raise GateError("pytest return-code artifact contradicts adapter receipt")
     if sha256_file(xml_path) != receipt.get("junit_sha256") or sha256_file(stdout_path) != receipt.get("stdout_sha256"):
         raise GateError("structured Verifier artifact SHA256 mismatch")
+    classify_kwargs: dict[str, Any] = {}
+    if synthetic_case is not None:
+        classify_kwargs = {
+            "expected_case_id_sha256": synthetic_case.get("expected_case_id_sha256"),
+            "negative_absence_allowlist": synthetic_case.get("negative_absence_allowlist"),
+        }
     parsed = contract.classify_result(
         junit_xml=xml_text, returncode=int(rc_text), stdout=stdout,
-        phase=phase, expected_count=4,
+        phase=phase, expected_count=4, **classify_kwargs,
     )
     if (parsed.get("status") != expected or parsed.get("reward") != reward
             or receipt.get("classification") != parsed):
@@ -954,13 +1290,14 @@ def validate_structured_verifier(
 
 
 def run_cpu_tests(repo_root: Path, log_path: Path) -> dict[str, Any]:
-    """Run frozen Task126-129 regressions and Task130 structured contracts."""
+    """Run Task126-130 regressions plus the shared Task131 orchestration contracts."""
     suites = [
         repo_root / "handoff/task126/tests",
         repo_root / "handoff/task127/tests",
         repo_root / "handoff/task128/tests",
         repo_root / "handoff/task129/tests",
         repo_root / "handoff/task130/tests",
+        repo_root / "handoff/task131/tests",
     ]
     codes = []
     with log_path.open("x", encoding="utf-8") as log:
@@ -995,6 +1332,71 @@ def load_contract(bundle_dir: Path):
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def validate_runtime_interfaces(contract: Any) -> dict[str, Any]:
+    """Fail before any formal Claim if the real contract/orchestrator APIs drift."""
+    required = {
+        "parse_console_summary": 1,
+        "classify_result": 0,
+    }
+    observed: dict[str, str] = {}
+    for name, positional_count in required.items():
+        function = getattr(contract, name, None)
+        if not callable(function):
+            raise GateError(f"Verifier runtime API missing callable: {name}")
+        try:
+            signature = inspect.signature(function)
+            if name == "parse_console_summary":
+                signature.bind("pytest summary")
+            else:
+                signature.bind(
+                    junit_xml="<testsuite />", returncode=0, stdout="", phase="pristine",
+                    expected_case_id_sha256=[], negative_absence_allowlist={}, expected_count=4,
+                )
+        except (TypeError, ValueError) as exc:
+            raise GateError(f"Verifier runtime API signature mismatch: {name}") from exc
+        observed[name] = str(signature)
+    error_type = getattr(contract, "VerifierContractError", None)
+    if not isinstance(error_type, type) or not issubclass(error_type, Exception):
+        raise GateError("Verifier runtime API missing VerifierContractError exception")
+    for name, positional_args, required_kwargs in (
+        ("validate_structured_verifier", [None, None, None], {
+            "phase": "pristine", "expected": "VALID_NEGATIVE", "reward": "0",
+            "synthetic_case": None,
+        }),
+        ("validate_stage", ["pristine", None, None], {"synthetic_case": None}),
+    ):
+        function = globals().get(name)
+        if not callable(function):
+            raise GateError(f"host runtime API missing callable: {name}")
+        try:
+            signature = inspect.signature(function)
+            signature.bind(*positional_args, **required_kwargs)
+        except (TypeError, ValueError) as exc:
+            raise GateError(f"host runtime API signature mismatch: {name}") from exc
+        observed[name] = str(signature)
+    orchestration = globals().get("orchestrate_four_phases")
+    if not callable(orchestration):
+        raise GateError("host runtime API missing callable: orchestrate_four_phases")
+    try:
+        signature = inspect.signature(orchestration)
+        signature.bind(
+            prepare_phase=lambda _phase: {},
+            execute_phase=lambda _phase, _context: {},
+            validate_phase=lambda _phase, _result, _context: {},
+            emit_event=lambda _event: None,
+            persist_phase_result=lambda _phase, _result: None,
+        )
+    except (TypeError, ValueError) as exc:
+        raise GateError("host runtime API signature mismatch: orchestrate_four_phases") from exc
+    observed["orchestrate_four_phases"] = str(signature)
+    return {
+        "status": "PASS",
+        "contract_module": getattr(contract, "__name__", type(contract).__name__),
+        "required_api_signatures": observed,
+        "orchestration_core": "orchestrate_four_phases",
+    }
 
 
 def probe(
@@ -1179,73 +1581,98 @@ def validate_engineering_e2e_receipt(
     repo_root: Path,
     code_commit: str,
 ) -> dict[str, Any]:
-    """Require the full synthetic Docker suite before any formal Claim exists."""
+    """Require Task131's production-core four-phase Docker E2E before any Claim."""
     if not path.is_file():
-        raise GateError("a passing Task130 synthetic Docker E2E receipt is required")
+        raise GateError("a passing Task131 full-pipeline E2E receipt is required")
     record = json.loads(path.read_text(encoding="utf-8"))
-    if record.get("schema") != "TASK130_DOCKER_E2E_RESULTS_V1" or record.get("status") != "TASK130_ENGINEERING_E2E_PASS":
-        raise GateError("Task130 engineering E2E did not pass")
-    scenarios = record.get("scenario_results")
-    if not isinstance(scenarios, list) or record.get("scenario_count") != len(SYNTHETIC_E2E_EXPECTED):
-        raise GateError("Task130 engineering E2E scenario count is incomplete")
-    observed: dict[str, dict[str, Any]] = {}
-    for result in scenarios:
-        if not isinstance(result, dict) or not isinstance(result.get("case_id"), str):
-            raise GateError("Task130 engineering E2E scenario record is malformed")
-        if result["case_id"] in observed:
-            raise GateError("Task130 engineering E2E contains duplicate scenarios")
-        observed[result["case_id"]] = result
-    if set(observed) != set(SYNTHETIC_E2E_EXPECTED):
-        raise GateError("Task130 engineering E2E scenario set differs from the contract")
-    for case_id, (expected_status, expected_reward) in SYNTHETIC_E2E_EXPECTED.items():
-        result = observed[case_id]
-        if (result.get("case_pass") is not True or result.get("observed_status") != expected_status
-                or result.get("expected_status") != expected_status
-                or result.get("expected_reward") != expected_reward
-                or result.get("observed_reward_file") != expected_reward
-                or result.get("reward_written") != (expected_reward is not None)
-                or result.get("container_returncode") != (0 if expected_reward is not None else 51)
-                or result.get("container_removed") is not True):
-            raise GateError(f"Task130 engineering E2E scenario did not satisfy contract: {case_id}")
+    if (record.get("schema") != "TASK131_FULL_PIPELINE_E2E_V1"
+            or record.get("status") != "TASK131_FULL_ORCHESTRATION_ENGINEERING_PASS"):
+        raise GateError("Task131 full orchestration E2E did not pass")
+    pipeline = record.get("pipeline", {})
+    if (pipeline.get("phase_sequence") != list(PHASE_SEQUENCE)
+            or pipeline.get("phase_started_count") != 4
+            or pipeline.get("phase_validated_count") != 4
+            or pipeline.get("summary_revalidation") != "PASS"
+            or pipeline.get("summary_status") != "TASK131_SYNTHETIC_ENGINEERING_PASS"
+            or pipeline.get("snapshot_comparisons") != {phase: True for phase in PHASE_SEQUENCE[1:]}):
+        raise GateError("Task131 four-phase pipeline evidence is incomplete or inconsistent")
     if record.get("network") != "none" or record.get("gpu") is not False:
-        raise GateError("Task130 engineering E2E resource isolation differs from the contract")
+        raise GateError("Task131 E2E resource isolation differs from the contract")
     if record.get("formal_claim_created") is not False or record.get("run_started_created") is not False:
-        raise GateError("synthetic engineering E2E improperly created a formal run")
+        raise GateError("synthetic Task131 E2E improperly created a formal run")
     if record.get("code_commit") != code_commit:
         raise GateError("engineering E2E code commit differs from the launch commit")
     if record.get("source_checkout") != {"head": code_commit, "working_tree": "clean"}:
-        raise GateError("engineering E2E did not attest the exact clean source checkout")
+        raise GateError("Task131 E2E did not attest the exact clean source checkout")
     cpu = record.get("cpu_tests", {})
     if (cpu.get("status") != "PASS" or cpu.get("python_version") != "3.12.14"
-            or cpu.get("returncodes") != [0, 0, 0, 0, 0]):
-        raise GateError("Task130 engineering E2E fixed-Python CPU regressions did not pass")
+            or cpu.get("returncodes") != [0, 0, 0, 0, 0, 0]):
+        raise GateError("Task131 fixed-Python CPU regressions did not pass")
     log_path = path.parent / "cpu-tests.log"
     if not log_path.is_file() or sha256_file(log_path) != cpu.get("log_sha256"):
-        raise GateError("Task130 engineering E2E CPU regression log is missing or changed")
+        raise GateError("Task131 E2E CPU regression log is missing or changed")
     current_host_identity = host_runtime_identity(repo_root)
     if record.get("host_runtime_identity") != current_host_identity:
-        raise GateError("Task130 source/test identity differs from the E2E-tested version")
+        raise GateError("Task131 source/test identity differs from the E2E-tested version")
     expected_runtime = parse_runtime_manifest(bundle_dir)
     runtime_identity = record.get("runtime_identity", {})
     if runtime_identity.get("runtime_files_sha256") != expected_runtime:
-        raise GateError("Task130 runtime bundle differs from the E2E-tested version")
+        raise GateError("runtime bundle differs from the Task131 E2E-tested version")
     if runtime_identity.get("runtime_manifest_sha256") != sha256_file(bundle_dir / RUNTIME_MANIFEST_NAME):
-        raise GateError("Task130 runtime manifest differs from the E2E-tested version")
+        raise GateError("runtime manifest differs from the Task131 E2E-tested version")
+    summary_relative = pipeline.get("summary_relative_path")
+    if not isinstance(summary_relative, str) or Path(summary_relative).is_absolute() or ".." in Path(summary_relative).parts:
+        raise GateError("Task131 synthetic summary path is invalid")
+    summary_path = path.parent / summary_relative
+    if not summary_path.is_file() or sha256_file(summary_path) != pipeline.get("summary_sha256"):
+        raise GateError("Task131 synthetic summary is missing or changed")
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise GateError("Task131 synthetic summary cannot be parsed") from exc
+    if validate_pipeline_summary(summary).get("synthetic_only") is not True:
+        raise GateError("Task131 persisted summary is not explicitly synthetic")
+    if (summary.get("schema") != "TASK131_SYNTHETIC_SUMMARY_V1"
+            or summary.get("status") != "TASK131_SYNTHETIC_ENGINEERING_PASS"
+            or summary.get("phase_results", {}).get("pristine", {}).get("verifier", {}).get("reward") != "0"
+            or summary.get("phase_results", {}).get("reference", {}).get("verifier", {}).get("reward") != "1"
+            or pipeline.get("phase_statuses") != {
+                phase: summary["phase_results"][phase]["validation_status"]
+                for phase in PHASE_SEQUENCE
+            }
+            or pipeline.get("pristine_reward") != "0"
+            or pipeline.get("reference_reward") != "1"):
+        raise GateError("Task131 synthetic receipt contradicts its persisted phase summary")
+    events_relative = pipeline.get("events_relative_path")
+    if not isinstance(events_relative, str) or Path(events_relative).is_absolute() or ".." in Path(events_relative).parts:
+        raise GateError("Task131 synthetic event path is invalid")
+    events_path = path.parent / events_relative
+    if not events_path.is_file() or sha256_file(events_path) != pipeline.get("events_sha256"):
+        raise GateError("Task131 synthetic events are missing or changed")
+    events = [json.loads(line) for line in events_path.read_text(encoding="utf-8").splitlines() if line]
+    if ([event.get("phase") for event in events if event.get("event") == "phase_started"]
+            != list(PHASE_SEQUENCE)
+            or [event.get("phase") for event in events if event.get("event") == "phase_validated"]
+            != list(PHASE_SEQUENCE)
+            or len(events) != 2 * len(PHASE_SEQUENCE)
+            or any(event.get("engineering_only") is not True for event in events)
+            or any(event.get("event") not in {"phase_started", "phase_validated"} for event in events)):
+        raise GateError("Task131 phase event chain is incomplete or out of order")
     if (record.get("docker_root_free_after_bytes", 0) <= MIN_DOCKER_FREE_BYTES
             or record.get("docker_root_growth_bytes", GROWTH_STOP_BYTES) >= GROWTH_STOP_BYTES):
-        raise GateError("Task130 engineering E2E crossed the Docker storage safety limits")
+        raise GateError("Task131 engineering E2E crossed the Docker storage safety limits")
     deps = runtime_identity.get("pytest_dependencies", {})
     if (deps.get("distributions") != PINNED_VERIFIER_DISTRIBUTIONS
             or deps.get("source_python") != "3.12.14"
             or deps.get("network_downloads") != 0):
-        raise GateError("Task130 E2E pytest dependency contract differs from the pinned runtime")
+        raise GateError("Task131 E2E pytest dependency contract differs from the pinned runtime")
     return {
         "status": record["status"],
         "code_commit": record.get("code_commit"),
         "receipt_sha256": sha256_file(path),
         "runtime_bundle_manifest_sha256": runtime_identity["runtime_manifest_sha256"],
         "pytest_dependency_tree_sha256": deps.get("tree_sha256"),
-        "scenario_count": len(observed),
+        "scenario_count": len(PHASE_SEQUENCE),
         "cpu_log_sha256": cpu["log_sha256"],
     }
 
@@ -1276,6 +1703,8 @@ def launch(
     runtime = Path(probe_record["runtime_mounts"]["runtime_path"])
     positive = Path(probe_record["runtime_mounts"]["positive_runtime_path"])
     verify_staged_runtime(runtime, positive, checks["runtime_bundle"])
+    contract = load_contract(bundle_dir)
+    interface_identity = validate_runtime_interfaces(contract)
     if RUN_ROOT.exists():
         raise GateError("Task130 run root already exists; one-shot run will not be reused")
     if TASK130_ROOT.exists() and not (TASK130_ROOT / "TASK130_PROJECT.json").is_file():
@@ -1299,6 +1728,7 @@ def launch(
             "engineering_e2e_code_commit": e2e_record["code_commit"],
             "preflight_receipt_status": probe_record["status"],
             "runtime_bundle_manifest_sha256": checks["runtime_bundle_manifest_sha256"],
+            "runtime_interfaces": interface_identity,
             "host_runtime_sha256": host_runtime_identity(repo_root),
             "task_source": checks["task_source"],
             "task125_evidence_files_checked": checks["task125_evidence_files_checked"],
@@ -1365,55 +1795,61 @@ def launch(
             "preflight_receipt_sha256": sha256_file(probe_record_path),
         })
 
-        contract = load_contract(bundle_dir)
-        phase_results: dict[str, Any] = {}
-        snapshots: dict[str, Any] = {}
         baseline_task125 = before["sha256"]
-        for phase in ("pristine", "reference", "reset-01", "reset-02"):
+
+        def prepare_phase(phase: str) -> dict[str, Any]:
+            nonlocal active_phase
             active_phase = phase
             stage, evidence, logs = create_phase_dirs(RUN_ROOT, phase)
             command = container_argv(
                 phase, positive if phase == "reference" else runtime,
                 TASK_SOURCE / "tests", evidence, logs,
             )
-            append_event(RUN_ROOT / "events.jsonl", {
-                "event": "phase_started", "phase": phase, "at_utc": utc_now(),
+            return {
+                "stage": stage,
+                "evidence": evidence,
+                "logs": logs,
+                "command": command,
+                "event_fields": {
                 "container_name": CONTAINER_NAMES[phase],
                 "network": network_mode_for_phase(phase),
                 "container_argv_sha256": hashlib.sha256(json.dumps(command).encode()).hexdigest(),
-            })
+                },
+            }
+
+        def execute_phase(phase: str, context: dict[str, Any]) -> dict[str, Any]:
             result = run_container_once(
-                command, phase=phase, log_path=RUN_ROOT / "logs" / f"{phase}.log",
+                context["command"], phase=phase,
+                log_path=RUN_ROOT / "logs" / f"{phase}.log",
                 docker_root=Path(checks["reusable_image"]["docker_root"]),
                 baseline_free=baseline_free, timeout_seconds=PHASE_TIMEOUT_SECONDS,
                 disk_log_path=RUN_ROOT / "logs" / f"{phase}-disk.tsv",
             )
-            result["evidence_dir"] = str(evidence)
-            result["logs_dir"] = str(logs)
-            validation = validate_stage(phase, result, contract)
-            sanitized = {key: value for key, value in validation.items() if key != "snapshot"}
-            phase_results[phase] = dict(result) | sanitized
-            if phase in {"pristine", "reference"}:
-                snapshot_path = evidence / "initial_snapshot.json"
-                if not snapshot_path.is_file():
-                    raise GateError(f"initial environment snapshot missing: {phase}")
-                snapshots[phase] = json.loads(snapshot_path.read_text(encoding="utf-8"))
-                phase_results[phase]["initial_snapshot_sha256"] = sha256_file(snapshot_path)
-            else:
-                snapshots[phase] = validation["snapshot"]
-                phase_results[phase]["snapshot_sha256"] = validation["snapshot_sha256"]
-            append_event(RUN_ROOT / "events.jsonl", {
-                "event": "phase_validated", "phase": phase, "at_utc": utc_now(),
-                "status": validation["status"],
-            })
-            write_exclusive_json(RUN_ROOT / "evidence" / f"{phase.upper().replace('-', '_')}_RESULT.json", phase_results[phase])
+            result["evidence_dir"] = str(context["evidence"])
+            result["logs_dir"] = str(context["logs"])
+            return result
 
-        comparisons = {
-            phase: snapshots[phase] == snapshots["pristine"]
-            for phase in ("reference", "reset-01", "reset-02")
-        }
-        if not all(comparisons.values()):
-            raise GateError("normalized pristine/reference/reset snapshots differ")
+        def validate_phase(phase: str, result: dict[str, Any], _context: dict[str, Any]) -> dict[str, Any]:
+            return validate_stage(phase, result, contract)
+
+        def emit_pipeline_event(event: dict[str, Any]) -> None:
+            append_event(RUN_ROOT / "events.jsonl", event | {"at_utc": utc_now()})
+
+        def persist_phase_result(phase: str, record: dict[str, Any]) -> None:
+            write_exclusive_json(
+                RUN_ROOT / "evidence" / f"{phase.upper().replace('-', '_')}_RESULT.json",
+                record,
+            )
+
+        pipeline = orchestrate_four_phases(
+            prepare_phase=prepare_phase,
+            execute_phase=execute_phase,
+            validate_phase=validate_phase,
+            emit_event=emit_pipeline_event,
+            persist_phase_result=persist_phase_result,
+        )
+        phase_results = pipeline["phase_results"]
+        comparisons = pipeline["comparison_to_pristine"]
         after = verify_task125_evidence(helper)
         if after["sha256"] != baseline_task125:
             raise GateError("Task125 immutable evidence changed during Task130")
@@ -1438,20 +1874,7 @@ def launch(
             "verifier_test_file_sha256": SOURCE_FILE_SHA256["tests/test_final_state.py"],
             "task125_evidence_unchanged": True,
         }
-        pristine = phase_results["pristine"]
-        reference = phase_results["reference"]
-        reset = {
-            "schema": "TASK130_RESET_RESULT_V1",
-            "status": "RESET一致" if all(comparisons.values()) else "RESET不一致",
-            "comparison_to_pristine": comparisons,
-            "snapshot_sha256": {
-                phase: canonical_sha256(snapshots[phase]) for phase in snapshots
-            },
-            "independent_fresh_instances": 2,
-        }
-        summary = {
-            "schema": "TASK130_SINGLE_ENV_RESULT_V1",
-            "status": "TASK130_SINGLE_ENV_QUALIFIED",
+        summary = build_pipeline_summary(pipeline, {
             "completed_at_utc": utc_now(),
             "task_id": TASK_ID,
             "task_index": TASK_INDEX,
@@ -1459,8 +1882,6 @@ def launch(
             "run_started_sha256": sha256_file(RUN_ROOT / "RUN_STARTED.json"),
             "precheck_sha256": sha256_file(RUN_ROOT / "PRECHECK.json"),
             "preflight_receipt_sha256": sha256_file(probe_record_path),
-            "phase_results": phase_results,
-            "reset": reset,
             "task125_immutable_files_checked_before_and_after": after["files_checked"],
             "task125_evidence_unchanged": True,
             "docker_root_free_before_bytes": baseline_free,
@@ -1470,14 +1891,18 @@ def launch(
             "docker_pulls": 0,
             "models": 0,
             "gpu": 0,
-        }
+        })
+        pristine = phase_results["pristine"]
+        reference = phase_results["reference"]
+        reset = summary["reset"]
         write_result(RUN_ROOT, "TASK130_PRISTINE_RESULT.json", pristine)
         write_result(RUN_ROOT, "TASK130_REFERENCE_RESULT.json", reference)
         write_result(RUN_ROOT, "TASK130_RESET_RESULT.json", reset)
         write_result(RUN_ROOT, "TASK130_ENV_IDENTITY.json", identity)
-        write_exclusive_json(RUN_ROOT / "summary.json", summary)
+        summary_validation = write_and_revalidate_summary(RUN_ROOT / "summary.json", summary)
         append_event(RUN_ROOT / "events.jsonl", {
             "event": "run_completed", "at_utc": utc_now(), "status": summary["status"],
+            "summary_sha256": summary_validation["summary_sha256"],
         })
         return summary
     except BaseException as exc:

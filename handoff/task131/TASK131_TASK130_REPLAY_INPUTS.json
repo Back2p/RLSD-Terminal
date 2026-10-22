@@ -1,0 +1,28 @@
+{
+  "schema": "TASK131_TASK130_REPLAY_INPUTS_V1",
+  "task130_run_root": "/mnt/data/ywj/task130_f592bd63_20261022/run",
+  "immutable_files": {
+    "TASK130_QUALIFICATION_CLAIM.json": "b0cc24bb07d13c6bd37bf0d95726a3eb01d3a2598e7f7248d3669ae0061b99ba",
+    "RUN_STARTED.json": "e11248c106e495467914820bb74b644eccba44114760fe791f3ede5f959add2b",
+    "PRECHECK.json": "055746b093337a1606d393b7bd4a970b5725dcea2d7a334542d2a830a4be855e",
+    "FAILURE.json": "a66f4bb24838b13c916b405c73b267da8d3869964669cd4761faef6f6ab9e1d1",
+    "events.jsonl": "a04aa108f81debf37823b85b934e4a7cf1627f835619f625e19c0f16c793fc02",
+    "runs/pristine/evidence/initial_state.stdout.txt": "ae142ed6127b33742fd05e82a2fa30675cf54a0b211d16d6b0dd1e744b4d868f",
+    "runs/pristine/evidence/initial_state.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/pristine/evidence/initial_state.returncode.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "runs/pristine/evidence/initial_snapshot.json": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "runs/pristine/evidence/initial_snapshot.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/pristine/evidence/verifier_script.returncode.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "runs/pristine/evidence/verifier_adapter_result.json": "0b08b1c8ea5c0c2b17a3bc18512f20d51f4e4ced06e9c056dd1e5b19b06a58b8",
+    "runs/pristine/evidence/verifier.junit.xml": "234fd2ef34ea0390fb275e14c6c8669dee9ab571a8d916472cdc58d79b07b9cb",
+    "runs/pristine/evidence/verifier.stdout.txt": "a945c6638ce9c5147ead2923cb91524f5f2cddcd9d9479d603fd764a218ad285",
+    "runs/pristine/evidence/pytest.returncode.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "runs/pristine/logs/verifier/reward.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "expected_terminal_state": {
+    "failure_status": "FAILED / ONE_SHOT_CONSUMED",
+    "summary_absent": true,
+    "phase_validated_events": 0,
+    "frozen_reference_or_verifier_rerun": false
+  }
+}

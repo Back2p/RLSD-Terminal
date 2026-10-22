@@ -45,6 +45,11 @@ class Task130RunnerContracts(unittest.TestCase):
         )
         (evidence / "initial_state.stderr.txt").write_text("", encoding="utf-8")
         (evidence / "initial_state.returncode.txt").write_text("0\n", encoding="ascii")
+        (evidence / "initial_snapshot.json").write_text(json.dumps({
+            "normalization": "Excludes mtimes, container ID/hostname, and other ephemeral metadata.",
+            "synthetic_fixture": True,
+        }), encoding="utf-8")
+        (evidence / "initial_snapshot.stderr.txt").write_text("", encoding="utf-8")
         result = {
             "phase": phase,
             "returncode": 0,
@@ -355,10 +360,10 @@ class Task130RunnerContracts(unittest.TestCase):
         self.assertIn("engineering_e2e_receipt_sha256", launch_region)
         self.assertIn("verify_git_identity(repo_root, code_commit)", launch_region)
 
-    def test_fixed_server_regressions_include_all_prior_verifier_contracts(self):
+    def test_fixed_server_regressions_include_all_prior_verifier_contracts_and_task131(self):
         source = (RUNTIME / "task130_runner.py").read_text(encoding="utf-8")
         cpu_region = source[source.index("def run_cpu_tests("):source.index("def load_contract(")]
-        for suite in ("task126", "task127", "task128", "task129", "task130"):
+        for suite in ("task126", "task127", "task128", "task129", "task130", "task131"):
             with self.subTest(suite=suite):
                 self.assertIn(f'handoff/{suite}/tests', cpu_region)
 
