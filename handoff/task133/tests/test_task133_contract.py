@@ -89,6 +89,29 @@ class Task133DynamicContractTests(unittest.TestCase):
         )
         self.assertEqual((result["status"], result["reward"]), ("VALID_NEGATIVE", "0"))
 
+    def test_partial_passes_with_only_audited_task_negatives_are_valid_negative(self):
+        outcomes = [
+            ("pass", None), ("assert", None),
+            ("missing", "/home/user/expected-output-2.txt"),
+            ("pass", None), ("assert", None), ("pass", None),
+        ]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=1,
+            stdout=console_summary("3 passed, 3 failed in 0.02s"), phase="pristine",
+        )
+        self.assertEqual((result["status"], result["reward"]), ("VALID_NEGATIVE", "0"))
+
+    def test_partial_passes_do_not_allow_unregistered_missing_paths(self):
+        outcomes = [
+            ("pass", None), ("missing", "/home/user/unregistered.txt"),
+            ("assert", None), ("pass", None), ("pass", None), ("pass", None),
+        ]
+        result = contract.classify_result(
+            config=self.config, junit_xml=junit_for(self.config, outcomes), returncode=1,
+            stdout=console_summary("4 passed, 2 failed in 0.02s"), phase="pristine",
+        )
+        self.assertIsNone(result["reward"])
+
     def test_unlisted_missing_output_is_invalid(self):
         outcomes = [("missing", "/home/user/unregistered.txt")] + [
             ("assert", None) for _ in range(5)

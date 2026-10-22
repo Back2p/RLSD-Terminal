@@ -137,7 +137,9 @@ def classify_result(
 
     allowlist = negative if phase == "pristine" else {}
     failures_are_task_negatives = (
-        len(junit["failure_records"]) == expected_count
+        junit["failures"] > 0
+        and len(junit["failure_records"]) == junit["failures"]
+        and junit["passed"] + junit["failures"] == expected_count
         and all(
             item["exception_type"] == "AssertionError"
             or (phase == "pristine"
@@ -148,10 +150,9 @@ def classify_result(
         )
     )
     if (phase == "pristine" and failures_are_task_negatives and returncode == 1
-            and junit["failures"] == expected_count and not junit["passed"]
-            and console["failed"] == expected_count and not console["passed"]):
+            and console["failed"] == junit["failures"]):
         return {"status": "VALID_NEGATIVE",
-                "reason": "all tests failed by assertions or exact audited missing outputs",
+                "reason": "the complete suite ran normally and every failed test is an audited task-negative",
                 "reward": "0", "junit": junit, "console": console}
     return {"status": "INVALID_EXIT_OR_MIXED_RESULT",
             "reason": "exit code or outcome does not match the phase contract",
