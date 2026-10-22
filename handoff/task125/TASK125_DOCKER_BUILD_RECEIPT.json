@@ -1,0 +1,72 @@
+{
+  "schema": "TASK125_DOCKER_BUILD_RECEIPT_V1",
+  "task_id": "task_000000_f592bd63",
+  "task123_index": 134,
+  "baseline_commit": "0333d66058df04c6e6701325a4bdc3d9ecd8653a",
+  "source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "status": "BUILD_SUCCEEDED_ENV_NOT_QUALIFIED",
+  "platform": "linux/amd64",
+  "base_image": {
+    "requested": "ubuntu:22.04",
+    "resolved_reference": "docker.m.daocloud.io/library/ubuntu@sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956",
+    "registry_source": "Daocloud mirror; Docker Hub reachability/digest equivalence not verified",
+    "image_id": "sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956",
+    "size_bytes": 29761640
+  },
+  "builds": [
+    {
+      "attempt": "initial",
+      "dockerfile_sha256": "12c196143f2d6d7d98b322a879a40687ac97fa0916f0cc02c6ff8a75f3207739",
+      "tag": "rlsd-task125/f592bd63:20261022",
+      "image_id": "sha256:a1c6eff816534879fdc906d334f8d9c089fbb67953f625e69947b750490ed7af",
+      "image_size_bytes": 50011903,
+      "exit_code": 0,
+      "log_sha256": "59b084f517a375ff14b4a2dac4ed09b461b57633017eaaea773c1bebdb767eca",
+      "notes": "Frozen Dockerfile changed only to resolve the Ubuntu label to the recorded mirror digest; the task source tree was not edited."
+    },
+    {
+      "attempt": "single_evidence_based_runtime_repair",
+      "dockerfile_sha256": "62eca450f06628985341eada15eaeea06117cb7ccabaf62effb246285f52c239",
+      "python_source": {
+        "version": "3.12.15",
+        "source_url": "https://www.python.org/ftp/python/3.12.15/Python-3.12.15.tgz",
+        "size_bytes": 27303440,
+        "sha256": "de1a241a519e0a3374fea98988d0b52c886743f9d953f23be8269cc7b59c5fab"
+      },
+      "uv": "0.9.5",
+      "base_pip_pytest_resolved_version": "9.1.1",
+      "tag": "rlsd-task125/f592bd63:repair1",
+      "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+      "image_size_bytes": 182215002,
+      "exit_code": 0,
+      "log_sha256": "fa6a941508709af26103f0233c023f10f4fc869852b3f13dcf1bd73d022a8596",
+      "notes": "Task Verifier source and assertions remained frozen. The pinned test invocation actually ran Python 3.12.15 with pytest 8.4.1. Apt dependency versions were resolved from live Ubuntu repositories and are recorded in the private build log; they are not claimed as a fully reproducible lock."
+    }
+  ],
+  "resource_guard": {
+    "docker_root": "/var/lib/docker",
+    "initial_free_bytes": 50996224000,
+    "minimum_free_bytes": 42949672960,
+    "warning_free_bytes": 47244640256,
+    "growth_stop_bytes": 2415919104,
+    "final_free_bytes": 50994438144,
+    "task125_workspace_bytes": 55569996,
+    "guard_threshold_triggered": false
+  },
+  "docker_inventory_delta": {
+    "pre_task": {
+      "images": 30,
+      "build_cache_objects": 383,
+      "build_cache_size_gb": 77.81
+    },
+    "current_snapshot": {
+      "images": 33,
+      "build_cache_objects": 400,
+      "build_cache_size_gb": 79.35
+    },
+    "attribution": "Shared daemon aggregate; exact cache ownership cannot be determined. No cache/image/container/volume was deleted."
+  },
+  "task125_containers_remaining": 0,
+  "model_or_gpu_execution": false,
+  "raw_evidence_root": "/mnt/data/ywj/task125_f592bd63_20261022"
+}

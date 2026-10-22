@@ -1,0 +1,46 @@
+{
+  "schema": "TASK125_VERIFIER_RESULTS_V1",
+  "task_id": "task_000000_f592bd63",
+  "overall_status": "ENV_NOT_QUALIFIED",
+  "pristine_initial_attempt": {
+    "state": "INVALID_VERIFIER_SETUP",
+    "initial_state_tests": "3 passed",
+    "verifier_script_exit_code": 0,
+    "reward_file": "0",
+    "verifier_execution": false,
+    "reason": "uv release download failed; uvx was not available. The shell wrapper still wrote reward=0, so this value is not accepted as a verifier result.",
+    "private_log_sha256": "0e507f68d37d2bc56bb4127e3c6207f206e893feeb725231d676efc84265ecf8"
+  },
+  "pristine_repair1": {
+    "state": "EXPECTED_NEGATIVE_CONTROL_CONFIRMED_FROM_CAPTURED_OUTPUT",
+    "interpreter": "Python 3.12.15",
+    "pytest": "8.4.1",
+    "pytest_summary": "4 failed, 2 warnings in 0.09s",
+    "expected_failures": 4,
+    "reward": 0,
+    "raw_runner_marker": "NOT_QUALIFIED",
+    "marker_explanation": "The wrapper regex accepted only '4 failed in ...' and did not allow pytest's '4 failed, 2 warnings in ...' form. Read-only verification of the immutable captured stdout, failed-test count and reward confirmed the expected pristine result; the container was not rerun.",
+    "warning": "Two warnings concerned pytest cache writes under the read-only /tests mount; tests themselves executed.",
+    "stdout_sha256": "5603c339196369f9eae90cb4860c10e2cab45e45f6bc943bedbd438cbbcfeeed",
+    "stderr_sha256": "a53e0565429dbf64377f1ec5231c905f2cd0d7fac6039a1ad74d342ddb052f5e",
+    "reward_file_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "reference_positive": {
+    "state": "FAILED_BEFORE_VERIFIER",
+    "action_returncode": 126,
+    "stderr": "/task125/run_reference.sh: line 4: /task125/solve.sh: Permission denied",
+    "source_solution_mode": "0644",
+    "private_copy_mode": "0600",
+    "verifier_invoked": false,
+    "reward": null,
+    "action_returncode_file_sha256": "703d2c10fa601276a4dd96193faed68902a642a44eb5b01b40d6fc8499e12822",
+    "stderr_file_sha256": "90814ce2f0e98b40d554373d5131b08ad178e934c4b4115ae73a7b163a4f216b"
+  },
+  "reset": {
+    "state": "NOT_RUN_FAIL_CLOSED",
+    "reason": "Reference-positive did not complete; no reset containers were started."
+  },
+  "task125_claim_created": false,
+  "model_or_gpu_execution": false,
+  "retry_or_resume": false
+}

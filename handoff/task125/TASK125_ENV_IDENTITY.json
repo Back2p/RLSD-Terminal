@@ -1,0 +1,66 @@
+{
+  "schema": "TASK125_ENV_IDENTITY_V1",
+  "task_id": "task_000000_f592bd63",
+  "task_index": 134,
+  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "task_files": {
+    "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+    "instruction.md": "81292d3d2e463fddbc5cabc647994c9ae03e4129097efe61f3f4752749e6c168",
+    "environment/task.json": "9c019a261777e64de4158a4115dcd56a795c80047ee43ba8b75b77a60cfaef93",
+    "environment/Dockerfile": "4942c10b3452fe1f4dab084ee6e9705e3466e57c932fc931fed1e9a510c9a55c",
+    "environment/test_initial_state.py": "6ddb98087f33b87b51e55b58ad4c578877ca1e2dec9c85272386da076b0e823d",
+    "tests/test.sh": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3294",
+    "tests/test_final_state.py": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+    "solution/solve.sh": "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81fef"
+  },
+  "base": {
+    "os": "Ubuntu 22.04",
+    "platform": "linux/amd64",
+    "repo_digest": "docker.m.daocloud.io/library/ubuntu@sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956",
+    "docker_image_id": "sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956"
+  },
+  "task125_images": [
+    {
+      "variant": "initial",
+      "tag": "rlsd-task125/f592bd63:20261022",
+      "image_id": "sha256:a1c6eff816534879fdc906d334f8d9c089fbb67953f625e69947b750490ed7af",
+      "size_bytes": 50011903,
+      "os": "linux",
+      "architecture": "amd64"
+    },
+    {
+      "variant": "repair1",
+      "tag": "rlsd-task125/f592bd63:repair1",
+      "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+      "size_bytes": 182215002,
+      "os": "linux",
+      "architecture": "amd64",
+      "labels": {
+        "org.rlsd.task125.task-id": "task_000000_f592bd63",
+        "org.rlsd.task125.variant": "repair1",
+        "org.rlsd.task125.python-version": "3.12.15",
+        "org.rlsd.task125.python-source-sha256": "de1a241a519e0a3374fea98988d0b52c886743f9d953f23be8269cc7b59c5fab"
+      },
+      "runtime": {
+        "python3": "3.10.x (Ubuntu package)",
+        "python3.12": "3.12.15 (built from SHA-pinned official source tarball)",
+        "uv": "0.9.5",
+        "pytest_base": "9.1.1",
+        "pytest_verifier": "8.4.1"
+      }
+    }
+  ],
+  "container_policy": {
+    "cpu_limit": 1,
+    "memory_limit": "2g",
+    "pids_limit": 256,
+    "network": "bridge for task test script; network=none intended for reset snapshots (not run)",
+    "privileged": false,
+    "docker_socket_mounted": false,
+    "gpu_requested": false,
+    "cap_drop": ["NET_RAW"],
+    "no_new_privileges": true
+  },
+  "historical_sif_equivalence": false,
+  "environment_qualification": "ENV_NOT_QUALIFIED"
+}

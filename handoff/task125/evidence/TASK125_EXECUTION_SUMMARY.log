@@ -1,0 +1,12 @@
+Task125 task_000000_f592bd63; baseline=0333d66058df04c6e6701325a4bdc3d9ecd8653a
+status=ENV_NOT_QUALIFIED
+base_pull=success; source=Daocloud mirror; platform=linux/amd64; ubuntu=22.04
+initial_build=success; exit=0; image=sha256:a1c6eff816534879fdc906d334f8d9c089fbb67953f625e69947b750490ed7af
+initial_pristine=invalid_verifier_setup; uv_download_failed; uvx_not_run; reward_0_not_accepted
+repair_build=success; exit=0; python=3.12.15; uv=0.9.5; image=sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334
+repair_pristine=4_failed_2_warnings; pytest=8.4.1; reward=0; raw_output_verified_read_only; no_rerun
+reference=failed_before_verifier; action_rc=126; reason=read_only_reference_copy_mode_0600_not_executable
+reset=not_run_fail_closed
+docker_root_free_before=50996224000; docker_root_free_final=50994438144; minimum_required=42949672960
+task125_containers_remaining=0; shared_images_or_cache_deleted=0; gpu_or_model_execution=0
+raw_evidence_server_root=/mnt/data/ywj/task125_f592bd63_20261022/
