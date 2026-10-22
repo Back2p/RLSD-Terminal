@@ -74,6 +74,13 @@ def _has_unclassified_path_argument(call: ast.Call, values: dict[str, str]) -> b
     function = call.func
     name = function.id if isinstance(function, ast.Name) else (
         function.attr if isinstance(function, ast.Attribute) else "")
+    # String predicates consume text, not filesystem paths.  A literal such
+    # as ``"home ="`` must not be reinterpreted as a relative path merely
+    # because it is passed to startswith().
+    if isinstance(function, ast.Attribute) and function.attr in {
+            "casefold", "endswith", "lower", "replace", "split", "splitlines",
+            "startswith", "strip", "upper"}:
+        return False
     if name in {"Path", "PurePath", "PurePosixPath", "str", "repr", "fspath"}:
         return False
     if (isinstance(function, ast.Attribute) and function.attr in {
@@ -277,6 +284,17 @@ def _resolve_function_accesses(
                 and node.func.attr in {"exists", "isfile", "isdir", "lexists", "getsize"}
                 and node.args):
             operation, expr = f"os.path.{node.func.attr}", node.args[0]
+        elif (isinstance(node.func, ast.Attribute)
+              and isinstance(node.func.value, ast.Name)
+              and node.func.value.id == "os" and node.func.attr == "access"):
+            # os.access is a task-state observation.  Accept only a statically
+            # enumerable permission mask; dynamic flags remain unresolved.
+            if (len(node.args) != 2 or node.keywords
+                    or not _static_access_mode(node.args[1])):
+                unresolved.append({"line": node.lineno, "operation": "dynamic:os.access-mode",
+                                   "expression_sha256": sha256_text(ast.dump(node, include_attributes=False))})
+                continue
+            operation, expr = "os.access", node.args[0]
         elif (isinstance(node.func, ast.Attribute) and node.func.attr in MUTATING_METHODS):
             resolved = _path_expr(node.func.value, values)
             unresolved.append({"line": node.lineno, "operation": f"mutation:{node.func.attr}",
@@ -367,6 +385,16 @@ def _shell_path(token: str, cwd: str) -> str | None:
     return normalized if normalized.startswith("/home/user/") else None
 
 
+def _static_access_mode(node: ast.AST) -> bool:
+    """Accept a literal os access-flag expression, rejecting computed masks."""
+    if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+            and node.value.id == "os" and node.attr in {"F_OK", "R_OK", "W_OK", "X_OK"}):
+        return True
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return _static_access_mode(node.left) and _static_access_mode(node.right)
+    return False
+
+
 def audit_reference_writes(solution_file: Path) -> dict[str, Any]:
     text = solution_file.read_text(encoding="utf-8")
     cwd = "/home/user"
@@ -436,6 +464,33 @@ def audit_reference_writes(solution_file: Path) -> dict[str, Any]:
                                            "expression_sha256": sha256_text(token)})
                     else:
                         writes.append({"line": line_number, "kind": "directory", "path_sha256": sha256_text(path)})
+                continue
+            if executable in {"python", "python3"}:
+                if len(command) == 4 and command[1:3] == ["-m", "venv"]:
+                    target = _shell_path(command[3], cwd)
+                    if target is None:
+                        unresolved.append({"line": line_number, "operation": "python-venv-target",
+                                           "expression_sha256": sha256_text(command[3])})
+                        continue
+                    # These are the concrete artefacts inspected by the frozen
+                    # verifier for ``python3 -m venv TARGET``.  This is not a
+                    # claim that every implementation-specific venv file is
+                    # enumerated.
+                    writes.extend([
+                        {"line": line_number, "kind": "directory",
+                         "path_sha256": sha256_text(target)},
+                        {"line": line_number, "kind": "directory",
+                         "path_sha256": sha256_text(str(PurePosixPath(target) / "bin"))},
+                        {"line": line_number, "kind": "file",
+                         "path_sha256": sha256_text(str(PurePosixPath(target) / "bin" / "activate"))},
+                        {"line": line_number, "kind": "file",
+                         "path_sha256": sha256_text(str(PurePosixPath(target) / "pyvenv.cfg"))},
+                        {"line": line_number, "kind": "file",
+                         "path_sha256": sha256_text(str(PurePosixPath(target) / "bin" / "python"))},
+                    ])
+                    continue
+                unresolved.append({"line": line_number, "operation": "unrecognized-python-command",
+                                   "expression_sha256": sha256_text(" ".join(command))})
                 continue
             if executable in {"printf", "echo", "cat"}:
                 if redirect_paths:
