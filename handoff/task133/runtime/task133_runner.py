@@ -345,7 +345,7 @@ def verify_reference_scope(solution: Path, config: dict[str, Any]) -> dict[str, 
         for match in path_pattern.finditer(line):
             path = match.group(0)
             allowed_workspace = (
-                path == "/dev/null" or path == "/home/user"
+                path in {"/bin/bash", "/dev/null", "/home/user"}
                 or path.startswith("/home/user/")
             )
             allowed_interpreter = path == "/usr/bin/env" and line[:match.start()].endswith("#!")

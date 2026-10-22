@@ -214,16 +214,19 @@ RUN --mount=type=cache,target=/root/.cache/pip pip3 install --no-cache-dir pytes
 
 class Task133ReferenceScopeTests(unittest.TestCase):
     def test_container_shebang_and_relative_workspace_script_are_allowed(self):
-        reference = (
+        references = (
             "#!/usr/bin/env bash\nset -eu\nmkdir -p /home/user/work\n"
-            "cd /home/user/work\n./watchdog.sh\nprintf done > result.txt\n"
+            "cd /home/user/work\n./watchdog.sh\nprintf done > result.txt\n",
+            "#!/bin/bash\nset -eu\nprintf done > /home/user/result.txt\n",
         )
-        with __import__("tempfile").TemporaryDirectory() as temporary:
-            path = Path(temporary) / "solve.sh"
-            path.write_text(reference)
-            config = {"reference": {"sha256": digest(reference), "mode_octal": "600"}}
-            result = runner.verify_reference_scope(path, config)
-        self.assertEqual(result["status"], "PASS")
+        for reference in references:
+            with self.subTest(reference_hash=digest(reference)):
+                with __import__("tempfile").TemporaryDirectory() as temporary:
+                    path = Path(temporary) / "solve.sh"
+                    path.write_text(reference)
+                    config = {"reference": {"sha256": digest(reference), "mode_octal": "600"}}
+                    result = runner.verify_reference_scope(path, config)
+                self.assertEqual(result["status"], "PASS")
 
     def test_reference_scope_rejects_external_paths_and_parent_traversal(self):
         samples = (
