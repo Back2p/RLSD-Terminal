@@ -250,16 +250,18 @@ class Task138MountContractTests(unittest.TestCase):
             }
             for name, value in payloads.items():
                 data = (json.dumps(value, ensure_ascii=False, sort_keys=True,
-                                   separators=(",", ":")).encode()
+                                   indent=2).encode()
                         if value is not None else b"# checker\n")
                 (root / name).write_bytes(data)
                 semantic[digest_fields[name]] = sha256_bytes(data)
-            semantic["policy_sha256"] = sha256_bytes(json.dumps(
-                semantic["policy"], ensure_ascii=False, sort_keys=True,
-                separators=(",", ":")).encode())
             config = {"semantic_audit": semantic}
             result = policy.validate_runtime_policy_artifacts(config, root)
             self.assertEqual(set(result), set(payloads))
+            original_policy = semantic["policy"]
+            semantic["policy"] = {"schema": "tampered"}
+            with self.assertRaisesRegex(policy.Task137PolicyError, "differs from mounted JSON"):
+                policy.validate_runtime_policy_artifacts(config, root)
+            semantic["policy"] = original_policy
             (root / "TASK137_INDEX135_SEMANTIC_POLICY_V2.json").write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(policy.Task137PolicyError, "artifact SHA mismatch"):
                 policy.validate_runtime_policy_artifacts(config, root)

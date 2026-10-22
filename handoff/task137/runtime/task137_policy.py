@@ -66,8 +66,13 @@ def validate_runtime_policy_artifacts(config: Mapping[str, Any],
         digest = sha256_file(path)
         if digest != expected:
             raise Task137PolicyError(f"mounted policy artifact SHA mismatch: {name}")
-        if embedded is not None and canonical_json_sha256(embedded) != expected:
-            raise Task137PolicyError(f"embedded policy data SHA mismatch: {name}")
+        if embedded is not None:
+            try:
+                mounted_json = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise Task137PolicyError(f"mounted policy artifact is not valid JSON: {name}") from exc
+            if canonical_json_sha256(embedded) != canonical_json_sha256(mounted_json):
+                raise Task137PolicyError(f"embedded policy data differs from mounted JSON: {name}")
         observed[name] = digest
     return observed
 
