@@ -587,14 +587,34 @@ def manifest_text(files: dict[str, str]) -> str:
     return "".join(f"{digest}  {name}\n" for name, digest in sorted(files.items()))
 
 
+def use_bundled_docker_frontend(text: str) -> str:
+    syntax_directive = "# syntax=docker/dockerfile:1"
+    if text.splitlines().count(syntax_directive) != 1:
+        raise GateError("derived Dockerfile does not contain the one expected external frontend directive")
+    text = "\n".join(line for line in text.splitlines() if line != syntax_directive) + "\n"
+    supported_instructions = {"FROM", "LABEL", "RUN", "ENV", "WORKDIR", "USER"}
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        instruction = stripped.split(None, 1)[0].upper()
+        if instruction not in supported_instructions:
+            raise GateError("derived Dockerfile uses an instruction outside the bundled frontend contract")
+        if instruction == "RUN" and stripped.upper().startswith("RUN --"):
+            raise GateError("derived Dockerfile RUN flags require a non-default frontend")
+    return text
+
+
 def derive_recipe(config: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     source_root = Path(config["source"]["root"])
     text, recipe = prior.derive_build_recipe(config, source_root)
     if "org.rlsd.task133." not in text:
         raise GateError("Task133-derived recipe labels were not found; refusing a blind rewrite")
+    text = use_bundled_docker_frontend(text)
     text = text.replace("org.rlsd.task133.", "org.rlsd.task134.")
     recipe = dict(recipe)
     recipe["schema"] = "TASK134_DERIVED_DOCKER_RECIPE_V1"
+    recipe["frontend_resolution"] = "Docker daemon bundled default frontend; no external syntax image fetch"
     recipe["derived_recipe_sha256"] = sha256_bytes(text.encode("utf-8"))
     recipe["task_id"] = config["task_id"]
     recipe["ordered_index"] = config["ordered_index"]

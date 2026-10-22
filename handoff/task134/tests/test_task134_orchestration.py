@@ -7,10 +7,27 @@ from unittest.mock import patch
 
 import task130_runner as core
 import task134_runner as runner
-from task134_runner import GateError, _make_summary, _validate_summary
+from task134_runner import (
+    GateError, _make_summary, _validate_summary, use_bundled_docker_frontend,
+)
 
 
 class Task134SharedOrchestrationTests(unittest.TestCase):
+    def test_build_recipe_uses_bundled_frontend_without_registry_fetch(self):
+        original = "# syntax=docker/dockerfile:1\nFROM ubuntu:22.04\nRUN true\n"
+        observed = use_bundled_docker_frontend(original)
+        self.assertNotIn("# syntax=", observed)
+        self.assertIn("FROM ubuntu:22.04", observed)
+
+    def test_build_recipe_rejects_unapproved_frontend_or_instruction(self):
+        for dockerfile in (
+            "# syntax=docker/dockerfile:1.7\nFROM ubuntu:22.04\n",
+            "# syntax=docker/dockerfile:1\nCOPY file /tmp/file\n",
+            "# syntax=docker/dockerfile:1\nFROM ubuntu:22.04\nRUN --mount=type=cache,target=/tmp true\n",
+        ):
+            with self.subTest(dockerfile=dockerfile), self.assertRaises(GateError):
+                use_bundled_docker_frontend(dockerfile)
+
     def _run(self, *, fail_at: str | None = None, mismatch_reset: bool = False):
         invoked: list[str] = []
         persisted: list[str] = []
