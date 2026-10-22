@@ -808,25 +808,96 @@ def create_phase_dirs(root: Path, phase: str) -> tuple[Path, Path, Path]:
     return stage, evidence, logs
 
 
-def validate_stage(phase: str, result: dict[str, Any], helper: Any, contract: Any) -> dict[str, Any]:
+def validate_stage(phase: str, result: dict[str, Any], contract: Any) -> dict[str, Any]:
     if result["returncode"] != 0 or result["stop_reason"] is not None:
         raise GateError(f"container phase failed: {phase}, rc={result['returncode']}, stop={result['stop_reason']}")
+    evidence = Path(result["evidence_dir"])
+    logs = Path(result["logs_dir"])
+    initial_summary: dict[str, Any] | None = None
+    if phase in {"pristine", "reference"}:
+        initial_stdout = evidence / "initial_state.stdout.txt"
+        initial_stderr = evidence / "initial_state.stderr.txt"
+        initial_rc_path = evidence / "initial_state.returncode.txt"
+        if any(not path.is_file() for path in (initial_stdout, initial_stderr, initial_rc_path)):
+            raise GateError(f"initial-state test evidence is missing: {phase}")
+        if initial_rc_path.read_text(encoding="ascii").strip() != "0":
+            raise GateError(f"initial-state test did not exit successfully: {phase}")
+        try:
+            initial_summary = contract.parse_console_summary(
+                initial_stdout.read_text(encoding="utf-8", errors="replace")
+            )
+        except contract.VerifierContractError as exc:
+            raise GateError(f"initial-state pytest summary is invalid: {phase}") from exc
+        if (initial_summary["passed"] != 3 or initial_summary["failed"]
+                or initial_summary["errors"] or initial_summary["skipped"]
+                or initial_summary["xfailed"] or initial_summary["xpassed"]):
+            raise GateError(f"initial-state tests did not all pass: {phase}")
+
     if phase == "pristine":
-        validate_structured_verifier(
-            Path(result["evidence_dir"]), Path(result["logs_dir"]),
+        verifier_rc = evidence / "verifier_script.returncode.txt"
+        if not verifier_rc.is_file() or verifier_rc.read_text(encoding="ascii").strip() != "0":
+            raise GateError("Pristine Verifier adapter did not complete normally")
+        verifier = validate_structured_verifier(
+            evidence, logs,
             contract, phase=phase, expected="VALID_NEGATIVE", reward="0",
         )
+        return {
+            "status": "PRISTINE_EXPECTED_NEGATIVE_PASS",
+            "initial_state_tests": initial_summary,
+            "initial_state_stdout_sha256": sha256_file(evidence / "initial_state.stdout.txt"),
+            "initial_state_stderr_sha256": sha256_file(evidence / "initial_state.stderr.txt"),
+            "verifier": verifier,
+            "verifier_script_returncode": 0,
+        }
     elif phase == "reference":
-        validate_structured_verifier(
-            Path(result["evidence_dir"]), Path(result["logs_dir"]),
+        action_rc = evidence / "action.returncode.txt"
+        action_sha_path = evidence / "action.sha256.txt"
+        action_mode_path = evidence / "action.mode.txt"
+        if (not action_rc.is_file() or action_rc.read_text(encoding="ascii").strip() != "0"
+                or not action_sha_path.is_file() or not action_mode_path.is_file()):
+            raise GateError("Reference action evidence is missing or unsuccessful")
+        action_sha = action_sha_path.read_text(encoding="ascii").strip()
+        action_mode = action_mode_path.read_text(encoding="ascii").strip()
+        if action_sha != SOLUTION_SHA256 or action_mode != "600":
+            raise GateError("Reference action identity or protected mode mismatch")
+        verifier_rc = evidence / "verifier_script.returncode.txt"
+        if not verifier_rc.is_file() or verifier_rc.read_text(encoding="ascii").strip() != "0":
+            raise GateError("Reference Verifier adapter did not complete normally")
+        verifier = validate_structured_verifier(
+            evidence, logs,
             contract, phase=phase, expected="VALID_POSITIVE", reward="1",
         )
-    return helper.validate_container_stage(phase, {
-        "returncode": result["returncode"],
-        "stop_reason": result["stop_reason"],
-        "evidence_dir": result["evidence_dir"],
-        "logs_dir": result["logs_dir"],
-    }, contract)
+        return {
+            "status": "REFERENCE_EXPECTED_POSITIVE_PASS",
+            "initial_state_tests": initial_summary,
+            "initial_state_stdout_sha256": sha256_file(evidence / "initial_state.stdout.txt"),
+            "initial_state_stderr_sha256": sha256_file(evidence / "initial_state.stderr.txt"),
+            "action_returncode": 0,
+            "action_sha256": action_sha,
+            "action_mode_octal": action_mode,
+            "action_stdout_sha256": sha256_file(evidence / "action.stdout.txt"),
+            "action_stderr_sha256": sha256_file(evidence / "action.stderr.txt"),
+            "verifier": verifier,
+            "verifier_script_returncode": 0,
+        }
+    elif phase.startswith("reset-"):
+        snapshot_path = evidence / "initial_snapshot.json"
+        stderr_path = evidence / "initial_snapshot.stderr.txt"
+        if not snapshot_path.is_file() or not stderr_path.is_file():
+            raise GateError(f"reset snapshot evidence is missing: {phase}")
+        try:
+            snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise GateError(f"reset snapshot is invalid: {phase}") from exc
+        if not isinstance(snapshot, dict) or snapshot.get("normalization") != (
+                "Excludes mtimes, container ID/hostname, and other ephemeral metadata."):
+            raise GateError(f"reset snapshot schema/normalization mismatch: {phase}")
+        return {
+            "status": "RESET_SNAPSHOT_CAPTURED",
+            "snapshot_sha256": sha256_file(snapshot_path),
+            "snapshot": snapshot,
+        }
+    raise GateError(f"unknown Task130 phase: {phase}")
 
 
 def validate_structured_verifier(
@@ -1319,7 +1390,7 @@ def launch(
             )
             result["evidence_dir"] = str(evidence)
             result["logs_dir"] = str(logs)
-            validation = validate_stage(phase, result, helper, contract)
+            validation = validate_stage(phase, result, contract)
             sanitized = {key: value for key, value in validation.items() if key != "snapshot"}
             phase_results[phase] = dict(result) | sanitized
             if phase in {"pristine", "reference"}:

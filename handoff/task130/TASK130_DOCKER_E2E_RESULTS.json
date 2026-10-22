@@ -1,0 +1,39 @@
+{
+  "schema": "TASK130_DOCKER_E2E_RESULTS_V1",
+  "status": "ENGINEERING_E2E_PASS",
+  "source_commit": "fd789195db9e5c93db5f27a65ab10dab7ce2c052",
+  "runtime": {
+    "python": "3.12.14",
+    "pytest": "8.4.1",
+    "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "network": "none",
+    "gpu": false
+  },
+  "frozen_task_tests_run": false,
+  "reference_solution_run": false,
+  "formal_claim_created": false,
+  "scenarios_passed": 13,
+  "scenarios_total": 13,
+  "scenarios": [
+    {"id": "all-pass", "status": "VALID_POSITIVE", "reward": "1"},
+    {"id": "all-assertion-fail", "status": "VALID_NEGATIVE", "reward": "0"},
+    {"id": "mixed-assertion-and-expected-missing-output", "status": "VALID_NEGATIVE", "reward": "0"},
+    {"id": "unexpected-file-not-found", "status": "INVALID_EXIT_OR_MIXED_RESULT", "reward": null},
+    {"id": "fixture-setup-error", "status": "INVALID_EXECUTION_ERROR", "reward": null},
+    {"id": "collection-error", "status": "INVALID_EXECUTION_ERROR", "reward": null},
+    {"id": "import-error", "status": "INVALID_EXECUTION_ERROR", "reward": null},
+    {"id": "insufficient-count", "status": "INVALID_TEST_COUNT", "reward": null},
+    {"id": "missing-xml", "status": "INVALID_XML_MISSING", "reward": null},
+    {"id": "corrupt-xml", "status": "INVALID_XML", "reward": null},
+    {"id": "warning-does-not-change-result", "status": "VALID_POSITIVE", "reward": "1"},
+    {"id": "returncode-mismatch", "status": "INVALID_EXIT_OR_MIXED_RESULT", "reward": null},
+    {"id": "console-mismatch", "status": "INVALID_CONSOLE_SUMMARY", "reward": null}
+  ],
+  "container_cleanup": "all Task130 synthetic containers exited; no residual Task130 container",
+  "docker_root_growth_bytes": 28672,
+  "docker_root_free_after_bytes": 50983665664,
+  "evidence": {
+    "result_sha256": "a13e05d8eef10fb4fe901c4e887a7c947caa21a38d4e620f30f0c8b87199f98f",
+    "fixed_python_preflight_cpu_log_sha256": "db0173e92c35014cdbd6b34c3a29b321e17b3a7cb994425e5a598113c9c56856"
+  }
+}

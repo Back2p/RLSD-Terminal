@@ -32,6 +32,78 @@ def prepare_deps(root: Path) -> Path:
 
 
 class Task130RunnerContracts(unittest.TestCase):
+    def _stage_evidence(self, root: Path, *, summary: str = "3 passed", phase: str = "pristine"):
+        evidence = root / "evidence"
+        logs = root / "logs"
+        (evidence / "verifier").mkdir(parents=True)
+        (logs / "verifier").mkdir(parents=True)
+        (evidence / "initial_state.stdout.txt").write_text(
+            "============================= test session starts ==============================\n"
+            "collected 3 items\n"
+            "============================== " + summary + " in 0.01s ==============================\n",
+            encoding="utf-8",
+        )
+        (evidence / "initial_state.stderr.txt").write_text("", encoding="utf-8")
+        (evidence / "initial_state.returncode.txt").write_text("0\n", encoding="ascii")
+        result = {
+            "phase": phase,
+            "returncode": 0,
+            "stop_reason": None,
+            "evidence_dir": str(evidence),
+            "logs_dir": str(logs),
+        }
+        return result, evidence, logs
+
+    def test_pristine_stage_uses_task130_console_parser_and_accepts_valid_negative(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            result, evidence, logs = self._stage_evidence(root)
+            (evidence / "verifier_script.returncode.txt").write_text("0\n", encoding="ascii")
+            contract = runner.load_contract(RUNTIME)
+            verifier_result = {
+                "phase": "pristine", "status": "VALID_NEGATIVE", "reward": "0",
+            }
+            with patch.object(runner, "validate_structured_verifier", return_value=verifier_result) as validate:
+                validated = runner.validate_stage("pristine", result, contract)
+            self.assertEqual(validated["status"], "PRISTINE_EXPECTED_NEGATIVE_PASS")
+            self.assertEqual(validated["initial_state_tests"]["passed"], 3)
+            self.assertEqual(validated["verifier"], verifier_result)
+            validate.assert_called_once_with(
+                evidence, logs, contract, phase="pristine",
+                expected="VALID_NEGATIVE", reward="0",
+            )
+
+    def test_stage_rejects_wrong_initial_state_test_count_before_verifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            result, _, _ = self._stage_evidence(root, summary="4 passed")
+            contract = runner.load_contract(RUNTIME)
+            with patch.object(runner, "validate_structured_verifier") as validate:
+                with self.assertRaises(runner.GateError):
+                    runner.validate_stage("pristine", result, contract)
+            validate.assert_not_called()
+
+    def test_reference_stage_checks_frozen_solution_before_positive_verifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            result, evidence, logs = self._stage_evidence(root, phase="reference")
+            (evidence / "action.returncode.txt").write_text("0\n", encoding="ascii")
+            (evidence / "action.sha256.txt").write_text(runner.SOLUTION_SHA256 + "\n", encoding="ascii")
+            (evidence / "action.mode.txt").write_text("600\n", encoding="ascii")
+            (evidence / "action.stdout.txt").write_text("", encoding="utf-8")
+            (evidence / "action.stderr.txt").write_text("", encoding="utf-8")
+            (evidence / "verifier_script.returncode.txt").write_text("0\n", encoding="ascii")
+            contract = runner.load_contract(RUNTIME)
+            verifier_result = {"phase": "reference", "status": "VALID_POSITIVE", "reward": "1"}
+            with patch.object(runner, "validate_structured_verifier", return_value=verifier_result) as validate:
+                validated = runner.validate_stage("reference", result, contract)
+            self.assertEqual(validated["status"], "REFERENCE_EXPECTED_POSITIVE_PASS")
+            self.assertEqual(validated["action_sha256"], runner.SOLUTION_SHA256)
+            validate.assert_called_once_with(
+                evidence, logs, contract, phase="reference",
+                expected="VALID_POSITIVE", reward="1",
+            )
+
     def test_engineering_e2e_cli_accepts_four_arguments_after_script(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
