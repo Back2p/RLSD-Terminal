@@ -13,7 +13,7 @@ sys.path.insert(0, str(REPO_ROOT / "handoff/task135/runtime"))
 sys.path.insert(0, str(REPO_ROOT / "handoff/task137/runtime"))
 
 from task137_policy_contract import Task137PolicyError, validate_v2_lineage
-from task137_policy import reconcile_reviewed_legacy_warnings
+from task137_policy import reconcile_reviewed_legacy_warnings, validate_reconciled_static_coverage
 from task137_source_hash_recheck import AuditError, audit_python_source, sha256_text
 
 
@@ -159,6 +159,34 @@ class Task137PolicyCorrectionTests(unittest.TestCase):
         audit["unresolved_file_access_count"] -= 1
         with self.assertRaises(Task137PolicyError):
             reconcile_reviewed_legacy_warnings(audit, self.inputs["evidence_v1"])
+
+    def test_effective_coverage_requires_exact_review_and_independent_source_check(self):
+        audit = self._reviewed_warning_fixture()
+        audit["coverage_status"] = "STATIC_COVERAGE_UNRESOLVED"
+        audit["unresolved_reference_writes"] = [{}] * 11
+        warning_counts = reconcile_reviewed_legacy_warnings(audit, self.inputs["evidence_v1"])
+        source_check = {
+            "status": "PASS",
+            "reference_independent_parser_status": "PASS",
+            "reviewed_legacy_warning_counts": warning_counts,
+            "inherited_line_parser_unresolved_count": 11,
+        }
+        result = validate_reconciled_static_coverage(audit, source_check, self.inputs["evidence_v1"])
+        self.assertEqual(result["effective_status"], "STATIC_COVERAGE_COMPLETE_AFTER_EXACT_RECONCILIATION")
+        self.assertEqual(result["raw_analyzer_status"], "STATIC_COVERAGE_UNRESOLVED")
+
+    def test_effective_coverage_rejects_reference_warning_count_mismatch(self):
+        audit = self._reviewed_warning_fixture()
+        audit["coverage_status"] = "STATIC_COVERAGE_UNRESOLVED"
+        audit["unresolved_reference_writes"] = [{}] * 10
+        source_check = {
+            "status": "PASS",
+            "reference_independent_parser_status": "PASS",
+            "reviewed_legacy_warning_counts": {"verifier": 2, "initial_state": 3, "reviewed_total": 5},
+            "inherited_line_parser_unresolved_count": 10,
+        }
+        with self.assertRaises(Task137PolicyError):
+            validate_reconciled_static_coverage(audit, source_check, self.inputs["evidence_v1"])
 
     def test_dynamic_source_path_is_rejected_by_independent_checker(self):
         source = (

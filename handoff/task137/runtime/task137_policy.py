@@ -168,6 +168,37 @@ def reconcile_reviewed_legacy_warnings(
     return observed_counts
 
 
+def validate_reconciled_static_coverage(
+    audit_result: Mapping[str, Any],
+    source_check: Mapping[str, Any],
+    evidence_v1: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Resolve the legacy analyzer status only after exact, independent checks."""
+    warning_counts = reconcile_reviewed_legacy_warnings(audit_result, evidence_v1)
+    reference = evidence_v1.get("reference")
+    source_analysis = evidence_v1.get("source_analysis")
+    if not isinstance(reference, dict) or not isinstance(source_analysis, dict):
+        raise Task137PolicyError("Task135 reference warning evidence is missing")
+    reference_warning_count = len(audit_result.get("unresolved_reference_writes", []))
+    expected_reference_warning_count = reference.get("shell_parser_warning_count")
+    if (audit_result.get("coverage_status") != "STATIC_COVERAGE_UNRESOLVED"
+            or reference_warning_count != expected_reference_warning_count
+            or expected_reference_warning_count != source_analysis.get("reference_shell_parser_warning_count")
+            or reference.get("shell_parser_warnings_reconciled") is not True
+            or source_check.get("status") != "PASS"
+            or source_check.get("reference_independent_parser_status") != "PASS"
+            or source_check.get("reviewed_legacy_warning_counts") != warning_counts
+            or source_check.get("inherited_line_parser_unresolved_count") != reference_warning_count):
+        raise Task137PolicyError("static coverage is not fully explained by the exact frozen reviewed warnings")
+    return {
+        "raw_analyzer_status": audit_result["coverage_status"],
+        "effective_status": "STATIC_COVERAGE_COMPLETE_AFTER_EXACT_RECONCILIATION",
+        "reviewed_non_file_warning_counts": warning_counts,
+        "reviewed_reference_shell_warning_count": reference_warning_count,
+        "independent_source_check": source_check["status"],
+    }
+
+
 def runtime_path_bindings(test_file: Path, policy: Mapping[str, Any]) -> dict[str, str]:
     """Resolve only policy-listed paths using the frozen static analyzer."""
     verifier = policy.get("verifier", {})

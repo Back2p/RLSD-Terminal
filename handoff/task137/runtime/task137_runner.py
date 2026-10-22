@@ -68,6 +68,7 @@ from task137_policy import (
     runtime_path_bindings,
     testcase_function_inventory,
     validate_task137_runtime_sources,
+    validate_reconciled_static_coverage,
 )
 from task135_semantics import Task135PolicyError, validate_static_policy
 from task137_policy_contract import validate_v2_lineage
@@ -270,7 +271,7 @@ def _policy_for_index(index: int, task122: dict[str, Any], audit: dict[str, Any]
              "v2_policy": sha256_file(TASK137_POLICY),
              "v2_evidence": sha256_file(TASK137_EVIDENCE),
              "source_recheck": source_recheck_sha,
-             "source_recheck_code": source_recheck_code_sha}, bindings)
+             "source_recheck_code": source_recheck_code_sha}, bindings, source_check)
 
 
 def _required_apt_packages(dockerfile: Path) -> list[str]:
@@ -326,9 +327,12 @@ def make_config(index: int) -> tuple[dict[str, Any], dict[str, Any]]:
         raise GateError("Task122/123 frozen Verifier identity mismatch")
     audit = audit_test_semantics(verifier_path, reference_path, initial_path)
     (policy, policy_evidence, policy_v1, evidence_v1, source_recheck,
-     policy_hashes, path_bindings) = _policy_for_index(index, frozen, audit, source_root)
-    if audit["coverage_status"] != "STATIC_COVERAGE_COMPLETE":
-        raise GateError("static test read/reference write coverage is incomplete")
+     policy_hashes, path_bindings, source_check) = _policy_for_index(index, frozen, audit, source_root)
+    try:
+        audit["coverage_reconciliation"] = validate_reconciled_static_coverage(
+            audit, source_check, evidence_v1)
+    except Task137PolicyError as exc:
+        raise GateError("static test access coverage is not completely reconciled") from exc
     initial_ids = prior.derive_pytest_case_ids(initial_path)
     test_ids = prior.derive_pytest_case_ids(verifier_path)
     dockerfile_sha = sha256_file(dockerfile_path)
@@ -1980,7 +1984,9 @@ def main(argv: list[str] | None = None) -> int:
                 "receipt_path": result["receipt_path"],
                 "config_sha256": result["config_sha256"],
                 "image_id": result["image"]["image_id"],
-                "static_semantic_coverage": result["config"]["semantic_audit"]["audit"]["coverage_status"],
+                "static_semantic_coverage": result["config"]["semantic_audit"]["audit"][
+                    "coverage_reconciliation"]["effective_status"],
+                "raw_static_semantic_coverage": result["config"]["semantic_audit"]["audit"]["coverage_status"],
                 "fixed_server_regressions": result["fixed_server_regressions"]["status"],
                 "docker_assembly_probe": result["docker_assembly_probe"]["status"],
                 "formal_claim_created": False,
