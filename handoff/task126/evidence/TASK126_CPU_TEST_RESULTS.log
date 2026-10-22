@@ -1,0 +1,29 @@
+test_container_contract_has_no_build_pull_gpu_or_privileged_flags ... ok
+test_growth_guard_blocks_at_2_25_gib ... ok
+test_only_known_task126_phases_have_names ... ok
+test_phase_timeout_blocks ... ok
+test_pristine_stage_validator_accepts_warning_summary_and_reward_zero ... ok
+test_reference_control_invokes_private_script_through_bash ... ok
+test_reference_stage_validator_requires_four_passes_and_reward_one ... ok
+test_reset_is_network_isolated_and_uses_its_own_name ... ok
+test_root_floor_blocks_at_40_gib ... ok
+test_runtime_bundle_manifest_matches_exact_files ... ok
+test_safe_disk_margin_does_not_stop ... ok
+test_extra_pytest_status_is_rejected ... ok
+test_mixed_result_classes_are_rejected ... ok
+test_multiple_summaries_are_rejected ... ok
+test_pristine_four_failures_with_warnings ... ok
+test_pristine_four_failures_without_warnings ... ok
+test_reference_four_passes_with_singular_warning ... ok
+test_reference_four_passes_without_warnings ... ok
+test_reward_mismatch_is_rejected ... ok
+test_wrong_control_outcome_is_rejected ... ok
+test_wrong_count_is_rejected ... ok
+
+Ran 21 tests in 0.004s
+
+OK
+
+Additional syntax checks:
+python3 -m py_compile: PASS (runner, parser, snapshot)
+bash -n: PASS (Pristine, Reference, Reset scripts)
