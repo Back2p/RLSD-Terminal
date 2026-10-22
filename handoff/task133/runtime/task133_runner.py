@@ -775,7 +775,8 @@ def container_command(
         "--label", f"org.rlsd.task133.phase={phase}",
         "--label", f"org.rlsd.task133.task-id={config['task_id']}",
         "--cpus=1", "--memory=2g", "--pids-limit=256", "--network=none",
-        "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE",
+        "--security-opt=no-new-privileges",
         "--env", "CUDA_VISIBLE_DEVICES=", "--env", "PYTHONDONTWRITEBYTECODE=1",
         "--env", "PYTHONPATH=/task133-deps:/task133", "--env", "PYTHONNOUSERSITE=1",
         "--env", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "--env", "NO_COLOR=1",
@@ -1030,6 +1031,11 @@ def validate_probe(path: Path, preflight_path: Path, code_commit: str) -> dict[s
             or output.get("reference_executed") is not False
             or output.get("verifier_executed") is not False
             or output.get("formal_claim_created") is not False
+            or output.get("container_capabilities") != {
+                "CapInh": "0000000000000000", "CapPrm": "0000000000000002",
+                "CapEff": "0000000000000002", "CapBnd": "0000000000000002",
+                "CapAmb": "0000000000000000", "NoNewPrivs": "1",
+            }
             or output.get("runtime_file_sha256") != expected_runtime
             or output.get("runtime_manifest_sha256") != preflight["staged_inputs"]["runtime_manifest_sha256"]
             or observed_inputs != expected_inputs

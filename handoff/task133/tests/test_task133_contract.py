@@ -276,6 +276,31 @@ class Task133PrepareAttemptTests(unittest.TestCase):
         self.assertFalse(result["scope"]["run_started_created"])
 
 
+class Task133ContainerIsolationTests(unittest.TestCase):
+    def test_container_command_grants_only_dac_override(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            paths = {name: root / name for name in ("runtime", "tests", "deps", "evidence", "logs", "reference")}
+            for path in paths.values():
+                path.mkdir()
+            with patch.object(runner, "TASK132_PYTEST_DEPS", paths["deps"]):
+                command = runner.container_command(
+                    config={"task_id": "task_000000_d1b8653e"},
+                    image_id="sha256:" + "a" * 64,
+                    runtime=paths["runtime"], tests=paths["tests"],
+                    evidence=paths["evidence"], logs=paths["logs"], phase="probe",
+                    name="task133-test-probe", owner_label="task133-test", reference=paths["reference"],
+                    probe=True,
+                )
+
+        self.assertIn("--cap-drop=ALL", command)
+        self.assertIn("--cap-add=DAC_OVERRIDE", command)
+        self.assertIn("--security-opt=no-new-privileges", command)
+        self.assertIn("--network=none", command)
+        self.assertNotIn("--privileged", command)
+        self.assertFalse(any("docker.sock" in item for item in command))
+
+
 class Task133SharedStateMachineTests(unittest.TestCase):
     def _run_pipeline(self, *, fail_phase=None, mismatch_reset=False):
         events, persisted, invoked = [], [], []

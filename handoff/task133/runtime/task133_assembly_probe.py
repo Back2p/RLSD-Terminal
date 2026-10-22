@@ -23,9 +23,27 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def container_capability_snapshot() -> dict[str, str]:
+    observed: dict[str, str] = {}
+    for line in Path("/proc/self/status").read_text(encoding="ascii").splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            if key in {"CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb", "NoNewPrivs"}:
+                observed[key] = value.strip()
+    expected = {
+        "CapInh": "0000000000000000", "CapPrm": "0000000000000002",
+        "CapEff": "0000000000000002", "CapBnd": "0000000000000002",
+        "CapAmb": "0000000000000000", "NoNewPrivs": "1",
+    }
+    if observed != expected:
+        raise SystemExit("container capability set differs from the least-privilege probe contract")
+    return observed
+
+
 def main() -> int:
     config_path = Path("/task133/task_config.json")
     config: dict[str, Any] = json.loads(config_path.read_text(encoding="utf-8"))
+    capabilities = container_capability_snapshot()
     required_runtime = (
         "task133_contract.py", "task133_container_phase.py",
         "task133_verifier_adapter.py", "task133_assembly_probe.py",
@@ -127,6 +145,7 @@ def main() -> int:
         "runtime_manifest_sha256": sha256_file(manifest_path),
         "frozen_input_sha256": observed_files,
         "reference_mode_octal": solution_mode,
+        "container_capabilities": capabilities,
         "task_tests_collected": False,
         "task_tests_executed": False,
         "reference_executed": False,
