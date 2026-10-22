@@ -1,8 +1,10 @@
 import hashlib
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "handoff/task130/runtime"))
@@ -241,6 +243,37 @@ class Task133ReferenceScopeTests(unittest.TestCase):
                     config = {"reference": {"sha256": digest(reference), "mode_octal": "600"}}
                     with self.assertRaises(runner.GateError):
                         runner.verify_reference_scope(path, config)
+
+
+class Task133PrepareAttemptTests(unittest.TestCase):
+    def test_prepare_attempt_runs_without_unbound_scope_alias(self):
+        config_path = REPO / "handoff/task133/config/task133_task149.json"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            state_root = root / "state"
+            run_root = state_root / "formal-run"
+            with (
+                patch.object(runner.core, "verify_git_identity"),
+                patch.object(runner, "verify_source", return_value={"status": "PASS"}),
+                patch.object(runner, "verify_reference_scope", return_value={"status": "PASS"}) as scope_check,
+                patch.object(runner, "validate_docker_environment", return_value={"resources": {}}),
+                patch.object(runner, "task_state_root", return_value=state_root),
+                patch.object(runner, "task_run_root", return_value=run_root),
+                patch.object(runner, "attempt_id", return_value="synthetic-attempt"),
+                patch.object(runner, "run_fixed_server_regressions", return_value={"status": "PASS"}),
+                patch.object(runner, "build_image", return_value={"status": "PASS"}),
+                patch.object(runner, "verify_image", return_value={"image_id": "sha256:synthetic"}),
+                patch.object(runner, "stage_task_bundle", return_value={"paths": {}}),
+                patch.object(runner, "host_runtime_identity", return_value={"identity_sha256": "a" * 64}),
+            ):
+                result = runner.prepare_attempt(config_path, "b" * 40)
+            receipt_exists = Path(result["receipt_path"]).is_file()
+
+        self.assertEqual(result["status"], "TASK133_PREFLIGHT_PASS")
+        self.assertEqual(scope_check.call_count, 1)
+        self.assertTrue(receipt_exists)
+        self.assertFalse(result["scope"]["claim_created"])
+        self.assertFalse(result["scope"]["run_started_created"])
 
 
 class Task133SharedStateMachineTests(unittest.TestCase):

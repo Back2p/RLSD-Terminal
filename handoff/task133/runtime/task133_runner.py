@@ -873,7 +873,6 @@ def prepare_attempt(config_path: Path, code_commit: str) -> dict[str, Any]:
     core.verify_git_identity(REPO_ROOT, code_commit)
     config = load_config(config_path)
     source = verify_source(config)
-    validate_reference_scope(Path(config["source"]["root"]) / config["reference"]["path"], config)
     runtime = validate_docker_environment()
     state_root = task_state_root(config)
     run_root = task_run_root(config)
