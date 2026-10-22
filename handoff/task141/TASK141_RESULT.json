@@ -1,0 +1,60 @@
+{
+  "schema": "TASK141_PRIMARY_ENV_RESULT_V1",
+  "task_id": "task_000000_b4502202",
+  "ordered_index": 133,
+  "task122_role": "PRIMARY",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "qualification_status": "ENV_NOT_QUALIFIED",
+  "claim_created": true,
+  "claim_retry_allowed": false,
+  "code_commit": "43f2953b12315ebfee16d5d0d830871e015ac7eb",
+  "source_tree_sha256": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc",
+  "docker_image_id": "sha256:574b784443a5db1313bdb0c3fb0a76c82a28c3d3d73fb7ac91520f4f54b3635c",
+  "preclaim": {
+    "status": "PASS",
+    "fixed_python": "3.12.14",
+    "fixed_server_regression_test_count": 391,
+    "assembly_probe": "PASS",
+    "pristine_source_probe": "PASS",
+    "reference_source_probe": "PASS",
+    "engineering_e2e": "PASS",
+    "engineering_e2e_phase_sequence": ["pristine", "reference", "reset-01", "reset-02"]
+  },
+  "formal_run": {
+    "run_started": true,
+    "last_event": "phase_started:pristine",
+    "initial_state": {"tests": 4, "passed": 4, "exit_code": 0},
+    "pristine_verifier": {
+      "tests": 7,
+      "passed": 1,
+      "failed": 5,
+      "skipped": 1,
+      "errors": 0,
+      "pytest_exit_code": 1,
+      "adapter_status": "INVALID_TEST_IDENTITY_OR_COUNT",
+      "reward": null,
+      "reward_written": false
+    },
+    "reference": "NOT_RUN",
+    "reset_01": "NOT_RUN",
+    "reset_02": "NOT_RUN",
+    "final_qualification": "NOT_QUALIFIED"
+  },
+  "root_cause": "The frozen permission test skips when executed as root; Task141 used UID 0, so the verifier inventory was incomplete and the fail-closed adapter correctly refused to assign reward.",
+  "claim_sha256": "d3ed509014f8b465d3a8ef3a073d1d8ba8164dbfceb6fe2bc40e7dac25e1cebe",
+  "failure_receipt_sha256": "aa49a031fe77bd01136ac70a3e046a7932d586f9406a96e3588e40b97fde29b4",
+  "run_started_sha256": "5029a98530cb30f5b87becdf32aa557d4a92bf5077ce7454dc8bf95a67488c53",
+  "event_journal_sha256": "bda4821cbb58ace90718d9c93fd432e35e757284bcf02145616939ae9bc2c0a8",
+  "pristine_evidence_sha256": {
+    "initial_snapshot": "56b9abab58ff16454816a303aeceda547e6ec1745d996939bbe00016a1d99a90",
+    "initial_state_validation": "be8ea036e1957dec6771da64a0ff79549f295cfa0c953f9dc7ffe0acf71853c2",
+    "junit_xml": "38cb40fd83fca7a86c23dab3930dd5ca71e579b68888c2cc30c2947463172943",
+    "pytest_call_reports": "48aa0956bb710ae3541a44eb708fd97dbc1089086fe79f99a4fa42ea986df438",
+    "adapter_result": "7c4dc53f1d95e8b778a9db4e8f47df6809888ca42685b87d4d8f40b765993d35",
+    "container_log": "aaa6cb98ac118602f0faaee06c1f6801a4ef90b2dd80d24ea52a86ad1ba504c9"
+  },
+  "reference_or_verifier_source_uploaded": false,
+  "model_or_gpu_used": false,
+  "docker_root_free_bytes_after_run": 50919493632,
+  "task141_owned_containers_after_run": 0
+}
