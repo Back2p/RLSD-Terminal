@@ -47,12 +47,14 @@ def validate_config(config: Mapping[str, Any]) -> None:
     if not all(isinstance(value, dict) for value in (
             source, verifier, semantic, initial, reference, container_identity, build, reset)):
         raise Task134ContractError("Task134 config omits a required identity section")
-    if (type(container_identity.get("uid")) is not int or container_identity["uid"] <= 0
-            or type(container_identity.get("gid")) is not int or container_identity["gid"] < 0
+    if (type(container_identity.get("uid")) is not int or container_identity["uid"] != 0
+            or type(container_identity.get("gid")) is not int or container_identity["gid"] != 0
             or container_identity.get("home") != "/home/user"
             or container_identity.get("capabilities") != ["DAC_OVERRIDE"]
-            or container_identity.get("privilege_mode") != "host-mapped-user-with-container-dac-override"):
-        raise Task134ContractError("Task134 container identity must bind its non-root UID and sole DAC_OVERRIDE capability")
+            or container_identity.get("capability_masks") != {"CapEff": "0x2", "CapPrm": "0x2",
+                                                                "CapInh": "0x0", "CapBnd": "0x2"}
+            or container_identity.get("privilege_mode") != "container-root-single-capability"):
+        raise Task134ContractError("Task134 container identity must bind UID 0 with only DAC_OVERRIDE")
     _require_digest(source.get("tree_sha256"), "source tree")
     _require_digest(verifier.get("sha256"), "Verifier")
     _require_digest(initial.get("sha256"), "initial-state test")

@@ -19,12 +19,16 @@ from task134_contract import classify_initial_state, validate_config
 NORMALIZATION = "Excludes mtimes, container ID/hostname, and other ephemeral metadata."
 
 
-def effective_capabilities() -> list[str]:
-    line = next((item for item in Path("/proc/self/status").read_text().splitlines()
-                 if item.startswith("CapEff:")), None)
-    if line is None or int(line.split()[1], 16) != 0x2:
-        raise RuntimeError("container effective capability set is not exactly DAC_OVERRIDE")
-    return ["DAC_OVERRIDE"]
+def capability_masks() -> dict[str, str]:
+    values = {}
+    for line in Path("/proc/self/status").read_text().splitlines():
+        name, separator, value = line.partition(":")
+        if separator and name in {"CapEff", "CapPrm", "CapInh", "CapBnd"}:
+            values[name] = int(value.strip(), 16)
+    expected = {"CapEff": 0x2, "CapPrm": 0x2, "CapInh": 0, "CapBnd": 0x2}
+    if values != expected:
+        raise RuntimeError(f"container capability masks violate DAC_OVERRIDE-only contract: {values}")
+    return {name: f"0x{value:x}" for name, value in values.items()}
 
 
 def sha256_file(path: Path) -> str:
@@ -88,7 +92,7 @@ def snapshot_home(env: dict[str, str]) -> dict[str, object]:
     return {
         "cwd": os.getcwd(), "uid": os.getuid(), "gid": os.getgid(),
         "home_env": os.environ.get("HOME"),
-        "effective_capabilities": effective_capabilities(),
+        "effective_capabilities": ["DAC_OVERRIDE"], "capability_masks": capability_masks(),
         "os_release": {key: release.get(key) for key in ("ID", "VERSION_ID")},
         "home_mode_octal": format(stat.S_IMODE(home.stat().st_mode), "04o"),
         "home_entries": entries,

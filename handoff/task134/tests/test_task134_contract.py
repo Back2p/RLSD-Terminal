@@ -69,9 +69,11 @@ def _config(root: Path):
         "initial_state": {"sha256": "b" * 64, "expected_case_count": 1,
                           "expected_case_id_sha256": ["c" * 64]},
         "reference": {"sha256": audit["reference_sha256"], "mode_octal": "644"},
-        "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+        "container_identity": {"uid": 0, "gid": 0, "home": "/home/user",
                                "capabilities": ["DAC_OVERRIDE"],
-                               "privilege_mode": "host-mapped-user-with-container-dac-override"},
+                               "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                                    "CapInh": "0x0", "CapBnd": "0x2"},
+                               "privilege_mode": "container-root-single-capability"},
         "reset": {"normalization": "fixture-defined", "fresh_instances": 2},
     }
     return config
@@ -149,6 +151,19 @@ class Task134SemanticCoverageTests(unittest.TestCase):
             config = _config(Path(temporary))
             config["semantic_audit"]["policy"]["cases"][0]["task_output_path_sha256"] = []
             with self.assertRaisesRegex(ValueError, "exactly match"):
+                validate_config(config)
+
+    def test_container_identity_rejects_bool_ids_and_capability_drift(self):
+        for field, value in (("uid", False), ("gid", False)):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temporary:
+                config = _config(Path(temporary))
+                config["container_identity"][field] = value
+                with self.assertRaisesRegex(ValueError, "container identity"):
+                    validate_config(config)
+        with tempfile.TemporaryDirectory() as temporary:
+            config = _config(Path(temporary))
+            config["container_identity"]["capability_masks"]["CapEff"] = "0x3"
+            with self.assertRaisesRegex(ValueError, "container identity"):
                 validate_config(config)
 
     def test_dynamic_path_read_is_unresolved_and_blocks(self):
@@ -403,9 +418,11 @@ def test_input_exists():
                                   "expected_case_count": 1, "expected_case_id_sha256": [
                                       hashlib.sha256(b"test_initial_state::test_input_exists").hexdigest()]},
                 "reference": {"sha256": audit["reference_sha256"], "mode_octal": "644"},
-                "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                "container_identity": {"uid": 0, "gid": 0, "home": "/home/user",
                                        "capabilities": ["DAC_OVERRIDE"],
-                                       "privilege_mode": "host-mapped-user-with-container-dac-override"},
+                                       "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                                            "CapInh": "0x0", "CapBnd": "0x2"},
+                                       "privilege_mode": "container-root-single-capability"},
                 "reset": {"normalization": "fixture-defined", "fresh_instances": 2},
             }
             validate_config(config)

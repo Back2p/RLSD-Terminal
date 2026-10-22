@@ -107,15 +107,18 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
                 raise GateError(f"injected {phase} validation failure")
             status = core.PHASE_VALIDATION_STATUS[phase]
             snapshot = {"normalization": "Excludes mtimes, container ID/hostname, and other ephemeral metadata.",
-                        "synthetic": "same", "uid": 1002, "gid": 1002,
-                        "home_env": "/home/user", "effective_capabilities": ["DAC_OVERRIDE"]}
+                        "synthetic": "same", "uid": 0, "gid": 0,
+                        "home_env": "/home/user", "effective_capabilities": ["DAC_OVERRIDE"],
+                        "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                             "CapInh": "0x0", "CapBnd": "0x2"}}
             if mismatch_reset and phase == "reset-02":
                 snapshot["synthetic"] = "different"
             return {"status": status, "snapshot": snapshot,
                     "snapshot_file_sha256": "c" * 64,
                     "container_identity": {"uid": snapshot["uid"], "gid": snapshot["gid"],
                                            "home": snapshot["home_env"],
-                                           "capabilities": snapshot["effective_capabilities"]}}
+                                           "capabilities": snapshot["effective_capabilities"],
+                                           "capability_masks": snapshot["capability_masks"]}}
 
         def emit(event: dict):
             events.append(event)
@@ -164,9 +167,11 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
             "status": "VALID_POSITIVE", "reward": "1"}
         metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
                     "event_chain_sha256": "a" * 64,
-                    "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                    "container_identity": {"uid": 0, "gid": 0, "home": "/home/user",
                                            "capabilities": ["DAC_OVERRIDE"],
-                                           "privilege_mode": "host-mapped-user-with-container-dac-override"}}
+                                           "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                                                "CapInh": "0x0", "CapBnd": "0x2"},
+                                           "privilege_mode": "container-root-single-capability"}}
         summary = _make_summary(pipeline, metadata, synthetic=True)
         self.assertEqual(_validate_summary(summary)["status"], "PASS")
         self.assertEqual(summary["event_count"], 9)
@@ -174,20 +179,28 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
         for result in summary["phase_results"].values():
             self.assertNotIn("snapshot", result)
             self.assertEqual(result["container_identity"],
-                             {"uid": 1002, "gid": 1002, "home": "/home/user",
-                              "capabilities": ["DAC_OVERRIDE"]})
+                             {"uid": 0, "gid": 0, "home": "/home/user",
+                              "capabilities": ["DAC_OVERRIDE"],
+                              "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                                   "CapInh": "0x0", "CapBnd": "0x2"}})
         del summary["event_chain_sha256"]
         with self.assertRaisesRegex(GateError, "event-journal identity"):
             _validate_summary(summary)
 
     def test_summary_rejects_phase_container_identity_mismatch(self):
         pipeline, _invoked, _persisted, _events = self._run()
-        pipeline["phase_results"]["reset-02"]["container_identity"]["uid"] = 0
+        pipeline["phase_results"]["pristine"]["verifier"] = {
+            "status": "VALID_NEGATIVE", "reward": "0"}
+        pipeline["phase_results"]["reference"]["verifier"] = {
+            "status": "VALID_POSITIVE", "reward": "1"}
+        pipeline["phase_results"]["reset-02"]["container_identity"]["uid"] = 1002
         metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
                     "event_chain_sha256": "a" * 64,
-                    "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                    "container_identity": {"uid": 0, "gid": 0, "home": "/home/user",
                                            "capabilities": ["DAC_OVERRIDE"],
-                                           "privilege_mode": "host-mapped-user-with-container-dac-override"}}
+                                           "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                                                "CapInh": "0x0", "CapBnd": "0x2"},
+                                           "privilege_mode": "container-root-single-capability"}}
         with self.assertRaisesRegex(GateError, "phase snapshot does not match"):
             _make_summary(pipeline, metadata, synthetic=True)
 
@@ -196,9 +209,11 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
         del pipeline["phase_results"]["pristine"]["snapshot_file_sha256"]
         metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
                     "event_chain_sha256": "a" * 64,
-                    "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                    "container_identity": {"uid": 0, "gid": 0, "home": "/home/user",
                                            "capabilities": ["DAC_OVERRIDE"],
-                                           "privilege_mode": "host-mapped-user-with-container-dac-override"}}
+                                           "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                                                "CapInh": "0x0", "CapBnd": "0x2"},
+                                           "privilege_mode": "container-root-single-capability"}}
         with self.assertRaisesRegex(GateError, "phase snapshot does not match"):
             _make_summary(pipeline, metadata, synthetic=True)
 

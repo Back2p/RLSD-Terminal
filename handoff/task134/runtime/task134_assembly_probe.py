@@ -26,12 +26,16 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def effective_capabilities() -> list[str]:
-    line = next((item for item in Path("/proc/self/status").read_text().splitlines()
-                 if item.startswith("CapEff:")), None)
-    if line is None or int(line.split()[1], 16) != 0x2:
-        raise SystemExit("Task134 effective capability set is not exactly DAC_OVERRIDE")
-    return ["DAC_OVERRIDE"]
+def capability_masks() -> dict[str, str]:
+    values = {}
+    for line in Path("/proc/self/status").read_text().splitlines():
+        name, separator, value = line.partition(":")
+        if separator and name in {"CapEff", "CapPrm", "CapInh", "CapBnd"}:
+            values[name] = int(value.strip(), 16)
+    expected = {"CapEff": 0x2, "CapPrm": 0x2, "CapInh": 0, "CapBnd": 0x2}
+    if values != expected:
+        raise SystemExit(f"Task134 capability masks differ from the frozen DAC_OVERRIDE-only contract: {values}")
+    return {name: f"0x{value:x}" for name, value in values.items()}
 
 
 def main() -> int:
@@ -39,11 +43,12 @@ def main() -> int:
     config = json.loads(config_path.read_text(encoding="utf-8"))
     expected_identity = config["container_identity"]
     observed_identity = {"uid": os.getuid(), "gid": os.getgid(), "home": os.environ.get("HOME"),
-                         "capabilities": effective_capabilities()}
+                         "capabilities": ["DAC_OVERRIDE"], "capability_masks": capability_masks()}
     if observed_identity != {"uid": expected_identity["uid"], "gid": expected_identity["gid"],
                             "home": expected_identity["home"],
-                            "capabilities": expected_identity["capabilities"]}:
-        raise SystemExit("Task134 unprivileged container identity differs from the frozen config")
+                            "capabilities": expected_identity["capabilities"],
+                            "capability_masks": expected_identity["capability_masks"]}:
+        raise SystemExit("Task134 container identity differs from the frozen config")
     required = REQUIRED_RUNTIME_FILES
     runtime = Path("/task134")
     observed = {}
