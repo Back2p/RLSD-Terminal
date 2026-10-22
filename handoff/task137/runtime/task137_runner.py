@@ -29,13 +29,14 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUN_NAMESPACE = os.environ.get("RLSD_TASK_QUALIFICATION_NAMESPACE", "TASK137")
-if RUN_NAMESPACE not in {"TASK137", "TASK138"}:
+if RUN_NAMESPACE not in {"TASK137", "TASK138", "TASK139"}:
     raise RuntimeError("unsupported qualification-run namespace")
 RUN_SLUG = RUN_NAMESPACE.lower()
-STATE_ROOT = Path(
-    "/mnt/data/ywj/task138_index135_primary_20261023" if RUN_NAMESPACE == "TASK138"
-    else "/mnt/data/ywj/task137_cross_task_env_recovery_20261022"
-)
+STATE_ROOT = {
+    "TASK137": Path("/mnt/data/ywj/task137_cross_task_env_recovery_20261022"),
+    "TASK138": Path("/mnt/data/ywj/task138_index135_primary_20261023"),
+    "TASK139": Path("/mnt/data/ywj/task139_v2_replay_20261023"),
+}[RUN_NAMESPACE]
 TASK122_MANIFEST = REPO_ROOT / "handoff/task122/TASK122_FROZEN_EVAL_MANIFEST.json"
 TASK123_MANIFEST = REPO_ROOT / "handoff/task123/TASK123_ENV_BUILD_MANIFEST.json"
 TASK130_RUNTIME = REPO_ROOT / "handoff/task130/runtime"
@@ -48,6 +49,7 @@ TASK135_CONFIG_DIR = REPO_ROOT / "handoff/task135/config"
 TASK132_PYTEST_DEPS = Path("/mnt/data/ywj/task132_f592bd63_20261022/preflight/attempt_03/pytest_deps")
 TASK137_RUNTIME = Path(__file__).resolve().parent
 TASK138_RUNTIME = REPO_ROOT / "handoff/task138/runtime"
+TASK139_RUNTIME = REPO_ROOT / "handoff/task139/runtime"
 TASK137_CONFIG_DIR = REPO_ROOT / "handoff/task137/config"
 TASK135_POLICY = TASK137_CONFIG_DIR / "TASK135_INDEX135_FROZEN_POLICY.json"
 TASK135_EVIDENCE = TASK137_CONFIG_DIR / "TASK135_STATIC_COVERAGE_EVIDENCE.json"
@@ -55,6 +57,13 @@ TASK137_POLICY = TASK137_CONFIG_DIR / "TASK137_INDEX135_SEMANTIC_POLICY_V2.json"
 TASK137_EVIDENCE = TASK137_CONFIG_DIR / "TASK137_STATIC_COVERAGE_EVIDENCE_V2.json"
 TASK137_SOURCE_RECHECK = REPO_ROOT / "handoff/task137/TASK137_SOURCE_HASH_RECHECK.json"
 TASK135_COMMIT = "7aafad4af395b6fb7c95d270f6509b43b2ce876e"
+TASK138_PREFLIGHT_PATH = Path(
+    "/mnt/data/ywj/task138_index135_primary_20261023/preflight/index135/"
+    "20261022T165248Z-42ec5c85ef-a7372444/TASK138_PREFLIGHT.json"
+)
+TASK138_PREFLIGHT_SHA256 = "c89d0ca5937b45687a1ad9b776413701d216f1b6caf3bf73d5a38d14277db350"
+TASK138_IMAGE_ID = "sha256:a16268c822dc52d33d3a2cab71b7b703f8276264c7bdeec5eebfa27695fc9645"
+TASK138_BUILD_COMMIT = "42ec5c85ef8c46b133f03d5939e4a5e38dc5c595"
 FIXED_REGRESSION_RUNTIME_PATHS = (
     TASK137_RUNTIME, TASK132_RUNTIME, TASK133_RUNTIME, TASK134_RUNTIME,
     TASK135_RUNTIME, TASK136_RUNTIME, TASK130_RUNTIME,
@@ -482,6 +491,9 @@ def runtime_identity() -> dict[str, Any]:
     }
     if RUN_NAMESPACE == "TASK138":
         paths["task138_runner.py"] = TASK138_RUNTIME / "task138_runner.py"
+    elif RUN_NAMESPACE == "TASK139":
+        paths["task139_runner.py"] = TASK139_RUNTIME / "task139_runner.py"
+        paths["task139_readonly_replay.py"] = TASK139_RUNTIME / "task139_readonly_replay.py"
     if any(not path.is_file() for path in paths.values()):
         raise GateError("a Task137 runtime dependency is missing")
     observed = {name: sha256_file(path) for name, path in sorted(paths.items())}
@@ -821,6 +833,76 @@ def verify_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any
             "size_bytes": int(observed[3]), "task_id": observed[4],
             "recipe_sha256": observed[5], "source_tree_sha256": observed[6],
             "code_commit": observed[7]}
+
+
+def reuse_task138_image(config: dict[str, Any]) -> dict[str, Any]:
+    """Bind Task139 engineering probes to the already-qualified Task138 image."""
+    if sha256_file(TASK138_PREFLIGHT_PATH) != TASK138_PREFLIGHT_SHA256:
+        raise GateError("Task138 preflight identity changed; refusing image reuse")
+    source = _read_json(TASK138_PREFLIGHT_PATH, "Task138 image provenance receipt is unreadable")
+    original_build = source.get("build", {})
+    original_image = source.get("image", {})
+    recipe = original_build.get("recipe", {})
+    if (source.get("schema") != "TASK138_PREFLIGHT_V1"
+            or source.get("status") != "TASK138_PREFLIGHT_PASS"
+            or source.get("code_commit") != TASK138_BUILD_COMMIT
+            or source.get("config", {}).get("task_id") != config.get("task_id")
+            or source.get("config", {}).get("source", {}).get("tree_sha256")
+            != config.get("source", {}).get("tree_sha256")
+            or original_build.get("status") != "IMAGE_BUILT"
+            or original_image.get("image_id") != TASK138_IMAGE_ID
+            or original_build.get("image_id") != TASK138_IMAGE_ID
+            or recipe.get("derived_recipe_sha256") != original_image.get("recipe_sha256")
+            or original_image.get("source_tree_sha256") != config["source"]["tree_sha256"]):
+        raise GateError("Task138 preflight does not prove the frozen Task139 image provenance")
+    return {
+        "schema": "TASK139_REUSED_TASK138_IMAGE_V1",
+        "status": "REUSED_EXISTING_IMAGE_NO_BUILD_NO_PULL",
+        "image_id": TASK138_IMAGE_ID,
+        "code_commit": TASK138_BUILD_COMMIT,
+        "task_id": config["task_id"],
+        "source_tree_sha256": config["source"]["tree_sha256"],
+        "recipe": {"derived_recipe_sha256": recipe["derived_recipe_sha256"]},
+        "source_preflight_sha256": TASK138_PREFLIGHT_SHA256,
+        "source_preflight_path": str(TASK138_PREFLIGHT_PATH),
+        "source_build_receipt_sha256": canonical_sha256(original_build),
+        "source_image_receipt_sha256": canonical_sha256(original_image),
+        "no_build": True,
+        "no_pull": True,
+    }
+
+
+def verify_task139_reused_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
+    if (build.get("schema") != "TASK139_REUSED_TASK138_IMAGE_V1"
+            or build.get("status") != "REUSED_EXISTING_IMAGE_NO_BUILD_NO_PULL"
+            or build.get("no_build") is not True or build.get("no_pull") is not True
+            or build.get("image_id") != TASK138_IMAGE_ID
+            or build.get("source_preflight_sha256") != TASK138_PREFLIGHT_SHA256
+            or build.get("source_tree_sha256") != config["source"]["tree_sha256"]):
+        raise GateError("Task139 existing-image provenance receipt is malformed")
+    observed = core.docker_output([
+        "docker", "image", "inspect", TASK138_IMAGE_ID, "--format",
+        '{{.Id}}|{{.Os}}|{{.Architecture}}|{{.Size}}|'
+        '{{index .Config.Labels "org.rlsd.task138.task-id"}}|'
+        '{{index .Config.Labels "org.rlsd.task138.recipe-sha256"}}|'
+        '{{index .Config.Labels "org.rlsd.task138.source-tree-sha256"}}|'
+        '{{index .Config.Labels "org.rlsd.task138.code-commit"}}',
+    ]).split("|")
+    expected = [TASK138_IMAGE_ID, "linux", "amd64", config["task_id"],
+                build["recipe"]["derived_recipe_sha256"],
+                config["source"]["tree_sha256"], TASK138_BUILD_COMMIT]
+    if len(observed) != 8 or [observed[0], observed[1], observed[2], *observed[4:]] != expected:
+        raise GateError("Task139 reused image ID or Task138 provenance labels do not match")
+    return {"image_id": observed[0], "os": observed[1], "architecture": observed[2],
+            "size_bytes": int(observed[3]), "task_id": observed[4],
+            "recipe_sha256": observed[5], "source_tree_sha256": observed[6],
+            "code_commit": observed[7], "reuse_only": True}
+
+
+def _verify_preflight_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
+    if RUN_NAMESPACE == "TASK139":
+        return verify_task139_reused_image(config, build)
+    return verify_image(config, build)
 
 
 def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
@@ -1637,6 +1719,17 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
     root = preflight_path.parent / "synthetic_four_phase_e2e"
     root.mkdir(mode=0o700)
     config, source_paths = _synthetic_config(root, preflight["config"])
+    if RUN_NAMESPACE == "TASK139":
+        for case in config["semantic_audit"]["policy"]["verifier_cases"]:
+            expectation = case["pristine_expectation"]
+            if isinstance(expectation, str):
+                case["pristine_expectation"] = {
+                    "mode": expectation,
+                    "basis": "Task139 synthetic fixture mirrors Task137 V2 fixed expectation shape",
+                }
+            elif expectation.get("mode") == "CONDITIONAL_ON_INITIAL_STATE":
+                expectation["other_states"] = "INVALID"
+        validate_config(config)
     staged = _stage_synthetic(preflight, root, config, source_paths)
     e2e_run_root = root / "run"
     e2e_run_root.mkdir(mode=0o700)
@@ -1762,6 +1855,8 @@ def _validate_event_chain(path: Path) -> dict[str, Any]:
 
 def run_formal(index: int, commit: str, preflight_path: Path,
                e2e_path: Path) -> dict[str, Any]:
+    if RUN_NAMESPACE == "TASK139":
+        raise GateError("Task139 engineering scope does not authorize formal qualification")
     preflight = validate_preflight(preflight_path, commit)
     e2e = validate_e2e(e2e_path, preflight, preflight_path, commit)
     if index != preflight["ordered_index"]:
@@ -1914,7 +2009,9 @@ def _fixed_server_regressions(attempt_root: Path) -> dict[str, Any]:
         raise GateError("fixed-server regressions must run under Python 3.12.14")
     suites = ([REPO_ROOT / f"handoff/task{number}/tests" for number in range(126, 137)]
               + [REPO_ROOT / "handoff/task137/tests"]
-              + ([REPO_ROOT / "handoff/task138/tests"] if RUN_NAMESPACE == "TASK138" else []))
+              + ([REPO_ROOT / "handoff/task138/tests"]
+                 if RUN_NAMESPACE in {"TASK138", "TASK139"} else [])
+              + ([REPO_ROOT / "handoff/task139/tests"] if RUN_NAMESPACE == "TASK139" else []))
     log_path = attempt_root / "fixed-server-regressions.log"
     env = core.minimal_env()
     env["PYTHONPATH"] = os.pathsep.join(str(path) for path in FIXED_REGRESSION_RUNTIME_PATHS)
@@ -1965,15 +2062,19 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
         raise GateError("Task137 formal Claim or run root already exists; refusing reuse")
     config, manifests = make_config(index)
     source_identity = _task_source_identity(index, config)
-    resources = resource_snapshot(before_build=True)
+    resources = resource_snapshot(before_build=(RUN_NAMESPACE != "TASK139"))
     identity = runtime_identity()
     static_gate = verify_task137_static_gate(commit, identity)
     attempt = attempt_id(commit)
     attempt_root = STATE_ROOT / "preflight" / f"index{index}" / attempt
     attempt_root.mkdir(mode=0o700, parents=True)
     regressions = _fixed_server_regressions(attempt_root)
-    build = build_image(config, attempt_root, commit)
-    image = verify_image(config, build)
+    if RUN_NAMESPACE == "TASK139":
+        build = reuse_task138_image(config)
+        image = verify_task139_reused_image(config, build)
+    else:
+        build = build_image(config, attempt_root, commit)
+        image = verify_image(config, build)
     staged = stage_inputs(config, attempt_root)
     config_sha = sha256_file(Path(staged["paths"]["config"]))
     if config_sha != config_file_sha256(config):
@@ -2049,7 +2150,7 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
         raise GateError("Task137 pytest compatibility overlay changed")
     if source_tree_identity(Path(paths["pytest_deps"])) != staged["pytest_dependency_bundle"]["tree_sha256"]:
         raise GateError("Task137 pytest dependency bundle changed")
-    image = verify_image(config, record["build"])
+    image = _verify_preflight_image(config, record["build"])
     if image != record.get("image"):
         raise GateError("Task137 Docker image identity changed since preflight")
     probe = record.get("docker_assembly_probe", {})
@@ -2109,6 +2210,8 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     try:
+        if RUN_NAMESPACE == "TASK139" and args.command == "launch":
+            raise GateError("Task139 engineering scope disables formal qualification launch")
         if args.command == "preflight":
             result = run_preflight(args.index, args.commit)
             output = {

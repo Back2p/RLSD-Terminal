@@ -42,6 +42,61 @@ def _policy(config: Mapping[str, Any]) -> Mapping[str, Any]:
     return semantic["policy"]
 
 
+_VALID_DIRECTORY_STATES = {"ABSENT", "PRESENT_WITHOUT_REFERENCE_ARTIFACTS"}
+_VALID_PRISTINE_OUTCOMES = {"PASS", "TASK_NEGATIVE"}
+
+
+def _validate_pristine_expectation(expectation: Any) -> tuple[str, dict[str, str] | None]:
+    """Validate the frozen expectation shape and return its fixed mode or branches."""
+    if isinstance(expectation, str):
+        if expectation in _VALID_PRISTINE_OUTCOMES:
+            return expectation, None
+        raise Task137ContractError("frozen Pristine expectation string is unsupported")
+    if not isinstance(expectation, Mapping):
+        raise Task137ContractError("frozen Pristine expectation must be a string or mapping")
+
+    mode = expectation.get("mode")
+    keys = set(expectation.keys())
+    if isinstance(mode, str) and mode in _VALID_PRISTINE_OUTCOMES:
+        if (keys != {"mode", "basis"}
+                or not isinstance(expectation.get("basis"), str)
+                or not expectation["basis"].strip()):
+            raise Task137ContractError("fixed Pristine expectation requires only mode and non-empty basis")
+        return mode, None
+
+    if mode != "CONDITIONAL_ON_INITIAL_STATE":
+        raise Task137ContractError("frozen Pristine expectation mode is unsupported")
+    allowed_keys = {"mode", "branches"}
+    if "other_states" in expectation:
+        allowed_keys.add("other_states")
+        if expectation.get("other_states") != "INVALID":
+            raise Task137ContractError("conditional Pristine other_states must be INVALID")
+    if keys != allowed_keys:
+        raise Task137ContractError("conditional Pristine expectation fields are incomplete or unexpected")
+
+    branches = expectation.get("branches")
+    if not isinstance(branches, list) or len(branches) != len(_VALID_DIRECTORY_STATES):
+        raise Task137ContractError("conditional Pristine expectation must enumerate both directory states")
+    resolved: dict[str, str] = {}
+    for branch in branches:
+        if not isinstance(branch, Mapping) or set(branch.keys()) != {"condition", "outcome"}:
+            raise Task137ContractError("conditional Pristine branch fields are malformed")
+        condition = branch.get("condition")
+        if not isinstance(condition, Mapping) or set(condition.keys()) != {"policy_directory_state"}:
+            raise Task137ContractError("conditional Pristine branch condition is malformed")
+        state = condition.get("policy_directory_state")
+        outcome = branch.get("outcome")
+        if (not isinstance(state, str) or state not in _VALID_DIRECTORY_STATES
+                or not isinstance(outcome, str) or outcome not in _VALID_PRISTINE_OUTCOMES):
+            raise Task137ContractError("conditional Pristine branch contains an unknown state or outcome")
+        if state in resolved:
+            raise Task137ContractError("conditional Pristine branches contain a duplicate or conflict")
+        resolved[state] = outcome
+    if set(resolved) != _VALID_DIRECTORY_STATES:
+        raise Task137ContractError("conditional Pristine expectation omits a valid directory state")
+    return mode, resolved
+
+
 def validate_config(config: Mapping[str, Any]) -> None:
     if config.get("schema") != "TASK137_TASK_ENV_CONFIG_V1":
         raise Task137ContractError("Task137 config schema mismatch")
@@ -104,13 +159,10 @@ def validate_config(config: Mapping[str, Any]) -> None:
         if not isinstance(cases, list) or {x.get("case_id_sha256") for x in cases} != set(expected_ids):
             raise Task137ContractError("synthetic policy does not enumerate its exact testcases")
         for case in cases:
-            expectation = case.get("pristine_expectation")
-            valid_simple = isinstance(expectation, str) and expectation in {"PASS", "TASK_NEGATIVE"}
-            valid_conditional = (isinstance(expectation, Mapping)
-                                 and expectation.get("mode") == "CONDITIONAL_ON_INITIAL_STATE"
-                                 and isinstance(expectation.get("branches"), list))
-            if not (valid_simple or valid_conditional):
-                raise Task137ContractError("synthetic case expectation is invalid")
+            try:
+                _validate_pristine_expectation(case.get("pristine_expectation"))
+            except Task137ContractError as exc:
+                raise Task137ContractError("synthetic case expectation is invalid") from exc
             _digest(case.get("case_id_sha256"), "synthetic testcase")
             if not isinstance(case.get("assertion_sites"), list):
                 raise Task137ContractError("synthetic assertion inventory is missing")
@@ -246,21 +298,14 @@ def hashlib_sha256(value: str) -> str:
 
 def _expected_pristine(case: Mapping[str, Any], directory_state: str) -> str:
     expectation = case.get("pristine_expectation")
-    if expectation == "TASK_NEGATIVE":
-        return "TASK_NEGATIVE"
-    if expectation == "PASS":
-        return "PASS"
-    if not isinstance(expectation, Mapping) or expectation.get("mode") != "CONDITIONAL_ON_INITIAL_STATE":
-        raise Task137ContractError("frozen Pristine expectation is unsupported")
-    if directory_state not in {"ABSENT", "PRESENT_WITHOUT_REFERENCE_ARTIFACTS"}:
+    mode, branches = _validate_pristine_expectation(expectation)
+    if mode in _VALID_PRISTINE_OUTCOMES:
+        return mode
+    if directory_state not in _VALID_DIRECTORY_STATES:
         raise Task137ContractError("observed initial directory state is not permitted")
-    for branch in expectation.get("branches", []):
-        condition = branch.get("condition", {}) if isinstance(branch, Mapping) else {}
-        if condition.get("policy_directory_state") == directory_state:
-            outcome = branch.get("outcome")
-            if outcome in {"PASS", "TASK_NEGATIVE"}:
-                return outcome
-    raise Task137ContractError("observed initial directory state has no frozen branch")
+    if branches is None or directory_state not in branches:
+        raise Task137ContractError("observed initial directory state has no frozen branch")
+    return branches[directory_state]
 
 
 def _failure_matches(*, record: Mapping[str, Any], case: Mapping[str, Any],
