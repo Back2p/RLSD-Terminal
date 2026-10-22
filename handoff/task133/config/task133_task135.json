@@ -75,6 +75,7 @@
     ]
   },
   "reference": {
+    "path": "solution/solve.sh",
     "sha256": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
     "mode_octal": "600",
     "scope_review": "container-local /home/user process and file operations only; no network, host mount, Docker control, privilege escalation, or GPU"
