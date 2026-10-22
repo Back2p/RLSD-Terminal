@@ -1,0 +1,93 @@
+{
+  "schema": "TASK133_CANARY_149_RESULT_V1",
+  "task_id": "task_000000_d1b8653e",
+  "ordered_index": 149,
+  "prior_role": "ALTERNATE",
+  "task133_role": "ENGINEERING_CANARY",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "environment_status": "ENV_NOT_QUALIFIED",
+  "formal_run": {
+    "code_commit": "911ed661912536d0ad6008613961d4a73c3c484c",
+    "claim_id": "task133-149-20261022T094937Z-b13838aba4ff",
+    "run_root": "/mnt/data/ywj/task133_cross_task_recovery_20261022/tasks/index149-d1b8653e/run",
+    "failed_stage": "pristine",
+    "runner_exception": "GateError",
+    "runner_reason": "phase result identity/exit state is invalid: pristine",
+    "summary_created": false,
+    "retry_or_resume": false
+  },
+  "pristine": {
+    "initial_state": {
+      "status": "INITIAL_STATE_PASS",
+      "tests": 3,
+      "passed": 3,
+      "returncode": 0
+    },
+    "verifier": {
+      "expected_tests": 14,
+      "observed_tests": 14,
+      "unique_testcases": 14,
+      "identity_complete": true,
+      "passed": 4,
+      "failed": 10,
+      "errors": 0,
+      "skipped": 0,
+      "warnings": 3,
+      "pytest_returncode": 1,
+      "failure_types": {
+        "AssertionError": 2,
+        "FileNotFoundError": 8
+      },
+      "pre_registered_missing_output_pairs": 6,
+      "observed_exact_pairs_matched": 6,
+      "unregistered_missing_output_cases": [
+        "c1fe0cec25bd76e0bc2e0c371a979f564321abeaf01f939420b0d02ddea4e43f",
+        "46463da005b2ccd03963aaacbd33c2a73e63f76a1e101d95a186e636a2483dbf"
+      ],
+      "adapter_status": "INVALID_EXIT_OR_MIXED_RESULT",
+      "adapter_returncode": 2,
+      "reward": null,
+      "reward_file_written": false
+    },
+    "reference": "NOT_RUN",
+    "reset_01": "NOT_RUN",
+    "reset_02": "NOT_RUN"
+  },
+  "engineering_gates_for_formal_commit": {
+    "fixed_server_python": "3.12.14",
+    "fixed_server_regression_suites": 7,
+    "fixed_server_regression_suite_status": "PASS",
+    "docker_image_id": "sha256:9c71a719931ac1ca04b1d4d4f3080566e01b2ee16ea675b0af05df7da6bcee53",
+    "final_preflight_build_status": "IMAGE_REUSED_SAME_TASK133_RECIPE",
+    "actual_docker_probe": "PASS",
+    "synthetic_four_phase_e2e": "PASS",
+    "e2e_claim_created": false,
+    "frozen_task_tests_run_in_e2e": false,
+    "frozen_reference_run_in_e2e": false
+  },
+  "post_failure_generic_fix": {
+    "commit": "85149bbc74aca57b508ec653ae09dd26f335f3b9",
+    "change": "Permit complete Pristine suites with mixed pass/fail outcomes only when every failure is an audited task-negative; retain exact per-case/path allowlist and reject unregistered paths.",
+    "server_regression_cases": 210,
+    "server_regression_status": "PASS",
+    "task133_cases": 26,
+    "same_commit_docker_probe_and_e2e": "NOT_RUN",
+    "reason_not_run": "The consumed formal run root exists; prepare_attempt refused reuse. No guard was bypassed."
+  },
+  "evidence": {
+    "source_tree_sha256": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+    "preflight_receipt_sha256": "f90b1527691f47e0903a4b1da26213996b2a52444598f33773fcd675171e607d",
+    "docker_probe_receipt_sha256": "0f7bfda5ee3a9cceb91523f3a1f262c95d7c577f6ea5c5b59e2a0cc8a3da51ff",
+    "synthetic_e2e_receipt_sha256": "c8a3a8f4e5d9f2e30086bb5e34515c13619b94dfd4edf0cb16358663646ecadc",
+    "claim_sha256": "af2d6e0a978a3e162596d88ef01c5f99e9ab05554b33a8ad50841b0ca197aeb1c",
+    "run_started_sha256": "118f4be2f1ed6f072c66078c7bb9e19179c73d46d25581aca3055a317d79789d",
+    "failure_sha256": "d050e00f9c69533ba277d8065cc67ce4e7d4743a0a58b0b8637332c9e6c0b9b0",
+    "final_claim_sha256": "9d4da981ed8f078150ef8b9ace32f7970325dd6b056fce577f77bb7d45e39a9c",
+    "events_sha256": "c48d3b341654906c677fbf4fb7ee9dd31caf6ff849f3187c3a2531e926a9edd4",
+    "event_count": 3,
+    "event_chain_verified": true,
+    "summary_exists": false,
+    "owned_container_count_after": 0,
+    "docker_root_free_bytes_last_checked": 50949029888
+  }
+}

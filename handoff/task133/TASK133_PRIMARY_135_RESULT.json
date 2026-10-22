@@ -1,0 +1,20 @@
+{
+  "schema": "TASK133_PRIMARY_135_RESULT_V1",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "prior_role": "PRIMARY",
+  "task133_role": "PRIMARY_ENV_CANDIDATE",
+  "status": "BLOCKED_BY_CANARY_FAILURE / NOT_RUN",
+  "reason": "index149 did not produce a completed TASK133_CANARY_ENV_QUALIFIED summary; the frozen gate requires that result before index135 preflight or Claim creation.",
+  "preflight_created": false,
+  "docker_image_created_or_pulled": false,
+  "run_root_created": false,
+  "claim_created": false,
+  "run_started_created": false,
+  "verifier_executed": false,
+  "reference_executed": false,
+  "reset_executed": false,
+  "model_or_gpu_used": false,
+  "task_source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+  "evaluation_pool_status": "ENV_NOT_QUALIFIED"
+}

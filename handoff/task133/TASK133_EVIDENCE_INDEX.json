@@ -1,0 +1,66 @@
+{
+  "schema": "TASK133_EVIDENCE_INDEX_V1",
+  "branch": "codex/task133-cross-task-env-recovery-20261022",
+  "formal_runtime_commit": "911ed661912536d0ad6008613961d4a73c3c484c",
+  "post_failure_cpu_fix_commit": "85149bbc74aca57b508ec653ae09dd26f335f3b9",
+  "base_execution_commit": "6e15404c2e15bc6029378b76c0f5300a8a379879",
+  "base_delivery_commit": "ff04f77b9824b6a7108c9978315fd59094287676",
+  "server_root": "/mnt/data/ywj/task133_cross_task_recovery_20261022",
+  "index149_formal_run_root": "/mnt/data/ywj/task133_cross_task_recovery_20261022/tasks/index149-d1b8653e/run",
+  "index149": {
+    "status": "FAILED / ONE_SHOT_CONSUMED",
+    "claim_id": "task133-149-20261022T094937Z-b13838aba4ff",
+    "source_tree_sha256": "58d93694230f6317c2a2db62f8710da2c3ca0ef20ed08392d818f49152b052da",
+    "docker_image_id": "sha256:9c71a719931ac1ca04b1d4d4f3080566e01b2ee16ea675b0af05df7da6bcee53",
+    "receipts": {
+      "preflight": {
+        "path": "tasks/index149-d1b8653e/preflight/20261022T094833Z-911ed66191-362d0fa4/TASK133_PREFLIGHT.json",
+        "sha256": "f90b1527691f47e0903a4b1da26213996b2a52444598f33773fcd675171e607d"
+      },
+      "docker_probe": {
+        "path": "tasks/index149-d1b8653e/preflight/20261022T094833Z-911ed66191-362d0fa4/docker_probe/TASK133_DOCKER_PROBE.json",
+        "sha256": "0f7bfda5ee3a9cceb91523f3a1f262c95d7c577f6ea5c5b59e2a0cc8a3da51ff"
+      },
+      "synthetic_e2e": {
+        "path": "tasks/index149-d1b8653e/preflight/20261022T094833Z-911ed66191-362d0fa4/synthetic_e2e/TASK133_FULL_PIPELINE_E2E.json",
+        "sha256": "c8a3a8f4e5d9f2e30086bb5e34515c13619b94dfd4edf0cb16358663646ecadc"
+      },
+      "claim": {"path": "tasks/index149-d1b8653e/run/TASK133_ENV_QUALIFICATION_CLAIM.json", "sha256": "af2d6e0a978a3e162596d88ef01c5f99e9ab05554b33a8ad50841b0ca197aeb1c"},
+      "run_started": {"path": "tasks/index149-d1b8653e/run/TASK133_RUN_STARTED.json", "sha256": "118f4be2f1ed6f072c66078c7bb9e19179c73d46d25581aca3055a317d79789d"},
+      "failure": {"path": "tasks/index149-d1b8653e/run/TASK133_FAILURE.json", "sha256": "d050e00f9c69533ba277d8065cc67ce4e7d4743a0a58b0b8637332c9e6c0b9b0"},
+      "final_claim": {"path": "tasks/index149-d1b8653e/run/TASK133_FINAL_CLAIM.json", "sha256": "9d4da981ed8f078150ef8b9ace32f7970325dd6b056fce577f77bb7d45e39a9c"},
+      "events": {"path": "tasks/index149-d1b8653e/run/events.jsonl", "sha256": "c48d3b341654906c677fbf4fb7ee9dd31caf6ff849f3187c3a2531e926a9edd4", "count": 3, "chain_verified": true},
+      "pristine_adapter_result": {"path": "tasks/index149-d1b8653e/run/runs/pristine/evidence/verifier_adapter_result.json", "sha256": "e981d6fb9092796042c6a2884ae759198e902506078f9046c7674cd684d5490a"},
+      "pristine_junit": {"path": "tasks/index149-d1b8653e/run/runs/pristine/evidence/verifier.junit.xml", "sha256": "0acdeebed3ede1a0cdaec309c0b68b3585bfec03bce48980189209833830309d"}
+    },
+    "events": ["run_started", "phase_started:pristine", "run_failed:pristine"],
+    "summary_exists": false,
+    "reference_or_reset_started": false,
+    "owned_container_count_after": 0,
+    "docker_root_free_bytes_last_checked": 50949029888
+  },
+  "engineering_fix_85149bb": {
+    "server_checkout": "source_checkout_8",
+    "checkout_clean": true,
+    "server_python": "3.12.14",
+    "regression_log": {
+      "path": "engineering_fix_85149bb/server-regression.log",
+      "sha256": "b1655fb3c69f3f6b07cf5981a6b866b76fd4228367c695bb56ae4127da1c855e",
+      "suite_counts": {"126": 22, "127": 22, "128": 29, "129": 38, "130": 50, "131": 13, "132": 10, "133": 26},
+      "total": 210,
+      "status": "PASS"
+    },
+    "prepare_after_failure": "PRECLAIM_BLOCKED: Task133 formal run root already exists; refusing reuse",
+    "same_commit_docker_probe": "NOT_RUN",
+    "same_commit_four_phase_synthetic_e2e": "NOT_RUN",
+    "no_formal_claim_or_run_started_created": true
+  },
+  "index135": {
+    "status": "BLOCKED_BY_CANARY_FAILURE / NOT_RUN",
+    "preflight_count": 0,
+    "run_root_exists": false,
+    "claim_exists": false,
+    "run_started_exists": false
+  },
+  "sensitive_raw_verifier_outputs_in_github": false
+}
