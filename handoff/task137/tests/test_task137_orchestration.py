@@ -16,6 +16,13 @@ from task137_runner import (
 
 
 class Task137SharedOrchestrationTests(unittest.TestCase):
+    def test_fixed_server_regression_pythonpath_covers_task134_and_task136_runtimes(self):
+        paths = runner.FIXED_REGRESSION_RUNTIME_PATHS
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertIn(runner.TASK134_RUNTIME, paths)
+        self.assertIn(runner.TASK136_RUNTIME, paths)
+        self.assertTrue(all(path.is_dir() for path in paths))
+
     def test_assembly_probe_manifest_includes_every_staged_runtime_dependency(self):
         self.assertEqual(len(REQUIRED_RUNTIME_FILES), len(set(REQUIRED_RUNTIME_FILES)))
         self.assertIn("task132_verifier_contract.py", REQUIRED_RUNTIME_FILES)

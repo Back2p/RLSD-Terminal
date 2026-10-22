@@ -34,7 +34,9 @@ TASK123_MANIFEST = REPO_ROOT / "handoff/task123/TASK123_ENV_BUILD_MANIFEST.json"
 TASK130_RUNTIME = REPO_ROOT / "handoff/task130/runtime"
 TASK132_RUNTIME = REPO_ROOT / "handoff/task132/runtime"
 TASK133_RUNTIME = REPO_ROOT / "handoff/task133/runtime"
+TASK134_RUNTIME = REPO_ROOT / "handoff/task134/runtime"
 TASK135_RUNTIME = REPO_ROOT / "handoff/task135/runtime"
+TASK136_RUNTIME = REPO_ROOT / "handoff/task136/runtime"
 TASK135_CONFIG_DIR = REPO_ROOT / "handoff/task135/config"
 TASK132_PYTEST_DEPS = Path("/mnt/data/ywj/task132_f592bd63_20261022/preflight/attempt_03/pytest_deps")
 TASK137_RUNTIME = Path(__file__).resolve().parent
@@ -45,6 +47,10 @@ TASK137_POLICY = TASK137_CONFIG_DIR / "TASK137_INDEX135_SEMANTIC_POLICY_V2.json"
 TASK137_EVIDENCE = TASK137_CONFIG_DIR / "TASK137_STATIC_COVERAGE_EVIDENCE_V2.json"
 TASK137_SOURCE_RECHECK = REPO_ROOT / "handoff/task137/TASK137_SOURCE_HASH_RECHECK.json"
 TASK135_COMMIT = "7aafad4af395b6fb7c95d270f6509b43b2ce876e"
+FIXED_REGRESSION_RUNTIME_PATHS = (
+    TASK137_RUNTIME, TASK132_RUNTIME, TASK133_RUNTIME, TASK134_RUNTIME,
+    TASK135_RUNTIME, TASK136_RUNTIME, TASK130_RUNTIME,
+)
 
 sys.path.insert(0, str(TASK130_RUNTIME))
 sys.path.insert(0, str(TASK132_RUNTIME))
@@ -452,6 +458,14 @@ def runtime_identity() -> dict[str, Any]:
         "task132_verifier_contract.py": TASK132_RUNTIME / "task132_verifier_contract.py",
         "task133_runner.py": TASK133_RUNTIME / "task133_runner.py",
         "task133_contract.py": TASK133_RUNTIME / "task133_contract.py",
+        "task134_runner.py": TASK134_RUNTIME / "task134_runner.py",
+        "task134_contract.py": TASK134_RUNTIME / "task134_contract.py",
+        "task134_semantics.py": TASK134_RUNTIME / "task134_semantics.py",
+        "task134_assembly_probe.py": TASK134_RUNTIME / "task134_assembly_probe.py",
+        "task136_runner.py": TASK136_RUNTIME / "task136_runner.py",
+        "task136_contract.py": TASK136_RUNTIME / "task136_contract.py",
+        "task136_policy.py": TASK136_RUNTIME / "task136_policy.py",
+        "task136_assembly_probe.py": TASK136_RUNTIME / "task136_assembly_probe.py",
         "task133_pytest_compat_lock.json": prior.PYTEST_COMPAT_LOCK,
         "pytest_compat_exceptiongroup_wheel": prior.PYTEST_COMPAT_WHEEL_DIR / "exceptiongroup-1.3.1-py3-none-any.whl",
         "pytest_compat_typing_extensions_wheel": prior.PYTEST_COMPAT_WHEEL_DIR / "typing_extensions-4.15.0-py3-none-any.whl",
@@ -1808,9 +1822,7 @@ def _fixed_server_regressions(attempt_root: Path) -> dict[str, Any]:
               + [REPO_ROOT / "handoff/task137/tests"])
     log_path = attempt_root / "fixed-server-regressions.log"
     env = core.minimal_env()
-    env["PYTHONPATH"] = os.pathsep.join((str(TASK137_RUNTIME), str(TASK132_RUNTIME),
-                                        str(TASK133_RUNTIME), str(TASK135_RUNTIME),
-                                        str(TASK130_RUNTIME)))
+    env["PYTHONPATH"] = os.pathsep.join(str(path) for path in FIXED_REGRESSION_RUNTIME_PATHS)
     returncodes = []
     with log_path.open("xb") as log:
         for suite in suites:
