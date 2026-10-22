@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import task137_semantics as audit
+import task137_source_hash_recheck as independent_source_audit
 from task137_policy_contract import Task137PolicyError, validate_v2_lineage
 
 
@@ -178,13 +179,27 @@ def validate_task137_runtime_sources(
         if actual_pair != _assertions_as_pairs(declared.get("assertion_sites")):
             raise Task137PolicyError("initial-state assertion line/hash differs from Task135 policy")
 
+    if audit_result.get("unresolved_file_access_count") != 0:
+        raise Task137PolicyError("raw frozen tests retain an unresolved filesystem access")
+
+    # The inherited line-oriented shell analyzer cannot parse this frozen
+    # Reference's compound commands. Do not treat its partial write inventory
+    # as authoritative; re-parse the actual mounted script with the independent
+    # Task137 source checker and require exact task-output and directory sets.
+    reference_result = independent_source_audit.audit_reference(
+        reference_path, dict(policy["reference"]), initial_cwd="/home/user",
+        initial_variables={"HOME": "/home/user"},
+    )
     expected_outputs = set(policy["reference"]["created_file_path_sha256"])
     expected_dirs = set(policy["reference"]["created_directory_path_sha256"])
-    observed_outputs = set(audit_result["reference_output_path_sha256"])
-    if observed_outputs != expected_outputs | expected_dirs:
-        raise Task137PolicyError("raw Reference write inventory differs from Task137 V2 policy")
-    if audit_result.get("coverage_status") != "STATIC_COVERAGE_COMPLETE":
-        raise Task137PolicyError("raw frozen source retains an unresolved static access")
+    if (reference_result.get("source_sha256") != policy["reference"]["sha256"]
+            or set(reference_result.get("file_write_path_sha256", [])) != expected_outputs
+            or set(reference_result.get("directory_write_path_sha256", [])) != expected_dirs
+            or reference_result.get("file_write_inventory_match") is not True
+            or reference_result.get("directory_write_inventory_match") is not True
+            or reference_result.get("task_output_inventory_match") is not True
+            or reference_result.get("unresolved_count") != 0):
+        raise Task137PolicyError("independent raw Reference task-output inventory differs from Task137 V2 policy")
 
     bindings = runtime_path_bindings(verifier_path, policy)
     if declared_path_bindings is not None and dict(declared_path_bindings) != bindings:
@@ -199,6 +214,10 @@ def validate_task137_runtime_sources(
         "verifier_case_count": len(declared_cases),
         "initial_state_case_count": len(initial_cases),
         "assertion_site_count": sum(len(sites) for sites in actual_sites.values()),
+        "reference_task_output_files": len(expected_outputs),
+        "reference_task_output_directories": len(expected_dirs),
+        "reference_independent_parser_status": "PASS",
+        "inherited_line_parser_unresolved_count": len(audit_result.get("unresolved_reference_writes", [])),
         "runtime_path_binding_sha256": hashlib.sha256(
             str(sorted(bindings.items())).encode("utf-8")
         ).hexdigest(),

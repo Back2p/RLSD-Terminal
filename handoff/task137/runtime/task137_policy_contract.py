@@ -179,6 +179,16 @@ def validate_v2_lineage(
             or _count(semantic_evidence, NEW_PATH_SHA256) != 5):
         raise Task137PolicyError("V2 semantic payload path-hash occurrence inventory is invalid")
 
+    reference_source = source_recheck.get("reference", {})
+    expected_reference_files = set(policy_v2["reference"].get("created_file_path_sha256", []))
+    expected_reference_dirs = set(policy_v2["reference"].get("created_directory_path_sha256", []))
+    if (not expected_reference_files or not expected_reference_dirs
+            or set(reference_source.get("file_write_path_sha256", [])) != expected_reference_files
+            or set(reference_source.get("directory_write_path_sha256", [])) != expected_reference_dirs
+            or reference_source.get("file_write_inventory_match") is not True
+            or reference_source.get("directory_write_inventory_match") is not True):
+        raise Task137PolicyError("independent source recheck does not bind the complete Reference task-output inventory")
+
     verifier_cases_v1 = {item["case_id_sha256"]: item for item in policy_v1["verifier"]["cases"]}
     verifier_cases_v2 = {item["case_id_sha256"]: item for item in policy_v2["verifier"]["cases"]}
     initial_cases_v1 = {item["case_id_sha256"]: item for item in policy_v1["initial_state"]["cases"]}

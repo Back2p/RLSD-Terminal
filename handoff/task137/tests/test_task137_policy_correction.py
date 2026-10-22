@@ -93,6 +93,11 @@ class Task137PolicyCorrectionTests(unittest.TestCase):
         with self.assertRaises(Task137PolicyError):
             validate_v2_lineage(**self.inputs)
 
+    def test_incomplete_reference_output_inventory_is_rejected(self):
+        self.inputs["source_recheck"]["reference"]["file_write_path_sha256"].pop()
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
     def test_auxiliary_reference_inventory_is_not_misrepresented_as_reaudited(self):
         self.assertFalse(self.inputs["source_recheck"]["reference"]["all_redirects_classified"])
         self.assertEqual(

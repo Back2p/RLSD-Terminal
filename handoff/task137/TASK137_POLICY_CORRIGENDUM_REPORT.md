@@ -36,5 +36,5 @@ V1 文件仍以原路径副本和原 SHA 绑定，不覆盖、不改写。生产
 - 目标：`task_000000_77c55706`，冻结 index135 PRIMARY。
 - Task136：`PRECLAIM_BLOCKED` 保持原状，未消费正式 Claim。
 - Task137：使用独立代码、状态目录、策略 V2、Claim 和结果命名空间。
-- 本地 Python 3.14.6 已通过 Task137 42 项 CPU 合同测试，策略 V2 生成器可重现且拒绝覆盖非同内容产物；固定服务器回归和真实 Docker 门禁仍待执行。
+- 本地 Python 3.14.6 已通过 Task137 43 项 CPU 合同测试，包含 Reference 输出清单完整性和动态路径拒绝；策略 V2 生成器可重现且拒绝覆盖非同内容产物。固定服务器回归和真实 Docker 门禁仍待执行。
 - 尚未创建 Task137 正式 Claim，未启动冻结 Verifier、Reference、GPU、模型或评估。
