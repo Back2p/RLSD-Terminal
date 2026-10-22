@@ -336,7 +336,7 @@ def _make_task141_config(index: int, frozen: dict[str, Any]) -> tuple[dict[str, 
     if observed_tree != expected_tree or source_info.get("source_tree_match") is not True:
         raise GateError("current index133 source tree differs from Task122 frozen identity")
     expected_file_sha = {
-        "task.json": source_info.get("task_json_sha256"),
+        "environment/task.json": source_info.get("task_json_sha256"),
         "task.toml": source_info.get("task_toml_sha256"),
         "instruction.md": source_info.get("instruction_md_sha256"),
         "tests/test_final_state.py": frozen.get("verifier", {}).get("sha256"),
