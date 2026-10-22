@@ -52,10 +52,14 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[object]):
     if excinfo is not None:
         for entry in excinfo.traceback:
             code = entry.frame.code
+            filename = getattr(code, "path", None)
+            function = getattr(code, "name", None)
+            if filename is None or not isinstance(function, str) or not function:
+                raise RuntimeError("pytest traceback frame lacks stable path/name metadata")
             frames.append({
-                "filename": Path(code.co_filename).as_posix(),
+                "filename": Path(str(filename)).as_posix(),
                 "lineno": int(entry.lineno),
-                "function": code.co_name,
+                "function": function,
             })
     identity = _case_identity(item)
     _append_record({
