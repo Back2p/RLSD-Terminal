@@ -945,10 +945,11 @@ def validate_stage(
         verifier_kwargs = {}
         if synthetic_case is not None:
             verifier_kwargs["synthetic_case"] = synthetic_case
+        if identity_namespace != "TASK130":
+            verifier_kwargs["identity_namespace"] = identity_namespace
         verifier = validate_structured_verifier(
             evidence, logs,
             contract, phase=phase, expected="VALID_NEGATIVE", reward="0",
-            identity_namespace=identity_namespace,
             **verifier_kwargs,
         )
         snapshot, snapshot_file_sha = _load_normalized_snapshot(evidence, phase)
@@ -982,10 +983,11 @@ def validate_stage(
         verifier_kwargs = {}
         if synthetic_case is not None:
             verifier_kwargs["synthetic_case"] = synthetic_case
+        if identity_namespace != "TASK130":
+            verifier_kwargs["identity_namespace"] = identity_namespace
         verifier = validate_structured_verifier(
             evidence, logs,
             contract, phase=phase, expected="VALID_POSITIVE", reward="1",
-            identity_namespace=identity_namespace,
             **verifier_kwargs,
         )
         snapshot, snapshot_file_sha = _load_normalized_snapshot(evidence, phase)
