@@ -558,7 +558,7 @@ def synthetic_container_argv(
     fault: str = "none",
 ) -> list[str]:
     """Use the production mount/resource builder for synthetic-only E2E cases."""
-    if not re.fullmatch(r"task130-e2e-[a-z0-9-]{1,40}", name):
+    if not re.fullmatch(r"task130-e2e-[a-z0-9-]{1,64}", name):
         raise GateError("synthetic container name is outside the Task130 namespace")
     if phase not in {"pristine", "reference"}:
         raise GateError("synthetic verifier phase must be pristine or reference")

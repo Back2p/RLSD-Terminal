@@ -255,6 +255,19 @@ class Task130RunnerContracts(unittest.TestCase):
                     root / "evidence", root / "logs", phase="engineering",
                 )
 
+    def test_synthetic_container_name_accepts_longest_registered_scenario(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("runtime", "tests", "evidence", "logs"):
+                (root / name).mkdir()
+            prepare_deps(root)
+            argv = runner.synthetic_container_argv(
+                "task130-e2e-mixed-assertion-and-expected-missing-output",
+                root / "runtime", root / "tests", root / "evidence", root / "logs",
+                phase="pristine",
+            )
+            self.assertIn("--name", argv)
+
     def test_structured_result_is_rechecked_before_reward_acceptance(self):
         source = (RUNTIME / "task130_runner.py").read_text(encoding="utf-8")
         validator = source[source.index("def validate_structured_verifier("):source.index("def run_cpu_tests(")]
