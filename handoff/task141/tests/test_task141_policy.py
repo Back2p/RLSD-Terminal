@@ -282,6 +282,9 @@ class Task141PolicyStructureTests(unittest.TestCase):
                 runtime_python=(3, 12), allow_python310_ast_dump_variance=False,
             )
 
+    def test_policy_runtime_version_guard_has_runtime_metadata(self):
+        self.assertEqual(tuple(task141_policy.sys.version_info[:2]), sys.version_info[:2])
+
     def test_formal_task141_identity_does_not_fall_through_to_index135(self):
         _, _, config = make_policy_fixture()
         config.update({
