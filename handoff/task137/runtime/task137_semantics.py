@@ -489,7 +489,7 @@ def _audit_python_path_inventory(path: Path) -> dict[str, Any]:
     }
 
 
-def audit_test_semantics(test_file: Path, solution_file: Path,
+def audit_test_semantics(test_file: Path, solution_file: Path | None,
                          initial_state_file: Path | None = None) -> dict[str, Any]:
     source = test_file.read_text(encoding="utf-8")
     tree = ast.parse(source, filename=test_file.name)
@@ -560,21 +560,31 @@ def audit_test_semantics(test_file: Path, solution_file: Path,
             "observed_path_sha256": sorted({item["path_sha256"] for item in accesses}),
             "unresolved_file_accesses": unresolved,
         })
-    write_report = audit_reference_writes(solution_file)
-    produced_paths = sorted({item["path_sha256"] for item in write_report["writes"]})
+    write_report = audit_reference_writes(solution_file) if solution_file is not None else None
+    produced_paths = (sorted({item["path_sha256"] for item in write_report["writes"]})
+                      if write_report is not None else [])
     unresolved = [item for case in cases for item in case["unresolved_file_accesses"]]
+    unresolved_reference = write_report["unresolved"] if write_report is not None else None
+    reference_complete = write_report is not None
     return {
         "schema": "TASK137_STATIC_SEMANTIC_AUDIT_V1",
         "verifier_sha256": hashlib.sha256(test_file.read_bytes()).hexdigest(),
-        "reference_sha256": hashlib.sha256(solution_file.read_bytes()).hexdigest(),
+        "reference_sha256": (hashlib.sha256(solution_file.read_bytes()).hexdigest()
+                             if solution_file is not None else None),
+        "reference_audit_status": "COMPLETE" if reference_complete else "NOT_MOUNTED_BY_DESIGN",
         "case_count": len(cases),
         "case_id_sha256": [item["case_id_sha256"] for item in cases],
         "cases": cases,
-        "reference_writes": write_report["writes"],
+        "reference_writes": write_report["writes"] if write_report is not None else None,
         "reference_output_path_sha256": produced_paths,
-        "unresolved_reference_writes": write_report["unresolved"],
+        "unresolved_reference_writes": unresolved_reference,
         "unresolved_file_access_count": len(unresolved),
-        "coverage_status": "STATIC_COVERAGE_COMPLETE" if not unresolved and not write_report["unresolved"] else "STATIC_COVERAGE_UNRESOLVED",
+        "coverage_status": (
+            "STATIC_COVERAGE_COMPLETE" if reference_complete and not unresolved and not unresolved_reference else
+            "STATIC_VERIFIER_ACCESS_COMPLETE_REFERENCE_NOT_MOUNTED"
+            if not reference_complete and not unresolved else
+            "STATIC_COVERAGE_UNRESOLVED"
+        ),
         "initial_state_path_inventory": (
             _audit_python_path_inventory(initial_state_file) if initial_state_file else None
         ),

@@ -28,7 +28,14 @@ import uuid
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-STATE_ROOT = Path("/mnt/data/ywj/task137_cross_task_env_recovery_20261022")
+RUN_NAMESPACE = os.environ.get("RLSD_TASK_QUALIFICATION_NAMESPACE", "TASK137")
+if RUN_NAMESPACE not in {"TASK137", "TASK138"}:
+    raise RuntimeError("unsupported qualification-run namespace")
+RUN_SLUG = RUN_NAMESPACE.lower()
+STATE_ROOT = Path(
+    "/mnt/data/ywj/task138_index135_primary_20261023" if RUN_NAMESPACE == "TASK138"
+    else "/mnt/data/ywj/task137_cross_task_env_recovery_20261022"
+)
 TASK122_MANIFEST = REPO_ROOT / "handoff/task122/TASK122_FROZEN_EVAL_MANIFEST.json"
 TASK123_MANIFEST = REPO_ROOT / "handoff/task123/TASK123_ENV_BUILD_MANIFEST.json"
 TASK130_RUNTIME = REPO_ROOT / "handoff/task130/runtime"
@@ -40,6 +47,7 @@ TASK136_RUNTIME = REPO_ROOT / "handoff/task136/runtime"
 TASK135_CONFIG_DIR = REPO_ROOT / "handoff/task135/config"
 TASK132_PYTEST_DEPS = Path("/mnt/data/ywj/task132_f592bd63_20261022/preflight/attempt_03/pytest_deps")
 TASK137_RUNTIME = Path(__file__).resolve().parent
+TASK138_RUNTIME = REPO_ROOT / "handoff/task138/runtime"
 TASK137_CONFIG_DIR = REPO_ROOT / "handoff/task137/config"
 TASK135_POLICY = TASK137_CONFIG_DIR / "TASK135_INDEX135_FROZEN_POLICY.json"
 TASK135_EVIDENCE = TASK137_CONFIG_DIR / "TASK135_STATIC_COVERAGE_EVIDENCE.json"
@@ -86,8 +94,8 @@ TASKS = {
 }
 BASE_DIGEST = prior.BASE_DIGEST
 BASE_REFERENCE = prior.BASE_REFERENCE
-DOCKER_OWNER_LABEL = "org.rlsd.task137.owner"
-DOCKER_INDEX_LABEL = "org.rlsd.task137.index"
+DOCKER_OWNER_LABEL = f"org.rlsd.{RUN_SLUG}.owner"
+DOCKER_INDEX_LABEL = f"org.rlsd.{RUN_SLUG}.index"
 MIN_DOCKER_FREE = 40 * 1024**3
 WARN_DOCKER_FREE = 44 * 1024**3
 BUILD_GROWTH_STOP = int(2.25 * 1024**3)
@@ -428,7 +436,7 @@ def task_run_dir(index: int) -> Path:
 
 
 def claim_path(index: int) -> Path:
-    return task_state_dir(index) / "TASK137_QUALIFICATION_CLAIM.json"
+    return task_state_dir(index) / f"{RUN_NAMESPACE}_QUALIFICATION_CLAIM.json"
 
 
 def attempt_id(code_commit: str) -> str:
@@ -472,6 +480,8 @@ def runtime_identity() -> dict[str, Any]:
         "task122_manifest": TASK122_MANIFEST,
         "task123_manifest": TASK123_MANIFEST,
     }
+    if RUN_NAMESPACE == "TASK138":
+        paths["task138_runner.py"] = TASK138_RUNTIME / "task138_runner.py"
     if any(not path.is_file() for path in paths.values()):
         raise GateError("a Task137 runtime dependency is missing")
     observed = {name: sha256_file(path) for name, path in sorted(paths.items())}
@@ -674,15 +684,15 @@ def derive_recipe(config: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     if "org.rlsd.task133." not in text:
         raise GateError("Task133-derived recipe labels were not found; refusing a blind rewrite")
     text = use_bundled_docker_frontend(text)
-    text = text.replace("org.rlsd.task133.", "org.rlsd.task137.")
+    text = text.replace("org.rlsd.task133.", f"org.rlsd.{RUN_SLUG}.")
     recipe = dict(recipe)
-    recipe["schema"] = "TASK137_DERIVED_DOCKER_RECIPE_V1"
+    recipe["schema"] = f"{RUN_NAMESPACE}_DERIVED_DOCKER_RECIPE_V1"
     recipe["frontend_resolution"] = "Docker daemon bundled default frontend; no external syntax image fetch"
     recipe["derived_recipe_sha256"] = sha256_bytes(text.encode("utf-8"))
     recipe["task_id"] = config["task_id"]
     recipe["ordered_index"] = config["ordered_index"]
-    if "org.rlsd.task133." in text or "org.rlsd.task137." not in text:
-        raise GateError("Task137 Docker recipe namespace migration failed")
+    if "org.rlsd.task133." in text or f"org.rlsd.{RUN_SLUG}." not in text:
+        raise GateError("Docker recipe namespace migration failed")
     return text, recipe
 
 
@@ -693,7 +703,7 @@ def image_tag(config: dict[str, Any], recipe: dict[str, Any], commit: str) -> st
     recipe_sha = recipe.get("derived_recipe_sha256")
     if not isinstance(recipe_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", recipe_sha):
         raise GateError("Task137 image tag requires a validated recipe digest")
-    return (f"rlsd-task137/index{config['ordered_index']}-{task_suffix}:"
+    return (f"rlsd-{RUN_SLUG}/index{config['ordered_index']}-{task_suffix}:"
             f"{recipe_sha[:12]}-{commit[:12]}")
 
 
@@ -716,14 +726,14 @@ def build_image(config: dict[str, Any], attempt_root: Path, commit: str) -> dict
         raise GateError("cannot establish that Task137 image tag is unused")
     root = Path(before["docker_root"])
     log_path, disk_path = attempt_root / "docker-build.log", attempt_root / "docker-build-disk.tsv"
-    owner = f"task137-index{config['ordered_index']}-{uuid.uuid4().hex[:12]}"
+    owner = f"{RUN_SLUG}-index{config['ordered_index']}-{uuid.uuid4().hex[:12]}"
     command = ["docker", "build", "--progress=plain", "--pull=false", "--network=default",
                "--tag", tag, "--label", f"{DOCKER_OWNER_LABEL}={owner}",
                "--label", f"{DOCKER_INDEX_LABEL}={config['ordered_index']}",
-               "--label", f"org.rlsd.task137.task-id={config['task_id']}",
-               "--label", f"org.rlsd.task137.recipe-sha256={recipe['derived_recipe_sha256']}",
-               "--label", f"org.rlsd.task137.source-tree-sha256={config['source']['tree_sha256']}",
-               "--label", f"org.rlsd.task137.code-commit={commit}",
+               "--label", f"org.rlsd.{RUN_SLUG}.task-id={config['task_id']}",
+               "--label", f"org.rlsd.{RUN_SLUG}.recipe-sha256={recipe['derived_recipe_sha256']}",
+               "--label", f"org.rlsd.{RUN_SLUG}.source-tree-sha256={config['source']['tree_sha256']}",
+               "--label", f"org.rlsd.{RUN_SLUG}.code-commit={commit}",
                "--file", str(dockerfile), str(context)]
     baseline = before["docker_root_free_bytes"]
     with log_path.open("xb") as log, disk_path.open("x", encoding="utf-8") as disk:
@@ -777,7 +787,7 @@ def build_image(config: dict[str, Any], attempt_root: Path, commit: str) -> dict
         raise GateError("Task137 post-build disk budget verification failed")
     observed = core.docker_output([
         "docker", "image", "inspect", tag, "--format",
-        '{{.Id}}|{{.Os}}|{{.Architecture}}|{{.Size}}|{{index .Config.Labels "org.rlsd.task137.task-id"}}|{{index .Config.Labels "org.rlsd.task137.recipe-sha256"}}|{{index .Config.Labels "org.rlsd.task137.source-tree-sha256"}}|{{index .Config.Labels "org.rlsd.task137.code-commit"}}',
+        '{{.Id}}|{{.Os}}|{{.Architecture}}|{{.Size}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.task-id"}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.recipe-sha256"}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.source-tree-sha256"}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.code-commit"}}',
     ]).split("|")
     expected = ["linux", "amd64", config["task_id"], recipe["derived_recipe_sha256"],
                 config["source"]["tree_sha256"], commit]
@@ -800,7 +810,7 @@ def build_image(config: dict[str, Any], attempt_root: Path, commit: str) -> dict
 def verify_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
     observed = core.docker_output([
         "docker", "image", "inspect", build["image_id"], "--format",
-        '{{.Id}}|{{.Os}}|{{.Architecture}}|{{.Size}}|{{index .Config.Labels "org.rlsd.task137.task-id"}}|{{index .Config.Labels "org.rlsd.task137.recipe-sha256"}}|{{index .Config.Labels "org.rlsd.task137.source-tree-sha256"}}|{{index .Config.Labels "org.rlsd.task137.code-commit"}}',
+        '{{.Id}}|{{.Os}}|{{.Architecture}}|{{.Size}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.task-id"}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.recipe-sha256"}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.source-tree-sha256"}}|{{index .Config.Labels "org.rlsd.' + RUN_SLUG + '.code-commit"}}',
     ]).split("|")
     expected = (build["image_id"], "linux", "amd64", config["task_id"],
                 build["recipe"]["derived_recipe_sha256"], config["source"]["tree_sha256"],
@@ -915,9 +925,9 @@ def _container_mount_args(paths: dict[str, str], evidence: Path, logs: Path,
 
 
 def _docker_name(index: int, owner: str, suffix: str) -> str:
-    name = f"task137-i{index}-{owner[-8:]}-{suffix}"
-    if not re.fullmatch(r"task137-i\d+-[a-f0-9]{8}-[a-z0-9-]{1,48}", name) or len(name) > 127:
-        raise GateError("Task137 container name is outside its isolated namespace")
+    name = f"{RUN_SLUG}-i{index}-{owner[-8:]}-{suffix}"
+    if not re.fullmatch(rf"{RUN_SLUG}-i\d+-[a-f0-9]{{8}}-[a-z0-9-]{{1,48}}", name) or len(name) > 127:
+        raise GateError("container name is outside its isolated run namespace")
     result = subprocess.run(["docker", "ps", "-aq", "--filter", f"name=^{name}$"],
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, text=True, check=False, env=core.minimal_env())
@@ -928,12 +938,23 @@ def _docker_name(index: int, owner: str, suffix: str) -> str:
 
 def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, str],
                     evidence: Path, logs: Path, phase: str, owner: str,
-                    readonly_probe: bool = False) -> tuple[list[str], str]:
+                    readonly_probe: bool = False,
+                    source_check_only: bool = False) -> tuple[list[str], str]:
     index = int(config["ordered_index"])
-    if readonly_probe:
+    if readonly_probe and source_check_only:
+        raise GateError("a Docker command cannot combine assembly and source-check probe modes")
+    if source_check_only:
+        if phase not in {"pristine", "reference"}:
+            raise GateError("production source-check probe only supports Pristine or Reference")
+        suffix = f"source-{phase}"
+        entry = ["-lc", "exec python3 -S /task137/task137_verifier_adapter.py "
+                 f"--phase {phase} --source-check-only --test-file /tests/test_final_state.py "
+                 "--config /task137/task_config.json"]
+        reference = phase == "reference"
+    elif readonly_probe:
         suffix = "assembly-probe"
         entry = ["-lc", "exec python3 -S /task137/task137_assembly_probe.py"]
-        reference = True
+        reference = False
     else:
         if phase not in PHASE_SEQUENCE:
             raise GateError("unsupported Task137 phase")
@@ -945,8 +966,8 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         "docker", "run", "--rm", "--pull=never", "--name", name,
         "--label", f"{DOCKER_OWNER_LABEL}={owner}",
         "--label", f"{DOCKER_INDEX_LABEL}={index}",
-        "--label", f"org.rlsd.task137.phase={'probe' if readonly_probe else phase}",
-        "--label", f"org.rlsd.task137.task-id={config['task_id']}",
+        "--label", f"org.rlsd.{RUN_SLUG}.phase={'probe' if readonly_probe else phase}",
+        "--label", f"org.rlsd.{RUN_SLUG}.task-id={config['task_id']}",
         "--cpus=1", "--memory=2g", "--pids-limit=256", "--network=none",
         "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE", "--security-opt=no-new-privileges",
         "--user", f"{config['container_identity']['uid']}:{config['container_identity']['gid']}",
@@ -958,7 +979,7 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
     ]
     argv.extend(_container_mount_args(paths, evidence, logs, include_reference=reference))
     argv.extend(["--workdir", "/home/user"])
-    if readonly_probe:
+    if readonly_probe or source_check_only:
         argv.extend(["--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m"])
     argv.extend(["--entrypoint", "/bin/bash", image_id, *entry])
     return argv, name
@@ -1177,7 +1198,7 @@ def run_assembly_probe(preflight: dict[str, Any], commit: str) -> dict[str, Any]
     probe_root.mkdir(mode=0o700)
     evidence, logs = probe_root / "evidence", probe_root / "logs"
     evidence.mkdir(mode=0o700); logs.mkdir(mode=0o700)
-    owner = f"task137-index{preflight['ordered_index']}-{preflight['attempt_id']}"
+    owner = f"{RUN_SLUG}-index{preflight['ordered_index']}-{preflight['attempt_id']}"
     argv, name = _docker_command(config=preflight["config"], image_id=preflight["image"]["image_id"],
                                  paths=preflight["staged_inputs"]["paths"], evidence=evidence,
                                  logs=logs, phase="probe", owner=owner, readonly_probe=True)
@@ -1208,6 +1229,60 @@ def run_assembly_probe(preflight: dict[str, Any], commit: str) -> dict[str, Any]
         raise GateError("Task137 assembly probe left an owned container")
     return {"schema": "TASK137_REAL_DOCKER_PROBE_V1", "status": "PASS",
             "code_commit": commit, "probe_receipt": output, "container_removed": True,
+            "container_name": name, "container_result": result,
+            "docker_root_free_after_bytes": core.free_space_bytes(root)}
+
+
+def run_production_source_probe(preflight: dict[str, Any], commit: str,
+                                phase: str) -> dict[str, Any]:
+    """Run the actual adapter's source-only gate with its production mounts."""
+    if phase not in {"pristine", "reference"}:
+        raise GateError("unsupported production source-check phase")
+    probe_root = Path(preflight["receipt_path"]).parent / f"production_{phase}_source_probe"
+    probe_root.mkdir(mode=0o700)
+    evidence, logs = probe_root / "evidence", probe_root / "logs"
+    evidence.mkdir(mode=0o700); logs.mkdir(mode=0o700)
+    owner = f"{RUN_SLUG}-index{preflight['ordered_index']}-{preflight['attempt_id']}-{phase}"
+    argv, name = _docker_command(
+        config=preflight["config"], image_id=preflight["image"]["image_id"],
+        paths=preflight["staged_inputs"]["paths"], evidence=evidence, logs=logs,
+        phase=phase, owner=owner, source_check_only=True,
+    )
+    ref_targets = [arg for arg in argv if "dst=/task137-reference" in arg]
+    if (phase == "pristine" and ref_targets) or (phase == "reference" and not ref_targets):
+        raise GateError("production source probe mounts violate the phase-specific Reference contract")
+    root = Path(preflight["resources"]["docker_root"])
+    result = run_owned_container(
+        argv, root=root, phase=f"source-check-{phase}", name=name, owner=owner,
+        log_path=logs / "docker-source-check.log", disk_path=logs / "docker-source-check-disk.tsv",
+        timeout_seconds=PROBE_TIMEOUT,
+    )
+    lines = (logs / "docker-source-check.log").read_text(encoding="utf-8", errors="replace").splitlines()
+    receipt = None
+    for line in reversed(lines):
+        try:
+            candidate = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if candidate.get("schema") == "TASK137_PRODUCTION_SOURCE_CHECK_V1":
+            receipt = candidate
+            break
+    expected_mount = phase == "reference"
+    if (result["returncode"] != 0 or result["stop_reason"] is not None
+            or not isinstance(receipt, dict) or receipt.get("status") != "PASS"
+            or receipt.get("phase") != phase or receipt.get("pytest_executed") is not False
+            or receipt.get("reference_executed") is not False
+            or receipt.get("mount_contract", {}).get("reference_mounted") is not expected_mount
+            or receipt.get("mount_contract", {}).get("reference_script_read") is not expected_mount
+            or receipt.get("source_contract", {}).get("status") != "PASS"
+            or receipt.get("source_contract", {}).get("reference_source_read") is not expected_mount):
+        raise GateError(f"actual production {phase} source-check probe failed")
+    leftovers = core.docker_output(["docker", "ps", "-aq", "--filter", f"label={DOCKER_OWNER_LABEL}={owner}"])
+    if leftovers:
+        raise GateError(f"production {phase} source-check probe left an owned container")
+    return {"schema": "TASK137_PRODUCTION_SOURCE_PROBE_V1", "status": "PASS",
+            "phase": phase, "code_commit": commit, "mount_args_include_reference": bool(ref_targets),
+            "probe_receipt": receipt, "container_removed": True,
             "container_name": name, "container_result": result,
             "docker_root_free_after_bytes": core.free_space_bytes(root)}
 
@@ -1430,7 +1505,8 @@ def _execute_pipeline(*, config: dict[str, Any], image: dict[str, Any], paths: d
             "docker_root": str(docker_root), "config_sha256": config_sha}
 
 
-def _make_summary(pipeline: dict[str, Any], metadata: dict[str, Any], *, synthetic: bool) -> dict[str, Any]:
+def _make_summary(pipeline: dict[str, Any], metadata: dict[str, Any], *, synthetic: bool,
+                  namespace: str = RUN_NAMESPACE) -> dict[str, Any]:
     if pipeline.get("pipeline_status") != "ALL_FOUR_PHASES_VALIDATED":
         raise GateError("Task137 refuses to summarize an incomplete four-phase run")
     phase_results = pipeline.get("phase_results")
@@ -1454,8 +1530,8 @@ def _make_summary(pipeline: dict[str, Any], metadata: dict[str, Any], *, synthet
     if reserved & set(metadata):
         raise GateError("Task137 summary metadata cannot override contract fields")
     summary = {
-        "schema": "TASK137_SYNTHETIC_SUMMARY_V1" if synthetic else "TASK137_PRIMARY_ENV_RESULT_V1",
-        "status": "TASK137_SYNTHETIC_ENGINEERING_PASS" if synthetic else "TASK137_PRIMARY_ENV_QUALIFIED",
+        "schema": f"{namespace}_SYNTHETIC_SUMMARY_V1" if synthetic else f"{namespace}_PRIMARY_ENV_RESULT_V1",
+        "status": f"{namespace}_SYNTHETIC_ENGINEERING_PASS" if synthetic else f"{namespace}_PRIMARY_ENV_QUALIFIED",
         "synthetic_only": synthetic, "formal_claim_created": not synthetic,
         "run_started_created": not synthetic,
         "phase_sequence": list(PHASE_SEQUENCE), "phase_results": phase_results,
@@ -1463,14 +1539,16 @@ def _make_summary(pipeline: dict[str, Any], metadata: dict[str, Any], *, synthet
                   "snapshot_sha256": hashes, "independent_fresh_instances": 2},
         **metadata,
     }
-    _validate_summary(summary)
+    _validate_summary(summary, namespace=namespace)
     return summary
 
 
-def _validate_summary(summary: dict[str, Any]) -> dict[str, Any]:
-    synthetic = summary.get("schema") == "TASK137_SYNTHETIC_SUMMARY_V1"
-    expected_status = "TASK137_SYNTHETIC_ENGINEERING_PASS" if synthetic else "TASK137_PRIMARY_ENV_QUALIFIED"
+def _validate_summary(summary: dict[str, Any], *, namespace: str = RUN_NAMESPACE) -> dict[str, Any]:
+    synthetic = summary.get("schema") == f"{namespace}_SYNTHETIC_SUMMARY_V1"
+    expected_schema = f"{namespace}_SYNTHETIC_SUMMARY_V1" if synthetic else f"{namespace}_PRIMARY_ENV_RESULT_V1"
+    expected_status = f"{namespace}_SYNTHETIC_ENGINEERING_PASS" if synthetic else f"{namespace}_PRIMARY_ENV_QUALIFIED"
     if (summary.get("status") != expected_status
+            or summary.get("schema") != expected_schema
             or summary.get("synthetic_only") is not synthetic
             or summary.get("formal_claim_created") is not (not synthetic)
             or summary.get("run_started_created") is not (not synthetic)):
@@ -1559,7 +1637,7 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
     e2e_run_root = root / "run"
     e2e_run_root.mkdir(mode=0o700)
     events_path = root / "events.jsonl"
-    owner = f"task137-e2e-{uuid.uuid4().hex[:12]}"
+    owner = f"{RUN_SLUG}-e2e-{uuid.uuid4().hex[:12]}"
     identity = runtime_identity()
     pipeline_result = _execute_pipeline(
         config=config, image=preflight["image"], paths=staged["paths"],
@@ -1586,14 +1664,15 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
                   "frozen_task_verifier_executed": False, "frozen_reference_executed": False,
                   "synthetic_pytest_and_reference_executed": True, "gpu": False, "model": False},
     }, synthetic=True)
-    summary_path = root / "TASK137_SYNTHETIC_SUMMARY.json"
+    summary_path = root / f"{RUN_NAMESPACE}_SYNTHETIC_SUMMARY.json"
     write_json_exclusive(summary_path, summary)
     observed_summary = _read_json(summary_path, "Task137 synthetic summary cannot be read back")
     _validate_summary(observed_summary)
     if observed_summary != summary:
         raise GateError("Task137 synthetic summary changed after serialization")
     result = {
-        "schema": "TASK137_ENGINEERING_E2E_V1", "status": "TASK137_ENGINEERING_E2E_PASS",
+        "schema": f"{RUN_NAMESPACE}_ENGINEERING_E2E_V1",
+        "status": f"{RUN_NAMESPACE}_ENGINEERING_E2E_PASS",
         "task_id": preflight["task_id"], "ordered_index": preflight["ordered_index"],
         "code_commit": commit, "preflight_sha256": sha256_file(preflight_path),
         "host_runtime_identity": identity, "formal_config_sha256": preflight["config_sha256"],
@@ -1614,7 +1693,7 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
                   "synthetic_docker_pytest_and_reference_executed": True,
                   "gpu": False, "model": False, "evaluation": False},
     }
-    result_path = root / "TASK137_ENGINEERING_E2E_RESULT.json"
+    result_path = root / f"{RUN_NAMESPACE}_ENGINEERING_E2E_RESULT.json"
     write_json_exclusive(result_path, result)
     result["receipt_path"] = str(result_path)
     result["receipt_sha256"] = sha256_file(result_path)
@@ -1624,8 +1703,8 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
 def validate_e2e(path: Path, preflight: dict[str, Any], preflight_path: Path,
                  commit: str) -> dict[str, Any]:
     result = _read_json(path, "Task137 synthetic Docker E2E receipt is missing or invalid")
-    if (result.get("schema") != "TASK137_ENGINEERING_E2E_V1"
-            or result.get("status") != "TASK137_ENGINEERING_E2E_PASS"
+    if (result.get("schema") != f"{RUN_NAMESPACE}_ENGINEERING_E2E_V1"
+            or result.get("status") != f"{RUN_NAMESPACE}_ENGINEERING_E2E_PASS"
             or result.get("code_commit") != commit
             or result.get("task_id") != preflight["task_id"]
             or result.get("ordered_index") != preflight["ordered_index"]
@@ -1641,7 +1720,7 @@ def validate_e2e(path: Path, preflight: dict[str, Any], preflight_path: Path,
         raise GateError("Task137 synthetic E2E phase statuses are incomplete")
     if result.get("scope", {}).get("formal_claim_created") is not False:
         raise GateError("Task137 synthetic E2E could be confused with a formal Claim")
-    summary_path = path.parent / "TASK137_SYNTHETIC_SUMMARY.json"
+    summary_path = path.parent / f"{RUN_NAMESPACE}_SYNTHETIC_SUMMARY.json"
     summary = _read_json(summary_path, "Task137 synthetic E2E summary is missing")
     _validate_summary(summary)
     if sha256_file(summary_path) != result.get("summary_sha256"):
@@ -1703,7 +1782,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
     if image_identity != preflight["image"]:
         raise GateError("Task137 Docker image changed before Claim")
     claim = {
-        "schema": "TASK137_ENV_QUALIFICATION_CLAIM_V1",
+        "schema": f"{RUN_NAMESPACE}_ENV_QUALIFICATION_CLAIM_V1",
         "status": "CONSUMED", "one_shot": True, "retry_allowed": False,
         "created_at_utc": utc_now(), "task_id": config["task_id"],
         "ordered_index": index, "task_role": config["task_role"],
@@ -1718,7 +1797,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         "engineering_e2e_sha256": sha256_file(e2e_path),
         "preflight_path": str(preflight_path),
         "engineering_e2e_path": str(e2e_path),
-        "authorization": "Task137 conditional single qualification authorization",
+        "authorization": f"Task{RUN_NAMESPACE.removeprefix('TASK')} conditional single qualification authorization",
         "gpu": False, "model": False, "evaluation_score": False,
         "claim_path": str(claim_file), "run_root": str(run_root),
         "task135_static_gate": static_gate,
@@ -1728,7 +1807,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
     try:
         run_root.mkdir(mode=0o700)
         run_started = {
-            "schema": "TASK137_RUN_STARTED_V1", "status": "RUN_STARTED",
+            "schema": f"{RUN_NAMESPACE}_RUN_STARTED_V1", "status": "RUN_STARTED",
             "timestamp_utc": utc_now(), "task_id": config["task_id"],
             "ordered_index": index, "claim_sha256": claim_sha,
             "code_commit": commit, "config_sha256": preflight["config_sha256"],
@@ -1743,7 +1822,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         emit({"event": "run_started", "run_started_sha256": sha256_file(run_root / "RUN_STARTED.json")})
         result = _execute_pipeline(
             config=config, image=preflight["image"], paths=preflight["staged_inputs"]["paths"],
-            run_root=run_root, owner=f"task137-index{index}-{uuid.uuid4().hex[:12]}",
+            run_root=run_root, owner=f"{RUN_SLUG}-index{index}-{uuid.uuid4().hex[:12]}",
             events_path=events_path, formal=True, event_state=state, create_events=False,
         )
         pipeline = result["pipeline"]
@@ -1767,11 +1846,11 @@ def run_formal(index: int, commit: str, preflight_path: Path,
             "event_chain_sha256": chain["final_event_sha256"],
             "host_runtime_identity": preflight["host_runtime_identity"],
         }, synthetic=False)
-        summary_path = run_root / "TASK137_FINAL_SUMMARY.json"
+        summary_path = run_root / f"{RUN_NAMESPACE}_FINAL_SUMMARY.json"
         expected_summary_sha = sha256_bytes(canonical_bytes(summary) + b"\n")
         result_record = {
-            "schema": "TASK137_TASK_QUALIFICATION_RESULT_V1",
-            "status": "TASK137_PRIMARY_ENV_QUALIFIED",
+            "schema": f"{RUN_NAMESPACE}_TASK_QUALIFICATION_RESULT_V1",
+            "status": f"{RUN_NAMESPACE}_PRIMARY_ENV_QUALIFIED",
             "task_id": config["task_id"], "ordered_index": index,
             "task_role": config["task_role"], "claim_status": "CONSUMED_AND_CLOSED",
             "claim_sha256": claim_sha, "run_started_sha256": sha256_file(run_root / "RUN_STARTED.json"),
@@ -1781,25 +1860,27 @@ def run_formal(index: int, commit: str, preflight_path: Path,
             "source_tree_sha256": config["source"]["tree_sha256"],
             "image_id": preflight["image"]["image_id"], "code_commit": commit,
         }
-        result_path = state_dir / "TASK137_PRIMARY_135_RESULT.json"
+        write_json_exclusive(summary_path, summary)
+        readback = _read_json(summary_path, "Task final summary failed readback")
+        _validate_summary(readback, namespace=RUN_NAMESPACE)
+        if readback != summary or sha256_file(summary_path) != expected_summary_sha:
+            raise GateError("final summary readback differs from the validated object")
+        result_path = state_dir / f"{RUN_NAMESPACE}_PRIMARY_135_RESULT.json"
         write_json_exclusive(result_path, result_record)
         close_record = {
-            "schema": "TASK137_CLAIM_TERMINAL_RECEIPT_V1", "status": "CLOSED_QUALIFIED",
+            "schema": f"{RUN_NAMESPACE}_CLAIM_TERMINAL_RECEIPT_V1", "status": "CLOSED_QUALIFIED",
             "claim_sha256": claim_sha, "summary_sha256": expected_summary_sha,
             "result_sha256": sha256_file(result_path), "event_chain": chain,
             "closed_at_utc": utc_now(), "retry_allowed": False,
             "summary_readback_required": True,
         }
-        write_json_exclusive(state_dir / "TASK137_CLAIM_TERMINAL.json", close_record)
-        write_json_exclusive(summary_path, summary)
-        readback = _read_json(summary_path, "Task137 final summary failed readback")
-        _validate_summary(readback)
-        if readback != summary or sha256_file(summary_path) != expected_summary_sha:
-            raise GateError("Task137 final summary readback differs from the validated object")
+        terminal_name = ("TASK138_FINAL_CLAIM.json" if RUN_NAMESPACE == "TASK138"
+                         else "TASK137_CLAIM_TERMINAL.json")
+        write_json_exclusive(state_dir / terminal_name, close_record)
         return result_record | {"summary_path": str(summary_path), "result_path": str(result_path)}
     except BaseException as exc:
         failure = {
-            "schema": "TASK137_FAILURE_V1", "status": "FAILED / ONE_SHOT_CONSUMED",
+            "schema": f"{RUN_NAMESPACE}_FAILURE_V1", "status": "FAILED / ONE_SHOT_CONSUMED",
             "task_id": config["task_id"], "ordered_index": index,
             "claim_sha256": claim_sha, "failed_at_utc": utc_now(),
             "failure_type": type(exc).__name__,
@@ -1808,9 +1889,18 @@ def run_formal(index: int, commit: str, preflight_path: Path,
             "last_event_sha256": (state["previous"] if "state" in locals() else None),
             "retry_allowed": False,
         }
-        failure_path = state_dir / "TASK137_FAILURE.json"
+        failure_path = state_dir / f"{RUN_NAMESPACE}_FAILURE.json"
         if not failure_path.exists():
             write_json_exclusive(failure_path, failure)
+        if RUN_NAMESPACE == "TASK138":
+            final_claim_path = state_dir / "TASK138_FINAL_CLAIM.json"
+            if not final_claim_path.exists():
+                write_json_exclusive(final_claim_path, {
+                    "schema": "TASK138_CLAIM_TERMINAL_RECEIPT_V1",
+                    "status": "FAILED / ONE_SHOT_CONSUMED",
+                    "claim_sha256": claim_sha, "failure_sha256": sha256_file(failure_path),
+                    "closed_at_utc": utc_now(), "retry_allowed": False,
+                })
         raise
 
 
@@ -1819,7 +1909,8 @@ def _fixed_server_regressions(attempt_root: Path) -> dict[str, Any]:
     if sys.version.split()[0] != "3.12.14":
         raise GateError("fixed-server regressions must run under Python 3.12.14")
     suites = ([REPO_ROOT / f"handoff/task{number}/tests" for number in range(126, 137)]
-              + [REPO_ROOT / "handoff/task137/tests"])
+              + [REPO_ROOT / "handoff/task137/tests"]
+              + ([REPO_ROOT / "handoff/task138/tests"] if RUN_NAMESPACE == "TASK138" else []))
     log_path = attempt_root / "fixed-server-regressions.log"
     env = core.minimal_env()
     env["PYTHONPATH"] = os.pathsep.join(str(path) for path in FIXED_REGRESSION_RUNTIME_PATHS)
@@ -1902,11 +1993,17 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
                   "model": False, "gpu": False},
         "research_boundary": config["research_boundary"],
     }
-    intended_receipt = attempt_root / "TASK137_PREFLIGHT.json"
+    intended_receipt = attempt_root / f"{RUN_NAMESPACE}_PREFLIGHT.json"
     provisional["receipt_path"] = str(intended_receipt)
     probe = run_assembly_probe(provisional, commit)
     provisional["docker_assembly_probe"] = probe
-    provisional["status"] = "TASK137_PREFLIGHT_PASS"
+    source_probes = {
+        phase: run_production_source_probe(provisional, commit, phase)
+        for phase in ("pristine", "reference")
+    }
+    provisional["production_source_probes"] = source_probes
+    provisional["schema"] = f"{RUN_NAMESPACE}_PREFLIGHT_V1"
+    provisional["status"] = f"{RUN_NAMESPACE}_PREFLIGHT_PASS"
     write_json_exclusive(intended_receipt, provisional)
     provisional["receipt_sha256"] = sha256_file(intended_receipt)
     provisional["receipt_path"] = str(intended_receipt)
@@ -1915,8 +2012,8 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
 
 def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False) -> dict[str, Any]:
     record = _read_json(path, "Task137 preflight receipt is missing or invalid")
-    if (record.get("schema") != "TASK137_PREFLIGHT_V1"
-            or record.get("status") != "TASK137_PREFLIGHT_PASS"
+    if (record.get("schema") != f"{RUN_NAMESPACE}_PREFLIGHT_V1"
+            or record.get("status") != f"{RUN_NAMESPACE}_PREFLIGHT_PASS"
             or record.get("code_commit") != commit):
         raise GateError("Task137 preflight identity/status mismatch")
     core.verify_git_identity(REPO_ROOT, commit)
@@ -1954,6 +2051,26 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
     probe = record.get("docker_assembly_probe", {})
     if probe.get("status") != "PASS" or probe.get("code_commit") != commit or probe.get("container_removed") is not True:
         raise GateError("Task137 real Docker assembly probe receipt is invalid")
+    source_probes = record.get("production_source_probes")
+    if not isinstance(source_probes, dict) or set(source_probes) != {"pristine", "reference"}:
+        raise GateError("Task137 production source-check probe receipts are incomplete")
+    for phase, should_mount_reference in (("pristine", False), ("reference", True)):
+        source_probe = source_probes[phase]
+        inner = source_probe.get("probe_receipt", {})
+        mount = inner.get("mount_contract", {})
+        source = inner.get("source_contract", {})
+        if (source_probe.get("status") != "PASS" or source_probe.get("phase") != phase
+                or source_probe.get("code_commit") != commit
+                or source_probe.get("container_removed") is not True
+                or source_probe.get("mount_args_include_reference") is not should_mount_reference
+                or inner.get("status") != "PASS" or inner.get("pytest_executed") is not False
+                or inner.get("reference_executed") is not False
+                or mount.get("reference_mounted") is not should_mount_reference
+                or mount.get("reference_script_read") is not should_mount_reference
+                or mount.get("mount_read_only") != (True if should_mount_reference else None)
+                or source.get("status") != "PASS"
+                or source.get("reference_source_read") is not should_mount_reference):
+            raise GateError(f"Task137 production {phase} source probe receipt is invalid")
     if allow_consumed:
         claim = _read_json(claim_path(index), "Task137 consumed Claim is missing")
         if (not task_run_dir(index).is_dir()

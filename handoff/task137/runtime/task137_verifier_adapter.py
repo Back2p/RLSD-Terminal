@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import time
@@ -37,6 +38,59 @@ def canonical_json(value: object) -> bytes:
                       separators=(",", ":")).encode("utf-8") + b"\n"
 
 
+def _mount_path(raw: str) -> str:
+    return (raw.replace("\\040", " ").replace("\\011", "\t")
+            .replace("\\012", "\n").replace("\\134", "\\"))
+
+
+def _mount_record(target: Path) -> dict[str, object] | None:
+    wanted = str(target)
+    for line in Path("/proc/self/mountinfo").read_text(encoding="utf-8").splitlines():
+        fields = line.split()
+        try:
+            separator = fields.index("-")
+        except ValueError:
+            continue
+        if len(fields) <= separator + 3 or _mount_path(fields[4]) != wanted:
+            continue
+        mount_options = set(fields[5].split(","))
+        super_options = set(fields[separator + 3].split(","))
+        return {
+            "mountpoint": wanted,
+            "read_only": "ro" in mount_options or "ro" in super_options,
+            "read_write": "rw" in mount_options or "rw" in super_options,
+        }
+    return None
+
+
+def validate_reference_mount_contract(
+    phase: str, config: dict, *, reference_root: Path = Path("/task137-reference")
+) -> dict[str, object]:
+    """Reject answer mounts in Pristine and require an exact RO bind in Reference."""
+    root = reference_root
+    script = root / "solve.sh"
+    mount = _mount_record(root)
+    if phase == "pristine":
+        if os.path.lexists(root) or mount is not None:
+            raise RuntimeError("Pristine must not expose the Reference mount")
+        return {"phase": phase, "reference_mounted": False,
+                "reference_script_read": False, "mount_read_only": None}
+    if phase != "reference":
+        raise RuntimeError("Reference mount contract is not defined for this phase")
+    if (mount is None or mount["read_only"] is not True or mount["read_write"] is True
+            or not script.is_file() or script.is_symlink() or not os.access(script, os.R_OK)):
+        raise RuntimeError("Reference requires a readable, exact, read-only bind mount")
+    digest = sha256_file(script)
+    if digest != config["reference"]["sha256"]:
+        raise RuntimeError("mounted Reference SHA256 differs from the frozen config")
+    mode = format(stat.S_IMODE(script.stat().st_mode), "03o")
+    if mode != config["reference"]["mode_octal"]:
+        raise RuntimeError("mounted Reference mode differs from the frozen config")
+    return {"phase": phase, "reference_mounted": True,
+            "reference_script_read": True, "reference_sha256": digest,
+            "reference_mode_octal": mode, "mount_read_only": True}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--phase", required=True, choices=("pristine", "reference"))
@@ -44,12 +98,39 @@ def main() -> int:
     parser.add_argument("--test-file", type=Path, default=Path("/tests/test_final_state.py"))
     parser.add_argument("--evidence-dir", type=Path, default=Path("/evidence"))
     parser.add_argument("--reward-file", type=Path, default=Path("/logs/verifier/reward.txt"))
+    parser.add_argument("--source-check-only", action="store_true",
+                        help="validate production phase mounts and frozen source identities without running pytest")
     args = parser.parse_args()
 
     started = time.monotonic()
     config = json.loads(args.config.read_text(encoding="utf-8"))
     validate_config(config)
-    validate_runtime_verifier_source(config, args.test_file)
+    try:
+        mount_contract = validate_reference_mount_contract(args.phase, config)
+        source_contract = validate_runtime_verifier_source(
+            config, args.test_file, phase=args.phase,
+            reference_path=(Path("/task137-reference/solve.sh")
+                           if args.phase == "reference" else None),
+        )
+    except Exception as exc:
+        if args.source_check_only:
+            print(json.dumps({
+                "schema": "TASK137_PRODUCTION_SOURCE_CHECK_V1",
+                "status": "REJECTED", "phase": args.phase,
+                "error_type": type(exc).__name__,
+                "error_sha256": hashlib.sha256(str(exc).encode("utf-8")).hexdigest(),
+                "pytest_executed": False,
+            }, sort_keys=True))
+            return 2
+        raise
+    if args.source_check_only:
+        print(json.dumps({
+            "schema": "TASK137_PRODUCTION_SOURCE_CHECK_V1", "status": "PASS",
+            "phase": args.phase, "mount_contract": mount_contract,
+            "source_contract": source_contract, "pytest_executed": False,
+            "reference_executed": False, "reward_written": False,
+        }, sort_keys=True))
+        return 0
     test_sha = sha256_file(args.test_file)
     if test_sha != config["verifier"]["sha256"]:
         raise SystemExit("frozen Verifier SHA256 mismatch")

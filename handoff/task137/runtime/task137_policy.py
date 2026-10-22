@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
 import os
 import re
 import sys
@@ -29,6 +30,46 @@ def sha256_file(path: Path) -> str:
 
 def sha256_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def canonical_json_sha256(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def validate_runtime_policy_artifacts(config: Mapping[str, Any],
+                                      runtime_root: Path = Path("/task137")) -> dict[str, str]:
+    """Bind mounted policy/evidence bytes to both config hashes and embedded lineage."""
+    semantic = config.get("semantic_audit")
+    if not isinstance(semantic, Mapping) or config.get("synthetic_only") is True:
+        raise Task137PolicyError("formal policy identity bundle is absent")
+    records = {
+        "TASK135_INDEX135_FROZEN_POLICY.json": (
+            semantic.get("policy_v1_sha256"), semantic.get("policy_v1")),
+        "TASK135_STATIC_COVERAGE_EVIDENCE.json": (
+            semantic.get("policy_evidence_v1_sha256"), semantic.get("policy_evidence_v1")),
+        "TASK137_INDEX135_SEMANTIC_POLICY_V2.json": (
+            semantic.get("policy_sha256"), semantic.get("policy")),
+        "TASK137_STATIC_COVERAGE_EVIDENCE_V2.json": (
+            semantic.get("policy_evidence_sha256"), semantic.get("policy_evidence")),
+        "TASK137_SOURCE_HASH_RECHECK.json": (
+            semantic.get("source_recheck_sha256"), semantic.get("source_recheck")),
+        "task137_source_hash_recheck.py": (
+            semantic.get("source_recheck_code_sha256"), None),
+    }
+    observed: dict[str, str] = {}
+    for name, (expected, embedded) in records.items():
+        path = runtime_root / name
+        if (not isinstance(expected, str) or not _SHA256_RE.fullmatch(expected)
+                or not path.is_file() or path.is_symlink()):
+            raise Task137PolicyError(f"required frozen policy identity is unavailable: {name}")
+        digest = sha256_file(path)
+        if digest != expected:
+            raise Task137PolicyError(f"mounted policy artifact SHA mismatch: {name}")
+        if embedded is not None and canonical_json_sha256(embedded) != expected:
+            raise Task137PolicyError(f"embedded policy data SHA mismatch: {name}")
+        observed[name] = digest
+    return observed
 
 
 def assertion_inventory(path: Path) -> dict[str, dict[int, str]]:
@@ -272,11 +313,24 @@ def validate_task137_runtime_sources(
     source_recheck_code_sha256: str,
     verifier_path: Path,
     initial_state_path: Path,
-    reference_path: Path,
+    reference_path: Path | None,
+    phase: str = "reference",
     declared_path_bindings: Mapping[str, str] | None = None,
     allow_python310_ast_dump_variance: bool = False,
 ) -> dict[str, Any]:
-    """Recheck Task135 V1 lineage, Task137 V2 and actual frozen source paths."""
+    """Recheck frozen inputs required by a phase without leaking Reference to Pristine.
+
+    The host preflight calls this with ``phase="reference"`` and the actual
+    source-tree script.  A Pristine container calls it with ``phase="pristine"``
+    and no Reference path; the source-recheck receipt and V2 lineage still bind
+    the expected Reference identity and output inventory without opening or
+    mounting the answer script.
+    """
+    if phase not in {"pristine", "reference"}:
+        raise Task137PolicyError("runtime source validation phase is unsupported")
+    if (phase == "pristine" and reference_path is not None) or (
+            phase == "reference" and reference_path is None):
+        raise Task137PolicyError("Reference source visibility does not match the runtime phase")
     try:
         lineage = validate_v2_lineage(
             policy_v1=policy_v1, evidence_v1=evidence_v1,
@@ -292,7 +346,12 @@ def validate_task137_runtime_sources(
         raise Task137PolicyError("frozen Verifier source SHA differs from Task137 V2 policy")
     if sha256_file(initial_state_path) != policy["initial_state"]["sha256"]:
         raise Task137PolicyError("frozen initial-state source SHA differs from Task137 V2 policy")
-    if sha256_file(reference_path) != policy["reference"]["sha256"]:
+    frozen_reference_sha = policy["reference"]["sha256"]
+    source_files = source_recheck.get("frozen_source_files")
+    if (not isinstance(source_files, Mapping)
+            or source_files.get("reference_sha256") != frozen_reference_sha):
+        raise Task137PolicyError("V2 lineage does not bind the frozen Reference identity")
+    if reference_path is not None and sha256_file(reference_path) != frozen_reference_sha:
         raise Task137PolicyError("frozen Reference source SHA differs from Task137 V2 policy")
 
     audit_result = audit.audit_test_semantics(verifier_path, reference_path, initial_state_path)
@@ -337,29 +396,45 @@ def validate_task137_runtime_sources(
             raise Task137PolicyError("initial-state assertion line/hash differs from Task135 policy")
 
     reviewed_warning_counts = reconcile_reviewed_legacy_warnings(audit_result, evidence_v1)
-    reference_warning_count = len(audit_result.get("unresolved_reference_writes", []))
-    if (reference_warning_count != evidence_v1.get("reference", {}).get("shell_parser_warning_count")
+    reference_warning_count = evidence_v1.get("reference", {}).get("shell_parser_warning_count")
+    if (type(reference_warning_count) is not int
             or evidence_v1.get("reference", {}).get("shell_parser_warnings_reconciled") is not True):
-        raise Task137PolicyError("legacy Reference parser warnings differ from frozen reviewed evidence")
-
-    # The inherited line-oriented shell analyzer cannot parse this frozen
-    # Reference's compound commands. Do not treat its partial write inventory
-    # as authoritative; re-parse the actual mounted script with the independent
-    # Task137 source checker and require exact task-output and directory sets.
-    reference_result = independent_source_audit.audit_reference(
-        reference_path, dict(policy["reference"]), initial_cwd="/home/user",
-        initial_variables={"HOME": "/home/user"},
-    )
+        raise Task137PolicyError("legacy Reference parser warning identity is absent from frozen evidence")
     expected_outputs = set(policy["reference"]["created_file_path_sha256"])
     expected_dirs = set(policy["reference"]["created_directory_path_sha256"])
-    if (reference_result.get("source_sha256") != policy["reference"]["sha256"]
-            or set(reference_result.get("file_write_path_sha256", [])) != expected_outputs
-            or set(reference_result.get("directory_write_path_sha256", [])) != expected_dirs
-            or reference_result.get("file_write_inventory_match") is not True
-            or reference_result.get("directory_write_inventory_match") is not True
-            or reference_result.get("task_output_inventory_match") is not True
-            or reference_result.get("unresolved_count") != 0):
-        raise Task137PolicyError("independent raw Reference task-output inventory differs from Task137 V2 policy")
+    reference_result = None
+    if reference_path is not None:
+        if (len(audit_result.get("unresolved_reference_writes", []))
+                != reference_warning_count):
+            raise Task137PolicyError("legacy Reference parser warnings differ from frozen reviewed evidence")
+        # The inherited line-oriented shell analyzer cannot parse this frozen
+        # Reference's compound commands. Re-parse its actual mounted bytes and
+        # require exact output and directory inventories in Reference mode.
+        reference_result = independent_source_audit.audit_reference(
+            reference_path, dict(policy["reference"]), initial_cwd="/home/user",
+            initial_variables={"HOME": "/home/user"},
+        )
+        if (reference_result.get("source_sha256") != frozen_reference_sha
+                or set(reference_result.get("file_write_path_sha256", [])) != expected_outputs
+                or set(reference_result.get("directory_write_path_sha256", [])) != expected_dirs
+                or reference_result.get("file_write_inventory_match") is not True
+                or reference_result.get("directory_write_inventory_match") is not True
+                or reference_result.get("task_output_inventory_match") is not True
+                or reference_result.get("unresolved_count") != 0):
+            raise Task137PolicyError("independent raw Reference task-output inventory differs from Task137 V2 policy")
+    else:
+        # Pristine still verifies the complete policy lineage and the frozen
+        # source-recheck's exact output inventory, but never opens the script.
+        source_reference = source_recheck.get("reference")
+        if (not isinstance(source_reference, Mapping)
+                or source_reference.get("source_sha256") != frozen_reference_sha
+                or set(source_reference.get("file_write_path_sha256", [])) != expected_outputs
+                or set(source_reference.get("directory_write_path_sha256", [])) != expected_dirs
+                or source_reference.get("file_write_inventory_match") is not True
+                or source_reference.get("directory_write_inventory_match") is not True
+                or source_reference.get("task_output_inventory_match") is not True
+                or source_reference.get("unresolved_count") != 0):
+            raise Task137PolicyError("frozen V2 source evidence does not bind the Reference output inventory")
 
     bindings = runtime_path_bindings(verifier_path, policy)
     if declared_path_bindings is not None and dict(declared_path_bindings) != bindings:
@@ -370,7 +445,10 @@ def validate_task137_runtime_sources(
         "policy_schema": policy["schema"],
         "verifier_sha256": sha256_file(verifier_path),
         "initial_state_sha256": sha256_file(initial_state_path),
-        "reference_sha256": sha256_file(reference_path),
+        "reference_sha256": (sha256_file(reference_path) if reference_path is not None
+                             else frozen_reference_sha),
+        "reference_source_read": reference_path is not None,
+        "reference_mount_required": phase == "reference",
         "verifier_case_count": len(declared_cases),
         "initial_state_case_count": len(initial_cases),
         "assertion_site_count": sum(len(sites) for sites in actual_sites.values()),
@@ -390,7 +468,7 @@ def validate_task137_runtime_sources(
         },
         "reference_task_output_files": len(expected_outputs),
         "reference_task_output_directories": len(expected_dirs),
-        "reference_independent_parser_status": "PASS",
+        "reference_independent_parser_status": "PASS" if reference_result is not None else "HOST_PREVALIDATED_NOT_MOUNTED",
         "reviewed_legacy_warning_counts": reviewed_warning_counts,
         "inherited_line_parser_unresolved_count": reference_warning_count,
         "runtime_path_binding_sha256": hashlib.sha256(
@@ -433,8 +511,16 @@ def observe_pristine_path_state(config: Mapping[str, Any]) -> dict[str, Any]:
             "output_states": output_states}
 
 
-def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: Path) -> dict[str, Any]:
-    """Bind the mounted verifier bytes and all assertion locations to policy."""
+def validate_runtime_verifier_source(
+    config: Mapping[str, Any], verifier_path: Path, *, phase: str = "reference",
+    reference_path: Path | None = None,
+) -> dict[str, Any]:
+    """Bind mounted sources needed by this phase; Pristine never reads Reference."""
+    if phase not in {"pristine", "reference"}:
+        raise Task137PolicyError("unsupported verifier-source validation phase")
+    if (phase == "pristine" and reference_path is not None) or (
+            phase == "reference" and reference_path is None):
+        raise Task137PolicyError("Reference source path does not match the phase contract")
     if config.get("synthetic_only") is True:
         if sha256_file(verifier_path) != config["verifier"]["sha256"]:
             raise Task137PolicyError("synthetic verifier SHA mismatch")
@@ -448,10 +534,14 @@ def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: P
         }
         if actual != declared:
             raise Task137PolicyError("synthetic verifier assertion inventory differs")
-        return {"status": "PASS", "case_count": len(actual)}
+        if reference_path is not None and sha256_file(reference_path) != config["reference"]["sha256"]:
+            raise Task137PolicyError("synthetic Reference SHA mismatch")
+        return {"status": "PASS", "case_count": len(actual),
+                "reference_source_read": reference_path is not None}
 
     policy = config["semantic_audit"]["policy"]
     semantic = config["semantic_audit"]
+    validate_runtime_policy_artifacts(config)
     source_binding = validate_task137_runtime_sources(
         policy_v1=semantic["policy_v1"], evidence_v1=semantic["policy_evidence_v1"],
         policy=policy, evidence=semantic["policy_evidence"],
@@ -462,7 +552,8 @@ def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: P
         source_recheck_code_sha256=semantic["source_recheck_code_sha256"],
         verifier_path=verifier_path,
         initial_state_path=Path("/task137/test_initial_state.py"),
-        reference_path=Path("/task137-reference/solve.sh"),
+        reference_path=reference_path,
+        phase=phase,
         declared_path_bindings=config["runtime_path_bindings"],
         allow_python310_ast_dump_variance=(
             tuple(sys.version_info[:2]) == (3, 10)
@@ -486,4 +577,5 @@ def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: P
     return {"status": "PASS", "verifier_sha256": sha256_file(verifier_path),
             "case_count": len(actual),
             "assertion_site_count": sum(len(sites) for sites in actual.values()),
+            "reference_source_read": source_binding["reference_source_read"],
             "source_span_validation": source_binding["source_span_validation"]}

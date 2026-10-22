@@ -9,7 +9,6 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
-import stat
 import subprocess
 import sys
 
@@ -77,17 +76,12 @@ def main() -> int:
         raise SystemExit("Task137 runtime manifest mismatch")
     test_file = Path("/tests/test_final_state.py")
     initial = runtime / "test_initial_state.py"
-    reference = Path("/task137-reference/solve.sh")
     for path, expected in ((test_file, config["verifier"]["sha256"]),
-                           (initial, config["initial_state"]["sha256"]),
-                           (reference, config["reference"]["sha256"])):
+                           (initial, config["initial_state"]["sha256"])):
         if not path.is_file() or not os.access(path, os.R_OK) or sha256_file(path) != expected:
             raise SystemExit(f"Task137 frozen input unavailable or mismatched: {path.name}")
         if path.suffix == ".py":
             ast.parse(path.read_text(encoding="utf-8"), filename=path.name)
-    mode = format(stat.S_IMODE(reference.stat().st_mode), "03o")
-    if mode != config["reference"]["mode_octal"]:
-        raise SystemExit("Task137 Reference mode mismatch")
     if not Path("/home/user").is_dir() or not Path("/tests").is_dir():
         raise SystemExit("Task137 task workdir/test mount is absent")
     semantic = config["semantic_audit"]
@@ -108,7 +102,8 @@ def main() -> int:
         evidence_v1_sha256=semantic["policy_evidence_v1_sha256"],
         source_recheck_sha256=semantic["source_recheck_sha256"],
         source_recheck_code_sha256=semantic["source_recheck_code_sha256"],
-        verifier_path=test_file, initial_state_path=initial, reference_path=reference,
+        verifier_path=test_file, initial_state_path=initial, reference_path=None,
+        phase="pristine",
         declared_path_bindings=config["runtime_path_bindings"],
         allow_python310_ast_dump_variance=(
             tuple(sys.version_info[:2]) == (3, 10)
@@ -143,7 +138,8 @@ def main() -> int:
         "task_id": config["task_id"], "ordered_index": config["ordered_index"],
         "runtime_file_sha256": observed,
         "frozen_mounts": {"verifier": sha256_file(test_file), "initial_state": sha256_file(initial),
-                          "reference": sha256_file(reference), "reference_mode_octal": mode},
+                          "reference": "NOT_MOUNTED_BY_DESIGN",
+                          "reference_sha256_expected": config["reference"]["sha256"]},
         "task137_v1_to_v2_static_source_binding": static_binding,
         "python": sys.version.split()[0], "pytest": importlib.metadata.version("pytest"),
         "container_identity": observed_identity,
