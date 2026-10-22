@@ -1091,6 +1091,24 @@ def launch(
                 })
             except Exception:
                 pass
+        if claim_path.is_file() and not (RUN_ROOT / "TASK132_FINAL_CLAIM.json").exists():
+            try:
+                run_started_sha = sha256_file(started_path) if started_path.is_file() else None
+                events_path = RUN_ROOT / "events.jsonl"
+                write_exclusive_json(RUN_ROOT / "TASK132_FINAL_CLAIM.json", {
+                    "schema": "TASK132_FINAL_CLAIM_V1",
+                    "claim_id": json.loads(claim_path.read_text(encoding="utf-8")).get("claim_id"),
+                    "status": "FAILED / ONE_SHOT_CONSUMED", "closed": True,
+                    "claim_sha256": sha256_file(claim_path),
+                    "run_started_sha256": run_started_sha,
+                    "failure_sha256": sha256_file(RUN_ROOT / "FAILURE.json")
+                        if (RUN_ROOT / "FAILURE.json").is_file() else None,
+                    "events_sha256": sha256_file(events_path) if events_path.is_file() else None,
+                    "code_commit": code_commit,
+                    "one_shot_rule": "No retry, resume, replacement claim, or phase replay.",
+                })
+            except Exception:
+                pass
         raise
 
 
