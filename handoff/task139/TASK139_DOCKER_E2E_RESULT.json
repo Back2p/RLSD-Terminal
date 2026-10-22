@@ -1,0 +1,69 @@
+{
+  "schema": "TASK139_DOCKER_E2E_RESULT_V1",
+  "status": "TASK139_ENGINEERING_E2E_PASS",
+  "execution_identity": {
+    "branch": "codex/task139-v2-replay-20261023",
+    "code_commit": "9ee35ea37303f3f0364b4b974e1a0afa1eda9b31",
+    "runtime_identity_sha256": "116bd0eebd9c18b9b140f945506f48366cf7b95e0b77e75f356f3da121e41649",
+    "config_sha256": "69d6125b061a181dff5abbb15d47865cfdf131b130041b420c37c4b6692d2d91",
+    "python": "3.12.14"
+  },
+  "fixed_server_regressions": {
+    "status": "PASS",
+    "suite_count": 14,
+    "test_count": 379,
+    "returncodes": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "log_sha256": "2773edbc6f85a1d2edb62785ea77e5ef69c535c55a7f45d8c2812edba40fe961"
+  },
+  "image_reuse": {
+    "status": "REUSED_EXISTING_IMAGE_NO_BUILD_NO_PULL",
+    "image_id": "sha256:a16268c822dc52d33d3a2cab71b7b703f8276264c7bdeec5eebfa27695fc9645",
+    "image_bytes": 46331912,
+    "source_task138_preflight_sha256": "c89d0ca5937b45687a1ad9b776413701d216f1b6caf3bf73d5a38d14277db350",
+    "source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+    "docker_root_free_before_bytes": 50939027456,
+    "docker_root_free_final_bytes": 50938998784,
+    "task139_owned_containers_after_run": 0
+  },
+  "production_source_probes": {
+    "pristine": {
+      "status": "PASS",
+      "reference_mount_present": false,
+      "pytest_executed": false,
+      "reference_executed": false,
+      "container_removed": true
+    },
+    "reference": {
+      "status": "PASS",
+      "reference_mount_present": true,
+      "mount_read_only": true,
+      "pytest_executed": false,
+      "reference_executed": false,
+      "container_removed": true
+    }
+  },
+  "synthetic_four_phase_pipeline": {
+    "status": "ALL_FOUR_PHASES_VALIDATED",
+    "phases": ["pristine", "reference", "reset-01", "reset-02"],
+    "phase_validation_statuses": {
+      "pristine": "PRISTINE_EXPECTED_NEGATIVE_PASS",
+      "reference": "REFERENCE_EXPECTED_POSITIVE_PASS",
+      "reset-01": "RESET_SNAPSHOT_CAPTURED",
+      "reset-02": "RESET_SNAPSHOT_CAPTURED"
+    },
+    "event_count": 9,
+    "event_chain_sha256": "5c0261596110e730c3a545f930e92d8be01af454a3f7f808ed1bb1681852e1f5",
+    "summary_sha256": "a5b31600529b7cc35f3a0c1f4e838c54e1f6196bf8a8cd00ed84c8fc42dc0b16",
+    "receipt_sha256": "66f3711fca3d521cafa79562ec85fadc7c414f7196f530cac275ef6ad8546e5c"
+  },
+  "scope": {
+    "formal_claim_created": false,
+    "run_started_created": false,
+    "frozen_task_verifier_executed": false,
+    "frozen_reference_executed": false,
+    "synthetic_pytest_and_reference_executed": true,
+    "model": false,
+    "gpu": false,
+    "evaluation": false
+  }
+}

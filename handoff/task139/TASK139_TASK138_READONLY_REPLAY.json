@@ -1,0 +1,93 @@
+{
+  "evidence_integrity": {
+    "event_chain_sha256": "b39801785306595b67af8273dd9dd2e38987de7374d65e61a0260519c17eae9e",
+    "event_count": 3,
+    "file_sha256": {
+      "preflight/TASK138_PREFLIGHT.json": "c89d0ca5937b45687a1ad9b776413701d216f1b6caf3bf73d5a38d14277db350",
+      "preflight/reference_bundle/solve.sh": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
+      "preflight/runtime_bundle/TASK135_INDEX135_FROZEN_POLICY.json": "9c37b41aacac182c962523d2adca7bb2fded14747339d2d1d400ad62605f5c03",
+      "preflight/runtime_bundle/TASK135_STATIC_COVERAGE_EVIDENCE.json": "817b6f2b7e3d09d48c64c8b696d8ea9cef8f6ecc6d5dd0e227c199f6337c4b8a",
+      "preflight/runtime_bundle/TASK137_INDEX135_SEMANTIC_POLICY_V2.json": "a9a83ecbbd2c77a8ea8726be22dfc90519bf70d13c9d887ae8ca7e760246d54f",
+      "preflight/runtime_bundle/TASK137_RUNTIME_SHA256SUMS.txt": "60918fcf21c2b43be7ab8ef4ae02cc99950b9851756ed78eda4604e0b481f974",
+      "preflight/runtime_bundle/TASK137_SOURCE_HASH_RECHECK.json": "ffbb6b11e443a4f253bf9ae80d32c30fd18c89895a76615e65413b52b6a0a533",
+      "preflight/runtime_bundle/TASK137_STATIC_COVERAGE_EVIDENCE_V2.json": "c8c586fc58e2b778a3800e86836277c5d1173ecd8f1277a7f7c01a28974460d4",
+      "preflight/runtime_bundle/task_config.json": "69d6125b061a181dff5abbb15d47865cfdf131b130041b420c37c4b6692d2d91",
+      "preflight/runtime_bundle/test_initial_state.py": "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70",
+      "preflight/task_config.json": "69d6125b061a181dff5abbb15d47865cfdf131b130041b420c37c4b6692d2d91",
+      "preflight/task_tests/test_final_state.py": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+      "task/TASK138_FAILURE.json": "828f72bff6b7cc6e4e9fd638b6681d86e0f980cd27f453da200094bf4e2756e5",
+      "task/TASK138_FINAL_CLAIM.json": "6cb2dd2f3ac98ce87b2cb214772695d0dc10605c7882b7a16a6bb5f4afe8ce01",
+      "task/TASK138_QUALIFICATION_CLAIM.json": "63f7549e2b6458f9d95fd21af71e15a1df73652bee6723a8da2f3fed8042dc23",
+      "task/run/RUN_STARTED.json": "ed5a1a5c0d69f039fbf322135ddfa20eed671ca793fcb503c80790bfd4ae059e",
+      "task/run/events.jsonl": "4a246c0569441785d10baacb5aa21e79f1dc901045a57daabf6ea2679216d2e1",
+      "task/run/runs/pristine/evidence/initial_snapshot.json": "980141a511bab34eade9abe2bd27aa5d9dbeff3b9d42b54860224c839f987558",
+      "task/run/runs/pristine/evidence/initial_state.junit.xml": "97b3d95a267646eb17b717a940a3a36752f4b746c7da46aadf6b6e966d5782e7",
+      "task/run/runs/pristine/evidence/initial_state.returncode.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "task/run/runs/pristine/evidence/initial_state.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "task/run/runs/pristine/evidence/initial_state.stdout.txt": "de0ba263e5ced51c712e5a4a48dd18754016c126d367cfe2eec5312603c51596",
+      "task/run/runs/pristine/evidence/initial_state.validation.json": "c8fb327ed81a31f797fdb9bbb0e2fa88d71c8a185ff4a959e83881afbfd98019",
+      "task/run/runs/pristine/evidence/pytest.call_reports.jsonl": "b9ea07dba9c7975af0fc987db80fd29cc9d039e33c8c3b8b96f4e9ab1d62e280",
+      "task/run/runs/pristine/evidence/pytest.returncode.txt": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "task/run/runs/pristine/evidence/verifier.junit.xml": "1cd67569f03bb51cab5dba0af4da10ce5a88903cdaed8d7bb66f2d39bd4a2227",
+      "task/run/runs/pristine/evidence/verifier.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "task/run/runs/pristine/evidence/verifier.stdout.txt": "b7462e6c0231786a82a95d26d9f1b711222f353492e2c2c15449a86510d419dc",
+      "task/run/runs/pristine/evidence/verifier_adapter.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "task/run/runs/pristine/evidence/verifier_adapter.stdout.txt": "626966c544d0b3e715755cb152b9aea07405b2908a4e7c03718819ad01330f26",
+      "task/run/runs/pristine/evidence/verifier_adapter_result.json": "ebbe4931a206c8cff973427946c2d69eb5899437b22caf1e5c17af0a2318b8b8",
+      "task/run/runs/pristine/evidence/verifier_script.returncode.txt": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    "status": "PASS"
+  },
+  "formal_claim_created": false,
+  "initial_state": {
+    "directory_state_matches_verifier": true,
+    "passed": 5,
+    "returncode": 0,
+    "status": "INITIAL_STATE_PASS",
+    "tests": 5
+  },
+  "production_classifier": {
+    "case_identity_count": 5,
+    "case_outcomes_by_sha256": {
+      "0b879d2d0f0a0e20c6f00be8266bde5d6b5c44122fdd7d07f0aaf664a4c78bcd": "FAILED_TASK_NEGATIVE",
+      "78b3ea72fea955059f8902b2b4d850725250e7ee1866e08c59b92caf7967d9a7": "PASSED",
+      "8fa27738f98d861d17a7caf4f5da04ffe95e37a4798a4b28ec43492e57ae8d8c": "FAILED_TASK_NEGATIVE",
+      "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c": "FAILED_TASK_NEGATIVE",
+      "db5cf8e319fc635b4f6030de5952cdd857ea7c170d47884da746d32c85f1ac03": "FAILED_TASK_NEGATIVE"
+    },
+    "conditional_directory_cases": 1,
+    "conditional_directory_outcome": "TASK_NEGATIVE",
+    "console": {
+      "errors": 0,
+      "failed": 4,
+      "passed": 1,
+      "skipped": 0
+    },
+    "directory_state": "ABSENT",
+    "fixed_output_negative_cases": 3,
+    "fixed_pass_cases": 1,
+    "function": "task137_contract.classify_result",
+    "junit": {
+      "errors": 0,
+      "failures": 4,
+      "passed": 1,
+      "skipped": 0,
+      "tests": 5
+    },
+    "reward_interpretation": "0",
+    "status": "VALID_NEGATIVE"
+  },
+  "replay_scope": "Task139 engineering replay only; no historical Task138 reward or completion",
+  "root_cause": {
+    "failure_receipt_type": "GateError",
+    "original_adapter_reason": "frozen Pristine expectation is unsupported",
+    "original_adapter_status": "INVALID_INITIAL_PATH_STATE"
+  },
+  "schema": "TASK139_TASK138_READONLY_REPLAY_V1",
+  "status": "TASK139_HISTORICAL_PRISTINE_REPLAY_PASS",
+  "task138_claim_consumed": true,
+  "task138_modified": false,
+  "task138_original_status": "FAILED / ONE_SHOT_CONSUMED",
+  "task138_reward_written": false,
+  "task138_summary_present": false
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "TASK139_POLICY_SCHEMA_COMPATIBILITY_V1",
+  "status": "PASS",
+  "frozen_inputs": {
+    "task138_execution_commit": "42ec5c85ef8c46b133f03d5939e4a5e38dc5c595",
+    "task138_closure_commit": "8fb13870eba852b0e599c8af6f7c32336ee25fd1",
+    "task137_v2_policy_sha256": "a9a83ecbbd2c77a8ea8726be22dfc90519bf70d13c9d887ae8ca7e760246d54f",
+    "task137_v2_evidence_sha256": "c8c586fc58e2b778a3800e86836277c5d1173ecd8f1277a7f7c01a28974460d4",
+    "task135_v1_policy_sha256": "9c37b41aacac182c962523d2adca7bb2fded14747339d2d1d400ad62605f5c03",
+    "task135_v1_evidence_sha256": "817b6f2b7e3d09d48c64c8b696d8ea9cef8f6ecc6d5dd0e227c199f6337c4b8a"
+  },
+  "supported_expectations": [
+    {
+      "form": "legacy string",
+      "values": ["TASK_NEGATIVE", "PASS"],
+      "compatibility": "retained"
+    },
+    {
+      "form": "fixed object",
+      "required_fields": ["mode", "basis"],
+      "modes": ["TASK_NEGATIVE", "PASS"],
+      "basis": "required non-empty string"
+    },
+    {
+      "form": "conditional object",
+      "required_fields": ["mode", "branches"],
+      "mode": "CONDITIONAL_ON_INITIAL_STATE",
+      "states_required_exactly": ["ABSENT", "PRESENT_WITHOUT_REFERENCE_ARTIFACTS"],
+      "outcomes": ["TASK_NEGATIVE", "PASS"],
+      "other_states": "must be INVALID when specified"
+    }
+  ],
+  "frozen_policy_shape": {
+    "verifier_cases": 5,
+    "fixed_task_negative": 3,
+    "fixed_pass": 1,
+    "conditional_directory_cases": 1,
+    "historical_directory_state": "ABSENT",
+    "selected_conditional_outcome": "TASK_NEGATIVE"
+  },
+  "invariants": {
+    "task137_v2_policy_modified": false,
+    "task137_v2_evidence_modified": false,
+    "verifier_modified": false,
+    "reference_modified": false,
+    "testcase_identity_or_assertion_changed": false,
+    "new_exception_allowance_added": false,
+    "file_not_found_error_allowed": false,
+    "unknown_fields_and_modes_fail_closed": true,
+    "conflicting_or_incomplete_branches_fail_closed": true
+  },
+  "validation": {
+    "production_reader": "task137_contract._expected_pristine",
+    "production_classifier": "task137_contract.classify_result",
+    "full_frozen_policy_read_by_test": true,
+    "local_task139_tests": "8/8 PASS",
+    "fixed_server_python": "3.12.14",
+    "fixed_server_regression_suites": 14,
+    "fixed_server_regression_tests": 379,
+    "fixed_server_returncodes": "all zero"
+  },
+  "task139_formal_claim_created": false
+}
