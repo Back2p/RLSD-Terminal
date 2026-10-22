@@ -2505,6 +2505,17 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
     return record
 
 
+def _preflight_coverage_status(config: dict[str, Any], namespace: str) -> str:
+    audit = config["semantic_audit"]["audit"]
+    if namespace == "TASK141":
+        status = audit.get("coverage_status")
+        if status != "STATIC_COVERAGE_COMPLETE":
+            raise GateError("Task141 source-derived coverage is not complete")
+        return status
+    reconciliation = audit["coverage_reconciliation"]
+    return reconciliation["effective_status"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=f"{RUN_NAMESPACE} Terminal environment qualification")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -2543,8 +2554,8 @@ def main(argv: list[str] | None = None) -> int:
                 "receipt_path": result["receipt_path"],
                 "config_sha256": result["config_sha256"],
                 "image_id": result["image"]["image_id"],
-                "static_semantic_coverage": result["config"]["semantic_audit"]["audit"][
-                    "coverage_reconciliation"]["effective_status"],
+                "static_semantic_coverage": _preflight_coverage_status(
+                    result["config"], RUN_NAMESPACE),
                 "raw_static_semantic_coverage": result["config"]["semantic_audit"]["audit"]["coverage_status"],
                 "fixed_server_regressions": result["fixed_server_regressions"]["status"],
                 "docker_assembly_probe": result["docker_assembly_probe"]["status"],

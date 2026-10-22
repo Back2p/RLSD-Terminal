@@ -19,6 +19,7 @@ for relative in ("handoff/task130/runtime", "handoff/task132/runtime",
         sys.path.insert(0, candidate)
 
 import task137_contract
+import task137_runner
 from task137_policy import runtime_path_bindings, source_span_digest_status
 import task141_policy
 
@@ -156,6 +157,22 @@ def make_policy_fixture():
 
 
 class Task141PolicyStructureTests(unittest.TestCase):
+    def test_preflight_summary_uses_task141_native_coverage_contract(self):
+        config = {"semantic_audit": {"audit": {
+            "coverage_status": "STATIC_COVERAGE_COMPLETE"}}}
+        self.assertEqual(task137_runner._preflight_coverage_status(config, "TASK141"),
+                         "STATIC_COVERAGE_COMPLETE")
+        config["semantic_audit"]["audit"]["coverage_status"] = "STATIC_COVERAGE_INCOMPLETE"
+        with self.assertRaises(task137_runner.GateError):
+            task137_runner._preflight_coverage_status(config, "TASK141")
+
+    def test_preflight_summary_keeps_reconciled_coverage_for_prior_namespaces(self):
+        config = {"semantic_audit": {"audit": {
+            "coverage_status": "STATIC_COVERAGE_COMPLETE",
+            "coverage_reconciliation": {"effective_status": "RECONCILED"}}}}
+        self.assertEqual(task137_runner._preflight_coverage_status(config, "TASK140"),
+                         "RECONCILED")
+
     def test_task141_entrypoint_is_namespaced_and_exposes_gated_workflow(self):
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                "HOME": tempfile.gettempdir(),
