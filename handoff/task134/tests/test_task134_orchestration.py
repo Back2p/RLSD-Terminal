@@ -11,6 +11,7 @@ import task134_runner as runner
 from task134_runner import (
     GateError, _make_summary, _validate_summary, config_file_sha256, image_tag,
     runtime_bundle_matches, runtime_source_paths, source_tree_identity,
+    _initialize_phase_root,
     use_bundled_docker_frontend,
 )
 
@@ -60,6 +61,16 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
             with patch.object(runner.prior.core, "source_tree_sha256", return_value=(digest, 1, 1)):
                 with self.assertRaisesRegex(GateError, "unexpected identity type"):
                     source_tree_identity(Path(temporary))
+
+    def test_phase_root_is_created_once_and_never_reused(self):
+        with TemporaryDirectory() as temporary:
+            run_root = Path(temporary) / "run"
+            run_root.mkdir()
+            phase_root = _initialize_phase_root(run_root)
+            self.assertTrue(phase_root.is_dir())
+            self.assertEqual(phase_root.stat().st_mode & 0o777, 0o700)
+            with self.assertRaisesRegex(GateError, "refusing reuse"):
+                _initialize_phase_root(run_root)
 
     def test_build_recipe_uses_bundled_frontend_without_registry_fetch(self):
         original = "# syntax=docker/dockerfile:1\nFROM ubuntu:22.04\nRUN true\n"

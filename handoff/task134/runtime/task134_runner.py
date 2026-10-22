@@ -1241,11 +1241,21 @@ def _event_writer(path: Path, *, create: bool = True,
     return emit, state
 
 
+def _initialize_phase_root(run_root: Path) -> Path:
+    runs_root = run_root / "runs"
+    try:
+        runs_root.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise GateError("Task134 phase run directory already exists; refusing reuse") from exc
+    return runs_root
+
+
 def _execute_pipeline(*, config: dict[str, Any], image: dict[str, Any], paths: dict[str, str],
                       run_root: Path, owner: str, events_path: Path,
                       formal: bool, event_state: dict[str, str] | None = None,
                       create_events: bool = True) -> dict[str, Any]:
     emit_event, event_state = _event_writer(events_path, create=create_events, state=event_state)
+    _initialize_phase_root(run_root)
     config_path = Path(paths["runtime"]) / "task_config.json"
     config_sha = sha256_file(config_path)
     docker_root = Path(core.docker_output(["docker", "info", "--format", "{{.DockerRootDir}}"])).resolve()
