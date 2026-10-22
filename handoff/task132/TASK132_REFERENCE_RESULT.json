@@ -1,0 +1,47 @@
+{
+  "schema": "TASK132_REFERENCE_RESULT_SUMMARY_V1",
+  "claim_id": "task132-20261022T082445Z-855ddce48933",
+  "code_commit": "84ce71bada55e6e76c92bf0273842b35f0681d59",
+  "task_id": "task_000000_f592bd63",
+  "phase": "reference",
+  "status": "REFERENCE_EXPECTED_POSITIVE_PASS",
+  "initial_state_before_action": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "returncode": 0,
+    "normalized_snapshot_sha256": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a",
+    "matches_pristine": true
+  },
+  "reference_action": {
+    "frozen_sha256": "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81fef",
+    "mode_octal": "600",
+    "launched_via_bash": true,
+    "returncode": 0,
+    "raw_stdout_uploaded": false,
+    "raw_stderr_uploaded": false
+  },
+  "verifier": {
+    "status": "VALID_POSITIVE",
+    "reward": 1,
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "pytest_returncode": 0,
+    "junit_sha256": "78b390263c5a0dc416beed32fa22e935659d0945569285b13c6f5b04bf5e5f5b",
+    "adapter_receipt_sha256": "9502f885d646336754995ccffb2924ea06aace9f9b22e1b81d36d97a6b75d8a2",
+    "console_sha256": "a84749eb838dce7c6875d95948ccc4962eff0e9bb45790d9572c81da91c7fd9",
+    "reward_file_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  "snapshot": {
+    "raw_sha256": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "normalized_sha256": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a"
+  },
+  "source_phase_receipt_sha256": "3aaa0f5c4b05b7272789c69d293f1e827cd5579bf25b3d4c0eb3dec7372c45da",
+  "raw_outputs_in_repository": false
+}

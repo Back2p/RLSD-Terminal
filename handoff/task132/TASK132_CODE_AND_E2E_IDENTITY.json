@@ -1,0 +1,109 @@
+{
+  "schema": "TASK132_CODE_AND_E2E_IDENTITY_V1",
+  "status": "TASK132_SINGLE_ENV_QUALIFIED",
+  "branch": "codex/task132-env-qualification-20261022",
+  "execution_commit": "84ce71bada55e6e76c92bf0273842b35f0681d59",
+  "execution_worktree_clean": true,
+  "engineering_baseline": {
+    "task131_execution_commit": "6e15404c2e15bc6029378b76c0f5300a8a379879",
+    "task131_final_delivery_commit": "ff04f77b9824b6a7108c9978315fd59094287676"
+  },
+  "target": {
+    "task_id": "task_000000_f592bd63",
+    "ordered_index": 134,
+    "source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+    "docker_image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "verifier_source_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+    "verifier_tests_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
+    "reference_solution_sha256": "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81fef"
+  },
+  "runtime_identity": {
+    "bundle_manifest_sha256": "73be81ff20891696f98c840fcbc72b2839c58bd330ca81ab2762f71309dd67df",
+    "runtime_tree_sha256": "6d5b07748d8cee8f4cceb22a3e35785f296c035383c7a856792cc0aedf5a0fe6",
+    "pytest_dependency_tree_sha256": "ffd37b63d7c5c12d84082d86a057eaab027046606ac688215870129c7e428443",
+    "host_python": "3.12.14",
+    "container_python": "3.12.15",
+    "pytest": "8.4.1"
+  },
+  "preclaim_engineering": {
+    "precheck_sha256": "62d345a45b26c84977648c17cb2c6ef08e72d3f35d70287e008dcf754351f632",
+    "server_regressions": {
+      "status": "PASS",
+      "tests": 174,
+      "log_sha256": "5edc5a285a31a44daab35e72f6185ae554ac4466b16a4bd00656cd30fe1e4a91"
+    },
+    "task132_cpu_tests": {
+      "status": "PASS",
+      "tests": 10,
+      "log_sha256": "c6d731fd452d5060a052db8cd73a7e550b0fff0149dcdabcb7ea12ab629dabb4"
+    },
+    "preflight": {
+      "status": "TASK132_PREFLIGHT_PASS",
+      "receipt_sha256": "9791e7637cbf0e2b033df2f908b048ce8d3374bc5ebe331c9f861df98c39458c"
+    },
+    "real_docker_assembly_probe": {
+      "status": "DOCKER_ASSEMBLY_PREFLIGHT_PASS",
+      "receipt_sha256": "02ae0c4603a89b425adf7ce8db1add8ecb4f22eeaaa3a9ee0dc79628176e0b7c",
+      "task_logic_executed": false,
+      "frozen_verifier_executed": false,
+      "reference_solution_executed": false,
+      "probe_container_removed": true
+    },
+    "synthetic_full_pipeline_e2e": {
+      "status": "TASK132_FULL_ORCHESTRATION_ENGINEERING_PASS",
+      "receipt_sha256": "181be1db20562ba6f92d41b269092fa4378fa6e07f42f5f331c8e19c547a7f19",
+      "same_execution_commit": true,
+      "four_phase_order": ["pristine", "reference", "reset-01", "reset-02"],
+      "formal_claim_created": false,
+      "gpu_used": false
+    }
+  },
+  "formal_execution": {
+    "claim_id": "task132-20261022T082445Z-855ddce48933",
+    "claim_schema": "TASK132_ENV_QUALIFICATION_CLAIM_V1",
+    "claim_sha256": "05a008b91633a28a0268c31ca3ea4a9298e199b4b877433050355ed7bdbbf4da",
+    "run_started_sha256": "ab06bc7a05a0c78eda9fe1ed04f22a280b3df10f833a7863b67cf8aee0a793ea",
+    "phase_order": ["pristine", "reference", "reset-01", "reset-02"],
+    "event_counts": {
+      "run_started": 1,
+      "phase_started": 4,
+      "phase_validated": 4,
+      "run_completed": 1
+    },
+    "summary_sha256": "6993629301067e305d737a2d803e3059bd0923a58b18e4a1a9caf4157861c8f6",
+    "events_sha256": "7263ced84cf31a0ee99fafd0d930ce15797dcdeff56ff3190dd2e3595f3002f9",
+    "environment_identity_sha256": "a57bc2e0d272488579a5362385bf5838372f271fb18e9ca416b2fcb5bf958fa6",
+    "pristine_result_sha256": "97211869d5cadcdb0d136f8dea3d8cf2818245f3c16c73fdaf75b11f310e1b8a",
+    "reference_result_sha256": "3aaa0f5c4b05b7272789c69d293f1e827cd5579bf25b3d4c0eb3dec7372c45da",
+    "reset_result_sha256": "6c41f92afc96ea690be5ff278aaad4891b46bd831965d38218742d1f76f32657",
+    "final_claim_receipt_sha256": "fbea92d6be710983c2b2a9d1735cf2a054f8e61101c66e73f6bdd911eaefaecd",
+    "summary_status": "TASK132_SINGLE_ENV_QUALIFIED",
+    "claim_closed": true,
+    "failure_receipt_present": false,
+    "task132_containers_remaining": 0
+  },
+  "resource_and_safety": {
+    "cpu_limit_per_container": 1,
+    "memory_limit_bytes_per_container": 2147483648,
+    "pids_limit": 256,
+    "network": "none",
+    "gpu_count": 0,
+    "docker_builds": 0,
+    "docker_pulls": 0,
+    "privileged": false,
+    "docker_socket_mounted": false,
+    "docker_root_free_before_bytes": 50957828096,
+    "docker_root_free_after_bytes": 50957815808,
+    "docker_root_growth_bytes": 12288,
+    "minimum_free_bytes": 42949672960,
+    "task125_immutable_evidence_unchanged": true,
+    "task130_historical_root_unchanged": true
+  },
+  "evidence_privacy": {
+    "raw_stdout_stderr_uploaded": false,
+    "reference_script_uploaded": false,
+    "verifier_truth_uploaded": false,
+    "raw_snapshots_uploaded": false,
+    "controlled_server_run_root": "/mnt/data/ywj/task132_f592bd63_20261022/run"
+  }
+}

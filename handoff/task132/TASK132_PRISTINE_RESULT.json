@@ -1,0 +1,41 @@
+{
+  "schema": "TASK132_PRISTINE_RESULT_SUMMARY_V1",
+  "claim_id": "task132-20261022T082445Z-855ddce48933",
+  "code_commit": "84ce71bada55e6e76c92bf0273842b35f0681d59",
+  "task_id": "task_000000_f592bd63",
+  "phase": "pristine",
+  "status": "PRISTINE_EXPECTED_NEGATIVE_PASS",
+  "initial_state": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "returncode": 0
+  },
+  "verifier": {
+    "status": "VALID_NEGATIVE",
+    "reward": 0,
+    "tests": 4,
+    "passed": 0,
+    "failed": 4,
+    "errors": 0,
+    "skipped": 0,
+    "pytest_returncode": 1,
+    "failure_categories": {
+      "assertion_failure": 2,
+      "audited_expected_output_absence": 2
+    },
+    "junit_sha256": "e2ea1b485e9beae1a8c827ab648cf03ca36cdc7a1dc046ba81eab07367c762eb",
+    "adapter_receipt_sha256": "04ea2e675cb8d19a887877e94536580ea7ce36c3a820466b04493c346558cefd",
+    "console_sha256": "3e47575c43a3a86f37d5a6183255bd98d8a99d38019d774c446a1c4768d347c0",
+    "reward_file_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "snapshot": {
+    "raw_sha256": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "normalized_sha256": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a"
+  },
+  "source_phase_receipt_sha256": "97211869d5cadcdb0d136f8dea3d8cf2818245f3c16c73fdaf75b11f310e1b8a",
+  "raw_outputs_in_repository": false
+}

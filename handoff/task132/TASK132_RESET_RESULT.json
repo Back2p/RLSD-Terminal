@@ -1,0 +1,27 @@
+{
+  "schema": "TASK132_RESET_RESULT_SUMMARY_V1",
+  "claim_id": "task132-20261022T082445Z-855ddce48933",
+  "code_commit": "84ce71bada55e6e76c92bf0273842b35f0681d59",
+  "task_id": "task_000000_f592bd63",
+  "status": "RESET_MATCHES_PRISTINE",
+  "independent_fresh_instances": 2,
+  "comparisons_to_pristine": {
+    "reference_pre_action_initial_state": true,
+    "reset_01": true,
+    "reset_02": true
+  },
+  "raw_snapshot_sha256": {
+    "pristine": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "reference_pre_action": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "reset_01": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01",
+    "reset_02": "a42b21f82afef89598a7fc8fcaa0c97060e5b62405c622e05b4d56d0283f5b01"
+  },
+  "normalized_snapshot_sha256": {
+    "pristine": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a",
+    "reference_pre_action": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a",
+    "reset_01": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a",
+    "reset_02": "8247b404662210d446aed571c460e7a3fb8d2466af3021b706713b2a703b084a"
+  },
+  "source_phase_receipt_sha256": "6c41f92afc96ea690be5ff278aaad4891b46bd831965d38218742d1f76f32657",
+  "raw_snapshots_in_repository": false
+}

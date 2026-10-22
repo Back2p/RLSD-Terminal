@@ -1,0 +1,11 @@
+{
+  "claim_id": "task132-20261022T082445Z-855ddce48933",
+  "claim_sha256": "05a008b91633a28a0268c31ca3ea4a9298e199b4b877433050355ed7bdbbf4da",
+  "closed": true,
+  "code_commit": "84ce71bada55e6e76c92bf0273842b35f0681d59",
+  "events_sha256": "7263ced84cf31a0ee99fafd0d930ce15797dcdeff56ff3190dd2e3595f3002f9",
+  "run_started_sha256": "ab06bc7a05a0c78eda9fe1ed04f22a280b3df10f833a7863b67cf8aee0a793ea",
+  "schema": "TASK132_FINAL_CLAIM_V1",
+  "status": "TASK132_SINGLE_ENV_QUALIFIED",
+  "summary_sha256": "6993629301067e305d737a2d803e3059bd0923a58b18e4a1a9caf4157861c8f6"
+}
