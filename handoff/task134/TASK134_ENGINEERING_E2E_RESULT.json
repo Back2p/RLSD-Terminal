@@ -1,0 +1,73 @@
+{
+  "schema": "TASK134_ENGINEERING_E2E_HANDOFF_V1",
+  "status": "TASK134_ENGINEERING_E2E_PASS",
+  "code_commit": "116ff5a8b21701fce069ada628937ed434736b45",
+  "task_id": "task_000000_6c29145d",
+  "ordered_index": 150,
+  "fixed_server": {
+    "python": "3.12.14",
+    "regression_suites": 9,
+    "regression_tests": 253,
+    "all_suite_returncodes_zero": true,
+    "regression_log_sha256": "cf6126f30584189e7a94b7c1dadbf8f611dfe1e9c3f46b85a14566dc3ff48c6d"
+  },
+  "image": {
+    "image_id": "sha256:403e72754be60c7b5cea650e665169a742ce39ae8cc441623cd8000c342ea71f",
+    "architecture": "amd64",
+    "os": "linux",
+    "size_bytes": 46332173,
+    "source_tree_sha256": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4"
+  },
+  "preflight": {
+    "status": "TASK134_PREFLIGHT_PASS",
+    "config_sha256": "cf06c136a934581dcde4a0d8ef68a3ad2b8fb1b2f41270538ccf13c61bbbe4e2",
+    "receipt_sha256": "7fadda3b8ee539a319555e6415e4445f391346c5d1c09aebb89778963311d53b",
+    "docker_assembly_probe": "PASS",
+    "frozen_task_verifier_executed": false,
+    "frozen_reference_executed": false,
+    "formal_claim_created": false
+  },
+  "container_identity": {
+    "uid": 0,
+    "gid": 0,
+    "effective_capabilities": ["DAC_OVERRIDE"],
+    "capability_masks": {
+      "CapEff": "0x2",
+      "CapPrm": "0x2",
+      "CapInh": "0x0",
+      "CapBnd": "0x2"
+    },
+    "network": "none",
+    "privileged": false,
+    "gpu": false,
+    "docker_socket": false,
+    "input_mounts_readonly": true,
+    "writable_mounts_limited_to_task_evidence_and_logs": true
+  },
+  "synthetic_e2e": {
+    "status": "TASK134_ENGINEERING_E2E_PASS",
+    "receipt_sha256": "7c983d9475938ebe204a7363e4a07825fb89f0a49473b3ce51684b594b530238",
+    "preflight_sha256": "7fadda3b8ee539a319555e6415e4445f391346c5d1c09aebb89778963311d53b",
+    "formal_config_sha256": "cf06c136a934581dcde4a0d8ef68a3ad2b8fb1b2f41270538ccf13c61bbbe4e2",
+    "phase_sequence": ["pristine", "reference", "reset-01", "reset-02"],
+    "phase_validation_statuses": {
+      "pristine": "PRISTINE_EXPECTED_NEGATIVE_PASS",
+      "reference": "REFERENCE_EXPECTED_POSITIVE_PASS",
+      "reset-01": "RESET_SNAPSHOT_CAPTURED",
+      "reset-02": "RESET_SNAPSHOT_CAPTURED"
+    },
+    "pipeline_status": "ALL_FOUR_PHASES_VALIDATED",
+    "event_count": 9,
+    "event_chain_sha256": "0f8cfb3b3790c6cd9461ba0f344996835b50b921b587eafd2c02be49fb8ff99b",
+    "synthetic_summary_sha256": "7730c00cc347cc80b5062aca324ed4f7b4e7b9c6a8976c51d106575aa9f86167",
+    "scope": "Synthetic engineering fixture only; no frozen task score or formal claim"
+  },
+  "docker_root": {
+    "free_before_build_bytes": 50948452352,
+    "free_after_build_bytes": 50948452352,
+    "measured_growth_bytes": 0,
+    "free_after_formal_run_check_bytes": 50948423680,
+    "above_44_gib_warning": true,
+    "task134_owned_containers_remaining": 0
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "TASK134_CANARY_150_HANDOFF_V1",
+  "status": "TASK134_CANARY_ENV_QUALIFIED",
+  "task_id": "task_000000_6c29145d",
+  "ordered_index": 150,
+  "task_role": "ALTERNATE_CANARY",
+  "claim_status": "CONSUMED_AND_CLOSED",
+  "retry_allowed": false,
+  "code_commit": "116ff5a8b21701fce069ada628937ed434736b45",
+  "source_tree_sha256": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+  "verifier_sha256": "972c0dff55d1558fd73b01d1893c7e1a1d4f6230b6237a6a745814ffacafacf0",
+  "reference_sha256": "1bb2749cb1d1cc94af4cc1f780619851bbd1ec82f84e760f0262a693e2fa7a93",
+  "config_sha256": "cf06c136a934581dcde4a0d8ef68a3ad2b8fb1b2f41270538ccf13c61bbbe4e2",
+  "image_id": "sha256:403e72754be60c7b5cea650e665169a742ce39ae8cc441623cd8000c342ea71f",
+  "claim_sha256": "e3db8fa20e2a4f910dd824a8dbaa57c6c2173f40a31b39912d0bedf15a72bb89",
+  "run_started_sha256": "af82018c9b6287f96193d232ee96d3e6b20631f5b81153c7fcfc4eebeb4c8e79",
+  "phases": {
+    "pristine": {
+      "initial_state_tests": "4/4 PASS",
+      "frozen_verifier_cases": 3,
+      "verifier_status": "VALID_NEGATIVE",
+      "reward": 0
+    },
+    "reference": {
+      "initial_state_tests": "4/4 PASS",
+      "frozen_verifier_cases": 3,
+      "verifier_status": "VALID_POSITIVE",
+      "reward": 1,
+      "reference_returncode": 0
+    },
+    "reset-01": {"fresh_container": true},
+    "reset-02": {"fresh_container": true}
+  },
+  "normalized_initial_snapshot_sha256": {
+    "pristine": "67bf40a70c8748b5005cc1c33f9da89e75cea7332be9973e423b9b216fe542df",
+    "reference_before_action": "67bf40a70c8748b5005cc1c33f9da89e75cea7332be9973e423b9b216fe542df",
+    "reset-01": "67bf40a70c8748b5005cc1c33f9da89e75cea7332be9973e423b9b216fe542df",
+    "reset-02": "67bf40a70c8748b5005cc1c33f9da89e75cea7332be9973e423b9b216fe542df"
+  },
+  "reset_comparisons_to_pristine": {
+    "reference_before_action": true,
+    "reset-01": true,
+    "reset-02": true
+  },
+  "event_chain": {
+    "status": "PASS",
+    "event_count": 11,
+    "final_event_sha256": "1a258f67c3cd99e3bc31245dede35c82d8cbedc915416f95051d9d3551d3f9c9"
+  },
+  "summary_sha256": "d47369bdb6d78b57285c37a5890e1dae08062a7aa502bd2768501fdc7b6b7d11",
+  "claim_terminal_status": "CLOSED_QUALIFIED",
+  "gpu": false,
+  "model": false,
+  "model_evaluation": false
+}

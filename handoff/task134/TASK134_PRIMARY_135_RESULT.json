@@ -1,0 +1,20 @@
+{
+  "schema": "TASK134_PRIMARY_135_PRECLAIM_RESULT_V1",
+  "status": "PRECLAIM_BLOCKED",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "task_role": "PRIMARY_CANDIDATE",
+  "code_commit": "116ff5a8b21701fce069ada628937ed434736b45",
+  "canary_150_gate": "CANARY_150_QUALIFIED",
+  "reason_code": "STATIC_MISSING_OUTPUT_SEMANTICS_INCOMPLETE",
+  "reason": "index-135 missing-output failure semantics are incomplete",
+  "frozen_verifier_cases": 5,
+  "legacy_policy_direct_reference_output_read_coverage": "3/5",
+  "claim_created": false,
+  "run_root_created": false,
+  "image_built": false,
+  "frozen_verifier_executed": false,
+  "frozen_reference_executed": false,
+  "reward": null,
+  "next_gate": "Do not widen the policy from runtime outcomes. Any new per-case/path semantics must first be derived from frozen source and reference, separately reviewed, and then rebound to a new immutable code/config identity before an authorized preflight."
+}
