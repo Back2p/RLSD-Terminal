@@ -107,6 +107,14 @@ def config_file_sha256(value: Any) -> str:
     return sha256_bytes(canonical_bytes(value) + b"\n")
 
 
+def source_tree_identity(root: Path) -> str:
+    """Read the pinned Task133 helper's SHA string and reject API drift."""
+    digest = prior.core.source_tree_sha256(root)
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise GateError("pinned source-tree helper returned an unexpected identity type")
+    return digest
+
+
 def write_exclusive(path: Path, data: bytes, mode: int = 0o600) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with path.open("xb") as stream:
@@ -789,7 +797,7 @@ def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
     return {
         "runtime_files_sha256": manifest,
         "runtime_manifest_sha256": sha256_file(runtime / "TASK134_RUNTIME_SHA256SUMS.txt"),
-        "runtime_tree_sha256": prior.core.source_tree_sha256(runtime)[0],
+        "runtime_tree_sha256": source_tree_identity(runtime),
         "test_files_sha256": file_manifest(tests),
         "reference_files_sha256": file_manifest(reference),
         "reference_mode_octal": format(stat.S_IMODE((reference / "solve.sh").stat().st_mode), "03o"),
@@ -955,7 +963,7 @@ def _copy_compat_for_e2e(preflight: dict[str, Any], e2e_root: Path) -> dict[str,
         elif path.is_dir():
             os.chmod(path, 0o555)
     os.chmod(target, 0o555)
-    return {"path": str(target), "tree_sha256": prior.core.source_tree_sha256(target)[0],
+    return {"path": str(target), "tree_sha256": source_tree_identity(target),
             "files_sha256": file_manifest(target)}
 
 
@@ -1044,7 +1052,7 @@ def _stage_synthetic(preflight: dict[str, Any], e2e_root: Path,
              "pytest_compat": compat["path"]}
     return {"paths": paths, "runtime_files_sha256": manifest,
             "runtime_manifest_sha256": sha256_file(runtime / "TASK134_RUNTIME_SHA256SUMS.txt"),
-            "runtime_tree_sha256": prior.core.source_tree_sha256(runtime)[0],
+            "runtime_tree_sha256": source_tree_identity(runtime),
             "test_files_sha256": file_manifest(tests),
             "reference_files_sha256": file_manifest(reference),
             "reference_mode_octal": format(stat.S_IMODE((reference / "solve.sh").stat().st_mode), "03o"),
@@ -1760,9 +1768,9 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
         digest, name = line.split("  ", 1); manifest[name] = digest
     if manifest != staged["runtime_files_sha256"]:
         raise GateError("Task134 staged runtime manifest mismatch")
-    if prior.core.source_tree_sha256(Path(paths["pytest_compat"]))[0] != staged["pytest_compat_bundle"]["tree_sha256"]:
+    if source_tree_identity(Path(paths["pytest_compat"])) != staged["pytest_compat_bundle"]["tree_sha256"]:
         raise GateError("Task134 pytest compatibility overlay changed")
-    if prior.core.source_tree_sha256(Path(paths["pytest_deps"]))[0] != staged["pytest_dependency_bundle"]["tree_sha256"]:
+    if source_tree_identity(Path(paths["pytest_deps"])) != staged["pytest_dependency_bundle"]["tree_sha256"]:
         raise GateError("Task134 pytest dependency bundle changed")
     image = verify_image(config, record["build"])
     if image != record.get("image"):
