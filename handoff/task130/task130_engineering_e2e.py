@@ -183,7 +183,10 @@ def run_e2e(source_bundle: Path, root: Path, *, repo_root: Path, code_commit: st
                 os.fsync(stream.fileno())
             test_hash = sha256(test_file)
             contract_path = tests / runner.SYNTHETIC_CASE_FILE
-            write_exclusive_json(contract_path, expected_scenario(case_id, {"test_sha256": test_hash}))
+            write_exclusive_json(
+                contract_path,
+                expected_scenario(case_id, definition | {"test_sha256": test_hash}),
+            )
             phase = f"engineering-{case_id}"
             name = f"task130-e2e-{case_id}"
             command = runner.synthetic_container_argv(

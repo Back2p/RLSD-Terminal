@@ -72,6 +72,20 @@ class Task130RunnerContracts(unittest.TestCase):
             self.assertEqual(deps, attempt / "pytest_deps")
             self.assertEqual(identity["pytest_dependencies"]["tree_sha256"], "a" * 64)
 
+    def test_synthetic_contract_preserves_phase_and_negative_path_policy(self):
+        pristine = engineering_e2e.expected_scenario(
+            "mixed-assertion-and-expected-missing-output",
+            engineering_e2e.SCENARIOS["mixed-assertion-and-expected-missing-output"]
+            | {"test_sha256": "a" * 64},
+        )
+        self.assertEqual(pristine["phase"], "pristine")
+        self.assertEqual(len(pristine["negative_absence_allowlist"]), 2)
+        reference = engineering_e2e.expected_scenario(
+            "all-pass", engineering_e2e.SCENARIOS["all-pass"] | {"test_sha256": "b" * 64},
+        )
+        self.assertEqual(reference["phase"], "reference")
+        self.assertEqual(reference["negative_absence_allowlist"], {})
+
     def test_runtime_manifest_matches_exact_container_files(self):
         self.assertEqual(set(runner.parse_runtime_manifest(RUNTIME)), runner.RUNTIME_REQUIRED)
 
