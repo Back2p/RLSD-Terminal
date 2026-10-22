@@ -1,0 +1,105 @@
+{
+  "schema": "TASK135_STATIC_COVERAGE_EVIDENCE_V1",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+  "source_tree_file_count": 10,
+  "source_tree_bytes": 123519,
+  "source_tree_match": true,
+  "source_files": {
+    "environment/Dockerfile": "131123942aedd725021536485f1d767d3650e19b28f071c53787fe7190a68104",
+    "environment/container.def": "88deaec16a5c25095745efdc21f3346e58e03bd25db6aaa763b16d99e1372448",
+    "environment/task.json": "039a3b7fb0afd0062acb0be989a54d9c8a853f79c4cbb1f43d298a9072f33906",
+    "environment/test_initial_state.py": "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70",
+    "instruction.md": "e5a683dd49f97afd12e1e7a174eeac50bbd995731ab187e0686ccf5f896ad97a",
+    "solution/o3_summary.json": "8412746e9b5f72a008053a96554050bab10a43fdf5f786242400f72b87aa64c3",
+    "solution/solve.sh": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
+    "task.toml": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d",
+    "tests/test.sh": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+    "tests/test_final_state.py": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424"
+  },
+  "provenance": {
+    "task122_index135_source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+    "task123_index135_source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+    "task134_code_commit": "116ff5a8b21701fce069ada628937ed434736b45",
+    "artifact_sha256": {
+      "task122_frozen_manifest": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+      "task123_build_manifest": "88e3528ab53a3d76ddff1b130f3ea30db260027f641eec86d1d3d804ad568b79",
+      "task123_verifier_qualification": "e2fd02e6738abc965635dfd5efca1c808cb704dfacd04265a3379c1454ffb84a",
+      "task134_primary_preclaim_result": "5e80ed79963807c127b993dc5564634d1aa5834cb0c4d89410ced19896f19a5c",
+      "task134_semantics_analyzer": "4af1cbcc1a6ff1e7b5bcc3e560332cbdaa37ee37aac0eb6cd545a21f663f1efc",
+      "task133_legacy_index135_policy": "d757ff561de4991194929feeb7b91041119f1863519b6c937261f0404275966f"
+    }
+  },
+  "verifier": {
+    "sha256": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+    "expected_case_count": 5,
+    "cases": [
+      {"case_id_sha256": "0b879d2d0f0a0e20c6f00be8266bde5d6b5c44122fdd7d07f0aaf664a4c78bcd", "source_span_sha256": "2ae54c712b401c1642df2e18e93f66d7b3edc6f5cb5e9a545e2d6448b24ed3bc", "assertion_sites": [{"line": 98, "sha256": "6fc9afe7b1985d3e11a70f4808a7dda7041cd79f41ba978d55f17c771949e9bf"}, {"line": 103, "sha256": "afc5e7302c6ea3d5dca562ce9ccc0e6346a9eb231c8b6175c45d2f5e023d5e07"}, {"line": 109, "sha256": "0ab4c948cbdc65b04822c4fb412ae5167eacfb521b021fb53bb6f607fdf634e8"}, {"line": 114, "sha256": "361c1b39f6901fb14297a051b76b8c862d65238aeacc5a53d9f3d5978fdb676d"}, {"line": 121, "sha256": "c2fd490e36742c11449978dbd0f50057d7c6b2ca1d38942d500c2537488cfb50"}, {"line": 128, "sha256": "3da9db950033a206946c04a12eb3bb1b88073e88fbe866ab2328e77ee4698522"}, {"line": 131, "sha256": "62202bcd2bb65b17db089f38e2314bea0ef008646e35fb09cb12740dbac92749"}, {"line": 139, "sha256": "e23f08e73fa25d5e7a29368be56d77469c731d6107238e7087cbe877c5616b9c"}], "file_accesses": [{"line": 35, "operation": "open", "path_sha256": "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"}, {"line": 98, "operation": "exists", "path_sha256": "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"}]},
+      {"case_id_sha256": "78b3ea72fea955059f8902b2b4d850725250e7ee1866e08c59b92caf7967d9a7", "source_span_sha256": "3850e3b4c97cd901efa0cddc2528600df48b511c892e439e4c838e736a4c641e", "assertion_sites": [{"line": 158, "sha256": "b0fa28e9703dfd0d4f2df84db8f57e938bc5963b553d558e289b7aa71b006e64"}], "file_accesses": []},
+      {"case_id_sha256": "8fa27738f98d861d17a7caf4f5da04ffe95e37a4798a4b28ec43492e57ae8d8c", "source_span_sha256": "e8a403f10d17d9dc3c81188c4bf61b8ae0ffe72b662aaddac0d2471931dc6647", "assertion_sites": [{"line": 69, "sha256": "464cb47b4c66acbba6fd723bd1bf084d7836ab469f79e54ab485894ecf181c92"}, {"line": 70, "sha256": "eb8a9483cf5a6237001141161ffdcbe0d156724b92248a73082be5b9c6029a74"}], "file_accesses": [{"line": 69, "operation": "exists", "path_sha256": "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"}, {"line": 70, "operation": "is_dir", "path_sha256": "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"}]},
+      {"case_id_sha256": "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c", "source_span_sha256": "385fbd4fdc2de7d874fc7fea4d103b83f4f3138581c557a23d355588c3d15cac", "assertion_sites": [{"line": 146, "sha256": "1fd408582a19e60fd8b312fc8e4bca99820276e2286854ab47b783e1a535936c"}, {"line": 150, "sha256": "bbb0f539903df7623c4c5953ae852ac344363fcd4bea58e445bfef0bd9bbb40d"}], "file_accesses": [{"line": 35, "operation": "open", "path_sha256": "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"}, {"line": 146, "operation": "exists", "path_sha256": "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"}]},
+      {"case_id_sha256": "db5cf8e319fc635b4f6030de5952cdd857ea7c170d47884da746d32c85f1ac03", "source_span_sha256": "9ede4db80de0542b31d0517086a4e029a43be09f7b135b4bdd53755cb09ce245", "assertion_sites": [{"line": 74, "sha256": "e3147f09b367fe85c77ab690ef502665ce3ae036395a958245321e201b626fa9"}, {"line": 84, "sha256": "76860577d879613f8c7dd2ab0005980c5043307509d38b1261c6855d23a5ff63"}, {"line": 92, "sha256": "50a2148dc45f255e7978b2eb394137b168fbcfc368b6bfb02caa8f5854f6768d"}], "file_accesses": [{"line": 35, "operation": "open", "path_sha256": "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"}, {"line": 74, "operation": "exists", "path_sha256": "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"}, {"line": 90, "operation": "stat", "path_sha256": "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"}]}
+    ]
+  },
+  "reference": {
+    "sha256": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
+    "syntax_check": "PASS_BASH_N_ONLY",
+    "created_file_path_sha256": [
+      "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d",
+      "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1",
+      "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+    ],
+    "created_directory_path_sha256": ["43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"],
+    "auxiliary_write_path_sha256": [
+      "57d934eebdc70527e9693fbefda2d95391f70ecb90a80fd67eb34949c1d262cd",
+      "161d4a6a96bc318655c4bec30238678211c2f5aa67273d8f82946cf2a8ab6f78"
+    ],
+    "auxiliary_write_notes": [
+      {"source_line": 5, "path_sha256": "57d934eebdc70527e9693fbefda2d95391f70ecb90a80fd67eb34949c1d262cd", "scope": "parent shell cwd after asynchronous list", "verifier_reads": false},
+      {"source_line": 5, "path_sha256": "161d4a6a96bc318655c4bec30238678211c2f5aa67273d8f82946cf2a8ab6f78", "scope": "parent shell cwd after asynchronous list; later chain may short-circuit", "verifier_reads": false}
+    ],
+    "direct_output_read_case_path_pairs": [
+      "0b879d2d0f0a0e20c6f00be8266bde5d6b5c44122fdd7d07f0aaf664a4c78bcd:94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1",
+      "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c:0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+      "db5cf8e319fc635b4f6030de5952cdd857ea7c170d47884da746d32c85f1ac03:6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"
+    ],
+    "dynamic_file_writes": [],
+    "shell_parser_warning_count": 11,
+    "shell_parser_warnings_reconciled": true,
+    "runtime_success_claim": false
+  },
+  "initial_state": {
+    "sha256": "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70",
+    "expected_case_count": 5,
+    "cases": [
+      {"case_id_sha256": "0a33c8d6eaa2c65ddd92e3945bda7a6180ad76455d9bf9b8ff082ee5f91a1bba", "source_span_sha256": "4748dbf0568c014d0b52717a27d8e6dcb232014c2bd08173b885ad2c1d7bd920", "assertion_sites": [{"line": 76, "sha256": "cc572a7a4fa4f1bc5a43e4466f6f79cf5e58d9e7359565f9854299384abf0b5b"}], "file_accesses": [{"line": 76, "operation": "exists", "path_sha256": "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"}]},
+      {"case_id_sha256": "48d50715c8654b19ca4770cd173134f66dfa4614c21d80ed71a1f10a2d2c6cee", "source_span_sha256": "3b69d2460091ab31f8c3b6144ee46159c6ea26cdb3962c6c9e690250585268da", "assertion_sites": [{"line": 86, "sha256": "a4959d0f1b9ede66079f38f7dd27283e35c77a32c59daad782e125735c848585"}], "file_accesses": [{"line": 86, "operation": "exists", "path_sha256": "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"}]},
+      {"case_id_sha256": "7be32b1c8bb3d3ad7ad2847e3fd9bc01c9c4a1b9a3ec7ca46435d4ce8454c3da", "source_span_sha256": "4c4e8c2c89611879d761a0850182640c4a1f966d4ce22003711460e5458e972d", "assertion_sites": [{"line": 54, "sha256": "a002020d581081eee872dca79688018aa9c01109f6bb30de178e4712eb06718c"}], "file_accesses": [{"line": 48, "operation": "exists", "path_sha256": "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"}, {"line": 52, "operation": "iterdir", "path_sha256": "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"}]},
+      {"case_id_sha256": "a46068185e519449c2ebfb56c070beda1b20ad7bbdb6fcad05d0e29d82a8cd1c", "source_span_sha256": "b4e69c12514346bc0a198696856b371512a19c5a6644075c673b7f1841871c00", "assertion_sites": [{"line": 97, "sha256": "1a3c650667ba7187f542218bbb421bdca563b691778b26a607113735ae64f274"}], "file_accesses": []},
+      {"case_id_sha256": "e56b0282e19c9103b0a6d339337175999fba728ca044b157e313212ab403372e", "source_span_sha256": "dcd0881583a6350116fe70dcfc5705594c55840eb2a355b2da84d9344afb7bd6", "assertion_sites": [{"line": 65, "sha256": "3f7e0613a76bc6898a21c6ef661ae2130efa998492fd13b696affc3009a3e236"}], "file_accesses": [{"line": 65, "operation": "exists", "path_sha256": "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"}]}
+    ]
+  },
+  "reviewed_non_file_observations": [
+    {"source": "verifier", "case_id_sha256": "0b879d2d0f0a0e20c6f00be8266bde5d6b5c44122fdd7d07f0aaf664a4c78bcd", "line": 60, "analyzer_operation": "unclassified-path-call", "expression_sha256": "2f6d64601c5d98e7fd89bede56b46338c4fde8a248f6641be06cb42ab4c6d211", "resolution": "process-table command-text matching; not a filesystem path"},
+    {"source": "verifier", "case_id_sha256": "78b3ea72fea955059f8902b2b4d850725250e7ee1866e08c59b92caf7967d9a7", "line": 60, "analyzer_operation": "unclassified-path-call", "expression_sha256": "2f6d64601c5d98e7fd89bede56b46338c4fde8a248f6641be06cb42ab4c6d211", "resolution": "process-table command-text matching; not a filesystem path"},
+    {"source": "initial_state", "case_id_sha256": "7be32b1c8bb3d3ad7ad2847e3fd9bc01c9c4a1b9a3ec7ca46435d4ce8454c3da", "line": 52, "analyzer_operation": "enumeration:iterdir", "expression_sha256": "23d0f7f10eec773335a66576441147dd863cfca4eb4c61e0e77accb7445a96fc", "resolution": "bounded enumeration of the policy output directory; compared only with the three frozen output names"},
+    {"source": "initial_state", "case_id_sha256": "7be32b1c8bb3d3ad7ad2847e3fd9bc01c9c4a1b9a3ec7ca46435d4ce8454c3da", "line": 55, "analyzer_operation": "unclassified-path-call", "expression_sha256": "0fd39b45ada3d18670d603c9d8362fa706cdb00b9333c8fa560208adc3121274", "resolution": "process-table command-text matching; not a filesystem path"},
+    {"source": "initial_state", "case_id_sha256": "a46068185e519449c2ebfb56c070beda1b20ad7bbdb6fcad05d0e29d82a8cd1c", "line": 38, "analyzer_operation": "unclassified-path-call", "expression_sha256": "2f6d64601c5d98e7fd89bede56b46338c4fde8a248f6641be06cb42ab4c6d211", "resolution": "process-table command-text matching; not a filesystem path"}
+  ],
+  "source_analysis": {
+    "task134_verifier_unresolved_warning_count": 2,
+    "task134_initial_state_unresolved_warning_count": 3,
+    "reviewed_non_file_warning_count": 5,
+    "reference_shell_parser_warning_count": 11,
+    "unresolved_after_manual_review": 0,
+    "raw_reference_lines_or_task_paths_included": false
+  },
+  "manual_review": {
+    "task134_ast_false_positives_reconciled": true,
+    "reference_shell_current_directory_flow_reviewed": true,
+    "reference_dynamic_file_writes": false,
+    "runtime_reference_success_verified": false,
+    "raw_source_or_reference_content_in_this_evidence": false
+  }
+}

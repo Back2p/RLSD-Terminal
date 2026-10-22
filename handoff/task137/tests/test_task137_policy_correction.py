@@ -1,0 +1,137 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "handoff/task135/runtime"))
+sys.path.insert(0, str(REPO_ROOT / "handoff/task137/runtime"))
+
+from task137_policy_contract import Task137PolicyError, validate_v2_lineage
+from task137_source_hash_recheck import AuditError, audit_python_source, sha256_text
+
+
+TASK137 = REPO_ROOT / "handoff/task137"
+V1_POLICY = REPO_ROOT / "handoff/task135/config/TASK135_INDEX135_FROZEN_POLICY.json"
+V1_EVIDENCE = REPO_ROOT / "handoff/task135/config/TASK135_STATIC_COVERAGE_EVIDENCE.json"
+V2_POLICY = TASK137 / "config/TASK137_INDEX135_SEMANTIC_POLICY_V2.json"
+V2_EVIDENCE = TASK137 / "config/TASK137_STATIC_COVERAGE_EVIDENCE_V2.json"
+RECHECK = TASK137 / "TASK137_SOURCE_HASH_RECHECK.json"
+CHECKER = TASK137 / "runtime/task137_source_hash_recheck.py"
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def file_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class Task137PolicyCorrectionTests(unittest.TestCase):
+    def setUp(self):
+        self.inputs = {
+            "policy_v1": load(V1_POLICY),
+            "evidence_v1": load(V1_EVIDENCE),
+            "policy_v2": load(V2_POLICY),
+            "evidence_v2": load(V2_EVIDENCE),
+            "source_recheck": load(RECHECK),
+            "policy_v1_sha256": file_sha(V1_POLICY),
+            "evidence_v1_sha256": file_sha(V1_EVIDENCE),
+            "source_recheck_sha256": file_sha(RECHECK),
+            "source_recheck_code_sha256": file_sha(CHECKER),
+        }
+
+    def test_v1_to_v2_lineage_and_source_recheck_pass(self):
+        result = validate_v2_lineage(**self.inputs)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["verifier_case_count"], 5)
+        self.assertEqual(result["initial_state_case_count"], 5)
+        self.assertFalse(result["semantics_changed"])
+        self.assertFalse(result["fnf_allowed"])
+
+    def test_task135_v1_remains_byte_identical_and_old_hash_is_only_in_corrigendum(self):
+        self.assertEqual(file_sha(V1_POLICY), "9c37b41aacac182c962523d2adca7bb2fded14747339d2d1d400ad62605f5c03")
+        self.assertEqual(file_sha(V1_EVIDENCE), "817b6f2b7e3d09d48c64c8b696d8ea9cef8f6ecc6d5dd0e227c199f6337c4b8a")
+        for key in ("policy_v2", "evidence_v2"):
+            payload = copy.deepcopy(self.inputs[key])
+            corrigendum = payload.pop("corrigendum")
+            encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+            self.assertNotIn(corrigendum["old_path_sha256"], encoded)
+            self.assertEqual(corrigendum["semantic_change"], False)
+
+    def test_unrelated_pristine_rule_change_is_rejected(self):
+        self.inputs["policy_v2"]["verifier"]["cases"][0]["pristine_expectation"]["mode"] = "PASS"
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
+    def test_new_file_not_found_allowance_is_rejected(self):
+        case = self.inputs["policy_v2"]["verifier"]["cases"][0]
+        case["allowed_failure_modes"].append({"exception_type": "FileNotFoundError"})
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
+    def test_wrong_corrected_path_digest_is_rejected(self):
+        self.inputs["policy_v2"]["corrigendum"]["corrected_path_sha256"] = "0" * 64
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
+    def test_extra_source_path_mismatch_is_rejected(self):
+        self.inputs["source_recheck"]["verifier"]["differences_from_v1"].append(
+            {"case_id_sha256": "1" * 64, "unexpected": True})
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
+    def test_corrected_target_must_match_verifier_initial_and_reference(self):
+        self.inputs["source_recheck"]["source_derived_correct_digest_occurrences"][
+            "reference_file_writes"] = 0
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
+    def test_auxiliary_reference_inventory_is_not_misrepresented_as_reaudited(self):
+        self.assertFalse(self.inputs["source_recheck"]["reference"]["all_redirects_classified"])
+        self.assertEqual(
+            self.inputs["source_recheck"]["reference_auxiliary_side_effects"]["status"],
+            "RETAINED_FROM_TASK135_V1_EVIDENCE",
+        )
+
+    def test_dynamic_source_path_is_rejected_by_independent_checker(self):
+        source = (
+            "import os\nfrom pathlib import Path\n"
+            "def test_dynamic():\n"
+            "    target = Path(os.environ['TASK137_DYNAMIC_PATH'])\n"
+            "    assert target.exists()\n"
+        )
+        case_id = sha256_text("test_final_state::test_dynamic")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "test_final_state.py"
+            path.write_text(source, encoding="utf-8")
+            with self.assertRaises(AuditError):
+                audit_python_source(path, [{"case_id_sha256": case_id}], cwd="/home/user")
+
+    def test_source_checker_identity_mismatch_is_rejected(self):
+        self.inputs["source_recheck_code_sha256"] = "0" * 64
+        with self.assertRaises(Task137PolicyError):
+            validate_v2_lineage(**self.inputs)
+
+    def test_reference_identity_and_testcase_inventories_remain_frozen(self):
+        original = self.inputs["policy_v1"]
+        corrected = self.inputs["policy_v2"]
+        self.assertEqual(original["reference"]["sha256"], corrected["reference"]["sha256"])
+        self.assertEqual(
+            {item["case_id_sha256"] for item in original["verifier"]["cases"]},
+            {item["case_id_sha256"] for item in corrected["verifier"]["cases"]},
+        )
+        self.assertEqual(
+            {item["case_id_sha256"] for item in original["initial_state"]["cases"]},
+            {item["case_id_sha256"] for item in corrected["initial_state"]["cases"]},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

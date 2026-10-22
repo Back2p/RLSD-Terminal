@@ -1,0 +1,404 @@
+{
+  "candidate_single_path_correction": {
+    "logical_path_identity_count": 1,
+    "new_sha256": "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+    "old_sha256": "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+    "same_target_across_verifier_initial_reference": true
+  },
+  "corrigendum_code_sha256": "88e1555524cb28abe2d7b2f0d76a227f5ddd8bbcc3d7704a5d83e89b230f6c28",
+  "frozen_source_files": {
+    "initial_state_sha256": "8dc6b1d9a2a680ff60a918b5b41a5dd7433e91d5db3ff385fd53468795a6cc70",
+    "reference_sha256": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
+    "verifier_sha256": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424"
+  },
+  "initial_state": {
+    "differences_from_v1": [
+      {
+        "case_id_sha256": "48d50715c8654b19ca4770cd173134f66dfa4614c21d80ed71a1f10a2d2c6cee",
+        "declared_accesses": [
+          [
+            86,
+            "exists",
+            "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ]
+        ],
+        "source_accesses": [
+          [
+            86,
+            "exists",
+            "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ]
+        ]
+      }
+    ],
+    "source_accesses_by_case": {
+      "0a33c8d6eaa2c65ddd92e3945bda7a6180ad76455d9bf9b8ff082ee5f91a1bba": {
+        "accesses": [
+          [
+            76,
+            "exists",
+            "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"
+          ]
+        ],
+        "assertions": [
+          [
+            76,
+            "cc572a7a4fa4f1bc5a43e4466f6f79cf5e58d9e7359565f9854299384abf0b5b"
+          ]
+        ],
+        "source_span_sha256": "4748dbf0568c014d0b52717a27d8e6dcb232014c2bd08173b885ad2c1d7bd920"
+      },
+      "48d50715c8654b19ca4770cd173134f66dfa4614c21d80ed71a1f10a2d2c6cee": {
+        "accesses": [
+          [
+            86,
+            "exists",
+            "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ]
+        ],
+        "assertions": [
+          [
+            86,
+            "a4959d0f1b9ede66079f38f7dd27283e35c77a32c59daad782e125735c848585"
+          ]
+        ],
+        "source_span_sha256": "3b69d2460091ab31f8c3b6144ee46159c6ea26cdb3962c6c9e690250585268da"
+      },
+      "7be32b1c8bb3d3ad7ad2847e3fd9bc01c9c4a1b9a3ec7ca46435d4ce8454c3da": {
+        "accesses": [
+          [
+            48,
+            "exists",
+            "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"
+          ],
+          [
+            52,
+            "iterdir",
+            "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"
+          ]
+        ],
+        "assertions": [
+          [
+            54,
+            "a002020d581081eee872dca79688018aa9c01109f6bb30de178e4712eb06718c"
+          ]
+        ],
+        "source_span_sha256": "4c4e8c2c89611879d761a0850182640c4a1f966d4ce22003711460e5458e972d"
+      },
+      "a46068185e519449c2ebfb56c070beda1b20ad7bbdb6fcad05d0e29d82a8cd1c": {
+        "accesses": [],
+        "assertions": [
+          [
+            97,
+            "1a3c650667ba7187f542218bbb421bdca563b691778b26a607113735ae64f274"
+          ]
+        ],
+        "source_span_sha256": "b4e69c12514346bc0a198696856b371512a19c5a6644075c673b7f1841871c00"
+      },
+      "e56b0282e19c9103b0a6d339337175999fba728ca044b157e313212ab403372e": {
+        "accesses": [
+          [
+            65,
+            "exists",
+            "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"
+          ]
+        ],
+        "assertions": [
+          [
+            65,
+            "3f7e0613a76bc6898a21c6ef661ae2130efa998492fd13b696affc3009a3e236"
+          ]
+        ],
+        "source_span_sha256": "dcd0881583a6350116fe70dcfc5705594c55840eb2a355b2da84d9344afb7bd6"
+      }
+    },
+    "test_count": 5,
+    "testcase_id_sha256": [
+      "0a33c8d6eaa2c65ddd92e3945bda7a6180ad76455d9bf9b8ff082ee5f91a1bba",
+      "48d50715c8654b19ca4770cd173134f66dfa4614c21d80ed71a1f10a2d2c6cee",
+      "7be32b1c8bb3d3ad7ad2847e3fd9bc01c9c4a1b9a3ec7ca46435d4ce8454c3da",
+      "a46068185e519449c2ebfb56c070beda1b20ad7bbdb6fcad05d0e29d82a8cd1c",
+      "e56b0282e19c9103b0a6d339337175999fba728ca044b157e313212ab403372e"
+    ],
+    "unresolved_access_count": 0
+  },
+  "ordered_index": 135,
+  "path_normalization": {
+    "all_observed_source_paths_absolute": true,
+    "container_workdir_from_runner": "/home/user",
+    "encoding": "UTF-8",
+    "normalization": "posixpath.normpath",
+    "python_absolute_access_count": 14,
+    "python_cwd_for_relative_literals": "/home/user",
+    "python_relative_access_count": 0,
+    "reference_home_variable_used": false,
+    "style": "POSIX"
+  },
+  "raw_task_paths_emitted": false,
+  "reference": {
+    "all_non_device_redirect_path_sha256": [
+      "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+      "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d",
+      "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"
+    ],
+    "all_redirects_classified": false,
+    "auxiliary_redirect_inventory_match": false,
+    "auxiliary_redirect_path_sha256": [],
+    "command_name_hashes": [
+      "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96",
+      "21e721c35a5823fdb452fa2f9f0a612c74fb952e06927489c6b27a43b817bed4",
+      "2abfca9157e93993aa507ca6b6ce908708c3a5c5b43bc7251638b0420361c79f",
+      "2bda9b4dfbabfdb17cd74d827768da5198ae2b8155002a494524bbeaf6f5cdba",
+      "4a3b7112b674ca33b14637834a9ce64b2a85a5b6e103e80a5d1b886ff3452dac",
+      "6ee0eb490ff832101cf82a3d387c35f29e4230be786978f7acf9e811febf6723",
+      "716ecabb45ac6a88a049398fde2d3d5225c6dd3121ae9bbc5af457eb4baf056a",
+      "95c5007a9af81a5e61624caacc506bb513a476dd6c31d653468154137078246c",
+      "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2",
+      "e0fee4c9a9eddde0ab0cc34cca18bb298b47e042d3654f3abc2385ca39becbc9",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "device_sink_redirect_path_sha256": [
+      "fd5d32feb2d3562582258990ecfca9b88376957e512d5caac72ad89fc78d2df4"
+    ],
+    "directory_write_inventory_match": true,
+    "directory_write_path_sha256": [
+      "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"
+    ],
+    "expected_auxiliary_redirect_path_sha256": [
+      "161d4a6a96bc318655c4bec30238678211c2f5aa67273d8f82946cf2a8ab6f78",
+      "57d934eebdc70527e9693fbefda2d95391f70ecb90a80fd67eb34949c1d262cd"
+    ],
+    "expected_directory_write_path_sha256": [
+      "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"
+    ],
+    "expected_file_write_path_sha256": [
+      "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+      "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d",
+      "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"
+    ],
+    "file_write_inventory_match": true,
+    "file_write_path_sha256": [
+      "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+      "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d",
+      "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"
+    ],
+    "source_sha256": "7caf15f46cd584ca3fac038b251d0125b4dfb3922a73877614fbe8573b28f56c",
+    "task_output_inventory_match": true,
+    "unresolved": [],
+    "unresolved_count": 0
+  },
+  "reference_auxiliary_side_effects": {
+    "new_path_digest_in_auxiliary_inventory": false,
+    "old_path_digest_in_auxiliary_inventory": false,
+    "reason": "the independent parser rechecks all three task outputs and task directory; auxiliary background-process side effects are unchanged and do not bind the corrected digest",
+    "status": "RETAINED_FROM_TASK135_V1_EVIDENCE"
+  },
+  "schema": "TASK137_SOURCE_HASH_RECHECK_V1",
+  "source_derived_correct_digest_occurrences": {
+    "initial_state_accesses": 1,
+    "reference_file_writes": 1,
+    "verifier_accesses": 2
+  },
+  "source_tree_bytes": 123519,
+  "source_tree_file_count": 10,
+  "source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+  "status": "PASS",
+  "task_id": "task_000000_77c55706",
+  "v1_bad_digest_occurrences": {
+    "evidence": 5,
+    "policy": 10
+  },
+  "v1_to_source_only_differences": {
+    "expected_single_logical_path_mismatch": true,
+    "initial_state_difference_count": 1,
+    "initial_state_expected_path_mismatch_exact": true,
+    "v1_semantic_fields_outside_path_identity_changed": false,
+    "verifier_difference_count": 1,
+    "verifier_expected_path_mismatch_exact": true
+  },
+  "verifier": {
+    "differences_from_v1": [
+      {
+        "case_id_sha256": "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c",
+        "declared_accesses": [
+          [
+            35,
+            "open",
+            "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ],
+          [
+            146,
+            "exists",
+            "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ]
+        ],
+        "source_accesses": [
+          [
+            35,
+            "open",
+            "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ],
+          [
+            146,
+            "exists",
+            "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ]
+        ]
+      }
+    ],
+    "source_accesses_by_case": {
+      "0b879d2d0f0a0e20c6f00be8266bde5d6b5c44122fdd7d07f0aaf664a4c78bcd": {
+        "accesses": [
+          [
+            35,
+            "open",
+            "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"
+          ],
+          [
+            98,
+            "exists",
+            "94bc878f401a8759643a6a3947592d6f63d821022784ea607d8e6415af000cf1"
+          ]
+        ],
+        "assertions": [
+          [
+            98,
+            "6fc9afe7b1985d3e11a70f4808a7dda7041cd79f41ba978d55f17c771949e9bf"
+          ],
+          [
+            103,
+            "afc5e7302c6ea3d5dca562ce9ccc0e6346a9eb231c8b6175c45d2f5e023d5e07"
+          ],
+          [
+            109,
+            "0ab4c948cbdc65b04822c4fb412ae5167eacfb521b021fb53bb6f607fdf634e8"
+          ],
+          [
+            114,
+            "361c1b39f6901fb14297a051b76b8c862d65238aeacc5a53d9f3d5978fdb676d"
+          ],
+          [
+            121,
+            "c2fd490e36742c11449978dbd0f50057d7c6b2ca1d38942d500c2537488cfb50"
+          ],
+          [
+            128,
+            "3da9db950033a206946c04a12eb3bb1b88073e88fbe866ab2328e77ee4698522"
+          ],
+          [
+            131,
+            "62202bcd2bb65b17db089f38e2314bea0ef008646e35fb09cb12740dbac92749"
+          ],
+          [
+            139,
+            "e23f08e73fa25d5e7a29368be56d77469c731d6107238e7087cbe877c5616b9c"
+          ]
+        ],
+        "source_span_sha256": "2ae54c712b401c1642df2e18e93f66d7b3edc6f5cb5e9a545e2d6448b24ed3bc"
+      },
+      "78b3ea72fea955059f8902b2b4d850725250e7ee1866e08c59b92caf7967d9a7": {
+        "accesses": [],
+        "assertions": [
+          [
+            158,
+            "b0fa28e9703dfd0d4f2df84db8f57e938bc5963b553d558e289b7aa71b006e64"
+          ]
+        ],
+        "source_span_sha256": "3850e3b4c97cd901efa0cddc2528600df48b511c892e439e4c838e736a4c641e"
+      },
+      "8fa27738f98d861d17a7caf4f5da04ffe95e37a4798a4b28ec43492e57ae8d8c": {
+        "accesses": [
+          [
+            69,
+            "exists",
+            "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"
+          ],
+          [
+            70,
+            "is_dir",
+            "43e960d05310244c00887c905236da7d0d75e98822ec6bc2a82e749949111989"
+          ]
+        ],
+        "assertions": [
+          [
+            69,
+            "464cb47b4c66acbba6fd723bd1bf084d7836ab469f79e54ab485894ecf181c92"
+          ],
+          [
+            70,
+            "eb8a9483cf5a6237001141161ffdcbe0d156724b92248a73082be5b9c6029a74"
+          ]
+        ],
+        "source_span_sha256": "e8a403f10d17d9dc3c81188c4bf61b8ae0ffe72b662aaddac0d2471931dc6647"
+      },
+      "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c": {
+        "accesses": [
+          [
+            35,
+            "open",
+            "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ],
+          [
+            146,
+            "exists",
+            "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb"
+          ]
+        ],
+        "assertions": [
+          [
+            146,
+            "1fd408582a19e60fd8b312fc8e4bca99820276e2286854ab47b783e1a535936c"
+          ],
+          [
+            150,
+            "bbb0f539903df7623c4c5953ae852ac344363fcd4bea58e445bfef0bd9bbb40d"
+          ]
+        ],
+        "source_span_sha256": "385fbd4fdc2de7d874fc7fea4d103b83f4f3138581c557a23d355588c3d15cac"
+      },
+      "db5cf8e319fc635b4f6030de5952cdd857ea7c170d47884da746d32c85f1ac03": {
+        "accesses": [
+          [
+            35,
+            "open",
+            "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"
+          ],
+          [
+            74,
+            "exists",
+            "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"
+          ],
+          [
+            90,
+            "stat",
+            "6c7f82c3065debab217eacf302aa6e611cf7947e5a69e524fcf0bd4a9b18660d"
+          ]
+        ],
+        "assertions": [
+          [
+            74,
+            "e3147f09b367fe85c77ab690ef502665ce3ae036395a958245321e201b626fa9"
+          ],
+          [
+            84,
+            "76860577d879613f8c7dd2ab0005980c5043307509d38b1261c6855d23a5ff63"
+          ],
+          [
+            92,
+            "50a2148dc45f255e7978b2eb394137b168fbcfc368b6bfb02caa8f5854f6768d"
+          ]
+        ],
+        "source_span_sha256": "9ede4db80de0542b31d0517086a4e029a43be09f7b135b4bdd53755cb09ce245"
+      }
+    },
+    "test_count": 5,
+    "testcase_id_sha256": [
+      "0b879d2d0f0a0e20c6f00be8266bde5d6b5c44122fdd7d07f0aaf664a4c78bcd",
+      "78b3ea72fea955059f8902b2b4d850725250e7ee1866e08c59b92caf7967d9a7",
+      "8fa27738f98d861d17a7caf4f5da04ffe95e37a4798a4b28ec43492e57ae8d8c",
+      "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c",
+      "db5cf8e319fc635b4f6030de5952cdd857ea7c170d47884da746d32c85f1ac03"
+    ],
+    "unresolved_access_count": 0
+  }
+}
