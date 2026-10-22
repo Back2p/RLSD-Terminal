@@ -193,6 +193,15 @@ class Task128RunnerContracts(unittest.TestCase):
         with self.assertRaises(runner.GateError):
             runner.preflight_attempt_id("bad", bundle, 1003)
 
+    def test_only_known_console_scripts_are_excluded_from_package_overlay(self):
+        self.assertEqual(
+            runner.NON_RUNTIME_CONSOLE_SCRIPTS,
+            {
+                "pytest": {"../../../bin/py.test", "../../../bin/pytest"},
+                "pygments": {"../../../bin/pygmentize"},
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

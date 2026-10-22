@@ -80,6 +80,10 @@ PINNED_VERIFIER_DISTRIBUTIONS = {
 }
 PYTEST_DEPS_MANIFEST = "TASK128_PYTEST_DEPS_V1"
 PYTEST_DEPS_FILENAME = "TASK128_PYTEST_DEPS.json"
+NON_RUNTIME_CONSOLE_SCRIPTS = {
+    "pytest": {"../../../bin/py.test", "../../../bin/pytest"},
+    "pygments": {"../../../bin/pygmentize"},
+}
 
 
 class GateError(RuntimeError):
@@ -121,6 +125,7 @@ def stage_pytest_dependencies(destination: Path) -> dict[str, Any]:
     site_root = Path(sysconfig.get_paths()["purelib"]).resolve()
     destination.mkdir(mode=0o700)
     copied: set[str] = set()
+    skipped_entrypoints: list[dict[str, str]] = []
     observed: dict[str, str] = {}
     for name, expected_version in PINNED_VERIFIER_DISTRIBUTIONS.items():
         try:
@@ -135,6 +140,10 @@ def stage_pytest_dependencies(destination: Path) -> dict[str, Any]:
             try:
                 relative = source.relative_to(site_root).as_posix()
             except ValueError as exc:
+                entry_name = str(entry)
+                if entry_name in NON_RUNTIME_CONSOLE_SCRIPTS.get(name, set()):
+                    skipped_entrypoints.append({"distribution": name, "path": entry_name})
+                    continue
                 raise GateError(f"dependency file escapes fixed site-packages: {name}") from exc
             if not source.is_file():
                 continue
@@ -159,6 +168,9 @@ def stage_pytest_dependencies(destination: Path) -> dict[str, Any]:
         "distributions": observed,
         "files": sorted(copied),
         "file_count": len(copied),
+        "excluded_non_runtime_console_scripts": sorted(
+            skipped_entrypoints, key=lambda item: (item["distribution"], item["path"])
+        ),
         "network_downloads": 0,
         "native_extensions": 0,
         "pytest_plugin_autoload": False,
