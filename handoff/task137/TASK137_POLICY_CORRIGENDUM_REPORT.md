@@ -2,7 +2,7 @@
 
 ## 状态
 
-本报告记录静态身份勘误及工程接入设计；不代表正式环境资格运行已经启动或通过。正式 Claim 必须等固定服务器回归、Docker 装配探针和合成四阶段 E2E 全部通过后才可创建。
+静态身份勘误及正式运行前工程门禁通过；随后获授权的唯一一次正式资格运行已在 Pristine 阶段失败，最终状态为 `FAILED / ONE_SHOT_CONSUMED`。不得恢复或重试。失败发生在冻结 Verifier 的 pytest 启动前：Pristine 容器未挂载 Reference 脚本，但适配器在所有阶段都无条件校验该脚本。没有取得 Pristine reward，Reference、Reset 未运行。
 
 ## 勘误结论
 
@@ -39,4 +39,10 @@ V1 文件仍以原路径副本和原 SHA 绑定，不覆盖、不改写。生产
 - Task137 代码提交 `522aaf2a8ef4aeabea65fbc97dde620c6947a7ba` 的固定服务器回归全部通过并完成了 Task137 专用镜像构建，但真实 Docker 装配探针在冻结测试函数 AST span 摘要处停止；未执行冻结测试或 Reference，也未创建 Claim。只读复核确认服务器固定 Python 3.12.14 与 Ubuntu 容器 Python 3.10.12 对 `ast.dump(FunctionDef)` 的序列化不同：两边冻结文件 SHA 一致，Verifier 与初态测试各自的 5/5 用例身份及 5/5 断言摘要一致，只有整函数 AST span 摘要不同。修复限定为版本兼容：服务器固定 Python 3.12 仍严格核对 AST span；仅 Python 3.10 容器端允许该版本敏感摘要差异，并且必须在精确冻结文件 SHA 已匹配后，继续通过用例、逐断言、路径访问、Reference 输出清单和独立源审计全部检查。装配探针和运行时判分均显式报告这一验证模式；其他 Python 版本、缺少文件 SHA、断言/路径不匹配仍 fail-closed。该处理不改变任何判分语义或允许失败条件。
 - 对精确提交 `b5d083691fd0cb081e04ba96cbaf65788adab370`，服务器固定 Python 3.12.14 的全套回归、Task137 Docker 镜像构建和真实装配探针均通过；preflight 明确未创建正式 Claim。随后合成四阶段 Docker E2E 在 Pristine 的 pytest 内部报告 hook 停止：pytest 8.4.1 的 traceback `Code` 包装类型没有原生 code object 的 `co_filename`。初态测试通过；合成 Verifier 测试触发了该 hook 内部错误，结构化判分器因 JUnit/用例计数不完整而正确返回 INVALID，故没有阶段验收或合成成功 summary。冻结 Verifier、冻结 Reference 与正式 Claim 均未触及。后续提交 `3b2328588103be24376f4a8f61c7b84e31bf8dbe` 改用 pytest `Code.path` / `Code.name`，并通过固定服务器回归及真实装配探针；但该提交的合成 E2E 又暴露 pytest traceback 行号为零起始，call report 与冻结的一起始源码行号偏一，故精确断言匹配仍被正确拒绝。提交 `5dc31ee1f78353dfd29cdf54a09a3c62423e9b75` 加入 `entry.lineno + 1` 后，本地行号测试通过，但 Docker pytest 在收集前将导入的 `pytest_trace_lineno_to_source_line` 名称误认为 hook 并以未知 hook 拒绝；未运行测试、未产生阶段验收。最新修复以 `_normalize_trace_lineno` 别名导入相同 helper，避免 pytest hook 自动发现；仍须新提交重新通过固定服务器门禁及真实 Docker 合成四阶段 E2E。
 - Task137 本地 Python 3.12.13 的最新 57 项回归通过，compileall 与 `git diff --check` 通过，其中新增测试覆盖 traceback 零起始行号转换及非法值拒绝。服务器固定回归先前因 Task134/136 搜索路径失败的缺口已修正；后续每个新代码提交都须重新完成固定服务器回归、真实 Docker 装配探针和完整合成四阶段 E2E，才可考虑创建正式 Claim。
-- 尚未创建 Task137 正式 Claim，未启动冻结 Verifier、Reference、GPU、模型或评估。
+- 最新固定服务器回归、真实 Docker 装配探针和合成四阶段 E2E 均绑定提交 `e712d8b1ad85f1037743aadc3af6ca8c3cc1ea5c` 并通过；正式执行使用该提交及匹配的 preflight/E2E 身份。随后创建并消费了唯一 Task137 Claim。Pristine 初态测试通过；Verifier adapter 在正式 pytest 启动前因 Reference 脚本路径未挂载而抛出 `FileNotFoundError`，生产阶段失败并封存。Task137 Claim 不可重用；Reference、Reset、reward 和成功 summary 均不存在。详见 `TASK137_PRIMARY_ENV_QUALIFICATION_REPORT.md` 与 `TASK137_FINAL_CLAIM.json`（后者是只读事后状态审计，不是资格 Claim）。
+
+## 最终执行结论
+
+在提交 `e712d8b1ad85f1037743aadc3af6ca8c3cc1ea5c` 上，固定服务器回归、Task137 Docker 装配探针、静态策略重核及合成四阶段 E2E 均通过。正式运行仍在 Pristine 阶段暴露出与合成 E2E 未覆盖的挂载差异：生产启动器只在 `phase == "reference"` 时挂载 `/task137-reference`；但 `task137_verifier_adapter.py` 在 Pristine 与 Reference 两阶段均调用 `validate_runtime_verifier_source()`，后者无条件读取并哈希 `/task137-reference/solve.sh`。因此 Pristine 的初态测试已通过，但 adapter 在 pytest 前终止。该故障是执行器阶段依赖/挂载合同不一致，不是冻结测试的负例，也没有可报告的 reward。
+
+Claim、RUN_STARTED、failure receipt、事件日志及 Pristine 现存证据的哈希和状态记录在最终结案报告中。原始回执留在受控服务器，Task137 不再执行任何阶段。

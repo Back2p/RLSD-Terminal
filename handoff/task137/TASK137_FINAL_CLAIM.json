@@ -1,0 +1,61 @@
+{
+  "schema": "TASK137_POSTHOC_CLAIM_STATE_AUDIT_V1",
+  "record_kind": "read_only_posthoc_audit_not_claim",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "execution_commit": "e712d8b1ad85f1037743aadc3af6ca8c3cc1ea5c",
+  "final_status": "FAILED / ONE_SHOT_CONSUMED",
+  "claim": {
+    "server_path": "/mnt/data/ywj/task137_cross_task_env_recovery_20261022/tasks/index135-77c55706/TASK137_QUALIFICATION_CLAIM.json",
+    "sha256": "ef25bb342d7df383a95dc443d52a65f1568b274c36816967494a174ef107b3a3",
+    "status": "CONSUMED",
+    "retry_allowed": false
+  },
+  "run_started": {
+    "server_path": "/mnt/data/ywj/task137_cross_task_env_recovery_20261022/tasks/index135-77c55706/run/RUN_STARTED.json",
+    "sha256": "0d569e3c1013692656cf91bbcbad8a43fc013971d8a912ddeeed3abdbc3a17f7",
+    "exists": true
+  },
+  "failure_receipt": {
+    "server_path": "/mnt/data/ywj/task137_cross_task_env_recovery_20261022/tasks/index135-77c55706/TASK137_FAILURE.json",
+    "sha256": "6daa81741da5055be0916bb905b95c9a73180c57d9416e6133c3dcd725171553",
+    "status": "FAILED / ONE_SHOT_CONSUMED",
+    "failure_type": "GateError",
+    "phase": "pristine"
+  },
+  "events": {
+    "sha256": "af770350501168d09429fa2d4febc784cf232693b5d1d01a00265462a78e2016",
+    "observed_sequence": [
+      "claim_consumed",
+      "run_started",
+      "phase_started:pristine"
+    ],
+    "phase_validated_count": 0
+  },
+  "phase_facts": {
+    "pristine_initial_state": "PASS",
+    "verifier_pytest_started": false,
+    "pristine_reward": null,
+    "reference": "NOT_RUN",
+    "reset_01": "NOT_RUN",
+    "reset_02": "NOT_RUN",
+    "success_summary_exists": false,
+    "task137_owned_containers_remaining": 0
+  },
+  "failure_evidence": {
+    "adapter_stderr_sha256": "56ad56a71ae61841923a7d4eff43f958c22c626bfd8ccf1de0be69dbb0f8bde9",
+    "diagnosis": "Pristine phase did not mount the Reference bundle, while the verifier adapter unconditionally validated and hashed the Reference script before invoking pytest. The resulting FileNotFoundError occurred before frozen Verifier tests started.",
+    "classification": "runner_mount_contract_defect_not_task_reward"
+  },
+  "preclaim_engineering_gates": {
+    "fixed_server_regression": "PASS",
+    "real_docker_assembly_probe": "PASS",
+    "synthetic_four_phase_docker_e2e": "PASS",
+    "source_policy_recheck": "PASS",
+    "formal_execution_identity": "all bound to execution_commit"
+  },
+  "storage_snapshot": {
+    "docker_root_free_bytes_at_final_readonly_check": 50947715072
+  },
+  "prohibited_followup": "Do not retry, resume, alter, or append to the consumed Task137 formal run. This file is not a completion claim."
+}
