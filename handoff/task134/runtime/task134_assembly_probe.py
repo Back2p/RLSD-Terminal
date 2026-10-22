@@ -14,6 +14,14 @@ import subprocess
 import sys
 
 
+REQUIRED_RUNTIME_FILES = (
+    "task134_contract.py", "task134_semantics.py", "task134_container_phase.py",
+    "task134_verifier_adapter.py", "task134_assembly_probe.py",
+    "task132_verifier_contract.py", "task_config.json", "test_initial_state.py",
+    "TASK134_RUNTIME_SHA256SUMS.txt",
+)
+
+
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -21,11 +29,7 @@ def sha256_file(path: Path) -> str:
 def main() -> int:
     config_path = Path("/task134/task_config.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    required = (
-        "task134_contract.py", "task134_semantics.py", "task134_container_phase.py",
-        "task134_verifier_adapter.py", "task134_assembly_probe.py", "task_config.json",
-        "test_initial_state.py", "TASK134_RUNTIME_SHA256SUMS.txt",
-    )
+    required = REQUIRED_RUNTIME_FILES
     runtime = Path("/task134")
     observed = {}
     for name in required:

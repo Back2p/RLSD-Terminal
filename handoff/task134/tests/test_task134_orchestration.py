@@ -6,13 +6,28 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import task130_runner as core
+from task134_assembly_probe import REQUIRED_RUNTIME_FILES
 import task134_runner as runner
 from task134_runner import (
-    GateError, _make_summary, _validate_summary, use_bundled_docker_frontend,
+    GateError, _make_summary, _validate_summary, image_tag,
+    use_bundled_docker_frontend,
 )
 
 
 class Task134SharedOrchestrationTests(unittest.TestCase):
+    def test_assembly_probe_manifest_includes_every_staged_runtime_dependency(self):
+        self.assertEqual(len(REQUIRED_RUNTIME_FILES), len(set(REQUIRED_RUNTIME_FILES)))
+        self.assertIn("task132_verifier_contract.py", REQUIRED_RUNTIME_FILES)
+        self.assertIn("TASK134_RUNTIME_SHA256SUMS.txt", REQUIRED_RUNTIME_FILES)
+
+    def test_image_tag_binds_recipe_and_exact_code_commit(self):
+        config = {"ordered_index": 150, "task_id": "task_000000_6c29145d"}
+        recipe = {"derived_recipe_sha256": "a" * 64}
+        one = image_tag(config, recipe, "b" * 40)
+        two = image_tag(config, recipe, "c" * 40)
+        self.assertNotEqual(one, two)
+        self.assertIn("bbbbbbbbbbbb", one)
+
     def test_build_recipe_uses_bundled_frontend_without_registry_fetch(self):
         original = "# syntax=docker/dockerfile:1\nFROM ubuntu:22.04\nRUN true\n"
         observed = use_bundled_docker_frontend(original)

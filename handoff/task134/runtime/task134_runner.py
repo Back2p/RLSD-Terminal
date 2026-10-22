@@ -623,6 +623,17 @@ def derive_recipe(config: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     return text, recipe
 
 
+def image_tag(config: dict[str, Any], recipe: dict[str, Any], commit: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise GateError("Task134 image tag requires the full frozen Git commit")
+    task_suffix = config["task_id"].rsplit("_", 1)[-1]
+    recipe_sha = recipe.get("derived_recipe_sha256")
+    if not isinstance(recipe_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", recipe_sha):
+        raise GateError("Task134 image tag requires a validated recipe digest")
+    return (f"rlsd-task134/index{config['ordered_index']}-{task_suffix}:"
+            f"{recipe_sha[:12]}-{commit[:12]}")
+
+
 def build_image(config: dict[str, Any], attempt_root: Path, commit: str) -> dict[str, Any]:
     before = resource_snapshot(before_build=True)
     recipe_text, recipe = derive_recipe(config)
@@ -632,7 +643,7 @@ def build_image(config: dict[str, Any], attempt_root: Path, commit: str) -> dict
     write_exclusive(dockerfile, recipe_text.encode("utf-8"))
     if file_manifest(context) != {"Dockerfile": sha256_file(dockerfile)}:
         raise GateError("Task134 build context contains unexpected files")
-    tag = f"rlsd-task134/index{config['ordered_index']}-{config['task_id'].rsplit('_', 1)[-1]}:{recipe['derived_recipe_sha256'][:16]}"
+    tag = image_tag(config, recipe, commit)
     inspect = subprocess.run(["docker", "image", "inspect", tag], stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, check=False,
                              env=core.minimal_env())
