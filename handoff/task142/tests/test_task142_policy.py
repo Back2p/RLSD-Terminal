@@ -63,6 +63,10 @@ class Task142PolicyTests(unittest.TestCase):
         self.assertEqual(len(cases), 5)
         self.assertEqual(sum(case["test_function"].startswith("test_file_contents[")
                              for case in cases), 2)
+        secure = [case for case in cases
+                  if case["test_function"] == "test_secure_backups_directory_exists_and_writable"]
+        self.assertEqual(len(secure), 1)
+        self.assertEqual(len(secure[0]["file_accesses"]), 2)
 
     def test_reference_contract_binds_expected_artifact_changes(self):
         reference = self.policy["reference"]

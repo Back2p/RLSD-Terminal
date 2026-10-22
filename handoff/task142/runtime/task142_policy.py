@@ -398,7 +398,7 @@ def _initial_policy(path: Path) -> dict[str, Any]:
                           "test_file_contents",
                           "test_secure_backups_directory_exists_and_writable"}:
         raise Task142PolicyError("frozen initial-state function inventory changed")
-    result_cases = []
+    initial_cases_by_function: dict[str, dict[str, Any]] = {}
     for function, line, method, path_sha in (
         ("test_important_data_directory_exists", 31, "isdir", PATH_SHA256["important_data_dir"]),
         ("test_important_data_contains_exact_files", 44, "listdir", PATH_SHA256["important_data_dir"]),
@@ -414,12 +414,14 @@ def _initial_policy(path: Path) -> dict[str, Any]:
             observed_path = site["path_sha256"]
         if observed_path != path_sha:
             raise Task142PolicyError("initial-state directory access differs from the frozen policy")
-        identity = function
-        result_cases.append({"case_id_sha256": ids[identity], "test_function": function,
-                             "assertion_sites": _assertions(functions[function]),
-                             "file_accesses": [{"line": line, "operation": method,
-                                                "path_sha256": path_sha, "function": function,
-                                                "call_sha256": _call_sha(node)}]})
+        case = initial_cases_by_function.setdefault(function, {
+            "case_id_sha256": ids[function], "test_function": function,
+            "assertion_sites": _assertions(functions[function]), "file_accesses": [],
+        })
+        case["file_accesses"].append({"line": line, "operation": method,
+                                      "path_sha256": path_sha, "function": function,
+                                      "call_sha256": _call_sha(node)})
+    result_cases = list(initial_cases_by_function.values())
     file_function = functions["test_file_contents"]
     call_helper = _call_node(tree, 64, function_name="test_file_contents", final_name="_is_regular_file")
     open_call = _call_node(tree, 69, function_name="test_file_contents", final_name="open")
