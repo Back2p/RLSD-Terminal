@@ -48,6 +48,29 @@ class Task129RunnerContracts(unittest.TestCase):
             )
             self.assertIn("test sentinel", stderr.getvalue())
 
+    def test_engineering_runtime_stager_owns_dependency_directory_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            attempt = root / "attempt"
+            source.mkdir()
+            attempt.mkdir()
+            (source / runner.RUNTIME_MANIFEST_NAME).write_text("synthetic manifest\n")
+            (source / "probe.py").write_text("pass\n")
+
+            def stage(destination):
+                self.assertFalse(destination.exists())
+                destination.mkdir(mode=0o700)
+                return {"tree_sha256": "a" * 64}
+
+            with patch.object(runner, "parse_runtime_manifest", return_value={"probe.py": "b" * 64}), \
+                    patch.object(runner, "stage_pytest_dependencies", side_effect=stage) as stager:
+                _, deps, identity = engineering_e2e.prepare_runtime(source, attempt)
+
+            stager.assert_called_once_with(attempt / "pytest_deps")
+            self.assertEqual(deps, attempt / "pytest_deps")
+            self.assertEqual(identity["pytest_dependencies"]["tree_sha256"], "a" * 64)
+
     def test_runtime_manifest_matches_exact_container_files(self):
         self.assertEqual(set(runner.parse_runtime_manifest(RUNTIME)), runner.RUNTIME_REQUIRED)
 

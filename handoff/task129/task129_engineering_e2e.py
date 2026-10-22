@@ -90,7 +90,6 @@ def prepare_runtime(source_bundle: Path, attempt: Path) -> tuple[Path, Path, dic
     shutil.copyfile(source_bundle / runner.RUNTIME_MANIFEST_NAME, runtime / runner.RUNTIME_MANIFEST_NAME)
     os.chmod(runtime / runner.RUNTIME_MANIFEST_NAME, 0o644)
     deps = attempt / "pytest_deps"
-    deps.mkdir(mode=0o700)
     deps_manifest = runner.stage_pytest_dependencies(deps)
     runtime_hashes = runner.parse_runtime_manifest(runtime)
     if runtime_hashes != expected:
