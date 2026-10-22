@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="0.079" timestamp="2026-10-22T07:41:46.977306+00:00" hostname="612208e65395"><testcase classname="test_case" name="test_case_0" time="0.000"><failure message="AssertionError: synthetic expected negative&#10;assert False">def test_case_0():
+&gt;       assert False, 'synthetic expected negative'
+E       AssertionError: synthetic expected negative
+E       assert False
+
+/tests/test_case.py:4: AssertionError</failure></testcase><testcase classname="test_case" name="test_case_1" time="0.000"><failure message="AssertionError: synthetic expected negative&#10;assert False">def test_case_1():
+&gt;       assert False, 'synthetic expected negative'
+E       AssertionError: synthetic expected negative
+E       assert False
+
+/tests/test_case.py:7: AssertionError</failure></testcase><testcase classname="test_case" name="test_case_2" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/home/user/task131-output-a.txt'">def test_case_2():
+&gt;       Path('/home/user/task131-output-a.txt').read_text()
+
+/tests/test_case.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/python312/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/task131-output-a.txt'), mode = 'r', buffering = -1
+encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/user/task131-output-a.txt'
+
+/opt/python312/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase><testcase classname="test_case" name="test_case_3" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/home/user/task131-output-b.txt'">def test_case_3():
+&gt;       Path('/home/user/task131-output-b.txt').read_text()
+
+/tests/test_case.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/python312/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/user/task131-output-b.txt'), mode = 'r', buffering = -1
+encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/user/task131-output-b.txt'
+
+/opt/python312/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase></testsuite></testsuites>

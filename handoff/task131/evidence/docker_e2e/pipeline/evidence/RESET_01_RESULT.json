@@ -1,0 +1,18 @@
+{
+  "container_name": "task131-e2e-reset-01",
+  "disk_log_path": "/mnt/data/ywj/task131_orchestration_20261022/docker_e2e_v3/pipeline/reset-01.docker-disk.tsv",
+  "disk_log_sha256": "aa6a211f9b40197e96d5ef5231bace56503cdbaf92153b36e55468b4790b172a",
+  "docker_root_free_bytes": 50983505920,
+  "docker_root_growth_bytes": 8192,
+  "evidence_dir": "/mnt/data/ywj/task131_orchestration_20261022/docker_e2e_v3/pipeline/runs/reset-01/evidence",
+  "log_path": "/mnt/data/ywj/task131_orchestration_20261022/docker_e2e_v3/pipeline/reset-01.docker.log",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs_dir": "/mnt/data/ywj/task131_orchestration_20261022/docker_e2e_v3/pipeline/runs/reset-01/logs",
+  "normalized_snapshot_sha256": "42f652a7f879e9864a90e1461cab2a8717de5ad06150eee82fe5bf28bd98fe39",
+  "phase": "reset-01",
+  "returncode": 0,
+  "snapshot_sha256": "df6f6602ca3b33baadd0dc9e46fc80a591775614e2fcd2ffa51d2e8a2a4b26b4",
+  "status": "RESET_SNAPSHOT_CAPTURED",
+  "stop_reason": null,
+  "validation_status": "RESET_SNAPSHOT_CAPTURED"
+}

@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-8.4.1, pluggy-1.6.0 -- /opt/python312/bin/python3
+cachedir: .pytest_cache
+rootdir: /tests
+collecting ... collected 3 items
+
+../../tests/test_initial_state.py::test_initial_path_is_rooted PASSED    [ 33%]
+../../tests/test_initial_state.py::test_logs_directory_is_present PASSED [ 66%]
+../../tests/test_initial_state.py::test_synthetic_runtime_is_python PASSED [100%]
+
+=============================== warnings summary ===============================
+../../task130-deps/_pytest/cacheprovider.py:475
+  /task130-deps/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/tests/pytest-cache-files-nzdxbfx6'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 3 passed, 1 warning in 0.01s =========================

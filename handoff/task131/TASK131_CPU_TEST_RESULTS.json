@@ -1,0 +1,20 @@
+{
+  "schema": "TASK131_FIXED_SERVER_CPU_REGRESSIONS_V1",
+  "status": "PASS",
+  "server_python_version": "3.12.14",
+  "execution_source_commit": "6e15404c2e15bc6029378b76c0f5300a8a379879",
+  "suites": [
+    {"suite": "task126", "tests": 22, "returncode": 0},
+    {"suite": "task127", "tests": 22, "returncode": 0},
+    {"suite": "task128", "tests": 29, "returncode": 0},
+    {"suite": "task129", "tests": 38, "returncode": 0},
+    {"suite": "task130", "tests": 50, "returncode": 0},
+    {"suite": "task131", "tests": 13, "returncode": 0}
+  ],
+  "total_tests": 174,
+  "all_returncodes_zero": true,
+  "raw_log": "evidence/docker_e2e/cpu-tests.log",
+  "raw_log_sha256": "7236b1af2e5fd8a1e79904d8fe1d7972743d07233b8127a0cd3f86393504c402",
+  "cuda_visible_devices": "",
+  "gpu_used": false
+}

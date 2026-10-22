@@ -1,0 +1,8 @@
+{
+  "error_type": "FileNotFoundError",
+  "formal_claim_created": false,
+  "reason": "[Errno 2] No such file or directory: '/mnt/data/ywj/task131_orchestration_20261022/docker_e2e_v2/pipeline/evidence/PRISTINE_RESULT.json'",
+  "run_started_created": false,
+  "schema": "TASK131_FULL_PIPELINE_E2E_V1",
+  "status": "ENGINEERING_GATE_BLOCKED"
+}

@@ -1,0 +1,8 @@
+{
+  "error_type": "GateError",
+  "formal_claim_created": false,
+  "reason": "phase result identity/exit state is invalid: pristine",
+  "run_started_created": false,
+  "schema": "TASK131_FULL_PIPELINE_E2E_V1",
+  "status": "ENGINEERING_GATE_BLOCKED"
+}

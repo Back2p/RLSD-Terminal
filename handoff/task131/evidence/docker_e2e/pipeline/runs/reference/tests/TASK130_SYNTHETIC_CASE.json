@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-task131-reference",
+  "expected_case_id_sha256": [
+    "74ac902cad5bd2f10603792607e162d831d75b57d69dd1cdf540cfe8b27224f0",
+    "2d62cbec3cd6fb7f0e38a5496c40d965fcbaf2918fe99819dc9fbce2a70761e7",
+    "a060ef1877639fc02dd2fe19a152e0f4498a60d1b27b0eb70675fc3bb8bf396c",
+    "7e373c2b6ed6f51c05e11e1e6d19af5649b3e9a837a53a40c28fe28406b2d0cd"
+  ],
+  "negative_absence_allowlist": {},
+  "phase": "reference",
+  "purpose": "Task131 synthetic engineering only; no frozen task, verifier, or solution inputs",
+  "schema": "TASK130_SYNTHETIC_CASE_V1",
+  "solution_sha256": "a9b5892b6ca189f64985d3570e03e31a77e69fc74d16a291061844454639ce8c",
+  "test_file_sha256": "d910ac8f1aab4945f0cf2d508ae1b6450a1e6d9fb8ddaea7f5c061b28890164b"
+}
