@@ -22,6 +22,10 @@ import task140_readonly_replay
 
 
 class Task140NamespaceTests(unittest.TestCase):
+    def test_fixed_server_regression_path_includes_task139_and_task140_modules(self):
+        self.assertIn(runner.TASK139_RUNTIME, runner.FIXED_REGRESSION_RUNTIME_PATHS)
+        self.assertIn(runner.TASK140_RUNTIME, runner.FIXED_REGRESSION_RUNTIME_PATHS)
+
     def test_entrypoint_exposes_shared_preflight_e2e_and_launch_contract(self):
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": tempfile.gettempdir()}
         script = TASK140_RUNTIME / "task140_runner.py"
