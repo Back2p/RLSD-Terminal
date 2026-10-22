@@ -925,7 +925,11 @@ def _container_mount_args(paths: dict[str, str], evidence: Path, logs: Path,
 
 
 def _docker_name(index: int, owner: str, suffix: str) -> str:
-    name = f"{RUN_SLUG}-i{index}-{owner[-8:]}-{suffix}"
+    owner_token = next((part[-8:] for part in reversed(owner.split("-"))
+                        if re.fullmatch(r"[a-f0-9]{8,64}", part)), None)
+    if owner_token is None:
+        raise GateError("Task138 container owner has no stable hexadecimal identity token")
+    name = f"{RUN_SLUG}-i{index}-{owner_token}-{suffix}"
     if not re.fullmatch(rf"{RUN_SLUG}-i\d+-[a-f0-9]{{8}}-[a-z0-9-]{{1,48}}", name) or len(name) > 127:
         raise GateError("container name is outside its isolated run namespace")
     result = subprocess.run(["docker", "ps", "-aq", "--filter", f"name=^{name}$"],

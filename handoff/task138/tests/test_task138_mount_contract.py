@@ -96,6 +96,15 @@ class Task138MountContractTests(unittest.TestCase):
             self.assertNotIn("dst=/task137-reference", " ".join(argv))
             self.assertIn("task137_assembly_probe.py", " ".join(argv))
 
+    def test_container_name_uses_owner_hex_token_before_phase_suffix(self):
+        owner = "task138-index135-20261023T120000Z-6f9bebccf1-acde1234-pristine"
+        with patch.object(runner, "RUN_SLUG", "task138"), \
+             patch.object(runner.subprocess, "run", return_value=type(
+                 "Result", (), {"returncode": 0, "stdout": ""}
+             )()):
+            name = runner._docker_name(135, owner, "source-pristine")
+        self.assertEqual(name, "task138-i135-acde1234-source-pristine")
+
     def test_synthetic_source_validation_is_phase_aware_and_does_not_open_reference_in_pristine(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
