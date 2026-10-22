@@ -104,7 +104,7 @@ def parse_junit_xml(xml_text: str) -> dict[str, Any]:
 
     identifiers: set[str] = set()
     outcome = {"passed": 0, "failures": 0, "errors": 0, "skipped": 0}
-    failure_types: list[str] = []
+    failure_evidence: list[str] = []
     for case in cases:
         name = case.attrib.get("name", "")
         classname = case.attrib.get("classname", "")
@@ -121,7 +121,12 @@ def parse_junit_xml(xml_text: str) -> dict[str, Any]:
             outcome["passed"] += 1
         elif markers[0].tag == "failure":
             outcome["failures"] += 1
-            failure_types.append(markers[0].attrib.get("type", ""))
+            marker = markers[0]
+            failure_evidence.append(" ".join((
+                marker.attrib.get("type", ""),
+                marker.attrib.get("message", ""),
+                marker.text or "",
+            )))
         elif markers[0].tag == "error":
             outcome["errors"] += 1
         else:
@@ -144,7 +149,7 @@ def parse_junit_xml(xml_text: str) -> dict[str, Any]:
         **outcome,
         "tests": len(cases),
         "unique_testcases": len(identifiers),
-        "assertion_failure_types": failure_types,
+        "assertion_failure_evidence": failure_evidence,
     }
 
 
@@ -189,8 +194,8 @@ def classify_result(
     all_pass = junit["passed"] == expected_count and not junit["failures"]
     all_assertion_fail = (
         junit["failures"] == expected_count and not junit["passed"]
-        and len(junit["assertion_failure_types"]) == expected_count
-        and all("assertionerror" in value.casefold() for value in junit["assertion_failure_types"])
+        and len(junit["assertion_failure_evidence"]) == expected_count
+        and all("assertionerror" in value.casefold() for value in junit["assertion_failure_evidence"])
     )
     if all_pass and returncode == 0 and console["passed"] == expected_count and not console["failed"]:
         return {"status": "VALID_POSITIVE", "reason": "all tests passed", "reward": "1",

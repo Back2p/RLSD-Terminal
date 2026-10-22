@@ -23,8 +23,12 @@ def passed_cases(count: int = 4) -> str:
 
 
 def failed_cases(count: int = 4, kind: str = "AssertionError") -> str:
+    if kind == "AssertionError":
+        marker = '<failure message="AssertionError: synthetic expected failure">E AssertionError: synthetic expected failure</failure>'
+    else:
+        marker = f'<failure type="{kind}" message="synthetic expected failure">{kind}: synthetic expected failure</failure>'
     return "".join(
-        f'<testcase classname="test_case" name="test_{i}" time="0.001"><failure type="{kind}" message="expected" /></testcase>'
+        f'<testcase classname="test_case" name="test_{i}" time="0.001">{marker}</testcase>'
         for i in range(count)
     )
 
