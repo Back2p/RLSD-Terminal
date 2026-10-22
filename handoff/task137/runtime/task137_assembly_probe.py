@@ -110,6 +110,10 @@ def main() -> int:
         source_recheck_code_sha256=semantic["source_recheck_code_sha256"],
         verifier_path=test_file, initial_state_path=initial, reference_path=reference,
         declared_path_bindings=config["runtime_path_bindings"],
+        allow_python310_ast_dump_variance=(
+            tuple(sys.version_info[:2]) == (3, 10)
+            and config["build"]["container_python_version_prefix"] == "3.10."
+        ),
     )
     if importlib.metadata.version("pytest") != "8.4.1":
         raise SystemExit("Task137 pinned pytest is unavailable")

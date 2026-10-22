@@ -6,6 +6,7 @@ import ast
 import hashlib
 import os
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping
@@ -74,6 +75,31 @@ def _assertions_as_pairs(items: Any) -> set[tuple[int, str]]:
             raise Task137PolicyError("frozen assertion site is duplicated")
         pairs.add(pair)
     return pairs
+
+
+def source_span_digest_status(*, expected: str, observed: str,
+                              source_sha_verified: bool,
+                              runtime_python: tuple[int, int],
+                              allow_python310_ast_dump_variance: bool) -> str:
+    """Compare version-sensitive ast.dump spans after exact source-byte binding.
+
+    Task135's span digest was produced by the fixed Python 3.12 analyzer. The
+    Ubuntu 22.04 task image uses Python 3.10, whose FunctionDef AST omits the
+    Python 3.12 ``type_params`` field. In that one explicitly supported runtime,
+    exact frozen-file SHA plus testcase, assertion-site, and path checks provide
+    the portable source binding; no semantic policy is relaxed.
+    """
+    if (not isinstance(expected, str) or not _SHA256_RE.fullmatch(expected)
+            or not isinstance(observed, str) or not _SHA256_RE.fullmatch(observed)):
+        raise Task137PolicyError("frozen testcase source-span digest is malformed")
+    if expected == observed:
+        return "AST_SPAN_HASH_MATCH"
+    if source_sha_verified is not True:
+        raise Task137PolicyError("cross-version AST span cannot replace frozen source SHA verification")
+    if (allow_python310_ast_dump_variance is True
+            and runtime_python == (3, 10)):
+        return "EXACT_SOURCE_SHA_AND_FINE_GRAINED_BINDINGS"
+    raise Task137PolicyError("frozen testcase source span differs from policy")
 
 
 def reconcile_reviewed_legacy_warnings(
@@ -248,6 +274,7 @@ def validate_task137_runtime_sources(
     initial_state_path: Path,
     reference_path: Path,
     declared_path_bindings: Mapping[str, str] | None = None,
+    allow_python310_ast_dump_variance: bool = False,
 ) -> dict[str, Any]:
     """Recheck Task135 V1 lineage, Task137 V2 and actual frozen source paths."""
     try:
@@ -276,10 +303,16 @@ def validate_task137_runtime_sources(
     actual_sites = assertion_inventory(verifier_path)
     if set(actual_sites) != set(declared_cases):
         raise Task137PolicyError("AST assertion inventory does not match frozen testcase identities")
+    source_span_statuses: dict[str, str] = {}
     for case_id, declared in declared_cases.items():
         observed = audited_cases[case_id]
-        if observed.get("source_span_sha256") != declared.get("source_span_sha256"):
-            raise Task137PolicyError("frozen testcase source span differs from policy")
+        source_span_statuses[case_id] = source_span_digest_status(
+            expected=declared.get("source_span_sha256"),
+            observed=observed.get("source_span_sha256"),
+            source_sha_verified=(sha256_file(verifier_path) == policy["verifier"]["sha256"]),
+            runtime_python=tuple(sys.version_info[:2]),
+            allow_python310_ast_dump_variance=allow_python310_ast_dump_variance,
+        )
         declared_accesses = sorted(
             (item.get("line"), item.get("operation"), item.get("path_sha256"))
             for item in declared.get("file_accesses", [])
@@ -341,6 +374,20 @@ def validate_task137_runtime_sources(
         "verifier_case_count": len(declared_cases),
         "initial_state_case_count": len(initial_cases),
         "assertion_site_count": sum(len(sites) for sites in actual_sites.values()),
+        "source_span_validation": {
+            "runtime_python": sys.version.split()[0],
+            "status": ("AST_SPAN_HASH_MATCH" if all(
+                value == "AST_SPAN_HASH_MATCH" for value in source_span_statuses.values()
+            ) else "EXACT_SOURCE_SHA_AND_FINE_GRAINED_BINDINGS"),
+            "cross_version_case_count": sum(
+                value == "EXACT_SOURCE_SHA_AND_FINE_GRAINED_BINDINGS"
+                for value in source_span_statuses.values()
+            ),
+            "cross_version_case_ids": sorted(
+                case_id for case_id, value in source_span_statuses.items()
+                if value == "EXACT_SOURCE_SHA_AND_FINE_GRAINED_BINDINGS"
+            ),
+        },
         "reference_task_output_files": len(expected_outputs),
         "reference_task_output_directories": len(expected_dirs),
         "reference_independent_parser_status": "PASS",
@@ -405,7 +452,7 @@ def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: P
 
     policy = config["semantic_audit"]["policy"]
     semantic = config["semantic_audit"]
-    validate_task137_runtime_sources(
+    source_binding = validate_task137_runtime_sources(
         policy_v1=semantic["policy_v1"], evidence_v1=semantic["policy_evidence_v1"],
         policy=policy, evidence=semantic["policy_evidence"],
         source_recheck=semantic["source_recheck"],
@@ -417,6 +464,10 @@ def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: P
         initial_state_path=Path("/task137/test_initial_state.py"),
         reference_path=Path("/task137-reference/solve.sh"),
         declared_path_bindings=config["runtime_path_bindings"],
+        allow_python310_ast_dump_variance=(
+            tuple(sys.version_info[:2]) == (3, 10)
+            and config["build"]["container_python_version_prefix"] == "3.10."
+        ),
     )
     if sha256_file(verifier_path) != policy["verifier"]["sha256"]:
         raise Task137PolicyError("mounted Verifier SHA differs from Task135 policy")
@@ -434,4 +485,5 @@ def validate_runtime_verifier_source(config: Mapping[str, Any], verifier_path: P
         raise Task137PolicyError("mounted Verifier path resolution differs from frozen bindings")
     return {"status": "PASS", "verifier_sha256": sha256_file(verifier_path),
             "case_count": len(actual),
-            "assertion_site_count": sum(len(sites) for sites in actual.values())}
+            "assertion_site_count": sum(len(sites) for sites in actual.values()),
+            "source_span_validation": source_binding["source_span_validation"]}

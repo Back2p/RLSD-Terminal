@@ -36,5 +36,6 @@ V1 文件仍以原路径副本和原 SHA 绑定，不覆盖、不改写。生产
 - 目标：`task_000000_77c55706`，冻结 index135 PRIMARY。
 - Task136：`PRECLAIM_BLOCKED` 保持原状，未消费正式 Claim。
 - Task137：使用独立代码、状态目录、策略 V2、Claim 和结果命名空间。
-- 本地 Python 3.14.6 已通过 Task137 50 项 CPU 合同测试。新增覆盖 Task135 已审阅的 5 项旧分析器告警精确对账、额外告警拒绝、路径型告警拒绝、聚合计数一致性，以及只有在 Reference 11 项旧 shell-parser 警告精确匹配并通过独立源审计时，才将有效覆盖标记为完成。原分析器状态会原样保留为 `STATIC_COVERAGE_UNRESOLVED`，不会被覆盖。服务器首次全套回归在 Task134 导入时暴露了测试启动环境遗漏 Task134/Task136 runtime 搜索路径；已补充路径和门禁测试，该次失败发生在构建前、无 Claim。后续固定服务器回归与真实 Docker 门禁待新提交验证。
+- Task137 代码提交 `522aaf2a8ef4aeabea65fbc97dde620c6947a7ba` 的固定服务器回归全部通过并完成了 Task137 专用镜像构建，但真实 Docker 装配探针在冻结测试函数 AST span 摘要处停止；未执行冻结测试或 Reference，也未创建 Claim。只读复核确认服务器固定 Python 3.12.14 与 Ubuntu 容器 Python 3.10.12 对 `ast.dump(FunctionDef)` 的序列化不同：两边冻结文件 SHA 一致，Verifier 与初态测试各自的 5/5 用例身份及 5/5 断言摘要一致，只有整函数 AST span 摘要不同。修复限定为版本兼容：服务器固定 Python 3.12 仍严格核对 AST span；仅 Python 3.10 容器端允许该版本敏感摘要差异，并且必须在精确冻结文件 SHA 已匹配后，继续通过用例、逐断言、路径访问、Reference 输出清单和独立源审计全部检查。装配探针和运行时判分均显式报告这一验证模式；其他 Python 版本、缺少文件 SHA、断言/路径不匹配仍 fail-closed。该处理不改变任何判分语义或允许失败条件。
+- 本地 Python 3.12.13 对 Task137 全部 55 项测试通过，compileall 与 `git diff --check` 通过。此前服务器固定回归已因 Task134/136 搜索路径配置失败而停止在构建前；遗漏路径已修正且有对应测试。含上述 AST 兼容的最终提交仍须重新完成固定服务器回归、真实 Docker 装配探针和合成四阶段 E2E，之后才可考虑创建正式 Claim。
 - 尚未创建 Task137 正式 Claim，未启动冻结 Verifier、Reference、GPU、模型或评估。

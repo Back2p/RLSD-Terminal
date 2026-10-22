@@ -13,7 +13,9 @@ sys.path.insert(0, str(REPO_ROOT / "handoff/task135/runtime"))
 sys.path.insert(0, str(REPO_ROOT / "handoff/task137/runtime"))
 
 from task137_policy_contract import Task137PolicyError, validate_v2_lineage
-from task137_policy import reconcile_reviewed_legacy_warnings, validate_reconciled_static_coverage
+from task137_policy import (reconcile_reviewed_legacy_warnings,
+                            source_span_digest_status,
+                            validate_reconciled_static_coverage)
 from task137_source_hash_recheck import AuditError, audit_python_source, sha256_text
 
 
@@ -55,6 +57,44 @@ class Task137PolicyCorrectionTests(unittest.TestCase):
         self.assertEqual(result["initial_state_case_count"], 5)
         self.assertFalse(result["semantics_changed"])
         self.assertFalse(result["fnf_allowed"])
+
+    def test_matching_ast_span_digest_is_accepted_without_fallback(self):
+        digest = "a" * 64
+        self.assertEqual(
+            source_span_digest_status(
+                expected=digest, observed=digest, source_sha_verified=True,
+                runtime_python=(3, 12), allow_python310_ast_dump_variance=False,
+            ),
+            "AST_SPAN_HASH_MATCH",
+        )
+
+    def test_python310_ast_dump_difference_requires_exact_file_sha_and_explicit_mode(self):
+        result = source_span_digest_status(
+            expected="a" * 64, observed="b" * 64, source_sha_verified=True,
+            runtime_python=(3, 10), allow_python310_ast_dump_variance=True,
+        )
+        self.assertEqual(result, "EXACT_SOURCE_SHA_AND_FINE_GRAINED_BINDINGS")
+
+    def test_python310_ast_dump_difference_rejects_without_exact_file_sha(self):
+        with self.assertRaises(Task137PolicyError):
+            source_span_digest_status(
+                expected="a" * 64, observed="b" * 64, source_sha_verified=False,
+                runtime_python=(3, 10), allow_python310_ast_dump_variance=True,
+            )
+
+    def test_python310_ast_dump_difference_rejects_outside_pinned_runtime(self):
+        with self.assertRaises(Task137PolicyError):
+            source_span_digest_status(
+                expected="a" * 64, observed="b" * 64, source_sha_verified=True,
+                runtime_python=(3, 11), allow_python310_ast_dump_variance=True,
+            )
+
+    def test_python310_ast_dump_difference_rejects_without_explicit_mode(self):
+        with self.assertRaises(Task137PolicyError):
+            source_span_digest_status(
+                expected="a" * 64, observed="b" * 64, source_sha_verified=True,
+                runtime_python=(3, 10), allow_python310_ast_dump_variance=False,
+            )
 
     def test_task135_v1_remains_byte_identical_and_old_hash_is_only_in_corrigendum(self):
         self.assertEqual(file_sha(V1_POLICY), "9c37b41aacac182c962523d2adca7bb2fded14747339d2d1d400ad62605f5c03")
