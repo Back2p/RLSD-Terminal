@@ -61,6 +61,14 @@ class Task132QualificationTests(unittest.TestCase):
             self.assertNotIn("--gpus", joined)
             self.assertNotIn("docker.sock", joined)
 
+    def test_reference_scope_allows_container_root_and_rejects_path_escape(self):
+        for path in ("/bin/bash", "/home/user", "/home/user/logs/app.log"):
+            with self.subTest(path=path):
+                self.assertTrue(runner.reference_path_is_confined(path))
+        for path in ("/etc/passwd", "/home/user/../etc/passwd", "/home/username/file"):
+            with self.subTest(path=path):
+                self.assertFalse(runner.reference_path_is_confined(path))
+
     def test_claim_schema_is_task132_one_shot_and_binds_all_evidence(self):
         runtime = {"runtime_manifest_sha256": "a" * 64, "runtime_tree_sha256": "b" * 64}
         pytest = {"tree_sha256": "c" * 64}

@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import posixpath
 from pathlib import Path
 import re
 import shutil
@@ -283,6 +284,14 @@ def verify_task132_containers_absent() -> dict[str, Any]:
     return {"labelled_container_count": 0, "checked_name_count": len(names)}
 
 
+def reference_path_is_confined(path: str) -> bool:
+    normalized = posixpath.normpath(path)
+    return (
+        normalized in {"/bin/bash", "/home/user"}
+        or normalized.startswith("/home/user/")
+    )
+
+
 def verify_reference_scope(helper: Any) -> dict[str, Any]:
     solution = TASK_SOURCE / "solution/solve.sh"
     if not solution.is_file() or sha256_file(solution) != SOLUTION_SHA256:
@@ -292,7 +301,7 @@ def verify_reference_scope(helper: Any) -> dict[str, Any]:
     if any(token in text.lower() for token in forbidden):
         raise GateError("frozen Reference script exceeds the reviewed operation scope")
     absolute_paths = re.findall(r"(?<![A-Za-z0-9_])/(?:[A-Za-z0-9_.-]+/?)+", text)
-    if any(path != "/bin/bash" and not path.startswith("/home/user/") for path in absolute_paths):
+    if any(not reference_path_is_confined(path) for path in absolute_paths):
         raise GateError("Reference script addresses a path outside its container workspace")
     if text.count("grep ") != 1 or text.count("tee ") != 1 or text.count("wc -l") != 1:
         raise GateError("Reference script command shape differs from reviewed frozen operation")
