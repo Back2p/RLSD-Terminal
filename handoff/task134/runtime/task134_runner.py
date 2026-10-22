@@ -358,6 +358,10 @@ def make_config(index: int) -> tuple[dict[str, Any], dict[str, Any]]:
                            "sha256": audit["initial_state_path_inventory"]["sha256"],
                            "expected_case_count": len(initial_ids), "expected_case_id_sha256": initial_ids},
         "reference": reference_identity | {"scope_audit": reference_scope},
+        "container_identity": {
+            "uid": os.getuid(), "gid": os.getgid(), "home": "/home/user",
+            "privilege_mode": "host-mapped-unprivileged",
+        },
         "semantic_audit": {
             "audit": audit, "policy": policy,
             "policy_sha256": policy_sha,
@@ -871,7 +875,9 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         "--label", f"org.rlsd.task134.task-id={config['task_id']}",
         "--cpus=1", "--memory=2g", "--pids-limit=256", "--network=none",
         "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--user", f"{config['container_identity']['uid']}:{config['container_identity']['gid']}",
         "--env", "CUDA_VISIBLE_DEVICES=", "--env", "PYTHONDONTWRITEBYTECODE=1",
+        "--env", f"HOME={config['container_identity']['home']}",
         "--env", "PYTHONPATH=/task134-pytest-compat:/task134-deps:/task134",
         "--env", "PYTHONNOUSERSITE=1", "--env", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
         "--env", "NO_COLOR=1", "--env", "LANG=C.UTF-8",
@@ -977,6 +983,7 @@ def _synthetic_config(root: Path, actual_config: dict[str, Any]) -> tuple[dict[s
                           "expected_case_count": len(initial_ids),
                           "expected_case_id_sha256": initial_ids},
         "reference": {"sha256": audit["reference_sha256"], "mode_octal": "600"},
+        "container_identity": actual_config["container_identity"],
         "reset": {"normalization": NORMALIZATION, "fresh_instances": 2},
         "execution": {"pytest_timeout_seconds": 120, "phase_timeout_seconds": PHASE_TIMEOUT},
     }
@@ -1039,7 +1046,12 @@ def run_assembly_probe(preflight: dict[str, Any], commit: str) -> dict[str, Any]
         if candidate.get("schema") == "TASK134_DOCKER_ASSEMBLY_PROBE_V1":
             output = candidate; break
     if (result["returncode"] != 0 or result["stop_reason"] is not None
-            or not isinstance(output, dict) or output.get("status") != "PASS"):
+            or not isinstance(output, dict) or output.get("status") != "PASS"
+            or output.get("container_identity") != {
+                "uid": preflight["config"]["container_identity"]["uid"],
+                "gid": preflight["config"]["container_identity"]["gid"],
+                "home": preflight["config"]["container_identity"]["home"],
+            }):
         raise GateError("actual Task134 Docker assembly probe did not pass")
     leftovers = core.docker_output(["docker", "ps", "-aq", "--filter", f"label={DOCKER_OWNER_LABEL}={owner}"])
     if leftovers:
@@ -1143,9 +1155,17 @@ def _validate_phase(phase: str, result: dict[str, Any], context: dict[str, Any],
                     config: dict[str, Any], config_sha: str) -> dict[str, Any]:
     evidence, logs = Path(result["evidence_dir"]), Path(result["logs_dir"])
     snapshot, snapshot_file_sha = _snapshot_from_evidence(evidence)
+    identity = config["container_identity"]
+    if (snapshot.get("uid") != identity["uid"] or snapshot.get("gid") != identity["gid"]
+            or snapshot.get("home_env") != identity["home"]):
+        raise GateError("Task134 phase container identity differs from its frozen unprivileged identity")
     expected_status = core.PHASE_VALIDATION_STATUS[phase]
     validation: dict[str, Any] = {"status": expected_status, "snapshot": snapshot,
-                                  "snapshot_file_sha256": snapshot_file_sha}
+                                  "snapshot_file_sha256": snapshot_file_sha,
+                                  "container_identity": {
+                                      "uid": snapshot["uid"], "gid": snapshot["gid"],
+                                      "home": snapshot["home_env"],
+                                  }}
     if phase in {"pristine", "reference"}:
         initial = _check_initial_state(config, evidence)
         if phase == "reference":
@@ -1284,6 +1304,20 @@ def _validate_summary(summary: dict[str, Any]) -> dict[str, Any]:
             or reset.get("comparison_to_pristine") != {phase: True for phase in PHASE_SEQUENCE[1:]}
             or reset.get("independent_fresh_instances") != 2):
         raise GateError("Task134 summary omits phases or Reset equivalence")
+    identity = summary.get("container_identity")
+    if (not isinstance(identity, dict) or type(identity.get("uid")) is not int
+            or identity["uid"] <= 0 or type(identity.get("gid")) is not int
+            or identity["gid"] < 0 or identity.get("home") != "/home/user"
+            or identity.get("privilege_mode") != "host-mapped-unprivileged"):
+        raise GateError("Task134 summary omits its frozen unprivileged container identity")
+    for phase in PHASE_SEQUENCE:
+        phase_identity = results[phase].get("container_identity")
+        snapshot_file_sha = results[phase].get("snapshot_file_sha256")
+        if (phase_identity != {"uid": identity["uid"], "gid": identity["gid"],
+                               "home": identity["home"]}
+                or not isinstance(snapshot_file_sha, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", snapshot_file_sha)):
+            raise GateError("Task134 phase snapshot does not match the frozen container identity")
     for phase, status in core.PHASE_VALIDATION_STATUS.items():
         if not isinstance(results.get(phase), dict) or results[phase].get("validation_status") != status:
             raise GateError("Task134 summary has a missing or invalid phase status")
@@ -1326,6 +1360,7 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
     summary = _make_summary(pipeline, {
         "task_id": config["task_id"], "ordered_index": 0,
         "code_commit": commit, "host_runtime_identity": identity,
+        "container_identity": config["container_identity"],
         "preflight_sha256": sha256_file(preflight_path),
         "image_id": preflight["image"]["image_id"],
         "synthetic_config_sha256": pipeline_result["config_sha256"],
@@ -1505,6 +1540,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         summary = _make_summary(pipeline, {
             "task_id": config["task_id"], "ordered_index": index,
             "task_role": config["task_role"], "code_commit": commit,
+            "container_identity": config["container_identity"],
             "claim_sha256": claim_sha, "config_sha256": preflight["config_sha256"],
             "source_tree_sha256": config["source"]["tree_sha256"],
             "verifier_sha256": config["verifier"]["sha256"],

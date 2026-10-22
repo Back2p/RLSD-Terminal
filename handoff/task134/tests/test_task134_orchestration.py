@@ -63,10 +63,14 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
                 raise GateError(f"injected {phase} validation failure")
             status = core.PHASE_VALIDATION_STATUS[phase]
             snapshot = {"normalization": "Excludes mtimes, container ID/hostname, and other ephemeral metadata.",
-                        "synthetic": "same"}
+                        "synthetic": "same", "uid": 1002, "gid": 1002,
+                        "home_env": "/home/user"}
             if mismatch_reset and phase == "reset-02":
                 snapshot["synthetic"] = "different"
-            return {"status": status, "snapshot": snapshot}
+            return {"status": status, "snapshot": snapshot,
+                    "snapshot_file_sha256": "c" * 64,
+                    "container_identity": {"uid": snapshot["uid"], "gid": snapshot["gid"],
+                                           "home": snapshot["home_env"]}}
 
         def emit(event: dict):
             events.append(event)
@@ -114,14 +118,40 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
         pipeline["phase_results"]["reference"]["verifier"] = {
             "status": "VALID_POSITIVE", "reward": "1"}
         metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
-                    "event_chain_sha256": "a" * 64}
+                    "event_chain_sha256": "a" * 64,
+                    "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                                           "privilege_mode": "host-mapped-unprivileged"}}
         summary = _make_summary(pipeline, metadata, synthetic=True)
         self.assertEqual(_validate_summary(summary)["status"], "PASS")
         self.assertEqual(summary["event_count"], 9)
         self.assertEqual(summary["event_chain_sha256"], "a" * 64)
+        for result in summary["phase_results"].values():
+            self.assertNotIn("snapshot", result)
+            self.assertEqual(result["container_identity"],
+                             {"uid": 1002, "gid": 1002, "home": "/home/user"})
         del summary["event_chain_sha256"]
         with self.assertRaisesRegex(GateError, "event-journal identity"):
             _validate_summary(summary)
+
+    def test_summary_rejects_phase_container_identity_mismatch(self):
+        pipeline, _invoked, _persisted, _events = self._run()
+        pipeline["phase_results"]["reset-02"]["container_identity"]["uid"] = 0
+        metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
+                    "event_chain_sha256": "a" * 64,
+                    "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                                           "privilege_mode": "host-mapped-unprivileged"}}
+        with self.assertRaisesRegex(GateError, "phase snapshot does not match"):
+            _make_summary(pipeline, metadata, synthetic=True)
+
+    def test_summary_rejects_missing_snapshot_file_identity(self):
+        pipeline, _invoked, _persisted, _events = self._run()
+        del pipeline["phase_results"]["pristine"]["snapshot_file_sha256"]
+        metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
+                    "event_chain_sha256": "a" * 64,
+                    "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
+                                           "privilege_mode": "host-mapped-unprivileged"}}
+        with self.assertRaisesRegex(GateError, "phase snapshot does not match"):
+            _make_summary(pipeline, metadata, synthetic=True)
 
     def test_index135_gate_rejects_summary_without_closed_claim_bundle(self):
         with TemporaryDirectory() as temporary:

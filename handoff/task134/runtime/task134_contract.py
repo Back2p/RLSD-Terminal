@@ -41,10 +41,17 @@ def validate_config(config: Mapping[str, Any]) -> None:
     semantic = config.get("semantic_audit")
     initial = config.get("initial_state")
     reference = config.get("reference")
+    container_identity = config.get("container_identity")
     build = config.get("build")
     reset = config.get("reset")
-    if not all(isinstance(value, dict) for value in (source, verifier, semantic, initial, reference, build, reset)):
+    if not all(isinstance(value, dict) for value in (
+            source, verifier, semantic, initial, reference, container_identity, build, reset)):
         raise Task134ContractError("Task134 config omits a required identity section")
+    if (type(container_identity.get("uid")) is not int or container_identity["uid"] <= 0
+            or type(container_identity.get("gid")) is not int or container_identity["gid"] < 0
+            or container_identity.get("home") != "/home/user"
+            or container_identity.get("privilege_mode") != "host-mapped-unprivileged"):
+        raise Task134ContractError("Task134 container identity must be a non-root host-mapped user")
     _require_digest(source.get("tree_sha256"), "source tree")
     _require_digest(verifier.get("sha256"), "Verifier")
     _require_digest(initial.get("sha256"), "initial-state test")

@@ -29,6 +29,11 @@ def sha256_file(path: Path) -> str:
 def main() -> int:
     config_path = Path("/task134/task_config.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    expected_identity = config["container_identity"]
+    observed_identity = {"uid": os.getuid(), "gid": os.getgid(), "home": os.environ.get("HOME")}
+    if observed_identity != {"uid": expected_identity["uid"], "gid": expected_identity["gid"],
+                            "home": expected_identity["home"]}:
+        raise SystemExit("Task134 unprivileged container identity differs from the frozen config")
     required = REQUIRED_RUNTIME_FILES
     runtime = Path("/task134")
     observed = {}
@@ -91,6 +96,7 @@ def main() -> int:
         "frozen_mounts": {"verifier": sha256_file(test_file), "initial_state": sha256_file(initial),
                           "reference": sha256_file(reference), "reference_mode_octal": mode},
         "python": sys.version.split()[0], "pytest": importlib.metadata.version("pytest"),
+        "container_identity": observed_identity,
         "python3_version_output": python_version.stdout.strip(),
         "required_debian_package_versions": package_versions,
         "tests_collected_or_executed": False, "reference_executed": False,

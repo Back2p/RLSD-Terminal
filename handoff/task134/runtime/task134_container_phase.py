@@ -79,6 +79,7 @@ def snapshot_home(env: dict[str, str]) -> dict[str, object]:
             release[key] = value.strip('"')
     return {
         "cwd": os.getcwd(), "uid": os.getuid(), "gid": os.getgid(),
+        "home_env": os.environ.get("HOME"),
         "os_release": {key: release.get(key) for key in ("ID", "VERSION_ID")},
         "home_mode_octal": format(stat.S_IMODE(home.stat().st_mode), "04o"),
         "home_entries": entries,
