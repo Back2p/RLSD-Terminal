@@ -90,10 +90,10 @@ python3 -m venv /home/user/docs/venv
     def test_access_site_inventory_binds_helper_call_frame(self) -> None:
         verifier = self.write("test_final_state.py", """from pathlib import Path
 STATUS = Path('/home/user/docs/status.log')
-def _read_status():
-    return STATUS.read_bytes()
+def _read_status(path):
+    return path.read_bytes()
 def test_status():
-    return _read_status()
+    return _read_status(STATUS)
 """)
         sites = semantics.access_site_inventory(verifier)
         case_id = semantics.sha256_text("test_final_state::test_status")

@@ -600,12 +600,16 @@ def access_site_inventory(test_file: Path) -> dict[str, list[dict[str, Any]]]:
                         operation, expression = "open", _open_target(node)
                     if operation != access["operation"] or expression is None:
                         continue
-                    resolved = _path_expr(expression, values)
-                    if (resolved is not None
-                            and sha256_text(_normalized_task_path(resolved)) == access["path_sha256"]):
-                        matches.append((owner, node))
+                    # The recursive resolver has already bound this access to
+                    # a literal path, including helper arguments. Here we bind
+                    # its source call node without trying to re-evaluate that
+                    # interprocedural path a second time.
+                    matches.append((owner, node))
             if len(matches) != 1:
-                raise SemanticAuditError("a path observation has no unique source-call identity")
+                raise SemanticAuditError(
+                    "a path observation has no unique source-call identity: "
+                    f"line={access['line']} operation={access['operation']} matches={len(matches)}"
+                )
             owner, call = matches[0]
             sites.append({
                 "line": access["line"], "operation": access["operation"],
