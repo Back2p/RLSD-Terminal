@@ -1,4 +1,5 @@
 import hashlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -215,6 +216,41 @@ RUN --mount=type=cache,target=/root/.cache/pip pip3 install --no-cache-dir pytes
         self.assertIn("RUN apt-get update && true && rm -rf /var/lib/apt/lists/*", derived)
 
 
+class Task133PytestCompatibilityTests(unittest.TestCase):
+    def test_compatibility_wheels_match_official_lock_and_metadata(self):
+        lock = runner.read_pytest_compat_lock()
+        self.assertEqual(lock["schema"], "TASK133_PYTEST_COMPAT_WHEELS_V1")
+        self.assertEqual(
+            {item["distribution"]: item["version"] for item in lock["wheels"]},
+            runner.PYTEST_COMPAT_DISTRIBUTIONS,
+        )
+        self.assertTrue(all(item["url"].startswith("https://files.pythonhosted.org/") for item in lock["wheels"]))
+
+    def test_compatibility_overlay_is_extracted_with_verified_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            identity = runner.extract_pytest_compat_bundle(Path(temporary))
+            root = Path(identity["path"])
+            self.assertEqual(runner.tree_manifest(root), identity["files"])
+            self.assertEqual(runner.core.source_tree_sha256(root), identity["tree_sha256"])
+            manifest = root / "TASK133_PYTEST_COMPAT_SHA256SUMS.txt"
+            self.assertEqual(runner.sha256_file(manifest), identity["manifest_sha256"])
+            self.assertEqual(identity["distributions"], runner.PYTEST_COMPAT_DISTRIBUTIONS)
+            self.assertEqual(root.stat().st_mode & 0o777, 0o555)
+            environment = {
+                "PYTHONPATH": str(root), "PYTHONNOUSERSITE": "1",
+                "PYTHONDONTWRITEBYTECODE": "1",
+            }
+            imported = subprocess.run(
+                [sys.executable, "-S", "-c",
+                 "import exceptiongroup, typing_extensions, importlib.metadata as m; "
+                 "print(m.version('exceptiongroup')); print(m.version('typing-extensions'))"],
+                env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, timeout=10, check=False,
+            )
+            self.assertEqual(imported.returncode, 0, imported.stderr)
+            self.assertEqual(imported.stdout.splitlines(), ["1.3.1", "4.15.0"])
+
+
 class Task133ReferenceScopeTests(unittest.TestCase):
     def test_container_shebang_and_relative_workspace_script_are_allowed(self):
         references = (
@@ -281,7 +317,9 @@ class Task133ContainerIsolationTests(unittest.TestCase):
     def test_container_command_grants_only_dac_override(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            paths = {name: root / name for name in ("runtime", "tests", "deps", "evidence", "logs", "reference")}
+            paths = {name: root / name for name in (
+                "runtime", "tests", "deps", "compat", "evidence", "logs", "reference",
+            )}
             for path in paths.values():
                 path.mkdir()
             with patch.object(runner, "TASK132_PYTEST_DEPS", paths["deps"]):
@@ -289,6 +327,7 @@ class Task133ContainerIsolationTests(unittest.TestCase):
                     config={"task_id": "task_000000_d1b8653e"},
                     image_id="sha256:" + "a" * 64,
                     runtime=paths["runtime"], tests=paths["tests"],
+                    compat=paths["compat"],
                     evidence=paths["evidence"], logs=paths["logs"], phase="probe",
                     name="task133-test-probe", owner_label="task133-test", reference=paths["reference"],
                     probe=True,
@@ -298,6 +337,8 @@ class Task133ContainerIsolationTests(unittest.TestCase):
         self.assertIn("--cap-add=DAC_OVERRIDE", command)
         self.assertIn("--security-opt=no-new-privileges", command)
         self.assertIn("--network=none", command)
+        self.assertIn("PYTHONPATH=/task133-pytest-compat:/task133-deps:/task133", command)
+        self.assertTrue(any("dst=/task133-pytest-compat,readonly" in item for item in command))
         self.assertNotIn("--privileged", command)
         self.assertFalse(any("docker.sock" in item for item in command))
 

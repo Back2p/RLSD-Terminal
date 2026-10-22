@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import ast
 import datetime as dt
+from email.parser import BytesParser
+from email.policy import default as email_policy_default
 import hashlib
 import importlib.metadata
 import json
@@ -26,6 +28,7 @@ import sys
 import time
 import uuid
 from typing import Any, Callable
+import zipfile
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 STATE_ROOT = Path("/mnt/data/ywj/task133_cross_task_recovery_20261022")
@@ -47,15 +50,18 @@ BASE_REFERENCE = "docker.m.daocloud.io/library/ubuntu@sha256:0a9887931b0e38af2e3
 TASK132_PYTEST_DEPS = Path(
     "/mnt/data/ywj/task132_f592bd63_20261022/preflight/attempt_03/pytest_deps"
 )
+PYTEST_COMPAT_LOCK = REPO_ROOT / "handoff/task133/dependencies/TASK133_PYTEST_COMPAT_LOCK.json"
+PYTEST_COMPAT_WHEEL_DIR = REPO_ROOT / "handoff/task133/dependencies"
 EXPECTED_PYTEST_TREE_SHA256 = "ffd37b63d7c5c12d84082d86a057eaab027046606ac688215870129c7e428443"
 PYTEST_DISTRIBUTIONS = {
     "pytest": "8.4.1", "pluggy": "1.6.0", "iniconfig": "2.3.0",
     "packaging": "25.0", "pygments": "2.19.2",
 }
+PYTEST_COMPAT_DISTRIBUTIONS = {"exceptiongroup": "1.3.1", "typing-extensions": "4.15.0"}
 RUNTIME_FILES = (
     "task133_contract.py", "task133_container_phase.py",
     "task133_verifier_adapter.py", "task133_assembly_probe.py",
-    "task132_verifier_contract.py",
+    "task132_verifier_contract.py", "task133_pytest_compat_lock.json",
 )
 PHASE_SEQUENCE = core.PHASE_SEQUENCE
 NORMALIZATION = "Excludes mtimes, container ID/hostname, and other ephemeral metadata."
@@ -679,11 +685,13 @@ def stage_task_bundle(config: dict[str, Any], attempt_root: Path) -> dict[str, A
         "task133_verifier_adapter.py": Path(__file__).with_name("task133_verifier_adapter.py"),
         "task133_assembly_probe.py": Path(__file__).with_name("task133_assembly_probe.py"),
         "task132_verifier_contract.py": REPO_ROOT / "handoff/task132/runtime/task132_verifier_contract.py",
+        "task133_pytest_compat_lock.json": PYTEST_COMPAT_LOCK,
         "task_config.json": config_path_for_task(config["task_id"]),
         "test_initial_state.py": source_root / config["initial_state"]["path"],
     }
     for name, source in runtime_sources.items():
         copy_tree_file(source, bundle_root / name)
+    compat = extract_pytest_compat_bundle(attempt_root)
     copy_tree_file(source_root / config["verifier"]["path"], tests_root / "test_final_state.py")
     copy_tree_file(source_root / config["reference"]["path"], reference_root / "solve.sh", 0o600)
     observed = {
@@ -708,8 +716,13 @@ def stage_task_bundle(config: dict[str, Any], attempt_root: Path) -> dict[str, A
     return {
         "schema": "TASK133_STAGED_INPUT_IDENTITY_V1",
         "paths": {"runtime": str(bundle_root), "tests": str(tests_root),
-                  "reference": str(reference_root)},
+                  "reference": str(reference_root), "pytest_compat": compat["path"]},
         **observed,
+        "pytest_compat_files": compat["files"],
+        "pytest_compat_tree_sha256": compat["tree_sha256"],
+        "pytest_compat_manifest_sha256": compat["manifest_sha256"],
+        "pytest_compat_wheel_lock_sha256": compat["wheel_lock_sha256"],
+        "pytest_compat_distributions": compat["distributions"],
     }
 
 
@@ -731,24 +744,122 @@ def verify_pytest_dependency_bundle() -> dict[str, Any]:
     digest = core.source_tree_sha256(TASK132_PYTEST_DEPS)
     if digest != EXPECTED_PYTEST_TREE_SHA256:
         raise GateError("fixed Task132 pytest dependency tree SHA256 mismatch")
+    compat_lock = read_pytest_compat_lock()
     return {
         "path": str(TASK132_PYTEST_DEPS), "tree_sha256": digest,
         "file_count": len(observed_files), "distributions": payload["distributions"],
         "source_python": payload.get("source_python"), "network_downloads": payload.get("network_downloads"),
+        "compatibility_lock_sha256": sha256_file(PYTEST_COMPAT_LOCK),
+        "compatibility_wheels": [
+            {key: entry[key] for key in ("distribution", "version", "filename", "sha256", "size_bytes")}
+            for entry in compat_lock["wheels"]
+        ],
+    }
+
+
+def read_pytest_compat_lock() -> dict[str, Any]:
+    if not PYTEST_COMPAT_LOCK.is_file():
+        raise GateError("Task133 pinned pytest compatibility lock is absent")
+    try:
+        lock = json.loads(PYTEST_COMPAT_LOCK.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise GateError("Task133 pytest compatibility lock is unreadable") from exc
+    if (lock.get("schema") != "TASK133_PYTEST_COMPAT_WHEELS_V1"
+            or lock.get("runtime_python") != "3.10.x"
+            or lock.get("network_at_runtime") != "none"
+            or not isinstance(lock.get("wheels"), list)):
+        raise GateError("Task133 pytest compatibility lock contract mismatch")
+    observed: dict[str, str] = {}
+    for entry in lock["wheels"]:
+        if not isinstance(entry, dict):
+            raise GateError("Task133 pytest compatibility wheel entry is malformed")
+        name = entry.get("distribution")
+        if name in observed or name not in PYTEST_COMPAT_DISTRIBUTIONS:
+            raise GateError("Task133 pytest compatibility wheel set is unexpected")
+        if (entry.get("version") != PYTEST_COMPAT_DISTRIBUTIONS[name]
+                or not str(entry.get("url", "")).startswith("https://files.pythonhosted.org/")
+                or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256", "")))):
+            raise GateError("Task133 pytest compatibility wheel metadata is not pinned")
+        wheel_path = PYTEST_COMPAT_WHEEL_DIR / entry["filename"]
+        if (not wheel_path.is_file() or wheel_path.stat().st_size != entry.get("size_bytes")
+                or sha256_file(wheel_path) != entry["sha256"]):
+            raise GateError("Task133 pytest compatibility wheel identity mismatch")
+        try:
+            with zipfile.ZipFile(wheel_path) as archive:
+                metadata_names = [name for name in archive.namelist() if name.endswith(".dist-info/METADATA")]
+                if len(metadata_names) != 1:
+                    raise GateError("Task133 wheel must contain one distribution metadata file")
+                metadata = BytesParser(policy=email_policy_default).parsebytes(archive.read(metadata_names[0]))
+        except (OSError, zipfile.BadZipFile, KeyError) as exc:
+            raise GateError("Task133 pytest compatibility wheel is unreadable") from exc
+        requirements = metadata.get_all("Requires-Dist") or []
+        normalized_metadata_name = re.sub(r"[-_.]+", "-", metadata.get("Name", "")).lower()
+        if (normalized_metadata_name != name.lower()
+                or metadata.get("Version") != entry["version"]
+                or requirements != entry.get("requires_dist", [])):
+            raise GateError("Task133 wheel metadata differs from the frozen compatibility lock")
+        observed[name] = entry["version"]
+    if observed != PYTEST_COMPAT_DISTRIBUTIONS:
+        raise GateError("Task133 pytest compatibility lock is missing a required wheel")
+    return lock
+
+
+def extract_pytest_compat_bundle(attempt_root: Path) -> dict[str, Any]:
+    lock = read_pytest_compat_lock()
+    compat_root = attempt_root / "pytest_compat"
+    compat_root.mkdir(mode=0o700)
+    for entry in lock["wheels"]:
+        wheel_path = PYTEST_COMPAT_WHEEL_DIR / entry["filename"]
+        with zipfile.ZipFile(wheel_path) as archive:
+            for member in archive.infolist():
+                member_path = PurePosixPath(member.filename)
+                if (member_path.is_absolute() or ".." in member_path.parts
+                        or "\\" in member.filename or not member_path.parts):
+                    raise GateError("Task133 wheel contains an unsafe archive path")
+                destination = compat_root.joinpath(*member_path.parts)
+                if member.is_dir():
+                    destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    continue
+                file_type = stat.S_IFMT(member.external_attr >> 16)
+                if file_type not in {0, stat.S_IFREG}:
+                    raise GateError("Task133 pure-Python wheel contains a non-regular file")
+                destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                with archive.open(member) as source, destination.open("xb") as target:
+                    shutil.copyfileobj(source, target)
+                    target.flush()
+                    os.fsync(target.fileno())
+                os.chmod(destination, 0o444)
+    files = tree_manifest(compat_root)
+    manifest_path = compat_root / "TASK133_PYTEST_COMPAT_SHA256SUMS.txt"
+    write_exclusive_bytes(manifest_path, manifest_text(files).encode("ascii"), 0o444)
+    files = tree_manifest(compat_root)
+    for directory in sorted(
+        (path for path in compat_root.rglob("*") if path.is_dir()),
+        key=lambda path: len(path.parts), reverse=True,
+    ):
+        os.chmod(directory, 0o555)
+    os.chmod(compat_root, 0o555)
+    return {
+        "path": str(compat_root), "files": files,
+        "tree_sha256": core.source_tree_sha256(compat_root),
+        "manifest_sha256": sha256_file(manifest_path),
+        "wheel_lock_sha256": sha256_file(PYTEST_COMPAT_LOCK),
+        "distributions": PYTEST_COMPAT_DISTRIBUTIONS.copy(),
     }
 
 
 def container_mount_args(
-    runtime: Path, tests: Path, deps: Path, evidence: Path, logs: Path,
+    runtime: Path, tests: Path, deps: Path, compat: Path, evidence: Path, logs: Path,
     reference: Path | None = None,
 ) -> list[str]:
-    for path in (runtime, tests, deps, evidence, logs):
+    for path in (runtime, tests, deps, compat, evidence, logs):
         if not path.exists():
             raise GateError("Task133 production Docker mount source is absent")
     args = [
         "--mount", f"type=bind,src={runtime.resolve()},dst=/task133,readonly",
         "--mount", f"type=bind,src={tests.resolve()},dst=/tests,readonly",
         "--mount", f"type=bind,src={deps.resolve()},dst=/task133-deps,readonly",
+        "--mount", f"type=bind,src={compat.resolve()},dst=/task133-pytest-compat,readonly",
         "--mount", f"type=bind,src={evidence.resolve()},dst=/evidence",
         "--mount", f"type=bind,src={logs.resolve()},dst=/logs",
         "--workdir", "/home/user",
@@ -764,7 +875,7 @@ def container_mount_args(
 
 def container_command(
     *, config: dict[str, Any], image_id: str, runtime: Path, tests: Path,
-    evidence: Path, logs: Path, phase: str, name: str, owner_label: str,
+    compat: Path, evidence: Path, logs: Path, phase: str, name: str, owner_label: str,
     reference: Path | None = None, probe: bool = False,
 ) -> list[str]:
     if phase not in {"probe", *PHASE_SEQUENCE}:
@@ -778,10 +889,10 @@ def container_command(
         "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE",
         "--security-opt=no-new-privileges",
         "--env", "CUDA_VISIBLE_DEVICES=", "--env", "PYTHONDONTWRITEBYTECODE=1",
-        "--env", "PYTHONPATH=/task133-deps:/task133", "--env", "PYTHONNOUSERSITE=1",
+        "--env", "PYTHONPATH=/task133-pytest-compat:/task133-deps:/task133", "--env", "PYTHONNOUSERSITE=1",
         "--env", "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1", "--env", "NO_COLOR=1",
     ]
-    args.extend(container_mount_args(runtime, tests, TASK132_PYTEST_DEPS, evidence, logs, reference))
+    args.extend(container_mount_args(runtime, tests, TASK132_PYTEST_DEPS, compat, evidence, logs, reference))
     if probe:
         args.extend(["--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m"])
         entry, command = "/bin/bash", ["-lc", "exec python3 -S /task133/task133_assembly_probe.py"]
@@ -845,6 +956,9 @@ def host_runtime_identity() -> dict[str, Any]:
         "task133_verifier_adapter.py": Path(__file__).with_name("task133_verifier_adapter.py"),
         "task133_assembly_probe.py": Path(__file__).with_name("task133_assembly_probe.py"),
         "task132_verifier_contract.py": REPO_ROOT / "handoff/task132/runtime/task132_verifier_contract.py",
+        "task133_pytest_compat_lock.json": PYTEST_COMPAT_LOCK,
+        "exceptiongroup-1.3.1-py3-none-any.whl": PYTEST_COMPAT_WHEEL_DIR / "exceptiongroup-1.3.1-py3-none-any.whl",
+        "typing_extensions-4.15.0-py3-none-any.whl": PYTEST_COMPAT_WHEEL_DIR / "typing_extensions-4.15.0-py3-none-any.whl",
         "task130_runner.py": TASK130_RUNTIME / "task130_runner.py",
     }
     return {
@@ -943,6 +1057,14 @@ def validate_preflight(path: Path, code_commit: str) -> dict[str, Any]:
     reference_path = Path(record["staged_inputs"]["paths"]["reference"])
     if tree_manifest(reference_path) != record["staged_inputs"]["reference_files"]:
         raise GateError("Task133 staged Reference changed since preflight")
+    compat_path = Path(record["staged_inputs"]["paths"]["pytest_compat"])
+    if (tree_manifest(compat_path) != record["staged_inputs"].get("pytest_compat_files")
+            or core.source_tree_sha256(compat_path) != record["staged_inputs"].get("pytest_compat_tree_sha256")
+            or sha256_file(compat_path / "TASK133_PYTEST_COMPAT_SHA256SUMS.txt")
+            != record["staged_inputs"].get("pytest_compat_manifest_sha256")
+            or record["staged_inputs"].get("pytest_compat_wheel_lock_sha256")
+            != sha256_file(PYTEST_COMPAT_LOCK)):
+        raise GateError("Task133 staged pytest compatibility overlay changed since preflight")
     return record | {"receipt_sha256": sha256_file(path), "config": config}
 
 
@@ -959,6 +1081,7 @@ def run_probe(preflight_path: Path, code_commit: str) -> dict[str, Any]:
     command = container_command(
         config=config, image_id=preflight["image"]["image_id"],
         runtime=Path(paths["runtime"]), tests=Path(paths["tests"]),
+        compat=Path(paths["pytest_compat"]),
         evidence=evidence, logs=logs, phase="probe", name=name,
         owner_label=owner_label, reference=Path(paths["reference"]), probe=True,
     )
@@ -1038,6 +1161,18 @@ def validate_probe(path: Path, preflight_path: Path, code_commit: str) -> dict[s
             }
             or output.get("runtime_file_sha256") != expected_runtime
             or output.get("runtime_manifest_sha256") != preflight["staged_inputs"]["runtime_manifest_sha256"]
+            or output.get("pytest_compatibility_overlay", {}).get("files")
+            != preflight["staged_inputs"].get("pytest_compat_files")
+            or output.get("pytest_compatibility_overlay", {}).get("manifest_sha256")
+            != preflight["staged_inputs"].get("pytest_compat_manifest_sha256")
+            or output.get("pytest_compatibility_overlay", {}).get("distributions")
+            != PYTEST_COMPAT_DISTRIBUTIONS
+            or output.get("pytest_compatibility_overlay", {}).get("imports")
+            != ["exceptiongroup", "typing_extensions"]
+            or not str(output.get("container_python", "")).startswith(
+                preflight["config"]["build"]["container_python_version_prefix"]
+            )
+            or output.get("pytest") != PYTEST_DISTRIBUTIONS["pytest"]
             or observed_inputs != expected_inputs
             or record.get("container_removed") is not True):
         raise GateError("Task133 Docker probe exceeded its read-only boundary")
@@ -1343,18 +1478,30 @@ def create_synthetic_e2e_config(attempt_root: Path) -> tuple[dict[str, Any], dic
     return config, {"source": source_root, "test": test_file, "initial": initial_file, "solution": solution}
 
 
-def stage_synthetic_bundle(config: dict[str, Any], files: dict[str, Path], attempt_root: Path) -> dict[str, Path]:
-    runtime, tests, reference = (attempt_root / name for name in ("synthetic_runtime", "synthetic_tests", "synthetic_reference"))
+def stage_synthetic_bundle(
+    config: dict[str, Any], files: dict[str, Path], attempt_root: Path,
+    compat_source: Path,
+) -> dict[str, Path]:
+    runtime, tests, reference, compat = (attempt_root / name for name in (
+        "synthetic_runtime", "synthetic_tests", "synthetic_reference", "synthetic_pytest_compat",
+    ))
     runtime.mkdir(mode=0o700); tests.mkdir(mode=0o700); reference.mkdir(mode=0o700)
+    compat.mkdir(mode=0o700)
     for name in ("task133_contract.py", "task133_container_phase.py", "task133_verifier_adapter.py",
                  "task133_assembly_probe.py"):
         copy_tree_file(Path(__file__).with_name(name), runtime / name)
+    copy_tree_file(PYTEST_COMPAT_LOCK, runtime / "task133_pytest_compat_lock.json")
     copy_tree_file(REPO_ROOT / "handoff/task132/runtime/task132_verifier_contract.py",
                    runtime / "task132_verifier_contract.py")
     write_exclusive_bytes(runtime / "task_config.json", canonical_bytes(config) + b"\n")
     copy_tree_file(files["initial"], runtime / "test_initial_state.py")
     copy_tree_file(files["test"], tests / "test_final_state.py")
     copy_tree_file(files["solution"], reference / "solve.sh", 0o600)
+    for source in sorted(compat_source.rglob("*")):
+        if source.is_file():
+            copy_tree_file(source, compat / source.relative_to(compat_source))
+    if tree_manifest(compat) != tree_manifest(compat_source):
+        raise GateError("synthetic Task133 pytest compatibility overlay differs from the frozen preflight bundle")
     filemap = tree_manifest(runtime)
     manifest_path = runtime / "TASK133_RUNTIME_BUNDLE_SHA256SUMS.txt"
     write_exclusive_bytes(manifest_path, manifest_text(filemap).encode("ascii"), 0o444)
@@ -1362,7 +1509,7 @@ def stage_synthetic_bundle(config: dict[str, Any], files: dict[str, Path], attem
         raise GateError("synthetic Task133 verifier fixture identity mismatch")
     if tree_manifest(reference) != {"solve.sh": config["reference"]["sha256"]}:
         raise GateError("synthetic Task133 Reference fixture identity mismatch")
-    return {"runtime": runtime, "tests": tests, "reference": reference}
+    return {"runtime": runtime, "tests": tests, "reference": reference, "pytest_compat": compat}
 
 
 def _run_one_container_phase(
@@ -1374,6 +1521,7 @@ def _run_one_container_phase(
     name = docker_name(config, owner_label, phase)
     command = container_command(
         config=config, image_id=image_id, runtime=paths["runtime"], tests=paths["tests"],
+        compat=paths["pytest_compat"],
         evidence=evidence, logs=logs, phase=phase, name=name, owner_label=owner_label,
         reference=paths["reference"] if phase == "reference" else None,
     )
@@ -1406,6 +1554,7 @@ def execute_four_phase_pipeline(
         name = docker_name(config, owner_label, phase)
         command = container_command(
             config=config, image_id=image_id, runtime=paths["runtime"], tests=paths["tests"],
+            compat=paths["pytest_compat"],
             evidence=evidence_dir, logs=logs_dir, phase=phase, name=name,
             owner_label=owner_label, reference=paths["reference"] if phase == "reference" else None,
         )
@@ -1459,7 +1608,10 @@ def run_synthetic_e2e(preflight_path: Path, probe_path: Path, code_commit: str) 
     attempt_root = preflight_path.parent / "synthetic_e2e"
     attempt_root.mkdir(mode=0o700)
     synthetic_config, synthetic_files = create_synthetic_e2e_config(attempt_root)
-    paths = stage_synthetic_bundle(synthetic_config, synthetic_files, attempt_root)
+    paths = stage_synthetic_bundle(
+        synthetic_config, synthetic_files, attempt_root,
+        Path(preflight["staged_inputs"]["paths"]["pytest_compat"]),
+    )
     owner_label = f"task133-e2e-{task_suffix(config)}-{preflight['attempt_id']}"
     events_path = attempt_root / "events.jsonl"
     events_path.open("xb").close()
@@ -1503,6 +1655,7 @@ def run_synthetic_e2e(preflight_path: Path, probe_path: Path, code_commit: str) 
         "host_runtime_identity": preflight["host_runtime_identity"],
         "preflight_sha256": preflight["receipt_sha256"], "probe_sha256": probe["receipt_sha256"],
         "pytest_dependency_identity": preflight["runtime_environment"]["pytest_dependency_bundle"],
+        "pytest_compat_overlay_tree_sha256": preflight["staged_inputs"]["pytest_compat_tree_sha256"],
         "task_image": preflight["image"], "task_config_sha256": preflight["config_sha256"],
         "pipeline": {"phase_sequence": list(PHASE_SEQUENCE), "phase_started_count": 4,
                      "phase_validated_count": 4, "summary_revalidation": "PASS",
@@ -1540,6 +1693,8 @@ def validate_e2e(path: Path, preflight_path: Path, probe_path: Path, code_commit
             or record.get("preflight_sha256") != preflight["receipt_sha256"]
             or record.get("probe_sha256") != probe["receipt_sha256"]
             or record.get("task_config_sha256") != preflight["config_sha256"]
+            or record.get("pytest_compat_overlay_tree_sha256")
+            != preflight["staged_inputs"].get("pytest_compat_tree_sha256")
             or record.get("pipeline") != expected_pipeline):
         raise GateError("Task133 same-commit full Docker E2E receipt is invalid")
     for key in ("claim_created", "run_started_created", "frozen_task_tests_executed",
@@ -1656,6 +1811,7 @@ def launch_formal(
         "docker_image_id": image["image_id"], "docker_recipe_sha256": preflight["build"]["recipe"]["derived_recipe_sha256"],
         "runtime_bundle_manifest_sha256": preflight["staged_inputs"]["runtime_manifest_sha256"],
         "pytest_dependency_tree_sha256": preflight["runtime_environment"]["pytest_dependency_bundle"]["tree_sha256"],
+        "pytest_compat_overlay_tree_sha256": preflight["staged_inputs"]["pytest_compat_tree_sha256"],
         "host_runtime_identity_sha256": preflight["host_runtime_identity"]["identity_sha256"],
         "preflight_sha256": preflight["receipt_sha256"],
         "docker_probe_sha256": probe["receipt_sha256"],
@@ -1709,6 +1865,7 @@ def launch_formal(
             command = container_command(
                 config=config, image_id=image["image_id"],
                 runtime=attempt_paths["runtime"], tests=attempt_paths["tests"],
+                compat=attempt_paths["pytest_compat"],
                 evidence=evidence, logs=logs, phase=phase, name=name,
                 owner_label=owner_label,
                 reference=attempt_paths["reference"] if phase == "reference" else None,
@@ -1781,6 +1938,7 @@ def launch_formal(
             "engineering_e2e_sha256": e2e["receipt_sha256"],
             "runtime_bundle_manifest_sha256": preflight["staged_inputs"]["runtime_manifest_sha256"],
             "pytest_dependency_tree_sha256": preflight["runtime_environment"]["pytest_dependency_bundle"]["tree_sha256"],
+            "pytest_compat_overlay_tree_sha256": preflight["staged_inputs"]["pytest_compat_tree_sha256"],
             "docker_image_id": image["image_id"], "docker_recipe_sha256": preflight["build"]["recipe"]["derived_recipe_sha256"],
             "docker_root_free_before_bytes": resource_snapshot["docker_root_free_bytes"],
             "docker_root_free_after_bytes": final_resource["docker_root_free_bytes"],

@@ -62,7 +62,7 @@ def main() -> int:
     ]
     env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-        "PYTHONPATH": "/task133-deps:/task133",
+        "PYTHONPATH": "/task133-pytest-compat:/task133-deps:/task133",
         "PYTHONNOUSERSITE": "1",
         "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         "PYTHONDONTWRITEBYTECODE": "1",

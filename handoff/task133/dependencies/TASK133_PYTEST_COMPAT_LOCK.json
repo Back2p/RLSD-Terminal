@@ -1,0 +1,33 @@
+{
+  "schema": "TASK133_PYTEST_COMPAT_WHEELS_V1",
+  "runtime_python": "3.10.x",
+  "purpose": "Offline compatibility packages required by the existing pytest 8.4.1 bundle on Python 3.10; the Task132 base dependency bundle remains unchanged.",
+  "wheels": [
+    {
+      "distribution": "exceptiongroup",
+      "version": "1.3.1",
+      "filename": "exceptiongroup-1.3.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/8a/0e/97c33bf5009bdbac74fd2beace167cab3f978feb69cc36f1ef79360d6c4e/exceptiongroup-1.3.1-py3-none-any.whl",
+      "sha256": "a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598",
+      "size_bytes": 16740,
+      "requires_dist": [
+        "typing-extensions >= 4.6.0; python_version < '3.13'",
+        "pytest >= 6 ; extra == \"test\""
+      ]
+    },
+    {
+      "distribution": "typing-extensions",
+      "version": "4.15.0",
+      "filename": "typing_extensions-4.15.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/18/67/36e9267722cc04a6b9f15c7f3441c2363321a3ea07da7ae0c0707beb2a9c/typing_extensions-4.15.0-py3-none-any.whl",
+      "sha256": "f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548",
+      "size_bytes": 44614,
+      "requires_dist": []
+    }
+  ],
+  "network_at_runtime": "none",
+  "pypi_json_sources": [
+    "https://pypi.org/pypi/exceptiongroup/1.3.1/json",
+    "https://pypi.org/pypi/typing-extensions/4.15.0/json"
+  ]
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import importlib
 import importlib.metadata
 import json
 import os
@@ -55,7 +56,7 @@ def main() -> int:
     required_runtime = (
         "task133_contract.py", "task133_container_phase.py",
         "task133_verifier_adapter.py", "task133_assembly_probe.py",
-        "task132_verifier_contract.py", "task_config.json",
+        "task132_verifier_contract.py", "task133_pytest_compat_lock.json", "task_config.json",
         "test_initial_state.py", "TASK133_RUNTIME_BUNDLE_SHA256SUMS.txt",
     )
     runtime_files: dict[str, str] = {}
@@ -77,6 +78,32 @@ def main() -> int:
             or any(sha256_file(Path("/task133") / name) != digest
                    for name, digest in manifest.items())):
         raise SystemExit("runtime bundle file inventory or SHA256 differs from its manifest")
+
+    compat_root = Path("/task133-pytest-compat")
+    compat_manifest_path = compat_root / "TASK133_PYTEST_COMPAT_SHA256SUMS.txt"
+    if not compat_manifest_path.is_file() or not os.access(compat_manifest_path, os.R_OK):
+        raise SystemExit("pytest compatibility manifest is unavailable")
+    compat_manifest: dict[str, str] = {}
+    for line in compat_manifest_path.read_text(encoding="ascii").splitlines():
+        parts = line.split("  ", 1)
+        if len(parts) != 2 or len(parts[0]) != 64 or parts[1] in compat_manifest:
+            raise SystemExit("pytest compatibility manifest is malformed")
+        compat_manifest[parts[1]] = parts[0]
+    compat_files = {
+        path.relative_to(compat_root).as_posix(): sha256_file(path)
+        for path in sorted(compat_root.rglob("*"))
+        if path.is_file() and path != compat_manifest_path
+    }
+    if compat_manifest != compat_files:
+        raise SystemExit("pytest compatibility overlay file inventory or SHA256 mismatch")
+    expected_compat = {"exceptiongroup": "1.3.1", "typing-extensions": "4.15.0"}
+    observed_compat = {
+        name: importlib.metadata.version(name) for name in expected_compat
+    }
+    if observed_compat != expected_compat:
+        raise SystemExit("pytest compatibility overlay distribution version mismatch")
+    importlib.import_module("exceptiongroup")
+    importlib.import_module("typing_extensions")
 
     expected_files = expected_frozen_input_paths(config)
     observed_files = {}
@@ -142,6 +169,12 @@ def main() -> int:
         "pytest_dependencies": {
             name: importlib.metadata.version(name)
             for name in ("pluggy", "iniconfig", "packaging", "pygments")
+        },
+        "pytest_compatibility_overlay": {
+            "distributions": observed_compat,
+            "files": {**compat_files, compat_manifest_path.name: sha256_file(compat_manifest_path)},
+            "manifest_sha256": sha256_file(compat_manifest_path),
+            "imports": ["exceptiongroup", "typing_extensions"],
         },
         "os_release": {key: release.get(key) for key in ("ID", "VERSION_ID")},
         "cwd": os.getcwd(),
