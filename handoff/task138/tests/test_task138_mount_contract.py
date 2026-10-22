@@ -222,6 +222,16 @@ class Task138MountContractTests(unittest.TestCase):
                     "reference", config, reference_root=reference_root
                 )
 
+    def test_mountinfo_uses_mountpoint_flags_not_underlying_superblock_flags(self):
+        mountinfo = (
+            "41 25 0:47 / /task137-reference ro,relatime - ext4 /dev/sda1 rw,errors=remount-ro\n"
+        )
+        with patch.object(adapter.Path, "read_text", return_value=mountinfo):
+            record = adapter._mount_record(Path("/task137-reference"))
+        self.assertEqual(record, {
+            "mountpoint": "/task137-reference", "read_only": True, "read_write": False,
+        })
+
     def test_formal_policy_mounts_are_bound_to_embedded_and_on_disk_identities(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

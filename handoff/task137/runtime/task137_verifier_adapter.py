@@ -54,11 +54,13 @@ def _mount_record(target: Path) -> dict[str, object] | None:
         if len(fields) <= separator + 3 or _mount_path(fields[4]) != wanted:
             continue
         mount_options = set(fields[5].split(","))
-        super_options = set(fields[separator + 3].split(","))
         return {
             "mountpoint": wanted,
-            "read_only": "ro" in mount_options or "ro" in super_options,
-            "read_write": "rw" in mount_options or "rw" in super_options,
+            # mountinfo field 6 describes this mount's VFS flags. The final
+            # super-options field describes the underlying filesystem and may
+            # legitimately remain rw for a read-only bind mount.
+            "read_only": "ro" in mount_options,
+            "read_write": "rw" in mount_options,
         }
     return None
 
