@@ -207,6 +207,14 @@ def canonical_sha256(value: Any) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def preflight_attempt_id(code_commit: str, bundle_sha256: str, nonce_ns: int) -> str:
+    if not re.fullmatch(r"[0-9a-f]{40}", code_commit):
+        raise GateError("preflight attempt requires a full source commit")
+    if not re.fullmatch(r"[0-9a-f]{64}", bundle_sha256) or nonce_ns <= 0:
+        raise GateError("preflight attempt identity is invalid")
+    return f"{code_commit[:12]}-{bundle_sha256[:12]}-{nonce_ns:x}"
+
+
 def write_exclusive_json(path: Path, value: Any) -> None:
     payload = json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
     with path.open("x", encoding="utf-8") as stream:
@@ -756,7 +764,10 @@ def probe(
         raise GateError("probe requires the exact 40-character source commit")
     base = preflight(bundle_dir, helper)
     bundle_hash = base["runtime_bundle_manifest_sha256"]
-    attempt_id = f"{code_commit[:12]}-{bundle_hash[:12]}"
+    passed_receipt = TASK128_ROOT / "TASK128_REAL_DOCKER_PREFLIGHT.json"
+    if passed_receipt.exists():
+        raise GateError("a passing real Docker preflight already exists; reuse it for launch")
+    attempt_id = preflight_attempt_id(code_commit, bundle_hash, time.time_ns())
     if not TASK128_ROOT.exists():
         TASK128_ROOT.mkdir(mode=0o700)
         write_exclusive_json(TASK128_ROOT / "TASK128_PROJECT.json", {

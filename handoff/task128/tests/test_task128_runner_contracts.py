@@ -183,6 +183,16 @@ class Task128RunnerContracts(unittest.TestCase):
         probe_region = source[source.index("def probe("):source.index("def validate_probe_receipt(")]
         self.assertNotIn("RUN_ROOT.mkdir", probe_region)
 
+    def test_failed_preflight_attempts_are_preserved_with_distinct_ids(self):
+        commit = "a" * 40
+        bundle = "b" * 64
+        first = runner.preflight_attempt_id(commit, bundle, 1001)
+        second = runner.preflight_attempt_id(commit, bundle, 1002)
+        self.assertNotEqual(first, second)
+        self.assertTrue(first.startswith("a" * 12 + "-" + "b" * 12 + "-"))
+        with self.assertRaises(runner.GateError):
+            runner.preflight_attempt_id("bad", bundle, 1003)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
