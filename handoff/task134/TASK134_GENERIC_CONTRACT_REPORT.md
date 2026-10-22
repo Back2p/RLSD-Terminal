@@ -23,6 +23,12 @@ Task134 的共享环境合同在 index150 上通过真实 Docker 装配、合成
 - 与正式 runner 共用状态机的真实 Docker 合成四阶段 E2E 通过：合成 Pristine、合成 Reference、Reset-01、Reset-02；阶段顺序、校验、事件链及 summary 均通过。E2E 不执行冻结任务测试或参考解，不生成正式 Claim 或任务 reward。
 - 容器使用 UID/GID 0，但能力集合严格限制为 `DAC_OVERRIDE`：`CapEff=0x2`、`CapPrm=0x2`、`CapInh=0x0`、`CapBnd=0x2`；`--cap-drop=ALL`、`--cap-add=DAC_OVERRIDE`、`no-new-privileges`、`network=none`，未使用 privileged、GPU 或 Docker socket。冻结任务输入和参考脚本只读挂载；只有本任务自己的 evidence/logs 挂载可写。
 
+### 工程权限问题的根因与修复
+
+早期工程尝试以宿主映射的非 root UID 运行，并附加 `DAC_OVERRIDE`。服务器真实探针显示该非 root 进程没有获得预期有效能力；合成 Reference 随后无法在镜像中 root-owned 的 `/home/user` 写入合成输出。这个问题发生在权限/容器身份层，不是 Verifier 或冻结任务失败；当时尚未创建正式 Claim。
+
+最终方案没有改成全权限容器：改为临时容器内 UID 0，同时 `--cap-drop=ALL` 后只添加 `DAC_OVERRIDE`，并以实际 `/proc/self/status` 能力掩码作为运行时门禁。任务输入只读、网络关闭、容器 `--rm`，宿主仅暴露本任务自己的 evidence/logs 可写目录。真实装配探针与合成 Reference E2E 均验证这条路径后，才进入正式 Canary。回归还增加了 UID/GID 不能用布尔值冒充整数 0、能力掩码不能漂移的负向测试。
+
 ### index150 正式环境资格
 
 唯一 Claim 已消费并关闭，禁止重试。源树 SHA256：`b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4`；Verifier SHA256：`972c0dff55d1558fd73b01d1893c7e1a1d4f6230b6237a6a745814ffacafacf0`；Reference SHA256：`1bb2749cb1d1cc94af4cc1f780619851bbd1ec82f84e760f0262a693e2fa7a93`。
