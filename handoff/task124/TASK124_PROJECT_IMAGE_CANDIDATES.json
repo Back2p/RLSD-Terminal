@@ -1,0 +1,82 @@
+{
+  "schema": "TASK124_DOCKER_IMAGE_INVENTORY_V1",
+  "baseline_commit": "3560102fed3eccd2f235a4d1474c2678fe6391b3",
+  "snapshot_utc": "2026-10-22T02:12:23Z",
+  "scope": "Read-only inventory of the shared Docker daemon; no build, run, pull, delete, prune, verifier, model, or GPU operation",
+  "daemon": {
+    "context": "default",
+    "engine_version": "29.7.1",
+    "root": "/var/lib/docker",
+    "storage_driver": "overlayfs"
+  },
+  "inventory_counts": {
+    "docker_image_list_rows": 43,
+    "distinct_image_ids_from_all_list": 35,
+    "untagged_distinct_image_ids_inspected": 5,
+    "docker_system_df_image_total": 30,
+    "container_total": 7,
+    "container_active": 1,
+    "project_keyword_terminal_bench_tagged_entries": 15,
+    "task_candidate_container_associations": 0
+  },
+  "target_tasks": [
+    {"index": 134, "task_id": "task_000000_f592bd63", "classification": "NO_MATCH", "reusable": false},
+    {"index": 135, "task_id": "task_000000_77c55706", "classification": "NO_MATCH", "reusable": false},
+    {"index": 149, "task_id": "task_000000_d1b8653e", "classification": "NO_MATCH", "reusable": false},
+    {"index": 150, "task_id": "task_000000_6c29145d", "classification": "NO_MATCH", "reusable": false}
+  ],
+  "candidate_families": [
+    {
+      "family": "local/terminal-bench-2-*",
+      "entry_count": 15,
+      "classification": "POSSIBLE_MATCH",
+      "project_ownership": "UNVERIFIED",
+      "target_task_provenance": "NOT_FOUND",
+      "project_keyword_hits_in_inspected_metadata_and_history": 0,
+      "associated_containers": 0,
+      "reusable_for_task123": false,
+      "notes": "Only a broad naming-family resemblance. Individual tags and unrelated metadata are intentionally omitted from the shared report."
+    },
+    {
+      "family": "ubuntu:24.04",
+      "classification": "EXISTING_IMAGE_IDENTIFIED",
+      "identity": "Upstream Ubuntu 24.04; ubuntu:24.04 and the inspected mirror alias share one Image ID",
+      "image_id": "sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517",
+      "repo_digest": "sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517",
+      "project_task_image": false,
+      "reusable_for_frozen_ubuntu_22_04_recipes": false
+    },
+    {
+      "family": "ubuntu:latest",
+      "classification": "EXISTING_IMAGE_IDENTIFIED",
+      "identity": "Upstream Ubuntu image with inspected org.opencontainers.image.version=26.04",
+      "project_task_image": false,
+      "reusable_for_frozen_ubuntu_22_04_recipes": false,
+      "notes": "A local alias was present but is omitted to avoid exposing an unrelated local tag."
+    },
+    {
+      "family": "ubuntu:22.04",
+      "classification": "NO_MATCH",
+      "found": false,
+      "reusable": false
+    },
+    {
+      "family": "untagged-images",
+      "entry_count": 5,
+      "classification": "NO_MATCH",
+      "project_keyword_hits_in_inspected_metadata_and_history": 0,
+      "reusable_for_task123": false
+    }
+  ],
+  "storage_snapshot": {
+    "docker_root_filesystem_available_bytes": 50996289536,
+    "docker_root_filesystem_available_gib_approx": 47.5,
+    "mnt_data_available_bytes": 712268222464,
+    "mnt_data_available_decimal_gb": 712.268,
+    "docker_system_df_images": "71.77GB total; 31.44GB reclaimable (daemon accounting only)",
+    "docker_system_df_build_cache": "77.81GB total; 49.3GB reclaimable (daemon accounting only)",
+    "cleanup_authorized_or_performed": false
+  },
+  "execution_status": "READ_ONLY_COMPLETE",
+  "task123_environment_qualification": "UNCHANGED; ENV_NOT_QUALIFIED"
+}
