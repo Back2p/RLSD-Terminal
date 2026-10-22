@@ -1062,9 +1062,13 @@ def manifest_text(files: dict[str, str]) -> str:
 
 def use_bundled_docker_frontend(text: str) -> str:
     syntax_directive = "# syntax=docker/dockerfile:1"
-    if text.splitlines().count(syntax_directive) != 1:
-        raise GateError("derived Dockerfile does not contain the one expected external frontend directive")
-    text = "\n".join(line for line in text.splitlines() if line != syntax_directive) + "\n"
+    syntax_lines = [line.strip() for line in text.splitlines()
+                    if line.strip().lower().startswith("# syntax=")]
+    if len(syntax_lines) > 1 or any(line != syntax_directive for line in syntax_lines):
+        raise GateError("derived Dockerfile contains an unapproved frontend directive")
+    if syntax_lines:
+        text = "\n".join(line for line in text.splitlines()
+                          if line.strip() != syntax_directive) + "\n"
     supported_instructions = {"FROM", "LABEL", "RUN", "ENV", "WORKDIR", "USER"}
     for line in text.splitlines():
         stripped = line.strip()

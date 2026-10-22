@@ -84,6 +84,10 @@ class Task137SharedOrchestrationTests(unittest.TestCase):
         self.assertNotIn("# syntax=", observed)
         self.assertIn("FROM ubuntu:22.04", observed)
 
+    def test_build_recipe_accepts_daemon_default_frontend(self):
+        original = "FROM ubuntu@sha256:" + "a" * 64 + "\nRUN true\n"
+        self.assertEqual(use_bundled_docker_frontend(original), original)
+
     def test_build_recipe_rejects_unapproved_frontend_or_instruction(self):
         for dockerfile in (
             "# syntax=docker/dockerfile:1.7\nFROM ubuntu:22.04\n",
