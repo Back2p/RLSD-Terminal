@@ -56,6 +56,13 @@ class RunnerGuardTests(unittest.TestCase):
         self.assertIn("[ \"$solution_mode\" != '600' ]", script)
         self.assertNotIn("chmod", script)
 
+    def test_all_container_scripts_use_the_assembled_snapshot_filename(self):
+        for name in ("run_pristine.sh", "run_reference.sh", "run_reset.sh"):
+            script = (RUNTIME / name).read_text(encoding="utf-8")
+            with self.subTest(script=name):
+                self.assertIn("python3 /task126/task126_snapshot_initial_state.py", script)
+                self.assertNotIn("python3 /task126/snapshot_initial_state.py", script)
+
     def test_pristine_stage_validator_accepts_warning_summary_and_reward_zero(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

@@ -3,7 +3,7 @@ set +e
 cd /home/user || exit 20
 mkdir -p /logs/verifier /evidence
 
-python3 /task126/snapshot_initial_state.py \
+python3 /task126/task126_snapshot_initial_state.py \
   > /evidence/initial_snapshot.json 2> /evidence/initial_snapshot.stderr.txt
 snapshot_rc=$?
 printf 'TASK126_SNAPSHOT_RC=%s\n' "$snapshot_rc"

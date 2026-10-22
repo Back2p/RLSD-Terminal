@@ -1,0 +1,41 @@
+{
+  "schema": "TASK126_ENV_IDENTITY_V1",
+  "task_id": "task_000000_f592bd63",
+  "task_index": 134,
+  "task_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+  "task_source_files_verified": 8,
+  "task_source_test_sh_sha256_observed": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3298",
+  "task125_recorded_test_sh_sha256": "52d87e5cb768634d6a7bda203b72ea77c802fdb9e8700d3d7cdcf631080c3294",
+  "task125_record_discrepancy": "The Task125 handoff lists a different final hex character for tests/test.sh. The complete frozen source-tree hash matched; no Task125 files were modified.",
+  "reused_image": {
+    "tag": "rlsd-task125/f592bd63:repair1",
+    "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "platform": "linux/amd64",
+    "size_bytes": 182215002
+  },
+  "execution_code_commit": "46517bcaa8271a9a5570a6a0cb29e1869b0e8be7",
+  "execution_runner_sha256": "4777c5fe465b53c6d1623d34d3fcfa175e7ed8ef0e527e7734512586bcf82fbb",
+  "runtime_bundle_manifest_sha256": "806368163a1ca1cea82cc6da06e4216fecfbd93cbe522d0b59fb63a9e0a40207",
+  "postrun_corrected_bundle_manifest_sha256": "52a3f4ceab8394b9021ff7ece2cfd8654b8c212aa2ba5393edfe40d862233b40",
+  "postrun_corrected_bundle_executed_in_docker": false,
+  "private_reference_solution_sha256": "c586c1958360dfb080870e71d66135c5ee0af4b71f498fc5b2f2e49fc5a81fef",
+  "private_reference_solution_mode": "0600",
+  "execution_resources": {
+    "container_cpu_limit": 1,
+    "container_memory_limit": "2g",
+    "container_pids_limit": 256,
+    "minimum_docker_root_free_bytes": 42949672960,
+    "warning_docker_root_free_bytes": 47244640256,
+    "growth_stop_bytes": 2415919104,
+    "network": "bridge for Pristine/Reference; none for Reset",
+    "privileged": false,
+    "docker_socket_mounted": false,
+    "gpu_requested": false
+  },
+  "docker_root_free_before_bytes": 50993029120,
+  "docker_root_free_after_bytes": 50993012736,
+  "task125_immutable_files_rechecked": 13,
+  "task125_immutable_hashes_match": true,
+  "task126_remaining_containers": 0,
+  "task126_run_root": "/mnt/data/ywj/task126_f592bd63_20261022"
+}

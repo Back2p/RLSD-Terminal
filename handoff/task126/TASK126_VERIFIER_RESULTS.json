@@ -1,0 +1,37 @@
+{
+  "schema": "TASK126_VERIFIER_RESULTS_V1",
+  "task_id": "task_000000_f592bd63",
+  "task_index": 134,
+  "overall_status": "FAILED / ONE_SHOT_CONSUMED",
+  "pristine": {
+    "container_started": true,
+    "container_returncode": 21,
+    "snapshot_completed": false,
+    "initial_state_tests_executed": false,
+    "verifier_invoked": false,
+    "reward": null,
+    "failure": "The container runner requested /task126/snapshot_initial_state.py, but the mounted bundle contains task126_snapshot_initial_state.py."
+  },
+  "reference_positive": {
+    "state": "NOT_RUN_FAIL_CLOSED",
+    "action_executed": false,
+    "verifier_invoked": false,
+    "reward": null
+  },
+  "reset": {
+    "state": "NOT_RUN_FAIL_CLOSED",
+    "instances_started": 0,
+    "reason": "Pristine failed before its initial snapshot; later phases were not started."
+  },
+  "run_started": true,
+  "task126_summary_receipt_created": false,
+  "task126_failure_receipt_created": true,
+  "task125_fixes_real_container_status": {
+    "pytest_warning_summary_parser": "NOT_REACHED",
+    "bash_invocation_of_mode_0600_reference": "NOT_REACHED"
+  },
+  "model_or_gpu_execution": false,
+  "docker_build_or_pull": false,
+  "task125_mutation": false,
+  "environment_qualification": "ENV_NOT_QUALIFIED"
+}

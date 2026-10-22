@@ -1,3 +1,4 @@
+test_all_container_scripts_use_the_assembled_snapshot_filename ... ok
 test_container_contract_has_no_build_pull_gpu_or_privileged_flags ... ok
 test_growth_guard_blocks_at_2_25_gib ... ok
 test_only_known_task126_phases_have_names ... ok
@@ -20,7 +21,7 @@ test_reward_mismatch_is_rejected ... ok
 test_wrong_control_outcome_is_rejected ... ok
 test_wrong_count_is_rejected ... ok
 
-Ran 21 tests in 0.004s
+Ran 22 tests in 0.005s
 
 OK
 
