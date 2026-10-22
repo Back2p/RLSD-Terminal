@@ -56,9 +56,10 @@ class Task129StructuredVerifierContractTests(unittest.TestCase):
         )
         result = contract.classify_result(
             junit_xml=xml, returncode=2,
-            stdout="============================== 1 error in 0.01s ==============================\n",
+            stdout="========================= 2 warnings, 1 error in 0.01s =========================\n",
         )
         self.assertEqual(result["status"], "INVALID_EXECUTION_ERROR")
+        self.assertEqual(result["console"]["warnings"], 2)
         self.assertIsNone(result["reward"])
 
     def test_collection_error_with_empty_pytest_classname_is_execution_error(self):

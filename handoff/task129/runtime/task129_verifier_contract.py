@@ -13,12 +13,11 @@ class VerifierContractError(ValueError):
 
 _SUMMARY_FRAME = re.compile(r"^=+\s+(.*?)\s+=+$")
 _SUMMARY_BODY = re.compile(
-    r"^(?P<items>[0-9]+ (?:passed|failed|errors?|skipped|xfailed|xpassed)"
-    r"(?:, [0-9]+ (?:passed|failed|errors?|skipped|xfailed|xpassed))*)"
-    r"(?:, (?P<warnings>[0-9]+) warnings?)?"
+    r"^(?P<items>[0-9]+ (?:passed|failed|errors?|skipped|xfailed|xpassed|warnings?)"
+    r"(?:, [0-9]+ (?:passed|failed|errors?|skipped|xfailed|xpassed|warnings?))*)"
     r" in (?P<seconds>[0-9]+(?:\.[0-9]+)?)s$"
 )
-_SUMMARY_ITEM = re.compile(r"([0-9]+) (passed|failed|errors?|skipped|xfailed|xpassed)")
+_SUMMARY_ITEM = re.compile(r"([0-9]+) (passed|failed|errors?|skipped|xfailed|xpassed|warnings?)")
 _COUNT_ATTRIBUTES = ("tests", "failures", "errors", "skipped")
 
 
@@ -36,16 +35,20 @@ def parse_console_summary(text: str) -> dict[str, Any]:
     match = _SUMMARY_BODY.fullmatch(candidates[0])
     assert match is not None
     counts = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0,
-              "xfailed": 0, "xpassed": 0}
+              "xfailed": 0, "xpassed": 0, "warnings": 0}
     items = _SUMMARY_ITEM.findall(match.group("items"))
     if not items:
         raise VerifierContractError("pytest summary has no test counts")
     for raw_count, raw_kind in items:
-        kind = "errors" if raw_kind in {"error", "errors"} else raw_kind
+        if raw_kind in {"error", "errors"}:
+            kind = "errors"
+        elif raw_kind in {"warning", "warnings"}:
+            kind = "warnings"
+        else:
+            kind = raw_kind
         counts[kind] += int(raw_count)
     return {
         **counts,
-        "warnings": int(match.group("warnings") or 0),
         "duration_seconds": float(match.group("seconds")),
         "body": candidates[0],
     }
