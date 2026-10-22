@@ -489,6 +489,12 @@ def validate_task137_runtime_sources(
 
 def observe_pristine_path_state(config: Mapping[str, Any]) -> dict[str, Any]:
     """Read only the predeclared output paths and the conditional output directory."""
+    if config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
+        try:
+            import task142_policy
+            return task142_policy.observe_pristine_path_state(config)
+        except (ImportError, KeyError, TypeError, OSError, ValueError) as exc:
+            raise Task137PolicyError("Task142 Pristine path-state inspection failed closed") from exc
     if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
         try:
             import task141_policy
@@ -537,6 +543,32 @@ def validate_runtime_verifier_source(
     if (phase == "pristine" and reference_path is not None) or (
             phase == "reference" and reference_path is None):
         raise Task137PolicyError("Reference source path does not match the phase contract")
+    if config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
+        try:
+            import task142_policy
+            semantic = config["semantic_audit"]
+            policy_name = "TASK142_INDEX136_SEMANTIC_POLICY_V1.json"
+            evidence_name = "TASK142_INDEX136_STATIC_COVERAGE_EVIDENCE_V1.json"
+            policy_path = Path(__file__).with_name(policy_name)
+            evidence_path = Path(__file__).with_name(evidence_name)
+            if (not policy_path.is_file() or not evidence_path.is_file()
+                    or sha256_file(policy_path) != semantic.get("policy_sha256")
+                    or sha256_file(evidence_path) != semantic.get("evidence_sha256")):
+                raise Task137PolicyError("Task142 staged policy/evidence bytes differ from config identity")
+            disk_policy = json.loads(policy_path.read_text(encoding="utf-8"))
+            disk_evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+            if (disk_policy != semantic.get("policy")
+                    or disk_evidence != semantic.get("policy_evidence")):
+                raise Task137PolicyError("Task142 staged policy/evidence objects differ from config")
+            result = task142_policy.validate_runtime_sources(
+                disk_policy, disk_evidence, config, verifier_path,
+                Path(__file__).with_name("test_initial_state.py"), reference_path, phase,
+            )
+            return result
+        except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
+            if isinstance(exc, Task137PolicyError):
+                raise
+            raise Task137PolicyError("Task142 runtime source validation failed closed") from exc
     if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
         try:
             import task141_policy

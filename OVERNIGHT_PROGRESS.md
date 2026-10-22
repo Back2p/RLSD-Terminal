@@ -6,9 +6,9 @@ Updated: 2026-10-23
 
 | Field | Value |
 |---|---|
-| Current task | Task142 preparation / next frozen PRIMARY index136 (`task_000000_edfab650`) |
-| Stage | Task141 closed failed; next candidate identity and generic engineering gates |
-| Current branch | `codex/task141-index133-20261023` (Task141 closeout; Task142 will use a new branch) |
+| Current task | Task142 / frozen PRIMARY index136 (`task_000000_edfab650`) |
+| Stage | Static policy and engineering gates; no Task142 claim created |
+| Current branch | `codex/task142-index136-20261023` |
 | Formal Claims used | 2 / 3 (Task140 qualified; Task141 consumed and failed) |
 | Newly qualified PRIMARY environments | 1 (index135) |
 | Existing engineering canaries | index134 and index150 |
@@ -37,20 +37,20 @@ Updated: 2026-10-23
 - Index133 is not qualified and must not be rerun. Task141's terminal evidence is in `handoff/task141/`.
 - Index136 is next in the frozen Task122 PRIMARY order. Its Task142-specific semantic policy, task image, and qualification contract must be source-derived; Task141's task policy cannot be reused as if it described index136.
 - Task122 records prior prompt/truth-fragment exposure for index133. It is not researcher-blind; any future use must preserve the model-held-out caveat and confirm no answer use in training, selection, or tuning.
-- No Task141 formal Claim or run root has been created. The only overnight formal Claim so far is Task140 (1/3).
+- Task141 has a consumed formal Claim and remains failed; do not retry. Task140/index135 is the only newly qualified PRIMARY. Formal Claim usage is 2/3.
 
 ## Next actions
 
-1. Commit and push the Task141 closeout, preserving its immutable failed Claim and private raw evidence.
-2. Start Task142 on frozen index136. Derive all task semantics from Task122's source and manifest; do not run its frozen Verifier or Reference before Claim.
-3. Correct the shared synthetic E2E fixture so it does not assume `/home/user` itself is writable; keep runtime identity aligned with each task's frozen non-root requirements.
-4. Complete fixed-server regression, actual production assembly/source probes, and same-commit Docker synthetic four-phase E2E before any Task142 Claim.
-5. If all gates pass, use the final authorized Claim once for index136; otherwise preserve the reason and continue to model-asset/evaluation-plan work without using more than 3 total Claims.
+1. Keep the Task141 closeout immutable; execution and closeout commits are `43f2953b12315ebfee16d5d0d830871e015ac7eb` and `ebdaa8e118e1e9fe5155db2b35554bda2482559b`.
+2. Derive Task142/index136 semantics from frozen source and manifest; never run its frozen Verifier or Reference before Claim.
+3. Bind every negative case to exact test/access/line/source identities, including parametrized initial-state IDs; do not allow broad exception classes.
+4. Fix synthetic writes to isolated writable paths. Complete fixed-server regressions, production probes, and same-commit Docker synthetic four-phase E2E before any Task142 Claim.
+5. At most one Claim remains. If Task142 preclaim gates do not all pass, do not create it; continue safe model-asset inventory and evaluation-plan work.
 6. Prepare `PRIMARY_MODEL_EVAL_PLAN.md` read-only; do not load models or GPUs.
 
 ## Decision ledger
 
 - Task140/index135: one formal Claim consumed; qualified and closed; never rerun.
-- Task141/index133: engineering only so far; Claim not created.
+- Task141/index133: one formal Claim consumed; failed and closed; never rerun.
 - Overall limit: at most three independent new Claims this overnight authorization.
 - Any formal failure remains failed; no history rewrite, reward fabrication, or cross-Claim phase stitching.

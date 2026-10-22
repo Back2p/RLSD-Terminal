@@ -62,9 +62,14 @@ def main() -> int:
     required = set(REQUIRED_RUNTIME_FILES)
     if (runtime / "task141_policy.py").is_file():
         required.add("task141_policy.py")
+    if (runtime / "task142_policy.py").is_file():
+        required.add("task142_policy.py")
     if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
         required.update({"TASK141_INDEX133_SEMANTIC_POLICY_V1.json",
                          "TASK141_INDEX133_STATIC_COVERAGE_EVIDENCE_V1.json"})
+    if config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
+        required.update({"TASK142_INDEX136_SEMANTIC_POLICY_V1.json",
+                         "TASK142_INDEX136_STATIC_COVERAGE_EVIDENCE_V1.json"})
     required = tuple(sorted(required))
     observed = {}
     for name in required:
@@ -99,6 +104,16 @@ def main() -> int:
         }
         if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
             raise SystemExit("Task141 policy/evidence bytes differ from the bound config")
+        static_binding = validate_runtime_verifier_source(
+            config, test_file, phase="pristine", reference_path=None,
+        )
+    elif config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
+        artifact_hashes = {
+            "TASK142_INDEX136_SEMANTIC_POLICY_V1.json": semantic["policy_sha256"],
+            "TASK142_INDEX136_STATIC_COVERAGE_EVIDENCE_V1.json": semantic["evidence_sha256"],
+        }
+        if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
+            raise SystemExit("Task142 policy/evidence bytes differ from the bound config")
         static_binding = validate_runtime_verifier_source(
             config, test_file, phase="pristine", reference_path=None,
         )
