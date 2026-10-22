@@ -29,13 +29,14 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUN_NAMESPACE = os.environ.get("RLSD_TASK_QUALIFICATION_NAMESPACE", "TASK137")
-if RUN_NAMESPACE not in {"TASK137", "TASK138", "TASK139"}:
+if RUN_NAMESPACE not in {"TASK137", "TASK138", "TASK139", "TASK140"}:
     raise RuntimeError("unsupported qualification-run namespace")
 RUN_SLUG = RUN_NAMESPACE.lower()
 STATE_ROOT = {
     "TASK137": Path("/mnt/data/ywj/task137_cross_task_env_recovery_20261022"),
     "TASK138": Path("/mnt/data/ywj/task138_index135_primary_20261023"),
     "TASK139": Path("/mnt/data/ywj/task139_v2_replay_20261023"),
+    "TASK140": Path("/mnt/data/ywj/task140_overnight_20261023"),
 }[RUN_NAMESPACE]
 TASK122_MANIFEST = REPO_ROOT / "handoff/task122/TASK122_FROZEN_EVAL_MANIFEST.json"
 TASK123_MANIFEST = REPO_ROOT / "handoff/task123/TASK123_ENV_BUILD_MANIFEST.json"
@@ -50,6 +51,7 @@ TASK132_PYTEST_DEPS = Path("/mnt/data/ywj/task132_f592bd63_20261022/preflight/at
 TASK137_RUNTIME = Path(__file__).resolve().parent
 TASK138_RUNTIME = REPO_ROOT / "handoff/task138/runtime"
 TASK139_RUNTIME = REPO_ROOT / "handoff/task139/runtime"
+TASK140_RUNTIME = REPO_ROOT / "handoff/task140/runtime"
 TASK137_CONFIG_DIR = REPO_ROOT / "handoff/task137/config"
 TASK135_POLICY = TASK137_CONFIG_DIR / "TASK135_INDEX135_FROZEN_POLICY.json"
 TASK135_EVIDENCE = TASK137_CONFIG_DIR / "TASK135_STATIC_COVERAGE_EVIDENCE.json"
@@ -494,6 +496,11 @@ def runtime_identity() -> dict[str, Any]:
     elif RUN_NAMESPACE == "TASK139":
         paths["task139_runner.py"] = TASK139_RUNTIME / "task139_runner.py"
         paths["task139_readonly_replay.py"] = TASK139_RUNTIME / "task139_readonly_replay.py"
+    elif RUN_NAMESPACE == "TASK140":
+        paths["task139_readonly_replay.py"] = TASK139_RUNTIME / "task139_readonly_replay.py"
+        paths["task140_runner.py"] = TASK140_RUNTIME / "task140_runner.py"
+        paths["task140_readonly_replay.py"] = TASK140_RUNTIME / "task140_readonly_replay.py"
+        paths["task140_regression_tests.py"] = REPO_ROOT / "handoff/task140/tests/test_task140_namespace_and_gates.py"
     if any(not path.is_file() for path in paths.values()):
         raise GateError("a Task137 runtime dependency is missing")
     observed = {name: sha256_file(path) for name, path in sorted(paths.items())}
@@ -544,6 +551,16 @@ def resource_snapshot(*, before_build: bool = False) -> dict[str, Any]:
         "base_image_id": base[0], "base_os": base[1], "base_architecture": base[2],
         "base_size_bytes": int(base[3]),
     }
+
+
+def require_task140_docker_headroom(resources: dict[str, Any], operation: str) -> None:
+    """Task140 must not start a new Docker container in the 44-GiB warning band."""
+    if RUN_NAMESPACE != "TASK140":
+        return
+    free = resources.get("docker_root_free_bytes")
+    warning = resources.get("docker_44_gib_warning")
+    if type(free) is not int or free <= WARN_DOCKER_FREE or warning is not False:
+        raise GateError(f"Task140 Docker headroom gate blocks {operation}")
 
 
 def wait_for_docker_root_quiescence(root: Path, baseline_free: int,
@@ -836,7 +853,7 @@ def verify_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any
 
 
 def reuse_task138_image(config: dict[str, Any]) -> dict[str, Any]:
-    """Bind Task139 engineering probes to the already-qualified Task138 image."""
+    """Bind Task139/140 runs to the already-qualified Task138 image, without build/pull."""
     if sha256_file(TASK138_PREFLIGHT_PATH) != TASK138_PREFLIGHT_SHA256:
         raise GateError("Task138 preflight identity changed; refusing image reuse")
     source = _read_json(TASK138_PREFLIGHT_PATH, "Task138 image provenance receipt is unreadable")
@@ -856,7 +873,7 @@ def reuse_task138_image(config: dict[str, Any]) -> dict[str, Any]:
             or original_image.get("source_tree_sha256") != config["source"]["tree_sha256"]):
         raise GateError("Task138 preflight does not prove the frozen Task139 image provenance")
     return {
-        "schema": "TASK139_REUSED_TASK138_IMAGE_V1",
+        "schema": f"{RUN_NAMESPACE}_REUSED_TASK138_IMAGE_V1",
         "status": "REUSED_EXISTING_IMAGE_NO_BUILD_NO_PULL",
         "image_id": TASK138_IMAGE_ID,
         "code_commit": TASK138_BUILD_COMMIT,
@@ -873,7 +890,7 @@ def reuse_task138_image(config: dict[str, Any]) -> dict[str, Any]:
 
 
 def verify_task139_reused_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
-    if (build.get("schema") != "TASK139_REUSED_TASK138_IMAGE_V1"
+    if (build.get("schema") != f"{RUN_NAMESPACE}_REUSED_TASK138_IMAGE_V1"
             or build.get("status") != "REUSED_EXISTING_IMAGE_NO_BUILD_NO_PULL"
             or build.get("no_build") is not True or build.get("no_pull") is not True
             or build.get("image_id") != TASK138_IMAGE_ID
@@ -900,7 +917,7 @@ def verify_task139_reused_image(config: dict[str, Any], build: dict[str, Any]) -
 
 
 def _verify_preflight_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
-    if RUN_NAMESPACE == "TASK139":
+    if RUN_NAMESPACE in {"TASK139", "TASK140"}:
         return verify_task139_reused_image(config, build)
     return verify_image(config, build)
 
@@ -1719,13 +1736,13 @@ def run_synthetic_e2e(preflight_path: Path, commit: str) -> dict[str, Any]:
     root = preflight_path.parent / "synthetic_four_phase_e2e"
     root.mkdir(mode=0o700)
     config, source_paths = _synthetic_config(root, preflight["config"])
-    if RUN_NAMESPACE == "TASK139":
+    if RUN_NAMESPACE in {"TASK139", "TASK140"}:
         for case in config["semantic_audit"]["policy"]["verifier_cases"]:
             expectation = case["pristine_expectation"]
             if isinstance(expectation, str):
                 case["pristine_expectation"] = {
                     "mode": expectation,
-                    "basis": "Task139 synthetic fixture mirrors Task137 V2 fixed expectation shape",
+                    "basis": f"{RUN_NAMESPACE} synthetic fixture mirrors Task137 V2 fixed expectation shape",
                 }
             elif expectation.get("mode") == "CONDITIONAL_ON_INITIAL_STATE":
                 expectation["other_states"] = "INVALID"
@@ -1853,17 +1870,85 @@ def _validate_event_chain(path: Path) -> dict[str, Any]:
     return {"status": "PASS", "event_count": count, "final_event_sha256": previous}
 
 
+def validate_task140_historical_replay(path: Path, preflight: dict[str, Any]) -> dict[str, Any]:
+    """Bind Task140's launch to the immutable, production-classified Task138 replay."""
+    resolved = path.resolve()
+    if not resolved.is_relative_to(STATE_ROOT.resolve()) or resolved == STATE_ROOT.resolve():
+        raise GateError("Task140 historical replay receipt is outside its independent state root")
+    replay = _read_json(path, "Task140 historical replay receipt is missing or invalid")
+    evidence = replay.get("evidence_integrity", {})
+    hashes = evidence.get("file_sha256", {})
+    classifier = replay.get("production_classifier", {})
+    initial = replay.get("initial_state", {})
+    config = preflight.get("config", {})
+    policy_sha = config.get("semantic_audit", {}).get("policy_sha256")
+    policy_evidence_sha = config.get("semantic_audit", {}).get("policy_evidence_sha256")
+    if (RUN_NAMESPACE != "TASK140"
+            or replay.get("schema") != "TASK140_TASK138_READONLY_REPLAY_V1"
+            or replay.get("status") != "TASK140_HISTORICAL_PRISTINE_REPLAY_PASS"
+            or replay.get("task138_original_status") != "FAILED / ONE_SHOT_CONSUMED"
+            or replay.get("task138_modified") is not False
+            or replay.get("task138_reward_written") is not False
+            or replay.get("task138_summary_present") is not False
+            or replay.get("task140_formal_claim_created") is not False
+            or replay.get("code_commit") != preflight.get("code_commit")
+            or replay.get("runtime_identity_sha256") != preflight.get(
+                "host_runtime_identity", {}).get("identity_sha256")
+            or evidence.get("status") != "PASS"
+            or len(hashes) != 32
+            or classifier.get("function") != "task137_contract.classify_result"
+            or classifier.get("status") != "VALID_NEGATIVE"
+            or classifier.get("reward_interpretation") != "0"
+            or classifier.get("case_identity_count") != 5
+            or initial.get("status") != "INITIAL_STATE_PASS"
+            or initial.get("tests") != 5 or initial.get("passed") != 5
+            or hashes.get("preflight/runtime_bundle/TASK137_INDEX135_SEMANTIC_POLICY_V2.json") != policy_sha
+            or hashes.get("preflight/runtime_bundle/TASK137_STATIC_COVERAGE_EVIDENCE_V2.json") != policy_evidence_sha):
+        raise GateError("Task140 historical replay does not match the sealed Task138/V2 contract")
+    # Re-run only the read-only historical evidence verifier before consuming the
+    # new claim. This proves that the receipt's detailed classifications and all
+    # 32 file identities still match the sealed Task138 bytes, rather than merely
+    # trusting a structurally plausible JSON document.
+    if str(TASK139_RUNTIME) not in sys.path:
+        sys.path.insert(0, str(TASK139_RUNTIME))
+    import task139_readonly_replay as task139_replay
+    fresh = task139_replay.replay(
+        task139_replay.TASK138_ROOT,
+        task139_replay.TASK138_PREFLIGHT_ROOT,
+    )
+    if (hashes != task139_replay.EXPECTED_SHA256
+            or evidence != fresh.get("evidence_integrity")
+            or classifier != fresh.get("production_classifier")
+            or initial != fresh.get("initial_state")
+            or replay.get("task138_modified") != fresh.get("task138_modified")
+            or replay.get("task138_reward_written") != fresh.get("task138_reward_written")
+            or replay.get("task138_summary_present") != fresh.get("task138_summary_present")
+            or replay.get("task138_original_status") != fresh.get("task138_original_status")):
+        raise GateError("Task140 replay receipt differs from a fresh read-only Task138 evidence replay")
+    return {"path": str(path), "sha256": sha256_file(path),
+            "status": replay["status"], "task138_status": replay["task138_original_status"],
+            "evidence_file_count": len(hashes)}
+
+
 def run_formal(index: int, commit: str, preflight_path: Path,
-               e2e_path: Path) -> dict[str, Any]:
+               e2e_path: Path, replay_path: Path | None = None) -> dict[str, Any]:
     if RUN_NAMESPACE == "TASK139":
         raise GateError("Task139 engineering scope does not authorize formal qualification")
     preflight = validate_preflight(preflight_path, commit)
     e2e = validate_e2e(e2e_path, preflight, preflight_path, commit)
+    historical_replay = None
+    if RUN_NAMESPACE == "TASK140":
+        if replay_path is None:
+            raise GateError("Task140 requires its Task138 historical replay before Claim creation")
+        historical_replay = validate_task140_historical_replay(replay_path, preflight)
+    elif replay_path is not None:
+        raise GateError("historical Task140 replay cannot be attached to another namespace")
     if index != preflight["ordered_index"]:
         raise GateError("Task137 launch index differs from the frozen preflight")
     config = preflight["config"]
     static_gate = verify_task137_static_gate(commit, preflight["host_runtime_identity"])
     resources = resource_snapshot()
+    require_task140_docker_headroom(resources, "formal claim creation")
     if resources["docker_root_free_bytes"] <= WARN_DOCKER_FREE:
         raise GateError("Task137 44-GiB resource warning prevents Claim creation")
     state_dir = task_state_dir(index)
@@ -1877,7 +1962,7 @@ def run_formal(index: int, commit: str, preflight_path: Path,
     source_identity = _task_source_identity(index, config)
     if runtime_identity() != preflight["host_runtime_identity"]:
         raise GateError("Task137 code/dependency SHA changed before Claim")
-    image_identity = verify_image(config, preflight["build"])
+    image_identity = _verify_preflight_image(config, preflight["build"])
     if image_identity != preflight["image"]:
         raise GateError("Task137 Docker image changed before Claim")
     claim = {
@@ -1894,6 +1979,9 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         "image_id": preflight["image"]["image_id"],
         "preflight_sha256": sha256_file(preflight_path),
         "engineering_e2e_sha256": sha256_file(e2e_path),
+        **({"task138_historical_replay_sha256": historical_replay["sha256"],
+            "task138_historical_replay_path": historical_replay["path"]}
+           if historical_replay is not None else {}),
         "preflight_path": str(preflight_path),
         "engineering_e2e_path": str(e2e_path),
         "authorization": f"Task{RUN_NAMESPACE.removeprefix('TASK')} conditional single qualification authorization",
@@ -1944,6 +2032,8 @@ def run_formal(index: int, commit: str, preflight_path: Path,
             "event_count": chain["event_count"],
             "event_chain_sha256": chain["final_event_sha256"],
             "host_runtime_identity": preflight["host_runtime_identity"],
+            **({"task138_historical_replay": historical_replay}
+               if historical_replay is not None else {}),
         }, synthetic=False)
         summary_path = run_root / f"{RUN_NAMESPACE}_FINAL_SUMMARY.json"
         expected_summary_sha = sha256_bytes(canonical_bytes(summary) + b"\n")
@@ -1958,13 +2048,15 @@ def run_formal(index: int, commit: str, preflight_path: Path,
             "reset_comparisons": summary["reset"]["comparison_to_pristine"],
             "source_tree_sha256": config["source"]["tree_sha256"],
             "image_id": preflight["image"]["image_id"], "code_commit": commit,
+            **({"task138_historical_replay_sha256": historical_replay["sha256"]}
+               if historical_replay is not None else {}),
         }
         write_json_exclusive(summary_path, summary)
         readback = _read_json(summary_path, "Task final summary failed readback")
         _validate_summary(readback, namespace=RUN_NAMESPACE)
         if readback != summary or sha256_file(summary_path) != expected_summary_sha:
             raise GateError("final summary readback differs from the validated object")
-        result_path = state_dir / f"{RUN_NAMESPACE}_PRIMARY_135_RESULT.json"
+        result_path = state_dir / f"{RUN_NAMESPACE}_PRIMARY_{index}_RESULT.json"
         write_json_exclusive(result_path, result_record)
         close_record = {
             "schema": f"{RUN_NAMESPACE}_CLAIM_TERMINAL_RECEIPT_V1", "status": "CLOSED_QUALIFIED",
@@ -1973,8 +2065,10 @@ def run_formal(index: int, commit: str, preflight_path: Path,
             "closed_at_utc": utc_now(), "retry_allowed": False,
             "summary_readback_required": True,
         }
-        terminal_name = ("TASK138_FINAL_CLAIM.json" if RUN_NAMESPACE == "TASK138"
-                         else "TASK137_CLAIM_TERMINAL.json")
+        terminal_name = {
+            "TASK138": "TASK138_FINAL_CLAIM.json",
+            "TASK140": "TASK140_FINAL_CLAIM.json",
+        }.get(RUN_NAMESPACE, "TASK137_CLAIM_TERMINAL.json")
         write_json_exclusive(state_dir / terminal_name, close_record)
         return result_record | {"summary_path": str(summary_path), "result_path": str(result_path)}
     except BaseException as exc:
@@ -1991,11 +2085,13 @@ def run_formal(index: int, commit: str, preflight_path: Path,
         failure_path = state_dir / f"{RUN_NAMESPACE}_FAILURE.json"
         if not failure_path.exists():
             write_json_exclusive(failure_path, failure)
-        if RUN_NAMESPACE == "TASK138":
-            final_claim_path = state_dir / "TASK138_FINAL_CLAIM.json"
+        if RUN_NAMESPACE in {"TASK138", "TASK140"}:
+            final_claim_name = ("TASK138_FINAL_CLAIM.json" if RUN_NAMESPACE == "TASK138"
+                                else "TASK140_FINAL_CLAIM.json")
+            final_claim_path = state_dir / final_claim_name
             if not final_claim_path.exists():
                 write_json_exclusive(final_claim_path, {
-                    "schema": "TASK138_CLAIM_TERMINAL_RECEIPT_V1",
+                    "schema": f"{RUN_NAMESPACE}_CLAIM_TERMINAL_RECEIPT_V1",
                     "status": "FAILED / ONE_SHOT_CONSUMED",
                     "claim_sha256": claim_sha, "failure_sha256": sha256_file(failure_path),
                     "closed_at_utc": utc_now(), "retry_allowed": False,
@@ -2010,8 +2106,10 @@ def _fixed_server_regressions(attempt_root: Path) -> dict[str, Any]:
     suites = ([REPO_ROOT / f"handoff/task{number}/tests" for number in range(126, 137)]
               + [REPO_ROOT / "handoff/task137/tests"]
               + ([REPO_ROOT / "handoff/task138/tests"]
-                 if RUN_NAMESPACE in {"TASK138", "TASK139"} else [])
-              + ([REPO_ROOT / "handoff/task139/tests"] if RUN_NAMESPACE == "TASK139" else []))
+                 if RUN_NAMESPACE in {"TASK138", "TASK139", "TASK140"} else [])
+              + ([REPO_ROOT / "handoff/task139/tests"]
+                 if RUN_NAMESPACE in {"TASK139", "TASK140"} else [])
+              + ([REPO_ROOT / "handoff/task140/tests"] if RUN_NAMESPACE == "TASK140" else []))
     log_path = attempt_root / "fixed-server-regressions.log"
     env = core.minimal_env()
     env["PYTHONPATH"] = os.pathsep.join(str(path) for path in FIXED_REGRESSION_RUNTIME_PATHS)
@@ -2058,18 +2156,20 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
     core.verify_git_identity(REPO_ROOT, commit)
     if index != 135 or index not in TASKS:
         raise GateError("Task137 only accepts the frozen index135 PRIMARY candidate")
-    if claim_path(index).exists() or task_run_dir(index).exists() or task_state_dir(index).exists():
+    if any(os.path.lexists(path) for path in
+           (claim_path(index), task_run_dir(index), task_state_dir(index))):
         raise GateError("Task137 formal Claim or run root already exists; refusing reuse")
     config, manifests = make_config(index)
     source_identity = _task_source_identity(index, config)
-    resources = resource_snapshot(before_build=(RUN_NAMESPACE != "TASK139"))
+    resources = resource_snapshot(before_build=(RUN_NAMESPACE not in {"TASK139", "TASK140"}))
+    require_task140_docker_headroom(resources, "preflight probes")
     identity = runtime_identity()
     static_gate = verify_task137_static_gate(commit, identity)
     attempt = attempt_id(commit)
     attempt_root = STATE_ROOT / "preflight" / f"index{index}" / attempt
     attempt_root.mkdir(mode=0o700, parents=True)
     regressions = _fixed_server_regressions(attempt_root)
-    if RUN_NAMESPACE == "TASK139":
+    if RUN_NAMESPACE in {"TASK139", "TASK140"}:
         build = reuse_task138_image(config)
         image = verify_task139_reused_image(config, build)
     else:
@@ -2191,7 +2291,7 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Task137 cross-task environment recovery")
+    parser = argparse.ArgumentParser(description=f"{RUN_NAMESPACE} Terminal environment qualification")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     preflight_parser = subparsers.add_parser("preflight")
@@ -2207,11 +2307,19 @@ def main(argv: list[str] | None = None) -> int:
     launch_parser.add_argument("--preflight", type=Path, required=True)
     launch_parser.add_argument("--e2e", type=Path, required=True)
     launch_parser.add_argument("--commit", required=True)
+    if RUN_NAMESPACE == "TASK140":
+        launch_parser.add_argument("--replay", type=Path, required=True)
+        replay_parser = subparsers.add_parser("replay")
+        replay_parser.add_argument("--output", type=Path, required=True)
+        replay_parser.add_argument("--commit", required=True)
 
     args = parser.parse_args(argv)
     try:
         if RUN_NAMESPACE == "TASK139" and args.command == "launch":
             raise GateError("Task139 engineering scope disables formal qualification launch")
+        if args.command == "replay":
+            from task140_readonly_replay import main as replay_main
+            return replay_main(["--output", str(args.output), "--commit", args.commit])
         if args.command == "preflight":
             result = run_preflight(args.index, args.commit)
             output = {
@@ -2235,7 +2343,8 @@ def main(argv: list[str] | None = None) -> int:
                 "pipeline_status", "phase_sequence", "event_count", "event_chain_sha256",
             )}
         else:
-            result = run_formal(args.index, args.commit, args.preflight, args.e2e)
+            result = run_formal(args.index, args.commit, args.preflight, args.e2e,
+                                getattr(args, "replay", None))
             output = result
         print(json.dumps(output, ensure_ascii=False, sort_keys=True))
         return 0

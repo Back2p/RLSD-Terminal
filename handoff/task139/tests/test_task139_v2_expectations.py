@@ -225,8 +225,9 @@ class Task139EngineeringScopeTests(unittest.TestCase):
             build["recipe"]["derived_recipe_sha256"], config["source"]["tree_sha256"],
             "42ec5c85ef8c46b133f03d5939e4a5e38dc5c595",
         ))
-        with patch.object(runner.core, "docker_output", return_value=inspected) as docker_output:
-            result = runner.verify_task139_reused_image(config, build)
+        with patch.object(runner, "RUN_NAMESPACE", "TASK139"):
+            with patch.object(runner.core, "docker_output", return_value=inspected) as docker_output:
+                result = runner.verify_task139_reused_image(config, build)
         self.assertTrue(result["reuse_only"])
         self.assertEqual(result["image_id"], build["image_id"])
         argv = docker_output.call_args.args[0]
