@@ -1450,9 +1450,10 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         reference = phase == "reference"
     name = _docker_name(index, owner, suffix)
     cap_args = ["--cap-drop=ALL"]
-    if config["container_identity"]["capabilities"] == ["DAC_OVERRIDE"]:
+    capabilities = config["container_identity"].get("capabilities", [])
+    if capabilities == ["DAC_OVERRIDE"]:
         cap_args.append("--cap-add=DAC_OVERRIDE")
-    elif config["container_identity"]["capabilities"] != []:
+    elif capabilities != []:
         raise GateError("container capability list is not an approved restricted identity")
     argv = [
         "docker", "run", "--rm", "--pull=never", "--name", name,
