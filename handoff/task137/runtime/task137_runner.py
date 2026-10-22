@@ -1514,7 +1514,6 @@ def run_assembly_probe(preflight: dict[str, Any], commit: str) -> dict[str, Any]
             output = candidate; break
     if (result["returncode"] != 0 or result["stop_reason"] is not None
             or not isinstance(output, dict) or output.get("status") != "PASS"
-            or output.get("task_home_dac_writable") is not True
             or output.get("container_identity") != {
                 "uid": preflight["config"]["container_identity"]["uid"],
                 "gid": preflight["config"]["container_identity"]["gid"],

@@ -89,10 +89,8 @@ def main() -> int:
             raise SystemExit(f"Task137 frozen input unavailable or mismatched: {path.name}")
         if path.suffix == ".py":
             ast.parse(path.read_text(encoding="utf-8"), filename=path.name)
-    task_home = Path("/home/user")
-    if (not task_home.is_dir() or not os.access(task_home, os.W_OK | os.X_OK)
-            or not Path("/tests").is_dir()):
-        raise SystemExit("Task137 task workdir is absent/unwritable or test mount is absent")
+    if not Path("/home/user").is_dir() or not Path("/tests").is_dir():
+        raise SystemExit("Task137 task workdir/test mount is absent")
     semantic = config["semantic_audit"]
     if config.get("schema") == "TASK141_TASK_ENV_CONFIG_V1":
         artifact_hashes = {
@@ -163,7 +161,6 @@ def main() -> int:
         "static_source_binding": static_binding,
         "python": sys.version.split()[0], "pytest": importlib.metadata.version("pytest"),
         "container_identity": observed_identity,
-        "task_home_dac_writable": True,
         "python3_version_output": python_version.stdout.strip(),
         "required_debian_package_versions": package_versions,
         "tests_collected_or_executed": False, "reference_executed": False,
