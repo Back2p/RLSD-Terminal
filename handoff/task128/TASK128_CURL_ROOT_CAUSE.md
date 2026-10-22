@@ -23,6 +23,6 @@ Task128 的离线运行时装配预检通过，之后按条件授权创建了独
 
 已核对的受控元数据：pytest 子进程返回码为 1；adapter 状态为 `PYTEST_EXECUTION_INVALID`；原因是 `expected exactly one pytest summary line, found 5`；`reward_written=false`。这不是有效的 `Pristine=0`，也没有证明冻结 Verifier 的具体四项结果。
 
-精确根因由冻结执行代码确认：`parse_pytest_summary()` 先将所有被等号边框包围的行收集为摘要候选，再要求候选数为一。pytest 的 session banner、short test summary 标题和最终计数摘要均使用等号边框，导致真实 transcript 触发多候选拒绝。后续 CPU-only 修复只筛选完整匹配 `N passed/failed[, warnings] in Ns` 的正文，并仍拒绝多条真正结果摘要。
+解析器实现缺陷由冻结执行代码确认：`parse_pytest_summary()` 先将所有被等号边框包围的行收集为摘要候选，再要求候选数为一；结构化结果确认本次收集到五条。pytest 的 session banner、short test summary 标题和最终计数摘要可能使用同一等号边框格式，足以解释此类多候选拒绝。我们未查看原始 pytest 输出正文，不逐条声称本次五条候选具体是什么。后续 CPU-only 修复只筛选完整匹配 `N passed/failed[, warnings] in Ns` 的正文，并仍拒绝多条真正结果摘要。
 
 这项解析器修复是在已消费的 Task128 one-shot 后提交的，只通过服务器固定 Python 的 29 项 Task128 CPU 回归及 Task126/127 共 44 项回归；未重启 Docker、Verifier、任务或正式运行。因此，curl 下载阻断的解释仍为 `PARTIAL`，而 Task128 adapter 解析缺陷为 `VERIFIED`。两者是不同故障，不应混为一谈。

@@ -23,7 +23,7 @@ Task127 的历史状态及现场不变。Task128 运行所用代码是提交 `d8
 
 ## 正式运行中确认的故障
 
-Task128 使用的旧解析器把所有 `==== 标题 ==== ` 行都当作候选摘要，再要求候选数恰好为一条。pytest 的 session banner、short-summary 标题和最终统计行共用等号边框格式；本次 adapter 收到的结果为 `pytest_returncode=1`，解析器报告 `expected exactly one pytest summary line, found 5`。adapter 状态为 `PYTEST_EXECUTION_INVALID`，`reward_written=false`。
+Task128 使用的旧解析器把所有 `==== 标题 ==== ` 行都当作候选摘要，再要求候选数恰好为一条。pytest 的 session banner、short-summary 标题和最终统计行可能共用等号边框格式；本次 adapter 收到的结果为 `pytest_returncode=1`，解析器报告 `expected exactly one pytest summary line, found 5`。adapter 状态为 `PYTEST_EXECUTION_INVALID`，`reward_written=false`。我们只读取了该结构化结果与原始输出的字节数/SHA，没有查看原始输出正文，因此不声称本次五条候选分别对应哪些具体行。
 
 这属于 Task128 验证器适配层故障，不是有效的负向 Verifier 结果。我们没有把 pytest 输出原文带入仓库；私有日志仅记录在受控服务器并以 SHA256 索引。由于未取得可接受的唯一最终摘要，本报告不声称四项断言全部完成或给出任何 reward。
 
