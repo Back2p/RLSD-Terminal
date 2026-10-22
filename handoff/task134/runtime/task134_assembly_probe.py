@@ -26,13 +26,23 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def effective_capabilities() -> list[str]:
+    line = next((item for item in Path("/proc/self/status").read_text().splitlines()
+                 if item.startswith("CapEff:")), None)
+    if line is None or int(line.split()[1], 16) != 0x2:
+        raise SystemExit("Task134 effective capability set is not exactly DAC_OVERRIDE")
+    return ["DAC_OVERRIDE"]
+
+
 def main() -> int:
     config_path = Path("/task134/task_config.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
     expected_identity = config["container_identity"]
-    observed_identity = {"uid": os.getuid(), "gid": os.getgid(), "home": os.environ.get("HOME")}
+    observed_identity = {"uid": os.getuid(), "gid": os.getgid(), "home": os.environ.get("HOME"),
+                         "capabilities": effective_capabilities()}
     if observed_identity != {"uid": expected_identity["uid"], "gid": expected_identity["gid"],
-                            "home": expected_identity["home"]}:
+                            "home": expected_identity["home"],
+                            "capabilities": expected_identity["capabilities"]}:
         raise SystemExit("Task134 unprivileged container identity differs from the frozen config")
     required = REQUIRED_RUNTIME_FILES
     runtime = Path("/task134")

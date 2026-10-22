@@ -50,8 +50,9 @@ def validate_config(config: Mapping[str, Any]) -> None:
     if (type(container_identity.get("uid")) is not int or container_identity["uid"] <= 0
             or type(container_identity.get("gid")) is not int or container_identity["gid"] < 0
             or container_identity.get("home") != "/home/user"
-            or container_identity.get("privilege_mode") != "host-mapped-unprivileged"):
-        raise Task134ContractError("Task134 container identity must be a non-root host-mapped user")
+            or container_identity.get("capabilities") != ["DAC_OVERRIDE"]
+            or container_identity.get("privilege_mode") != "host-mapped-user-with-container-dac-override"):
+        raise Task134ContractError("Task134 container identity must bind its non-root UID and sole DAC_OVERRIDE capability")
     _require_digest(source.get("tree_sha256"), "source tree")
     _require_digest(verifier.get("sha256"), "Verifier")
     _require_digest(initial.get("sha256"), "initial-state test")

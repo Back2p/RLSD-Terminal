@@ -19,6 +19,14 @@ from task134_contract import classify_initial_state, validate_config
 NORMALIZATION = "Excludes mtimes, container ID/hostname, and other ephemeral metadata."
 
 
+def effective_capabilities() -> list[str]:
+    line = next((item for item in Path("/proc/self/status").read_text().splitlines()
+                 if item.startswith("CapEff:")), None)
+    if line is None or int(line.split()[1], 16) != 0x2:
+        raise RuntimeError("container effective capability set is not exactly DAC_OVERRIDE")
+    return ["DAC_OVERRIDE"]
+
+
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -80,6 +88,7 @@ def snapshot_home(env: dict[str, str]) -> dict[str, object]:
     return {
         "cwd": os.getcwd(), "uid": os.getuid(), "gid": os.getgid(),
         "home_env": os.environ.get("HOME"),
+        "effective_capabilities": effective_capabilities(),
         "os_release": {key: release.get(key) for key in ("ID", "VERSION_ID")},
         "home_mode_octal": format(stat.S_IMODE(home.stat().st_mode), "04o"),
         "home_entries": entries,

@@ -373,7 +373,8 @@ def make_config(index: int) -> tuple[dict[str, Any], dict[str, Any]]:
         "reference": reference_identity | {"scope_audit": reference_scope},
         "container_identity": {
             "uid": os.getuid(), "gid": os.getgid(), "home": "/home/user",
-            "privilege_mode": "host-mapped-unprivileged",
+            "capabilities": ["DAC_OVERRIDE"],
+            "privilege_mode": "host-mapped-user-with-container-dac-override",
         },
         "semantic_audit": {
             "audit": audit, "policy": policy,
@@ -913,7 +914,7 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         "--label", f"org.rlsd.task134.phase={'probe' if readonly_probe else phase}",
         "--label", f"org.rlsd.task134.task-id={config['task_id']}",
         "--cpus=1", "--memory=2g", "--pids-limit=256", "--network=none",
-        "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE", "--security-opt=no-new-privileges",
         "--user", f"{config['container_identity']['uid']}:{config['container_identity']['gid']}",
         "--env", "CUDA_VISIBLE_DEVICES=", "--env", "PYTHONDONTWRITEBYTECODE=1",
         "--env", f"HOME={config['container_identity']['home']}",
@@ -1089,6 +1090,7 @@ def run_assembly_probe(preflight: dict[str, Any], commit: str) -> dict[str, Any]
                 "uid": preflight["config"]["container_identity"]["uid"],
                 "gid": preflight["config"]["container_identity"]["gid"],
                 "home": preflight["config"]["container_identity"]["home"],
+                "capabilities": preflight["config"]["container_identity"]["capabilities"],
             }):
         raise GateError("actual Task134 Docker assembly probe did not pass")
     leftovers = core.docker_output(["docker", "ps", "-aq", "--filter", f"label={DOCKER_OWNER_LABEL}={owner}"])
@@ -1195,7 +1197,8 @@ def _validate_phase(phase: str, result: dict[str, Any], context: dict[str, Any],
     snapshot, snapshot_file_sha = _snapshot_from_evidence(evidence)
     identity = config["container_identity"]
     if (snapshot.get("uid") != identity["uid"] or snapshot.get("gid") != identity["gid"]
-            or snapshot.get("home_env") != identity["home"]):
+            or snapshot.get("home_env") != identity["home"]
+            or snapshot.get("effective_capabilities") != identity["capabilities"]):
         raise GateError("Task134 phase container identity differs from its frozen unprivileged identity")
     expected_status = core.PHASE_VALIDATION_STATUS[phase]
     validation: dict[str, Any] = {"status": expected_status, "snapshot": snapshot,
@@ -1203,6 +1206,7 @@ def _validate_phase(phase: str, result: dict[str, Any], context: dict[str, Any],
                                   "container_identity": {
                                       "uid": snapshot["uid"], "gid": snapshot["gid"],
                                       "home": snapshot["home_env"],
+                                      "capabilities": snapshot["effective_capabilities"],
                                   }}
     if phase in {"pristine", "reference"}:
         initial = _check_initial_state(config, evidence)
@@ -1356,13 +1360,14 @@ def _validate_summary(summary: dict[str, Any]) -> dict[str, Any]:
     if (not isinstance(identity, dict) or type(identity.get("uid")) is not int
             or identity["uid"] <= 0 or type(identity.get("gid")) is not int
             or identity["gid"] < 0 or identity.get("home") != "/home/user"
-            or identity.get("privilege_mode") != "host-mapped-unprivileged"):
-        raise GateError("Task134 summary omits its frozen unprivileged container identity")
+            or identity.get("capabilities") != ["DAC_OVERRIDE"]
+            or identity.get("privilege_mode") != "host-mapped-user-with-container-dac-override"):
+        raise GateError("Task134 summary omits its frozen non-root container identity/capability contract")
     for phase in PHASE_SEQUENCE:
         phase_identity = results[phase].get("container_identity")
         snapshot_file_sha = results[phase].get("snapshot_file_sha256")
         if (phase_identity != {"uid": identity["uid"], "gid": identity["gid"],
-                               "home": identity["home"]}
+                               "home": identity["home"], "capabilities": identity["capabilities"]}
                 or not isinstance(snapshot_file_sha, str)
                 or not re.fullmatch(r"[0-9a-f]{64}", snapshot_file_sha)):
             raise GateError("Task134 phase snapshot does not match the frozen container identity")

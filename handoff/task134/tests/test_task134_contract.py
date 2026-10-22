@@ -70,7 +70,8 @@ def _config(root: Path):
                           "expected_case_id_sha256": ["c" * 64]},
         "reference": {"sha256": audit["reference_sha256"], "mode_octal": "644"},
         "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
-                               "privilege_mode": "host-mapped-unprivileged"},
+                               "capabilities": ["DAC_OVERRIDE"],
+                               "privilege_mode": "host-mapped-user-with-container-dac-override"},
         "reset": {"normalization": "fixture-defined", "fresh_instances": 2},
     }
     return config
@@ -403,7 +404,8 @@ def test_input_exists():
                                       hashlib.sha256(b"test_initial_state::test_input_exists").hexdigest()]},
                 "reference": {"sha256": audit["reference_sha256"], "mode_octal": "644"},
                 "container_identity": {"uid": 1002, "gid": 1002, "home": "/home/user",
-                                       "privilege_mode": "host-mapped-unprivileged"},
+                                       "capabilities": ["DAC_OVERRIDE"],
+                                       "privilege_mode": "host-mapped-user-with-container-dac-override"},
                 "reset": {"normalization": "fixture-defined", "fresh_instances": 2},
             }
             validate_config(config)
