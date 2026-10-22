@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import task130_runner as core
+import task134_runner as runner
+from task134_runner import GateError, _make_summary, _validate_summary
+
+
+class Task134SharedOrchestrationTests(unittest.TestCase):
+    def _run(self, *, fail_at: str | None = None, mismatch_reset: bool = False):
+        invoked: list[str] = []
+        persisted: list[str] = []
+        events: list[dict] = []
+
+        def prepare(phase: str):
+            invoked.append(f"prepare:{phase}")
+            return {"phase": phase, "event_fields": {"synthetic_only": True}}
+
+        def execute(phase: str, _context: dict):
+            invoked.append(f"execute:{phase}")
+            return {"phase": phase, "returncode": 0, "stop_reason": None,
+                    "evidence_dir": "/synthetic/evidence", "logs_dir": "/synthetic/logs"}
+
+        def validate(phase: str, _result: dict, _context: dict):
+            invoked.append(f"validate:{phase}")
+            if fail_at == phase:
+                raise GateError(f"injected {phase} validation failure")
+            status = core.PHASE_VALIDATION_STATUS[phase]
+            snapshot = {"normalization": "Excludes mtimes, container ID/hostname, and other ephemeral metadata.",
+                        "synthetic": "same"}
+            if mismatch_reset and phase == "reset-02":
+                snapshot["synthetic"] = "different"
+            return {"status": status, "snapshot": snapshot}
+
+        def emit(event: dict):
+            events.append(event)
+
+        def persist(phase: str, _record: dict):
+            persisted.append(phase)
+
+        pipeline = core.orchestrate_four_phases(
+            prepare_phase=prepare, execute_phase=execute, validate_phase=validate,
+            emit_event=emit, persist_phase_result=persist,
+        )
+        return pipeline, invoked, persisted, events
+
+    def test_shared_state_machine_runs_exact_four_phases_in_order(self):
+        pipeline, invoked, persisted, events = self._run()
+        self.assertEqual(pipeline["pipeline_status"], "ALL_FOUR_PHASES_VALIDATED")
+        self.assertEqual(persisted, list(core.PHASE_SEQUENCE))
+        self.assertEqual([event["phase"] for event in events if event["event"] == "phase_validated"],
+                         list(core.PHASE_SEQUENCE))
+        self.assertEqual(pipeline["comparison_to_pristine"], {phase: True for phase in core.PHASE_SEQUENCE[1:]})
+        self.assertEqual(len(invoked), 12)
+
+    def test_pristine_failure_prevents_reference_and_reset(self):
+        with self.assertRaisesRegex(GateError, "injected pristine"):
+            self._run(fail_at="pristine")
+
+    def test_reference_failure_prevents_reset(self):
+        with self.assertRaisesRegex(GateError, "injected reference"):
+            self._run(fail_at="reference")
+
+    def test_inconsistent_reset_is_rejected(self):
+        with self.assertRaisesRegex(core.GateError, "snapshots differ"):
+            self._run(mismatch_reset=True)
+
+    def test_summary_cannot_be_built_from_missing_phase_results(self):
+        pipeline, _invoked, _persisted, _events = self._run()
+        pipeline["phase_results"].pop("reset-02")
+        with self.assertRaisesRegex(GateError, "phase order or Reset comparison"):
+            _make_summary(pipeline, {"task_id": "synthetic-task134-four-phase"}, synthetic=True)
+
+    def test_summary_requires_and_preserves_event_chain_identity(self):
+        pipeline, _invoked, _persisted, _events = self._run()
+        pipeline["phase_results"]["pristine"]["verifier"] = {
+            "status": "VALID_NEGATIVE", "reward": "0"}
+        pipeline["phase_results"]["reference"]["verifier"] = {
+            "status": "VALID_POSITIVE", "reward": "1"}
+        metadata = {"task_id": "synthetic-task134-four-phase", "event_count": 9,
+                    "event_chain_sha256": "a" * 64}
+        summary = _make_summary(pipeline, metadata, synthetic=True)
+        self.assertEqual(_validate_summary(summary)["status"], "PASS")
+        self.assertEqual(summary["event_count"], 9)
+        self.assertEqual(summary["event_chain_sha256"], "a" * 64)
+        del summary["event_chain_sha256"]
+        with self.assertRaisesRegex(GateError, "event-journal identity"):
+            _validate_summary(summary)
+
+    def test_index135_gate_rejects_summary_without_closed_claim_bundle(self):
+        with TemporaryDirectory() as temporary:
+            with patch.object(runner, "STATE_ROOT", Path(temporary)):
+                summary = runner.task_state_dir(150) / "run" / "TASK134_FINAL_SUMMARY.json"
+                summary.parent.mkdir(parents=True)
+                summary.write_text('{"status":"TASK134_SINGLE_ENV_QUALIFIED"}\n', encoding="utf-8")
+                with self.assertRaisesRegex(GateError, "complete, closed index-150"):
+                    runner.verify_task135_gate("a" * 40, {"identity_sha256": "b" * 64})
+
+
+if __name__ == "__main__":
+    unittest.main()

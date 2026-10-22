@@ -1,0 +1,31 @@
+{
+  "schema": "TASK134_PRISTINE_SEMANTIC_POLICY_V1",
+  "task_id": "task_000000_6c29145d",
+  "ordered_index": 150,
+  "source_tree_sha256": "b9daece47100bf052e59adc011ca6d8acbb382280a5afa87246a28ddc8c701e4",
+  "verifier_sha256": "972c0dff55d1558fd73b01d1893c7e1a1d4f6230b6237a6a745814ffacafacf0",
+  "reference_sha256": "1bb2749cb1d1cc94af4cc1f780619851bbd1ec82f84e760f0262a693e2fa7a93",
+  "cases": [
+    {
+      "case_id_sha256": "d33757182d4c2293aca5663728bd498e580dc79811cd84b7918623b17e9f3cfc",
+      "semantic_role": "reference-produced-output-presence",
+      "pristine_expected": "TASK_NEGATIVE",
+      "allowed_failure_modes": ["AssertionError"],
+      "review_basis": "The case checks a task output created by the frozen Reference; absence is reported by the test assertion, not treated as an execution error."
+    },
+    {
+      "case_id_sha256": "639bc1c800b3bee042b8bbd20f5c71fd199637a16afcdd87d0e9a2b9ec66d944",
+      "semantic_role": "reference-produced-output-presence-and-content",
+      "pristine_expected": "TASK_NEGATIVE",
+      "allowed_failure_modes": ["AssertionError"],
+      "review_basis": "All assertions concern the reference-produced task output; the test checks presence before reading bytes, and its helper converts a missing output into an assertion failure."
+    },
+    {
+      "case_id_sha256": "53cd1a09eeb60c4009f10fcde585f077a4f47ea1ac1daed5c938f2128958130e",
+      "semantic_role": "reference-produced-output-presence-and-content",
+      "pristine_expected": "TASK_NEGATIVE",
+      "allowed_failure_modes": ["AssertionError"],
+      "review_basis": "All assertions concern the reference-produced task output; the test checks presence before reading bytes, and its helper converts a missing output into an assertion failure."
+    }
+  ]
+}
