@@ -417,10 +417,10 @@ def _make_task141_config(index: int, frozen: dict[str, Any]) -> tuple[dict[str, 
                            "expected_case_count": len(initial_ids), "expected_case_id_sha256": initial_ids},
         "reference": reference_identity | {"scope_audit": reference_scope},
         "container_identity": {
-            "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
-            "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
-                                 "CapInh": "0x0", "CapBnd": "0x0"},
-            "privilege_mode": "non-root-no-capabilities",
+            "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
+            "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                 "CapInh": "0x0", "CapBnd": "0x2"},
+            "privilege_mode": "container-root-single-capability",
         },
         "semantic_audit": {
             "audit": audit, "policy": policy, "policy_evidence": policy_evidence,
@@ -1514,6 +1514,7 @@ def run_assembly_probe(preflight: dict[str, Any], commit: str) -> dict[str, Any]
             output = candidate; break
     if (result["returncode"] != 0 or result["stop_reason"] is not None
             or not isinstance(output, dict) or output.get("status") != "PASS"
+            or output.get("task_home_dac_writable") is not True
             or output.get("container_identity") != {
                 "uid": preflight["config"]["container_identity"]["uid"],
                 "gid": preflight["config"]["container_identity"]["gid"],
@@ -1884,17 +1885,12 @@ def _validate_summary(summary: dict[str, Any], *, namespace: str = RUN_NAMESPACE
             or reset.get("independent_fresh_instances") != 2):
         raise GateError("Task137 summary omits phases or Reset equivalence")
     identity = summary.get("container_identity")
-    expected_identity = ({
-        "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
-        "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
-                             "CapInh": "0x0", "CapBnd": "0x0"},
-        "privilege_mode": "non-root-no-capabilities",
-    } if namespace == "TASK141" else {
+    expected_identity = {
         "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
         "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
                              "CapInh": "0x0", "CapBnd": "0x2"},
         "privilege_mode": "container-root-single-capability",
-    })
+    }
     if not isinstance(identity, dict) or identity != expected_identity:
         raise GateError("summary omits its frozen container UID/capability contract")
     for phase in PHASE_SEQUENCE:

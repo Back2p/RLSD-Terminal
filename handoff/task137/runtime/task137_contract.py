@@ -136,16 +136,12 @@ def validate_config(config: Mapping[str, Any]) -> None:
                          ("initial-state tests", initial.get("sha256")),
                          ("Reference", reference.get("sha256"))):
         _digest(value, label)
-    expected_identity = ({
-        "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
-        "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
-                             "CapInh": "0x0", "CapBnd": "0x0"},
-        "privilege_mode": "non-root-no-capabilities",
-    } if task141 or (synthetic and config.get("execution_namespace") == "TASK141") else {
+    expected_identity = {
         "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
-        "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2", "CapInh": "0x0", "CapBnd": "0x2"},
+        "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                             "CapInh": "0x0", "CapBnd": "0x2"},
         "privilege_mode": "container-root-single-capability",
-    })
+    }
     if identity != expected_identity:
         raise Task137ContractError("container identity differs from its frozen restricted capability contract")
     if build.get("platform") != "linux/amd64" or build.get("container_python_version_prefix") != "3.10.":

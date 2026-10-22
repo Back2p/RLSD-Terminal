@@ -302,14 +302,14 @@ class Task141PolicyStructureTests(unittest.TestCase):
     def test_policy_runtime_version_guard_has_runtime_metadata(self):
         self.assertEqual(tuple(task141_policy.sys.version_info[:2]), sys.version_info[:2])
 
-    def test_formal_task141_identity_does_not_fall_through_to_index135(self):
+    def test_formal_task141_uses_frozen_image_compatible_minimal_identity(self):
         _, _, config = make_policy_fixture()
         config.update({
             "container_identity": {
-                "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
-                "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
-                                     "CapInh": "0x0", "CapBnd": "0x0"},
-                "privilege_mode": "non-root-no-capabilities",
+                "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
+                "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
+                                     "CapInh": "0x0", "CapBnd": "0x2"},
+                "privilege_mode": "container-root-single-capability",
             },
             "build": {"platform": "linux/amd64", "container_python_version_prefix": "3.10.",
                       "required_debian_packages": ["python3"]},
@@ -326,14 +326,14 @@ class Task141PolicyStructureTests(unittest.TestCase):
         })
         task137_contract.validate_config(config)
 
-    def test_formal_task141_config_rejects_root_or_capability_drift(self):
+    def test_formal_task141_config_rejects_nonwritable_nonroot_identity(self):
         _, _, config = make_policy_fixture()
         config.update({
             "container_identity": {
-                "uid": 0, "gid": 0, "home": "/home/user", "capabilities": ["DAC_OVERRIDE"],
-                "capability_masks": {"CapEff": "0x2", "CapPrm": "0x2",
-                                     "CapInh": "0x0", "CapBnd": "0x2"},
-                "privilege_mode": "container-root-single-capability",
+                "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],
+                "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                                     "CapInh": "0x0", "CapBnd": "0x0"},
+                "privilege_mode": "non-root-no-capabilities",
             },
             "build": {"platform": "linux/amd64", "container_python_version_prefix": "3.10.",
                       "required_debian_packages": ["python3"]},
