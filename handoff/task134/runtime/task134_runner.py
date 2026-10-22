@@ -102,6 +102,11 @@ def canonical_sha256(value: Any) -> str:
     return sha256_bytes(canonical_bytes(value))
 
 
+def config_file_sha256(value: Any) -> str:
+    """Hash the exact canonical JSON bytes written by write_json_exclusive()."""
+    return sha256_bytes(canonical_bytes(value) + b"\n")
+
+
 def write_exclusive(path: Path, data: bytes, mode: int = 0o600) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     with path.open("xb") as stream:
@@ -1670,7 +1675,7 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
     image = verify_image(config, build)
     staged = stage_inputs(config, attempt_root)
     config_sha = sha256_file(Path(staged["paths"]["config"]))
-    if config_sha != sha256_bytes(canonical_bytes(config) + b"\n"):
+    if config_sha != config_file_sha256(config):
         raise GateError("staged Task134 config does not match the canonical config identity")
     provisional = {
         "schema": "TASK134_PREFLIGHT_V1", "status": "TASK134_PREFLIGHT_IN_PROGRESS",
@@ -1713,7 +1718,7 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
     config, _ = make_config(index)
     if config != record.get("config"):
         raise GateError("Task134 frozen task contract changed since preflight")
-    if canonical_sha256(config) != record.get("config_sha256"):
+    if config_file_sha256(config) != record.get("config_sha256"):
         raise GateError("Task134 config SHA256 mismatch")
     source = _task_source_identity(index, config)
     if source != record.get("source_identity"):
