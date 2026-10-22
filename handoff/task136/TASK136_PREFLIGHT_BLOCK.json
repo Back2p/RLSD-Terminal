@@ -1,0 +1,34 @@
+{
+  "schema": "TASK136_PRECLAIM_BLOCK_V1",
+  "status": "PRECLAIM_BLOCKED",
+  "task_id": "task_000000_77c55706",
+  "ordered_index": 135,
+  "task136_code_commit": "c0bc20320ebfe5576db15b0b7cb33328ccbd801c",
+  "fixed_server_python": "3.12.14",
+  "accepted_task135_commit": "7aafad4af395b6fb7c95d270f6509b43b2ce876e",
+  "source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+  "task135_policy_sha256": "9c37b41aacac182c962523d2adca7bb2fded14747339d2d1d400ad62605f5c03",
+  "task135_static_evidence_sha256": "817b6f2b7e3d09d48c64c8b696d8ea9cef8f6ecc6d5dd0e227c199f6337c4b8a",
+  "gate": "Task135 source-bound testcase path validation",
+  "finding": {
+    "testcase_id_sha256": "afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c",
+    "source_lines": [35, 146],
+    "operations": ["open", "exists"],
+    "policy_path_sha256": "0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+    "source_derived_path_sha256": "0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb",
+    "task135_policy_self_validation": "PASS",
+    "task134_and_task136_source_reaudits": "MATCH",
+    "accepted_task135_artifact_binding": "PASS"
+  },
+  "resource_observation": {
+    "docker_root_free_bytes_after_diagnostics": 50948104192,
+    "task136_owned_containers": 0
+  },
+  "formal_claim_created": false,
+  "run_started_created": false,
+  "task136_image_build_started": false,
+  "docker_assembly_probe": "NOT_RUN",
+  "frozen_verifier_executed": false,
+  "frozen_reference_executed": false,
+  "pristine_reference_reset": "NOT_RUN"
+}

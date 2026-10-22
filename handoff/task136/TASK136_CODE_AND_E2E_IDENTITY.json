@@ -4,12 +4,13 @@
   "ordered_index": 135,
   "task_role": "PRIMARY_CANDIDATE",
   "accepted_task135_commit": "7aafad4af395b6fb7c95d270f6509b43b2ce876e",
-  "task136_code_commit": "PENDING_CODE_FREEZE",
+  "task136_code_commit": "c0bc20320ebfe5576db15b0b7cb33328ccbd801c",
   "task136_runtime_identity_sha256": null,
-  "task135_policy_sha256": null,
-  "task135_static_evidence_sha256": null,
+  "task135_policy_sha256": "9c37b41aacac182c962523d2adca7bb2fded14747339d2d1d400ad62605f5c03",
+  "task135_static_evidence_sha256": "817b6f2b7e3d09d48c64c8b696d8ea9cef8f6ecc6d5dd0e227c199f6337c4b8a",
   "fixed_server_python": "3.12.14",
-  "fixed_server_regressions": "NOT_RUN",
+  "preflight_status": "PRECLAIM_BLOCKED",
+  "fixed_server_regressions": "NOT_RUN_POLICY_SOURCE_BINDING_BLOCK",
   "docker_image_id": null,
   "docker_assembly_probe": "NOT_RUN",
   "synthetic_four_phase_e2e": "NOT_RUN",
@@ -17,5 +18,6 @@
   "run_started_created": false,
   "frozen_verifier_executed": false,
   "frozen_reference_executed": false,
-  "gpu_or_model_used": false
+  "gpu_or_model_used": false,
+  "blocking_finding": "TASK136_PREFLIGHT_BLOCK.json"
 }

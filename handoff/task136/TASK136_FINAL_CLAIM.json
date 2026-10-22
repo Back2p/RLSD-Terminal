@@ -1,7 +1,9 @@
 {
   "schema": "TASK136_FINAL_CLAIM_V1",
-  "status": "NOT_CREATED",
+  "status": "PRECLAIM_BLOCKED_NOT_CREATED",
   "claim_created": false,
   "run_started_created": false,
-  "one_shot_retry_allowed": false
+  "formal_attempt_consumed": false,
+  "one_shot_retry_allowed": false,
+  "blocking_finding": "TASK136_PREFLIGHT_BLOCK.json"
 }

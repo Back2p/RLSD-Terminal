@@ -23,4 +23,15 @@ Fixed-server Python 3.12.14 regression, real Docker assembly probe, and Docker s
 
 ## Formal execution boundary
 
-No Task136 Claim or `RUN_STARTED` has been created. The frozen index135 Verifier and Reference have not been executed. If the fixed-server or Docker engineering gate fails, stop before Claim creation. A successful engineering gate permits only the single separately authorized formal qualification attempt.
+The exact committed preflight was run on the fixed server with Python 3.12.14 and returned `PRECLAIM_BLOCKED` before resource checks, image build, or Docker execution. It reported `Task135 source-bound policy validation failed`. A diagnostic call exposed the underlying mismatch:
+
+- Task135 policy self-validation passes, and the policy/evidence/source artifacts match the accepted Task135 commit.
+- The frozen Task122 source tree matches its pinned SHA.
+- For testcase identity SHA256 `afd35f18ea6927770ab86076208ca48eed144d5ee8c86b08f7a2d615db4a735c`, the policy binds the file access at lines 35 and 146 to path SHA256 `0947f786662da21f668b5b33b31dd26fa4fee3caef27557f026fe99dd2a631bb`.
+- Independent Task134 and Task136 source re-audits agree that those same accesses resolve to `0947f786662da21f668b5553b31dd26fa4fee3caef27557f026fe99dd2a631bb`.
+
+The difference is in the frozen policy/evidence binding, not between the Task134 and Task136 analyzers. The path itself is omitted here and remains in the controlled source tree. Task136 will not alias the hashes, widen a failure allowance, or rewrite the accepted Task135 policy. A reviewed, source-derived policy correction is required before this task can proceed.
+
+No Task136 Claim, `RUN_STARTED`, task image build, container, frozen Verifier execution, or Reference execution was created. The Task136 formal run root and Claim are absent. The post-check Docker-root free space was 50,948,104,192 bytes; no Task136-owned container was present. The Docker assembly probe and synthetic four-phase E2E therefore remain `NOT_RUN`; formal Pristine/Reference/Reset remain `NOT_RUN`.
+
+The next safe step is for the Supervisor to review a versioned correction to the single source-bound path digest (and its evidence), or to direct a different resolution. Until then the Task136 code remains frozen at `c0bc20320ebfe5576db15b0b7cb33328ccbd801c` and no formal qualification is authorized by this run.

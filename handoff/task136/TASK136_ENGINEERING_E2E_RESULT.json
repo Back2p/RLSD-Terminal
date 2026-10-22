@@ -1,8 +1,8 @@
 {
   "schema": "TASK136_ENGINEERING_E2E_V1",
-  "status": "NOT_RUN",
-  "reason": "Awaiting exact-commit fixed-server preflight and real Docker engineering gates.",
-  "code_commit": null,
+  "status": "NOT_RUN_PRECLAIM_BLOCKED",
+  "reason": "Exact-commit preflight rejected a mismatch between a frozen Task135 testcase path digest and the source-derived digest before Docker engineering gates.",
+  "code_commit": "c0bc20320ebfe5576db15b0b7cb33328ccbd801c",
   "preflight_sha256": null,
   "runtime_identity_sha256": null,
   "docker_image_id": null,
