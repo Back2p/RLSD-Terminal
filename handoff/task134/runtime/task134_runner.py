@@ -595,6 +595,17 @@ def _copy_file(source: Path, target: Path, mode: int = 0o444) -> None:
     os.chmod(target, mode)
 
 
+def runtime_source_paths() -> dict[str, Path]:
+    return {
+        "task134_contract.py": TASK134_RUNTIME / "task134_contract.py",
+        "task134_semantics.py": TASK134_RUNTIME / "task134_semantics.py",
+        "task134_container_phase.py": TASK134_RUNTIME / "task134_container_phase.py",
+        "task134_verifier_adapter.py": TASK134_RUNTIME / "task134_verifier_adapter.py",
+        "task134_assembly_probe.py": TASK134_RUNTIME / "task134_assembly_probe.py",
+        "task132_verifier_contract.py": TASK132_RUNTIME / "task132_verifier_contract.py",
+    }
+
+
 def file_manifest(root: Path) -> dict[str, str]:
     return {path.relative_to(root).as_posix(): sha256_file(path)
             for path in sorted(root.rglob("*")) if path.is_file()}
@@ -772,14 +783,7 @@ def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
     runtime.mkdir(mode=0o700, parents=True)
     tests.mkdir(mode=0o700, parents=True)
     reference.mkdir(mode=0o700, parents=True)
-    sources = {
-        "task134_contract.py": TASK134_RUNTIME / "task134_contract.py",
-        "task134_semantics.py": TASK134_RUNTIME / "task134_semantics.py",
-        "task134_container_phase.py": TASK134_RUNTIME / "task134_container_phase.py",
-        "task134_verifier_adapter.py": TASK134_RUNTIME / "task134_verifier_adapter.py",
-        "task134_assembly_probe.py": TASK134_RUNTIME / "task134_assembly_probe.py",
-        "task132_verifier_contract.py": TASK132_RUNTIME / "task132_verifier_contract.py",
-    }
+    sources = runtime_source_paths()
     for name, path in sources.items():
         _copy_file(path, runtime / name)
     _copy_file(source_root / config["verifier"]["path"], tests / "test_final_state.py")
@@ -1032,9 +1036,8 @@ def _stage_synthetic(preflight: dict[str, Any], e2e_root: Path,
     tests = e2e_root / "tests"
     reference = e2e_root / "reference"
     runtime.mkdir(mode=0o700); tests.mkdir(mode=0o700); reference.mkdir(mode=0o700)
-    for name in ("task134_contract.py", "task134_semantics.py", "task134_container_phase.py",
-                 "task134_verifier_adapter.py", "task134_assembly_probe.py", "task132_verifier_contract.py"):
-        _copy_file(TASK134_RUNTIME / name, runtime / name)
+    for name, source in runtime_source_paths().items():
+        _copy_file(source, runtime / name)
     _copy_file(source_paths["initial"], runtime / "test_initial_state.py")
     _copy_file(source_paths["verifier"], tests / "test_final_state.py")
     _copy_file(source_paths["reference"], reference / "solve.sh", 0o600)

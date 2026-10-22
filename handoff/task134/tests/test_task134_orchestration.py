@@ -10,7 +10,8 @@ from task134_assembly_probe import REQUIRED_RUNTIME_FILES
 import task134_runner as runner
 from task134_runner import (
     GateError, _make_summary, _validate_summary, config_file_sha256, image_tag,
-    runtime_bundle_matches, source_tree_identity, use_bundled_docker_frontend,
+    runtime_bundle_matches, runtime_source_paths, source_tree_identity,
+    use_bundled_docker_frontend,
 )
 
 
@@ -19,6 +20,11 @@ class Task134SharedOrchestrationTests(unittest.TestCase):
         self.assertEqual(len(REQUIRED_RUNTIME_FILES), len(set(REQUIRED_RUNTIME_FILES)))
         self.assertIn("task132_verifier_contract.py", REQUIRED_RUNTIME_FILES)
         self.assertIn("TASK134_RUNTIME_SHA256SUMS.txt", REQUIRED_RUNTIME_FILES)
+        sources = runtime_source_paths()
+        self.assertEqual(set(sources), set(REQUIRED_RUNTIME_FILES) - {
+            "TASK134_RUNTIME_SHA256SUMS.txt", "task_config.json", "test_initial_state.py"})
+        self.assertTrue(all(path.is_file() for path in sources.values()))
+        self.assertEqual(sources["task132_verifier_contract.py"].parent, runner.TASK132_RUNTIME)
 
     def test_image_tag_binds_recipe_and_exact_code_commit(self):
         config = {"ordered_index": 150, "task_id": "task_000000_6c29145d"}
