@@ -189,7 +189,7 @@ class Task151PreliminaryEvalTests(unittest.TestCase):
                 records=rows, evidence_class="OBSERVED_AUTHENTICATED",
             )
 
-    def test_production_label_requires_independent_production_trust_verifier(self):
+    def test_observed_class_is_rejected_until_production_trust_root_exists(self):
         with tempfile.TemporaryDirectory(prefix="task151-auth-gate-") as temp:
             root = Path(temp)
             rows = self._synthetic_rows()
