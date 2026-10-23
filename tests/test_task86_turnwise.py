@@ -208,7 +208,7 @@ def test_old_policy_score_binding_detects_prompt_or_target_drift():
     turn = episode["turns"][0]
     validate_turn_score_binding(turn, score_field="old_action_log_probs")
     turn["sampling_prompt_token_ids"][-1] = 99
-    with pytest.raises(ValueError, match="score rows|score.*bound"):
+    with pytest.raises(ValueError, match="prompt token hash mismatch"):
         validate_turn_score_binding(turn, score_field="old_action_log_probs")
 
 
