@@ -1,0 +1,82 @@
+{
+  "schema": "TASK153_SERVER_EXECUTION_RESULT_V1",
+  "status": "ENGINEERING_CANARY_FAILED",
+  "execution_commit": "c4854ab7ce5167f08510d0bc94c97671fff9443e",
+  "delivery_reference": "735533c9efadb38e0dad9051b32fb50dd004a5d0",
+  "server": {
+    "platform": "Linux",
+    "python": "3.12.14",
+    "docker": "29.7.1",
+    "host_id_withheld_from_public_report": true
+  },
+  "gates": {
+    "checkout_exact": true,
+    "checkout_clean": true,
+    "preflight": "PRECLAIM_PASS",
+    "fixed_server_regression": {
+      "pytest": "8.4.1",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "task152_labelled_residual_containers_before": 0,
+    "frozen_source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245",
+    "frozen_pytest_dependency_tree_sha256": "ffd37b63d7c5c12d84082d86a057eaab027046606ac688215870129c7e428443",
+    "docker_image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "docker_platform": "linux/amd64"
+  },
+  "resources": {
+    "docker_root_free_bytes_initial": 51010662400,
+    "docker_root_free_bytes_pre_canary": 51010637824,
+    "docker_root_free_bytes_post_canary": 51010629632,
+    "warning_threshold_bytes": 47244640256,
+    "hard_threshold_bytes": 42949672960
+  },
+  "execution": {
+    "run_id": "task153-canary-001",
+    "run_started": true,
+    "one_shot_consumed": true,
+    "claim_created": false,
+    "model_loaded": false,
+    "gpu_used": false,
+    "reference_executed": false,
+    "task151_slots_executed": 0,
+    "stage0a_synthetic_inference_requests": 2,
+    "stage0a_synthetic_inference_responses": 2,
+    "docker_tool_actions": 1,
+    "docker_observations": 1
+  },
+  "verifier": {
+    "container_python": "3.12.15",
+    "pytest": "8.4.1",
+    "junit": {
+      "tests": 4,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pytest_returncode": 1,
+    "task132_adapter_status": "VALID_NEGATIVE",
+    "task132_adapter_reward_json_value": "0",
+    "task132_adapter_reward_json_type": "string",
+    "task132_adapter_reward_written": true,
+    "task153_host_status": "REJECTED_INVALID_CLASSIFICATION",
+    "task153_effective_reward": null,
+    "rejection": "Task153 host requires a numeric JSON reward; frozen Task132 adapter emits a string."
+  },
+  "capture": {
+    "partial_event_count": 6,
+    "generation_requests": 2,
+    "generation_responses": 2,
+    "tool_actions": 1,
+    "observations": 1,
+    "manifest_present": false,
+    "validation_and_closeout_complete": false,
+    "final_task153_receipt_present": false
+  },
+  "cleanup": {
+    "task153_owned_container": "OWNED_CONTAINER_ABSENT",
+    "task153_labelled_residual_count_after": 0
+  },
+  "disposition": "No retry or resume. The one authorized CPU Canary is consumed."
+}
