@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import os
 from collections import defaultdict
 from pathlib import Path
@@ -52,10 +53,13 @@ def task117_model_tree_identity(root: str | Path) -> tuple[int, int, str]:
                 {"path": path.relative_to(base).as_posix(), "size_bytes": size, "sha256": sha256_file(path)}
             )
     rows.sort(key=lambda row: row["path"])
-    canonical = "\n".join(
-        f"{row['path']}\t{row['size_bytes']}\t{row['sha256']}" for row in rows
-    ) + "\n"
-    return len(rows), total_bytes, hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    # Match Task117's frozen inventory contract exactly:
+    # SHA256(canonical JSON(sorted inventory rows)), sorted keys, compact
+    # separators, UTF-8, and no trailing newline.
+    canonical = json.dumps(
+        rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    return len(rows), total_bytes, hashlib.sha256(canonical).hexdigest()
 
 
 def paired_rollout_seed(

@@ -1,4 +1,6 @@
 from pathlib import Path
+import hashlib
+import json
 
 import pytest
 
@@ -163,3 +165,9 @@ def test_task117_tree_identity_hashes_files_without_model_loading(tmp_path: Path
     second = task117_model_tree_identity(tmp_path)
     assert first == second
     assert first[:2] == (2, 9)
+    rows = [
+        {"path": "a.json", "size_bytes": 2, "sha256": hashlib.sha256(b"{}").hexdigest()},
+        {"path": "b.bin", "size_bytes": 7, "sha256": hashlib.sha256(b"weights").hexdigest()},
+    ]
+    canonical = json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    assert first[2] == hashlib.sha256(canonical).hexdigest()
