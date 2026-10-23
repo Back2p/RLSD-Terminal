@@ -190,6 +190,22 @@ class Task147PreclaimContractTests(unittest.TestCase):
             with self.assertRaises(runner.Task137ContractError):
                 runner.validate_config(altered)
 
+    def test_task148_image_recheck_preserves_runtime_identity_receipt_field(self):
+        config = {"container_identity": {
+            "uid": 0, "gid": 0, "home": "/home/user", "capabilities": [],
+            "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                                 "CapInh": "0x0", "CapBnd": "0x0"},
+            "privilege_mode": "container-default-no-capabilities",
+        }}
+        base = {"image_id": "sha256:" + "a" * 64, "os": "linux",
+                "architecture": "amd64", "size_bytes": 123,
+                "task_id": "task_000000_164fd07b", "recipe_sha256": "b" * 64,
+                "source_tree_sha256": "c" * 64, "code_commit": "d" * 40}
+        with (mock.patch.object(runner, "RUN_NAMESPACE", "TASK148"),
+              mock.patch.object(runner, "verify_image", return_value=dict(base))):
+            checked = runner._verify_preflight_image(config, {})
+        self.assertEqual(checked, {**base, "container_identity": config["container_identity"]})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

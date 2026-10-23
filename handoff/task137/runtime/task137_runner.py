@@ -1516,7 +1516,10 @@ def verify_task139_reused_image(config: dict[str, Any], build: dict[str, Any]) -
 def _verify_preflight_image(config: dict[str, Any], build: dict[str, Any]) -> dict[str, Any]:
     if RUN_NAMESPACE in {"TASK139", "TASK140"}:
         return verify_task139_reused_image(config, build)
-    return verify_image(config, build)
+    image = verify_image(config, build)
+    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
+        image["container_identity"] = config["container_identity"]
+    return image
 
 
 def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
@@ -2996,7 +2999,6 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
         image_identity_probe = probe_image_default_identity(
             config, image["image_id"], attempt_root, resources)
         build["image_default_identity_probe"] = image_identity_probe
-        image["container_identity"] = config["container_identity"]
     staged = stage_inputs(config, attempt_root)
     config_sha = sha256_file(Path(staged["paths"]["config"]))
     if config_sha != config_file_sha256(config):
@@ -3088,8 +3090,6 @@ def validate_preflight(path: Path, commit: str, *, allow_consumed: bool = False)
     if source_tree_identity(Path(paths["pytest_deps"])) != staged["pytest_dependency_bundle"]["tree_sha256"]:
         raise GateError("Task137 pytest dependency bundle changed")
     image = _verify_preflight_image(config, record["build"])
-    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
-        image["container_identity"] = config["container_identity"]
     if image != record.get("image"):
         raise GateError("Task137 Docker image identity changed since preflight")
     probe = record.get("docker_assembly_probe", {})
