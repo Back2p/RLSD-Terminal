@@ -15,10 +15,42 @@ from terminal_rlsd.task159_smoke import (
     build_task86_smoke_worker_env,
     encode_task86_action_response,
     validate_hindsight_update_signal,
+    validate_rlsd_update_signal,
     validate_short_ipc_plan,
     validate_single_update_budget,
     token_ids_sha256,
 )
+
+
+def _positive_rlsd_metrics(*, action_ratio=0.13, action_targets_only=None):
+    result = {
+        "terminal_rlsd/teacher_forward_time": 0.02,
+        "terminal_rlsd/delta_abs_mean": 0.15,
+        "terminal_rlsd/delta_nonzero_ratio": 0.95,
+        "terminal_rlsd/effective_weight_changed_ratio": 0.42,
+        "terminal_rlsd/effective_advantage_changed_ratio": 0.39,
+        "terminal_rlsd/action_token_ratio": action_ratio,
+        "policy_update_steps": 1.0,
+    }
+    if action_targets_only is not None:
+        result["task86/action_targets_only"] = action_targets_only
+    return result
+
+
+def test_action_target_only_matrix_requires_explicit_task86_marker():
+    assert validate_rlsd_update_signal(
+        _positive_rlsd_metrics(action_ratio=1.0, action_targets_only=1.0)
+    )["task86/action_targets_only"] == 1.0
+    with pytest.raises(ValueError, match="explicit Task86 action_targets_only marker"):
+        validate_rlsd_update_signal(_positive_rlsd_metrics(action_ratio=1.0))
+
+
+@pytest.mark.parametrize("marker", [True, "1", 2, -1])
+def test_action_target_only_marker_rejects_unreviewed_types_and_values(marker):
+    with pytest.raises(ValueError, match="marker must be numeric 0/1"):
+        validate_rlsd_update_signal(
+            _positive_rlsd_metrics(action_ratio=1.0, action_targets_only=marker)
+        )
 
 
 class FakeTokenizer:

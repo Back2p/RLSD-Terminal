@@ -164,6 +164,7 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
             chat_end_index = len(chat_history)
             input_ids = []
             initial_prompt_length = 0
+            initial_sampling_prompt_ids: list[int] = []
             turn_records: list[dict[str, Any]] = []
             stop_reason = "stop"
             reward = 0.0
@@ -174,11 +175,33 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                     add_generation_prompt=not self.use_conversation_multi_turn,
                     tokenize=True,
                 )
-                initial_prompt_length = len(input_ids)
+                if self.task86_config:
+                    from terminal_rlsd.task86_turnwise import generation_prompt_token_ids
+
+                    initial_sampling_prompt_ids = generation_prompt_token_ids(self.tokenizer, chat_history)
+                    initial_prompt_length = len(initial_sampling_prompt_ids)
+                else:
+                    initial_prompt_length = len(input_ids)
 
                 while not done and (
                     not self.task86_config or len(turn_records) < int(self.max_turns)
                 ):
+                    sampling_prompt_messages = copy.deepcopy(chat_history)
+                    sampling_prompt_ids = None
+                    if self.task86_config:
+                        from terminal_rlsd.task86_turnwise import generation_prompt_token_ids
+
+                        # This is exactly the tokenization performed by the
+                        # pinned BaseVLLMInferenceEngine. Pass these IDs to
+                        # vLLM directly and retain them for the later Actor
+                        # forward; never reconstruct this prompt from action
+                        # text after TermiGen has normalized it.
+                        sampling_prompt_ids = generation_prompt_token_ids(
+                            self.tokenizer, sampling_prompt_messages
+                        )
+                        if len(sampling_prompt_ids) > max_input_length:
+                            stop_reason = "length"
+                            break
                     request_params = base_sampling_params
                     if self.task86_config:
                         from terminal_rlsd.task86_wiring import paired_rollout_seed
@@ -193,7 +216,13 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                         )
                         request_params["seed"] = request_seed
                         rollout_sampling_seeds.append(request_seed)
-                    if self.use_conversation_multi_turn:
+                    if self.task86_config:
+                        engine_input = InferenceEngineInput(
+                            prompt_token_ids=[sampling_prompt_ids],
+                            trajectory_ids=[trajectory_id],
+                            sampling_params=request_params,
+                        )
+                    elif self.use_conversation_multi_turn:
                         engine_input = InferenceEngineInput(
                             prompts=[chat_history],
                             trajectory_ids=[trajectory_id],
@@ -207,7 +236,9 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                         )
                     engine_output = await self.inference_engine_client.generate(engine_input)
                     generated_action = engine_output["responses"][0]
-                    stop_reason = engine_output["stop_reasons"][0]
+                    turn_stop_reason = engine_output["stop_reasons"][0]
+                    stop_reason = turn_stop_reason
+                    sampled_ids_for_turn = None
                     if self.task86_config:
                         response_token_ids = engine_output.get("response_token_ids")
                         if not isinstance(response_token_ids, list) or len(response_token_ids) != 1:
@@ -217,7 +248,8 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                             raise RuntimeError("Task86 VLLM call returned empty original sampled-token IDs")
                         if any(isinstance(value, bool) or not isinstance(value, int) for value in sampled):
                             raise TypeError("Task86 original sampled-token IDs must be integers")
-                        sampled_action_token_ids.append(list(sampled))
+                        sampled_ids_for_turn = list(sampled)
+                        sampled_action_token_ids.append(sampled_ids_for_turn)
                     if self.env_executor is not None:
                         loop = asyncio.get_running_loop()
                         env_step_output = await loop.run_in_executor(self.env_executor, env.step, generated_action)
@@ -227,15 +259,60 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                     reward = float(env_step_output["reward"])
                     done = bool(env_step_output["done"])
                     output = env_step_output.get("postprocessed_action") or generated_action
-                    turn_records.append(
-                        {
-                            "turn_index": len(turn_records),
-                            "sampling_seed": rollout_sampling_seeds[-1] if rollout_sampling_seeds else None,
-                            "generated_action": str(generated_action),
-                            "environment_action": None if output == generated_action else str(output),
-                            "observations": [dict(message) for message in new_obs],
-                        }
-                    )
+                    if self.task86_config:
+                        from terminal_rlsd.task86_turnwise import (
+                            make_turn_record,
+                            validate_decoded_action_binding,
+                            validate_turn_sampling_binding,
+                        )
+
+                        environment_turn = getattr(env, "turn_records", [])
+                        environment_turn = environment_turn[-1] if environment_turn else {}
+                        turn_record = make_turn_record(
+                            episode_id=trajectory_id,
+                            task_id=task_id,
+                            turn_index=len(turn_records),
+                            sampling_prompt_messages=sampling_prompt_messages,
+                            sampling_prompt_token_ids=sampling_prompt_ids,
+                            sampled_action_token_ids=sampled_ids_for_turn,
+                            generated_action=str(generated_action),
+                            environment_action=(
+                                None if output == generated_action else str(output)
+                            ),
+                            observations=[dict(message) for message in new_obs],
+                            stop_reason=str(turn_stop_reason),
+                            step_reward=float(env_step_output["reward"]),
+                            returncode=(
+                                env_step_output.get("metadata", {}).get("returncode")
+                                if isinstance(env_step_output.get("metadata"), Mapping)
+                                else None
+                            ),
+                            timed_out=bool(environment_turn.get("timed_out", False)),
+                        )
+                        validate_turn_sampling_binding(
+                            turn_record,
+                            request_prompt_token_ids=sampling_prompt_ids,
+                            engine_response_token_ids=sampled_ids_for_turn,
+                        )
+                        validate_decoded_action_binding(
+                            turn_record,
+                            tokenizer=self.tokenizer,
+                            generated_action=str(generated_action),
+                        )
+                        turn_record["sampling_seed"] = (
+                            rollout_sampling_seeds[-1] if rollout_sampling_seeds else None
+                        )
+                        turn_records.append(turn_record)
+                    else:
+                        turn_records.append(
+                            {
+                                "turn_index": len(turn_records),
+                                "sampling_seed": rollout_sampling_seeds[-1] if rollout_sampling_seeds else None,
+                                "generated_action": str(generated_action),
+                                "environment_action": None if output == generated_action else str(output),
+                                "observations": [dict(message) for message in new_obs],
+                            }
+                        )
 
                     if self.use_conversation_multi_turn:
                         chat_history, chat_end_index, _, input_ids = self._update_engine_input_chat_history(
@@ -256,23 +333,34 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 max_tokens + max_input_length - initial_prompt_length if self.max_turns > 1 else max_tokens
             )
             if self.task86_config:
-                from terminal_rlsd.task159_smoke import encode_task86_action_response
-                from terminal_rlsd.task159_smoke import token_ids_sha256
-
-                response_ids, loss_mask = encode_task86_action_response(
-                    self.tokenizer,
-                    chat_history[len(prompt) :],
-                    custom_chat_template=self.custom_chat_template,
-                    use_conversation_multi_turn=self.use_conversation_multi_turn,
-                    actual_response_ids=_ids(input_ids[initial_prompt_length:]),
-                    sampled_action_token_ids=sampled_action_token_ids,
-                    expected_action_message_count=len(turn_records),
-                    max_response_tokens=max_response_tokens,
-                )
                 if len(sampled_action_token_ids) != len(turn_records):
                     raise RuntimeError("Task86 sampled token sequence count differs from executed environment actions")
-                sampled_action_token_id_sha256 = [token_ids_sha256(values) for values in sampled_action_token_ids]
-                sampled_action_token_counts = [len(values) for values in sampled_action_token_ids]
+                from terminal_rlsd.task86_turnwise import validate_episode_turns
+
+                episode_for_validation = {
+                    "rollout_id": trajectory_id,
+                    "task_id": task_id,
+                    "turns": turn_records,
+                }
+                validate_episode_turns(episode_for_validation)
+                # SkyRL's GRPO table remains one row per Episode. Response
+                # length creates its active response_mask; this placeholder's
+                # zero loss_mask keeps it out of Actor loss. The custom Task86
+                # worker scores only TurnRecord action masks.
+                sentinel_id = getattr(self.tokenizer, "eos_token_id", None)
+                if isinstance(sentinel_id, bool) or not isinstance(sentinel_id, int):
+                    raise RuntimeError("Task86 requires the frozen tokenizer EOS ID for the Episode sentinel")
+                from terminal_rlsd.task86_turnwise import make_episode_reward_carrier
+
+                episode_carrier = make_episode_reward_carrier(sentinel_id)
+                response_ids = episode_carrier["response_ids"]
+                loss_mask = episode_carrier["loss_mask"]
+                sampled_action_token_id_sha256 = [
+                    turn["sampled_action_token_ids_sha256"] for turn in turn_records
+                ]
+                sampled_action_token_counts = [
+                    len(turn["sampled_action_token_ids"]) for turn in turn_records
+                ]
             elif self.custom_chat_template and self.use_conversation_multi_turn:
                 response_encodings = self.tokenizer.apply_chat_template(
                     chat_history[len(prompt) :],
@@ -309,6 +397,7 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 "rollout_sampling_seeds": rollout_sampling_seeds,
                 "condition": self.turn_credit_condition,
                 "reward": float(reward),
+                "initial_sampling_prompt_token_ids": initial_sampling_prompt_ids,
                 "response_ids": response_ids,
                 "loss_mask": loss_mask,
                 "turns": turn_records,
@@ -324,6 +413,9 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 "critic_prompt": _critic_prompt(prompt, turn_records, reward)
                 if self.turn_credit_condition in ("hindsight", "hierarchical")
                 else None,
+                "turn_representation_schema": (
+                    "task86_sampled_turn_v1" if self.task86_config else None
+                ),
             }
             return row
 
@@ -377,8 +469,10 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 await self.lifecycle_manager.score_hindsight_rows(rows)
             return {
                 "prompt_token_ids": [
-                    _ids(self.tokenizer.apply_chat_template(prompt, add_generation_prompt=True, tokenize=True))
-                    for prompt in prompts
+                    row["initial_sampling_prompt_token_ids"]
+                    if self.task86_config
+                    else _ids(self.tokenizer.apply_chat_template(prompt, add_generation_prompt=True, tokenize=True))
+                    for row, prompt in zip(rows, prompts)
                 ],
                 "response_ids": [row["response_ids"] for row in rows],
                 "rewards": [float(row.get("reward", 0.0)) for row in rows],
@@ -416,12 +510,94 @@ class TurnCreditTrainerMixin:
         return dataloader
 
     def convert_to_training_input(self, generator_output, uids, teacher_prompts=None, oracle_guidelines=None):
-        training_input = super().convert_to_training_input(
-            generator_output, uids, teacher_prompts=teacher_prompts, oracle_guidelines=oracle_guidelines
-        )
+        task86_cfg = self.cfg.get("task86")
+        task86_turnwise = task86_cfg is not None
+        if task86_turnwise:
+            from terminal_rlsd.task86_turnwise import TURN_RECORD_SCHEMA
+
+            expected_schema = str(task86_cfg.get("turn_representation_schema", ""))
+            if expected_schema != TURN_RECORD_SCHEMA:
+                raise RuntimeError(
+                    "Task86 requires a versioned turnwise config; the frozen P1 configuration "
+                    "must remain unchanged and cannot silently enter this execution path"
+                )
+            if generator_output.get("turn_representation_schema") != expected_schema:
+                raise ValueError("Task86 generator output schema differs from the resolved config")
+            # The pinned batch continues to carry one masked sentinel row per
+            # Episode for the frozen GRPO reward/group contract. Privileged
+            # teacher inputs are constructed per sampled TurnRecord below.
+            training_input = super().convert_to_training_input(
+                generator_output, uids, teacher_prompts=None, oracle_guidelines=None
+            )
+            response_mask = training_input.get("response_mask")
+            loss_mask = training_input.get("loss_mask")
+            expected_shape = (training_input.batch_size, 1)
+            if (
+                response_mask is None
+                or tuple(response_mask.shape) != expected_shape
+                or not bool(response_mask.bool().all())
+                or loss_mask is None
+                or tuple(loss_mask.shape) != expected_shape
+                or bool(loss_mask.bool().any())
+            ):
+                raise ValueError(
+                    "Task86 Episode carrier must be visible to GRPO response_mask and masked from Actor loss_mask"
+                )
+        else:
+            training_input = super().convert_to_training_input(
+                generator_output, uids, teacher_prompts=teacher_prompts, oracle_guidelines=oracle_guidelines
+            )
         training_input.metadata["turn_metadata"] = generator_output.get("turn_metadata", [])
         training_input.metadata["turn_credit_condition"] = str(self.cfg.turn_credit.condition)
         training_input.metadata["turn_credit_seed"] = int(self.cfg.trainer.seed)
+        if task86_turnwise:
+            from copy import deepcopy
+
+            from terminal_rlsd.task86_turnwise import generation_prompt_token_ids, validate_episode_turns
+
+            episodes = training_input.metadata["turn_metadata"]
+            if len(episodes) != training_input.batch_size:
+                raise ValueError("Task86 Episode metadata count differs from the GRPO batch row count")
+            for episode in episodes:
+                validate_episode_turns(episode)
+            training_input.metadata["turn_representation_schema"] = expected_schema
+            training_input.metadata["episode_reward_carrier_schema"] = "task86_episode_reward_carrier_v1"
+            training_input.metadata["avg_response_length"] = sum(
+                sum(len(turn["sampled_action_token_ids"]) for turn in episode["turns"])
+                for episode in episodes
+            ) / len(episodes)
+
+            if str(self.cfg.turn_credit.condition) == "hierarchical":
+                if oracle_guidelines is None or len(oracle_guidelines) != len(episodes):
+                    raise ValueError("Task86 hierarchical arm requires one frozen TRAIN guideline per Episode")
+                from terminal_rlsd.alignment import ORACLE_GUIDELINE_PREFIX
+
+                for episode, guideline in zip(episodes, oracle_guidelines):
+                    if not isinstance(guideline, str) or not guideline.strip():
+                        raise ValueError("Task86 hierarchical arm received an empty TRAIN guideline")
+                    guideline = guideline.strip()
+                    for turn in episode["turns"]:
+                        student_text = "\n".join(
+                            str(message.get("content", ""))
+                            for message in turn["sampling_prompt_messages"]
+                        )
+                        if guideline in student_text or ORACLE_GUIDELINE_PREFIX in student_text:
+                            raise ValueError("privileged TRAIN guideline leaked into a Student sampling prompt")
+                        teacher_messages = deepcopy(turn["sampling_prompt_messages"])
+                        teacher_messages.append(
+                            {"role": "user", "content": ORACLE_GUIDELINE_PREFIX + guideline}
+                        )
+                        # Append the same sampled response IDs after a valid
+                        # assistant generation prefix. Never decode/re-tokenize
+                        # the target Action for the Teacher.
+                        turn["teacher_prompt_token_ids"] = generation_prompt_token_ids(
+                            self.tokenizer, teacher_messages
+                        )
+                        turn["teacher_target_response_ids"] = list(
+                            turn["sampled_action_token_ids"]
+                        )
+            return training_input
+
         if str(self.cfg.turn_credit.condition) == "hierarchical":
             if teacher_prompts is None or oracle_guidelines is None:
                 raise ValueError("hierarchical arm requires teacher prompts and frozen guidelines")
@@ -439,6 +615,142 @@ class TurnCreditTrainerMixin:
         return training_input
 
     @staticmethod
+    def _task86_turn_forward_batch(
+        episodes,
+        *,
+        pad_token_id,
+        prompt_field="sampling_prompt_token_ids",
+        dispatch_multiple=1,
+    ):
+        import torch
+        from skyrl_train.training_batch import TrainingInputBatch
+        from terminal_rlsd.task86_turnwise import pack_turnwise_examples
+
+        packed = pack_turnwise_examples(
+            episodes,
+            pad_token_id=int(pad_token_id),
+            prompt_field=prompt_field,
+            dispatch_multiple=int(dispatch_multiple),
+        )
+        batch = TrainingInputBatch(
+            {
+                "sequences": torch.tensor(packed["sequences"], dtype=torch.long),
+                "attention_mask": torch.tensor(packed["attention_mask"], dtype=torch.long),
+            }
+        )
+        batch.metadata = {"response_length": int(packed["response_length"])}
+        return batch, packed
+
+    def _task86_group_forward(self, actor_group, turn_batch, *, colocated):
+        import ray
+        from skyrl_train.distributed.dispatch import concatenate_outputs_after_mesh_dispatch
+
+        if actor_group is None:
+            raise RuntimeError("Task86 turn scoring requires the configured SkyRL actor group")
+        actor_infos = getattr(actor_group, "actor_infos", None)
+        if not actor_infos:
+            raise RuntimeError("Task86 score group does not expose its pinned mesh dispatch identities")
+        dp_sizes = {int(info.rank.dp_size) for info in actor_infos}
+        if len(dp_sizes) != 1:
+            raise RuntimeError("Task86 score group has inconsistent data-parallel mesh sizes")
+        dp_size = next(iter(dp_sizes))
+        if int(turn_batch.batch_size) % dp_size:
+            raise ValueError("Task86 turn score batch was not padded for pinned MeshDispatch")
+        if colocated:
+            actor_group.backload_to_gpu()
+        try:
+            refs = actor_group.async_run_ray_method("mesh", "forward", data=turn_batch)
+            results = ray.get(refs)
+            output = concatenate_outputs_after_mesh_dispatch(actor_group.actor_infos, results)["output"]
+            if output.ndim < 1 or output.shape[0] != int(turn_batch.batch_size):
+                raise RuntimeError("Task86 score mesh returned a row count inconsistent with dispatched TurnRecords")
+            return output
+        finally:
+            if colocated:
+                actor_group.offload_to_cpu()
+                ray.get(actor_group.async_run_ray_method("pass_through", "empty_cache"))
+
+    def fwd_logprobs_values_reward(self, training_input):
+        task86_cfg = self.cfg.get("task86")
+        if task86_cfg is None:
+            return super().fwd_logprobs_values_reward(training_input)
+        if str(task86_cfg.get("turn_representation_schema", "")) != "task86_sampled_turn_v1":
+            raise RuntimeError("Task86 training config is missing the frozen turnwise representation schema")
+
+        # Preserve the pinned critic/reward/value plumbing and its placement
+        # rules for the Episode-level GRPO row. These placeholder log-probs
+        # are explicitly non-authoritative and are overwritten only after
+        # actual Turn-local forwards have completed.
+        training_input = super().fwd_logprobs_values_reward(training_input)
+        episodes = training_input.metadata.get("turn_metadata") or []
+        if len(episodes) != training_input.batch_size:
+            raise ValueError("Task86 TurnRecord rows do not match the Episode-level GRPO batch")
+        policy_group = self.policy_model
+        policy_infos = getattr(policy_group, "actor_infos", None)
+        if not policy_infos:
+            raise RuntimeError("Task86 policy score group has no pinned mesh identity")
+        policy_dp = len({int(info.rank.dp_size) for info in policy_infos})
+        if policy_dp < 1:
+            raise RuntimeError("Task86 policy score group has an invalid data-parallel size")
+        turn_batch, packed = self._task86_turn_forward_batch(
+            episodes,
+            pad_token_id=self.tokenizer.pad_token_id,
+            dispatch_multiple=policy_dp,
+        )
+        placement = self.cfg.trainer.placement
+        student_output = self._task86_group_forward(
+            policy_group,
+            turn_batch,
+            colocated=bool(placement.colocate_all),
+        )
+        student_rows = student_output[: packed["valid_turn_count"]].detach().cpu().tolist()
+        from terminal_rlsd.task86_turnwise import attach_turn_scores
+
+        attach_turn_scores(episodes, student_rows, field="old_action_log_probs")
+
+        reference_rows = None
+        if bool(self.cfg.trainer.algorithm.use_kl_loss or self.cfg.trainer.algorithm.use_kl_in_reward):
+            if self.ref_model is None:
+                raise RuntimeError("Task86 KL contract requires the frozen SkyRL reference model")
+            reference_group = self.ref_model
+            reference_infos = getattr(reference_group, "actor_infos", None)
+            if not reference_infos:
+                raise RuntimeError("Task86 reference score group has no pinned mesh identity")
+            reference_dp = len({int(info.rank.dp_size) for info in reference_infos})
+            reference_batch, reference_packed = self._task86_turn_forward_batch(
+                episodes,
+                pad_token_id=self.tokenizer.pad_token_id,
+                dispatch_multiple=reference_dp,
+            )
+            if reference_packed["turn_identity_map"][: reference_packed["valid_turn_count"]] != packed[
+                "turn_identity_map"
+            ][: packed["valid_turn_count"]]:
+                raise RuntimeError("Task86 reference scoring Turn identities differ from Student scoring")
+            reference_output = self._task86_group_forward(
+                reference_group,
+                reference_batch,
+                colocated=bool(placement.colocate_all or placement.colocate_policy_ref),
+            )
+            reference_rows = reference_output[: reference_packed["valid_turn_count"]].detach().cpu().tolist()
+            attach_turn_scores(episodes, reference_rows, field="reference_action_log_probs")
+
+        # The sentinel exists only to carry the Episode reward through the
+        # pinned GRPO implementation. Fail closed if any downstream consumer
+        # attempts to use its model scores.
+        import torch
+
+        training_input["action_log_probs"] = torch.zeros_like(training_input["action_log_probs"])
+        if training_input.get("base_action_log_probs") is not None:
+            training_input["base_action_log_probs"] = torch.zeros_like(
+                training_input["base_action_log_probs"]
+            )
+        training_input.metadata["turnwise_old_policy_rows"] = len(student_rows)
+        training_input.metadata["turnwise_reference_rows"] = 0 if reference_rows is None else len(reference_rows)
+        training_input.metadata["turnwise_episode_ranges"] = packed["episode_turn_ranges"]
+        training_input.metadata["turnwise_score_padding_rows"] = int(packed["padding_row_count"])
+        return training_input
+
+    @staticmethod
     def _base_episode_advantages(data) -> list[float]:
         values = []
         for advantage_row, response_mask in zip(data["advantages"], data["response_mask"]):
@@ -446,7 +758,173 @@ class TurnCreditTrainerMixin:
             values.append(float(advantage_row[positions[0]].item()) if len(positions) else 0.0)
         return values
 
+    def _apply_task86_turn_credit(self, data):
+        from collections import defaultdict
+
+        episodes = data.metadata.get("turn_metadata") or []
+        if len(episodes) != int(data["advantages"].shape[0]):
+            raise ValueError("Task86 turn provenance count does not match Episode-level GRPO rows")
+        response_mask = data.get("response_mask")
+        if (
+            data.metadata.get("episode_reward_carrier_schema")
+            != "task86_episode_reward_carrier_v1"
+            or response_mask is None
+            or response_mask.ndim != 2
+            or tuple(response_mask.shape) != (len(episodes), 1)
+            or not bool(response_mask.bool().all())
+        ):
+            raise ValueError(
+                "Task86 Episode-level GRPO advantages require one active reward-carrier token per Episode"
+            )
+        condition = str(data.metadata.get("turn_credit_condition", "baseline"))
+        if condition not in {"baseline", "hindsight", "hierarchical"}:
+            raise ValueError(f"Task86 does not allow turn-credit condition {condition!r}")
+        episode_advantages = self._base_episode_advantages(data)
+        all_turns: list[tuple[int, dict[str, Any], float]] = []
+        group_rows: dict[str, list[tuple[int, dict[str, Any], float, float]]] = defaultdict(list)
+        fallback_count = 0
+        invalid_episodes = 0
+        for episode_index, (episode, episode_advantage) in enumerate(zip(episodes, episode_advantages)):
+            from terminal_rlsd.task86_turnwise import validate_episode_turns
+
+            validate_episode_turns(episode)
+            turns = episode["turns"]
+            if condition in {"hindsight", "hierarchical"}:
+                critic_records = episode.get("critic_records")
+                if episode.get("critic_valid") is not True or not isinstance(critic_records, list):
+                    fallback_count += len(turns)
+                    invalid_episodes += 1
+                    for turn in turns:
+                        turn["episode_advantage"] = float(episode_advantage)
+                        turn["turn_advantage"] = float(episode_advantage)
+                        turn["critic_fallback"] = True
+                        all_turns.append((episode_index, turn, float(episode_advantage)))
+                    continue
+                if len(critic_records) != len(turns):
+                    raise ValueError("Hindsight output count differs from sampled TurnRecord count")
+                for turn_index, (turn, critic) in enumerate(zip(turns, critic_records)):
+                    if critic.get("turn_index") != turn_index:
+                        raise ValueError("Hindsight Turn index does not match the sampled action identity")
+                    score = critic.get("credit_score")
+                    if isinstance(score, bool) or not isinstance(score, (int, float)) or not _finite(score):
+                        raise ValueError("Hindsight returned a non-finite or non-numeric Turn score")
+                    turn["critic_score"] = float(score)
+                    turn["episode_advantage"] = float(episode_advantage)
+                    turn["critic_fallback"] = False
+                    group_rows[str(episode.get("group_id"))].append(
+                        (episode_index, turn, float(episode_advantage), float(score))
+                    )
+                    all_turns.append((episode_index, turn, float(episode_advantage)))
+            else:
+                for turn in turns:
+                    turn["episode_advantage"] = float(episode_advantage)
+                    turn["turn_advantage"] = float(episode_advantage)
+                    turn["critic_fallback"] = False
+                    all_turns.append((episode_index, turn, float(episode_advantage)))
+
+        score_ranges: list[float] = []
+        if condition in {"hindsight", "hierarchical"}:
+            for rows in group_rows.values():
+                scores = [row[3] for row in rows]
+                mean = sum(scores) / len(scores)
+                variance = sum((value - mean) ** 2 for value in scores) / len(scores)
+                std = variance**0.5
+                score_ranges.append(max(scores) - min(scores))
+                for _, turn, episode_advantage, score in rows:
+                    z_score = 0.0 if std < 1e-6 else max(-1.0, min(1.0, (score - mean) / (std + 1e-6)))
+                    turn_advantage = episode_advantage * (1.0 + 0.5 * z_score)
+                    if not _finite(turn_advantage):
+                        raise ValueError("Task86 Hindsight Turn advantage became non-finite")
+                    turn["critic_z"] = float(z_score)
+                    turn["turn_advantage"] = float(turn_advantage)
+            for _, turn, episode_advantage in all_turns:
+                if turn.get("critic_fallback"):
+                    turn["turn_advantage"] = float(episode_advantage)
+
+        total_action_tokens = 0
+        changed_action_tokens = 0
+        for _, turn, episode_advantage in all_turns:
+            token_count = len(turn["sampled_action_token_ids"])
+            total_action_tokens += token_count
+            if abs(float(turn["turn_advantage"]) - episode_advantage) > 1e-8:
+                changed_action_tokens += token_count
+            if condition == "hierarchical":
+                target = turn.get("teacher_target_response_ids")
+                if target != turn["sampled_action_token_ids"]:
+                    raise ValueError("Task86 Teacher target IDs differ from original Student sampled IDs")
+
+        total_turns = sum(len(episode["turns"]) for episode in episodes)
+        diagnostics = {
+            "condition": condition,
+            "episode_count": len(episodes),
+            "turn_count": total_turns,
+            "action_token_count": total_action_tokens,
+            "nontrivial_turn_variation": any(value > 1e-6 for value in score_ranges),
+            "critic_fallback_count": fallback_count,
+            "critic_invalid_ratio": invalid_episodes / max(1, len(episodes)),
+            "critic_score_range_mean": sum(score_ranges) / max(1, len(score_ranges)),
+            "all_advantages_zero": all(abs(value) < 1e-8 for value in episode_advantages),
+            "changed_action_token_fraction": changed_action_tokens / max(1, total_action_tokens),
+            "action_span_ownership_pass": all(
+                turn.get("action_mask") == [1] * len(turn["sampled_action_token_ids"])
+                for episode in episodes
+                for turn in episode["turns"]
+            ),
+            "episode_grouping_preserved": len(episodes) == int(data["advantages"].shape[0]),
+            "teacher_target_ids_equal_student": condition != "hierarchical"
+            or all(
+                turn.get("teacher_target_response_ids") == turn["sampled_action_token_ids"]
+                for episode in episodes
+                for turn in episode["turns"]
+            ),
+        }
+        maximum_invalid_ratio = float(self.cfg.turn_credit.get("max_critic_invalid_ratio", 0.05))
+        if condition in {"hindsight", "hierarchical"} and diagnostics["critic_invalid_ratio"] > maximum_invalid_ratio:
+            raise RuntimeError(
+                "Task86 Critic fallback ratio exceeds the frozen limit: "
+                f"{diagnostics['critic_invalid_ratio']:.6f} > {maximum_invalid_ratio:.6f}"
+            )
+
+        data.metadata["turn_credit_records"] = [
+            [
+                {
+                    "turn_index": int(turn["turn_index"]),
+                    "sampled_action_token_ids_sha256": turn["sampled_action_token_ids_sha256"],
+                    "action_token_count": len(turn["sampled_action_token_ids"]),
+                    "episode_advantage": float(turn["episode_advantage"]),
+                    "turn_advantage": float(turn["turn_advantage"]),
+                    "critic_score": turn.get("critic_score"),
+                    "critic_fallback": bool(turn.get("critic_fallback", False)),
+                }
+                for turn in episode["turns"]
+            ]
+            for episode in episodes
+        ]
+        self.all_metrics.update(
+            {
+                f"turn_credit/{key}": value
+                for key, value in diagnostics.items()
+                if isinstance(value, (int, float, bool))
+            }
+        )
+        task86_cfg = self.cfg.get("task86")
+        if task86_cfg is not None and task86_cfg.get("smoke_budget") is not None:
+            from terminal_rlsd.task159_smoke import validate_hindsight_update_signal
+
+            smoke_signal = validate_hindsight_update_signal(
+                episodes,
+                diagnostics,
+                expected_rollouts=int(task86_cfg["smoke_budget"]["expected_rollouts_per_arm"]),
+            )
+            diagnostics["task159_p2_hindsight_signal_status"] = smoke_signal["status"]
+        return data, diagnostics
+
     def _apply_turn_credit(self, data):
+        task86_cfg = self.cfg.get("task86")
+        if task86_cfg is not None:
+            if str(task86_cfg.get("turn_representation_schema", "")) != "task86_sampled_turn_v1":
+                raise RuntimeError("Task86 turnwise policy received an unversioned training representation")
+            return self._apply_task86_turn_credit(data)
         import torch
         from terminal_rlsd import (
             TurnCreditConfig,
@@ -675,10 +1153,38 @@ class TurnCreditTrainerMixin:
 
     def compute_advantages_and_returns(self, data):
         data = super().compute_advantages_and_returns(data)
-        data, records, diagnostics = self._apply_turn_credit(data)
-        self._write_provenance(
-            self.cfg.trainer.turn_credit.get("provenance_path"), records, diagnostics, self.global_step
-        )
+        task86_cfg = self.cfg.get("task86")
+        if task86_cfg is not None:
+            data, diagnostics = self._apply_turn_credit(data)
+            destination = self.cfg.trainer.turn_credit.get("provenance_path")
+            if destination:
+                from terminal_rlsd.task86_turnwise import redacted_turn_provenance
+
+                path = Path(destination)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("a", encoding="utf-8") as handle:
+                    handle.write(
+                        json.dumps(
+                            {
+                                "schema": "task86_turnwise_credit_provenance_v1",
+                                "global_step": int(self.global_step),
+                                "diagnostics": diagnostics,
+                                "episodes": redacted_turn_provenance(
+                                    data.metadata.get("turn_metadata", [])
+                                ),
+                                "turn_credit_records": data.metadata.get("turn_credit_records", []),
+                            },
+                            sort_keys=True,
+                        )
+                        + "\n"
+                    )
+                    handle.flush()
+                    os.fsync(handle.fileno())
+        else:
+            data, records, diagnostics = self._apply_turn_credit(data)
+            self._write_provenance(
+                self.cfg.trainer.turn_credit.get("provenance_path"), records, diagnostics, self.global_step
+            )
         return data
 
 
@@ -954,7 +1460,15 @@ def build_experiment_classes():
                 await self._restore_student_engines()
 
         def _setup_trainer(self):
-            if str(self.cfg.turn_credit.condition) not in ("hindsight", "hierarchical"):
+            task86_cfg = self.cfg.get("task86")
+            if task86_cfg is not None and str(task86_cfg.get("turn_representation_schema", "")) != "task86_sampled_turn_v1":
+                raise RuntimeError("Task86 requires the frozen P2R turnwise training representation")
+            if task86_cfg is not None and str(self.cfg.trainer.algorithm.loss_reduction) != "token_mean":
+                raise RuntimeError(
+                    "Task86 P2R currently preserves the frozen Task159-P1 Actor objective only with token_mean reduction"
+                )
+            condition = str(self.cfg.turn_credit.condition)
+            if task86_cfg is None and condition not in ("hindsight", "hierarchical"):
                 return super()._setup_trainer()
 
             from skyrl_train.entrypoints.main_base import create_ray_wrapped_inference_engines_from_config
@@ -1086,6 +1600,10 @@ def build_experiment_classes():
                     return state
 
                 def training_step(self, experience, global_step, local_step, accumulation_steps):
+                    if self.cfg.get("task86") is not None:
+                        return self._task86_turnwise_training_step(
+                            experience, global_step, local_step, accumulation_steps
+                        )
                     if self._task159_p2_budget() is not None:
                         state = self._task159_p2_optimizer_step_guard()
                         state["training_microbatches"] += 1
@@ -1105,6 +1623,220 @@ def build_experiment_classes():
                         finally:
                             hook.remove()
                     return super().training_step(experience, global_step, local_step, accumulation_steps)
+
+                def _task86_turnwise_training_step(self, experience, global_step, local_step, accumulation_steps):
+                    import torch
+                    from terminal_rlsd.task86_turnwise import (
+                        build_turn_position_receipt,
+                        build_turn_advantage_tensor,
+                        compute_turnwise_actor_objective,
+                        pack_turnwise_examples,
+                        padded_turn_tensor_rows,
+                    )
+
+                    self.model.train()
+                    experience.to_device(torch.cuda.current_device())
+                    metadata = experience.metadata or {}
+                    if metadata.get("turn_representation_schema") != "task86_sampled_turn_v1":
+                        raise RuntimeError("Task86 Actor worker received a non-turnwise Episode batch")
+                    episodes = metadata.get("turn_metadata")
+                    if not isinstance(episodes, list) or len(episodes) != int(experience.sequences.shape[0]):
+                        raise ValueError("Task86 Actor worker lost the original Episode row grouping")
+                    packed = pack_turnwise_examples(
+                        episodes,
+                        pad_token_id=int(self.model.model.config.pad_token_id),
+                    )
+                    if packed["valid_turn_count"] != sum(len(episode["turns"]) for episode in episodes):
+                        raise ValueError("Task86 Actor packer changed the number of sampled TurnRecords")
+                    if packed["padding_row_count"] != 0:
+                        raise RuntimeError("Task86 Actor loss batch must not contain mesh-dispatch-only padding rows")
+                    from terminal_rlsd.task86_turnwise import validate_turn_score_binding
+
+                    for episode in episodes:
+                        for turn in episode["turns"]:
+                            validate_turn_score_binding(
+                                turn,
+                                score_field="old_action_log_probs",
+                            )
+                    device = torch.cuda.current_device()
+                    turn_sequences = torch.tensor(packed["sequences"], dtype=torch.long, device=device)
+                    turn_attention_mask = torch.tensor(
+                        packed["attention_mask"], dtype=torch.long, device=device
+                    )
+                    loss_mask = torch.tensor(packed["loss_mask"], dtype=torch.float32, device=device)
+                    num_actions = int(packed["response_length"])
+                    episode_indices = packed["episode_indices"]
+                    old_rows, old_lengths = padded_turn_tensor_rows(
+                        episodes,
+                        field="old_action_log_probs",
+                    )
+                    if old_lengths != packed["response_lengths"]:
+                        raise ValueError("old-policy log-probability rows do not match sampled Action token lengths")
+                    old_log_probs = torch.tensor(old_rows, dtype=torch.float32, device=device)
+                    advantages = build_turn_advantage_tensor(
+                        episodes,
+                        pad_to=num_actions,
+                        device=device,
+                    )
+                    if old_log_probs.shape != loss_mask.shape or advantages.shape != loss_mask.shape:
+                        raise ValueError("Task86 old-policy, Advantage and Action-mask tensors lost token alignment")
+
+                    terminal_rlsd_cfg = self.cfg.trainer.get("terminal_rlsd", {})
+                    terminal_rlsd_enabled = bool(terminal_rlsd_cfg.get("enabled", False))
+                    teacher_log_probs = None
+                    teacher_forward_time = 0.0
+                    with torch.autocast(dtype=torch.bfloat16, device_type="cuda"):
+                        student_log_probs, output = self.model(
+                            turn_sequences,
+                            num_actions,
+                            attention_mask=turn_attention_mask,
+                            temperature=self.cfg.generator.sampling_params.temperature,
+                            return_output=True,
+                            compute_entropy=True,
+                        )
+                    if student_log_probs.shape != loss_mask.shape:
+                        raise RuntimeError("actual Task86 Student forward returned scores outside the sampled Action target matrix")
+                    position_receipt = build_turn_position_receipt(episodes, packed)
+                    receipt_root = Path(
+                        str(self.cfg.trainer.terminal_rlsd.evidence_dir)
+                    ) / "actor_turn_positions"
+                    receipt_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    rank = (
+                        int(torch.distributed.get_rank())
+                        if torch.distributed.is_available() and torch.distributed.is_initialized()
+                        else 0
+                    )
+                    position_receipt.update(
+                        {
+                            "run_id": str(self.cfg.task86.smoke_budget.run_id)
+                            if self.cfg.task86.get("smoke_budget") is not None
+                            else "task159-p2r-engineering",
+                            "execution_commit": str(self.cfg.task86.execution_commit),
+                            "rank": rank,
+                            "global_step": int(global_step),
+                            "local_step": int(local_step),
+                            "schema": "task86_actor_turn_position_receipt_v1",
+                        }
+                    )
+                    position_path = receipt_root / (
+                        f"rank_{rank:02d}_global_{int(global_step):06d}_local_{int(local_step):06d}.json"
+                    )
+                    with position_path.open("x", encoding="utf-8") as handle:
+                        json.dump(position_receipt, handle, sort_keys=True)
+                        handle.write("\n")
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                        if terminal_rlsd_enabled:
+                            teacher_packed = pack_turnwise_examples(
+                                episodes,
+                                pad_token_id=int(self.model.model.config.pad_token_id),
+                                prompt_field="teacher_prompt_token_ids",
+                            )
+                            if (
+                                teacher_packed["response_ids"] != packed["response_ids"]
+                                or teacher_packed["episode_turn_ranges"] != packed["episode_turn_ranges"]
+                            ):
+                                raise ValueError("Teacher and Student target IDs/turn grouping differ")
+                            teacher_sequences = torch.tensor(
+                                teacher_packed["sequences"], dtype=torch.long, device=device
+                            )
+                            teacher_attention_mask = torch.tensor(
+                                teacher_packed["attention_mask"], dtype=torch.long, device=device
+                            )
+                            teacher_start = time.perf_counter()
+                            with torch.no_grad():
+                                teacher_log_probs = self.model(
+                                    teacher_sequences,
+                                    num_actions,
+                                    attention_mask=teacher_attention_mask,
+                                    temperature=self.cfg.generator.sampling_params.temperature,
+                                    return_output=False,
+                                )
+                            teacher_forward_time = time.perf_counter() - teacher_start
+
+                    reference_log_probs = None
+                    use_kl_loss = bool(self.cfg.trainer.algorithm.use_kl_loss)
+                    if use_kl_loss:
+                        reference_rows, reference_lengths = padded_turn_tensor_rows(
+                            episodes,
+                            field="reference_action_log_probs",
+                        )
+                        if reference_lengths != packed["response_lengths"]:
+                            raise ValueError("Reference scores do not align with sampled Action token lengths")
+                        for episode in episodes:
+                            for turn in episode["turns"]:
+                                validate_turn_score_binding(
+                                    turn,
+                                    score_field="reference_action_log_probs",
+                                )
+                        reference_log_probs = torch.tensor(reference_rows, dtype=torch.float32, device=device)
+
+                    objective = compute_turnwise_actor_objective(
+                        actor_loss_fn=self.actor_loss_fn,
+                        student_log_probs=student_log_probs,
+                        old_log_probs=old_log_probs,
+                        advantages=advantages,
+                        loss_mask=loss_mask,
+                        episode_indices=episode_indices,
+                        episode_count=len(episodes),
+                        teacher_log_probs=teacher_log_probs,
+                        reference_log_probs=reference_log_probs,
+                        terminal_rlsd_enabled=terminal_rlsd_enabled,
+                        rlsd_lambda=float(terminal_rlsd_cfg.get("lambda", 0.5)),
+                        rlsd_clip_range=float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2)),
+                        use_kl_loss=use_kl_loss,
+                        use_kl_estimator_k3=bool(self.cfg.trainer.algorithm.use_kl_estimator_k3),
+                    )
+                    actor_loss = objective["policy_loss"]
+                    kl_loss = objective["kl_loss"]
+                    loss = actor_loss + kl_loss * float(self.cfg.trainer.algorithm.kl_loss_coef)
+                    loss = loss / accumulation_steps
+                    self.strategy.backward(loss, self.model, self.optimizer)
+
+                    grad_norm = None
+                    if (local_step + 1) % accumulation_steps == 0:
+                        grad_norm = self.strategy.optimizer_step(
+                            self.optimizer, self.model, self.scheduler, name="actor"
+                        )
+                        if grad_norm is not None:
+                            grad_norm = grad_norm.detach().cpu().item()
+                    if self.record_memory:
+                        self.save_memory_snapshot(global_step, local_step)
+
+                    from skyrl_train.utils import masked_mean
+                    from skyrl_train.utils.torch_utils import chunked_entropy_from_logits
+
+                    action_logits = output["logits"][:, -num_actions - 1 : -1, :]
+                    entropy_by_token = chunked_entropy_from_logits(action_logits, requires_grad=False)
+                    entropy = masked_mean(entropy_by_token, loss_mask).item()
+                    status = {
+                        "policy_loss": actor_loss.item(),
+                        "policy_lr": self.scheduler.get_last_lr()[0],
+                        "ppo_clip_ratio": objective["clip_ratio"],
+                        "policy_entropy": entropy,
+                        "response_length": float(sum(packed["response_lengths"]) / max(1, len(episodes))),
+                        "task86/episode_count": len(episodes),
+                        "task86/turn_count": len(packed["turn_indices"]),
+                        "task86/action_token_count": int(loss_mask.sum().item()),
+                        "task86/action_targets_only": 1.0,
+                    }
+                    if terminal_rlsd_enabled:
+                        for key, value in objective["rlsd_metrics"].items():
+                            status[f"terminal_rlsd/{key}"] = value
+                        status["terminal_rlsd/missing_oracle_ratio"] = float(
+                            metadata.get("terminal_rlsd_missing_oracle_ratio", 0.0)
+                        )
+                        status["terminal_rlsd/teacher_forward_time"] = teacher_forward_time
+                    if use_kl_loss:
+                        status["policy_kl"] = kl_loss.item()
+                    if grad_norm is not None:
+                        status["raw_grad_norm"] = grad_norm
+                    for key, value in experience.info.items():
+                        if key == "kl":
+                            status[key] = kl_loss.item() if use_kl_loss else 0.0
+                        else:
+                            status[key] = value.mean().item() if isinstance(value, torch.Tensor) else value
+                    return status
 
                 def ppo_train(self, train_data):
                     output = super().ppo_train(train_data)

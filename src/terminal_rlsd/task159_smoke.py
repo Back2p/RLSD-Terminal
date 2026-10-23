@@ -496,16 +496,22 @@ def validate_rlsd_update_signal(train_status: Mapping[str, Any]) -> dict[str, fl
             raise ValueError(f"Task159-P2 live Teacher/RLSD signal is zero: {key}")
         observed[key] = float(value)
     action_ratio = train_status.get("terminal_rlsd/action_token_ratio")
+    action_targets_only = train_status.get("task86/action_targets_only", 0.0)
     if (
         isinstance(action_ratio, bool)
         or not isinstance(action_ratio, (int, float))
         or not math.isfinite(float(action_ratio))
-        or not 0.0 < float(action_ratio) < 1.0
+        or not 0.0 < float(action_ratio) <= 1.0
     ):
-        raise ValueError("Task159-P2 live Action Mask did not include both action and excluded tokens")
+        raise ValueError("Task159 live Action Mask ratio must be in (0, 1]")
+    if isinstance(action_targets_only, bool) or action_targets_only not in (0, 1, 0.0, 1.0):
+        raise ValueError("Task159 Task86 action-target-only marker must be numeric 0/1")
+    if float(action_ratio) == 1.0 and float(action_targets_only) != 1.0:
+        raise ValueError("an all-action target matrix requires the explicit Task86 action_targets_only marker")
     if "policy_update_steps" not in train_status or abs(float(train_status["policy_update_steps"]) - 1.0) > 1e-8:
         raise ValueError("Task159-P2 production Worker did not report exactly one update")
     observed["terminal_rlsd/action_token_ratio"] = float(action_ratio)
+    observed["task86/action_targets_only"] = float(action_targets_only)
     observed["policy_update_steps"] = float(train_status["policy_update_steps"])
     return observed
 
