@@ -58,6 +58,8 @@ def payload() -> dict:
             "reference_mount_present": False, "docker_socket_mount_present": False,
             "cleanup_status": "OWNED_CONTAINER_ABSENT", "uid": 0, "gid": 0,
             "cap_eff_hex": "0x2", "memory_bytes": 2 * 1024**3,
+            "cap_drop_configured": ["ALL"], "cap_add_configured": ["CAP_DAC_OVERRIDE"],
+            "cap_drop_normalized": ["ALL"], "cap_add_normalized": ["DAC_OVERRIDE"],
             "pids_limit": 256, "root_free_before_bytes": 50 * 1024**3,
             "root_free_after_bytes": 49 * 1024**3,
             "initial_snapshot_sha256": h("snapshot"),
@@ -125,8 +127,20 @@ class Task152ReceiptContractTests(unittest.TestCase):
         value["docker"]["reference_mount_present"] = True
         with self.assertRaises(Task152ReceiptError):
             seal_receipt(value)
+
         value = payload()
         value["protocol_reference"]["executed_slots"] = 1
+        with self.assertRaises(Task152ReceiptError):
+            seal_receipt(value)
+
+    def test_capability_prefix_is_normalized_but_extra_capabilities_are_rejected(self):
+        receipt = seal_receipt(payload())
+        checked = validate_receipt(receipt)
+        self.assertEqual(checked["docker"]["cap_add_normalized"], ["DAC_OVERRIDE"])
+
+        value = payload()
+        value["docker"]["cap_add_configured"] = ["CAP_DAC_OVERRIDE", "CAP_SYS_ADMIN"]
+        value["docker"]["cap_add_normalized"] = ["DAC_OVERRIDE", "SYS_ADMIN"]
         with self.assertRaises(Task152ReceiptError):
             seal_receipt(value)
 

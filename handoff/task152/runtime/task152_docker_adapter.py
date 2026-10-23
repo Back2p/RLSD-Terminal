@@ -36,6 +36,18 @@ class Task152DockerError(RuntimeError):
     pass
 
 
+def _normalized_capabilities(value: Any) -> list[str] | None:
+    if not isinstance(value, list) or any(not isinstance(item, str) or not item for item in value):
+        return None
+    normalized = []
+    for item in value:
+        name = item.upper()
+        if name.startswith("CAP_"):
+            name = name[4:]
+        normalized.append(name)
+    return sorted(normalized)
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
@@ -172,7 +184,10 @@ class Task152DockerAdapter:
             raise Task152DockerError("container memory or PID limit differs from contract")
         if host.get("CpuQuota") not in (100000, 0) or host.get("NanoCpus") not in (1000000000, 0):
             raise Task152DockerError("container CPU limit differs from contract")
-        if host.get("CapDrop") != ["ALL"] or host.get("CapAdd") != ["DAC_OVERRIDE"]:
+        cap_drop = host.get("CapDrop")
+        cap_add = host.get("CapAdd")
+        if (_normalized_capabilities(cap_drop) != ["ALL"]
+                or _normalized_capabilities(cap_add) != ["DAC_OVERRIDE"]):
             raise Task152DockerError("container capability contract differs from Task152")
         if host.get("DeviceRequests"):
             raise Task152DockerError("container unexpectedly requests GPU devices")
@@ -211,6 +226,8 @@ class Task152DockerAdapter:
             "privileged": host.get("Privileged"),
             "cap_drop": host.get("CapDrop"),
             "cap_add": host.get("CapAdd"),
+            "cap_drop_normalized": _normalized_capabilities(cap_drop),
+            "cap_add_normalized": _normalized_capabilities(cap_add),
             "gpu_device_requests": len(host.get("DeviceRequests") or []),
             "mounts": sorted(destinations),
             "reference_mount_present": any("reference" in str(item.get("Source", "")).lower()

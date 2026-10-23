@@ -197,27 +197,28 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
     if sys.version_info[:3] != (3, 12, 14):
         raise CanaryError("Task152 server interpreter must be the frozen Python 3.12.14")
     run_root = Path(run_root)
-    if (run_root.name not in {"run-001", "run-002"}
+    if (run_root.name not in {"run-001", "run-002", "run-003"}
             or run_root.parent != TASK152_ROOT
             or run_root.exists() or run_root.is_symlink()):
         raise CanaryError("Task152 engineering run root already exists")
     if TASK152_ROOT.is_symlink():
         raise CanaryError("Task152 dedicated parent path is symlinked")
-    if run_root.name == "run-002":
-        previous = TASK152_ROOT / "run-001"
+    if run_root.name != "run-001":
+        previous_name = f"run-{int(run_root.name[-3:]) - 1:03d}"
+        previous = TASK152_ROOT / previous_name
         failure_path = previous / "TASK152_ENGINEERING_FAILURE.json"
         events_path = previous / "stage0a_runtime/task150_capture/events.jsonl"
         evidence_path = previous / "docker_evidence/verifier_adapter_result.json"
         manifest_path = previous / "stage0a_runtime/task150_capture/capture_manifest.json"
         if (not failure_path.is_file() or not events_path.is_file()
                 or evidence_path.exists() or manifest_path.exists()):
-            raise CanaryError("run-002 requires a prior pre-action failure without Verifier evidence")
+            raise CanaryError("follow-up run requires a prior pre-action failure without Verifier evidence")
         previous_events = [
             json.loads(line) for line in events_path.read_text(encoding="utf-8").splitlines() if line
         ]
         if [row.get("event_type") for row in previous_events] != [
                 "generation_request", "generation_response"]:
-            raise CanaryError("run-002 is forbidden after any prior tool action or Verifier event")
+            raise CanaryError("follow-up run is forbidden after any prior tool action or Verifier event")
     if source_tree_sha256(TASK_SOURCE) != FROZEN_TREE_SHA256:
         raise CanaryError("Task132 Canary source tree identity mismatch")
     if sha256_file(TASK_SOURCE / "tests/test_final_state.py") != FROZEN_TEST_SHA256:
@@ -432,6 +433,10 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
                 "reference_mount_present": adapter.container_facts["reference_mount_present"],
                 "docker_socket_mount_present": adapter.container_facts["docker_socket_mount_present"],
                 "cleanup_status": adapter.cleanup_status,
+                "cap_drop_configured": adapter.container_facts["cap_drop"],
+                "cap_add_configured": adapter.container_facts["cap_add"],
+                "cap_drop_normalized": adapter.container_facts["cap_drop_normalized"],
+                "cap_add_normalized": adapter.container_facts["cap_add_normalized"],
                 "root_free_before_bytes": adapter.docker_root_free_before_bytes,
                 "root_free_after_bytes": adapter.docker_root_free_after_bytes,
                 "initial_snapshot_sha256": adapter.snapshot_sha256,

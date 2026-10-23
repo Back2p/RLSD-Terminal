@@ -33,6 +33,18 @@ def sha256_bytes(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def _normalize_capability_list(value: Any) -> list[str] | None:
+    if not isinstance(value, list) or any(not isinstance(item, str) or not item for item in value):
+        return None
+    normalized = []
+    for item in value:
+        name = item.upper()
+        if name.startswith("CAP_"):
+            name = name[4:]
+        normalized.append(name)
+    return sorted(normalized)
+
+
 def seal_receipt(payload: Mapping[str, Any]) -> dict[str, Any]:
     receipt = dict(payload)
     receipt.pop("receipt_sha256", None)
@@ -139,7 +151,8 @@ def validate_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
         "cuda_visible_devices_empty", "reference_mount_present",
         "docker_socket_mount_present", "cleanup_status", "root_free_before_bytes",
         "root_free_after_bytes", "initial_snapshot_sha256", "uid", "gid",
-        "cap_eff_hex", "memory_bytes", "pids_limit",
+        "cap_eff_hex", "cap_drop_configured", "cap_add_configured",
+        "cap_drop_normalized", "cap_add_normalized", "memory_bytes", "pids_limit",
     }
     if (not isinstance(docker, Mapping) or set(docker) != docker_fields
             or docker.get("image_id") != IMAGE_ID
@@ -154,6 +167,12 @@ def validate_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
             or type(docker.get("uid")) is not int or docker.get("uid") != 0
             or type(docker.get("gid")) is not int or docker.get("gid") != 0
             or docker.get("cap_eff_hex") != "0x2"
+            or _normalize_capability_list(docker.get("cap_drop_configured")) != ["ALL"]
+            or _normalize_capability_list(docker.get("cap_add_configured")) != ["DAC_OVERRIDE"]
+            or docker.get("cap_drop_normalized") != ["ALL"]
+            or docker.get("cap_add_normalized") != ["DAC_OVERRIDE"]
+            or docker.get("cap_drop_normalized") != _normalize_capability_list(docker.get("cap_drop_configured"))
+            or docker.get("cap_add_normalized") != _normalize_capability_list(docker.get("cap_add_configured"))
             or docker.get("memory_bytes") != 2 * 1024**3
             or docker.get("pids_limit") != 256
             or type(docker.get("root_free_before_bytes")) is not int
