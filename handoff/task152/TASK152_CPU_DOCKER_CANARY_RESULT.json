@@ -1,0 +1,83 @@
+{
+  "schema": "TASK152_CPU_DOCKER_CANARY_CLOSEOUT_V1",
+  "status": "REAL_DOCKER_CHAIN_NOT_FULLY_VERIFIED",
+  "scope": {
+    "formal_claim_created": false,
+    "model_loaded": false,
+    "gpu_used": false,
+    "formal_evaluation_started": false,
+    "task151_protocol_slots_executed": 0,
+    "docker_builds": 0,
+    "docker_pulls": 0,
+    "reference_executed": false,
+    "real_model_execution_receipt_schema_implemented": false,
+    "task151_24_slots_executed": 0
+  },
+  "execution_identity": {
+    "branch": "codex/task152-real-agent-canary-20261023",
+    "final_code_commit": "05887c21d198e3f48924f322904147b44f5249de",
+    "last_docker_run_id": "run-003",
+    "last_docker_run_commit": "c936c2411ff96d19480a69a33be1f20f6c170d89",
+    "last_docker_run_matches_final_code": false,
+    "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "image_platform": "linux/amd64",
+    "task_id": "task_000000_f592bd63",
+    "task_role": "ENGINEERING_CANARY_ONLY"
+  },
+  "attempts": [
+    {
+      "run_id": "run-001",
+      "status": "BLOCKED_BEFORE_CONTAINER",
+      "cause": "Task152 dependency tree digest algorithm did not match frozen Task130 identity algorithm",
+      "docker_container_created": false,
+      "action_executed": false,
+      "verifier_invoked": false,
+      "log_sha256": "e6f6e95cd41bfbe75c80d6436fee3710a111ef47d5627a895dd2cd3e929a434b"
+    },
+    {
+      "run_id": "run-002",
+      "status": "BLOCKED_BEFORE_ACTION",
+      "cause": "Docker capability name included CAP_ prefix; identity comparison rejected it before action",
+      "docker_container_created": true,
+      "action_executed": false,
+      "verifier_invoked": false,
+      "owned_container_cleanup": "CONFIRMED_ABSENT",
+      "log_sha256": "386719292531f1ec5c507eb887dc4be2bc3cf1cf04db9e34cd7c2ee3013806e8"
+    },
+    {
+      "run_id": "run-003",
+      "status": "VERIFIER_PREEXECUTION_INVALID",
+      "cause": "PackageNotFoundError: No package metadata was found for pytest",
+      "docker_container_created": true,
+      "synthetic_action_executed": true,
+      "real_docker_observation_recorded": true,
+      "verifier_adapter_invoked": true,
+      "pytest_started": false,
+      "pytest_test_count": 0,
+      "valid_reward": null,
+      "task150_capture_manifest_completed": false,
+      "owned_container_cleanup": "NOT_REVERIFIED_DURING_CLOSEOUT",
+      "log_sha256": "db75af92f54853146ab75a938df885ff53be6f7de5a65cab4a8854c9fc2c0cad"
+    }
+  ],
+  "repair_after_last_docker_run": {
+    "commit": "05887c21d198e3f48924f322904147b44f5249de",
+    "change": "Pass the frozen Task132 PYTHONPATH and related verifier runtime environment to the Docker container",
+    "fixed_server_regression": {
+      "python": "3.12.14",
+      "unittest_modules": 38,
+      "unittest_tests": 515,
+      "unittest_skipped": 1,
+      "unittest_failures": 0,
+      "additional_pytest_passed": 3,
+      "log_sha256": "8605d0f75b8c2272e3aedd56f87567cd420ffb85628b3fb4b060a3f4cbebd942"
+    },
+    "real_docker_retest_performed": false
+  },
+  "interpretation": {
+    "reward": "NOT_OBTAINED",
+    "environment_qualification": "NOT_ATTEMPTED_AS_FORMAL_CLAIM",
+    "canary_result_is_model_evidence": false,
+    "latest_code_has_real_docker_e2e_evidence": false
+  }
+}
