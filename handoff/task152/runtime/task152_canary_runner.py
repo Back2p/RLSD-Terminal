@@ -197,12 +197,27 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
     if sys.version_info[:3] != (3, 12, 14):
         raise CanaryError("Task152 server interpreter must be the frozen Python 3.12.14")
     run_root = Path(run_root)
-    if (run_root.name != "run-001"
+    if (run_root.name not in {"run-001", "run-002"}
             or run_root.parent != TASK152_ROOT
             or run_root.exists() or run_root.is_symlink()):
         raise CanaryError("Task152 engineering run root already exists")
     if TASK152_ROOT.is_symlink():
         raise CanaryError("Task152 dedicated parent path is symlinked")
+    if run_root.name == "run-002":
+        previous = TASK152_ROOT / "run-001"
+        failure_path = previous / "TASK152_ENGINEERING_FAILURE.json"
+        events_path = previous / "stage0a_runtime/task150_capture/events.jsonl"
+        evidence_path = previous / "docker_evidence/verifier_adapter_result.json"
+        manifest_path = previous / "stage0a_runtime/task150_capture/capture_manifest.json"
+        if (not failure_path.is_file() or not events_path.is_file()
+                or evidence_path.exists() or manifest_path.exists()):
+            raise CanaryError("run-002 requires a prior pre-action failure without Verifier evidence")
+        previous_events = [
+            json.loads(line) for line in events_path.read_text(encoding="utf-8").splitlines() if line
+        ]
+        if [row.get("event_type") for row in previous_events] != [
+                "generation_request", "generation_response"]:
+            raise CanaryError("run-002 is forbidden after any prior tool action or Verifier event")
     if source_tree_sha256(TASK_SOURCE) != FROZEN_TREE_SHA256:
         raise CanaryError("Task132 Canary source tree identity mismatch")
     if sha256_file(TASK_SOURCE / "tests/test_final_state.py") != FROZEN_TEST_SHA256:
@@ -474,19 +489,24 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
                 adapter.close()
             except Exception:
                 pass
-        # The traceback stays on the controlled server; only a digest and type
-        # are emitted into the private run directory if the canary fails.
+        # Raw traceback is retained only in this mode-restricted server run
+        # directory; public receipts contain hashes and sanitized status only.
         raw_tb = traceback.format_exc().encode("utf-8")
         failure = {
             "schema": "TASK152_ENGINEERING_FAILURE_V1",
             "status": "ENGINEERING_CANARY_FAILED",
             "run_id": run_id,
             "exception_type": type(exc).__name__,
+            "reason": str(exc),
             "traceback_sha256": sha256_bytes(raw_tb),
         }
         failure_path = run_root / "TASK152_ENGINEERING_FAILURE.json"
         if not failure_path.exists():
             _write_json_exclusive(failure_path, failure)
+        traceback_path = run_root / "TASK152_PRIVATE_TRACEBACK.json"
+        if not traceback_path.exists():
+            _write_json_exclusive(traceback_path, {"traceback": raw_tb.decode("utf-8", errors="replace")})
+            traceback_path.chmod(0o600)
         raise
 
 

@@ -222,6 +222,34 @@ class Task152DockerAdapter:
             "cuda_visible_devices_empty": "CUDA_VISIBLE_DEVICES=" in env,
         }
 
+    def _inspect_owned_container_state(self) -> dict[str, Any] | None:
+        result = self._run([self.docker_cli, "container", "inspect", self.container_name], timeout=10.0)
+        if result.returncode != 0:
+            # A failed inspect is not automatically treated as absence: confirm
+            # through a name-filtered Docker listing, which also fails closed if
+            # the daemon is unavailable. The filter is restricted to this
+            # Task152-owned exact container name.
+            listing = self._require_ok([
+                self.docker_cli, "container", "ls", "--all", "--quiet",
+                "--filter", f"name=^{self.container_name}$",
+            ], timeout=10.0)
+            if listing.stdout.strip():
+                raise Task152DockerError("owned container appears in Docker listing but inspect failed")
+            return None
+        try:
+            rows = json.loads(result.stdout)
+            if len(rows) != 1:
+                raise ValueError("unexpected inspect row count")
+            row = rows[0]
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise Task152DockerError("owned-container cleanup inspection is malformed") from exc
+        labels = row.get("Config", {}).get("Labels", {})
+        if (labels.get("org.rlsd.task152") != "engineering-canary"
+                or labels.get("org.rlsd.task152.run_id") != self.run_id
+                or row.get("Name", "").lstrip("/") != self.container_name):
+            raise Task152DockerError("refusing to manage a container without exact Task152 ownership")
+        return row
+
     def reset(self) -> str:
         if self.active or self.closed:
             raise Task152DockerError("Task152 Docker adapter is single-use")
@@ -408,25 +436,25 @@ class Task152DockerAdapter:
     def close(self) -> None:
         if self.closed:
             return
-        status = self._run([self.docker_cli, "container", "inspect", self.container_name], timeout=10.0)
-        if status.returncode == 0:
-            try:
-                rows = json.loads(status.stdout)
-                labels = rows[0].get("Config", {}).get("Labels", {})
-            except (json.JSONDecodeError, IndexError, AttributeError) as exc:
-                raise Task152DockerError("owned-container cleanup inspection is malformed") from exc
-            if (labels.get("org.rlsd.task152") != "engineering-canary"
-                    or labels.get("org.rlsd.task152.run_id") != self.run_id):
-                raise Task152DockerError("refusing to stop a container without Task152 ownership labels")
-            stopped = self._run([self.docker_cli, "stop", "--time", "3", self.container_name], timeout=15.0)
-            if stopped.returncode != 0:
-                remaining = self._run([self.docker_cli, "container", "inspect", self.container_name], timeout=10.0)
-                if remaining.returncode == 0:
-                    removed = self._run([self.docker_cli, "rm", "--force", self.container_name], timeout=15.0)
-                    if removed.returncode != 0:
-                        raise Task152DockerError("could not remove Task152-owned disposable container")
-        final = self._run([self.docker_cli, "container", "inspect", self.container_name], timeout=10.0)
-        if final.returncode == 0:
+        state = self._inspect_owned_container_state()
+        if state is not None and state.get("State", {}).get("Running") is True:
+            self._run([self.docker_cli, "stop", "--time", "3", self.container_name], timeout=15.0)
+
+        # Docker's --rm removal can briefly lag behind a successful `stop`.
+        # Wait for that bounded race before explicitly removing the container;
+        # any explicit removal is preceded by exact-name and ownership-label
+        # verification above.
+        deadline = time.monotonic() + 2.0
+        while True:
+            state = self._inspect_owned_container_state()
+            if state is None or time.monotonic() >= deadline:
+                break
+            time.sleep(0.1)
+        if state is not None:
+            removed = self._run([self.docker_cli, "rm", "--force", self.container_name], timeout=15.0)
+            if removed.returncode != 0 and self._inspect_owned_container_state() is not None:
+                raise Task152DockerError("could not remove Task152-owned disposable container")
+        if self._inspect_owned_container_state() is not None:
             raise Task152DockerError("Task152-owned container remains after close")
         self.cleanup_status = "OWNED_CONTAINER_ABSENT"
         self.active = False
