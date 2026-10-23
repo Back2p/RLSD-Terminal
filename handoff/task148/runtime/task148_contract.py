@@ -24,6 +24,47 @@ TASKS = {
     139: "task_000000_8113449f",
 }
 
+# Task144's frozen semantic policy and static access evidence intentionally
+# describe different layers.  The policy names the role/operation relevant to
+# reward semantics; the evidence names the source-level Python access.  Keep
+# this crosswalk explicit and closed: new vocabulary must be reviewed rather
+# than silently treated as equivalent.
+_EVIDENCE_ROLES_BY_POLICY_ROLE = {
+    "TASK_OUTPUT": frozenset({"TASK_OUTPUT", "TASK_OUTPUT_FILE", "TASK_OUTPUT_DIRECTORY"}),
+    "PREEXISTING_INPUT_MODIFIED_BY_REFERENCE": frozenset({
+        "PREEXISTING_INPUT_MODIFIED_BY_REFERENCE",
+    }),
+    "PREEXISTING_INPUT_DIRECTORY_ENUMERATION": frozenset({
+        "PREEXISTING_INPUT_DIRECTORY",
+        "PREEXISTING_INPUT_DIRECTORY_ENUMERATION",
+    }),
+}
+_EVIDENCE_OPERATIONS_BY_POLICY_OPERATION = {
+    "stat": frozenset({"stat", "os.stat"}),
+    "open": frozenset({"open", "open-read"}),
+    "read_bytes": frozenset({
+        "read_bytes",
+        "read_bytes over frozen insertion-ordered truth map",
+    }),
+}
+
+
+def _policy_role_matches_evidence(policy_role: Any, evidence_role: Any) -> bool:
+    if not isinstance(policy_role, str) or not isinstance(evidence_role, str):
+        return False
+    return evidence_role in _EVIDENCE_ROLES_BY_POLICY_ROLE.get(
+        policy_role, frozenset({policy_role})
+    )
+
+
+def _policy_operation_matches_evidence(policy_operation: Any,
+                                       evidence_operation: Any) -> bool:
+    if not isinstance(policy_operation, str) or not isinstance(evidence_operation, str):
+        return False
+    return evidence_operation in _EVIDENCE_OPERATIONS_BY_POLICY_OPERATION.get(
+        policy_operation, frozenset({policy_operation})
+    )
+
 
 class Task148ContractError(ValueError):
     pass
@@ -176,7 +217,8 @@ def _source_failure_matches(case: Mapping[str, Any], record: Mapping[str, Any],
         return False
     matching_sites = [site for site in sites if isinstance(site, Mapping)
                       and site.get("path_sha256") == failure.get("path_sha256")
-                      and site.get("role") == failure.get("path_role")]
+                      and _policy_role_matches_evidence(
+                          failure.get("path_role"), site.get("role"))]
     if failure.get("exception_type") == "AssertionError":
         if not matching_sites or failure.get("path_role") not in {
                 "TASK_OUTPUT", "TASK_OUTPUT_FILE", "TASK_OUTPUT_DIRECTORY",
@@ -200,7 +242,8 @@ def _source_failure_matches(case: Mapping[str, Any], record: Mapping[str, Any],
     if failure.get("exception_type") == "FileNotFoundError":
         matching_sites = [site for site in matching_sites
                           if site.get("line") == line
-                          and site.get("operation") == failure.get("operation")]
+                          and _policy_operation_matches_evidence(
+                              failure.get("operation"), site.get("operation"))]
         if len(matching_sites) != 1 or failure.get("path_role") != "TASK_OUTPUT":
             return False
         site = matching_sites[0]
@@ -210,7 +253,8 @@ def _source_failure_matches(case: Mapping[str, Any], record: Mapping[str, Any],
             return False
         actual_path = record.get("exception_path_sha256")
         return (
-            site.get("operation") == failure.get("operation")
+            _policy_operation_matches_evidence(
+                failure.get("operation"), site.get("operation"))
             and actual_path == failure.get("path_sha256")
             and junit_failure.get("target_path_sha256") == failure.get("path_sha256")
         )

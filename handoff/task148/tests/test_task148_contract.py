@@ -21,7 +21,11 @@ def sha(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def make_case(source: str, *, failure_kind: str = "AssertionError"):
+def make_case(source: str, *, failure_kind: str = "AssertionError",
+              failure_path_role: str = "TASK_OUTPUT",
+              evidence_role: str | None = None,
+              failure_operation: str | None = None,
+              evidence_operation: str | None = None):
     temp = tempfile.TemporaryDirectory(prefix="task148-contract-")
     source_path = Path(temp.name) / "test_final_state.py"
     source_path.write_text(source, encoding="utf-8")
@@ -38,10 +42,11 @@ def make_case(source: str, *, failure_kind: str = "AssertionError"):
         failure = {
             "exception_type": "AssertionError", "line": line,
             "assertion_source_sha256": sha(assertion), "path_sha256": path_sha,
-            "path_role": "TASK_OUTPUT",
+            "path_role": failure_path_role,
         }
         access_site = {"line": line - 1, "operation": "exists",
-                       "path_sha256": path_sha, "role": "TASK_OUTPUT"}
+                       "path_sha256": path_sha,
+                       "role": evidence_role or "TASK_OUTPUT"}
         exception_type = "AssertionError"
         exception_path_sha = None
         failure_xml = '<failure type="AssertionError" message="assert False">assert False</failure>'
@@ -52,10 +57,13 @@ def make_case(source: str, *, failure_kind: str = "AssertionError"):
         failure = {
             "exception_type": "FileNotFoundError", "line": line,
             "site_sha256": sha(source_line), "path_sha256": path_sha,
-            "path_role": "TASK_OUTPUT", "operation": "read_text",
+            "path_role": failure_path_role,
+            "operation": failure_operation or "read_text",
         }
-        access_site = {"line": line, "operation": "read_text",
-                       "path_sha256": path_sha, "role": "TASK_OUTPUT"}
+        access_site = {"line": line,
+                       "operation": evidence_operation or failure_operation or "read_text",
+                       "path_sha256": path_sha,
+                       "role": evidence_role or "TASK_OUTPUT"}
         exception_type = "FileNotFoundError"
         exception_path_sha = path_sha
         failure_xml = ('<failure type="FileNotFoundError" '
@@ -273,6 +281,109 @@ class Task148ContractTests(unittest.TestCase):
         self.assertEqual(rejected["status"], "INVALID")
         self.assertEqual(rejected_site["status"], "INVALID")
         self.assertEqual(path_sha, policy["verifier"]["cases"][0]["expected_failure"]["path_sha256"])
+
+    def test_task144_policy_vocabulary_matches_only_declared_static_evidence_aliases(self):
+        # Semantic policy names the task output; static evidence may refine it
+        # to a file/directory and may use a source-operation label.
+        temp, policy, evidence, source, xml, stdout, calls, _ = make_case(
+            "from pathlib import Path\n\n"
+            "def test_sample():\n"
+            "    assert not Path('/home/user/result.txt').exists()\n",
+            evidence_role="TASK_OUTPUT_FILE",
+        )
+        with temp:
+            accepted_role = contract.classify_result(
+                policy=policy, evidence=evidence, junit_xml=xml, stdout=stdout,
+                returncode=1, phase="pristine", call_report_jsonl=calls,
+                source_path=source,
+            )
+        self.assertEqual((accepted_role["status"], accepted_role["reward"]),
+                         ("VALID_NEGATIVE", "0"))
+
+        for policy_operation, source_operation in (
+            ("stat", "os.stat"),
+            ("open", "open-read"),
+            ("read_bytes", "read_bytes over frozen insertion-ordered truth map"),
+        ):
+            temp, policy, evidence, source, xml, stdout, calls, _ = make_case(
+                "from pathlib import Path\n\n"
+                "def test_sample():\n"
+                "    Path('/home/user/result.txt').read_text()\n",
+                failure_kind="FileNotFoundError",
+                failure_operation=policy_operation,
+                evidence_operation=source_operation,
+            )
+            with temp:
+                accepted = contract.classify_result(
+                    policy=policy, evidence=evidence, junit_xml=xml, stdout=stdout,
+                    returncode=1, phase="pristine", call_report_jsonl=calls,
+                    source_path=source,
+                )
+            self.assertEqual((accepted["status"], accepted["reward"]),
+                             ("VALID_NEGATIVE", "0"),
+                             (policy_operation, source_operation))
+
+        temp, policy, evidence, source, xml, stdout, calls, _ = make_case(
+            "from pathlib import Path\n\n"
+            "def test_sample():\n"
+            "    Path('/home/user/result.txt').read_text()\n",
+            failure_kind="FileNotFoundError",
+            failure_operation="stat",
+            evidence_operation="open-read",
+        )
+        with temp:
+            rejected_operation = contract.classify_result(
+                policy=policy, evidence=evidence, junit_xml=xml, stdout=stdout,
+                returncode=1, phase="pristine", call_report_jsonl=calls,
+                source_path=source,
+            )
+            altered = evidence["verifier_access_evidence"][0]["sites"][0]
+            altered["role"] = "PREEXISTING_INPUT"
+            rejected_role = contract.classify_result(
+                policy=policy, evidence=evidence, junit_xml=xml, stdout=stdout,
+                returncode=1, phase="pristine", call_report_jsonl=calls,
+                source_path=source,
+            )
+        self.assertEqual(rejected_operation["status"], "INVALID")
+        self.assertEqual(rejected_role["status"], "INVALID")
+
+    def test_index139_directory_enumeration_role_alias_is_exact_and_branch_bound(self):
+        temp, policy, evidence, source, xml, stdout, calls, _ = make_case(
+            "from pathlib import Path\n\n"
+            "def test_sample():\n"
+            "    assert not Path('/home/user/result.txt').exists()\n",
+            failure_path_role="PREEXISTING_INPUT_DIRECTORY_ENUMERATION",
+            evidence_role="PREEXISTING_INPUT_DIRECTORY",
+        )
+        case = policy["verifier"]["cases"][0]
+        case["pristine_expected"] = "CONDITIONAL"
+        case["condition"] = {
+            "id": "PRISTINE_DIRECTORY_CONTAINS_ONLY_FROZEN_INPUT_CSV",
+            "invalid_if_unexpected_csv_present": True,
+            "only_allowed_task_negative_site": case["expected_failure"]["line"],
+        }
+        path_state = {
+            "status": "PASS",
+            "directory_state": "PRESENT_WITHOUT_REFERENCE_ARTIFACTS",
+            "source_input_present": True,
+            "declared_output_absent": True,
+            "unexpected_csv_present": False,
+        }
+        with temp:
+            accepted = contract.classify_result(
+                policy=policy, evidence=evidence, junit_xml=xml, stdout=stdout,
+                returncode=1, phase="pristine", call_report_jsonl=calls,
+                source_path=source, directory_state="PRESENT_WITHOUT_REFERENCE_ARTIFACTS",
+                path_state=path_state,
+            )
+            rejected = contract.classify_result(
+                policy=policy, evidence=evidence, junit_xml=xml, stdout=stdout,
+                returncode=1, phase="pristine", call_report_jsonl=calls,
+                source_path=source, directory_state="ABSENT", path_state=path_state,
+            )
+        self.assertEqual((accepted["status"], accepted["reward"]),
+                         ("VALID_NEGATIVE", "0"))
+        self.assertEqual(rejected["status"], "INVALID")
 
     def test_unexpected_call_site_and_result_count_are_rejected(self):
         temp, policy, evidence, source, xml, stdout, calls, _ = make_case(
