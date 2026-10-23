@@ -30,6 +30,14 @@ FROZEN_ACTION = "printf 'task152-engineering-canary-ok\\n'"
 MIN_DOCKER_FREE_BYTES = 40 * 1024**3
 WARN_DOCKER_FREE_BYTES = 44 * 1024**3
 MAX_DOCKER_GROWTH_BYTES = int(2.25 * 1024**3)
+FROZEN_VERIFIER_CONTAINER_ENV = (
+    "CUDA_VISIBLE_DEVICES=",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "PYTHONPATH=/task132-deps",
+    "PYTHONNOUSERSITE=1",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+    "NO_COLOR=1",
+)
 
 
 class Task152DockerError(RuntimeError):
@@ -46,6 +54,16 @@ def _normalized_capabilities(value: Any) -> list[str] | None:
             name = name[4:]
         normalized.append(name)
     return sorted(normalized)
+
+
+def _validate_verifier_container_env(env: Any) -> None:
+    if not isinstance(env, list) or any(not isinstance(item, str) for item in env):
+        raise Task152DockerError("container environment inventory is malformed")
+    for expected in FROZEN_VERIFIER_CONTAINER_ENV:
+        key = expected.split("=", 1)[0]
+        observed = [item for item in env if item.split("=", 1)[0] == key]
+        if observed != [expected]:
+            raise Task152DockerError("container verifier runtime environment differs from Task132")
 
 
 def sha256_file(path: Path) -> str:
@@ -210,8 +228,7 @@ class Task152DockerAdapter:
             if item.get("Destination") in {"/evidence", "/logs"} and item.get("RW") is not True:
                 raise Task152DockerError("evidence/log output mount is not writable")
         env = row.get("Config", {}).get("Env", [])
-        if "CUDA_VISIBLE_DEVICES=" not in env:
-            raise Task152DockerError("CUDA visibility is not explicitly disabled")
+        _validate_verifier_container_env(env)
         if row.get("HostConfig", {}).get("AutoRemove") is not True:
             raise Task152DockerError("Task152 container is not configured for owned auto-removal")
         return {
@@ -306,8 +323,7 @@ class Task152DockerAdapter:
             "--cpus=1", "--memory=2g", "--pids-limit=256", "--network", "none",
             "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE",
             "--security-opt=no-new-privileges",
-            "--env", "CUDA_VISIBLE_DEVICES=",
-            "--env", "PYTHONDONTWRITEBYTECODE=1",
+            *[argument for value in FROZEN_VERIFIER_CONTAINER_ENV for argument in ("--env", value)],
             "--mount", f"type=bind,src={self.runtime_path.resolve()},dst=/task132,readonly",
             "--mount", f"type=bind,src={self.dependencies_path.resolve()},dst=/task132-deps,readonly",
             "--mount", f"type=bind,src={self.evidence_path.resolve()},dst=/evidence",
