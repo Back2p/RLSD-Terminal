@@ -2993,7 +2993,7 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
         image = verify_task139_reused_image(config, build)
     else:
         build = build_image(config, attempt_root, commit)
-        image = verify_image(config, build)
+        image = _verify_preflight_image(config, build)
     image_identity_probe = None
     if RUN_NAMESPACE in {"TASK148", "TASK149"}:
         image_identity_probe = probe_image_default_identity(
