@@ -13,13 +13,16 @@ from __future__ import annotations
 import argparse
 import asyncio
 import copy
+import hashlib
 import json
+import importlib.util
 import math
 import os
 from pathlib import Path
+import subprocess
+import sys
 from typing import Any, Mapping, Sequence
 from uuid import uuid4
-
 
 def _ids(value: Any) -> list[int]:
     if hasattr(value, "detach"):
@@ -65,78 +68,178 @@ def _critic_prompt(prompt: list[dict[str, str]], turns: list[dict[str, Any]], re
     ]
 
 
-def make_instrumented_generator(base_cls):
+def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | None = None):
     """Subclass the pinned generator without editing the upstream checkout."""
 
     class InstrumentedGenerator(base_cls):
-        def __init__(self, *args, condition: str, seed: int, lifecycle_manager=None, **kwargs):
+        def __init__(
+            self,
+            *args,
+            condition: str,
+            seed: int,
+            lifecycle_manager=None,
+            task86_config: Mapping[str, Any] | None = None,
+            **kwargs,
+        ):
             super().__init__(*args, **kwargs)
             self.turn_credit_condition = condition
             self.turn_credit_seed = int(seed)
             self.lifecycle_manager = lifecycle_manager
+            self.task86_config = dict(task86_config or {})
 
-        async def agent_loop(self, prompt, env_class, env_extras, max_tokens, max_input_length, sampling_params=None):
+        async def agent_loop(
+            self,
+            prompt,
+            env_class,
+            env_extras,
+            max_tokens,
+            max_input_length,
+            sampling_params=None,
+            sample_index: int = 0,
+        ):
             import skyrl_gym
             from skyrl_train.inference_engines.base import InferenceEngineInput
 
-            env_extras["max_turns"] = self.max_turns
+            working_extras = copy.deepcopy(dict(env_extras))
+            extra_info = working_extras.get("extra_info") or {}
+            task_id = str(extra_info.get("task_id") or Path(str(extra_info.get("task_dir", "unknown"))).name)
+            schedule_update = extra_info.get("schedule_update")
+            rollout_seed = None
+            rollout_slot = None
+            rollout_sampling_seeds: list[int] = []
+            if self.task86_config:
+                from terminal_rlsd.task86_wiring import (
+                    TASK86_ENV_ID,
+                    assert_task86_prompt,
+                    paired_rollout_seed,
+                    prepare_task86_env_extras,
+                    register_task86_environment,
+                )
+                from skyrl_gym.envs import register
+                from skyrl_gym.envs.registration import registry
+
+                if env_class != TASK86_ENV_ID:
+                    raise ValueError(f"Task86 rollout received an unexpected environment class: {env_class}")
+                # Register in the exact process that will call skyrl_gym.make.
+                # The driver/Ray experiment task also registers this adapter,
+                # but generator placement can differ across SkyRL versions.
+                register_task86_environment(registry=registry, register=register)
+                if type(schedule_update) is not int or schedule_update < 1:
+                    raise ValueError("Task86 rollout requires frozen schedule_update metadata")
+                from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
+
+                system_sha256 = hashlib.sha256(ENDLESS_SYSTEM_MESSAGE.encode("utf-8")).hexdigest()
+                if system_sha256 != self.task86_config["system_message_sha256"]:
+                    raise RuntimeError("Task86 TermiGen system message differs from the frozen config identity")
+                assert_task86_prompt(
+                    prompt,
+                    str(extra_info.get("task_instruction", "")),
+                    ENDLESS_SYSTEM_MESSAGE,
+                )
+                working_extras, rollout_seed = prepare_task86_env_extras(
+                    working_extras,
+                    runtime_root=self.task86_config["runtime_root"],
+                    seed=self.turn_credit_seed,
+                    sample_index=sample_index,
+                    max_turns=int(self.max_turns),
+                )
+                extra_info = working_extras["extra_info"]
+                rollout_slot = int(extra_info["rollout_slot"])
+                from skyrl_train.inference_engines.utils import get_sampling_params_for_backend
+
+                base_sampling_params = (
+                    get_sampling_params_for_backend(self.generator_cfg.backend, self.generator_cfg.sampling_params)
+                    if sampling_params is None
+                    else dict(sampling_params)
+                )
+            else:
+                working_extras["max_turns"] = self.max_turns
+                base_sampling_params = sampling_params
             env_config = self.skyrl_gym_cfg.get(env_class, {})
-            env = skyrl_gym.make(env_class, env_config=env_config, extras=env_extras)
+            env = skyrl_gym.make(env_class, env_config=env_config, extras=working_extras)
             trajectory_id = uuid4().hex
             done = False
             chat_history = copy.deepcopy(prompt)
             chat_end_index = len(chat_history)
-            chat_history, _ = env.init(chat_history)
-            input_ids = self.tokenizer.apply_chat_template(
-                chat_history,
-                add_generation_prompt=not self.use_conversation_multi_turn,
-                tokenize=True,
-            )
-            initial_prompt_length = len(input_ids)
+            input_ids = []
+            initial_prompt_length = 0
             turn_records: list[dict[str, Any]] = []
             stop_reason = "stop"
             reward = 0.0
-
-            while not done:
-                if self.use_conversation_multi_turn:
-                    engine_input = InferenceEngineInput(
-                        prompts=[chat_history], trajectory_ids=[trajectory_id], sampling_params=sampling_params
-                    )
-                else:
-                    engine_input = InferenceEngineInput(
-                        prompt_token_ids=[input_ids], trajectory_ids=[trajectory_id], sampling_params=sampling_params
-                    )
-                engine_output = await self.inference_engine_client.generate(engine_input)
-                generated_action = engine_output["responses"][0]
-                stop_reason = engine_output["stop_reasons"][0]
-                if self.env_executor is not None:
-                    loop = asyncio.get_running_loop()
-                    env_step_output = await loop.run_in_executor(self.env_executor, env.step, generated_action)
-                else:
-                    env_step_output = env.step(generated_action)
-                new_obs = env_step_output["observations"]
-                reward = float(env_step_output["reward"])
-                done = bool(env_step_output["done"])
-                output = env_step_output.get("postprocessed_action") or generated_action
-                turn_records.append(
-                    {
-                        "generated_action": str(generated_action),
-                        "environment_action": None if output == generated_action else str(output),
-                        "observations": [dict(message) for message in new_obs],
-                    }
+            try:
+                chat_history, _ = env.init(chat_history)
+                input_ids = self.tokenizer.apply_chat_template(
+                    chat_history,
+                    add_generation_prompt=not self.use_conversation_multi_turn,
+                    tokenize=True,
                 )
+                initial_prompt_length = len(input_ids)
 
-                if self.use_conversation_multi_turn:
-                    chat_history, chat_end_index, _, input_ids = self._update_engine_input_chat_history(
-                        chat_history, chat_end_index, [], input_ids, output, new_obs
+                while not done and (
+                    not self.task86_config or len(turn_records) < int(self.max_turns)
+                ):
+                    request_params = base_sampling_params
+                    if self.task86_config:
+                        from terminal_rlsd.task86_wiring import paired_rollout_seed
+
+                        request_params = dict(base_sampling_params)
+                        request_seed = paired_rollout_seed(
+                            self.turn_credit_seed,
+                            task_id,
+                            int(schedule_update),
+                            sample_index,
+                            len(turn_records),
+                        )
+                        request_params["seed"] = request_seed
+                        rollout_sampling_seeds.append(request_seed)
+                    if self.use_conversation_multi_turn:
+                        engine_input = InferenceEngineInput(
+                            prompts=[chat_history],
+                            trajectory_ids=[trajectory_id],
+                            sampling_params=request_params,
+                        )
+                    else:
+                        engine_input = InferenceEngineInput(
+                            prompt_token_ids=[input_ids],
+                            trajectory_ids=[trajectory_id],
+                            sampling_params=request_params,
+                        )
+                    engine_output = await self.inference_engine_client.generate(engine_input)
+                    generated_action = engine_output["responses"][0]
+                    stop_reason = engine_output["stop_reasons"][0]
+                    if self.env_executor is not None:
+                        loop = asyncio.get_running_loop()
+                        env_step_output = await loop.run_in_executor(self.env_executor, env.step, generated_action)
+                    else:
+                        env_step_output = env.step(generated_action)
+                    new_obs = env_step_output["observations"]
+                    reward = float(env_step_output["reward"])
+                    done = bool(env_step_output["done"])
+                    output = env_step_output.get("postprocessed_action") or generated_action
+                    turn_records.append(
+                        {
+                            "turn_index": len(turn_records),
+                            "sampling_seed": rollout_sampling_seeds[-1] if rollout_sampling_seeds else None,
+                            "generated_action": str(generated_action),
+                            "environment_action": None if output == generated_action else str(output),
+                            "observations": [dict(message) for message in new_obs],
+                        }
                     )
-                else:
-                    _, input_ids = self._update_engine_input_token_ids(output, new_obs, [], input_ids)
-                if len(input_ids) > max_input_length:
-                    stop_reason = "length"
-                    break
 
-            env.close()
+                    if self.use_conversation_multi_turn:
+                        chat_history, chat_end_index, _, input_ids = self._update_engine_input_chat_history(
+                            chat_history, chat_end_index, [], input_ids, output, new_obs
+                        )
+                    else:
+                        _, input_ids = self._update_engine_input_token_ids(output, new_obs, [], input_ids)
+                    if len(input_ids) > max_input_length:
+                        stop_reason = "length"
+                        break
+                if self.task86_config and not done and hasattr(env, "finalize"):
+                    reward, _ = env.finalize()
+                    done = True
+            finally:
+                env.close()
             prompt_ids = _ids(input_ids[:initial_prompt_length])
             if self.custom_chat_template and self.use_conversation_multi_turn:
                 response_encodings = self.tokenizer.apply_chat_template(
@@ -163,14 +266,19 @@ def make_instrumented_generator(base_cls):
             if not turn_records:
                 raise RuntimeError("real rollout produced no environment turns")
 
-            extra_info = env_extras.get("extra_info") or {}
+            extra_info = working_extras.get("extra_info") or {}
             task_id = str(extra_info.get("task_id") or Path(str(extra_info.get("task_dir", "unknown"))).name)
-            group_id = str(env_extras.get("turn_credit_group_id") or extra_info.get("turn_credit_group_id") or task_id)
+            group_id = str(working_extras.get("turn_credit_group_id") or extra_info.get("turn_credit_group_id") or task_id)
             row: dict[str, Any] = {
                 "task_id": task_id,
                 "rollout_id": trajectory_id,
                 "group_id": group_id,
                 "seed": self.turn_credit_seed,
+                "schedule_update": schedule_update,
+                "sample_index": sample_index if self.task86_config else None,
+                "rollout_slot": rollout_slot,
+                "effective_seed": rollout_seed,
+                "rollout_sampling_seeds": rollout_sampling_seeds,
                 "condition": self.turn_credit_condition,
                 "reward": float(reward),
                 "response_ids": response_ids,
@@ -194,6 +302,28 @@ def make_instrumented_generator(base_cls):
             sampling_params = input_batch.get("sampling_params")
             max_tokens = self.generator_cfg.sampling_params.max_generate_length
             max_input_length = self.generator_cfg.max_input_length
+            if not (len(prompts) == len(env_classes) == len(env_extras)):
+                raise ValueError("SkyRL generator input fields have different batch lengths")
+            sample_indices = [0] * len(prompts)
+            if self.task86_config:
+                from terminal_rlsd.task86_wiring import TASK86_ENV_ID, task86_sample_indices
+
+                if any(env_class != TASK86_ENV_ID for env_class in env_classes):
+                    raise ValueError("Task86 batch contains an unexpected environment class")
+                updates = {
+                    int((extra.get("extra_info") or {}).get("schedule_update", 0))
+                    for extra in env_extras
+                }
+                if len(updates) != 1:
+                    raise ValueError("Task86 generator batch mixes schedule updates")
+                update = next(iter(updates))
+                expected_ids = self.task86_config["ordered_task_ids_by_update"].get(str(update))
+                sample_indices = task86_sample_indices(
+                    env_extras,
+                    expected_per_prompt=int(self.task86_config["rollouts_per_prompt"]),
+                    expected_update=update,
+                    expected_task_ids=expected_ids,
+                )
             tasks = [
                 self.agent_loop(
                     prompt,
@@ -202,8 +332,11 @@ def make_instrumented_generator(base_cls):
                     max_tokens,
                     max_input_length,
                     sampling_params=sampling_params,
+                    sample_index=sample_index,
                 )
-                for prompt, env_class, env_extra in zip(prompts, env_classes, env_extras)
+                for prompt, env_class, env_extra, sample_index in zip(
+                    prompts, env_classes, env_extras, sample_indices
+                )
             ]
             rows = await asyncio.gather(*tasks)
             if self.turn_credit_condition in ("hindsight", "hierarchical"):
@@ -418,6 +551,14 @@ class TurnCreditTrainerMixin:
                 "critic_score_range_mean": sum(score_ranges) / max(1, len(score_ranges)),
                 "critic_invalid_ratio": sum(not bool(row.get("critic_valid")) for row in metadata) / max(1, len(metadata)),
             }
+            maximum_invalid_ratio = float(self.cfg.turn_credit.get("max_critic_invalid_ratio", 0.05))
+            if not 0.0 <= maximum_invalid_ratio < 1.0:
+                raise ValueError("max_critic_invalid_ratio must be in [0, 1)")
+            if diagnostics["critic_invalid_ratio"] > maximum_invalid_ratio:
+                raise RuntimeError(
+                    "Critic fallback ratio exceeds the frozen Task159 limit: "
+                    f"{diagnostics['critic_invalid_ratio']:.6f} > {maximum_invalid_ratio:.6f}"
+                )
             if condition == "hierarchical":
                 diagnostics.update(
                     {
@@ -591,6 +732,16 @@ def build_experiment_classes():
 
             old_engines = self._student_engines
             old_pg = self._student_pg
+            maximum_rows = int(self.cfg.turn_credit.get("critic_max_trajectory_requests", 80))
+            rows_used = int(getattr(self, "_critic_trajectory_requests", 0))
+            if maximum_rows < 1 or rows_used + len(rows) > maximum_rows:
+                raise RuntimeError(
+                    "Task159 Critic per-trajectory request budget would be exceeded: "
+                    f"{rows_used + len(rows)} > {maximum_rows}"
+                )
+            # Count attempted trajectory scores before inference so an
+            # exception cannot make a retry look like unused Critic budget.
+            self._critic_trajectory_requests = rows_used + len(rows)
             self._student_client.engines = []
             await self._destroy_engine_bundle(old_engines, old_pg, "STUDENT")
             self._student_engines = []
@@ -600,21 +751,32 @@ def build_experiment_classes():
             critic_pg = None
             try:
                 critic_cfg = OmegaConf.create(OmegaConf.to_container(self.cfg, resolve=True))
-                critic_cfg.generator.num_inference_engines = 1
-                critic_cfg.generator.inference_engine_tensor_parallel_size = 2
-                critic_cfg.generator.gpu_memory_utilization = 0.45
-                critic_cfg.generator.max_num_batched_tokens = 1024
-                critic_cfg.generator.max_num_seqs = 4
-                critic_cfg.generator.enforce_eager = True
-                critic_cfg.generator.enable_prefix_caching = False
+                critic_settings = self.cfg.turn_credit.get("critic", {})
+                critic_cfg.generator.num_inference_engines = int(critic_settings.get("num_engines", 1))
+                critic_cfg.generator.inference_engine_tensor_parallel_size = int(
+                    critic_settings.get("tensor_parallel_size", 2)
+                )
+                critic_cfg.generator.gpu_memory_utilization = float(
+                    critic_settings.get("gpu_memory_utilization", 0.45)
+                )
+                critic_cfg.generator.max_num_batched_tokens = int(
+                    critic_settings.get("max_num_batched_tokens", 1024)
+                )
+                critic_cfg.generator.max_num_seqs = int(critic_settings.get("max_num_seqs", 4))
+                critic_cfg.generator.enforce_eager = bool(critic_settings.get("enforce_eager", True))
+                critic_cfg.generator.enable_prefix_caching = bool(
+                    critic_settings.get("enable_prefix_caching", False)
+                )
                 # Engineering-only budget for the completed-trajectory critic.
                 # Keep the frozen prompt and scoring transform unchanged; the
                 # first smoke showed a 2437-token prompt against a 2176-token
                 # temporary model limit.
-                critic_cfg.generator.max_input_length = max(
-                    4096, int(self.cfg.generator.max_input_length)
+                critic_cfg.generator.max_input_length = int(
+                    critic_settings.get("max_input_length", max(4096, int(self.cfg.generator.max_input_length)))
                 )
-                critic_cfg.generator.sampling_params.max_generate_length = 128
+                critic_cfg.generator.sampling_params.max_generate_length = int(
+                    self.cfg.turn_credit.get("critic_max_output_tokens", 128)
+                )
                 critic_pg = self._make_engine_pg(critic_cfg)
                 critic_engines = create_ray_wrapped_inference_engines_from_config(
                     critic_cfg, critic_pg, self.tokenizer
@@ -631,7 +793,13 @@ def build_experiment_classes():
                         prompts=[row["critic_prompt"] for row in grouped_rows],
                         trajectory_ids=[f"critic-{row['rollout_id']}" for row in grouped_rows],
                         sampling_params={
-                            "max_tokens": max(32, min(128, turn_count * 32)),
+                            "max_tokens": max(
+                                32,
+                                min(
+                                    int(self.cfg.turn_credit.get("critic_max_output_tokens", 128)),
+                                    turn_count * 32,
+                                ),
+                            ),
                             "temperature": 0.0,
                             "top_p": 1.0,
                             "top_k": -1,
@@ -642,6 +810,8 @@ def build_experiment_classes():
                         },
                     )
                     critic_output = await critic_client.generate(critic_input)
+                    if len(critic_output.get("responses", [])) != len(grouped_rows):
+                        raise RuntimeError("Critic response count differs from the requested rollout count")
                     for row, response in zip(grouped_rows, critic_output["responses"]):
                         raw = str(response).strip()
                         row["critic_raw"] = raw
@@ -649,7 +819,12 @@ def build_experiment_classes():
                             row["critic_records"] = parse_hindsight_credit(
                                 raw,
                                 len(row["turns"]),
-                                HindsightCreditConfig(beta=0.5, criticality_clip=1.0),
+                                HindsightCreditConfig(
+                                    beta=float(self.cfg.turn_credit.get("critic_beta", 0.5)),
+                                    criticality_clip=float(
+                                        self.cfg.turn_credit.get("critic_criticality_clip", 1.0)
+                                    ),
+                                ),
                             )
                             row["critic_valid"] = True
                         except Exception as exc:
@@ -758,7 +933,15 @@ def build_experiment_classes():
             from skyrl_train.generators.skyrl_gym_generator import SkyRLGymGenerator
 
             condition = str(cfg.turn_credit.condition)
-            generator_cls = generator_cls_holder.setdefault("class", make_instrumented_generator(SkyRLGymGenerator))
+            configured_task86 = cfg.get("task86")
+            task86_config = (
+                OmegaConf.to_container(configured_task86, resolve=True)
+                if configured_task86 is not None
+                else None
+            )
+            generator_cls = generator_cls_holder.setdefault(
+                "class", make_instrumented_generator(SkyRLGymGenerator, task86_config=task86_config)
+            )
             return generator_cls(
                 generator_cfg=cfg.generator,
                 skyrl_gym_cfg=cfg.environment.skyrl_gym,
@@ -768,6 +951,7 @@ def build_experiment_classes():
                 condition=condition,
                 seed=int(cfg.trainer.seed),
                 lifecycle_manager=self if condition in ("hindsight", "hierarchical") else None,
+                task86_config=task86_config,
             )
 
         def get_trainer(self, cfg, tracker, tokenizer, train_dataset, eval_dataset, inference_engine_client, generator, colocate_pg):
@@ -794,6 +978,111 @@ def build_experiment_classes():
     return TurnCreditExp
 
 
+def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
+    """Apply the frozen driver/Ray import contract without importing a model."""
+
+    from terminal_rlsd.task86_wiring import bind_task86_ray_runtime_env, sha256_file
+
+    project_root = Path(task86_cfg["project_root"]).resolve(strict=True)
+    expected_commit = str(task86_cfg["execution_commit"])
+    if len(expected_commit) != 40 or any(ch not in "0123456789abcdef" for ch in expected_commit):
+        raise ValueError("Task159 execution_commit must be a full lowercase Git SHA")
+    actual_commit = subprocess.check_output(
+        ["git", "-C", str(project_root), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if actual_commit != expected_commit:
+        raise RuntimeError(f"Task159 checkout identity mismatch: {actual_commit} != {expected_commit}")
+    dirty = subprocess.check_output(
+        ["git", "-C", str(project_root), "status", "--porcelain"], text=True
+    ).strip()
+    if dirty:
+        raise RuntimeError("Task159 runner requires a clean, frozen execution checkout")
+
+    roots = [Path(value).resolve(strict=True) for value in task86_cfg["pythonpath_roots"]]
+    if not roots or roots[0] != (project_root / "src").resolve(strict=True):
+        raise RuntimeError("Task159 project src must be the first frozen PYTHONPATH root")
+    if len(set(roots)) != len(roots):
+        raise RuntimeError("Task159 PYTHONPATH roots must be unique")
+    for binding in task86_cfg["source_file_sha256"].values():
+        source = Path(binding["path"]).resolve(strict=True)
+        if sha256_file(source) != binding["sha256"]:
+            raise RuntimeError(f"Task159 frozen source file SHA mismatch: {source.name}")
+
+    pythonpath = os.pathsep.join(str(root) for root in roots)
+    os.environ["PYTHONPATH"] = pythonpath
+    os.environ["PYTHONUNBUFFERED"] = "1"
+    os.environ["PYTHONNOUSERSITE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    # The first entries are exact frozen roots; site-packages and stdlib remain
+    # available through the active Python interpreter's normal path entries.
+    remaining = [entry for entry in sys.path if entry and Path(entry).resolve() not in roots]
+    sys.path[:] = [*map(str, roots), *remaining]
+    return {
+        "PYTHONPATH": pythonpath,
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONNOUSERSITE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_OFFLINE": "1",
+    }
+
+
+def _bind_ray_init_to_task86(ray_module, worker_env: Mapping[str, str]) -> None:
+    """Ensure the actual SkyRL initialize_ray call propagates source roots."""
+
+    from terminal_rlsd.task86_wiring import bind_task86_ray_runtime_env
+
+    current = ray_module.init
+    if getattr(current, "__task159_bound__", False):
+        return
+
+    def bound_init(*args, **kwargs):
+        kwargs = dict(kwargs)
+        kwargs["runtime_env"] = bind_task86_ray_runtime_env(kwargs.get("runtime_env"), worker_env)
+        return current(*args, **kwargs)
+
+    bound_init.__task159_bound__ = True
+    bound_init.__task159_original__ = current
+    ray_module.init = bound_init
+
+
+def _install_task86_model_template_override(task86_cfg: Mapping[str, Any]) -> dict[str, Any]:
+    """Install Task86's exact-path Qwen3 selector fix in this process only."""
+
+    from terminal_rlsd.task86_wiring import task117_model_tree_identity
+
+    model_root = Path(task86_cfg["model_path"]).resolve(strict=True)
+    count, total_bytes, observed_tree_sha = task117_model_tree_identity(model_root)
+    expected = task86_cfg["model_identity"]
+    if (count, total_bytes, observed_tree_sha) != (
+        int(expected["file_count"]),
+        int(expected["bytes"]),
+        str(expected["tree_sha256"]),
+    ):
+        raise RuntimeError("Task159 Task117 model tree identity mismatch before model initialization")
+    module_path = Path(task86_cfg["template_override_path"]).resolve(strict=True)
+    spec = importlib.util.spec_from_file_location("task159_task86_template_override", module_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("cannot load frozen Task86 model template override")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    result = module.install_m2_qwen3_template_override(
+        model_root=model_root,
+        baseline_model_root=Path(task86_cfg["template_baseline_model_path"]),
+        expected_model_tree_sha256=str(expected["tree_sha256"]),
+        observed_model_tree_sha256=observed_tree_sha,
+        expected_config_sha256=str(expected["config_sha256"]),
+        expected_utils_sha256=str(task86_cfg["skyrl_template_sources"]["utils_sha256"]),
+        expected_generator_sha256=str(task86_cfg["skyrl_template_sources"]["generator_sha256"]),
+        expected_utils_path=Path(task86_cfg["skyrl_template_sources"]["utils_path"]),
+        expected_generator_path=Path(task86_cfg["skyrl_template_sources"]["generator_path"]),
+    )
+    if result.get("status") != "TASK86_M2_QWEN3_TEMPLATE_OVERRIDE_INSTALLED":
+        raise RuntimeError("Task86 model template override did not report its frozen success status")
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config-dir", required=False)
@@ -805,11 +1094,6 @@ def main() -> None:
     import hydra
     import ray
     from omegaconf import OmegaConf
-    from skyrl_gym.envs import register
-    from skyrl_train.entrypoints.main_base import config_dir as _unused_config_dir
-    from skyrl_train.utils import initialize_ray, validate_cfg
-
-    del _unused_config_dir
     os.environ.setdefault("VLLM_USE_V1", "1")
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
     os.environ.setdefault("VLLM_ALLOW_INSECURE_SERIALIZATION", "1")
@@ -827,12 +1111,36 @@ def main() -> None:
         # for the Task-14 runs so the pre-training equivalence gate is exact.
         with hydra.initialize_config_dir(version_base=None, config_dir=str(Path(args.config_dir).resolve())):
             cfg = hydra.compose(config_name=args.config_name, overrides=args.overrides)
+    task86_cfg = cfg.get("task86")
+    worker_env = None
+    if task86_cfg is not None:
+        from terminal_rlsd.task86_wiring import TASK86_ENV_ID
+
+        task86_plain = OmegaConf.to_container(task86_cfg, resolve=True)
+        worker_env = _configure_task86_process(task86_plain)
+        _bind_ray_init_to_task86(ray, worker_env)
+
+    from skyrl_train.utils import initialize_ray, validate_cfg
+
     validate_cfg(cfg)
     initialize_ray(cfg)
 
     @ray.remote(num_cpus=1)
     def run(cfg):
-        register(id="endless", entry_point="train.sky_endless:SkyRLContainerEnv")
+        from omegaconf import OmegaConf
+
+        configured_task86 = cfg.get("task86")
+        if configured_task86 is None:
+            from skyrl_gym.envs import register
+
+            register(id="endless", entry_point="train.sky_endless:SkyRLContainerEnv")
+        else:
+            from skyrl_gym.envs import register
+            from skyrl_gym.envs.registration import registry
+            from terminal_rlsd.task86_wiring import TASK86_ENV_ID, register_task86_environment
+
+            register_task86_environment(registry=registry, register=register)
+            _install_task86_model_template_override(OmegaConf.to_container(configured_task86, resolve=True))
         exp_cls = build_experiment_classes()
         exp = exp_cls(cfg)
         try:

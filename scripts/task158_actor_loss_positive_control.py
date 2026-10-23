@@ -20,11 +20,17 @@ import subprocess
 import sys
 
 
-PROJECT = Path("/mnt/data/ywj/rlsd_terminal_runtime08/project")
+PROJECT = Path(os.environ.get("TASK159_PROJECT_ROOT", "/mnt/data/ywj/rlsd_terminal_runtime08/project"))
 SKYRL = Path("/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train")
 EXPECTED = {
-    "scripts/turn_credit_pilot_train.py": "a7c845923fcc839af749f42b6460b8688f7693a44d1b0761b42128ae89ec2bc7",
-    "src/terminal_rlsd/advantages.py": "a7bd65f697b0dd29bf24311b231b02ed7df65d3d849cc600a6d82ed2e02e38c5",
+    "scripts/turn_credit_pilot_train.py": os.environ.get(
+        "TASK159_EXPECTED_TRAINER_SHA256",
+        "a7c845923fcc839af749f42b6460b8688f7693a44d1b0761b42128ae89ec2bc7",
+    ),
+    "src/terminal_rlsd/advantages.py": os.environ.get(
+        "TASK159_EXPECTED_ADVANTAGES_SHA256",
+        "a7bd65f697b0dd29bf24311b231b02ed7df65d3d849cc600a6d82ed2e02e38c5",
+    ),
 }
 EXPECTED_SKYRL_COMMIT = "fc591709e31e215c0147db748cb03208bb1c9e8b"
 EXPECTED_RLSD_PATCH_SHA256 = "1396a418e7eea8ef7a213e02ff869b65c53f3046eeccf5e7c360d42570308d3c"

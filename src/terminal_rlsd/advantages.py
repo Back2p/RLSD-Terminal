@@ -74,6 +74,9 @@ def build_terminal_rlsd_advantages(
     metrics = {
         "delta_mean": _masked_mean(delta.detach(), action_mask_float).item(),
         "delta_abs_mean": _masked_mean(delta.detach().abs(), action_mask_float).item(),
+        "delta_nonzero_ratio": _masked_mean(
+            (delta.detach().abs() > 1e-8).to(dtype=delta.dtype), action_mask_float
+        ).item(),
         "weight_mean": _masked_mean(weights.detach(), action_mask_float).item(),
         "clip_low_ratio": _masked_mean(
             (weights < (1.0 - clip_range)).to(dtype=delta.dtype), action_mask_float
@@ -84,6 +87,13 @@ def build_terminal_rlsd_advantages(
         "reweighted_adv_mean": _masked_mean(advantages_for_pg.detach(), action_mask_float).item(),
         "reweighted_adv_abs_mean": _masked_mean(
             advantages_for_pg.detach().abs(), action_mask_float
+        ).item(),
+        "effective_weight_changed_ratio": _masked_mean(
+            ((reweight.detach() - 1.0).abs() > 1e-8).to(dtype=delta.dtype), action_mask_float
+        ).item(),
+        "effective_advantage_changed_ratio": _masked_mean(
+            ((advantages_for_pg.detach() - advantages.detach()).abs() > 1e-8).to(dtype=delta.dtype),
+            action_mask_float,
         ).item(),
         "action_token_ratio": action_mask_float.mean().item(),
     }

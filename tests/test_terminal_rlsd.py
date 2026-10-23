@@ -66,6 +66,30 @@ def test_multiturn_loss_mask_is_the_only_credit_mask():
     assert torch.equal(log_probs.grad[mask == 0], torch.zeros_like(log_probs.grad[mask == 0]))
 
 
+def test_rlsd_metrics_expose_teacher_delta_and_effective_token_changes():
+    teacher = torch.tensor([[0.4, -0.4, 99.0, 0.0]])
+    student = torch.zeros_like(teacher)
+    advantages = torch.tensor([[1.0, -1.0, 8.0, 1.0]])
+    mask = torch.tensor([[1.0, 1.0, 0.0, 1.0]])
+    transformed, metrics = build_terminal_rlsd_advantages(
+        teacher, student, advantages, mask, lam=1.0, clip_range=0.2
+    )
+    assert metrics["delta_abs_mean"] == pytest.approx((0.4 + 0.4) / 3)
+    assert metrics["delta_nonzero_ratio"] == pytest.approx(2 / 3)
+    assert metrics["effective_weight_changed_ratio"] == pytest.approx(2 / 3)
+    assert metrics["effective_advantage_changed_ratio"] == pytest.approx(2 / 3)
+    assert transformed[0, 2].item() == advantages[0, 2].item()
+
+    same_teacher = torch.zeros_like(teacher)
+    unchanged, zero_metrics = build_terminal_rlsd_advantages(
+        same_teacher, student, advantages, mask, lam=1.0, clip_range=0.2
+    )
+    assert torch.equal(unchanged, advantages)
+    assert zero_metrics["delta_nonzero_ratio"] == 0.0
+    assert zero_metrics["effective_weight_changed_ratio"] == 0.0
+    assert zero_metrics["effective_advantage_changed_ratio"] == 0.0
+
+
 def test_padding_alignment_preserves_exact_multiturn_response_suffix():
     prompts = [
         [{"role": "system", "content": "S"}, {"role": "user", "content": "Q1"}],
