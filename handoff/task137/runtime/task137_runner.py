@@ -1855,7 +1855,8 @@ def _synthetic_config(root: Path, actual_config: dict[str, Any]) -> tuple[dict[s
     reference_lines = ["#!/bin/bash", "set -e", f"mkdir -p {shlex.quote(output_dir)}"]
     reference_lines.extend(f"printf 'synthetic-only\\n' > {shlex.quote(path)}" for path in output_paths)
     reference.write_text("\n".join(reference_lines) + "\n", encoding="utf-8")
-    os.chmod(reference, 0o600)
+    synthetic_reference_mode = 0o444 if RUN_NAMESPACE in {"TASK148", "TASK149"} else 0o600
+    os.chmod(reference, synthetic_reference_mode)
     audit = audit_test_semantics(verifier, reference, initial)
     ids = prior.derive_pytest_case_ids(verifier)
     initial_ids = prior.derive_pytest_case_ids(initial)
@@ -1940,7 +1941,8 @@ def _synthetic_config(root: Path, actual_config: dict[str, Any]) -> tuple[dict[s
                           "expected_absent_output_path_sha256": output_hashes,
                           "expected_case_count": len(initial_ids),
                           "expected_case_id_sha256": initial_ids},
-        "reference": {"sha256": audit["reference_sha256"], "mode_octal": "600"},
+        "reference": {"sha256": audit["reference_sha256"],
+                      "mode_octal": format(synthetic_reference_mode, "03o")},
         "runtime_verifier_source_path": "/tests/test_final_state.py",
         "runtime_path_bindings": {**dict(zip(output_hashes, output_paths)),
                                   directory_hash: output_dir},

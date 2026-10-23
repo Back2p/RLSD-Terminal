@@ -179,8 +179,11 @@ class Task147PreclaimContractTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory(prefix="task148-synthetic-config-") as temp_name:
             with mock.patch.object(runner, "RUN_NAMESPACE", "TASK148"):
-                config, _ = runner._synthetic_config(Path(temp_name), {"container_identity": identity})
+                config, sources = runner._synthetic_config(
+                    Path(temp_name), {"container_identity": identity})
             self.assertEqual(config["container_identity"], identity)
+            self.assertEqual(config["reference"]["mode_octal"], "444")
+            self.assertEqual(S_IMODE(sources["reference"].stat().st_mode), 0o444)
             runner.validate_config(config)
             altered = dict(config)
             altered["container_identity"] = {**identity, "capabilities": ["DAC_OVERRIDE"]}
