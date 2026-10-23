@@ -54,23 +54,30 @@ def _sha_text(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def _canonical_tree_sha256(root: Path) -> tuple[str, int, int]:
-    # Exact Task132/Task130 inventory algorithm; no paths are emitted.
-    rows: list[dict[str, Any]] = []
+def _frozen_dependency_tree_identity(root: Path) -> tuple[str, int, int]:
+    """Return Task130's frozen source-tree identity for a staged runtime tree.
+
+    Task132's ``pytest_dependency_tree_sha256`` was produced by
+    ``task130_runner.source_tree_sha256``: length-prefixed relative path,
+    file size, then file bytes. It is not the canonical JSON inventory digest
+    used for some Task132 manifests. Keep the historical identity algorithm
+    explicit here so mode bits or a different serialization cannot create a
+    false mismatch (or, worse, a different digest silently treated as equal).
+    """
+    root = Path(root)
+    if not root.is_dir() or root.is_symlink():
+        raise CanaryError("frozen runtime dependency root is absent or symlinked")
+    files: list[Path] = []
     for path in sorted(root.rglob("*")):
         if path.is_symlink():
             raise CanaryError("runtime dependency tree contains a symlink")
-        if not path.is_file():
-            continue
-        rows.append({
-            "path": path.relative_to(root).as_posix(),
-            "size_bytes": path.stat().st_size,
-            "mode_octal": format(path.stat().st_mode & 0o777, "03o"),
-            "sha256": sha256_file(path),
-        })
-    raw = json.dumps(rows, sort_keys=True, separators=(",", ":"),
-                     ensure_ascii=False).encode("utf-8")
-    return sha256_bytes(raw), len(rows), sum(row["size_bytes"] for row in rows)
+        if path.is_file():
+            files.append(path)
+    return (
+        source_tree_sha256(root),
+        len(files),
+        sum(path.stat().st_size for path in files),
+    )
 
 
 def _assert_clean_commit(expected_commit: str) -> None:
@@ -205,7 +212,7 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
     runtime_identity = _source_runtime_identity()
     if not TASK132_DEPS.is_dir() or TASK132_DEPS.is_symlink():
         raise CanaryError("frozen offline pytest dependency tree is missing")
-    deps_sha, deps_count, deps_bytes = _canonical_tree_sha256(TASK132_DEPS)
+    deps_sha, deps_count, deps_bytes = _frozen_dependency_tree_identity(TASK132_DEPS)
     if deps_sha != EXPECTED_DEPS_SHA256:
         raise CanaryError("frozen offline pytest dependency tree identity mismatch")
 
@@ -495,6 +502,7 @@ def main() -> int:
             "schema": "TASK152_ENGINEERING_FAILURE_V1",
             "status": "ENGINEERING_CANARY_FAILED",
             "exception_type": type(exc).__name__,
+            "reason": str(exc),
         }, sort_keys=True))
         return 1
     print(json.dumps(receipt, sort_keys=True, separators=(",", ":")))
