@@ -184,7 +184,7 @@ class Task156PreclaimTests(unittest.TestCase):
                       for path in (marker, started, failure)}
             result = snapshot_run(
                 label="task155", run_root=run_root, marker_path=marker,
-                expected_status="ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
+                expected_failure_status="ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
                 failure_name="failure.json", receipt_name=receipt.name,
                 expected_run_id="task155-canary-001",
             )

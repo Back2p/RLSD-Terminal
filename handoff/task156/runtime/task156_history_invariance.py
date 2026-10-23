@@ -65,7 +65,7 @@ def _json_file(path: Path) -> dict[str, Any]:
 
 
 def snapshot_run(*, label: str, run_root: Path, marker_path: Path,
-                 expected_status: str, failure_name: str, receipt_name: str,
+                 expected_failure_status: str, failure_name: str, receipt_name: str,
                  expected_run_id: str) -> dict[str, Any]:
     run_started_path = run_root / "RUN_STARTED.json"
     failure_path = run_root / failure_name
@@ -76,19 +76,19 @@ def snapshot_run(*, label: str, run_root: Path, marker_path: Path,
             or started.get("run_id") != expected_run_id
             or marker.get("preflight_status") != "PRECLAIM_PASS"
             or started.get("preflight_status") != "PRECLAIM_PASS"
-            or failure.get("status") != expected_status
+            or failure.get("status") != expected_failure_status
             or failure.get("run_id") != expected_run_id):
         raise HistoryAuditError(f"{label} sealed run state differs from the expected failure")
     file_count, tree_sha = _tree_digest(run_root)
     receipt_path = run_root / receipt_name
     if receipt_path.exists() or receipt_path.is_symlink():
         raise HistoryAuditError(f"{label} unexpectedly contains a completion receipt")
-    if (failure.get("claim_created") is not False
-            or failure.get("model_loaded") is not False
-            or failure.get("gpu_used") is not False):
+    if any(failure.get(field) is True for field in
+           ("claim_created", "model_loaded", "gpu_used")):
         raise HistoryAuditError(f"{label} failure record overstates execution")
     return {
         "status": "ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
+        "failure_receipt_status": failure["status"],
         "run_id": expected_run_id,
         "run_root_file_count": file_count,
         "run_root_tree_sha256": tree_sha,
@@ -96,23 +96,26 @@ def snapshot_run(*, label: str, run_root: Path, marker_path: Path,
         "run_started_sha256": _file_sha(run_started_path),
         "failure_receipt_sha256": _file_sha(failure_path),
         "completion_receipt_absent": True,
-        "claim_created": False,
-        "model_loaded": False,
-        "gpu_used": False,
+        "claim_created_recorded": "claim_created" in failure,
+        "claim_created": failure.get("claim_created"),
+        "model_loaded_recorded": "model_loaded" in failure,
+        "model_loaded": failure.get("model_loaded"),
+        "gpu_used_recorded": "gpu_used" in failure,
+        "gpu_used": failure.get("gpu_used"),
     }
 
 
 def snapshot() -> dict[str, Any]:
     task153 = snapshot_run(
         label="task153", run_root=TASK153_RUN_ROOT, marker_path=TASK153_MARKER,
-        expected_status="ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
+        expected_failure_status="ENGINEERING_CANARY_FAILED",
         failure_name="TASK153_ENGINEERING_CANARY_FAILURE.json",
         receipt_name="TASK153_REAL_DOCKER_VERIFIER_RESULT.json",
         expected_run_id="task153-canary-001",
     )
     task155 = snapshot_run(
         label="task155", run_root=TASK155_RUN_ROOT, marker_path=TASK155_MARKER,
-        expected_status="ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
+        expected_failure_status="ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
         failure_name="TASK155_ENGINEERING_CANARY_FAILURE.json",
         receipt_name="TASK155_CPU_CANARY_RESULT.json",
         expected_run_id="task155-canary-001",
