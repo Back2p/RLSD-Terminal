@@ -17,6 +17,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import traceback
 import types
 from typing import Any, Mapping
@@ -27,7 +28,11 @@ for _path in (REPO_ROOT, REPO_ROOT / "src"):
         sys.path.insert(0, str(_path))
 
 from handoff.task132.runtime.task132_verifier_contract import FROZEN_CASE_ID_SHA256
-from handoff.task150.runtime.task150_producer_capture import validate_capture
+from handoff.task150.runtime.task150_producer_capture import (
+    Task150CaptureError,
+    Task150ProducerCapture,
+    validate_capture,
+)
 from handoff.task152.runtime.task152_docker_adapter import (
     FROZEN_ADAPTER_SHA256,
     FROZEN_CONTRACT_SHA256,
@@ -219,6 +224,19 @@ def preflight(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
               dependencies: Path = DEPENDENCIES,
               docker_cli: str = "docker") -> dict[str, Any]:
     runtime = task132_runtime or (REPO_ROOT / "handoff/task132/runtime")
+    stage0a_extras = _build_stage0a_extras(
+        execution_commit=expected_commit,
+        task_source=Path(task_source),
+        runtime_root=Path(run_root) / "stage0a_runtime",
+    )
+    adapter_config = _build_docker_config(
+        run_root=Path(run_root), task_source=Path(task_source),
+        dependencies=Path(dependencies), docker_cli=docker_cli,
+    )
+    initialization_gate = _validate_preclaim_initialization(
+        stage0a_extras=stage0a_extras, adapter_config=adapter_config,
+        expected_execution_commit=expected_commit,
+    )
     _assert_task155_paths(
         run_root=run_root, task_source=task_source,
         task132_runtime=runtime, dependencies=dependencies,
@@ -279,10 +297,14 @@ def preflight(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
         "new_claim_created": False,
         "task155_run_root_previously_absent": True,
         "task155_consumed_marker_previously_absent": True,
+        "initialization_gate": initialization_gate,
+        # Kept in-process only. run_canary removes this before persisting the
+        # public preflight report and uses this exact object after consumption.
+        "_stage0a_extras": stage0a_extras,
     }
 
 
-def _capture_identity(execution_commit: str) -> dict[str, Any]:
+def _capture_identity() -> dict[str, Any]:
     environment_manifest = {
         "schema": "TASK155_ENGINEERING_DOCKER_ENV_V1",
         "image_id": IMAGE_ID,
@@ -308,8 +330,308 @@ def _capture_identity(execution_commit: str) -> dict[str, Any]:
         "environment_registry_sha256": hashlib.sha256(
             b"TASK155_LOCAL_ENGINEERING_ENV_REGISTRY_NOT_PRODUCTION"
         ).hexdigest(),
-        "execution_commit": execution_commit,
     }
+
+
+def _build_stage0a_extras(*, execution_commit: str, task_source: Path,
+                          runtime_root: Path) -> dict[str, Any]:
+    """Build the single extras object used by preflight and production Stage0A."""
+    return {"extra_info": {
+        "task_id": TASK_ID,
+        "task_instruction": (
+            "Task155 CPU engineering Canary. Return the supplied fixed harmless action, then finish."
+        ),
+        "sif_path": "/not-used/task155-no-sif.sif",
+        "tests_path": str(Path(task_source) / "tests"),
+        "runtime_root": str(runtime_root),
+        "apptainer_path": "/not-used/task155-no-apptainer",
+        # Execution identity is run metadata, not part of Task150's fixed
+        # eleven-field capture identity.
+        "source_commit": execution_commit,
+        "task150_capture_identity": _capture_identity(),
+    }}
+
+
+def _build_docker_config(*, run_root: Path, task_source: Path,
+                         dependencies: Path, docker_cli: str) -> dict[str, Any]:
+    run_root = Path(run_root)
+    runtime_stage = run_root / "task132_runtime_minimal"
+    evidence_path = run_root / "docker_evidence"
+    logs_path = run_root / "docker_logs"
+    return {
+        "task_id": TASK_ID,
+        "image_id": IMAGE_ID,
+        "task_source": str(task_source),
+        "tests_path": str(Path(task_source) / "tests"),
+        "runtime_path": str(runtime_stage),
+        "dependencies_path": str(dependencies),
+        "evidence_path": str(evidence_path),
+        "logs_path": str(logs_path),
+        "run_id": TASK155_RUN_ID,
+        "owner_namespace": "task155",
+        "require_pytest_environment": True,
+        "fixed_action": TASK155_FIXED_ACTION,
+        "docker_cli": docker_cli,
+        "agent_timeout_s": 30.0,
+        "verifier_timeout_s": 180.0,
+    }
+
+
+def _stage0a_generator(inference_client):
+    stage0a = importlib.import_module("scripts.formal_v22_stage0a_action_format")
+    generator = stage0a.Stage0AGenerator(
+        shared_runner._SyntheticBaseGenerator(), inference_client,
+        generation_budget=32, max_input_length=4096,
+    )
+    return stage0a, generator
+
+
+def _validate_preclaim_initialization(*, stage0a_extras: Mapping[str, Any],
+                                      adapter_config: Mapping[str, Any],
+                                      expected_execution_commit: str) -> dict[str, Any]:
+    """Exercise deterministic production initialization without Docker or run writes."""
+    info = stage0a_extras.get("extra_info") if isinstance(stage0a_extras, Mapping) else None
+    if not isinstance(info, Mapping):
+        raise Task155CanaryError("Stage0A extras are missing the production extra_info object")
+    identity = info.get("task150_capture_identity")
+    if not isinstance(identity, Mapping):
+        raise Task155CanaryError("Stage0A extras lack Task150 capture identity")
+    required_extra_fields = {
+        "task_id", "task_instruction", "sif_path", "tests_path", "runtime_root",
+        "apptainer_path", "source_commit", "task150_capture_identity",
+    }
+    if set(info) != required_extra_fields:
+        raise Task155CanaryError("Stage0A extras differ from the frozen production interface")
+    if (info.get("task_id") != TASK_ID
+            or not isinstance(info.get("task_instruction"), str)
+            or not info["task_instruction"].strip()
+            or not isinstance(info.get("source_commit"), str)
+            or info["source_commit"] != expected_execution_commit
+            or len(info["source_commit"]) != 40
+            or any(character not in "0123456789abcdef" for character in info["source_commit"])):
+        raise Task155CanaryError("Stage0A task or execution identity is malformed")
+
+    # Invoke Task150's real create/open validation on an isolated temporary
+    # capture, then ensure the temporary tree is gone before returning.
+    with tempfile.TemporaryDirectory(prefix="task155-preclaim-capture-") as temp_name:
+        probe_root = Path(temp_name) / "task150_capture"
+        try:
+            Task150ProducerCapture.create(probe_root, identity)
+            checked_capture = Task150ProducerCapture.open(probe_root, identity)
+        except Task150CaptureError as exc:
+            raise Task155CanaryError("Task150 production capture identity precheck failed") from exc
+        if checked_capture.identity != dict(identity):
+            raise Task155CanaryError("Task150 capture identity readback differs from the Stage0A object")
+        capture_file_count = sum(1 for path in probe_root.rglob("*") if path.is_file())
+        if capture_file_count != 2:
+            raise Task155CanaryError("Task150 temporary precheck created an unexpected file set")
+    if Path(temp_name).exists():
+        raise Task155CanaryError("Task150 preclaim temporary capture was not removed")
+
+    # Import and instantiate the exact Stage0A generator and inference
+    # interface without issuing a request or loading any model.
+    try:
+        stage0a, generator = _stage0a_generator(_Task155SyntheticInferenceClient())
+    except Exception as exc:
+        raise Task155CanaryError("Stage0A/inference client initialization contract failed") from exc
+    if (not callable(getattr(generator.inference_engine_client, "generate", None))
+            or not callable(getattr(stage0a, "parser_class", None))):
+        raise Task155CanaryError("Stage0A inference or parser interface is incomplete")
+
+    # This constructor validates the production environment adapter config but
+    # does not create a container or invoke the Docker CLI.
+    try:
+        adapter = Task155DockerAdapter(config=adapter_config)
+    except Exception as exc:
+        raise Task155CanaryError("Task155 environment adapter configuration is invalid") from exc
+    if (adapter.owner_namespace != "task155"
+            or adapter.run_id != TASK155_RUN_ID
+            or adapter.fixed_action != TASK155_FIXED_ACTION
+            or adapter.require_pytest_environment is not True):
+        raise Task155CanaryError("Task155 adapter initialization facts are inconsistent")
+
+    identity_raw = canonical_bytes(dict(identity))
+    return {
+        "status": "PRECLAIM_INIT_PASS",
+        "execution_commit": expected_execution_commit,
+        "capture_identity_fields": sorted(identity),
+        "capture_identity_sha256": sha256_bytes(identity_raw),
+        "task150_create_open_readback": True,
+        "temporary_capture_file_count": capture_file_count,
+        "temporary_capture_removed": True,
+        "stage0a_generator_initialized": True,
+        "inference_client_initialized_no_request": True,
+        "environment_adapter_config_validated_no_docker": True,
+    }
+
+
+def _assert_preclaim_binding(prepared: Mapping[str, Any],
+                             stage0a_extras: Mapping[str, Any],
+                             adapter_config: Mapping[str, Any], *,
+                             expected_execution_commit: str) -> None:
+    """Revalidate the exact in-memory objects immediately before consumption."""
+    proof = prepared.get("initialization_gate")
+    if not isinstance(proof, Mapping) or proof.get("status") != "PRECLAIM_INIT_PASS":
+        raise Task155CanaryError("deterministic initialization gate did not pass")
+    observed = _validate_preclaim_initialization(
+        stage0a_extras=stage0a_extras, adapter_config=adapter_config,
+        expected_execution_commit=expected_execution_commit,
+    )
+    if (observed.get("capture_identity_sha256") != proof.get("capture_identity_sha256")
+            or observed.get("execution_commit") != expected_execution_commit
+            or proof.get("execution_commit") != expected_execution_commit):
+        raise Task155CanaryError("Stage0A capture identity changed after preclaim validation")
+
+
+async def _run_production_stage0a(*, stage0a_extras: dict[str, Any], inference_client,
+                                  adapter_factory, prompt=None):
+    """Shared production Stage0A/TermiGen path; tests replace only adapters."""
+    stage0a, generator = _stage0a_generator(inference_client)
+    info = stage0a_extras["extra_info"]
+    instruction = info["task_instruction"]
+    actual_prompt = prompt or [
+        {"role": "system", "content": "Use the required terminal action format."},
+        {"role": "user", "content": instruction},
+    ]
+    from unittest.mock import patch
+    with patch.dict(sys.modules, shared_runner._install_runtime_shims(adapter_factory)):
+        result = await generator.agent_loop(
+            actual_prompt, "termigen_stage0a", stage0a_extras,
+            {"temperature": 0.0, "max_tokens": 32},
+        )
+    return result, generator
+
+
+def _build_task155_receipt_payload(*, execution_commit: str,
+                                   capture_identity: Mapping[str, Any],
+                                   capture_check: Mapping[str, Any],
+                                   capture_manifest: Mapping[str, Any],
+                                   reward_bridge: Mapping[str, Any],
+                                   reward_bridge_sha256: str,
+                                   runtime_hashes: Mapping[str, str],
+                                   adapter: Any,
+                                   artifact_hashes: Mapping[str, str],
+                                   synthetic_adapter: bool = False,
+                                   environment_source: str = "TERMIGEN_REAL_DOCKER",
+                                   observation_source: str = "DOCKER_EXECUTION_OUTPUT",
+                                   verifier_source: str = "TASK132_FROZEN_VERIFIER",
+                                   expected_test_sha256: str = FROZEN_TEST_SHA256,
+                                   expected_case_id_sha256=None,
+                                   expected_test_count: int = 4) -> dict[str, Any]:
+    receipt_options = {
+        "expected_test_sha256": expected_test_sha256,
+        "expected_test_count": expected_test_count,
+    }
+    if expected_case_id_sha256 is not None:
+        receipt_options["expected_case_id_sha256"] = expected_case_id_sha256
+    payload = shared_runner._receipt_payload(
+        run_id=TASK155_RUN_ID,
+        execution_commit=execution_commit,
+        source_sha=FROZEN_TREE_SHA256,
+        runtime_hashes=runtime_hashes,
+        adapter=adapter,
+        capture_check=capture_check,
+        capture_manifest=capture_manifest,
+        reward_bridge=reward_bridge,
+        reward_bridge_sha256=reward_bridge_sha256,
+        artifact_hashes=artifact_hashes,
+        synthetic_adapter=synthetic_adapter,
+        environment_source=environment_source,
+        observation_source=observation_source,
+        verifier_source=verifier_source,
+        **receipt_options,
+    )
+    authorization_raw = authorization_record_bytes(execution_commit)
+    payload["run_id"] = TASK155_RUN_ID
+    payload["authorization"] = {
+        "source": AUTHORIZATION_SOURCE,
+        "authorization_record_sha256": sha256_bytes(authorization_raw),
+        "claim_created": False,
+        "claim_id": None,
+        "approved_by": "direct-user-task155-instruction",
+        "scope": AUTHORIZATION_SCOPE,
+    }
+    _assert_capture_receipt_binding(
+        payload, capture_identity=capture_identity,
+        capture_check=capture_check, capture_manifest=capture_manifest,
+        reward_bridge=reward_bridge,
+        reward_bridge_sha256=reward_bridge_sha256,
+    )
+    return payload
+
+
+def _assert_capture_receipt_binding(receipt: Mapping[str, Any], *,
+                                    capture_identity: Mapping[str, Any],
+                                    capture_check: Mapping[str, Any],
+                                    capture_manifest: Mapping[str, Any],
+                                    reward_bridge: Mapping[str, Any],
+                                    reward_bridge_sha256: str) -> None:
+    """Require the sealed receipt to describe this exact capture and reward."""
+    expected_identity_sha = sha256_bytes(canonical_bytes(dict(capture_identity)))
+    task = receipt.get("task")
+    model = receipt.get("model")
+    runtime = receipt.get("runtime")
+    capture = receipt.get("capture")
+    verifier = receipt.get("verifier")
+    artifacts = receipt.get("artifacts")
+    if (receipt.get("run_id") != capture_identity.get("run_id")
+            or not isinstance(task, Mapping)
+            or task.get("task_id") != capture_identity.get("task_id")
+            or task.get("source_tree_sha256") != capture_identity.get("source_tree_sha256")
+            or task.get("image_id") != capture_identity.get("environment_image_id")
+            or not isinstance(model, Mapping)
+            or model.get("condition") != capture_identity.get("condition")
+            or (model.get("model_tree_sha256") != capture_identity.get("model_tree_sha256")
+                and not (model.get("model_loaded") is False
+                         and model.get("model_tree_sha256") is None))
+            or not isinstance(runtime, Mapping)
+            or runtime.get("task150_capture_identity_sha256") != expected_identity_sha
+            or not isinstance(capture, Mapping)
+            or capture.get("status") != capture_check.get("status")
+            or capture.get("manifest_sha256") != capture_check.get("manifest_sha256")
+            or capture.get("event_log_sha256") != capture_manifest.get("event_log_sha256")
+            or capture.get("event_chain_tip_sha256") != capture_manifest.get("event_chain_tip_sha256")
+            or capture.get("request_count") != capture_manifest.get("request_count")
+            or capture.get("tool_action_count") != capture_manifest.get("tool_action_count")
+            or capture.get("observation_count") != capture_manifest.get("observation_count")
+            or capture.get("event_count") != capture_manifest.get("event_count")
+            or not isinstance(verifier, Mapping)
+            or verifier.get("status") != reward_bridge.get("status")
+            or verifier.get("raw_reward") != reward_bridge.get("raw_reward")
+            or verifier.get("reward") != reward_bridge.get("normalized_reward")
+            or verifier.get("reward_bridge_sha256") != reward_bridge_sha256
+            or not isinstance(artifacts, Mapping)
+            or artifacts.get("event_log_sha256") != capture_manifest.get("event_log_sha256")
+            or artifacts.get("verifier_reward_bridge_sha256") != reward_bridge_sha256):
+        raise Task155CanaryError("Task150 Capture identity, verifier reward, and Task155 receipt do not bind")
+
+
+def _seal_and_readback_receipt(*, receipt_path: Path, payload: Mapping[str, Any],
+                               authorization_raw: bytes,
+                               capture_identity: Mapping[str, Any],
+                               capture_check: Mapping[str, Any],
+                               capture_manifest: Mapping[str, Any],
+                               reward_bridge: Mapping[str, Any],
+                               reward_bridge_sha256: str) -> dict[str, Any]:
+    receipt = seal_task155_receipt(payload, authorization_record_raw=authorization_raw)
+    _assert_capture_receipt_binding(
+        receipt, capture_identity=capture_identity,
+        capture_check=capture_check, capture_manifest=capture_manifest,
+        reward_bridge=reward_bridge,
+        reward_bridge_sha256=reward_bridge_sha256,
+    )
+    _write_json_exclusive(receipt_path, receipt)
+    saved = json.loads(receipt_path.read_text(encoding="utf-8"))
+    checked = validate_task155_receipt(saved, authorization_record_raw=authorization_raw)
+    _assert_capture_receipt_binding(
+        checked, capture_identity=capture_identity,
+        capture_check=capture_check, capture_manifest=capture_manifest,
+        reward_bridge=reward_bridge,
+        reward_bridge_sha256=reward_bridge_sha256,
+    )
+    if saved != checked:
+        raise Task155CanaryError("Task155 final receipt readback differs from its validated payload")
+    return checked
 
 
 def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
@@ -322,6 +644,20 @@ def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
         expected_commit=expected_commit, run_root=run_root,
         task_source=task_source, task132_runtime=runtime,
         dependencies=dependencies, docker_cli=docker_cli,
+    )
+    stage0a_extras = prepared.pop("_stage0a_extras", None)
+    if not isinstance(stage0a_extras, dict):
+        raise Task155CanaryError("preflight did not return the validated production Stage0A extras")
+    adapter_config = _build_docker_config(
+        run_root=Path(run_root), task_source=Path(task_source),
+        dependencies=Path(dependencies), docker_cli=docker_cli,
+    )
+    # This is deliberately before TASK155_PARENT.mkdir and before the one-shot
+    # marker. It revalidates the exact extras object returned by preflight,
+    # which will later be passed unchanged into the production Stage0A loop.
+    _assert_preclaim_binding(
+        prepared, stage0a_extras, adapter_config,
+        expected_execution_commit=expected_commit,
     )
     shared_runner._assert_clean_commit(expected_commit)
     auth_raw = authorization_record_bytes(expected_commit)
@@ -388,23 +724,7 @@ def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
         logs_path.mkdir(mode=0o700)
         capture_parent = Path(run_root) / "stage0a_runtime"
         capture_parent.mkdir(mode=0o700)
-        config = {
-            "task_id": TASK_ID,
-            "image_id": IMAGE_ID,
-            "task_source": str(task_source),
-            "tests_path": str(task_source / "tests"),
-            "runtime_path": str(runtime_stage),
-            "dependencies_path": str(dependencies),
-            "evidence_path": str(evidence_path),
-            "logs_path": str(logs_path),
-            "run_id": TASK155_RUN_ID,
-            "owner_namespace": "task155",
-            "require_pytest_environment": True,
-            "fixed_action": TASK155_FIXED_ACTION,
-            "docker_cli": docker_cli,
-            "agent_timeout_s": 30.0,
-            "verifier_timeout_s": 180.0,
-        }
+        config = adapter_config
     except Exception as exc:
         raw_traceback = traceback.format_exc().encode("utf-8")
         _record_failure(
@@ -423,33 +743,11 @@ def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
 
     inference = _Task155SyntheticInferenceClient()
     try:
-        stage0a = importlib.import_module("scripts.formal_v22_stage0a_action_format")
-        extras = {"extra_info": {
-            "task_id": TASK_ID,
-            "task_instruction": (
-                "Task155 CPU engineering Canary. Return the supplied fixed harmless action, then finish."
-            ),
-            "sif_path": "/not-used/task155-no-sif.sif",
-            "tests_path": str(task_source / "tests"),
-            "runtime_root": str(capture_parent),
-            "apptainer_path": "/not-used/task155-no-apptainer",
-            "source_commit": expected_commit,
-            "task150_capture_identity": _capture_identity(expected_commit),
-        }}
-        prompt = [
-            {"role": "system", "content": "Use the required terminal action format."},
-            {"role": "user", "content": extras["extra_info"]["task_instruction"]},
-        ]
-        generator = stage0a.Stage0AGenerator(
-            shared_runner._SyntheticBaseGenerator(), inference,
-            generation_budget=32, max_input_length=4096,
-        )
-        from unittest.mock import patch
-        with patch.dict(sys.modules, shared_runner._install_runtime_shims(factory)):
-            result = asyncio.run(generator.agent_loop(
-                prompt, "termigen_stage0a", extras,
-                {"temperature": 0.0, "max_tokens": 32},
-            ))
+        result, _generator = asyncio.run(_run_production_stage0a(
+            stage0a_extras=stage0a_extras,
+            inference_client=inference,
+            adapter_factory=factory,
+        ))
         if len(adapters) != 1 or inference.requests != 2:
             raise Task155CanaryError("production Stage0A did not follow the one-action/two-generation contract")
         adapter = adapters[0]
@@ -466,7 +764,8 @@ def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
             raise Task155CanaryError("Task155 container ownership or cleanup was not verified")
 
         capture_root = capture_parent / "task150_capture"
-        capture_check = validate_capture(capture_root, extras["extra_info"]["task150_capture_identity"])
+        capture_identity = stage0a_extras["extra_info"]["task150_capture_identity"]
+        capture_check = validate_capture(capture_root, capture_identity)
         manifest_path = capture_root / "capture_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         adapter_result_path = evidence_path / "verifier_adapter_result.json"
@@ -525,6 +824,9 @@ def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
             "task_verifier_wrapper": FROZEN_VERIFIER_SHA256,
             "protocol_document": prepared["task151_protocol_sha256"],
             "authorization_record": sha256_bytes(auth_raw),
+            "task150_capture_identity_sha256": sha256_bytes(
+                canonical_bytes(capture_identity)
+            ),
         })
         event_path = capture_root / "events.jsonl"
         artifacts = {
@@ -549,34 +851,28 @@ def run_canary(*, expected_commit: str, run_root: Path = TASK155_RUN_ROOT,
             "event_log_sha256": sha256_file(event_path),
             "verifier_reward_bridge_sha256": sha256_bytes(bridge_raw),
         }
-        payload = shared_runner._receipt_payload(
-            run_id=TASK155_RUN_ID,
+        payload = _build_task155_receipt_payload(
             execution_commit=expected_commit,
-            source_sha=FROZEN_TREE_SHA256,
-            runtime_hashes=runtime_hashes,
-            adapter=adapter,
+            capture_identity=capture_identity,
             capture_check=capture_check,
             capture_manifest=manifest,
             reward_bridge=bridge,
             reward_bridge_sha256=artifacts["verifier_reward_bridge_sha256"],
+            runtime_hashes=runtime_hashes,
+            adapter=adapter,
             artifact_hashes=artifacts,
         )
-        payload["run_id"] = TASK155_RUN_ID
-        payload["authorization"] = {
-            "source": AUTHORIZATION_SOURCE,
-            "authorization_record_sha256": sha256_bytes(auth_raw),
-            "claim_created": False,
-            "claim_id": None,
-            "approved_by": "direct-user-task155-instruction",
-            "scope": AUTHORIZATION_SCOPE,
-        }
-        receipt = seal_task155_receipt(payload, authorization_record_raw=auth_raw)
         receipt_path = Path(run_root) / "TASK155_CPU_CANARY_RESULT.json"
-        _write_json_exclusive(receipt_path, receipt)
-        saved = json.loads(receipt_path.read_text(encoding="utf-8"))
-        checked = validate_task155_receipt(saved, authorization_record_raw=auth_raw)
-        if saved != checked:
-            raise Task155CanaryError("Task155 final receipt readback differs from its validated payload")
+        checked = _seal_and_readback_receipt(
+            receipt_path=receipt_path,
+            payload=payload,
+            authorization_raw=auth_raw,
+            capture_identity=capture_identity,
+            capture_check=capture_check,
+            capture_manifest=manifest,
+            reward_bridge=bridge,
+            reward_bridge_sha256=artifacts["verifier_reward_bridge_sha256"],
+        )
         return {
             "status": "ENGINEERING_CANARY_COMPLETE",
             "run_id": TASK155_RUN_ID,
@@ -629,6 +925,7 @@ def main() -> int:
                 dependencies=args.dependencies,
                 docker_cli=args.docker_cli,
             )
+            result.pop("_stage0a_extras", None)
         else:
             result = run_canary(
                 expected_commit=args.execution_commit,

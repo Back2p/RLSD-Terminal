@@ -209,7 +209,16 @@ def validate_receipt(
         "verifier": "TASK132_FROZEN_VERIFIER",
         "closeout": "TASK150_UNSIGNED_CAPTURE",
     }
-    if sources != expected_sources:
+    synthetic_adapter_sources = {
+        **expected_sources,
+        "environment": "SYNTHETIC_ADAPTER_FIXTURE",
+        "observation": "SYNTHETIC_ADAPTER_OUTPUT",
+        "verifier": "TASK132_FROZEN_VERIFIER_FIXTURE",
+    }
+    synthetic_adapter_selected = sources == synthetic_adapter_sources
+    if (sources != expected_sources
+            and not (receipt.get("evidence_class") == "SYNTHETIC_FIXTURE"
+                     and synthetic_adapter_selected)):
         raise Task153ReceiptError("source provenance differs from the declared producers")
 
     facts = receipt.get("execution_facts")
@@ -273,39 +282,56 @@ def validate_receipt(
         "root_free_after_bytes", "initial_snapshot_sha256", "pytest_environment",
     }
     if (not isinstance(docker, Mapping) or set(docker) != docker_fields
-            or docker.get("network") != "none" or docker.get("privileged") is not False
+            or docker.get("privileged") is not False
             or type(docker.get("gpu_device_requests")) is not int or docker["gpu_device_requests"] != 0
             or docker.get("docker_socket_mount_present") is not False
-            or docker.get("reference_mount_present") is not False
-            or docker.get("cleanup_status") != "OWNED_CONTAINER_ABSENT"
-            or type(docker.get("uid")) is not int or type(docker.get("gid")) is not int
-            or docker.get("cap_eff_hex") != "0x2"
-            or docker.get("cap_drop") != ["ALL"] or docker.get("cap_add") != ["DAC_OVERRIDE"]
-            or docker.get("memory_bytes") != 2 * 1024**3 or docker.get("pids_limit") != 256
-            or type(docker.get("root_free_before_bytes")) is not int
-            or type(docker.get("root_free_after_bytes")) is not int
-            or docker["root_free_before_bytes"] <= 44 * 1024**3
-            or docker["root_free_after_bytes"] <= 40 * 1024**3
-            or not isinstance(docker.get("pytest_environment"), Mapping)):
+            or docker.get("reference_mount_present") is not False):
         raise Task153ReceiptError("Docker execution facts violate the CPU canary contract")
-    _require_sha(docker.get("initial_snapshot_sha256"), "initial snapshot SHA")
-    probe = docker["pytest_environment"]
-    if (probe.get("python") != "3.12.15"
-            or probe.get("distributions") != {
-                "pytest": "8.4.1", "pluggy": "1.6.0", "iniconfig": "2.3.0",
-                "packaging": "25.0", "pygments": "2.19.2",
-            }
-            or not isinstance(probe.get("pytest_module"), str)
-            or not probe["pytest_module"].startswith("/task132-deps/")
-            or not isinstance(probe.get("sys_path"), list)
-            or "/task132-deps" not in probe["sys_path"]
-            or not isinstance(probe.get("metadata_paths"), Mapping)
-            or set(probe["metadata_paths"]) != {
-                "pytest", "pluggy", "iniconfig", "packaging", "pygments",
-            }
-            or any(not isinstance(path, str) or not path.startswith("/task132-deps/")
-                   for path in probe["metadata_paths"].values())):
-        raise Task153ReceiptError("in-container pytest import/metadata proof is missing")
+    if synthetic_adapter_selected and receipt.get("evidence_class") == "SYNTHETIC_FIXTURE":
+        if (docker.get("network") != "SYNTHETIC_FIXTURE"
+                or docker.get("cleanup_status") != "SYNTHETIC_ADAPTER_NO_CONTAINER"
+                or docker.get("uid") is not None or docker.get("gid") is not None
+                or docker.get("cap_eff_hex") != "NOT_APPLICABLE"
+                or docker.get("cap_drop") != ["NOT_APPLICABLE"]
+                or docker.get("cap_add") != []
+                or docker.get("memory_bytes") != 0 or docker.get("pids_limit") != 0
+                or docker.get("root_free_before_bytes") != 0
+                or docker.get("root_free_after_bytes") != 0
+                or docker.get("pytest_environment") != {
+                    "mode": "FROZEN_FIXTURE", "pytest_executed": False,
+                }):
+            raise Task153ReceiptError("synthetic adapter facts claim a real container execution")
+    else:
+        if (docker.get("network") != "none"
+                or docker.get("cleanup_status") != "OWNED_CONTAINER_ABSENT"
+                or type(docker.get("uid")) is not int or type(docker.get("gid")) is not int
+                or docker.get("cap_eff_hex") != "0x2"
+                or docker.get("cap_drop") != ["ALL"] or docker.get("cap_add") != ["DAC_OVERRIDE"]
+                or docker.get("memory_bytes") != 2 * 1024**3 or docker.get("pids_limit") != 256
+                or type(docker.get("root_free_before_bytes")) is not int
+                or type(docker.get("root_free_after_bytes")) is not int
+                or docker["root_free_before_bytes"] <= 44 * 1024**3
+                or docker["root_free_after_bytes"] <= 40 * 1024**3
+                or not isinstance(docker.get("pytest_environment"), Mapping)):
+            raise Task153ReceiptError("Docker execution facts violate the CPU canary contract")
+        _require_sha(docker.get("initial_snapshot_sha256"), "initial snapshot SHA")
+        probe = docker["pytest_environment"]
+        if (probe.get("python") != "3.12.15"
+                or probe.get("distributions") != {
+                    "pytest": "8.4.1", "pluggy": "1.6.0", "iniconfig": "2.3.0",
+                    "packaging": "25.0", "pygments": "2.19.2",
+                }
+                or not isinstance(probe.get("pytest_module"), str)
+                or not probe["pytest_module"].startswith("/task132-deps/")
+                or not isinstance(probe.get("sys_path"), list)
+                or "/task132-deps" not in probe["sys_path"]
+                or not isinstance(probe.get("metadata_paths"), Mapping)
+                or set(probe["metadata_paths"]) != {
+                    "pytest", "pluggy", "iniconfig", "packaging", "pygments",
+                }
+                or any(not isinstance(path, str) or not path.startswith("/task132-deps/")
+                       for path in probe["metadata_paths"].values())):
+            raise Task153ReceiptError("in-container pytest import/metadata proof is missing")
 
     verifier = receipt.get("verifier")
     verifier_fields = {
