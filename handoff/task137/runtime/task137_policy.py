@@ -489,6 +489,15 @@ def validate_task137_runtime_sources(
 
 def observe_pristine_path_state(config: Mapping[str, Any]) -> dict[str, Any]:
     """Read only the predeclared output paths and the conditional output directory."""
+    if config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1":
+        try:
+            try:
+                import task148_policy
+            except ModuleNotFoundError:
+                from handoff.task148.runtime import task148_policy
+            return task148_policy.observe_output_state(config)
+        except (ImportError, KeyError, TypeError, OSError, ValueError) as exc:
+            raise Task137PolicyError("Task148 initial path-state inspection failed closed") from exc
     if config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
         try:
             import task142_policy
@@ -543,6 +552,16 @@ def validate_runtime_verifier_source(
     if (phase == "pristine" and reference_path is not None) or (
             phase == "reference" and reference_path is None):
         raise Task137PolicyError("Reference source path does not match the phase contract")
+    if config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1":
+        try:
+            try:
+                import task148_policy
+            except ModuleNotFoundError:
+                from handoff.task148.runtime import task148_policy
+            return task148_policy.validate_runtime_sources(
+                dict(config), verifier_path, phase=phase, reference_path=reference_path)
+        except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
+            raise Task137PolicyError("Task148 runtime source validation failed closed") from exc
     if config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
         try:
             import task142_policy

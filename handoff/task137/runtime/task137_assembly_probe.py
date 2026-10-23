@@ -70,6 +70,12 @@ def main() -> int:
     if config.get("schema") == "TASK142_TASK_ENV_CONFIG_V1":
         required.update({"TASK142_INDEX136_SEMANTIC_POLICY_V1.json",
                          "TASK142_INDEX136_STATIC_COVERAGE_EVIDENCE_V1.json"})
+    if config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1":
+        index = config.get("ordered_index")
+        required.update({"task148_contract.py", "task148_policy.py", "task148_pytest_plugin.py",
+                         "task148_verifier_adapter.py", "task148_case_map.json",
+                         f"TASK144_INDEX{index}_SEMANTIC_POLICY_V1.json",
+                         f"TASK144_INDEX{index}_STATIC_COVERAGE_EVIDENCE_V1.json"})
     required = tuple(sorted(required))
     observed = {}
     for name in required:
@@ -114,6 +120,21 @@ def main() -> int:
         }
         if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
             raise SystemExit("Task142 policy/evidence bytes differ from the bound config")
+        static_binding = validate_runtime_verifier_source(
+            config, test_file, phase="pristine", reference_path=None,
+        )
+    elif config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1":
+        from task148_contract import build_case_map as task148_case_map
+        semantic = config["semantic_audit"]
+        artifact_hashes = {
+            f"TASK144_INDEX{config['ordered_index']}_SEMANTIC_POLICY_V1.json": semantic["policy_file_sha256"],
+            f"TASK144_INDEX{config['ordered_index']}_STATIC_COVERAGE_EVIDENCE_V1.json": semantic["evidence_file_sha256"],
+        }
+        if any(sha256_file(runtime / name) != expected for name, expected in artifact_hashes.items()):
+            raise SystemExit("Task148 Task144 policy/evidence bytes differ from bound config")
+        case_map = json.loads((runtime / "task148_case_map.json").read_text(encoding="utf-8"))
+        if case_map.get("case_map") != task148_case_map(semantic["policy"]):
+            raise SystemExit("Task148 expanded pytest case map differs from frozen policy")
         static_binding = validate_runtime_verifier_source(
             config, test_file, phase="pristine", reference_path=None,
         )

@@ -99,6 +99,20 @@ def _validate_pristine_expectation(expectation: Any) -> tuple[str, dict[str, str
 
 def validate_config(config: Mapping[str, Any]) -> None:
     config_schema = config.get("schema")
+    if config_schema == "TASK148_TASK_ENV_CONFIG_V1":
+        try:
+            try:
+                import task148_policy
+            except ModuleNotFoundError:
+                from handoff.task148.runtime import task148_policy
+            mounted_root = Path("/task137")
+            task148_policy.validate_runtime_config(
+                dict(config), mounted_root if (mounted_root / "task_config.json").is_file() else None)
+        except (ImportError, ValueError, TypeError, KeyError, OSError) as exc:
+            if isinstance(exc, Task137ContractError):
+                raise
+            raise Task137ContractError("Task148 frozen policy/config validation failed") from exc
+        return
     task141 = config_schema == "TASK141_TASK_ENV_CONFIG_V1"
     task142 = config_schema == "TASK142_TASK_ENV_CONFIG_V1"
     if config_schema not in {"TASK137_TASK_ENV_CONFIG_V1", "TASK141_TASK_ENV_CONFIG_V1",
@@ -458,6 +472,22 @@ def classify_result(*, config: Mapping[str, Any], junit_xml: str | None, returnc
                     verifier_source_path: str = "/tests/test_final_state.py",
                     source_frame_path: str | None = None) -> dict[str, Any]:
     """Classify only exact, source-bound test outcomes; failures fail closed."""
+    if config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1":
+        try:
+            try:
+                from task148_contract import classify_result as classify_task148
+            except ModuleNotFoundError:
+                from handoff.task148.runtime.task148_contract import classify_result as classify_task148
+            semantic = config["semantic_audit"]
+            return classify_task148(
+                policy=semantic["policy"], evidence=semantic["evidence"],
+                junit_xml=junit_xml, stdout=stdout, returncode=returncode,
+                phase=phase, call_report_jsonl=call_report_jsonl,
+                source_path=Path(verifier_source_path), directory_state=directory_state,
+                path_state=path_state,
+            )
+        except (ImportError, KeyError, TypeError, ValueError, OSError) as exc:
+            return {"status": "INVALID_TASK148_CONTRACT", "reason": str(exc), "reward": None}
     try:
         validate_config(config)
     except (Task137ContractError, Task137PolicyError) as exc:

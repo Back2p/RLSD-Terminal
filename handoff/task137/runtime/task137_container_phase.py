@@ -134,8 +134,12 @@ def _run_initial_state(config: dict, evidence: Path, env: dict[str, str]) -> Non
 
 
 def _run_verifier(phase: str, evidence: Path, logs: Path, env: dict[str, str]) -> int:
+    config = json.loads(Path("/task137/task_config.json").read_text(encoding="utf-8"))
+    adapter = ("task148_verifier_adapter.py"
+               if config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1"
+               else "task137_verifier_adapter.py")
     result = subprocess.run(
-        [sys.executable, "-S", "/task137/task137_verifier_adapter.py", "--phase", phase,
+        [sys.executable, "-S", f"/task137/{adapter}", "--phase", phase,
          "--test-file", "/tests/test_final_state.py", "--config", "/task137/task_config.json",
          "--evidence-dir", str(evidence), "--reward-file", str(logs / "verifier" / "reward.txt")],
         cwd="/home/user", env=env, stdin=subprocess.DEVNULL,

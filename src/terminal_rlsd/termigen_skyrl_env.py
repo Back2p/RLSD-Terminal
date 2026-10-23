@@ -92,6 +92,23 @@ class TermiGenSkyRLEnv(BaseTextEnv):
             raise ValueError("TermiGen SkyRL wrapper requires frozen task_instruction")
         self.max_turns = int(extras.get("max_turns", info.get("max_turns", 4)))
         self._adapter_factory = adapter_factory or TermiGenSifEnv
+        capture_root = info.get("task150_capture_root")
+        capture_identity = info.get("task150_capture_identity")
+        if (capture_root is None) != (capture_identity is None):
+            raise ValueError("Task150 capture root and identity must be supplied together")
+        self._receipt_capture = None
+        if capture_root is not None:
+            try:
+                from handoff.task150.runtime.task150_producer_capture import Task150ProducerCapture
+            except ModuleNotFoundError:
+                # Runtime workers may start with only the project source package
+                # on sys.path; opt-in capture resolves the repository root once.
+                import sys
+                repo_root = Path(__file__).resolve().parents[2]
+                if str(repo_root) not in sys.path:
+                    sys.path.insert(0, str(repo_root))
+                from handoff.task150.runtime.task150_producer_capture import Task150ProducerCapture
+            self._receipt_capture = Task150ProducerCapture.open(Path(capture_root), capture_identity)
         self._adapter_kwargs = {
             "sif_path": info["sif_path"],
             "task_id": self.task_id,
@@ -131,7 +148,11 @@ class TermiGenSkyRLEnv(BaseTextEnv):
     def _ensure_adapter(self) -> TermiGenSifEnv:
         if self.adapter is None:
             self.adapter = self._adapter_factory(**self._adapter_kwargs)
-            self.adapter.reset()
+            episode_id = self.adapter.reset()
+            if self._receipt_capture is not None:
+                self._receipt_capture.record_episode(
+                    getattr(self.adapter, "episode_id", None) or episode_id
+                )
         return self.adapter
 
     @staticmethod
@@ -145,6 +166,8 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         try:
             verifier_timeout = getattr(adapter, "verifier_timeout_s", None)
             verification = adapter.verify(timeout_s=verifier_timeout)
+            if self._receipt_capture is not None:
+                self._receipt_capture.record_verifier(verification)
         except Exception:
             self._verification_called = True
             self._done = True
@@ -238,14 +261,25 @@ class TermiGenSkyRLEnv(BaseTextEnv):
         agent_timeout = getattr(adapter, "agent_timeout_s", None)
         result = adapter.step(command, timeout_s=agent_timeout)
         observation = result.observation or "(no output)"
+        stdout = str(getattr(result, "stdout", "") or "")
+        stderr = str(getattr(result, "stderr", "") or "")
+        timed_out = bool(getattr(result, "timed_out", False))
+        if self._receipt_capture is not None:
+            self._receipt_capture.record_tool_result(
+                f"action_{turn_index}", command=command, stdout=stdout, stderr=stderr,
+                returncode=int(result.returncode), timed_out=timed_out,
+                observation=observation,
+            )
         self.turn_records.append(
             {
                 "turn_index": turn_index,
                 "raw_assistant_text": model_output,
                 "postprocessed_action": command,
+                "stdout": stdout,
+                "stderr": stderr,
                 "observation": observation,
                 "returncode": result.returncode,
-                "timed_out": bool(getattr(result, "timed_out", False)),
+                "timed_out": timed_out,
                 "terminal": False,
             }
         )

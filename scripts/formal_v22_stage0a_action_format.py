@@ -552,6 +552,22 @@ class Stage0AGenerator:
         from skyrl_train.inference_engines.base import InferenceEngineInput
 
         env_extras["max_turns"] = HORIZON
+        info = env_extras["extra_info"]
+        runtime_root = Path(info["runtime_root"])
+        receipt_capture = None
+        capture_identity = info.get("task150_capture_identity")
+        if capture_identity is not None:
+            try:
+                from handoff.task150.runtime.task150_producer_capture import Task150ProducerCapture
+            except ModuleNotFoundError:
+                repo_root = Path(__file__).resolve().parents[1]
+                if str(repo_root) not in sys.path:
+                    sys.path.insert(0, str(repo_root))
+                from handoff.task150.runtime.task150_producer_capture import Task150ProducerCapture
+            capture_root = runtime_root / "task150_capture"
+            receipt_capture = Task150ProducerCapture.create(capture_root, capture_identity)
+            info["task150_capture_root"] = str(capture_root)
+            info["task150_capture_identity"] = dict(capture_identity)
         env_config = self.base.skyrl_gym_cfg.get(env_class, {})
         env = skyrl_gym.make(env_class, env_config=env_config, extras=env_extras)
         trajectory_id = uuid4().hex
@@ -571,7 +587,6 @@ class Stage0AGenerator:
         command_timeout_seen = False
         done = False
 
-        runtime_root = Path(env_extras["extra_info"]["runtime_root"])
         raw_journal_path = runtime_root / "raw_assistant_outputs.jsonl"
 
         try:
@@ -579,6 +594,16 @@ class Stage0AGenerator:
                 # Pass already mode-rendered IDs so pinned SkyRL does not
                 # silently re-render with its default thinking mode.
                 engine_input = InferenceEngineInput(**mode_aware_engine_input(input_ids, trajectory_id, sampling))
+                turn_index = len(turns)
+                request_id = f"{trajectory_id}_{turn_index}"
+                if receipt_capture is not None:
+                    receipt_capture.record_generation_request(
+                        request_id,
+                        input_ids=input_ids,
+                        chat_history=chat_history,
+                        sampling=sampling,
+                        observation_refs=receipt_capture.observation_refs(),
+                    )
                 engine_output = await self.inference_engine_client.generate(engine_input)
                 raw_output = str(engine_output["responses"][0])
                 raw_finish_reason = engine_output["stop_reasons"][0]
@@ -587,7 +612,8 @@ class Stage0AGenerator:
                 if actual_count < 0 or actual_count > self.generation_budget:
                     raise RuntimeError(f"invalid exact generated token count: {actual_count}")
 
-                turn_index = len(turns)
+                if receipt_capture is not None:
+                    receipt_capture.record_generation_response(request_id, raw_output)
                 raw_record = {
                     "schema_version": "formal_v22_stage0a_raw_assistant_v1",
                     "trajectory_id": trajectory_id,
@@ -689,6 +715,18 @@ class Stage0AGenerator:
                 raise
 
         prompt_ids = list(input_ids[:initial_prompt_length])
+        if receipt_capture is not None:
+            verifier_path = receipt_capture.root / "artifacts/verifier/result.json"
+            verifier_artifact = None
+            if verifier_path.is_file() and not verifier_path.is_symlink():
+                verifier_artifact = {
+                    "path": "artifacts/verifier/result.json",
+                    "sha256": hashlib.sha256(verifier_path.read_bytes()).hexdigest(),
+                }
+            receipt_capture.finalize(
+                rollout_id=trajectory_id, reward=reward,
+                verifier_artifact=verifier_artifact,
+            )
         if self.base.custom_chat_template and self.base.use_conversation_multi_turn:
             response_encodings = self.base.tokenizer.apply_chat_template(
                 chat_history[len(prompt) :],
