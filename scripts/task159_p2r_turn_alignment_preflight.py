@@ -429,6 +429,8 @@ def run(config_path: Path, project_root: Path) -> dict[str, Any]:
                 "prompt_token_ids_sha256": turn["sampling_prompt_token_ids_sha256"],
                 "sampled_action_token_count": len(turn["sampled_action_token_ids"]),
                 "sampled_action_token_ids_sha256": turn["sampled_action_token_ids_sha256"],
+                "sampled_token_source": turn["sampled_token_source"],
+                "termination_token_policy": turn["termination_token_policy"],
                 "action_target_positions": packed["position_spans"][index]["action_target_positions"],
                 "action_logprob_positions": packed["position_spans"][index]["action_logprob_positions"],
             }
