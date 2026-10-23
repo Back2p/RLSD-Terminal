@@ -1,0 +1,32 @@
+{
+  "schema": "TASK146_SERVER_REGRESSION_V1",
+  "status": "PASS",
+  "execution_commit": "dfebca9aa3ea97695575ba9ad4a0d00d2aa89468",
+  "server_runtime": {
+    "python": "3.12.14",
+    "python_path": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "pytest": "8.4.1",
+    "source_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01"
+  },
+  "regression": {
+    "command_scope": ["Task121", "Task122", "Task144", "Task145", "Task146", "Task147"],
+    "tests_passed": 69,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "python_syntax_compilation": "PASS",
+    "task144_source_tree_and_testcase_binding_audit": "PASS"
+  },
+  "frozen_source_tree_checks": [
+    {"ordered_index": 138, "task_id": "task_000000_164fd07b", "sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d", "files": 10, "bytes": 132413, "status": "MATCH"},
+    {"ordered_index": 139, "task_id": "task_000000_8113449f", "sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87", "files": 10, "bytes": 77828, "status": "MATCH"},
+    {"ordered_index": 137, "task_id": "task_000000_bd9b4fcf", "sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65", "files": 10, "bytes": 88435, "status": "MATCH_STATIC_ONLY"}
+  ],
+  "scope_boundary": {
+    "formal_claim_created": false,
+    "docker_built_or_run": false,
+    "frozen_verifier_or_reference_executed": false,
+    "model_loaded": false,
+    "gpu_used": false
+  },
+  "remote_staging": "A temporary /tmp test stage was created for the source copy and removed on successful exit; frozen source trees and historical evidence were read-only."
+}

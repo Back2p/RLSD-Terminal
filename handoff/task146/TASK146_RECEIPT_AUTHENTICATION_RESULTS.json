@@ -1,0 +1,48 @@
+{
+  "schema": "TASK146_RECEIPT_AUTHENTICATION_RESULTS_V1",
+  "status": "PRODUCTION_EVALUATOR_CPU_INTEGRATION_PASS",
+  "scope": "CPU receipt authentication adapter and frozen-contract integration only",
+  "execution_commit": "dfebca9aa3ea97695575ba9ad4a0d00d2aa89468",
+  "frozen_contract": {
+    "task145_runtime_sha256": "54056c5bf098da7cdb9cf8e8ad68b07ea340d357ca66d4336727c99456823f5f",
+    "task121_normalizer_sha256": "ec38631e94be593b6249ae1ff756e3aeec91beb769dfe337e89ef6f0922e4d2c",
+    "task122_manifest_sha256": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+    "conditions": ["M0", "M3", "M2_POSTHOC_CANDIDATE"],
+    "tasks": 24,
+    "slots_per_task": 4,
+    "records_expected": 288,
+    "max_requests_per_slot": 8,
+    "max_requests_total": 2304
+  },
+  "synthetic_fixture_run": {
+    "evidence_class": "SYNTHETIC_AUTHENTICATION_FIXTURE",
+    "signed_environment_registry_count": 1,
+    "slot_bundles": 288,
+    "signed_stage_receipts": 1440,
+    "generation_requests": 576,
+    "all_frozen_keys_present_once": true,
+    "fixture_cannot_be_relabelled_observed": true,
+    "receipt_tampering_rejected": true,
+    "artifact_tampering_rejected": true,
+    "duplicate_or_missing_slot_rejected": true,
+    "returncode_does_not_define_reward": true,
+    "observation_in_next_generation_input_verified": true,
+    "non_scored_states_remain_unrewarded_and_distinct": true
+  },
+  "test_results": {
+    "task146_tests": "13/13 PASS",
+    "fixed_server_regression": "69/69 PASS",
+    "claim_created": false,
+    "model_loaded": false,
+    "gpu_used": false,
+    "docker_built_or_run": false,
+    "frozen_verifier_or_reference_executed": false
+  },
+  "production_limitations": [
+    "No production receipt producer integration was exercised.",
+    "No production signing-key provisioning, custody, rotation, or revocation was exercised.",
+    "The HMAC trust store must be bound to actual producer identities out-of-band; fixture keys are not production credentials.",
+    "No model, vLLM, GPU, environment, or Verifier execution occurred.",
+    "The frozen full 24-task environment registry is not currently available; only two PRIMARY environments are qualified."
+  ]
+}

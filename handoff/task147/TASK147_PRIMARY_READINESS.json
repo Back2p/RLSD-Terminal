@@ -1,0 +1,52 @@
+{
+  "schema": "TASK147_PRIMARY_READINESS_V1",
+  "execution_commit": "dfebca9aa3ea97695575ba9ad4a0d00d2aa89468",
+  "frozen_task122_manifest_sha256": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+  "formal_claims_created": 0,
+  "docker_built_or_run": false,
+  "frozen_verifier_or_reference_executed": false,
+  "tasks": [
+    {
+      "ordered_index": 138,
+      "task_id": "task_000000_164fd07b",
+      "source_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+      "source_file_count": 10,
+      "source_bytes": 132413,
+      "policy_sha256": "48aee11eb7692ba72a4479ec7362dccf619eb4e6e79e19ed4271219e115063c5",
+      "evidence_sha256": "6c808db4f559de3f58c17ab7f3b6e24597c57e5fb795c435099913aba146510f",
+      "verifier_test_functions": 9,
+      "verifier_expanded_cases": 11,
+      "initial_state_cases": 5,
+      "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+      "runtime_uid_gid_capability_mounts": "NOT_VERIFIED",
+      "docker_assembly_and_four_phase_e2e": "NOT_RUN",
+      "preclaim_status": "PRECLAIM_BLOCKED",
+      "claim_created": false,
+      "blockers": ["NO_TASK_SPECIFIC_IMAGE_OR_RUNTIME_PROBE", "DOCKER_BUILD_AND_RUN_NOT_AUTHORIZED_IN_THIS_PHASE"]
+    },
+    {
+      "ordered_index": 139,
+      "task_id": "task_000000_8113449f",
+      "source_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+      "source_file_count": 10,
+      "source_bytes": 77828,
+      "policy_sha256": "d1a5e1a3657d1313c2b3498a9bb7d8060baa99cd22b03ca9021e32705d9f951d",
+      "evidence_sha256": "ce23feb69fbae697a54b2162ee3ec4ae811ae398d97b45c26270ef649a924448",
+      "verifier_test_functions": 4,
+      "verifier_expanded_cases": 4,
+      "initial_state_cases": 2,
+      "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+      "runtime_user_numeric_uid_gid": "NOT_VERIFIED",
+      "writable_mounts_and_capabilities": "NOT_VERIFIED",
+      "docker_assembly_and_four_phase_e2e": "NOT_RUN",
+      "preclaim_status": "PRECLAIM_BLOCKED",
+      "claim_created": false,
+      "blockers": ["NO_TASK_SPECIFIC_IMAGE_OR_RUNTIME_PROBE", "DOCKER_BUILD_AND_RUN_NOT_AUTHORIZED_IN_THIS_PHASE"]
+    }
+  ],
+  "unchanged": {
+    "index137_status": "STATIC_PRECLAIM_BLOCKED",
+    "previously_qualified_primary_count": 2,
+    "task141_status": "FAILED / ONE_SHOT_CONSUMED"
+  }
+}

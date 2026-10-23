@@ -1,0 +1,31 @@
+{
+  "schema": "TASK146_CLUSTER_BOOTSTRAP_RESULTS_V1",
+  "evidence_class": "SYNTHETIC_AUTHENTICATION_FIXTURE",
+  "is_model_result": false,
+  "configuration": {
+    "resampling_unit": "task",
+    "replicates": 10000,
+    "seed": 20261023,
+    "interval": "95% percentile with linear interpolation",
+    "minimum_complete_task_clusters_for_ci": 10,
+    "incomplete_tasks_zero_filled": false,
+    "complete_task_clusters": 24,
+    "slots_per_task": 4
+  },
+  "synthetic_task_equal_rates": {
+    "M0": {"mean": 0.4791666666666667, "ci_95": [0.34375, 0.6145833333333334]},
+    "M3": {"mean": 0.5208333333333334, "ci_95": [0.3854166666666667, 0.65625]},
+    "M2_POSTHOC_CANDIDATE": {"mean": 0.5104166666666666, "ci_95": [0.3645833333333333, 0.6458333333333334]}
+  },
+  "synthetic_paired_task_differences_left_minus_right": [
+    {"left": "M0", "right": "M3", "mean": -0.041666666666666664, "ci_95": [-0.19791666666666666, 0.16666666666666666]},
+    {"left": "M0", "right": "M2_POSTHOC_CANDIDATE", "mean": -0.03125, "ci_95": [-0.23958333333333334, 0.22916666666666666]},
+    {"left": "M3", "right": "M2_POSTHOC_CANDIDATE", "mean": 0.010416666666666666, "ci_95": [-0.19791666666666666, 0.21875]}
+  ],
+  "synthetic_slot_level_four_cell_counts": [
+    {"left": "M0", "right": "M3", "both_success": 30, "left_only_success": 16, "right_only_success": 20, "both_failure": 30},
+    {"left": "M0", "right": "M2_POSTHOC_CANDIDATE", "both_success": 19, "left_only_success": 27, "right_only_success": 30, "both_failure": 20},
+    {"left": "M3", "right": "M2_POSTHOC_CANDIDATE", "both_success": 30, "left_only_success": 20, "right_only_success": 19, "both_failure": 27}
+  ],
+  "interpretation": "These values only demonstrate that the synthetic receipt pipeline and task-cluster bootstrap execute. They are not scores, estimates, or evidence about any model."
+}
