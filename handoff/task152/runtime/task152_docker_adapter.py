@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 from typing import Any, Mapping
@@ -27,6 +28,7 @@ FROZEN_SNAPSHOT_SHA256 = "7a60b22da3842c0069d3d0fbec11e1fd9d7c749b865de1d2cd9942
 FROZEN_ADAPTER_SHA256 = "cb80594875269286429c4efdfd88d235ee765a12b5061c37d78fbadad4394234"
 FROZEN_CONTRACT_SHA256 = "f610432f98b78113cca4ead1bae698a9297f18b6be2a9b32fa014327da7dbfb7"
 FROZEN_ACTION = "printf 'task152-engineering-canary-ok\\n'"
+TASK153_FIXED_ACTION = "printf 'task153-engineering-canary-ok\\n'"
 MIN_DOCKER_FREE_BYTES = 40 * 1024**3
 WARN_DOCKER_FREE_BYTES = 44 * 1024**3
 MAX_DOCKER_GROWTH_BYTES = int(2.25 * 1024**3)
@@ -38,6 +40,10 @@ FROZEN_VERIFIER_CONTAINER_ENV = (
     "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
     "NO_COLOR=1",
 )
+EXPECTED_PYTEST_DISTRIBUTIONS = {
+    "pytest": "8.4.1", "pluggy": "1.6.0", "iniconfig": "2.3.0",
+    "packaging": "25.0", "pygments": "2.19.2",
+}
 
 
 class Task152DockerError(RuntimeError):
@@ -64,6 +70,34 @@ def _validate_verifier_container_env(env: Any) -> None:
         observed = [item for item in env if item.split("=", 1)[0] == key]
         if observed != [expected]:
             raise Task152DockerError("container verifier runtime environment differs from Task132")
+
+
+def validate_pytest_environment_probe(value: Any) -> dict[str, Any]:
+    """Validate metadata/import evidence produced inside the isolated image.
+
+    The probe is intentionally stronger than checking Docker's Env inventory:
+    it proves that ``python3 -S`` can resolve pytest and its distribution
+    metadata from the read-only Task132 dependency mount.
+    """
+    if not isinstance(value, Mapping):
+        raise Task152DockerError("pytest environment probe is not an object")
+    versions = value.get("distributions")
+    metadata_paths = value.get("metadata_paths")
+    sys_path = value.get("sys_path")
+    pytest_module = value.get("pytest_module")
+    if (value.get("python") != "3.12.15"
+            or versions != EXPECTED_PYTEST_DISTRIBUTIONS
+            or not isinstance(metadata_paths, Mapping)
+            or set(metadata_paths) != set(EXPECTED_PYTEST_DISTRIBUTIONS)
+            or not isinstance(sys_path, list)
+            or "/task132-deps" not in sys_path
+            or not isinstance(pytest_module, str)
+            or not pytest_module.startswith("/task132-deps/")):
+        raise Task152DockerError("pytest runtime or distribution metadata differs from Task132")
+    for path in metadata_paths.values():
+        if not isinstance(path, str) or not path.startswith("/task132-deps/"):
+            raise Task152DockerError("pytest distribution metadata was not found under /task132-deps")
+    return dict(value)
 
 
 def sha256_file(path: Path) -> str:
@@ -102,12 +136,25 @@ class Task152DockerAdapter:
         self.evidence_path = Path(self.config["evidence_path"])
         self.logs_path = Path(self.config["logs_path"])
         self.run_id = str(self.config["run_id"])
+        self.owner_namespace = str(self.config.get("owner_namespace", "task152"))
+        if (not re.fullmatch(r"task[0-9]{3}", self.owner_namespace)
+                or self.owner_namespace not in {"task152", "task153"}):
+            raise Task152DockerError("Docker ownership namespace is not approved")
+        self.require_pytest_environment = self.config.get("require_pytest_environment", False)
+        if type(self.require_pytest_environment) is not bool:
+            raise Task152DockerError("pytest environment preflight flag must be boolean")
+        if self.owner_namespace == "task153" and not self.require_pytest_environment:
+            raise Task152DockerError("Task153 requires the in-container pytest metadata preflight")
+        expected_action = TASK153_FIXED_ACTION if self.owner_namespace == "task153" else FROZEN_ACTION
+        if self.config.get("fixed_action", expected_action) != expected_action:
+            raise Task152DockerError("fixed engineering action differs from its ownership namespace")
+        self.fixed_action = expected_action
         self.docker_cli = str(self.config.get("docker_cli", "docker"))
         self.agent_timeout_s = float(self.config.get("agent_timeout_s", 30.0))
         self.verifier_timeout_s = float(self.config.get("verifier_timeout_s", 180.0))
         self.outer_verifier_timeout_s = self.verifier_timeout_s + 30.0
-        self.container_name = f"task152-canary-{self.run_id}-{uuid4().hex[:8]}"
-        self.episode_id = f"task152-episode-{uuid4().hex}"
+        self.container_name = f"{self.owner_namespace}-canary-{self.run_id}-{uuid4().hex[:8]}"
+        self.episode_id = f"{self.owner_namespace}-episode-{uuid4().hex}"
         self.active = False
         self.closed = False
         self._verified = False
@@ -278,10 +325,10 @@ class Task152DockerAdapter:
         except (json.JSONDecodeError, ValueError) as exc:
             raise Task152DockerError("owned-container cleanup inspection is malformed") from exc
         labels = row.get("Config", {}).get("Labels", {})
-        if (labels.get("org.rlsd.task152") != "engineering-canary"
-                or labels.get("org.rlsd.task152.run_id") != self.run_id
+        if (labels.get(f"org.rlsd.{self.owner_namespace}") != "engineering-canary"
+                or labels.get(f"org.rlsd.{self.owner_namespace}.run_id") != self.run_id
                 or row.get("Name", "").lstrip("/") != self.container_name):
-            raise Task152DockerError("refusing to manage a container without exact Task152 ownership")
+            raise Task152DockerError("refusing to manage a container without exact task ownership")
         return row
 
     def reset(self) -> str:
@@ -318,8 +365,8 @@ class Task152DockerAdapter:
         argv = [
             self.docker_cli, "run", "--rm", "--detach", "--pull=never",
             "--name", self.container_name,
-            "--label", "org.rlsd.task152=engineering-canary",
-            "--label", f"org.rlsd.task152.run_id={self.run_id}",
+            "--label", f"org.rlsd.{self.owner_namespace}=engineering-canary",
+            "--label", f"org.rlsd.{self.owner_namespace}.run_id={self.run_id}",
             "--cpus=1", "--memory=2g", "--pids-limit=256", "--network", "none",
             "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE",
             "--security-opt=no-new-privileges",
@@ -354,6 +401,28 @@ class Task152DockerAdapter:
             "test ! -e /tests/test_final_state.py && test ! -e /tests/test.sh",
         ], timeout=10.0)
         del hidden_test_probe
+        if self.require_pytest_environment:
+            probe_code = (
+                "import importlib.metadata as m, json, pathlib, pytest, sys; "
+                "names=('pytest','pluggy','iniconfig','packaging','pygments'); "
+                "ds={n:m.distribution(n) for n in names}; "
+                "meta=lambda d:next((str(pathlib.Path(d.locate_file(p)).resolve()) "
+                "for p in (d.files or ()) if str(p).endswith('.dist-info/METADATA')),None); "
+                "paths={n:meta(d) for n,d in ds.items()}; "
+                "versions={n:d.version for n,d in ds.items()}; "
+                "print(json.dumps({'python':sys.version.split()[0],'sys_path':sys.path,"
+                "'distributions':versions,'metadata_paths':paths,"
+                "'pytest_module':str(pathlib.Path(pytest.__file__).resolve())},sort_keys=True))"
+            )
+            metadata_probe = self._require_ok([
+                self.docker_cli, "exec", self.container_name,
+                "python3", "-S", "-c", probe_code,
+            ], timeout=20.0)
+            try:
+                probe_value = json.loads(metadata_probe.stdout.strip().splitlines()[-1])
+            except (json.JSONDecodeError, IndexError) as exc:
+                raise Task152DockerError("pytest metadata probe response is malformed") from exc
+            self.container_facts["pytest_environment"] = validate_pytest_environment_probe(probe_value)
         snapshot = self._require_ok([
             self.docker_cli, "exec", self.container_name,
             "python3", "/task132/task132_snapshot_initial_state.py",
@@ -372,7 +441,7 @@ class Task152DockerAdapter:
     def step(self, command: str, timeout_s: float | None = None) -> StepResult:
         if not self.active or self._verified or self._step_count != 0:
             raise Task152DockerError("Task152 accepts exactly one pre-verifier tool action")
-        if command != FROZEN_ACTION:
+        if command != self.fixed_action:
             raise Task152DockerError("non-canary or task-solving command is rejected")
         timeout_value = self.agent_timeout_s if timeout_s is None else float(timeout_s)
         if timeout_value <= 0:
@@ -495,4 +564,7 @@ class Task152DockerAdapter:
         self.docker_root_free_after_bytes = self._check_space()
 
 
-__all__ = ["FROZEN_ACTION", "Task152DockerAdapter", "Task152DockerError", "source_tree_sha256"]
+__all__ = [
+    "EXPECTED_PYTEST_DISTRIBUTIONS", "FROZEN_ACTION", "TASK153_FIXED_ACTION", "Task152DockerAdapter",
+    "Task152DockerError", "source_tree_sha256", "validate_pytest_environment_probe",
+]
