@@ -108,6 +108,21 @@ class Task147PreclaimContractTests(unittest.TestCase):
         with self.assertRaises(runner.GateError):
             runner.use_bundled_docker_frontend("FROM ubuntu:22.04\nRUN --mount=type=cache echo x\n")
 
+    def test_image_identity_probe_parser_normalizes_proc_field_colons(self):
+        raw = (
+            "UID=0\nGID=0\nHOME=/root\n"
+            "CapInh:=0x0000000000000000\nCapPrm:=0x0000000000000000\n"
+            "CapEff:=0x0000000000000000\nCapBnd:=0x0000000000000000\n"
+        )
+        parsed = runner.parse_image_identity_probe_output(raw)
+        self.assertEqual((parsed["uid"], parsed["gid"], parsed["home"]), (0, 0, "/root"))
+        self.assertEqual(set(parsed["capability_masks"].values()), {"0x0"})
+        with self.assertRaises(runner.GateError):
+            runner.parse_image_identity_probe_output(raw + "CapEff:=0x0000000000000000\n")
+        with self.assertRaises(runner.GateError):
+            runner.parse_image_identity_probe_output(raw.replace("CapEff:=0x0000000000000000",
+                                                                  "CapEff:=0x0000000000000002"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

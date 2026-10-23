@@ -2012,7 +2012,7 @@ def run_production_source_probe(preflight: dict[str, Any], commit: str,
 
 def probe_image_default_identity(config: dict[str, Any], image_id: str,
                                  attempt_root: Path, resources: dict[str, Any]) -> dict[str, Any]:
-    """Resolve the image's default UID/GID under the no-capability contract."""
+    """Resolve image-default UID/GID/capabilities and bind runtime HOME separately."""
     root = Path(resources["docker_root"])
     owner = f"{RUN_SLUG}-index{config['ordered_index']}-{uuid.uuid4().hex[:12]}"
     name = _docker_name(config["ordered_index"], owner, "image-identity")
@@ -2032,23 +2032,18 @@ def probe_image_default_identity(config: dict[str, Any], image_id: str,
                                  timeout_seconds=PROBE_TIMEOUT)
     if result["returncode"] != 0 or result["stop_reason"] is not None:
         raise GateError("image-default identity probe failed")
-    values: dict[str, str] = {}
-    for line in output.read_text(encoding="utf-8", errors="strict").splitlines():
-        key, separator, value = line.strip().partition("=")
-        if separator and key in {"UID", "GID", "HOME", "CapEff", "CapPrm", "CapInh", "CapBnd"}:
-            if key in values:
-                raise GateError("image-default identity probe emitted duplicate fields")
-            values[key] = value
+    values = parse_image_identity_probe_output(output.read_text(encoding="utf-8", errors="strict"))
     masks = {"CapEff": "0x0", "CapPrm": "0x0", "CapInh": "0x0", "CapBnd": "0x0"}
-    if set(values) != {"UID", "GID", "HOME", *masks} or any(values[k] != v for k, v in masks.items()):
-        raise GateError("image-default UID/GID or capability masks are incomplete/unexpected")
-    uid, gid, home = int(values["UID"]), int(values["GID"]), values["HOME"]
-    if home != "/home/user":
-        raise GateError("frozen task image does not expose the required /home/user home")
+    if any(values["capability_masks"][key] != expected for key, expected in masks.items()):
+        raise GateError("image-default capability masks are unexpected")
+    uid, gid, image_default_home = values["uid"], values["gid"], values["home"]
+    runtime_home = config["container_identity"]["home"]
+    if runtime_home != "/home/user":
+        raise GateError("frozen Task144 runtime HOME contract is not /home/user")
     if config["build"]["dockerfile_user_contract"] == "IMAGE_DEFAULT_ROOT" and (uid, gid) != (0, 0):
         raise GateError("image default identity differs from the frozen no-USER Dockerfile")
     config["container_identity"] = {
-        "uid": uid, "gid": gid, "home": home, "capabilities": [],
+        "uid": uid, "gid": gid, "home": runtime_home, "capabilities": [],
         "capability_masks": masks, "privilege_mode": "container-default-no-capabilities",
     }
     task148_policy.validate_runtime_config(config)
@@ -2056,10 +2051,35 @@ def probe_image_default_identity(config: dict[str, Any], image_id: str,
         raise GateError("image-default identity probe left an owned container")
     return {"schema": f"{RUN_NAMESPACE}_IMAGE_DEFAULT_IDENTITY_PROBE_V1", "status": "PASS",
             "container_name": name, "container_removed": True, "image_id": image_id,
-            "uid": uid, "gid": gid, "home": home, "capabilities": [],
+            "uid": uid, "gid": gid, "image_default_home": image_default_home,
+            "home": runtime_home, "capabilities": [],
             "capability_masks": masks, "network": "none", "read_only_rootfs": True,
             "stdout_sha256": sha256_file(output), "disk_log_sha256": sha256_file(disk),
             "container_result": result}
+
+
+def parse_image_identity_probe_output(raw: str) -> dict[str, Any]:
+    """Strictly parse identity fields, normalizing /proc's trailing colon."""
+    values: dict[str, str] = {}
+    allowed = {"UID", "GID", "HOME", "CapEff", "CapPrm", "CapInh", "CapBnd"}
+    for line in raw.splitlines():
+        if not line:
+            continue
+        key, separator, value = line.strip().partition("=")
+        key = key.removesuffix(":")
+        if not separator or key not in allowed or key in values or not value:
+            raise GateError("image-default identity probe output is malformed")
+        values[key] = value
+    masks = {"CapEff": "0x0", "CapPrm": "0x0", "CapInh": "0x0", "CapBnd": "0x0"}
+    if set(values) != {"UID", "GID", "HOME", *masks}:
+        raise GateError("image-default UID/GID or capability masks are incomplete/unexpected")
+    if not values["UID"].isdecimal() or not values["GID"].isdecimal():
+        raise GateError("image-default UID/GID are not decimal integers")
+    for key in masks:
+        if not re.fullmatch(r"0x[0-9a-fA-F]+", values[key]) or int(values[key], 16) != 0:
+            raise GateError("image-default capability masks are nonzero or malformed")
+    return {"uid": int(values["UID"]), "gid": int(values["GID"]), "home": values["HOME"],
+            "capability_masks": masks}
 
 
 def _phase_dirs(run_root: Path, phase: str) -> tuple[Path, Path, Path]:
