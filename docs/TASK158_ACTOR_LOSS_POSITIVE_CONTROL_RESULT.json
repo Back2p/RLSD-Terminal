@@ -1,0 +1,70 @@
+{
+  "schema": "TASK158_MODEL_FREE_ACTOR_LOSS_POSITIVE_CONTROL_V1",
+  "status": "PASS",
+  "classification": "mechanism_positive_control_only",
+  "execution": {
+    "host": "lh4090-node031",
+    "python": "3.12.14",
+    "torch": "2.7.0+cu128",
+    "numpy": "2.2.6",
+    "device": "cpu",
+    "cuda_visible_devices": "",
+    "model_loaded": false,
+    "generation_requests": 0,
+    "optimizer_steps": 0,
+    "docker_started": false,
+    "exit_code": 0
+  },
+  "production_chain": {
+    "grpo_advantage": "skyrl_train.utils.ppo_utils.compute_grpo_outcome_advantage",
+    "turn_credit": "TurnCreditTrainerMixin._apply_turn_credit",
+    "token_credit": "terminal_rlsd.advantages.build_terminal_rlsd_advantages",
+    "actor_loss": "skyrl_train.workers.worker.PolicyLoss",
+    "worker_passes_advantages_for_pg": true,
+    "worker_sha256": "5b495710f136d8dfa0dbd7d7727cbd4317158947367d599a513a9fa8e5143477",
+    "skyrl_upstream_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "skyrl_rlsd_patch_sha256": "1396a418e7eea8ef7a213e02ff869b65c53f3046eeccf5e7c360d42570308d3c",
+    "project_turn_credit_sha256": "a7c845923fcc839af749f42b6460b8688f7693a44d1b0761b42128ae89ec2bc7",
+    "project_rlsd_advantage_sha256": "a7bd65f697b0dd29bf24311b231b02ed7df65d3d849cc600a6d82ed2e02e38c5"
+  },
+  "positive_control": {
+    "synthetic_group_rewards": [1.0, 0.0],
+    "arms": {
+      "A_GRPO": {
+        "actor_loss": 0.003295913338661194,
+        "finite_nonzero_action_gradient": true
+      },
+      "B_HINDSIGHT": {
+        "actor_loss": -0.10392245650291443,
+        "finite_nonzero_action_gradient": true,
+        "nontrivial_turn_credit": true,
+        "changed_action_token_fraction": 1.0
+      },
+      "C_HINDSIGHT_RLSD": {
+        "actor_loss": -0.11329599469900131,
+        "finite_nonzero_action_gradient": true,
+        "teacher_student_logprob_abs_delta_mean": 0.3999999761581421,
+        "changed_action_token_fraction": 1.0,
+        "rlsd_clip_low_ratio": 0.5,
+        "rlsd_clip_high_ratio": 0.5
+      }
+    },
+    "actor_gradients_differ_across_arms": true,
+    "observation_token_gradient_zero": true,
+    "teacher_gradient_absent": true,
+    "all_tensors_cpu": true
+  },
+  "negative_control": {
+    "synthetic_group_rewards": [0.0, 0.0],
+    "all_three_arms_preserve_zero_advantage": true,
+    "all_three_arms_have_zero_actor_gradient": true,
+    "rlsd_does_not_create_learning_signal": true
+  },
+  "source_script_sha256": "f741e74a5e2862bd4ed3efd83d87503f81f8f11704b0b54bec3c656095efe45b",
+  "limitations": [
+    "No candidate checkpoint was loaded or forwarded.",
+    "Critic scores and teacher/student log probabilities were synthetic inputs.",
+    "No optimizer update, FSDP, vLLM, rollout, Docker, environment, or task Verifier was run.",
+    "Loss values are fixture outputs, not model-quality measurements or comparable method scores."
+  ]
+}
