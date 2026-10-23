@@ -117,6 +117,11 @@ class Task155NamespaceTests(unittest.TestCase):
             Task153DockerAdapter(config=config)
 
     def test_task155_run_target_is_fixed_and_failed_gate_does_not_consume(self):
+        marker_path = TASK155_PARENT / "TASK155_ENGINEERING_CANARY_CONSUMED.json"
+        if marker_path.is_symlink():
+            self.fail("Task155 historical consumption marker is unexpectedly symlinked")
+        marker_before = (hashlib.sha256(marker_path.read_bytes()).hexdigest()
+                         if marker_path.is_file() else None)
         with self.assertRaises(Exception):
             _assert_task155_paths(
                 run_root=Path("/tmp/not-task155/canary-001"),
@@ -130,7 +135,11 @@ class Task155NamespaceTests(unittest.TestCase):
                 run_root=Path("/tmp/not-task155/canary-001"),
             )
         self.assertEqual(TASK155_RUN_ROOT, TASK155_PARENT / "canary-001")
-        self.assertFalse((TASK155_PARENT / "TASK155_ENGINEERING_CANARY_CONSUMED.json").exists())
+        self.assertEqual(
+            hashlib.sha256(marker_path.read_bytes()).hexdigest()
+            if marker_path.is_file() else None,
+            marker_before,
+        )
 
 
 class Task155ReceiptTests(unittest.TestCase):
