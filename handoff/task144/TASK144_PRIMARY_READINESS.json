@@ -1,0 +1,60 @@
+{
+  "schema": "TASK144_STATIC_POLICY_BUNDLE_V1",
+  "task122_manifest_sha256": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+  "scope": {
+    "static_source_analysis_only": true,
+    "frozen_verifier_executed": false,
+    "reference_executed": false,
+    "docker_built_or_run": false,
+    "model_loaded": false,
+    "gpu_used": false,
+    "claim_created": false
+  },
+  "tasks": [
+    {
+      "ordered_index": 137,
+      "task_id": "task_000000_bd9b4fcf",
+      "source_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+      "policy_path": "handoff/task144/config/index137_semantic_policy_v1.json",
+      "policy_sha256": "bb1370b049a0805aa2a1367ea8a8615079446fe1347a2f4e649ee5ffd855414d",
+      "evidence_path": "handoff/task144/evidence/index137_static_evidence_v1.json",
+      "evidence_sha256": "7b4f71ef8e2c6e4f22062396bf42834b67279627003d3ee789dcb4e21a08efe9",
+      "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+      "preclaim_status": "STATIC_PRECLAIM_BLOCKED",
+      "preclaim_blocker": "FROZEN_REFERENCE_APPENDS_TWICE_WHILE_FROZEN_VERIFIER_REQUIRES_ONE_RESULT",
+      "candidate_use_status": "ENGINEERING_REVIEW_REQUIRED_NOT_MODEL_EVALUATED"
+    },
+    {
+      "ordered_index": 138,
+      "task_id": "task_000000_164fd07b",
+      "source_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+      "policy_path": "handoff/task144/config/index138_semantic_policy_v1.json",
+      "policy_sha256": "48aee11eb7692ba72a4479ec7362dccf619eb4e6e79e19ed4271219e115063c5",
+      "evidence_path": "handoff/task144/evidence/index138_static_evidence_v1.json",
+      "evidence_sha256": "6c808db4f559de3f58c17ab7f3b6e24597c57e5fb795c435099913aba146510f",
+      "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+      "preclaim_status": "STATIC_PRECLAIM_BLOCKED",
+      "preclaim_blocker": "SERVER_PYTHON_3_12_14_REGRESSION_NOT_VERIFIED_AND_NO_CURRENT_ENVIRONMENT_QUALIFICATION",
+      "candidate_use_status": "MODEL_UNEVALUATED_NOT_RESEARCHER_BLIND"
+    },
+    {
+      "ordered_index": 139,
+      "task_id": "task_000000_8113449f",
+      "source_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+      "policy_path": "handoff/task144/config/index139_semantic_policy_v1.json",
+      "policy_sha256": "d1a5e1a3657d1313c2b3498a9bb7d8060baa99cd22b03ca9021e32705d9f951d",
+      "evidence_path": "handoff/task144/evidence/index139_static_evidence_v1.json",
+      "evidence_sha256": "ce23feb69fbae697a54b2162ee3ec4ae811ae398d97b45c26270ef649a924448",
+      "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+      "preclaim_status": "STATIC_PRECLAIM_BLOCKED",
+      "preclaim_blocker": "SERVER_PYTHON_3_12_14_REGRESSION_NOT_VERIFIED_AND_NO_CURRENT_ENVIRONMENT_QUALIFICATION",
+      "candidate_use_status": "MODEL_UNEVALUATED_NOT_RESEARCHER_BLIND"
+    }
+  ],
+  "historical_boundary": {
+    "task141": "FAILED / ONE_SHOT_CONSUMED; unchanged",
+    "task140_and_task142": "accepted environment qualifications; unchanged",
+    "formal_claims_consumed_prior_to_task144": 3,
+    "new_formal_claims_created_in_task144_145": 0
+  }
+}

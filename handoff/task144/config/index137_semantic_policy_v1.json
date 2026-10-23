@@ -1,0 +1,98 @@
+{
+  "schema": "TASK144_PRIMARY_SEMANTIC_POLICY_V1",
+  "policy_version": "1.0.0",
+  "ordered_index": 137,
+  "task_id": "task_000000_bd9b4fcf",
+  "original_role": "PRIMARY",
+  "source_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+  "evidence_path": "handoff/task144/evidence/index137_static_evidence_v1.json",
+  "evidence_sha256": "7b4f71ef8e2c6e4f22062396bf42834b67279627003d3ee789dcb4e21a08efe9",
+  "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+  "preclaim_status": "STATIC_PRECLAIM_BLOCKED",
+  "preclaim_blocker": "FROZEN_REFERENCE_DETERMINISTICALLY_WRITES_THE_REQUIRED_SINGLE_LINE_TWICE",
+  "verifier": {
+    "source_sha256": "69855577ef9a78e5ac8da9a0fc5879c093a5fcb689ffa0540ce1bb5a7ecc7b54",
+    "test_function_count": 5,
+    "expanded_case_count": 5,
+    "cases": [
+      {
+        "case_id_sha256": "3cbc90be1bdaa1a36c519ddfdc75ebec04397b68bb04fe79eee15d38ccb6dce9",
+        "function_id_sha256": "0a75ea61c5be7a4b064ed137fd133afd98b71cb485bb611960865364b0fdb24b",
+        "function_source_sha256": "5a8d406cba2c3d5deff8f939377f476baa249f760f7d8c6b2898964b494004c2",
+        "parameter_ordinal": null,
+        "pristine_expected": "TASK_NEGATIVE",
+        "expected_failure": {
+          "exception_type": "AssertionError",
+          "line": 52,
+          "assertion_source_sha256": "d0bd466aab94cd018bc86248f613d7b9d2abe534a7235b89805d29c0d8b4f415",
+          "path_sha256": "553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11",
+          "path_role": "TASK_OUTPUT"
+        }
+      },
+      {
+        "case_id_sha256": "597fc2b6862ff5530c65c6ab33ed36d6047d3309ded01af2e1d12d9d674e6829",
+        "function_id_sha256": "44cc9a61f210ba5e6378486999c2b6573b1144ae19c76ab51921a92e3e410671",
+        "function_source_sha256": "2e410bd60257ba8a8f672f2a97bf28547e1a15239f8158a36370cd7046020491",
+        "parameter_ordinal": null,
+        "pristine_expected": "TASK_NEGATIVE",
+        "expected_failure": {
+          "exception_type": "FileNotFoundError",
+          "line": 60,
+          "site_sha256": "0906f4cb245f4527889cada9a5fd1fc78b14597d1015c76df9a6f7379bf5a1a4",
+          "path_sha256": "553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11",
+          "path_role": "TASK_OUTPUT",
+          "operation": "read_bytes"
+        }
+      },
+      {
+        "case_id_sha256": "d70d08ba6904e809b0f3273820ec083544e540d83a3bd355826cff379c025cf5",
+        "function_id_sha256": "ffb149e3e8e9ee55c3daad3185a6c493d06e498335a54a7ee56b1e4c4fe1b2af",
+        "function_source_sha256": "90af9016e87e2f0d0261e4cc348f8ca8924390e0ae6978e2b2ec4936d83cf408",
+        "parameter_ordinal": null,
+        "pristine_expected": "PASS",
+        "required_input_path_sha256": ["da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3"]
+      },
+      {
+        "case_id_sha256": "f944050df70a32e1a6b147a9cd7d8fe1e98a7871a7bb8ed5cd16ca2699f5f25a",
+        "function_id_sha256": "5e86105a7d383ce134e31782ce630fa1fcb9f82b3cddb8e7cae24148f50b75d8",
+        "function_source_sha256": "34b709102a4555aa2ca35e89670afb2de9d6104a6863cf3fe6b772909642ff14",
+        "parameter_ordinal": null,
+        "pristine_expected": "PASS",
+        "required_input_path_sha256": ["624b65fde1681ee07730c8ff3d7385848e6eba7f207f1846df32998e9923543b"]
+      },
+      {
+        "case_id_sha256": "c0791d8117c74d11336986e529b93f99d51fefa9aaf875b2f46a0608e73ace1e",
+        "function_id_sha256": "db1d2e760e963214afebc81eb0e98be97bd43b918415bf33c7bfcc14540156a3",
+        "function_source_sha256": "b66614e85b2cab8f5737430c00e794e75d1d829dd63671c8ae7eae8cc6b08cb5",
+        "parameter_ordinal": null,
+        "pristine_expected": "PASS",
+        "required_directory_path_sha256": ["4ef22ab570549a141468c5ac68ea7baec85d92c24033b08f2c36066e97ceed1b"]
+      }
+    ]
+  },
+  "initial_state": {
+    "source_sha256": "5ae83c12b0001b328d88def829c1c9439e612612ca237b391e0d1174c3a202ee",
+    "test_function_count": 4,
+    "expanded_case_count": 4,
+    "test_function_id_sha256s": [
+      "b3ba9aa3a2a68b917fa68bc33a4d8c923d430fed9b0535ddce21abcce469b7ca",
+      "1e05f92c2000e99d299649c393035ed2a05b0ba685164cd887dbbd9973f0a086",
+      "6362f9afa896604d9aadae802af9a611575323a644ae115d21d96ccac7ebf0dc",
+      "222c27b75aa2ad797077b38fb44100775258fd16759d8b2cb00ba5caee93cc48"
+    ],
+    "all_expected_to_pass": true,
+    "required_preexisting_path_sha256": [
+      "4ef22ab570549a141468c5ac68ea7baec85d92c24033b08f2c36066e97ceed1b",
+      "da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3",
+      "624b65fde1681ee07730c8ff3d7385848e6eba7f207f1846df32998e9923543b"
+    ],
+    "required_absent_task_output_path_sha256": ["553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11"]
+  },
+  "runtime_identity": {
+    "dockerfile_user_directive": "NONE_DEFAULT_ROOT",
+    "verifier_uid_assertion": "NONE_FOUND",
+    "future_runtime_uid_numeric": "NOT_VERIFIED",
+    "must_satisfy": "read frozen inputs and write only the declared task output",
+    "container_or_reference_run": false
+  }
+}

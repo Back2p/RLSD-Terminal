@@ -1,0 +1,74 @@
+{
+  "schema": "TASK144_PRIMARY_STATIC_EVIDENCE_V1",
+  "ordered_index": 137,
+  "task_id": "task_000000_bd9b4fcf",
+  "source_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65",
+  "source_basis": {
+    "dataset": "obiwan96/endless-terminals",
+    "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "task122_prior_role": "PRIMARY",
+    "task87_source_and_reference_exposure": true,
+    "task122_prompt_exposure": true,
+    "task122_truth_read": false,
+    "researcher_blind": false
+  },
+  "source_files": {
+    "verifier": {"sha256": "69855577ef9a78e5ac8da9a0fc5879c093a5fcb689ffa0540ce1bb5a7ecc7b54"},
+    "initial_state": {"sha256": "5ae83c12b0001b328d88def829c1c9439e612612ca237b391e0d1174c3a202ee"},
+    "reference": {"sha256": "123c0bc3878c1e5357e18656a833b1f8f1487aed5587897f68107b182897e162"},
+    "dockerfile": {"sha256": "ddaf2352cf1923d6464a0145f9585bb70902db34ff48c0e509056cf9d1804bbc"},
+    "task_json": {"sha256": "5fe1bfa68b58d0042f0a9c6333e3228c6188b493dd79296c092a85985c6a52e9"},
+    "task_toml": {"sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"}
+  },
+  "path_identity_scheme": "SHA256 of normalized absolute POSIX path encoded as UTF-8; task working home is /home/user; raw paths intentionally omitted",
+  "path_roles": {
+    "task_output": ["553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11"],
+    "preexisting_input_file": [
+      "da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3",
+      "624b65fde1681ee07730c8ff3d7385848e6eba7f207f1846df32998e9923543b"
+    ],
+    "preexisting_directory": ["4ef22ab570549a141468c5ac68ea7baec85d92c24033b08f2c36066e97ceed1b"]
+  },
+  "verifier_access_evidence": [
+    {"case_id_sha256": "3cbc90be1bdaa1a36c519ddfdc75ebec04397b68bb04fe79eee15d38ccb6dce9", "sites": [{"line": 52, "operation": "exists", "path_sha256": "553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11", "role": "TASK_OUTPUT"}, {"line": 56, "operation": "is_file", "path_sha256": "553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11", "role": "TASK_OUTPUT"}], "pristine_branch": "the initial-state contract requires the output absent, so line 52 is the only permitted assertion failure"},
+    {"case_id_sha256": "597fc2b6862ff5530c65c6ab33ed36d6047d3309ded01af2e1d12d9d674e6829", "sites": [{"line": 60, "operation": "read_bytes", "path_sha256": "553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11", "role": "TASK_OUTPUT"}], "pristine_branch": "the direct read of the declared absent output produces the sole allowed FileNotFoundError; any other path or source line is invalid"},
+    {"case_id_sha256": "d70d08ba6904e809b0f3273820ec083544e540d83a3bd355826cff379c025cf5", "sites": [{"line": 75, "operation": "is_file", "path_sha256": "da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3", "role": "PREEXISTING_INPUT"}, {"line": 79, "operation": "stat", "path_sha256": "da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3", "role": "PREEXISTING_INPUT"}, {"line": 84, "operation": "helper:file_sha256->Path.open@41", "path_sha256": "da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3", "role": "PREEXISTING_INPUT"}], "pristine_branch": "PASS only if the input archive exists and matches frozen initial-state tests; missing or altered input is INVALID_ENVIRONMENT"},
+    {"case_id_sha256": "f944050df70a32e1a6b147a9cd7d8fe1e98a7871a7bb8ed5cd16ca2699f5f25a", "sites": [{"line": 94, "operation": "is_file", "path_sha256": "624b65fde1681ee07730c8ff3d7385848e6eba7f207f1846df32998e9923543b", "role": "PREEXISTING_INPUT"}, {"line": 97, "operation": "read_text", "path_sha256": "624b65fde1681ee07730c8ff3d7385848e6eba7f207f1846df32998e9923543b", "role": "PREEXISTING_INPUT"}], "pristine_branch": "PASS only if the input checksum manifest exists and matches frozen initial-state tests; missing or altered input is INVALID_ENVIRONMENT"},
+    {"case_id_sha256": "c0791d8117c74d11336986e529b93f99d51fefa9aaf875b2f46a0608e73ace1e", "sites": [{"line": 123, "operation": "iterdir", "path_sha256": "4ef22ab570549a141468c5ac68ea7baec85d92c24033b08f2c36066e97ceed1b", "role": "PREEXISTING_DIRECTORY"}], "pristine_branch": "PASS only if the directory and frozen input inventory are present; unexpected entries or missing directory are INVALID_ENVIRONMENT, not reward evidence"}
+  ],
+  "reference": {
+    "source_sha256": "123c0bc3878c1e5357e18656a833b1f8f1487aed5587897f68107b182897e162",
+    "output_path_sha256": ["553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11"],
+    "append_target_occurrences": 2,
+    "append_source_lines": [5, 6],
+    "static_compatibility": "INCOMPATIBLE_WITH_EXACT_SINGLE_LINE_VERIFIER_CONTRACT",
+    "reason_code": "same frozen output receives two append operations; exact verifier expects one final line",
+    "executed": false
+  },
+  "initial_state": {
+    "source_sha256": "5ae83c12b0001b328d88def829c1c9439e612612ca237b391e0d1174c3a202ee",
+    "function_count": 4,
+    "expected_result": "all pass before scoring",
+    "preexisting_path_sha256": [
+      "4ef22ab570549a141468c5ac68ea7baec85d92c24033b08f2c36066e97ceed1b",
+      "da8efbfca716d7b1135b42b74f721e11a0deb29a401debd11b29c6ec03bf5ca3",
+      "624b65fde1681ee07730c8ff3d7385848e6eba7f207f1846df32998e9923543b"
+    ],
+    "required_absent_path_sha256": ["553fb8b3cb37b0f13c65f050e21fe50831667aef7885ce3b691332ad8c9bcd11"]
+  },
+  "environment_and_permission_evidence": {
+    "task122_historical_sif_present": false,
+    "task122_complete_initial_snapshot_available": false,
+    "dockerfile_user_directive": "NONE_DEFAULT_ROOT",
+    "source_tests_inspect_effective_uid": false,
+    "future_runtime_uid_numeric": "NOT_VERIFIED",
+    "container_permissions_or_mounts_tested": false
+  },
+  "analysis_boundary": {
+    "source_read_only": true,
+    "verifier_executed": false,
+    "reference_executed": false,
+    "container_started": false,
+    "model_or_gpu_used": false
+  }
+}

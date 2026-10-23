@@ -1,0 +1,70 @@
+{
+  "schema": "TASK144_PRIMARY_STATIC_EVIDENCE_V1",
+  "ordered_index": 139,
+  "task_id": "task_000000_8113449f",
+  "source_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+  "source_basis": {
+    "dataset": "obiwan96/endless-terminals",
+    "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "task122_prior_role": "PRIMARY",
+    "task87_source_and_reference_exposure": true,
+    "task122_prompt_exposure": true,
+    "task122_truth_read": false,
+    "researcher_blind": false
+  },
+  "source_files": {
+    "verifier": {"sha256": "92889e20480c698025af6a99b827c6561181d55a4eb5e2772191cad80e067e1b"},
+    "initial_state": {"sha256": "61672c0cff7461a8e63795e8e20af83519a2f6f61e20b88ff86a7e3952a47ca2"},
+    "reference": {"sha256": "488251a794e6c277153dd3ae3a83597d5d37731b043b3e7d2972f8cd33017205"},
+    "dockerfile": {"sha256": "adfdee3f5e945ca11f313478678c054b0b1cf70b64eee7d20a0f4533df6ca15b"},
+    "task_json": {"sha256": "db08b35639cf9668103dfb67f66a7c1c5fe137b7bf8725235ad252269bca1dcc"},
+    "task_toml": {"sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"}
+  },
+  "path_identity_scheme": "SHA256 of normalized absolute POSIX path encoded as UTF-8; raw paths and task file contents intentionally omitted",
+  "path_roles": {
+    "task_output": ["6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f"],
+    "preexisting_input_file": ["039ecc8314bb341af03d195fe9a9d59f69c438e05e4a263c21bbe32778652005"],
+    "preexisting_input_directory": ["f7fe9e4f65d3559673c95fc4f13a9d1c4edd771ab0e4d980d5d366f0b6cbbc92"]
+  },
+  "verifier_access_evidence": [
+    {"case_id_sha256": "d41369f096f4d200d62a0cdcd4041e3598c43c502452992ec8d76b1ec4442763", "sites": [{"line": 46, "operation": "os.path.isfile", "path_sha256": "6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f", "role": "TASK_OUTPUT"}], "pristine_branch": "the missing declared output yields the exact absent-file assertion"},
+    {"case_id_sha256": "5f5a6ec12a66b747acd6898230c0c732198ad2600a104ecff57e666783bfd1e6", "sites": [{"line": 58, "operation": "os.stat", "path_sha256": "6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f", "role": "TASK_OUTPUT"}], "pristine_branch": "the direct stat of the exact absent task output raises the only permitted FNF at this site"},
+    {"case_id_sha256": "db4ae64842107b9dfa857f60e9dfd85ac2bf974193cf0d254782d0cb2039702f", "sites": [{"line": 74, "operation": "open-read", "path_sha256": "6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f", "role": "TASK_OUTPUT"}], "pristine_branch": "the direct read of the exact absent task output raises the only permitted FNF at this site"},
+    {"case_id_sha256": "d497b2a9df8a6bc88c47b2ab8c338f645d6aa1a8604b9b316d8e07dcf5f458b1", "sites": [{"line": 94, "operation": "os.listdir", "path_sha256": "f7fe9e4f65d3559673c95fc4f13a9d1c4edd771ab0e4d980d5d366f0b6cbbc92", "role": "PREEXISTING_INPUT_DIRECTORY"}, {"line": 95, "operation": "os.path.isfile(os.path.join(directory, entry))", "path_sha256": "f7fe9e4f65d3559673c95fc4f13a9d1c4edd771ab0e4d980d5d366f0b6cbbc92", "role": "PREEXISTING_INPUT_DIRECTORY"}], "pristine_branch": "CONDITIONAL: reward-negative only when initial-state tests pass, the source input is present, the declared output is absent, and no other CSV is in the frozen pristine directory inventory; otherwise INVALID_ENVIRONMENT. The assertion site alone cannot distinguish missing-output from contaminated-directory cases."}
+  ],
+  "reference": {
+    "source_sha256": "488251a794e6c277153dd3ae3a83597d5d37731b043b3e7d2972f8cd33017205",
+    "output_path_sha256": ["6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f"],
+    "write_occurrences": 1,
+    "static_write_inventory_complete": true,
+    "output_semantics_match_frozen_verifier": "STATICALLY_CONSISTENT",
+    "executed": false
+  },
+  "initial_state": {
+    "source_sha256": "61672c0cff7461a8e63795e8e20af83519a2f6f61e20b88ff86a7e3952a47ca2",
+    "function_count": 2,
+    "expected_result": "both pass before scoring",
+    "required_preexisting_path_sha256": [
+      "f7fe9e4f65d3559673c95fc4f13a9d1c4edd771ab0e4d980d5d366f0b6cbbc92",
+      "039ecc8314bb341af03d195fe9a9d59f69c438e05e4a263c21bbe32778652005"
+    ],
+    "required_directory_writable_by_effective_uid": true,
+    "required_absent_path_sha256": ["6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f"]
+  },
+  "environment_and_permission_evidence": {
+    "task122_historical_sif_present": false,
+    "task122_complete_initial_snapshot_available": false,
+    "dockerfile_user_directive": "USER user",
+    "source_tests_inspect_effective_uid": "os.access(directory, W_OK) in initial-state test",
+    "future_runtime_principal": "use the Dockerfile-declared user or independently verify write access before Claim",
+    "future_runtime_uid_numeric": "NOT_VERIFIED_WITHOUT_BUILD_OR_CONTAINER",
+    "container_permissions_or_mounts_tested": false
+  },
+  "analysis_boundary": {
+    "source_read_only": true,
+    "verifier_executed": false,
+    "reference_executed": false,
+    "container_started": false,
+    "model_or_gpu_used": false
+  }
+}

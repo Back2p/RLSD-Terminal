@@ -1,0 +1,98 @@
+{
+  "schema": "TASK144_PRIMARY_STATIC_EVIDENCE_V1",
+  "ordered_index": 138,
+  "task_id": "task_000000_164fd07b",
+  "source_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d",
+  "source_basis": {
+    "dataset": "obiwan96/endless-terminals",
+    "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "task122_prior_role": "PRIMARY",
+    "task87_source_and_reference_exposure": true,
+    "task122_prompt_exposure": true,
+    "task122_truth_read": false,
+    "researcher_blind": false
+  },
+  "source_files": {
+    "verifier": {"sha256": "717c2ebc849ec655ae5a9ff1c73c1bebf19c67713b55f91e117c9dce13452bc3"},
+    "initial_state": {"sha256": "4548a0a59d06f9609299ba25d238d6a54765db33daf1d1cbfbf01ff1ba41d448"},
+    "reference": {"sha256": "c51e9609f97fe96b7cd024485b1042e64309e6c973f9291199817b41727184f9"},
+    "dockerfile": {"sha256": "c163d25999e5996adfa9ce9bd47e3d0fbd29ca16a991725e5cabd42f8433788f"},
+    "task_json": {"sha256": "b70a15466e2e77fc68eac14d56d1c9306715a974522e829ede218b59d48f03e1"},
+    "task_toml": {"sha256": "5e8c77884777068ff42eeac6cccbaa5336c212e92137649eecc38f31dcd11d6d"}
+  },
+  "path_identity_scheme": "SHA256 of normalized absolute POSIX path encoded as UTF-8; task working home is /home/user; raw paths and file contents intentionally omitted",
+  "path_roles": {
+    "task_output_or_mutated_by_reference": [
+      "87769f05d60582cf69cbe1ccdf0004d3648cf48accd067120c4ca04decd3b8e4",
+      "451a40e90d5e62b918ed425b548d590ba043afb0239b2c9e07814047bf2ad4d5",
+      "97e21974563e4f956633f21511332612497e5eda1ff8f5ceb403e0b9a788646b",
+      "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f",
+      "c62ff4cf4332f1f846925418406f68d25200fd56fbc6ccc1a8d4dc4d1a2c0008",
+      "fc9f53385060865cca30b42bfcd7d3fd55f93e87460e6d7c13e4f05bb1288e20",
+      "484819c4f4a2ba95ebe287e60e47f0640eba4f74d25fdac385917ab9896dbe73"
+    ],
+    "preexisting_inputs": [
+      "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f",
+      "c62ff4cf4332f1f846925418406f68d25200fd56fbc6ccc1a8d4dc4d1a2c0008"
+    ]
+  },
+  "verifier_access_evidence": [
+    {"case_id_sha256": "c52eb4639526d67810b6cd8c24fa06c3e4b4667c419ea501da8b3ca19edde42f", "sites": [{"line": 102, "operation": "is_dir", "path_sha256": "87769f05d60582cf69cbe1ccdf0004d3648cf48accd067120c4ca04decd3b8e4", "role": "TASK_OUTPUT_DIRECTORY"}], "pristine_branch": "directory absent is the exact expected assertion; initial-state test independently requires the directory absent"},
+    {"case_id_sha256": "2a16ed8fc72994ebb6807d25e27b39216f07a8d604c1edfe76c80aff4381871c", "sites": [{"line": 110, "operation": "iterdir", "path_sha256": "87769f05d60582cf69cbe1ccdf0004d3648cf48accd067120c4ca04decd3b8e4", "role": "TASK_OUTPUT_DIRECTORY"}], "pristine_branch": "the exact absent task-output directory raises the only permitted FNF at this call; initial-state success is mandatory"},
+    {"case_id_sha256": "7135ed85ee8d795d7fd4c6d80184cc73f826783abe412ae1b38a604c22a73d46", "sites": [{"line": 120, "operation": "is_file", "path_sha256": "451a40e90d5e62b918ed425b548d590ba043afb0239b2c9e07814047bf2ad4d5", "role": "TASK_OUTPUT_FILE"}, {"line": 121, "operation": "read_bytes_if_present", "path_sha256": "451a40e90d5e62b918ed425b548d590ba043afb0239b2c9e07814047bf2ad4d5", "role": "TASK_OUTPUT_FILE"}], "pristine_branch": "the exact missing-file assertion at line 120 is permitted; read_bytes is unreachable when the expected absent file is missing"},
+    {"case_id_sha256": "e95dfaa37a1f01cd86880fbb2eb6cf521ed5cb7ec3cbaab1d1f821fc430e25ee", "sites": [{"line": 120, "operation": "is_file", "path_sha256": "97e21974563e4f956633f21511332612497e5eda1ff8f5ceb403e0b9a788646b", "role": "TASK_OUTPUT_FILE"}, {"line": 121, "operation": "read_bytes_if_present", "path_sha256": "97e21974563e4f956633f21511332612497e5eda1ff8f5ceb403e0b9a788646b", "role": "TASK_OUTPUT_FILE"}], "pristine_branch": "the exact missing-file assertion at line 120 is permitted; read_bytes is unreachable when the expected absent file is missing"},
+    {"case_id_sha256": "068e08837cf6ab45848410e786071e3daffa7a8924a70f4a451aeef996248ee2", "sites": [{"line": 133, "operation": "is_file", "path_sha256": "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f", "role": "PREEXISTING_INPUT_MODIFIED_BY_REFERENCE"}, {"line": 134, "operation": "read_bytes", "path_sha256": "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f", "role": "PREEXISTING_INPUT_MODIFIED_BY_REFERENCE"}], "pristine_branch": "input must exist and match initial-state tests; exact expected negative is AssertionError at line 135 because pristine bytes are not the frozen post-update bytes"},
+    {"case_id_sha256": "8f09a4d7a8e7ef5544659317b6c88f81985ae9fa2cd97fec55bc1b899aa2ed7e", "sites": [{"line": 133, "operation": "is_file", "path_sha256": "c62ff4cf4332f1f846925418406f68d25200fd56fbc6ccc1a8d4dc4d1a2c0008", "role": "PREEXISTING_INPUT_MODIFIED_BY_REFERENCE"}, {"line": 134, "operation": "read_bytes", "path_sha256": "c62ff4cf4332f1f846925418406f68d25200fd56fbc6ccc1a8d4dc4d1a2c0008", "role": "PREEXISTING_INPUT_MODIFIED_BY_REFERENCE"}], "pristine_branch": "input must exist and match initial-state tests; exact expected negative is AssertionError at line 135 because pristine bytes are not the frozen post-update bytes"},
+    {"case_id_sha256": "960af15c13bfddd9f334f8ba378eda8f83f92a9f19e4e2cb64869a98777380f6", "sites": [{"line": 142, "operation": "read_bytes", "path_sha256": "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f", "role": "PREEXISTING_INPUT"}, {"line": 142, "operation": "read_bytes", "path_sha256": "451a40e90d5e62b918ed425b548d590ba043afb0239b2c9e07814047bf2ad4d5", "role": "TASK_OUTPUT"}], "pristine_branch": "iteration order is frozen in source: existing config read succeeds first, then missing first backup output raises the permitted FNF"},
+    {"case_id_sha256": "5caf751c83c20dcfa8783824ed88dfe43d4ac20b76e641809afcc08955d78186", "sites": [{"line": 150, "operation": "is_file", "path_sha256": "fc9f53385060865cca30b42bfcd7d3fd55f93e87460e6d7c13e4f05bb1288e20", "role": "TASK_OUTPUT"}, {"line": 151, "operation": "read_bytes_if_present", "path_sha256": "fc9f53385060865cca30b42bfcd7d3fd55f93e87460e6d7c13e4f05bb1288e20", "role": "TASK_OUTPUT"}], "pristine_branch": "missing task output is rejected at the exact existence assertion"},
+    {"case_id_sha256": "298491b2bfd8080eb90278bb5d1657b163fc8947fecbc5b6563bd26d0f05ff09", "sites": [{"line": 163, "operation": "is_file", "path_sha256": "484819c4f4a2ba95ebe287e60e47f0640eba4f74d25fdac385917ab9896dbe73", "role": "TASK_OUTPUT"}, {"line": 164, "operation": "read_bytes_if_present", "path_sha256": "484819c4f4a2ba95ebe287e60e47f0640eba4f74d25fdac385917ab9896dbe73", "role": "TASK_OUTPUT"}], "pristine_branch": "missing task output is rejected at the exact existence assertion"},
+    {"case_id_sha256": "4119cfdc370e828a8b591f5b53749ff09944db28edf3d12b3b4f5bc57a9bd396", "sites": [{"line": 175, "operation": "read_text", "path_sha256": "484819c4f4a2ba95ebe287e60e47f0640eba4f74d25fdac385917ab9896dbe73", "role": "TASK_OUTPUT"}], "pristine_branch": "direct parse of the exact absent task output is the only permitted FNF at this site"},
+    {"case_id_sha256": "c461f965d90bdbd913a9357dfc490e80d85601844e469098f406184c39dd959a", "sites": [{"line": 199, "operation": "read_bytes over frozen insertion-ordered truth map", "path_sha256": "451a40e90d5e62b918ed425b548d590ba043afb0239b2c9e07814047bf2ad4d5", "role": "TASK_OUTPUT"}], "pristine_branch": "all preexisting inputs precede the first missing backup target in literal dictionary insertion order; only that exact FNF is permitted"}
+  ],
+  "reference": {
+    "source_sha256": "c51e9609f97fe96b7cd024485b1042e64309e6c973f9291199817b41727184f9",
+    "output_path_sha256": [
+      "87769f05d60582cf69cbe1ccdf0004d3648cf48accd067120c4ca04decd3b8e4",
+      "451a40e90d5e62b918ed425b548d590ba043afb0239b2c9e07814047bf2ad4d5",
+      "97e21974563e4f956633f21511332612497e5eda1ff8f5ceb403e0b9a788646b",
+      "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f",
+      "c62ff4cf4332f1f846925418406f68d25200fd56fbc6ccc1a8d4dc4d1a2c0008",
+      "fc9f53385060865cca30b42bfcd7d3fd55f93e87460e6d7c13e4f05bb1288e20",
+      "484819c4f4a2ba95ebe287e60e47f0640eba4f74d25fdac385917ab9896dbe73"
+    ],
+    "static_write_inventory_complete": true,
+    "writes_existing_inputs_in_place": true,
+    "output_semantics_match_frozen_verifier": "STATICALLY_CONSISTENT",
+    "executed": false
+  },
+  "initial_state": {
+    "source_sha256": "4548a0a59d06f9609299ba25d238d6a54765db33daf1d1cbfbf01ff1ba41d448",
+    "function_count": 5,
+    "expected_result": "all pass before scoring",
+    "required_preexisting_path_sha256": [
+      "8c9800bbd09c6128dba20be7d1239d97d603ed8aefaae0592b5d5e6890663f06",
+      "b4ec47c6f1052476d0462e168057bace90610bf4aa329d33122519bd7b547c4f",
+      "c62ff4cf4332f1f846925418406f68d25200fd56fbc6ccc1a8d4dc4d1a2c0008"
+    ],
+    "required_absent_path_sha256": [
+      "87769f05d60582cf69cbe1ccdf0004d3648cf48accd067120c4ca04decd3b8e4",
+      "fc9f53385060865cca30b42bfcd7d3fd55f93e87460e6d7c13e4f05bb1288e20",
+      "484819c4f4a2ba95ebe287e60e47f0640eba4f74d25fdac385917ab9896dbe73"
+    ]
+  },
+  "environment_and_permission_evidence": {
+    "task122_historical_sif_present": false,
+    "task122_complete_initial_snapshot_available": false,
+    "dockerfile_user_directive": "NONE_DEFAULT_ROOT",
+    "source_tests_inspect_effective_uid": false,
+    "future_runtime_uid_numeric": "NOT_VERIFIED",
+    "container_permissions_or_mounts_tested": false
+  },
+  "analysis_boundary": {
+    "source_read_only": true,
+    "verifier_executed": false,
+    "reference_executed": false,
+    "container_started": false,
+    "model_or_gpu_used": false
+  }
+}

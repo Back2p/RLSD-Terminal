@@ -1,0 +1,108 @@
+{
+  "schema": "TASK144_PRIMARY_SEMANTIC_POLICY_V1",
+  "policy_version": "1.0.0",
+  "ordered_index": 139,
+  "task_id": "task_000000_8113449f",
+  "original_role": "PRIMARY",
+  "source_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87",
+  "evidence_path": "handoff/task144/evidence/index139_static_evidence_v1.json",
+  "evidence_sha256": "ce23feb69fbae697a54b2162ee3ec4ae811ae398d97b45c26270ef649a924448",
+  "static_semantics_status": "STATIC_SEMANTICS_QUALIFIED",
+  "preclaim_status": "STATIC_PRECLAIM_BLOCKED",
+  "preclaim_blocker": "SERVER_PYTHON_3_12_14_CONTRACT_REGRESSION_NOT_AVAILABLE_IN_THIS_WORKSPACE",
+  "verifier": {
+    "source_sha256": "92889e20480c698025af6a99b827c6561181d55a4eb5e2772191cad80e067e1b",
+    "test_function_count": 4,
+    "expanded_case_count": 4,
+    "cases": [
+      {
+        "case_id_sha256": "d41369f096f4d200d62a0cdcd4041e3598c43c502452992ec8d76b1ec4442763",
+        "function_id_sha256": "f0514c5e90d1698f89a0865f80cb9a62d3a9c63fd1f05e7e7b75232e1eaba965",
+        "function_source_sha256": "caaf329366780fa5a43593617072806a01c0265a6ebc100aa499986de436c70a",
+        "parameter_ordinal": null,
+        "pristine_expected": "TASK_NEGATIVE",
+        "expected_failure": {
+          "exception_type": "AssertionError",
+          "line": 46,
+          "assertion_source_sha256": "82b8a2e3b380a6e79f797ea1ef9bf72735505fa291971f77164bdf0770178dad",
+          "path_sha256": "6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f",
+          "path_role": "TASK_OUTPUT"
+        }
+      },
+      {
+        "case_id_sha256": "5f5a6ec12a66b747acd6898230c0c732198ad2600a104ecff57e666783bfd1e6",
+        "function_id_sha256": "cf3180553ed4be5c2993d70cdaa8d7d99479112876a9b21249b0e741f94bb06b",
+        "function_source_sha256": "40f5bcbe80d2e510698480698c87e22de5a7cebd218c4fba001bcd1a24de6e71",
+        "parameter_ordinal": null,
+        "pristine_expected": "TASK_NEGATIVE",
+        "expected_failure": {
+          "exception_type": "FileNotFoundError",
+          "line": 58,
+          "site_sha256": "7c3009694bec1ef3183574807a82745ecc2c53f8971fac66b11146836fbd33fb",
+          "path_sha256": "6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f",
+          "path_role": "TASK_OUTPUT",
+          "operation": "stat"
+        }
+      },
+      {
+        "case_id_sha256": "db4ae64842107b9dfa857f60e9dfd85ac2bf974193cf0d254782d0cb2039702f",
+        "function_id_sha256": "9ff916025a5fbee449fd9ff52a2687b6b945a4d2227c629c82a327f8e12f0e23",
+        "function_source_sha256": "b261ce2e3d5854dd70f8f617ac75b7777c61fcdcc59cbd6409fe8c60bdcc6625",
+        "parameter_ordinal": null,
+        "pristine_expected": "TASK_NEGATIVE",
+        "expected_failure": {
+          "exception_type": "FileNotFoundError",
+          "line": 74,
+          "site_sha256": "d9aa99506b06f9b1d7aecf99152b74bb4e04986ba1fa162eb36e80ea56f7c6d9",
+          "path_sha256": "6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f",
+          "path_role": "TASK_OUTPUT",
+          "operation": "open"
+        }
+      },
+      {
+        "case_id_sha256": "d497b2a9df8a6bc88c47b2ab8c338f645d6aa1a8604b9b316d8e07dcf5f458b1",
+        "function_id_sha256": "002a8ca82120ba4dbfa024d0e58bf8cc6aafacb49af2fbc909e75609d6ba5894",
+        "function_source_sha256": "4609fd518afef46c86e9abc6bf8b3c87e7010d27cab5d59c6f563c304b9213e6",
+        "parameter_ordinal": null,
+        "pristine_expected": "CONDITIONAL",
+        "condition": {
+          "id": "PRISTINE_DIRECTORY_CONTAINS_ONLY_FROZEN_INPUT_CSV",
+          "required_initial_state_tests_pass": true,
+          "declared_output_absent": true,
+          "source_input_present": true,
+          "invalid_if_unexpected_csv_present": true,
+          "only_allowed_task_negative_site": 100
+        },
+        "expected_failure": {
+          "exception_type": "AssertionError",
+          "line": 100,
+          "assertion_source_sha256": "32841c040bd3c593afb6e5706954305f13244d94d5eb908c7e578ae1066600ce",
+          "path_sha256": "f7fe9e4f65d3559673c95fc4f13a9d1c4edd771ab0e4d980d5d366f0b6cbbc92",
+          "path_role": "PREEXISTING_INPUT_DIRECTORY_ENUMERATION"
+        }
+      }
+    ]
+  },
+  "initial_state": {
+    "source_sha256": "61672c0cff7461a8e63795e8e20af83519a2f6f61e20b88ff86a7e3952a47ca2",
+    "test_function_count": 2,
+    "expanded_case_count": 2,
+    "test_function_id_sha256s": [
+      "bf9ba07c57dda85931c88e3eaba38c999e8b1d52032838cc9255894261d9b0ee",
+      "da867bf9680807181d2be4237ecd4aab302b99cfcb3f22dcdf3cb08fa33cd2d4"
+    ],
+    "all_expected_to_pass": true,
+    "required_preexisting_path_sha256": [
+      "f7fe9e4f65d3559673c95fc4f13a9d1c4edd771ab0e4d980d5d366f0b6cbbc92",
+      "039ecc8314bb341af03d195fe9a9d59f69c438e05e4a263c21bbe32778652005"
+    ],
+    "required_absent_task_output_path_sha256": ["6349fa2416c566363f76eb5c82b52c50bdb67c36cb0426a24dfa04500aa91f7f"]
+  },
+  "runtime_identity": {
+    "dockerfile_user_directive": "USER user",
+    "verifier_uid_assertion": "os.access(directory, W_OK) in initial-state test",
+    "future_runtime_principal": "must be the image-declared user or another explicitly validated writable identity",
+    "future_runtime_uid_numeric": "NOT_VERIFIED_WITHOUT_BUILD_OR_CONTAINER",
+    "container_or_reference_run": false
+  }
+}
