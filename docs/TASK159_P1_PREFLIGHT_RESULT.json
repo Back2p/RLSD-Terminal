@@ -1,0 +1,90 @@
+{
+  "schema": "TASK159_P1_PREFLIGHT_RESULT_V1",
+  "decision": "CONFIG_AND_CPU_PREFLIGHT_PASS",
+  "train_go_no_go": "NO_GO",
+  "execution_commit": "af6e2bfc192d080672000fe1eccd9ab1790a0906",
+  "server": {
+    "hostname": "lh4090-node031",
+    "python": "3.12.14",
+    "worktree_clean_at_execution_commit": true,
+    "resource_snapshot_utc": "2026-10-23T16:36:26Z"
+  },
+  "task86": {
+    "environment_id": "termigen_formal_v23_h8_screen",
+    "entry_point": "n20_termigen_adapter:N20TermiGenSkyRLEnv",
+    "parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "schedule_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "row_count": 20,
+    "unique_train_task_count": 10,
+    "update_count": 5,
+    "tasks_per_update": 4,
+    "rollouts_per_task": 4,
+    "rollouts_per_arm": 80,
+    "environment_row_identity": {
+      "unique_env_classes": ["termigen_formal_v23_h8_screen"],
+      "unique_task_sif_identities": 10,
+      "unique_task_source_paths": 10,
+      "unique_task_tree_sha256_values": 10,
+      "common_source_commit": "99f4c74b75faacf21e53d3dc01df170902e924cb",
+      "verifier_timeout_sec": 300,
+      "frozen_rows_rewritten": false,
+      "task_paths_or_answer_content_emitted": false
+    },
+    "oracle_guideline_train_source_matches": "20/20",
+    "guideline_in_student_prompt": false
+  },
+  "model": {
+    "identity": "M2_POSTHOC_CANDIDATE",
+    "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+    "file_count": 14,
+    "bytes": 16397433728,
+    "provenance_caveat": "Task115/117 post-hoc artifact; not a standard completed SFT run"
+  },
+  "server_cpu_gates": {
+    "targeted_pytest": "30 passed",
+    "task158_actor_loss_positive_control": "PASS",
+    "skyrl_validate_cfg": {
+      "baseline": "PASS",
+      "hindsight": "PASS",
+      "hierarchical": "PASS"
+    },
+    "actual_ray_worker_skyrl_gym_make": "PASS"
+  },
+  "actual_environment_constructor_probe": {
+    "resolved_class": "n20_termigen_adapter.N20TermiGenSkyRLEnv",
+    "horizon": 8,
+    "task_identity_matches": true,
+    "adapter_started": false,
+    "init_called": false,
+    "reset_or_step_called": false,
+    "verifier_called": false
+  },
+  "resource_snapshot": {
+    "gpu_inventory": "8 x NVIDIA GeForce RTX 4090",
+    "gpu_process_or_exclusivity_checked": false,
+    "host_mem_available_bytes": 525744246784,
+    "root_fs_available_bytes": 51000094720,
+    "mnt_data_available_bytes": 702567895040,
+    "note": "Read-only snapshot only; no resource reservation or training was performed"
+  },
+  "not_run": [
+    "model/tokenizer load",
+    "vLLM engine startup",
+    "Task86 SIF environment init/reset/step",
+    "SkyRL generator rollout",
+    "Hindsight Critic inference",
+    "RLSD Teacher forward",
+    "optimizer update",
+    "checkpoint/export recovery test",
+    "GPU availability or exclusive-use check"
+  ],
+  "formal_state": {
+    "baseline_run_root_exists": false,
+    "hindsight_run_root_exists": false,
+    "hierarchical_run_root_exists": false,
+    "claim_created": false,
+    "run_started": false,
+    "one_shot_consumed": false
+  },
+  "remaining_gate": "Separate GPU authorization and resource reservation, followed by a real model-load/first-update smoke under a separately frozen execution procedure"
+}

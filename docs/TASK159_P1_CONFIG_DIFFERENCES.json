@@ -1,0 +1,73 @@
+{
+  "schema": "TASK159_P1_CONFIG_DIFFERENCES_V1",
+  "execution_commit": "af6e2bfc192d080672000fe1eccd9ab1790a0906",
+  "all_three_resolved_configs_passed_skyrl_validate_cfg": true,
+  "all_unlisted_config_fields_identical": true,
+  "common": {
+    "initial_model": "M2_POSTHOC_CANDIDATE",
+    "model_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+    "task86_train_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "task86_schedule_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "seed": 17,
+    "horizon": 8,
+    "rows": 20,
+    "updates": 5,
+    "tasks_per_update": 4,
+    "rollouts_per_task_per_update": 4,
+    "rollouts_per_arm": 80,
+    "generator_backend": "vllm",
+    "generator_tensor_parallel_size": 4,
+    "generator_gpu_memory_utilization": 0.4,
+    "max_turns": 8,
+    "max_generate_length_per_request": 4096,
+    "optimizer": {
+      "strategy": "fsdp2",
+      "learning_rate": 0.000001,
+      "adam_betas": [0.9, 0.999],
+      "weight_decay": 0.01,
+      "max_grad_norm": 1.0,
+      "train_batch_size": 4,
+      "micro_train_batch_size_per_gpu": 1,
+      "update_epochs_per_batch": 1
+    },
+    "hindsight_critic": {
+      "model_source": "same frozen Task117 candidate, inference only",
+      "tensor_parallel_size": 2,
+      "gpu_memory_utilization": 0.45,
+      "max_requests_per_arm": 80,
+      "max_output_tokens_per_request": 128,
+      "max_invalid_ratio": 0.05
+    }
+  },
+  "arms": {
+    "baseline": {
+      "resolved_config": "configs/task159_seed17/TASK159_BASELINE_SEED17_RESOLVED.json",
+      "sha256": "92da858875862313d87bac5b608848f65cb9a77863a5a872c735af365446a7a2",
+      "turn_credit_condition": "baseline",
+      "terminal_rlsd_enabled": false,
+      "distinct_run_name_and_output_paths": true
+    },
+    "hindsight": {
+      "resolved_config": "configs/task159_seed17/TASK159_HINDSIGHT_SEED17_RESOLVED.json",
+      "sha256": "1b52e873a4de04a18205618cb6b5d7ca4c9ea82281a0617b7a56c6c8fd5a57a0",
+      "turn_credit_condition": "hindsight",
+      "terminal_rlsd_enabled": false,
+      "distinct_run_name_and_output_paths": true
+    },
+    "hierarchical": {
+      "resolved_config": "configs/task159_seed17/TASK159_HIERARCHICAL_SEED17_RESOLVED.json",
+      "sha256": "4e27ffc69f0751a9b8dbd7595b7b59ad6371ac42fdc94a950234eafcf0c7557a",
+      "turn_credit_condition": "hierarchical",
+      "terminal_rlsd_enabled": true,
+      "distinct_run_name_and_output_paths": true
+    }
+  },
+  "execution_status": {
+    "model_loaded": false,
+    "gpu_used": false,
+    "generation_requests": 0,
+    "optimizer_updates": 0,
+    "claim_created": false,
+    "training_started": false
+  }
+}

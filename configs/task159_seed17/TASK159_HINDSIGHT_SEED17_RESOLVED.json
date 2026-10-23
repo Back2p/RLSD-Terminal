@@ -1,0 +1,545 @@
+{
+  "data": {
+    "train_data": [
+      "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet"
+    ],
+    "val_data": []
+  },
+  "deepspeed_config": {
+    "eval": {
+      "gradient_clipping": 1.0,
+      "prescale_gradient": false,
+      "wall_clock_breakdown": false,
+      "zero_optimization": {
+        "offload_param": {
+          "device": "cpu",
+          "pin_memory": true
+        },
+        "stage": 3,
+        "stage3_param_persistence_threshold": "auto"
+      }
+    },
+    "train": {
+      "data_types": {
+        "grad_accum_dtype": "fp32"
+      },
+      "disable_trace_cache": false,
+      "gradient_clipping": 1.0,
+      "prescale_gradient": false,
+      "wall_clock_breakdown": false,
+      "zero_optimization": {
+        "offload_optimizer": {
+          "device": "none",
+          "pin_memory": true
+        },
+        "offload_param": {
+          "device": "none"
+        },
+        "reduce_bucket_size": "auto",
+        "round_robin_gradients": true,
+        "stage": 3,
+        "stage3_max_live_parameters": "auto",
+        "stage3_max_reuse_distance": "auto",
+        "stage3_param_persistence_threshold": "auto",
+        "stage3_prefetch_bucket_size": "auto",
+        "sub_group_size": "auto",
+        "zero_hpz_partition_size": 1,
+        "zero_quantized_gradients": false,
+        "zero_quantized_weights": false
+      }
+    }
+  },
+  "environment": {
+    "env_class": "termigen_formal_v23_h8_screen",
+    "skyrl_gym": {
+      "max_env_workers": 32,
+      "search": {
+        "log_requests": false,
+        "search_url": "http://127.0.0.1:8000/retrieve",
+        "timeout": 30,
+        "topk": 3
+      },
+      "termigen_formal_v23_h8_screen": {},
+      "text2sql": {
+        "db_path": "/home/ray/default/sql_data"
+      }
+    }
+  },
+  "generator": {
+    "async_engine": true,
+    "backend": "vllm",
+    "batched": false,
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "enforce_eager": true,
+    "eval_n_samples_per_prompt": 1,
+    "eval_sampling_params": {
+      "max_generate_length": 4096,
+      "min_p": 0.0,
+      "temperature": 0.0,
+      "top_k": -1,
+      "top_p": 1.0
+    },
+    "gpu_memory_utilization": 0.4,
+    "inference_engine_tensor_parallel_size": 4,
+    "max_input_length": 36608,
+    "max_num_batched_tokens": 4096,
+    "max_num_seqs": 4,
+    "max_turns": 8,
+    "model_dtype": "bfloat16",
+    "n_samples_per_prompt": 4,
+    "num_inference_engines": 1,
+    "override_existing_update_group": "auto",
+    "remote_inference_engine_urls": [
+      "127.0.0.1:8001"
+    ],
+    "run_engines_locally": true,
+    "sampling_params": {
+      "include_stop_str_in_output": true,
+      "max_generate_length": 4096,
+      "min_p": 0.0,
+      "stop": [
+        "</command>",
+        "</action>"
+      ],
+      "temperature": 0.7,
+      "top_k": -1,
+      "top_p": 0.95
+    },
+    "use_conversation_multi_turn": true,
+    "vllm_v1_disable_multiproc": true,
+    "weight_sync_backend": "nccl",
+    "zero_reward_on_non_stop": false
+  },
+  "task86": {
+    "environment_entry_point": "n20_termigen_adapter:N20TermiGenSkyRLEnv",
+    "environment_id": "termigen_formal_v23_h8_screen",
+    "execution_commit": "af6e2bfc192d080672000fe1eccd9ab1790a0906",
+    "expected_rollouts_per_arm": 80,
+    "expected_updates": 5,
+    "method_activation_contract": {
+      "critic_fallback_limit": 0.05,
+      "hierarchical_teacher": "same actor model, torch.no_grad forward, student response token IDs reused exactly",
+      "hindsight_enabled_for": [
+        "hindsight",
+        "hierarchical"
+      ],
+      "token_credit_sign_source": "A_turn",
+      "zero_teacher_delta_or_zero_effective_token_change_is_not_accepted_as_method_activation": true
+    },
+    "model_identity": {
+      "bytes": 16397433728,
+      "config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+      "file_count": 14,
+      "model_type": "qwen3",
+      "provenance_label": "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run",
+      "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
+    },
+    "model_path": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+    "oracle_guideline_source": {
+      "channel": "Task86 patched Trainer teacher-only input; not passed into the environment adapter or student prompt",
+      "row_matches": 20,
+      "source_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+      "student_prompt_contains_guideline": false,
+      "unique_task_guideline_sha256": {
+        "task_000000_15ad2bda": "194c33918394e7dd5a2b03e5ef46ecdcad03dde1349632d2ccbb8df415170f40",
+        "task_000000_1ae11682": "36e4bccd4fd3dca0de37781ce0d16084bd9a2d3374bf690349b6c264d064827f",
+        "task_000000_4ad2b6d1": "a4f2ba01cbb3826e2776e264f67fde0d401d06ffe6a81637d44f0c8fd702dd2a",
+        "task_000000_7a8866ec": "5110d7b60ead51d0966aaa0f59ee6c9c63967e97fb1962988e8ea28a14d935d4",
+        "task_000000_86043975": "5c62bd8ff992eec399a047eed73c01d14a01f6d9e9cd8cfd01101827bbfcfad1",
+        "task_000000_99eebca3": "ff6146a0b0e9827e6277ad25a54a3586bf107e2011b73a698ec9fbef1fe21746",
+        "task_000000_cc48ff40": "8e4a785c2859a0e8a6f3c0b96de6c2cb7b7e591f29b999f922e526b5b603761b",
+        "task_000000_d4f2a584": "49d701f508834e570bb3abf00f4fbd66c15399b49683b107891839e5d9a67755",
+        "task_000000_ed4f1aa3": "26c056a1f792998eda446776121a7f5e9426b1ab697d775e5926280dd308c6bc",
+        "task_000000_f4786414": "b8d25fdaa71e391f4ccc584d31d3c39b0411984ca547d7d414601ef155d01238"
+      }
+    },
+    "ordered_task_ids_by_update": {
+      "1": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "2": [
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414"
+      ],
+      "3": [
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1",
+        "task_000000_99eebca3"
+      ],
+      "4": [
+        "task_000000_4ad2b6d1",
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_cc48ff40"
+      ],
+      "5": [
+        "task_000000_ed4f1aa3",
+        "task_000000_cc48ff40",
+        "task_000000_86043975",
+        "task_000000_1ae11682"
+      ]
+    },
+    "project_root": "/mnt/data/ywj/task159_p1_seed17_20261024/project",
+    "pythonpath_roots": [
+      "/mnt/data/ywj/task159_p1_seed17_20261024/project/src",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/terminal_rlsd_diag_overlay_20260928_v1",
+      "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+      "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/src",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+      "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+    ],
+    "rollouts_per_prompt": 4,
+    "runtime_root": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/runtime",
+    "schedule_manifest": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/TASK86_GRPO_SCHEDULE_RECOVERY03.json",
+    "schedule_manifest_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "schema": "task159_task86_train10_resolved_config_v1",
+    "skyrl_template_sources": {
+      "generator_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+      "generator_sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+      "utils_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+      "utils_sha256": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3"
+    },
+    "source_file_sha256": {
+      "skyrl:skyrl_train/config/ppo_base_config.yaml": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/config/ppo_base_config.yaml",
+        "sha256": "84b359a0f711ada28331f336e3891551997cdeb02e1667caf51b39d79ddca59d"
+      },
+      "skyrl:skyrl_train/dataset/replay_buffer.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/dataset/replay_buffer.py",
+        "sha256": "1439f92c0f9a72dc5c134f54d47f705f674cc4d4a085525823398d2226e9a178"
+      },
+      "skyrl:skyrl_train/generators/skyrl_gym_generator.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+        "sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b"
+      },
+      "skyrl:skyrl_train/generators/utils.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+        "sha256": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3"
+      },
+      "skyrl:skyrl_train/trainer.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/trainer.py",
+        "sha256": "504a125a078ed99e74c166ee6082be4f4fa4a4aa8379b91ef86f505b80494bdf"
+      },
+      "skyrl:skyrl_train/training_batch.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/training_batch.py",
+        "sha256": "c0bf97683793296bf705f3358a7a8e26b1c6d1b413d10ccfa7b352173063cd53"
+      },
+      "skyrl:skyrl_train/utils/ppo_utils.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/utils/ppo_utils.py",
+        "sha256": "81eba23e8638307695419fef6f59629bfe7ddb626b1fbaa85b417b95ceec52df"
+      },
+      "skyrl:skyrl_train/workers/worker.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker.py",
+        "sha256": "98211acddace41765181a274569823d3d92214fb8daa94b9bb7acbb99dd64da4"
+      },
+      "skyrl:skyrl_train/workers/worker_utils.py": {
+        "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker_utils.py",
+        "sha256": "d517b7583439fb366ae5cd48d12e92af447663b1f2572a064926b5da2c0a87ce"
+      },
+      "task159_advantages": {
+        "path": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src/terminal_rlsd/advantages.py",
+        "sha256": "f2d209dfa2b90522215d738871aa81a4e36dfb213d82dd290b9efed6bbf6d3ca"
+      },
+      "task159_runner": {
+        "path": "/mnt/data/ywj/task159_p1_seed17_20261024/project/scripts/turn_credit_pilot_train.py",
+        "sha256": "55b8446bf05b53d162b40bea2930733ce7e30936b96cb2d75c3289f6ac3cfe56"
+      },
+      "task159_wiring": {
+        "path": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src/terminal_rlsd/task86_wiring.py",
+        "sha256": "57ca692c20dec38884086c5e48e85fbcc297f5ea5941b0db4bc1561d2be8170b"
+      },
+      "task86_n20_adapter": {
+        "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_termigen_adapter.py",
+        "sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051"
+      },
+      "task86_preflight": {
+        "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_preflight.py",
+        "sha256": "e0ab293f262f7ce13c27b0db725196808c827f48286fe866cfe5e33bca0fd51c"
+      },
+      "task86_ray_child_hook": {
+        "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_ray_child_template_hook.py",
+        "sha256": "c3aa1764dbb06b7a61a21e98dc2730bcde59b3da7210f57cf1d8188e18950ebb"
+      },
+      "task86_runner": {
+        "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_runner.py",
+        "sha256": "2ae40054b41ca7bb1aa2b2d52abec53c5199cc0a29a959cd07beb25282b571fd"
+      },
+      "task86_template_override": {
+        "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_m2_qwen3_template_override.py",
+        "sha256": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f"
+      }
+    },
+    "system_message_sha256": "b6f44a9fc8ce08a795e0f312132ba13fa6eff12921c5f2feec9e5beca23dfcbb",
+    "template_baseline_model_path": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "template_override_path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_m2_qwen3_template_override.py",
+    "template_override_sha256": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f",
+    "training_parquet": "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet",
+    "training_parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c"
+  },
+  "trainer": {
+    "algorithm": {
+      "advantage_batch_normalize": false,
+      "advantage_estimator": "grpo",
+      "clip_ratio_c": 3.0,
+      "eps_clip_high": 0.2,
+      "eps_clip_low": 0.2,
+      "gamma": 1.0,
+      "init_kl_coef": 0.0,
+      "kl_loss_coef": 0.001,
+      "kl_target": null,
+      "lambd": 1.0,
+      "loss_reduction": "token_mean",
+      "normalize_reward": true,
+      "ppo_loss_type": "regular",
+      "use_abs_kl": false,
+      "use_kl_estimator_k3": true,
+      "use_kl_in_reward": false,
+      "use_kl_loss": true,
+      "value_clip": 0.2,
+      "value_head_prefix": "value_head"
+    },
+    "bf16": true,
+    "ckpt_interval": 1,
+    "ckpt_path": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/checkpoints",
+    "critic": {
+      "deepspeed_config": {
+        "data_types": {
+          "grad_accum_dtype": "fp32"
+        },
+        "disable_trace_cache": false,
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_optimizer": {
+            "device": "none",
+            "pin_memory": true
+          },
+          "offload_param": {
+            "device": "none"
+          },
+          "reduce_bucket_size": "auto",
+          "round_robin_gradients": true,
+          "stage": 3,
+          "stage3_max_live_parameters": "auto",
+          "stage3_max_reuse_distance": "auto",
+          "stage3_param_persistence_threshold": "auto",
+          "stage3_prefetch_bucket_size": "auto",
+          "sub_group_size": "auto",
+          "zero_hpz_partition_size": 1,
+          "zero_quantized_gradients": false,
+          "zero_quantized_weights": false
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": false,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "model": {
+        "path": null
+      },
+      "optimizer_config": {
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "lr": 5e-06,
+        "max_grad_norm": 1.0,
+        "num_warmup_steps": 0,
+        "offload_after_step": true,
+        "weight_decay": 0.01
+      },
+      "sequence_parallel_size": 1
+    },
+    "critic_mini_batch_size": 256,
+    "disable_fast_tokenizer": false,
+    "dump_data_batch": false,
+    "dump_eval_results": true,
+    "epochs": 1,
+    "eval_batch_size": 4,
+    "eval_before_train": false,
+    "eval_interval": -1,
+    "export_path": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/exports",
+    "flash_attn": true,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_use_reentrant": false,
+    "hf_save_interval": -1,
+    "logger": "console",
+    "max_ckpts_to_keep": 1,
+    "max_prompt_length": 36608,
+    "micro_forward_batch_size_per_gpu": 1,
+    "micro_train_batch_size_per_gpu": 1,
+    "placement": {
+      "colocate_all": false,
+      "colocate_critic_reward": false,
+      "colocate_policy_ref": true,
+      "critic_num_gpus_per_node": 4,
+      "critic_num_nodes": 1,
+      "policy_num_gpus_per_node": 4,
+      "policy_num_nodes": 1,
+      "ref_num_gpus_per_node": 4,
+      "ref_num_nodes": 1,
+      "reward_num_gpus_per_node": 4,
+      "reward_num_nodes": 1
+    },
+    "policy": {
+      "deepspeed_config": {
+        "data_types": {
+          "grad_accum_dtype": "fp32"
+        },
+        "disable_trace_cache": false,
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_optimizer": {
+            "device": "none",
+            "pin_memory": true
+          },
+          "offload_param": {
+            "device": "none"
+          },
+          "reduce_bucket_size": "auto",
+          "round_robin_gradients": true,
+          "stage": 3,
+          "stage3_max_live_parameters": "auto",
+          "stage3_max_reuse_distance": "auto",
+          "stage3_param_persistence_threshold": "auto",
+          "stage3_prefetch_bucket_size": "auto",
+          "sub_group_size": "auto",
+          "zero_hpz_partition_size": 1,
+          "zero_quantized_gradients": false,
+          "zero_quantized_weights": false
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": true,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "gradient_checkpointing": true,
+      "model": {
+        "path": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE"
+      },
+      "optimizer_config": {
+        "adam_betas": [
+          0.9,
+          0.999
+        ],
+        "lr": 1e-06,
+        "max_grad_norm": 1.0,
+        "num_warmup_steps": 0,
+        "offload_after_step": true,
+        "weight_decay": 0.01
+      },
+      "record_memory": false,
+      "sequence_parallel_size": 2,
+      "use_torch_compile": false
+    },
+    "policy_mini_batch_size": 4,
+    "project_name": "task159_task86_seed17",
+    "ref": {
+      "deepspeed_config": {
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_param": {
+            "device": "cpu",
+            "pin_memory": true
+          },
+          "stage": 3,
+          "stage3_param_persistence_threshold": "auto"
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": true,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "sequence_parallel_size": 1
+    },
+    "resume_mode": "none",
+    "resume_path": null,
+    "reward": {
+      "deepspeed_config": {
+        "gradient_clipping": 1.0,
+        "prescale_gradient": false,
+        "wall_clock_breakdown": false,
+        "zero_optimization": {
+          "offload_param": {
+            "device": "cpu",
+            "pin_memory": true
+          },
+          "stage": 3,
+          "stage3_param_persistence_threshold": "auto"
+        }
+      },
+      "fsdp_config": {
+        "cpu_offload": true,
+        "fsdp_size": -1,
+        "reshard_after_forward": true
+      },
+      "model": {
+        "path": null
+      },
+      "sequence_parallel_size": 1
+    },
+    "run_name": "task159_task86_hindsight_seed17",
+    "seed": 17,
+    "sequence_parallel_backend": "ulysses",
+    "strategy": "fsdp2",
+    "target_modules": "all-linear",
+    "terminal_rlsd": {
+      "enabled": false,
+      "evidence_dir": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/metrics/terminal_rlsd_evidence",
+      "lambda": 0.5,
+      "oracle_required": true,
+      "reweight_clip_range": 0.2
+    },
+    "train_batch_size": 4,
+    "turn_credit": {
+      "accounting_path": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/metrics/accounting.jsonl",
+      "condition": "hindsight",
+      "provenance_path": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/metrics/provenance.jsonl",
+      "save_final_export": true
+    },
+    "update_epochs_per_batch": 1,
+    "update_ref_every_epoch": false,
+    "use_orm_score": false,
+    "use_sample_packing": true
+  },
+  "turn_credit": {
+    "condition": "hindsight",
+    "critic": {
+      "enable_prefix_caching": false,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.45,
+      "max_input_length": 36608,
+      "max_num_batched_tokens": 1024,
+      "max_num_seqs": 4,
+      "max_tokens_per_trajectory": 128,
+      "num_engines": 1,
+      "temperature": 0.0,
+      "tensor_parallel_size": 2
+    },
+    "critic_beta": 0.5,
+    "critic_criticality_clip": 1.0,
+    "critic_max_output_tokens": 128,
+    "critic_max_trajectory_requests": 80,
+    "critic_model_source": "same frozen Task117 M2_POSTHOC_CANDIDATE, inference only; no separate teacher checkpoint",
+    "max_critic_invalid_ratio": 0.05,
+    "seed": 17
+  }
+}

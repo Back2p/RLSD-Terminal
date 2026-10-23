@@ -1,0 +1,551 @@
+{
+  "assertions": {
+    "all_tensors_cpu": true,
+    "baseline_grpo_action_gradient_nonzero": true,
+    "finite_loss_and_gradients": true,
+    "hindsight_changes_actor_gradient": true,
+    "observation_tokens_have_zero_gradient": true,
+    "rlsd_token_refinement_changes_actor_gradient": true,
+    "teacher_receives_no_gradient": true,
+    "zero_variance_groups_remain_zero_signal": true
+  },
+  "limitations": [
+    "No model forward, tokenizer, rollout, optimizer update, FSDP, vLLM, environment, or Verifier was run.",
+    "Positive control establishes that synthetic nonzero GRPO advantages can propagate through the actual credit transforms into the actual pinned policy-loss gradient; it does not prove a current candidate checkpoint loads or that a full training run succeeds."
+  ],
+  "loss_contract": {
+    "class": "skyrl_train.workers.worker.PolicyLoss",
+    "forward_signature": "(self, log_probs: torch.Tensor, old_log_probs: torch.Tensor, advantages: torch.Tensor, loss_mask: Optional[torch.Tensor] = None) -> Tuple[torch.Tensor, float]",
+    "loss_mask": "action tokens only; observation-token gradients asserted zero",
+    "pinned_worker_passes_advantages_for_pg": true,
+    "teacher_gradient": "detached; asserted absent"
+  },
+  "nonzero_reward_variance_positive_control": {
+    "baseline": {
+      "action_token_count": 8,
+      "actor_gradient": [
+        [
+          -0.0815926119685173,
+          -0.07839331775903702,
+          -0.0,
+          -0.0807807520031929,
+          -0.0,
+          -0.07918118685483932
+        ],
+        [
+          0.07997696846723557,
+          0.08324088901281357,
+          0.0,
+          0.07761329412460327,
+          0.0,
+          0.08241263031959534
+        ]
+      ],
+      "actor_loss": 0.003295913338661194,
+      "advantages_for_pg": [
+        [
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692
+        ],
+        [
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692
+        ]
+      ],
+      "all_tensors_cpu": true,
+      "clip_ratio": 0.0,
+      "condition": "baseline",
+      "episode_advantages": [
+        [
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692
+        ],
+        [
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692
+        ]
+      ],
+      "provenance_rows": 2,
+      "reward_pair": [
+        1.0,
+        0.0
+      ],
+      "rlsd_metrics": null,
+      "turn_metrics": {
+        "action_span_ownership_pass": true,
+        "action_token_count": 8,
+        "all_advantages_zero": false,
+        "changed_action_token_fraction": 0.0,
+        "condition": "baseline",
+        "critic_fallback_count": 0,
+        "nontrivial_turn_variation": false,
+        "turn_count": 6
+      }
+    },
+    "hierarchical": {
+      "action_token_count": 8,
+      "actor_gradient": [
+        [
+          -0.1346278041601181,
+          -0.10583098977804184,
+          -0.0,
+          -0.09629824012517929,
+          -0.0,
+          -0.041431743651628494
+        ],
+        [
+          0.04398733377456665,
+          0.0374583974480629,
+          0.0,
+          0.07822691649198532,
+          0.0,
+          0.10522013157606125
+        ]
+      ],
+      "actor_loss": -0.11329599469900131,
+      "advantages_for_pg": [
+        [
+          1.1667245626449585,
+          0.9545928239822388,
+          0.7071057558059692,
+          0.8429364562034607,
+          0.7071057558059692,
+          0.36999475955963135
+        ],
+        [
+          -0.38890817761421204,
+          -0.3181975781917572,
+          -0.7071057558059692,
+          -0.7126962542533875,
+          -0.7071057558059692,
+          -0.9027956128120422
+        ]
+      ],
+      "all_tensors_cpu": true,
+      "clip_ratio": 0.0,
+      "condition": "hierarchical",
+      "episode_advantages": [
+        [
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692
+        ],
+        [
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692
+        ]
+      ],
+      "provenance_rows": 2,
+      "reward_pair": [
+        1.0,
+        0.0
+      ],
+      "rlsd_metrics": {
+        "action_token_ratio": 0.6666666865348816,
+        "clip_high_ratio": 0.5,
+        "clip_low_ratio": 0.5,
+        "delta_abs_mean": 0.3999999761581421,
+        "delta_mean": 0.0949999988079071,
+        "delta_nonzero_ratio": 1.0,
+        "effective_advantage_changed_ratio": 1.0,
+        "effective_weight_changed_ratio": 1.0,
+        "reweighted_adv_abs_mean": 0.707105815410614,
+        "reweighted_adv_mean": 0.1264563798904419,
+        "weight_mean": 1.0916553735733032
+      },
+      "turn_metrics": {
+        "action_span_ownership_pass": true,
+        "action_token_count": 8,
+        "all_advantages_zero": false,
+        "changed_action_token_fraction": 1.0,
+        "condition": "hierarchical",
+        "critic_fallback_count": 0,
+        "critic_invalid_ratio": 0.0,
+        "critic_score_range_mean": 1.8,
+        "nontrivial_turn_variation": true,
+        "teacher_target_ids_equal_student": true,
+        "token_refinement_expected": true,
+        "token_sign_source": "A_turn",
+        "turn_count": 6
+      }
+    },
+    "hindsight": {
+      "action_token_count": 8,
+      "actor_gradient": [
+        [
+          -0.12238892167806625,
+          -0.11758998781442642,
+          -0.0,
+          -0.08754385262727737,
+          -0.0,
+          -0.046035271137952805
+        ],
+        [
+          0.03998848423361778,
+          0.041620444506406784,
+          0.0,
+          0.07111537456512451,
+          0.0,
+          0.11691126227378845
+        ]
+      ],
+      "actor_loss": -0.10392245650291443,
+      "advantages_for_pg": [
+        [
+          1.0606586933135986,
+          1.0606586933135986,
+          0.7071057558059692,
+          0.7663058638572693,
+          0.7071057558059692,
+          0.41110530495643616
+        ],
+        [
+          -0.3535528779029846,
+          -0.3535528779029846,
+          -0.7071057558059692,
+          -0.6479056477546692,
+          -0.7071057558059692,
+          -1.0031062364578247
+        ]
+      ],
+      "all_tensors_cpu": true,
+      "clip_ratio": 0.0,
+      "condition": "hindsight",
+      "episode_advantages": [
+        [
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692,
+          0.7071057558059692
+        ],
+        [
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692,
+          -0.7071057558059692
+        ]
+      ],
+      "provenance_rows": 2,
+      "reward_pair": [
+        1.0,
+        0.0
+      ],
+      "rlsd_metrics": null,
+      "turn_metrics": {
+        "action_span_ownership_pass": true,
+        "action_token_count": 8,
+        "all_advantages_zero": false,
+        "changed_action_token_fraction": 1.0,
+        "condition": "hindsight",
+        "critic_fallback_count": 0,
+        "critic_invalid_ratio": 0.0,
+        "critic_score_range_mean": 1.8,
+        "nontrivial_turn_variation": true,
+        "turn_count": 6
+      }
+    }
+  },
+  "production_source_sha256": {
+    "scripts/turn_credit_pilot_train.py": "55b8446bf05b53d162b40bea2930733ce7e30936b96cb2d75c3289f6ac3cfe56",
+    "src/terminal_rlsd/advantages.py": "f2d209dfa2b90522215d738871aa81a4e36dfb213d82dd290b9efed6bbf6d3ca"
+  },
+  "prohibitions_verified_by_launch_contract": {
+    "cuda_visible_devices": "",
+    "docker_started": false,
+    "generation_requests": 0,
+    "model_loaded": false,
+    "optimizer_steps": 0
+  },
+  "runtime": {
+    "device": "cpu",
+    "numpy": "2.2.6",
+    "python": "3.12.14",
+    "rlsd_patch_sha256": "1396a418e7eea8ef7a213e02ff869b65c53f3046eeccf5e7c360d42570308d3c",
+    "skyrl_upstream_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "torch": "2.7.0+cu128",
+    "worker_module": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train/skyrl_train/workers/worker.py",
+    "worker_sha256": "5b495710f136d8dfa0dbd7d7727cbd4317158947367d599a513a9fa8e5143477"
+  },
+  "schema": "TASK158_MODEL_FREE_ACTOR_LOSS_POSITIVE_CONTROL_V1",
+  "scope": "synthetic CPU tensors through production GRPO advantage helper, TurnCreditTrainerMixin, RLSD advantage bridge, and pinned SkyRL PolicyLoss",
+  "status": "PASS",
+  "zero_variance_negative_control": {
+    "baseline": {
+      "action_token_count": 8,
+      "actor_gradient": [
+        [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0
+        ]
+      ],
+      "actor_loss": 0.0,
+      "advantages_for_pg": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "all_tensors_cpu": true,
+      "clip_ratio": 0.0,
+      "condition": "baseline",
+      "episode_advantages": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "provenance_rows": 2,
+      "reward_pair": [
+        0.0,
+        0.0
+      ],
+      "rlsd_metrics": null,
+      "turn_metrics": {
+        "action_span_ownership_pass": true,
+        "action_token_count": 8,
+        "all_advantages_zero": true,
+        "changed_action_token_fraction": 0.0,
+        "condition": "baseline",
+        "critic_fallback_count": 0,
+        "nontrivial_turn_variation": false,
+        "turn_count": 6
+      }
+    },
+    "hierarchical": {
+      "action_token_count": 8,
+      "actor_gradient": [
+        [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0
+        ]
+      ],
+      "actor_loss": 0.0,
+      "advantages_for_pg": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "all_tensors_cpu": true,
+      "clip_ratio": 0.0,
+      "condition": "hierarchical",
+      "episode_advantages": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "provenance_rows": 2,
+      "reward_pair": [
+        0.0,
+        0.0
+      ],
+      "rlsd_metrics": {
+        "action_token_ratio": 0.6666666865348816,
+        "clip_high_ratio": 0.0,
+        "clip_low_ratio": 0.0,
+        "delta_abs_mean": 0.3999999761581421,
+        "delta_mean": 0.0949999988079071,
+        "delta_nonzero_ratio": 1.0,
+        "effective_advantage_changed_ratio": 0.0,
+        "effective_weight_changed_ratio": 0.0,
+        "reweighted_adv_abs_mean": 0.0,
+        "reweighted_adv_mean": 0.0,
+        "weight_mean": 1.0
+      },
+      "turn_metrics": {
+        "action_span_ownership_pass": true,
+        "action_token_count": 8,
+        "all_advantages_zero": true,
+        "changed_action_token_fraction": 0.0,
+        "condition": "hierarchical",
+        "critic_fallback_count": 0,
+        "critic_invalid_ratio": 0.0,
+        "critic_score_range_mean": 1.8,
+        "nontrivial_turn_variation": true,
+        "teacher_target_ids_equal_student": true,
+        "token_refinement_expected": true,
+        "token_sign_source": "A_turn",
+        "turn_count": 6
+      }
+    },
+    "hindsight": {
+      "action_token_count": 8,
+      "actor_gradient": [
+        [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0
+        ]
+      ],
+      "actor_loss": 0.0,
+      "advantages_for_pg": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "all_tensors_cpu": true,
+      "clip_ratio": 0.0,
+      "condition": "hindsight",
+      "episode_advantages": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "provenance_rows": 2,
+      "reward_pair": [
+        0.0,
+        0.0
+      ],
+      "rlsd_metrics": null,
+      "turn_metrics": {
+        "action_span_ownership_pass": true,
+        "action_token_count": 8,
+        "all_advantages_zero": true,
+        "changed_action_token_fraction": 0.0,
+        "condition": "hindsight",
+        "critic_fallback_count": 0,
+        "critic_invalid_ratio": 0.0,
+        "critic_score_range_mean": 1.8,
+        "nontrivial_turn_variation": true,
+        "turn_count": 6
+      }
+    }
+  }
+}

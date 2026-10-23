@@ -1,0 +1,852 @@
+{
+  "config_difference_audit": {
+    "ab_allowed_differences": {
+      "task86.runtime_root": {
+        "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/runtime",
+        "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hierarchical/runtime",
+        "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/runtime"
+      },
+      "trainer.ckpt_path": {
+        "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/checkpoints",
+        "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hierarchical/checkpoints",
+        "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/checkpoints"
+      },
+      "trainer.export_path": {
+        "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/exports",
+        "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hierarchical/exports",
+        "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/exports"
+      },
+      "trainer.run_name": {
+        "baseline": "task159_task86_baseline_seed17",
+        "hierarchical": "task159_task86_hierarchical_seed17",
+        "hindsight": "task159_task86_hindsight_seed17"
+      },
+      "trainer.terminal_rlsd.enabled": {
+        "baseline": false,
+        "hierarchical": true,
+        "hindsight": false
+      },
+      "trainer.terminal_rlsd.evidence_dir": {
+        "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/metrics/terminal_rlsd_evidence",
+        "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hierarchical/metrics/terminal_rlsd_evidence",
+        "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/metrics/terminal_rlsd_evidence"
+      },
+      "trainer.turn_credit.accounting_path": {
+        "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/metrics/accounting.jsonl",
+        "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hierarchical/metrics/accounting.jsonl",
+        "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/metrics/accounting.jsonl"
+      },
+      "trainer.turn_credit.condition": {
+        "baseline": "baseline",
+        "hierarchical": "hierarchical",
+        "hindsight": "hindsight"
+      },
+      "trainer.turn_credit.provenance_path": {
+        "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/metrics/provenance.jsonl",
+        "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hierarchical/metrics/provenance.jsonl",
+        "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/hindsight/metrics/provenance.jsonl"
+      },
+      "turn_credit.condition": {
+        "baseline": "baseline",
+        "hierarchical": "hierarchical",
+        "hindsight": "hindsight"
+      }
+    },
+    "task86_base_allowed_changes": {
+      "data.train_data[0]": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet",
+        "task86_base": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/data/train20_seed17.parquet"
+      },
+      "environment.env_class": {
+        "task159_baseline": "termigen_formal_v23_h8_screen",
+        "task86_base": "gsm8k"
+      },
+      "task86.environment_entry_point": {
+        "task159_baseline": "n20_termigen_adapter:N20TermiGenSkyRLEnv",
+        "task86_base": null
+      },
+      "task86.environment_id": {
+        "task159_baseline": "termigen_formal_v23_h8_screen",
+        "task86_base": null
+      },
+      "task86.execution_commit": {
+        "task159_baseline": "af6e2bfc192d080672000fe1eccd9ab1790a0906",
+        "task86_base": null
+      },
+      "task86.expected_rollouts_per_arm": {
+        "task159_baseline": 80,
+        "task86_base": null
+      },
+      "task86.expected_updates": {
+        "task159_baseline": 5,
+        "task86_base": null
+      },
+      "task86.method_activation_contract.critic_fallback_limit": {
+        "task159_baseline": 0.05,
+        "task86_base": null
+      },
+      "task86.method_activation_contract.hierarchical_teacher": {
+        "task159_baseline": "same actor model, torch.no_grad forward, student response token IDs reused exactly",
+        "task86_base": null
+      },
+      "task86.method_activation_contract.hindsight_enabled_for[0]": {
+        "task159_baseline": "hindsight",
+        "task86_base": null
+      },
+      "task86.method_activation_contract.hindsight_enabled_for[1]": {
+        "task159_baseline": "hierarchical",
+        "task86_base": null
+      },
+      "task86.method_activation_contract.token_credit_sign_source": {
+        "task159_baseline": "A_turn",
+        "task86_base": null
+      },
+      "task86.method_activation_contract.zero_teacher_delta_or_zero_effective_token_change_is_not_accepted_as_method_activation": {
+        "task159_baseline": true,
+        "task86_base": null
+      },
+      "task86.model_identity.bytes": {
+        "task159_baseline": 16397433728,
+        "task86_base": null
+      },
+      "task86.model_identity.config_sha256": {
+        "task159_baseline": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+        "task86_base": null
+      },
+      "task86.model_identity.file_count": {
+        "task159_baseline": 14,
+        "task86_base": null
+      },
+      "task86.model_identity.model_type": {
+        "task159_baseline": "qwen3",
+        "task86_base": null
+      },
+      "task86.model_identity.provenance_label": {
+        "task159_baseline": "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run",
+        "task86_base": null
+      },
+      "task86.model_identity.tree_sha256": {
+        "task159_baseline": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+        "task86_base": null
+      },
+      "task86.model_path": {
+        "task159_baseline": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.channel": {
+        "task159_baseline": "Task86 patched Trainer teacher-only input; not passed into the environment adapter or student prompt",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.row_matches": {
+        "task159_baseline": 20,
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.source_parquet_sha256": {
+        "task159_baseline": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.student_prompt_contains_guideline": {
+        "task159_baseline": false,
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_15ad2bda": {
+        "task159_baseline": "194c33918394e7dd5a2b03e5ef46ecdcad03dde1349632d2ccbb8df415170f40",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_1ae11682": {
+        "task159_baseline": "36e4bccd4fd3dca0de37781ce0d16084bd9a2d3374bf690349b6c264d064827f",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_4ad2b6d1": {
+        "task159_baseline": "a4f2ba01cbb3826e2776e264f67fde0d401d06ffe6a81637d44f0c8fd702dd2a",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_7a8866ec": {
+        "task159_baseline": "5110d7b60ead51d0966aaa0f59ee6c9c63967e97fb1962988e8ea28a14d935d4",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_86043975": {
+        "task159_baseline": "5c62bd8ff992eec399a047eed73c01d14a01f6d9e9cd8cfd01101827bbfcfad1",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_99eebca3": {
+        "task159_baseline": "ff6146a0b0e9827e6277ad25a54a3586bf107e2011b73a698ec9fbef1fe21746",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_cc48ff40": {
+        "task159_baseline": "8e4a785c2859a0e8a6f3c0b96de6c2cb7b7e591f29b999f922e526b5b603761b",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_d4f2a584": {
+        "task159_baseline": "49d701f508834e570bb3abf00f4fbd66c15399b49683b107891839e5d9a67755",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_ed4f1aa3": {
+        "task159_baseline": "26c056a1f792998eda446776121a7f5e9426b1ab697d775e5926280dd308c6bc",
+        "task86_base": null
+      },
+      "task86.oracle_guideline_source.unique_task_guideline_sha256.task_000000_f4786414": {
+        "task159_baseline": "b8d25fdaa71e391f4ccc584d31d3c39b0411984ca547d7d414601ef155d01238",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.1[0]": {
+        "task159_baseline": "task_000000_86043975",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.1[1]": {
+        "task159_baseline": "task_000000_1ae11682",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.1[2]": {
+        "task159_baseline": "task_000000_7a8866ec",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.1[3]": {
+        "task159_baseline": "task_000000_d4f2a584",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.2[0]": {
+        "task159_baseline": "task_000000_7a8866ec",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.2[1]": {
+        "task159_baseline": "task_000000_d4f2a584",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.2[2]": {
+        "task159_baseline": "task_000000_15ad2bda",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.2[3]": {
+        "task159_baseline": "task_000000_f4786414",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.3[0]": {
+        "task159_baseline": "task_000000_15ad2bda",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.3[1]": {
+        "task159_baseline": "task_000000_f4786414",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.3[2]": {
+        "task159_baseline": "task_000000_4ad2b6d1",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.3[3]": {
+        "task159_baseline": "task_000000_99eebca3",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.4[0]": {
+        "task159_baseline": "task_000000_4ad2b6d1",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.4[1]": {
+        "task159_baseline": "task_000000_99eebca3",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.4[2]": {
+        "task159_baseline": "task_000000_ed4f1aa3",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.4[3]": {
+        "task159_baseline": "task_000000_cc48ff40",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.5[0]": {
+        "task159_baseline": "task_000000_ed4f1aa3",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.5[1]": {
+        "task159_baseline": "task_000000_cc48ff40",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.5[2]": {
+        "task159_baseline": "task_000000_86043975",
+        "task86_base": null
+      },
+      "task86.ordered_task_ids_by_update.5[3]": {
+        "task159_baseline": "task_000000_1ae11682",
+        "task86_base": null
+      },
+      "task86.project_root": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/project",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[0]": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[1]": {
+        "task159_baseline": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/terminal_rlsd_diag_overlay_20260928_v1",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[2]": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[3]": {
+        "task159_baseline": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[4]": {
+        "task159_baseline": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[5]": {
+        "task159_baseline": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/src",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[6]": {
+        "task159_baseline": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[7]": {
+        "task159_baseline": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+        "task86_base": null
+      },
+      "task86.pythonpath_roots[8]": {
+        "task159_baseline": "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym",
+        "task86_base": null
+      },
+      "task86.rollouts_per_prompt": {
+        "task159_baseline": 4,
+        "task86_base": null
+      },
+      "task86.runtime_root": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/runtime",
+        "task86_base": null
+      },
+      "task86.schedule_manifest": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/TASK86_GRPO_SCHEDULE_RECOVERY03.json",
+        "task86_base": null
+      },
+      "task86.schedule_manifest_sha256": {
+        "task159_baseline": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+        "task86_base": null
+      },
+      "task86.schema": {
+        "task159_baseline": "task159_task86_train10_resolved_config_v1",
+        "task86_base": null
+      },
+      "task86.skyrl_template_sources.generator_path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+        "task86_base": null
+      },
+      "task86.skyrl_template_sources.generator_sha256": {
+        "task159_baseline": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+        "task86_base": null
+      },
+      "task86.skyrl_template_sources.utils_path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+        "task86_base": null
+      },
+      "task86.skyrl_template_sources.utils_sha256": {
+        "task159_baseline": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/config/ppo_base_config.yaml.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/config/ppo_base_config.yaml",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/config/ppo_base_config.yaml.sha256": {
+        "task159_baseline": "84b359a0f711ada28331f336e3891551997cdeb02e1667caf51b39d79ddca59d",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/dataset/replay_buffer.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/dataset/replay_buffer.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/dataset/replay_buffer.py.sha256": {
+        "task159_baseline": "1439f92c0f9a72dc5c134f54d47f705f674cc4d4a085525823398d2226e9a178",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/generators/skyrl_gym_generator.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/generators/skyrl_gym_generator.py.sha256": {
+        "task159_baseline": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/generators/utils.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/generators/utils.py.sha256": {
+        "task159_baseline": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/trainer.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/trainer.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/trainer.py.sha256": {
+        "task159_baseline": "504a125a078ed99e74c166ee6082be4f4fa4a4aa8379b91ef86f505b80494bdf",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/training_batch.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/training_batch.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/training_batch.py.sha256": {
+        "task159_baseline": "c0bf97683793296bf705f3358a7a8e26b1c6d1b413d10ccfa7b352173063cd53",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/utils/ppo_utils.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/utils/ppo_utils.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/utils/ppo_utils.py.sha256": {
+        "task159_baseline": "81eba23e8638307695419fef6f59629bfe7ddb626b1fbaa85b417b95ceec52df",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/workers/worker.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/workers/worker.py.sha256": {
+        "task159_baseline": "98211acddace41765181a274569823d3d92214fb8daa94b9bb7acbb99dd64da4",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/workers/worker_utils.py.path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker_utils.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.skyrl:skyrl_train/workers/worker_utils.py.sha256": {
+        "task159_baseline": "d517b7583439fb366ae5cd48d12e92af447663b1f2572a064926b5da2c0a87ce",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task159_advantages.path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src/terminal_rlsd/advantages.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task159_advantages.sha256": {
+        "task159_baseline": "f2d209dfa2b90522215d738871aa81a4e36dfb213d82dd290b9efed6bbf6d3ca",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task159_runner.path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/project/scripts/turn_credit_pilot_train.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task159_runner.sha256": {
+        "task159_baseline": "55b8446bf05b53d162b40bea2930733ce7e30936b96cb2d75c3289f6ac3cfe56",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task159_wiring.path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src/terminal_rlsd/task86_wiring.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task159_wiring.sha256": {
+        "task159_baseline": "57ca692c20dec38884086c5e48e85fbcc297f5ea5941b0db4bc1561d2be8170b",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_n20_adapter.path": {
+        "task159_baseline": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_termigen_adapter.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_n20_adapter.sha256": {
+        "task159_baseline": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_preflight.path": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_preflight.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_preflight.sha256": {
+        "task159_baseline": "e0ab293f262f7ce13c27b0db725196808c827f48286fe866cfe5e33bca0fd51c",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_ray_child_hook.path": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_ray_child_template_hook.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_ray_child_hook.sha256": {
+        "task159_baseline": "c3aa1764dbb06b7a61a21e98dc2730bcde59b3da7210f57cf1d8188e18950ebb",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_runner.path": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_runner.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_runner.sha256": {
+        "task159_baseline": "2ae40054b41ca7bb1aa2b2d52abec53c5199cc0a29a959cd07beb25282b571fd",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_template_override.path": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_m2_qwen3_template_override.py",
+        "task86_base": null
+      },
+      "task86.source_file_sha256.task86_template_override.sha256": {
+        "task159_baseline": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f",
+        "task86_base": null
+      },
+      "task86.system_message_sha256": {
+        "task159_baseline": "b6f44a9fc8ce08a795e0f312132ba13fa6eff12921c5f2feec9e5beca23dfcbb",
+        "task86_base": null
+      },
+      "task86.template_baseline_model_path": {
+        "task159_baseline": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+        "task86_base": null
+      },
+      "task86.template_override_path": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_m2_qwen3_template_override.py",
+        "task86_base": null
+      },
+      "task86.template_override_sha256": {
+        "task159_baseline": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f",
+        "task86_base": null
+      },
+      "task86.training_parquet": {
+        "task159_baseline": "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet",
+        "task86_base": null
+      },
+      "task86.training_parquet_sha256": {
+        "task159_baseline": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+        "task86_base": null
+      },
+      "trainer.ckpt_path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/checkpoints",
+        "task86_base": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo/checkpoints"
+      },
+      "trainer.export_path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/exports",
+        "task86_base": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo/exports"
+      },
+      "trainer.policy.model.path": {
+        "task159_baseline": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+        "task86_base": "/mnt/data/ywj/seta_reproduction_20260826/models/Qwen3-8B"
+      },
+      "trainer.project_name": {
+        "task159_baseline": "task159_task86_seed17",
+        "task86_base": "formal_v23_post_incident_n20_preliminary_pilot"
+      },
+      "trainer.run_name": {
+        "task159_baseline": "task159_task86_baseline_seed17",
+        "task86_base": "formal_v23_post_incident_n20_grpo_seed17"
+      },
+      "trainer.terminal_rlsd.evidence_dir": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/metrics/terminal_rlsd_evidence",
+        "task86_base": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo/metrics/terminal_rlsd_evidence"
+      },
+      "trainer.turn_credit.accounting_path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/metrics/accounting.jsonl",
+        "task86_base": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo/metrics/accounting.jsonl"
+      },
+      "trainer.turn_credit.condition": {
+        "task159_baseline": "baseline",
+        "task86_base": "grpo"
+      },
+      "trainer.turn_credit.provenance_path": {
+        "task159_baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/runs/seed17/baseline/metrics/provenance.jsonl",
+        "task86_base": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runs/seed17/grpo/metrics/provenance.jsonl"
+      },
+      "turn_credit.condition": {
+        "task159_baseline": "baseline",
+        "task86_base": "grpo"
+      },
+      "turn_credit.critic.enable_prefix_caching": {
+        "task159_baseline": false,
+        "task86_base": null
+      },
+      "turn_credit.critic.enforce_eager": {
+        "task159_baseline": true,
+        "task86_base": null
+      },
+      "turn_credit.critic.gpu_memory_utilization": {
+        "task159_baseline": 0.45,
+        "task86_base": null
+      },
+      "turn_credit.critic.max_input_length": {
+        "task159_baseline": 36608,
+        "task86_base": null
+      },
+      "turn_credit.critic.max_num_batched_tokens": {
+        "task159_baseline": 1024,
+        "task86_base": null
+      },
+      "turn_credit.critic.max_num_seqs": {
+        "task159_baseline": 4,
+        "task86_base": null
+      },
+      "turn_credit.critic.max_tokens_per_trajectory": {
+        "task159_baseline": 128,
+        "task86_base": null
+      },
+      "turn_credit.critic.num_engines": {
+        "task159_baseline": 1,
+        "task86_base": null
+      },
+      "turn_credit.critic.temperature": {
+        "task159_baseline": 0.0,
+        "task86_base": null
+      },
+      "turn_credit.critic.tensor_parallel_size": {
+        "task159_baseline": 2,
+        "task86_base": null
+      },
+      "turn_credit.critic_beta": {
+        "task159_baseline": 0.5,
+        "task86_base": null
+      },
+      "turn_credit.critic_criticality_clip": {
+        "task159_baseline": 1.0,
+        "task86_base": null
+      },
+      "turn_credit.critic_max_output_tokens": {
+        "task159_baseline": 128,
+        "task86_base": null
+      },
+      "turn_credit.critic_max_trajectory_requests": {
+        "task159_baseline": 80,
+        "task86_base": null
+      },
+      "turn_credit.critic_model_source": {
+        "task159_baseline": "same frozen Task117 M2_POSTHOC_CANDIDATE, inference only; no separate teacher checkpoint",
+        "task86_base": null
+      },
+      "turn_credit.max_critic_invalid_ratio": {
+        "task159_baseline": 0.05,
+        "task86_base": null
+      }
+    },
+    "unexpected_ab_difference_paths": [],
+    "unexpected_task86_base_difference_paths": []
+  },
+  "config_paths": {
+    "baseline": "/mnt/data/ywj/task159_p1_seed17_20261024/configs_v2/TASK159_BASELINE_SEED17_RESOLVED.json",
+    "hierarchical": "/mnt/data/ywj/task159_p1_seed17_20261024/configs_v2/TASK159_HIERARCHICAL_SEED17_RESOLVED.json",
+    "hindsight": "/mnt/data/ywj/task159_p1_seed17_20261024/configs_v2/TASK159_HINDSIGHT_SEED17_RESOLVED.json"
+  },
+  "config_sha256": {
+    "baseline": "92da858875862313d87bac5b608848f65cb9a77863a5a872c735af365446a7a2",
+    "hierarchical": "4e27ffc69f0751a9b8dbd7595b7b59ad6371ac42fdc94a950234eafcf0c7557a",
+    "hindsight": "1b52e873a4de04a18205618cb6b5d7ca4c9ea82281a0617b7a56c6c8fd5a57a0"
+  },
+  "execution_commit": "af6e2bfc192d080672000fe1eccd9ab1790a0906",
+  "oracle_guideline_hashes": {
+    "task_000000_15ad2bda": "194c33918394e7dd5a2b03e5ef46ecdcad03dde1349632d2ccbb8df415170f40",
+    "task_000000_1ae11682": "36e4bccd4fd3dca0de37781ce0d16084bd9a2d3374bf690349b6c264d064827f",
+    "task_000000_4ad2b6d1": "a4f2ba01cbb3826e2776e264f67fde0d401d06ffe6a81637d44f0c8fd702dd2a",
+    "task_000000_7a8866ec": "5110d7b60ead51d0966aaa0f59ee6c9c63967e97fb1962988e8ea28a14d935d4",
+    "task_000000_86043975": "5c62bd8ff992eec399a047eed73c01d14a01f6d9e9cd8cfd01101827bbfcfad1",
+    "task_000000_99eebca3": "ff6146a0b0e9827e6277ad25a54a3586bf107e2011b73a698ec9fbef1fe21746",
+    "task_000000_cc48ff40": "8e4a785c2859a0e8a6f3c0b96de6c2cb7b7e591f29b999f922e526b5b603761b",
+    "task_000000_d4f2a584": "49d701f508834e570bb3abf00f4fbd66c15399b49683b107891839e5d9a67755",
+    "task_000000_ed4f1aa3": "26c056a1f792998eda446776121a7f5e9426b1ab697d775e5926280dd308c6bc",
+    "task_000000_f4786414": "b8d25fdaa71e391f4ccc584d31d3c39b0411984ca547d7d414601ef155d01238"
+  },
+  "pythonpath_roots": [
+    "/mnt/data/ywj/task159_p1_seed17_20261024/project/src",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/terminal_rlsd_diag_overlay_20260928_v1",
+    "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+    "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/repo/src",
+    "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+    "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-train",
+    "/mnt/data/ywj/rlsd_terminal_runtime08/tmp/skyrl-upstream/skyrl-gym"
+  ],
+  "schema": "TASK159_P1_RESOLVED_CONFIG_IDENTITY_V1",
+  "source_bindings": {
+    "skyrl:skyrl_train/config/ppo_base_config.yaml": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/config/ppo_base_config.yaml",
+      "sha256": "84b359a0f711ada28331f336e3891551997cdeb02e1667caf51b39d79ddca59d"
+    },
+    "skyrl:skyrl_train/dataset/replay_buffer.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/dataset/replay_buffer.py",
+      "sha256": "1439f92c0f9a72dc5c134f54d47f705f674cc4d4a085525823398d2226e9a178"
+    },
+    "skyrl:skyrl_train/generators/skyrl_gym_generator.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+      "sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b"
+    },
+    "skyrl:skyrl_train/generators/utils.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+      "sha256": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3"
+    },
+    "skyrl:skyrl_train/trainer.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/trainer.py",
+      "sha256": "504a125a078ed99e74c166ee6082be4f4fa4a4aa8379b91ef86f505b80494bdf"
+    },
+    "skyrl:skyrl_train/training_batch.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/training_batch.py",
+      "sha256": "c0bf97683793296bf705f3358a7a8e26b1c6d1b413d10ccfa7b352173063cd53"
+    },
+    "skyrl:skyrl_train/utils/ppo_utils.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/utils/ppo_utils.py",
+      "sha256": "81eba23e8638307695419fef6f59629bfe7ddb626b1fbaa85b417b95ceec52df"
+    },
+    "skyrl:skyrl_train/workers/worker.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker.py",
+      "sha256": "98211acddace41765181a274569823d3d92214fb8daa94b9bb7acbb99dd64da4"
+    },
+    "skyrl:skyrl_train/workers/worker_utils.py": {
+      "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/workers/worker_utils.py",
+      "sha256": "d517b7583439fb366ae5cd48d12e92af447663b1f2572a064926b5da2c0a87ce"
+    },
+    "task159_advantages": {
+      "path": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src/terminal_rlsd/advantages.py",
+      "sha256": "f2d209dfa2b90522215d738871aa81a4e36dfb213d82dd290b9efed6bbf6d3ca"
+    },
+    "task159_runner": {
+      "path": "/mnt/data/ywj/task159_p1_seed17_20261024/project/scripts/turn_credit_pilot_train.py",
+      "sha256": "55b8446bf05b53d162b40bea2930733ce7e30936b96cb2d75c3289f6ac3cfe56"
+    },
+    "task159_wiring": {
+      "path": "/mnt/data/ywj/task159_p1_seed17_20261024/project/src/terminal_rlsd/task86_wiring.py",
+      "sha256": "57ca692c20dec38884086c5e48e85fbcc297f5ea5941b0db4bc1561d2be8170b"
+    },
+    "task86_n20_adapter": {
+      "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_termigen_adapter.py",
+      "sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051"
+    },
+    "task86_preflight": {
+      "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_preflight.py",
+      "sha256": "e0ab293f262f7ce13c27b0db725196808c827f48286fe866cfe5e33bca0fd51c"
+    },
+    "task86_ray_child_hook": {
+      "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_ray_child_template_hook.py",
+      "sha256": "c3aa1764dbb06b7a61a21e98dc2730bcde59b3da7210f57cf1d8188e18950ebb"
+    },
+    "task86_runner": {
+      "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_grpo_runner.py",
+      "sha256": "2ae40054b41ca7bb1aa2b2d52abec53c5199cc0a29a959cd07beb25282b571fd"
+    },
+    "task86_template_override": {
+      "path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_m2_qwen3_template_override.py",
+      "sha256": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f"
+    }
+  },
+  "status": "CONFIGS_MATERIALIZED_CPU_ONLY_NO_MODEL_LOAD",
+  "system_message_sha256": "b6f44a9fc8ce08a795e0f312132ba13fa6eff12921c5f2feec9e5beca23dfcbb",
+  "task117_model": {
+    "bytes": 16397433728,
+    "config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+    "file_count": 14,
+    "model_type": "qwen3",
+    "provenance_label": "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run",
+    "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
+  },
+  "task86_data": {
+    "guideline_source_matches": 20,
+    "heldout_overlap_count": 0,
+    "parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "privileged_guideline_in_student_prompt": false,
+    "rollouts_per_arm": 80,
+    "rollouts_per_task": 4,
+    "row_count": 20,
+    "schedule_binding": {
+      "env_class_field_path": "parquet.env_class",
+      "env_class_values": [
+        "termigen_formal_v23_h8_screen"
+      ],
+      "ordered_task_ids_sha256": "44fa61e855b6dba91aeb334ead0fdf373c5f269369137b69ed47ef4d7302a878",
+      "row_count": 20,
+      "schedule_manifest_canonical_sha256": "43553bc1181a20fc638b754113db4a196b37e01fc054e2a1017e1e8ac374621d",
+      "schedule_task_counts": {
+        "task_000000_15ad2bda": 2,
+        "task_000000_1ae11682": 2,
+        "task_000000_4ad2b6d1": 2,
+        "task_000000_7a8866ec": 2,
+        "task_000000_86043975": 2,
+        "task_000000_99eebca3": 2,
+        "task_000000_cc48ff40": 2,
+        "task_000000_d4f2a584": 2,
+        "task_000000_ed4f1aa3": 2,
+        "task_000000_f4786414": 2
+      },
+      "task_id_count": 10,
+      "task_id_field_path": "parquet.extra_info.task_id"
+    },
+    "schedule_manifest_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "task83_train_source_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "task_ids_by_update": {
+      "1": [
+        "task_000000_86043975",
+        "task_000000_1ae11682",
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584"
+      ],
+      "2": [
+        "task_000000_7a8866ec",
+        "task_000000_d4f2a584",
+        "task_000000_15ad2bda",
+        "task_000000_f4786414"
+      ],
+      "3": [
+        "task_000000_15ad2bda",
+        "task_000000_f4786414",
+        "task_000000_4ad2b6d1",
+        "task_000000_99eebca3"
+      ],
+      "4": [
+        "task_000000_4ad2b6d1",
+        "task_000000_99eebca3",
+        "task_000000_ed4f1aa3",
+        "task_000000_cc48ff40"
+      ],
+      "5": [
+        "task_000000_ed4f1aa3",
+        "task_000000_cc48ff40",
+        "task_000000_86043975",
+        "task_000000_1ae11682"
+      ]
+    },
+    "tasks_per_update": 4,
+    "unique_guideline_task_hashes": {
+      "task_000000_15ad2bda": "194c33918394e7dd5a2b03e5ef46ecdcad03dde1349632d2ccbb8df415170f40",
+      "task_000000_1ae11682": "36e4bccd4fd3dca0de37781ce0d16084bd9a2d3374bf690349b6c264d064827f",
+      "task_000000_4ad2b6d1": "a4f2ba01cbb3826e2776e264f67fde0d401d06ffe6a81637d44f0c8fd702dd2a",
+      "task_000000_7a8866ec": "5110d7b60ead51d0966aaa0f59ee6c9c63967e97fb1962988e8ea28a14d935d4",
+      "task_000000_86043975": "5c62bd8ff992eec399a047eed73c01d14a01f6d9e9cd8cfd01101827bbfcfad1",
+      "task_000000_99eebca3": "ff6146a0b0e9827e6277ad25a54a3586bf107e2011b73a698ec9fbef1fe21746",
+      "task_000000_cc48ff40": "8e4a785c2859a0e8a6f3c0b96de6c2cb7b7e591f29b999f922e526b5b603761b",
+      "task_000000_d4f2a584": "49d701f508834e570bb3abf00f4fbd66c15399b49683b107891839e5d9a67755",
+      "task_000000_ed4f1aa3": "26c056a1f792998eda446776121a7f5e9426b1ab697d775e5926280dd308c6bc",
+      "task_000000_f4786414": "b8d25fdaa71e391f4ccc584d31d3c39b0411984ca547d7d414601ef155d01238"
+    },
+    "unique_train_task_count": 10,
+    "updates": 5
+  },
+  "task86_runtime": {
+    "model_identity": {
+      "bytes": 16397433728,
+      "config_sha256": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+      "file_count": 14,
+      "model_type": "qwen3",
+      "provenance_label": "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run",
+      "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
+    },
+    "model_path": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+    "ray_child_template_hook_path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_ray_child_template_hook.py",
+    "ray_child_template_hook_sha256": "c3aa1764dbb06b7a61a21e98dc2730bcde59b3da7210f57cf1d8188e18950ebb",
+    "skyrl_template_sources": {
+      "generator_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/skyrl_gym_generator.py",
+      "generator_sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+      "utils_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/generators/utils.py",
+      "utils_sha256": "5cdaf8709dc8216f8803dfa580b7d393cd64475a957dd5e06737b79819c46bc3"
+    },
+    "task86_adapter_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_termigen_adapter.py",
+    "task86_adapter_sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051",
+    "task86_env_entry_point": "n20_termigen_adapter:N20TermiGenSkyRLEnv",
+    "task86_env_id": "termigen_formal_v23_h8_screen",
+    "task86_original_sif_and_source_bindings": "preserved in frozen parquet and schedule manifest; no SIF or environment was executed here",
+    "template_baseline_model_path": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+    "template_override_path": "/mnt/data/ywj/task86_sft_grpo_20261018/recovery04_raychildfix/task86_m2_qwen3_template_override.py",
+    "template_override_sha256": "a563a8382b9af12d80c9747f84bcb1f508191483e841e13d10270ff17501cb5f"
+  },
+  "training_plan": {
+    "claims_created": 0,
+    "critic_token_output_upper_bound_per_hindsight_arm": 10240,
+    "critic_trajectory_scores_upper_bound_per_hindsight_arm": 80,
+    "model_loads": 0,
+    "optimizer_updates": 0,
+    "rollouts_per_arm": 80,
+    "rollouts_per_task": 4,
+    "seed": 17,
+    "student_generation_request_upper_bound_per_arm": 640,
+    "tasks_per_update": 4,
+    "updates_per_arm": 5
+  }
+}
