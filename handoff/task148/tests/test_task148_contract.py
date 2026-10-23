@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import importlib.util
 import json
 import os
@@ -8,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -93,6 +95,12 @@ def make_case(source: str, *, failure_kind: str = "AssertionError"):
 
 
 class Task148ContractTests(unittest.TestCase):
+    @staticmethod
+    def _load_pytest_plugin():
+        runtime = Path(__file__).resolve().parents[1] / "runtime"
+        with mock.patch.object(sys, "path", [str(runtime), *sys.path]):
+            return importlib.import_module("task148_pytest_plugin")
+
     def test_actual_frozen_task144_policies_expand_to_expected_case_counts(self):
         root = Path(__file__).resolve().parents[3]
         for index, count in ((138, 11), (139, 4)):
@@ -139,8 +147,10 @@ class Task148ContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="task148-pytest-hook-") as temp_name:
             temp = Path(temp_name)
             (temp / "test_final_state.py").write_text(
-                "import pytest\n@pytest.mark.parametrize('value', ['a', 'b'])\n"
-                "def test_param(value):\n    assert value in {'a', 'b'}\n", encoding="utf-8")
+                "import pytest\n"
+                "@pytest.mark.parametrize('value, other', [('a', 1), ('b', 2)], ids=['a', 'b'])\n"
+                "def test_param(value, other):\n    assert (value, other) in {('a', 1), ('b', 2)}\n",
+                encoding="utf-8")
             (temp / "case_map.json").write_text(
                 json.dumps({"case_map": case_map}), encoding="utf-8")
             report = temp / "calls.jsonl"
@@ -167,6 +177,25 @@ class Task148ContractTests(unittest.TestCase):
             self.assertEqual({row["case_identity"]: row["policy_case_id_sha256"]
                               for row in calls.values()}, expected)
             self.assertEqual({row["parameter_ordinal"] for row in calls.values()}, {0, 1})
+
+    def test_plugin_uses_shared_row_index_for_multi_argument_parametrize(self):
+        if importlib.util.find_spec("pytest") is None:
+            self.skipTest("pytest is available only in the frozen server environment")
+        plugin = self._load_pytest_plugin()
+
+        item = SimpleNamespace(callspec=SimpleNamespace(
+            indices={"value": 1, "other": 1}, _idlist=["row-1"]))
+        self.assertEqual(plugin._parameter_ordinal(item), 1)
+
+    def test_plugin_rejects_unrepresented_cartesian_parameter_axes(self):
+        if importlib.util.find_spec("pytest") is None:
+            self.skipTest("pytest is available only in the frozen server environment")
+        plugin = self._load_pytest_plugin()
+
+        item = SimpleNamespace(callspec=SimpleNamespace(
+            indices={"left": 0, "right": 0}, _idlist=["left-0", "right-0"]))
+        with self.assertRaisesRegex(RuntimeError, "stacked parameter sets"):
+            plugin._parameter_ordinal(item)
 
     def test_runtime_bundle_preserves_exact_frozen_policy_and_evidence_sha(self):
         root = Path(__file__).resolve().parents[3]

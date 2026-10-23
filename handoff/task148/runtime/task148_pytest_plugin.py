@@ -47,6 +47,34 @@ def _exception_path_sha(excinfo) -> str | None:
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
+def _parameter_ordinal(item: pytest.Item) -> int | None:
+    """Return the frozen ordinal for one declared parameter set.
+
+    Pytest stores one index per argument name in ``callspec.indices``. A
+    single parametrized row with multiple arguments therefore has multiple
+    entries, all carrying the same row ordinal. Stacked ``parametrize``
+    decorators create a Cartesian product with different per-axis indices;
+    the frozen Task144 policy does not encode that shape, so fail closed.
+    """
+    callspec = getattr(item, "callspec", None)
+    indices = getattr(callspec, "indices", {})
+    if not indices:
+        return None
+    id_parts = getattr(callspec, "_idlist", None)
+    if not isinstance(id_parts, (list, tuple)) or len(id_parts) != 1:
+        raise RuntimeError(
+            "Task148 frozen testcase policy cannot represent stacked parameter sets"
+        )
+    values = tuple(indices.values())
+    if any(type(value) is not int for value in values):
+        raise RuntimeError("Task148 pytest parameter ordinal is not an integer")
+    if len(set(values)) != 1:
+        raise RuntimeError(
+            "Task148 frozen testcase policy cannot represent Cartesian parameter axes"
+        )
+    return values[0]
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[object]):
     outcome = yield
@@ -55,15 +83,7 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[object]):
         return
     original = getattr(item, "originalname", item.name)
     function_id = hashlib.sha256(str(original).encode("utf-8")).hexdigest()
-    indices = getattr(getattr(item, "callspec", None), "indices", {})
-    if indices:
-        if len(indices) != 1:
-            raise RuntimeError("Task148 cannot resolve multi-dimensional pytest parameter ordinal")
-        ordinal = next(iter(indices.values()))
-        if type(ordinal) is not int:
-            raise RuntimeError("Task148 pytest parameter ordinal is not an integer")
-    else:
-        ordinal = None
+    ordinal = _parameter_ordinal(item)
     frozen_id = _case_map().get(case_key(function_id, ordinal))
     if not isinstance(frozen_id, str):
         raise RuntimeError("collected pytest case is absent from frozen Task144 policy")
