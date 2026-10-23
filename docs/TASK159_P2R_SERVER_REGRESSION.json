@@ -1,0 +1,18 @@
+{
+  "schema": "TASK159_P2R_SERVER_REGRESSION_V1",
+  "status": "PASS",
+  "execution_commit": "5e7073586e7f7848800896ef52f3f94495c9b81c",
+  "host": "lh4090-node031",
+  "python": "3.12.14",
+  "test_command": "python -m pytest -q tests/test_task86_turnwise.py tests/test_task159_smoke.py tests/test_task86_wiring.py tests/test_turn_credit.py",
+  "result": {
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 16.07
+  },
+  "server_log_path": "/tmp/task159-p2r-5e70735/evidence/server-regression.log",
+  "server_log_sha256": "bc95645afea3e1a4a755eeb8ae8adff41cb17eed25d3427e2235fdec1fb5b550",
+  "local_evidence_path": "evidence/task159_p2r_5e70735/server-regression.log",
+  "scope": "CPU regression only; no model weights, GPU, Ray, vLLM, Task86 environment, verifier, Claim, or optimizer step."
+}

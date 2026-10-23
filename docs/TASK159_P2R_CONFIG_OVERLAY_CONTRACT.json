@@ -1,0 +1,43 @@
+{
+  "schema": "TASK159_P2R_CONFIG_OVERLAY_CONTRACT_V1",
+  "status": "CONTRACT_ONLY_NOT_EXECUTABLE",
+  "execution_commit": "5e7073586e7f7848800896ef52f3f94495c9b81c",
+  "representation_schema": "task86_sampled_turn_v1",
+  "base_configs": [
+    {
+      "arm": "A",
+      "condition": "baseline",
+      "path": "configs/task159_seed17/TASK159_BASELINE_SEED17_RESOLVED.json",
+      "sha256": "92da858875862313d87bac5b608848f65cb9a77863a5a872c735af365446a7a2"
+    },
+    {
+      "arm": "B",
+      "condition": "hindsight",
+      "path": "configs/task159_seed17/TASK159_HINDSIGHT_SEED17_RESOLVED.json",
+      "sha256": "1b52e873a4de04a18205618cb6b5d7ca4c9ea82281a0617b7a56c6c8fd5a57a0"
+    },
+    {
+      "arm": "C",
+      "condition": "hierarchical",
+      "path": "configs/task159_seed17/TASK159_HIERARCHICAL_SEED17_RESOLVED.json",
+      "sha256": "4e27ffc69f0751a9b8dbd7595b7b59ad6371ac42fdc94a950234eafcf0c7557a"
+    }
+  ],
+  "required_common_overlay": {
+    "task86.turn_representation_schema": "task86_sampled_turn_v1",
+    "task86.execution_commit": "5e7073586e7f7848800896ef52f3f94495c9b81c"
+  },
+  "invariants": {
+    "task86_train_data_schedule_seed_and_episode_grouping_shared": true,
+    "turn_representation_and_actor_position_mapping_shared_across_arms": true,
+    "policy_loss_reduction": "token_mean",
+    "episode_group_advantage_is_not_recomputed_per_turn": true,
+    "frozen_p1_configs_modified": false
+  },
+  "materialized_p2r_resolved_configs": false,
+  "skyrl_validate_cfg_on_p2r_overlays": false,
+  "training_entrypoint_ready": false,
+  "gpu_smoke_entrypoint": null,
+  "gpu_smoke_go_no_go": "NO_GO",
+  "reason_not_executable": "P2R-specific one-update runner/receipt auditor and materialized resolved configs have not been implemented or validated; the legacy P2 smoke runtime binds to the previous packed-response/mask schema."
+}

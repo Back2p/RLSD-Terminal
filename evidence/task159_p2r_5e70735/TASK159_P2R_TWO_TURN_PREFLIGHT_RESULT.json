@@ -1,0 +1,112 @@
+{
+  "action_token_gradient_count": 16,
+  "classification": "SYNTHETIC_TOKENIZER_PARSER_AND_PRODUCTION_POLICYLOSS_ONLY",
+  "cuda_initialized": false,
+  "cuda_visible_devices": "",
+  "episode_turn_ranges": [
+    [
+      0,
+      2
+    ]
+  ],
+  "final_updated_input_ids_count": 311,
+  "frozen_p1_config_sha256": "4e27ffc69f0751a9b8dbd7595b7b59ad6371ac42fdc94a950234eafcf0c7557a",
+  "grpo_episode_advantage_values": [
+    -0.7071057558059692,
+    0.7071057558059692
+  ],
+  "history_chat_end_index": 4,
+  "history_helper_loss_mask_length": 0,
+  "masked_position_gradient_count": 2,
+  "model_weights_loaded": false,
+  "negative_controls": [
+    {
+      "case": "parsed-bare-command-token-ids-substituted-for-raw-action",
+      "error_type": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "second-turn-prompt-identity-mismatch",
+      "error_type": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "teacher-student-target-token-mismatch",
+      "error_type": "ValueError",
+      "rejected": true
+    },
+    {
+      "case": "template-token-added-to-action-mask",
+      "error_type": "ValueError",
+      "rejected": true
+    }
+  ],
+  "optimizer_step": false,
+  "overlap_note": "synthetic Action and observation fixture token sets happen to be disjoint",
+  "pinned_grpo_episode_advantage_carrier_pass": true,
+  "pinned_skyrl_generator_sha256": "1f092e87bdc5b91c3ed644deb4bcb5a76c50f018449d5bd2db60f526bae12e0b",
+  "pinned_skyrl_preprocess_path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/dataset/preprocess.py",
+  "pinned_skyrl_preprocess_sha256": "c7698e3182960c14bf7e663c77e10ace23bae4b282f8c8b3d3e52f10a25b5769",
+  "pinned_skyrl_worker_sha256": "98211acddace41765181a274569823d3d92214fb8daa94b9bb7acbb99dd64da4",
+  "production_policy_loss_cpu_backward_pass": true,
+  "production_skyrl_history_update_pass": true,
+  "production_termigen_parser_pass": true,
+  "python": "3.12.14",
+  "ray_initialized": false,
+  "real_task86_environment_or_verifier_executed": false,
+  "rlsd_metrics": {
+    "action_token_ratio": 0.8888888955116272,
+    "clip_high_ratio": 0.0,
+    "clip_low_ratio": 0.0,
+    "delta_abs_mean": 0.04671875014901161,
+    "delta_mean": 0.04671875014901161,
+    "delta_nonzero_ratio": 1.0,
+    "effective_advantage_changed_ratio": 1.0,
+    "effective_weight_changed_ratio": 1.0,
+    "reweighted_adv_abs_mean": 1.0239983797073364,
+    "reweighted_adv_mean": 1.0239983797073364,
+    "weight_mean": 1.0479967594146729
+  },
+  "schema": "TASK159_P2R_TWO_TURN_CPU_PREFLIGHT_V1",
+  "second_turn_uses_normalized_history": true,
+  "status": "PASS",
+  "teacher_target_identity_pass": true,
+  "tokenizer_model_tree_identity_reference": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "turns": [
+    {
+      "action_logprob_positions": [
+        313,
+        322
+      ],
+      "action_target_positions": [
+        314,
+        323
+      ],
+      "prompt_token_count": 297,
+      "prompt_token_ids_sha256": "1c254338a06f6fa7ed702343c08f08b85fba683e873167b35d3f8e9b8707da79",
+      "sampled_action_token_count": 9,
+      "sampled_action_token_ids_sha256": "7880a4eebfb4ed45cce74f890b7861a40ced8682661b73618d133620335f173d",
+      "sampled_token_source": "SYNTHETIC_TOKENIZER_FIXTURE",
+      "termination_token_policy": "preserve_exact_returned_completion_ids_no_append_or_strip",
+      "turn_index": 0
+    },
+    {
+      "action_logprob_positions": [
+        313,
+        320
+      ],
+      "action_target_positions": [
+        314,
+        321
+      ],
+      "prompt_token_count": 314,
+      "prompt_token_ids_sha256": "87f8a7f2e4db5c67b466cd141005142f790e3091970e8f1b61272e5abbb09406",
+      "sampled_action_token_count": 7,
+      "sampled_action_token_ids_sha256": "7795952055427b3c64011466147a5fe684acd00560b118e56733e695e9f24fc8",
+      "sampled_token_source": "SYNTHETIC_TOKENIZER_FIXTURE",
+      "termination_token_policy": "preserve_exact_returned_completion_ids_no_append_or_strip",
+      "turn_index": 1
+    }
+  ],
+  "vllm_started": false
+}
