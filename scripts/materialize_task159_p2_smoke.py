@@ -331,7 +331,19 @@ def main() -> int:
     # Ray, vLLM, or torch before validating frozen file identities.
     os.umask(0o077)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
-    print(json.dumps(materialize(**vars(args)), ensure_ascii=False, sort_keys=True, indent=2))
+    print(
+        json.dumps(
+            materialize(
+                project_root=args.project_root,
+                p1_config_path=args.p1_config,
+                output_dir=args.output_dir,
+                execution_commit=args.execution_commit,
+            ),
+            ensure_ascii=False,
+            sort_keys=True,
+            indent=2,
+        )
+    )
     return 0
 
 

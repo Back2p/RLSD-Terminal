@@ -364,6 +364,43 @@ def test_worker_runtime_environment_is_explicit_and_does_not_override_ray_gpu_as
         )
 
 
+def test_task159_materializer_cli_maps_p1_config_to_production_function(monkeypatch, capsys):
+    import sys
+
+    from scripts import materialize_task159_p2_smoke as materializer
+
+    captured = {}
+
+    def fake_materialize(**kwargs):
+        captured.update(kwargs)
+        return {"status": "SYNTHETIC_ARGUMENT_BINDING_CHECK"}
+
+    monkeypatch.setattr(materializer, "materialize", fake_materialize)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "materialize_task159_p2_smoke.py",
+            "--project-root",
+            "/tmp/task159-project",
+            "--p1-config",
+            "/tmp/task159-project/configs/p1.json",
+            "--output-dir",
+            "/tmp/task159-preclaim",
+            "--execution-commit",
+            "a" * 40,
+        ],
+    )
+    assert materializer.main() == 0
+    assert captured == {
+        "project_root": Path("/tmp/task159-project"),
+        "p1_config_path": Path("/tmp/task159-project/configs/p1.json"),
+        "output_dir": Path("/tmp/task159-preclaim"),
+        "execution_commit": "a" * 40,
+    }
+    assert '"status": "SYNTHETIC_ARGUMENT_BINDING_CHECK"' in capsys.readouterr().out
+
+
 def test_runtime_directory_must_be_private_and_owned(tmp_path: Path):
     from terminal_rlsd.task159_smoke import audit_private_runtime_directory
 
