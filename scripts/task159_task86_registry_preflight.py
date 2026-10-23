@@ -69,7 +69,10 @@ def main() -> int:
     )
 
     worker_env = _configure_task86_process(task86)
-    worker_env["CUDA_VISIBLE_DEVICES"] = ""
+    # The driver has CUDA_VISIBLE_DEVICES empty.  Ray's explicit worker
+    # environment uses the equivalent non-empty sentinel so it satisfies the
+    # production allowlist merger while keeping accelerators hidden.
+    worker_env["CUDA_VISIBLE_DEVICES"] = "-1"
     import ray
 
     _bind_ray_init_to_task86(ray, worker_env)
