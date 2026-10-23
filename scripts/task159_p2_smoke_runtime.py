@@ -386,12 +386,14 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
     from turn_credit_pilot_train import _install_task86_model_template_override
     from terminal_rlsd.task159_smoke import _flat_ids, encode_task86_action_response, token_ids_sha256
     from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
-    from skyrl_train.generators.utils import get_custom_chat_template
+    from skyrl_train.generators import utils as skyrl_generator_utils
 
     override = _install_task86_model_template_override(task86)
     model_path = str(Path(task86["model_path"]).resolve(strict=True))
     tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True, trust_remote_code=True)
-    template = get_custom_chat_template(model_path)
+    # The Task86 override replaces this selector in the source module. Read it
+    # after installation rather than retaining a stale imported function.
+    template = skyrl_generator_utils.get_custom_chat_template(model_path)
     if not isinstance(template, str) or "{% generation" not in template:
         raise RuntimeError("Task86 patched tokenizer selector did not return a generation-aware template")
     prompt = [
