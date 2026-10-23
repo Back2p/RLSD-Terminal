@@ -1,0 +1,33 @@
+{
+  "schema": "TASK148_ENV_QUALIFICATION_RESULT_V1",
+  "task": "task_000000_164fd07b",
+  "ordered_index": 138,
+  "original_role": "PRIMARY",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "qualification": "ENV_NOT_QUALIFIED",
+  "claim_created": true,
+  "claim_consumed": true,
+  "execution_commit": "71825fecbe82e1555d810d2da79fd5e8d3f94904",
+  "preflight": "TASK148_PREFLIGHT_PASS",
+  "pristine": {
+    "initial_state": "PASS",
+    "initial_state_tests": "5/5",
+    "junit_tests": 3,
+    "junit_failures": 2,
+    "junit_errors": 1,
+    "junit_skipped": 0,
+    "pytest_returncode": 3,
+    "call_report_cases": 2,
+    "adapter_status": "INVALID",
+    "reward": null,
+    "reward_file_written": false
+  },
+  "reference": "NOT_RUN",
+  "reset_01": "NOT_RUN",
+  "reset_02": "NOT_RUN",
+  "cause": "pytest hook did not map the frozen multi-argument parametrization to its shared row ordinal",
+  "later_engineering_fix_commit": "b8d52e3f74061b01b273ac8ccf9c7388ff5c3bac",
+  "model_loaded": false,
+  "gpu_used": false,
+  "history_modified": false
+}

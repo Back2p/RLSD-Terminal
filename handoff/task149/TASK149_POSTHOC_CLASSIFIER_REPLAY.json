@@ -1,0 +1,24 @@
+{
+  "schema": "TASK149_READ_ONLY_POSTHOC_CLASSIFIER_REPLAY_V1",
+  "classification": "ENGINEERING_REPLAY_ONLY",
+  "replay_commit": "5d1f75ad7ae977725dd4a620f62e6b02759cf29a",
+  "historical_runner_status": "FAILED / ONE_SHOT_CONSUMED",
+  "historical_formal_reward": null,
+  "historical_reward_file_exists": false,
+  "reference_and_reset": "NOT_RUN",
+  "production_classifier_replay": {
+    "status": "VALID_NEGATIVE",
+    "reward": "0",
+    "pytest_returncode": 1,
+    "junit_tests": 4,
+    "junit_failures": 4,
+    "junit_errors": 0,
+    "junit_skipped": 0,
+    "directory_branch": "PRESENT_WITHOUT_REFERENCE_ARTIFACTS"
+  },
+  "source_identity_matches_policy": true,
+  "protected_claim_events_failure_hashes_unchanged": true,
+  "protected_file_count": 5,
+  "raw_sensitive_evidence_uploaded": false,
+  "meaning": "The corrected production classifier can consume the sealed Task149 Pristine evidence; this is not a formal phase result and does not qualify the environment."
+}

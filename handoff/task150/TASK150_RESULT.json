@@ -1,0 +1,24 @@
+{
+  "schema": "TASK150_PRODUCER_INTEGRATION_RESULT_V1",
+  "status": "REAL_PRODUCER_CODE_CPU_INTEGRATION_PASS",
+  "signing_status": "PRODUCTION_PROVENANCE_PENDING",
+  "production_observed_receipt_ready": false,
+  "tests": {
+    "task150_tests": "2/2 PASS",
+    "fixed_server_regression_including_task150": "PASS"
+  },
+  "synthetic_capture": {
+    "generation_requests": 2,
+    "tool_actions": 1,
+    "observations": 1,
+    "next_request_contains_prior_observation_bytes": true,
+    "episode_and_verifier_artifacts": true,
+    "event_hash_chain": "VALID",
+    "tampering_rejected": true,
+    "unsigned_to_observed_relabel_rejected": true
+  },
+  "model_loaded": false,
+  "gpu_used": false,
+  "formal_evaluation_started": false,
+  "production_signer_and_identity_registry": "PENDING"
+}

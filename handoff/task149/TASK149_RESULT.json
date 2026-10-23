@@ -1,0 +1,40 @@
+{
+  "schema": "TASK149_ENV_QUALIFICATION_RESULT_V1",
+  "task": "task_000000_8113449f",
+  "ordered_index": 139,
+  "original_role": "PRIMARY",
+  "status": "FAILED / ONE_SHOT_CONSUMED",
+  "qualification": "ENV_NOT_QUALIFIED",
+  "claim_created": true,
+  "claim_consumed": true,
+  "execution_commit": "5f670906996d78bb7dd461aff9378f64f45e74ce",
+  "preflight": "TASK149_PREFLIGHT_PASS",
+  "engineering_e2e": "TASK149_ENGINEERING_E2E_PASS",
+  "image_id": "sha256:e95cecf8295b592e3d0738ef00e753e88600f0f4070c26028a7935f2676b535a",
+  "pristine": {
+    "initial_state": "PASS",
+    "initial_state_tests": "2/2",
+    "junit_tests": 4,
+    "junit_failures": 4,
+    "junit_errors": 0,
+    "junit_skipped": 0,
+    "pytest_returncode": 1,
+    "adapter_status_at_execution": "INVALID",
+    "formal_reward": null,
+    "reward_file_written": false
+  },
+  "posthoc_read_only_replay": {
+    "classifier_commit": "5d1f75ad7ae977725dd4a620f62e6b02759cf29a",
+    "classifier_status": "VALID_NEGATIVE",
+    "classifier_reward": "0",
+    "evidence_written_back": false,
+    "formal_reward_created": false
+  },
+  "reference": "NOT_RUN",
+  "reset_01": "NOT_RUN",
+  "reset_02": "NOT_RUN",
+  "cause": "frozen policy semantic role/operation labels did not match the static evidence vocabulary",
+  "model_loaded": false,
+  "gpu_used": false,
+  "history_modified": false
+}

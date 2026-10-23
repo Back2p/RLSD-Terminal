@@ -1,0 +1,38 @@
+{
+  "schema": "TASK148_150_FIXED_SERVER_REGRESSION_V1",
+  "status": "PASS_WITH_ONE_UNRELATED_SKIP",
+  "execution_commit": "5d1f75ad7ae977725dd4a620f62e6b02759cf29a",
+  "raw_log": {
+    "path": "TASK148_150_FIXED_SERVER_REGRESSION.log",
+    "sha256": "8c6d92f752ed04db4021705610bed6873782595d455d6f02f9332a267d6e8dfb"
+  },
+  "server_runtime": {
+    "python": "3.12.14",
+    "pytest_for_real_plugin_subprocess_test": "8.4.1"
+  },
+  "scope": [
+    "Task121",
+    "Task122",
+    "Task144",
+    "Task145",
+    "Task146",
+    "Task147",
+    "Task148",
+    "Task150"
+  ],
+  "results": {
+    "total": 92,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Task144 source-tree copy audit requires TASK144_SOURCE_ROOT; exact frozen source identity was covered by prior Task147 evidence and this test was not represented as passed here.",
+    "task148_parameterized_pytest_contracts": "PASS",
+    "task148_policy_evidence_vocabulary_crosswalk": "PASS",
+    "task149_read_only_production_classifier_replay": "PASS",
+    "task150_producer_capture_integration": "PASS"
+  },
+  "formal_claim_created": false,
+  "formal_verifier_or_reference_run_during_regression": false,
+  "model_loaded": false,
+  "gpu_used": false
+}
