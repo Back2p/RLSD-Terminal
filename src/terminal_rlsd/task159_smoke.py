@@ -229,7 +229,6 @@ def build_task86_smoke_worker_env(
     path_entries = [
         helper / "bin",
         helper / "utils/bin",
-        helper / "utils/sbin",
         Path("/usr/bin"),
         Path("/bin"),
         *[Path(entry) for entry in str(base_env.get("PATH", "")).split(os.pathsep) if entry],

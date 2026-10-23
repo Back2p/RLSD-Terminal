@@ -351,6 +351,7 @@ def test_worker_runtime_environment_is_explicit_and_does_not_override_ray_gpu_as
     )
     assert env["RAY_TMPDIR"] == env["VLLM_RPC_BASE_PATH"]
     assert env["RAY_TMPDIR"] == "/mnt/data/ywj/t159p2c24/i"
+    assert "/utils/sbin" not in env["PATH"]
     assert "/utils/lib" in env["LD_LIBRARY_PATH"]
     assert "CUDA_VISIBLE_DEVICES" not in env
     with pytest.raises(ValueError, match="APPTAINERENV"):

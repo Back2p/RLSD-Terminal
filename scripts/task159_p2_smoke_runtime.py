@@ -51,6 +51,7 @@ EXPECTED_IPC_PARENT = Path("/mnt/data/ywj/t159p2c24/i")
 EXPECTED_TMP_PARENT = Path("/mnt/data/ywj/t159p2c24/m")
 EXPECTED_SHORT_PATH_ROOT = Path("/mnt/data/ywj/t159p2c24")
 EXPECTED_HELPER_ROOT = Path("/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64")
+EXPECTED_APPTAINER_VERSION = "apptainer version 1.5.3-3.el8"
 MIN_ROOT_FREE_BYTES = 40 * 1024**3
 MIN_DATA_FREE_BYTES = int(110.5 * 1024**3)
 MIN_RAM_AVAILABLE_BYTES = 64 * 1024**3
@@ -458,7 +459,7 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
     if helper_input.is_symlink():
         raise RuntimeError("Apptainer helper root must not be a symlink")
     helper_root = helper_input.resolve(strict=True)
-    for relative in ("bin/apptainer", "utils/bin", "utils/sbin", "utils/lib"):
+    for relative in ("bin/apptainer", "utils/bin", "utils/lib"):
         path = helper_root / relative
         if path.is_symlink() or not path.exists():
             raise RuntimeError(f"frozen Apptainer helper component is missing or symlinked: {relative}")
@@ -473,6 +474,23 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
         run_root=paths["run_root"],
         gpu_ids=runtime["gpu_ids"],
     )
+
+    apptainer_env = os.environ.copy()
+    apptainer_env.update(worker_env)
+    apptainer_probe = subprocess.run(
+        ["apptainer", "--version"],
+        check=True,
+        text=True,
+        capture_output=True,
+        timeout=15,
+        env=apptainer_env,
+    )
+    observed_apptainer_version = apptainer_probe.stdout.strip()
+    if observed_apptainer_version != EXPECTED_APPTAINER_VERSION:
+        raise RuntimeError(
+            "Task159-P2 helper PATH/LD_LIBRARY_PATH resolved an unexpected Apptainer version: "
+            f"{observed_apptainer_version!r}"
+        )
 
     inputs = _verify_inputs(config, manifest, project_root)
     gpu = _gpu_snapshot()
@@ -516,6 +534,12 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
             "helper_path_prefix": str(helper_root),
             "ld_library_helper_path": str(helper_root / "utils/lib"),
             "cuda_visible_devices_forwarded_to_workers": False,
+        },
+        "apptainer_binary_probe": {
+            "status": "PASS",
+            "version": observed_apptainer_version,
+            "binary": worker_env["PATH"].split(os.pathsep)[0] + "/apptainer",
+            "loaded_with_frozen_helper_library_path": True,
         },
         "gpu": gpu,
         "processes": processes,

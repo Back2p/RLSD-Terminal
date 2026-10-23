@@ -1303,7 +1303,7 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
         ipc_audit = validate_short_ipc_plan(ipc_parent)
         if str(smoke_runtime.get("ray_temp_dir")) != ipc_audit["ray_temp_dir"]:
             raise RuntimeError("Task159-P2 configured Ray _temp_dir differs from the short IPC contract")
-        for relative in ("bin/apptainer", "utils/bin", "utils/sbin", "utils/lib"):
+        for relative in ("bin/apptainer", "utils/bin", "utils/lib"):
             candidate = helper_root / relative
             if not candidate.exists() or candidate.is_symlink():
                 raise FileNotFoundError(f"Task159-P2 frozen Apptainer helper component is missing: {candidate}")
