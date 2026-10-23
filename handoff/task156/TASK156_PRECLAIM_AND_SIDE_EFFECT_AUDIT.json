@@ -1,0 +1,62 @@
+{
+  "schema": "TASK156_PRECLAIM_AND_SIDE_EFFECT_AUDIT_V1",
+  "status": "PASS",
+  "execution_commit": "1972503e364f0a8b1b3a0509537551c536838d7f",
+  "capture_identity": {
+    "field_count": 11,
+    "fields": [
+      "condition",
+      "environment_image_id",
+      "environment_manifest_sha256",
+      "environment_registry_sha256",
+      "model_tree_sha256",
+      "protocol_sha256",
+      "run_id",
+      "seed",
+      "slot",
+      "source_tree_sha256",
+      "task_id"
+    ],
+    "execution_commit_in_identity": false,
+    "execution_commit_location": [
+      "Stage0A source_commit",
+      "run authorization record",
+      "final execution receipt"
+    ],
+    "validated_by": "Task150ProducerCapture.create/open production implementation"
+  },
+  "preclaim_initialization": {
+    "status": "PRECLAIM_INIT_PASS",
+    "temporary_capture_created_and_read_back": true,
+    "temporary_capture_removed": true,
+    "stage0a_generator_initialized_without_request": true,
+    "docker_adapter_config_validated_without_cli": true,
+    "formal_run_root_created": false,
+    "run_started_created": false,
+    "one_shot_marker_created": false
+  },
+  "injected_task155_extra_field_regression": {
+    "injection": "Add execution_commit to the 11-field Capture identity",
+    "production_preflight_rejected": true,
+    "rejected_before_subprocess_or_docker": true,
+    "formal_run_root_created": false,
+    "run_started_created": false,
+    "one_shot_marker_created": false
+  },
+  "consumption_boundary_recheck": {
+    "same_preflight_extras_object_passed_to_stage0a": true,
+    "mutated_identity_rejected_before_consumption": true,
+    "task155_parent_created": false,
+    "run_root_created": false,
+    "run_started_created": false,
+    "one_shot_marker_created": false
+  },
+  "network_or_docker": {
+    "docker_cli_invoked": false,
+    "container_started": false,
+    "network_used": false
+  },
+  "claim_created": false,
+  "model_loaded": false,
+  "gpu_used": false
+}

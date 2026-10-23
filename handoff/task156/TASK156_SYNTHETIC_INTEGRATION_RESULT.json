@@ -1,0 +1,44 @@
+{
+  "schema": "TASK156_SYNTHETIC_PRODUCTION_PATH_RESULT_V1",
+  "status": "SYNTHETIC_PRODUCTION_PATH_PASS",
+  "execution_commit": "1972503e364f0a8b1b3a0509537551c536838d7f",
+  "test_method": "handoff.task156.tests.test_task156_preclaim_pipeline.Task156ProductionPathTests.test_stage0a_termigen_capture_bridge_and_receipt_closeout",
+  "shared_production_components": [
+    "Stage0A generator and agent_loop",
+    "production parser and TermiGen environment",
+    "Task150ProducerCapture and validate_capture",
+    "Task154 reward bridge reconciliation",
+    "Task155 receipt payload binding, seal, validator, and readback",
+    "Task153 receipt validator with explicit synthetic evidence class"
+  ],
+  "synthetic_substitutions": [
+    "inference client",
+    "Docker action/observation adapter",
+    "Verifier output bytes from frozen synthetic fixture"
+  ],
+  "route_verified": [
+    "Capture initialization",
+    "generation request/response capture",
+    "action parsing",
+    "synthetic action and observation",
+    "synthetic Verifier fixture and Task154 reward reconciliation",
+    "Capture finalize and manifest readback",
+    "receipt seal, validate, and readback"
+  ],
+  "negative_checks": [
+    "extra or missing Capture identity field",
+    "wrong execution commit binding",
+    "event log hash mismatch",
+    "reward status/value mismatch",
+    "receipt/Capture identity mismatch",
+    "Task153 string reward is not accepted as normalized numeric reward"
+  ],
+  "classification": "SYNTHETIC_FIXTURE",
+  "real_docker": false,
+  "real_pytest": false,
+  "frozen_task_verifier_executed": false,
+  "model_loaded": false,
+  "gpu_used": false,
+  "claim_created": false,
+  "interpretation": "Engineering contract evidence only; not a real execution, Verifier score, or model result."
+}

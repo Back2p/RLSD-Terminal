@@ -1,0 +1,38 @@
+{
+  "schema": "TASK156_HISTORICAL_INVARIANCE_SNAPSHOT_V1",
+  "status": "READ_ONLY_AUDIT_PASS",
+  "task153": {
+    "claim_created": null,
+    "claim_created_recorded": false,
+    "completion_receipt_absent": true,
+    "consumed_marker_sha256": "a437e1625bc3c0fec94297d8f4de5c5656a93aa3f586f0251551ccb2819ddecc",
+    "failure_receipt_sha256": "798d44102348c6b8f816630d5d84986755771648a177739413f190b3b67a4f2f",
+    "failure_receipt_status": "ENGINEERING_CANARY_FAILED",
+    "gpu_used": null,
+    "gpu_used_recorded": false,
+    "model_loaded": null,
+    "model_loaded_recorded": false,
+    "run_id": "task153-canary-001",
+    "run_root_file_count": 26,
+    "run_root_tree_sha256": "fb2888ff011c1ba6520cf1aa35a083a4c097d896c4a4e70374c68f9f75fd7911",
+    "run_started_sha256": "a437e1625bc3c0fec94297d8f4de5c5656a93aa3f586f0251551ccb2819ddecc",
+    "status": "ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED"
+  },
+  "task155": {
+    "claim_created": false,
+    "claim_created_recorded": true,
+    "completion_receipt_absent": true,
+    "consumed_marker_sha256": "37f83fb8074c239bc3bb3038b5c18c1d126c0d316af0cf33c2655c01d0282dba",
+    "failure_receipt_sha256": "53236d071408bf3b6a22012710a19743bfc5fa649b144f06689a9e15bb353122",
+    "failure_receipt_status": "ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
+    "gpu_used": false,
+    "gpu_used_recorded": true,
+    "model_loaded": false,
+    "model_loaded_recorded": true,
+    "run_id": "task155-canary-001",
+    "run_root_file_count": 8,
+    "run_root_tree_sha256": "84262ad3811234c13286900ac301561a502a5f62eadb96cd9739139ebe62248a",
+    "run_started_sha256": "37f83fb8074c239bc3bb3038b5c18c1d126c0d316af0cf33c2655c01d0282dba",
+    "status": "ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED"
+  }
+}
