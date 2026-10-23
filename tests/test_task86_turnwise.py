@@ -9,6 +9,8 @@ from terminal_rlsd.task86_turnwise import (
     build_turn_position_receipt,
     pack_turnwise_examples,
     redacted_turn_provenance,
+    require_production_sampled_token_source,
+    SYNTHETIC_SAMPLED_TOKEN_SOURCE,
     validate_decoded_action_binding,
     validate_teacher_turn_targets,
     validate_turn_sampling_binding,
@@ -58,6 +60,7 @@ def _turn(episode_id: str, index: int, prompt_ids: list[int], response_ids: list
         ],
         sampling_prompt_token_ids=prompt_ids,
         sampled_action_token_ids=response_ids,
+        sampled_token_source=SYNTHETIC_SAMPLED_TOKEN_SOURCE,
         generated_action="<command>ls -la</command>" if index == 0 else "<command>pwd</command>",
         environment_action="ls -la" if index == 0 else "pwd",
         observations=[{"role": "user", "content": f"synthetic observation {index}"}],
@@ -102,6 +105,12 @@ def test_raw_sampled_action_ids_are_not_replaced_with_parsed_command_ids():
             request_prompt_token_ids=[1, 2],
             engine_response_token_ids=[7, 8],  # the re-tokenized bare command is a different target
         )
+
+
+def test_synthetic_sampled_ids_cannot_enter_production_training_batch():
+    episode = _episode("ep-1", [_turn("ep-1", 0, [1, 2], [31, 32])])
+    with pytest.raises(ValueError, match="refuses synthetic sampled-token provenance"):
+        require_production_sampled_token_source([episode])
 
 
 def test_turn_two_prompt_is_bound_to_its_own_normalized_history():

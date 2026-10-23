@@ -19,6 +19,9 @@ from typing import Any
 TURN_RECORD_SCHEMA = "task86_sampled_turn_v1"
 TURN_BATCH_SCHEMA = "task86_episode_preserving_turn_batch_v1"
 EPISODE_REWARD_CARRIER_SCHEMA = "task86_episode_reward_carrier_v1"
+VLLM_SAMPLED_TOKEN_SOURCE = "task159_vllm_capture.response_token_ids"
+SYNTHETIC_SAMPLED_TOKEN_SOURCE = "SYNTHETIC_TOKENIZER_FIXTURE"
+TERMINATION_TOKEN_POLICY = "preserve_exact_returned_completion_ids_no_append_or_strip"
 
 
 def make_episode_reward_carrier(eos_token_id: int) -> dict[str, Any]:
@@ -92,6 +95,7 @@ def make_turn_record(
     sampling_prompt_messages: Sequence[Mapping[str, Any]],
     sampling_prompt_token_ids: Sequence[int],
     sampled_action_token_ids: Sequence[int],
+    sampled_token_source: str,
     generated_action: str,
     environment_action: str | None,
     observations: Sequence[Mapping[str, Any]],
@@ -128,6 +132,8 @@ def make_turn_record(
         "sampling_prompt_token_ids_sha256": token_ids_sha256(prompt),
         "sampled_action_token_ids": response,
         "sampled_action_token_ids_sha256": token_ids_sha256(response),
+        "sampled_token_source": sampled_token_source,
+        "termination_token_policy": TERMINATION_TOKEN_POLICY,
         # Every returned completion token was sampled by the Student. Chat
         # wrapper terminators and environment observations are not appended to
         # this target sequence.
@@ -240,6 +246,8 @@ def redacted_turn_provenance(episodes: Sequence[Mapping[str, Any]]) -> list[dict
                     "sampling_prompt_message_sha256": hashlib.sha256(prompt_bytes).hexdigest(),
                     "sampled_action_token_ids_sha256": turn["sampled_action_token_ids_sha256"],
                     "sampled_action_token_count": len(turn["sampled_action_token_ids"]),
+                    "sampled_token_source": turn["sampled_token_source"],
+                    "termination_token_policy": turn["termination_token_policy"],
                     "action_mask_token_count": sum(turn["action_mask"]),
                     "observation_sha256": hashlib.sha256(observation_bytes).hexdigest(),
                     "stop_reason": turn["stop_reason"],
@@ -398,6 +406,13 @@ def validate_turn_record(record: Mapping[str, Any]) -> None:
         raise ValueError("TurnRecord prompt token hash mismatch")
     if record.get("sampled_action_token_ids_sha256") != token_ids_sha256(response_ids):
         raise ValueError("TurnRecord sampled action token hash mismatch")
+    if record.get("sampled_token_source") not in {
+        VLLM_SAMPLED_TOKEN_SOURCE,
+        SYNTHETIC_SAMPLED_TOKEN_SOURCE,
+    }:
+        raise ValueError("TurnRecord sampled token source is not a recognized real or synthetic source")
+    if record.get("termination_token_policy") != TERMINATION_TOKEN_POLICY:
+        raise ValueError("TurnRecord termination-token policy is not the frozen returned-ID policy")
     if record.get("action_mask") != [1] * len(response_ids):
         raise ValueError("TurnRecord action mask must cover exactly the original sampled completion")
     if not isinstance(record.get("episode_id"), str) or not record["episode_id"]:
@@ -441,6 +456,16 @@ def validate_episode_turns(episode: Mapping[str, Any]) -> None:
             raise ValueError("TurnRecord identity differs from its enclosing Episode")
         if turn.get("turn_index") != index:
             raise ValueError("TurnRecord indices must be contiguous and ordered within the Episode")
+
+
+def require_production_sampled_token_source(episodes: Sequence[Mapping[str, Any]]) -> None:
+    """Prevent synthetic fixture IDs from crossing into a training batch."""
+    if not episodes:
+        raise ValueError("production Task86 batch cannot be empty")
+    for episode in episodes:
+        validate_episode_turns(episode)
+        if any(turn.get("sampled_token_source") != VLLM_SAMPLED_TOKEN_SOURCE for turn in episode["turns"]):
+            raise ValueError("Task86 production training refuses synthetic sampled-token provenance")
 
 
 def pack_turnwise_examples(
@@ -726,6 +751,9 @@ __all__ = [
     "EPISODE_REWARD_CARRIER_SCHEMA",
     "TURN_BATCH_SCHEMA",
     "TURN_RECORD_SCHEMA",
+    "SYNTHETIC_SAMPLED_TOKEN_SOURCE",
+    "TERMINATION_TOKEN_POLICY",
+    "VLLM_SAMPLED_TOKEN_SOURCE",
     "attach_teacher_guideline_context",
     "attach_turn_scores",
     "build_turn_advantage_tensor",
@@ -739,6 +767,7 @@ __all__ = [
     "pack_turnwise_examples",
     "padded_turn_tensor_rows",
     "redacted_turn_provenance",
+    "require_production_sampled_token_source",
     "token_ids_sha256",
     "validate_decoded_action_binding",
     "validate_teacher_turn_targets",

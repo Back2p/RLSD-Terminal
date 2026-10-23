@@ -264,6 +264,7 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                             make_turn_record,
                             validate_decoded_action_binding,
                             validate_turn_sampling_binding,
+                            VLLM_SAMPLED_TOKEN_SOURCE,
                         )
 
                         environment_turn = getattr(env, "turn_records", [])
@@ -275,6 +276,7 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                             sampling_prompt_messages=sampling_prompt_messages,
                             sampling_prompt_token_ids=sampling_prompt_ids,
                             sampled_action_token_ids=sampled_ids_for_turn,
+                            sampled_token_source=VLLM_SAMPLED_TOKEN_SOURCE,
                             generated_action=str(generated_action),
                             environment_action=(
                                 None if output == generated_action else str(output)
@@ -553,13 +555,18 @@ class TurnCreditTrainerMixin:
         if task86_turnwise:
             from copy import deepcopy
 
-            from terminal_rlsd.task86_turnwise import generation_prompt_token_ids, validate_episode_turns
+            from terminal_rlsd.task86_turnwise import (
+                generation_prompt_token_ids,
+                require_production_sampled_token_source,
+                validate_episode_turns,
+            )
 
             episodes = training_input.metadata["turn_metadata"]
             if len(episodes) != training_input.batch_size:
                 raise ValueError("Task86 Episode metadata count differs from the GRPO batch row count")
             for episode in episodes:
                 validate_episode_turns(episode)
+            require_production_sampled_token_source(episodes)
             training_input.metadata["turn_representation_schema"] = expected_schema
             training_input.metadata["episode_reward_carrier_schema"] = "task86_episode_reward_carrier_v1"
             training_input.metadata["avg_response_length"] = sum(
