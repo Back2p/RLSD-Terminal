@@ -172,6 +172,23 @@ def validate_config(config: Mapping[str, Any]) -> None:
                                  "CapInh": "0x0", "CapBnd": "0x0"},
             "privilege_mode": "unprivileged-nonroot-no-capabilities",
         }
+    if synthetic and config.get("execution_namespace") in {"TASK148", "TASK149"}:
+        zero_caps = {"CapEff": "0x0", "CapPrm": "0x0",
+                     "CapInh": "0x0", "CapBnd": "0x0"}
+        if (not isinstance(identity, Mapping) or type(identity.get("uid")) is not int
+                or identity["uid"] < 0 or type(identity.get("gid")) is not int
+                or identity["gid"] < 0 or identity.get("home") != "/home/user"
+                or identity.get("capabilities") != []
+                or identity.get("capability_masks") != zero_caps
+                or identity.get("privilege_mode") != "container-default-no-capabilities"):
+            raise Task137ContractError(
+                "synthetic Task148/149 identity must preserve the capability-free production contract"
+            )
+        expected_identity = {
+            "uid": identity["uid"], "gid": identity["gid"], "home": "/home/user",
+            "capabilities": [], "capability_masks": zero_caps,
+            "privilege_mode": "container-default-no-capabilities",
+        }
     if task142:
         expected_identity = {
             "uid": 1002, "gid": 1002, "home": "/home/user", "capabilities": [],

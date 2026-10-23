@@ -166,6 +166,23 @@ class Task147PreclaimContractTests(unittest.TestCase):
             with self.assertRaises(runner.GateError):
                 runner.stage_readonly_tree(source, target, expected)
 
+    def test_task148_synthetic_e2e_preserves_probed_capability_free_identity(self):
+        identity = {
+            "uid": 0, "gid": 0, "home": "/home/user", "capabilities": [],
+            "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                                 "CapInh": "0x0", "CapBnd": "0x0"},
+            "privilege_mode": "container-default-no-capabilities",
+        }
+        with tempfile.TemporaryDirectory(prefix="task148-synthetic-config-") as temp_name:
+            with mock.patch.object(runner, "RUN_NAMESPACE", "TASK148"):
+                config, _ = runner._synthetic_config(Path(temp_name), {"container_identity": identity})
+            self.assertEqual(config["container_identity"], identity)
+            runner.validate_config(config)
+            altered = dict(config)
+            altered["container_identity"] = {**identity, "capabilities": ["DAC_OVERRIDE"]}
+            with self.assertRaises(runner.Task137ContractError):
+                runner.validate_config(altered)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
