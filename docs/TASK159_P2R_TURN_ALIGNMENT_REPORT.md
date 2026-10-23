@@ -42,7 +42,7 @@ Parser 的裸命令只用于环境执行和下一轮 History，不替换原始�
 - Episode 使用一枚活动的 reward carrier 进入 SkyRL 的 response-mask / GRPO 路径；carrier 的 Actor loss mask 为零。服务器真实 SkyRL preprocessing 验证了 response mask 由 response IDs 派生、与 loss mask 分离。该 carrier 只传 Episode 级 GRPO 信号，不是 Action 训练目标。
 - Actor、old-policy、可选 reference 和 Teacher 对每个 Turn 单独使用该 Turn 的 Prompt，并对相同的原始采样 Action IDs 评分。
 - Hindsight Turn Advantage 只广播到该 Turn 的采样 Action token；代码中的 RLSD Teacher 路径使用 TRAIN-only guideline 扩展自己的 Prompt，但 target IDs 必须与 Student 完全相同，并以 `no_grad` 评分。此次预检只验证 target 身份及合成分数上的 RLSD 运算；没有加载 Teacher/Student 权重、调用 Critic 或执行真实 Teacher forward。
-- Observation、System/User 及模板上下文可作为模型输入上下文，但不会成为该 Turn 的 Action target；实际 PolicyLoss 的 action mask 只标记 sampled Action span。CPU 反向测试确认 mask=0 的合成 log-prob 位置梯度为零，mask=1 的 Action 位置有非零梯度。
+- Observation、System/User 及模板上下文可作为模型输入上下文，但不会成为该 Turn 的 Action target；实际 PolicyLoss 的 action mask 只标记 sampled Action span。CPU 反向测试确认 mask=0 的合成 log-prob 位置梯度为零，mask=1 的 Action 位置有非零梯度；该测试中的 masked 位置是补齐位置，不应解释为“上下文输入 token 的 embedding 梯度为零”。
 - 保持冻结 `token_mean` PolicyLoss reduction；Episode group/rollout 数没有被按 Turn 扩增。它是全 batch 的 Action-token mean，不宣称不同长度 Episode 获得等权权重。
 - 报告和 position receipt 记录每个 Turn 的 Prompt/target 哈希、Episode/Turn 坐标、Action target span 与其前一位置的 log-prob span；额外模板 token 不得进入 Action mask。
 
