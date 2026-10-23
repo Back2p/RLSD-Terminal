@@ -1,0 +1,25 @@
+{
+  "schema": "TASK155_CPU_REGRESSION_RESULT_V1",
+  "status": "PASS",
+  "execution_commit": "febae7b129b99b3eacd7cc802ae7562024d4259f",
+  "host": "lh4090-node031",
+  "python": "3.12.14",
+  "test_count": 58,
+  "passed": 58,
+  "failed": 0,
+  "skipped": 0,
+  "log_sha256": "ee8cee90658901452feee172d09b3d916c7560107402abe9e4229bf1718d99c2",
+  "coverage": [
+    "Task150 capture contracts",
+    "Task151 preliminary protocol contracts",
+    "Task152 adapter/reward bridge contracts",
+    "Task153 namespace and receipt compatibility",
+    "Task154 strict reward bridge",
+    "Task155 independent namespace and authorization receipt"
+  ],
+  "does_not_prove": [
+    "Task155 Docker action or pytest execution",
+    "Task155 Capture finalize or final receipt closeout",
+    "model loading, GPU execution, or model capability"
+  ]
+}
