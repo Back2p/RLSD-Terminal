@@ -117,6 +117,7 @@ from task137_policy_contract import validate_v2_lineage
 import task137_source_hash_recheck as independent_source_audit
 import task141_policy
 import task142_policy
+import task148_contract
 import task148_policy
 
 
@@ -642,13 +643,11 @@ def _make_task148_config(index: int, frozen: dict[str, Any]) -> tuple[dict[str, 
 
     bundle = task148_policy.load_frozen_policy(REPO_ROOT, index, source_root)
     policy, evidence = bundle["policy"], bundle["evidence"]
-    verifier_ids = [case["case_id_sha256"] for case in policy["verifier"]["cases"]]
+    verifier_ids = task148_contract.validated_expanded_case_ids(
+        policy, bundle["source_audit"])
     initial_ids = prior.derive_pytest_case_ids(initial_path)
-    observed_verifier_ids = prior.derive_pytest_case_ids(verifier_path)
-    if (set(verifier_ids) != set(observed_verifier_ids)
-            or len(verifier_ids) != len(observed_verifier_ids)
-            or len(initial_ids) != policy["initial_state"]["expanded_case_count"]):
-        raise GateError("Task144 frozen expanded testcase identities differ from pytest source identities")
+    if len(initial_ids) != policy["initial_state"]["expanded_case_count"]:
+        raise GateError("Task144 frozen initial-state testcase identities differ from source audit")
     if sha256_file(verifier_path) != policy["verifier"]["source_sha256"]:
         raise GateError("Task144 policy Verifier SHA differs from the frozen source")
     if sha256_file(initial_path) != policy["initial_state"]["source_sha256"]:

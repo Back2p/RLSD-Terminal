@@ -62,6 +62,34 @@ def build_case_map(policy: Mapping[str, Any]) -> dict[str, str]:
     return result
 
 
+def validated_expanded_case_ids(policy: Mapping[str, Any],
+                                source_audit: Mapping[str, Any]) -> list[str]:
+    """Return per-case IDs only when the source-bound AST expansion agrees.
+
+    A function-level AST inventory is not interchangeable with expanded
+    pytest case identities: parametrized functions produce multiple cases.
+    The caller obtains ``source_audit`` from Task144's frozen-source auditor.
+    """
+    verifier = policy.get("verifier")
+    initial = policy.get("initial_state")
+    if not isinstance(verifier, Mapping) or not isinstance(initial, Mapping):
+        raise Task148ContractError("frozen verifier/initial-state contract is malformed")
+    case_map = build_case_map(policy)
+    cases = verifier.get("cases")
+    expected_cases = verifier.get("expanded_case_count")
+    expected_initial = initial.get("expanded_case_count")
+    if (source_audit.get("status") != "SOURCE_IDENTITY_AND_TESTCASE_BINDINGS_PASS"
+            or source_audit.get("source_tree_sha256") != policy.get("source_tree_sha256")
+            or source_audit.get("expanded_verifier_cases") != expected_cases
+            or source_audit.get("verifier_test_functions") != verifier.get("test_function_count")
+            or source_audit.get("expanded_initial_state_cases") != expected_initial
+            or source_audit.get("initial_state_test_functions") != initial.get("test_function_count")
+            or len(case_map) != expected_cases
+            or not isinstance(cases, list)):
+        raise Task148ContractError("source-audited expanded testcase inventory is inconsistent")
+    return sorted(case_map.values())
+
+
 def _parse_call_reports(raw: str | None) -> dict[str, dict[str, Any]]:
     if raw is None:
         raise Task148ContractError("pytest call reports are missing")

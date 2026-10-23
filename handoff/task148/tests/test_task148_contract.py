@@ -102,6 +102,26 @@ class Task148ContractTests(unittest.TestCase):
             self.assertEqual(len(mapping), count)
             self.assertEqual(len(set(mapping.values())), count)
 
+    def test_expanded_case_ids_require_matching_source_audit_not_function_count(self):
+        root = Path(__file__).resolve().parents[3]
+        for index, expected in ((138, 11), (139, 4)):
+            policy = json.loads((root / f"handoff/task144/config/index{index}_semantic_policy_v1.json")
+                                .read_text(encoding="utf-8"))
+            audit = {
+                "status": "SOURCE_IDENTITY_AND_TESTCASE_BINDINGS_PASS",
+                "source_tree_sha256": policy["source_tree_sha256"],
+                "expanded_verifier_cases": expected,
+                "verifier_test_functions": policy["verifier"]["test_function_count"],
+                "expanded_initial_state_cases": policy["initial_state"]["expanded_case_count"],
+                "initial_state_test_functions": policy["initial_state"]["test_function_count"],
+            }
+            ids = contract.validated_expanded_case_ids(policy, audit)
+            self.assertEqual(len(ids), expected)
+            self.assertEqual(len(set(ids)), expected)
+            audit["expanded_verifier_cases"] = expected - 1
+            with self.assertRaises(contract.Task148ContractError):
+                contract.validated_expanded_case_ids(policy, audit)
+
     def test_real_pytest_plugin_maps_parameterized_calls_to_frozen_ordinal_ids(self):
         if importlib.util.find_spec("pytest") is None:
             self.skipTest("pytest is available only in the frozen server environment")
