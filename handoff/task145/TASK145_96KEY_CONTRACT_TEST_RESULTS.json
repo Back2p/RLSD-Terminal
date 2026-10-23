@@ -1,0 +1,131 @@
+{
+  "schema": "TASK145_96KEY_CONTRACT_TEST_RESULTS_V1",
+  "status": "CPU_SYNTHETIC_CONTRACT_PASS",
+  "provenance": "SYNTHETIC",
+  "execution_scope": {
+    "local_only": true,
+    "remote_server_accessed": false,
+    "docker_run": false,
+    "verifier_run": false,
+    "reference_run": false,
+    "model_loaded": false,
+    "gpu_used": false,
+    "claim_created": false
+  },
+  "runtime": {
+    "local_python_runs": ["3.12.13", "3.14.6"],
+    "server_python_3_12_14": "NOT_VERIFIED"
+  },
+  "test_suites": {
+    "task145": {
+      "passed": 13,
+      "failed": 0
+    },
+    "task121_regression": {
+      "passed": 12,
+      "failed": 0
+    },
+    "task122_regression": {
+      "passed": 14,
+      "failed": 0
+    },
+    "total": {
+      "passed": 39,
+      "failed": 0
+    }
+  },
+  "frozen_inputs": {
+    "task122_manifest_sha256": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+    "task122_protocol_sha256": "08e835dd042c1f168fe57d1432aaae622d757cfc1358a2525cc51460d0245596",
+    "task121_normalizer_sha256": "ec38631e94be593b6249ae1ff756e3aeec91beb769dfe337e89ef6f0922e4d2c",
+    "task122_key_helper_sha256": "2f8d9d485003ac2f21e105434d5e9113f4b5e1bb7baf90abf60657dfaa04b7c9",
+    "ordered_key_count_per_model": 96,
+    "model_condition_count": 3,
+    "synthetic_record_count": 288,
+    "canonical_key_order_sha256": "b01462e6febebc88105f1c7f791a704145dd6773c06aea9264d4ee828a1defe4"
+  },
+  "task145_code_identity": {
+    "runtime_sha256": "54056c5bf098da7cdb9cf8e8ad68b07ea340d357ca66d4336727c99456823f5f",
+    "test_sha256": "ceb80cc1de573ba27edc84a23db76a009b5cac903294a41954550fc37b6ec3c9",
+    "execution_commit": "56a75c04ff4e4b931b8d063eb4f405f32be328ba"
+  },
+  "synthetic_pipeline_summary": {
+    "warning": "The following are deterministic synthetic test outputs, not model scores or task truth.",
+    "conditions": {
+      "M0": {
+        "successes": 39,
+        "scored_slots": 96,
+        "slot_success_rate": 0.40625,
+        "task_macro_success_rate": 0.40625
+      },
+      "M3": {
+        "successes": 38,
+        "scored_slots": 96,
+        "slot_success_rate": 0.3958333333333333,
+        "task_macro_success_rate": 0.3958333333333333
+      },
+      "M2_POSTHOC_CANDIDATE": {
+        "successes": 38,
+        "scored_slots": 96,
+        "slot_success_rate": 0.3958333333333333,
+        "task_macro_success_rate": 0.3958333333333333
+      }
+    },
+    "paired_four_cell_counts": [
+      {
+        "left": "M0",
+        "right": "M3",
+        "both_success": 0,
+        "left_only_success": 39,
+        "right_only_success": 38,
+        "both_failure": 19
+      },
+      {
+        "left": "M0",
+        "right": "M2_POSTHOC_CANDIDATE",
+        "both_success": 19,
+        "left_only_success": 20,
+        "right_only_success": 19,
+        "both_failure": 38
+      },
+      {
+        "left": "M3",
+        "right": "M2_POSTHOC_CANDIDATE",
+        "both_success": 0,
+        "left_only_success": 38,
+        "right_only_success": 38,
+        "both_failure": 20
+      }
+    ],
+    "failure_status_injection": {
+      "M0": {
+        "TIMEOUT": 1,
+        "INVALID_ENVIRONMENT": 1,
+        "scored_slots": 94,
+        "task_macro_success_rate": null
+      },
+      "M3": {
+        "PARSER_FAILURE": 1,
+        "NOT_RUN": 1,
+        "scored_slots": 94,
+        "task_macro_success_rate": null
+      },
+      "M2_POSTHOC_CANDIDATE": {
+        "RUNTIME_FAILURE": 1,
+        "scored_slots": 95,
+        "task_macro_success_rate": null
+      },
+      "reward_for_non_scored_statuses": null,
+      "paired_M0_vs_M3_excluded_non_scored_pairs": 4,
+      "missing_key_behavior": "REJECTED; never mapped to reward 0"
+    }
+  },
+  "not_verified": [
+    "Task145 on fixed server Python 3.12.14",
+    "Task145 integrated into a GPU evaluator (no Task122 96-key GPU runner exists in this repository)",
+    "live M0/M3/M2_POSTHOC_CANDIDATE model tree rehash and model loading",
+    "actual tokenizer/chat-template compatibility and vLLM generation",
+    "Task122 candidate environment qualification and formal evaluation authorization",
+    "Task122 task-cluster bootstrap confidence interval protocol parameters"
+  ]
+}

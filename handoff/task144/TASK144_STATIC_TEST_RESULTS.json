@@ -1,0 +1,34 @@
+{
+  "schema": "TASK144_STATIC_TEST_RESULTS_V1",
+  "status": "STATIC_ANALYSIS_PASS_WITH_PRECLAIM_BLOCKERS",
+  "runtime": {
+    "local_python_runs": ["3.12.13", "3.14.6"],
+    "server_python_3_12_14": "NOT_VERIFIED",
+    "pinned_source_snapshot_supplied_for_source_tree_recheck": true,
+    "source_tree_recheck_skipped": false
+  },
+  "test_results": {
+    "task144_policy_and_source_audit": {"passed": 10, "failed": 0},
+    "task145_eval_contract": {"passed": 13, "failed": 0},
+    "task121_regression": {"passed": 12, "failed": 0},
+    "task122_regression": {"passed": 14, "failed": 0},
+    "combined": {"passed": 49, "failed": 0, "skipped": 0}
+  },
+  "source_audits": [
+    {"ordered_index": 137, "source_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65", "files": 10, "bytes": 88435, "verifier_functions": 5, "expanded_verifier_cases": 5, "initial_state_functions": 4, "expanded_initial_state_cases": 4, "status": "SOURCE_IDENTITY_AND_TESTCASE_BINDINGS_PASS", "preclaim_status": "STATIC_PRECLAIM_BLOCKED"},
+    {"ordered_index": 138, "source_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d", "files": 10, "bytes": 132413, "verifier_functions": 9, "expanded_verifier_cases": 11, "initial_state_functions": 5, "expanded_initial_state_cases": 5, "status": "SOURCE_IDENTITY_AND_TESTCASE_BINDINGS_PASS", "preclaim_status": "STATIC_PRECLAIM_BLOCKED"},
+    {"ordered_index": 139, "source_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87", "files": 10, "bytes": 77828, "verifier_functions": 4, "expanded_verifier_cases": 4, "initial_state_functions": 2, "expanded_initial_state_cases": 2, "status": "SOURCE_IDENTITY_AND_TESTCASE_BINDINGS_PASS", "preclaim_status": "STATIC_PRECLAIM_BLOCKED"}
+  ],
+  "execution_boundary": {
+    "frozen_verifier_executed": false,
+    "reference_executed": false,
+    "docker_built_or_run": false,
+    "model_loaded": false,
+    "gpu_used": false,
+    "new_claims_created": 0,
+    "formal_claim_quota_prior_use": "3/3 consumed before Task144"
+  },
+  "task144_runtime_sha256": "a338b83ca79f2fbf575c0bc8391b48875ced25d60be2157653970ea4cd852264",
+  "task144_test_sha256": "21cea03dd29f2775656c91620241a586876fd17a1a6ee9a91e99eb82d185160b",
+  "execution_commit": "56a75c04ff4e4b931b8d063eb4f405f32be328ba"
+}

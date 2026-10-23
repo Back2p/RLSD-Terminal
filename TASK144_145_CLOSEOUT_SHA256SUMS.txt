@@ -1,0 +1,7 @@
+# Task144-145 closeout index; individual task files are covered by their task-level SHA256SUMS.txt.
+# This top-level checksum index is intentionally self-excluded.
+ca60ba8a36647f55fcbcf042efd005a060be5206ff7ea33dd27abcd53f7e32eb  OVERNIGHT_PROGRESS.md
+34988f0dd8a3716433349546054fa7bff5e1eefdf24765d2df59b19921dc0222  NEXT_EXPERIMENT_DECISION.md
+c2dd8b22d4b788fe456ee0d0bcd59ded97521a665d5fb58fbb0caa800f2e633a  PRIMARY_MODEL_EVAL_PLAN.md
+be9000782e8d241fa2194a03c3d14414da0af24fd4e23324bd51f0d982d1c20d  handoff/task144/SHA256SUMS.txt
+31d62ed6db8538cd6c8d14fdb2d45394ab7394bff684acae46f998237761a411  handoff/task145/SHA256SUMS.txt
