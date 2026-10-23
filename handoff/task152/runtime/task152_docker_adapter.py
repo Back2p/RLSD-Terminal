@@ -36,6 +36,7 @@ FROZEN_CONTRACT_SHA256 = "f610432f98b78113cca4ead1bae698a9297f18b6be2a9b32fa0143
 FROZEN_ACTION = "printf 'task152-engineering-canary-ok\\n'"
 TASK153_FIXED_ACTION = "printf 'task153-engineering-canary-ok\\n'"
 TASK155_FIXED_ACTION = "printf 'task155-engineering-canary-ok\\n'"
+TASK157_FIXED_ACTION = "printf 'task157-engineering-canary-ok\\n'"
 MIN_DOCKER_FREE_BYTES = 40 * 1024**3
 WARN_DOCKER_FREE_BYTES = 44 * 1024**3
 MAX_DOCKER_GROWTH_BYTES = int(2.25 * 1024**3)
@@ -173,17 +174,18 @@ class Task152DockerAdapter:
         self.run_id = str(self.config["run_id"])
         self.owner_namespace = str(self.config.get("owner_namespace", "task152"))
         if (not re.fullmatch(r"task[0-9]{3}", self.owner_namespace)
-                or self.owner_namespace not in {"task152", "task153", "task155"}):
+                or self.owner_namespace not in {"task152", "task153", "task155", "task157"}):
             raise Task152DockerError("Docker ownership namespace is not approved")
         self.require_pytest_environment = self.config.get("require_pytest_environment", False)
         if type(self.require_pytest_environment) is not bool:
             raise Task152DockerError("pytest environment preflight flag must be boolean")
-        if self.owner_namespace in {"task153", "task155"} and not self.require_pytest_environment:
-            raise Task152DockerError("Task153/Task155 requires the in-container pytest metadata preflight")
+        if self.owner_namespace in {"task153", "task155", "task157"} and not self.require_pytest_environment:
+            raise Task152DockerError("Task153/Task155/Task157 requires the in-container pytest metadata preflight")
         expected_action = {
             "task152": FROZEN_ACTION,
             "task153": TASK153_FIXED_ACTION,
             "task155": TASK155_FIXED_ACTION,
+            "task157": TASK157_FIXED_ACTION,
         }[self.owner_namespace]
         if self.config.get("fixed_action", expected_action) != expected_action:
             raise Task152DockerError("fixed engineering action differs from its ownership namespace")
