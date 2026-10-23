@@ -1,0 +1,14 @@
+{
+  "evidence_file": "evidence/TASK157_SERVER_PREFLIGHT.json",
+  "evidence_sha256": "9ab62e68960f2558d5a5c38ca310cbb808ac1328c51982a0cec64ccbb8b54d93",
+  "status": "PRECLAIM_PASS",
+  "execution_commit": "cf56d26e4710e91e32ccd963f9c924d1e54593a1",
+  "server": "lh4090-node031",
+  "run_started_created": false,
+  "claim_created": false,
+  "docker_container_started": false,
+  "pytest_executed": false,
+  "reward_created": false,
+  "model_loaded": false,
+  "gpu_used": false
+}

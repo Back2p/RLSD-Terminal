@@ -1,0 +1,60 @@
+{
+  "schema": "TASK157_IDENTITY_BINDING_AUDIT_V1",
+  "status": "PASS",
+  "execution_commit": "cf56d26e4710e91e32ccd963f9c924d1e54593a1",
+  "branch": "codex/task157-preclaim-readiness",
+  "server": {
+    "hostname": "lh4090-node031",
+    "python": "3.12.14",
+    "checkout": "/mnt/data/ywj/task157_engineering_preclaim_20261023/checkout",
+    "checkout_clean": true
+  },
+  "four_way_commit_binding": [
+    "stage0a_source_commit",
+    "actual_checkout_sha",
+    "authorization_execution_commit",
+    "receipt_execution_commit"
+  ],
+  "capture_identity": {
+    "field_count": 11,
+    "sha256": "2ca54e320efe29fe2aae3c419916d5e9faf2a765bd518e31618dd36b6646fc26",
+    "execution_commit_added_to_capture_identity": false
+  },
+  "task": {
+    "ordered_index": 134,
+    "task_id": "task_000000_f592bd63",
+    "source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245"
+  },
+  "environment": {
+    "docker_context": "default",
+    "docker_server_version": "29.7.1",
+    "docker_root": "/var/lib/docker",
+    "docker_root_free_bytes": 51001651200,
+    "docker_warning_threshold_bytes": 47244640256,
+    "docker_hard_minimum_bytes": 42949672960,
+    "image_id": "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334",
+    "image_platform": "linux/amd64",
+    "image_size_bytes": 182215002,
+    "pytest_dependency_tree_sha256": "ffd37b63d7c5c12d84082d86a057eaab027046606ac688215870129c7e428443",
+    "labelled_residual_containers": {
+      "task152": 0,
+      "task153": 0,
+      "task155": 0,
+      "task157": 0
+    }
+  },
+  "formal_state": {
+    "run_root": "/mnt/data/ywj/task157_cpu_canary_20261023/canary-001",
+    "run_root_absent": true,
+    "run_started_created": false,
+    "claim_created": false,
+    "consumed_marker": "/mnt/data/ywj/task157_cpu_canary_20261023/TASK157_CPU_CANARY_CONSUMED.json",
+    "consumed_marker_absent": true,
+    "docker_container_started": false,
+    "pytest_executed": false,
+    "verifier_reward_created": false,
+    "model_loaded": false,
+    "gpu_used": false
+  },
+  "history_snapshot_sha256": "a9e5a1c8cb541cfc1721a168d4787aded99476e52eef9c39b2c9627b73534695"
+}

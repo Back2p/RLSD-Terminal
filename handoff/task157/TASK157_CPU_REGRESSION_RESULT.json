@@ -1,0 +1,31 @@
+{
+  "schema": "TASK157_FIXED_SERVER_REGRESSION_V1",
+  "status": "PASS",
+  "execution_commit": "cf56d26e4710e91e32ccd963f9c924d1e54593a1",
+  "server": "lh4090-node031",
+  "python": "3.12.14",
+  "working_tree": "CLEAN",
+  "suite": [
+    "handoff.task150.tests.test_task150_producer_integration",
+    "handoff.task153.tests.test_task153_contracts",
+    "handoff.task154.tests.test_task154_reward_bridge",
+    "handoff.task155.tests.test_task155_namespace_and_receipt",
+    "handoff.task156.tests.test_task156_preclaim_pipeline",
+    "handoff.task157.tests.test_task157_preclaim"
+  ],
+  "tests_run": 41,
+  "passed": 41,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "result_log": "evidence/TASK157_CPU_REGRESSION.log",
+  "result_log_sha256": "c363ce3e71ecb1830f1ce197eb8478cc0333c50795d7c3710946478160d5cb0d",
+  "separate_invocation_diagnostic": {
+    "status": "INVOCATION_ERROR_BEFORE_TEST_DISCOVERY",
+    "cause": "remote command did not change directory into the clean checkout",
+    "corrected_by": "re-running from the checkout at the exact same frozen commit",
+    "log": "evidence/TASK157_CPU_REGRESSION_WRONG_CWD.log",
+    "log_sha256": "1dc1841f949dd6777631bb6396040420d4fe829dcfe5774b1d147a61a9626f49"
+  },
+  "no_formal_canary_started": true
+}
