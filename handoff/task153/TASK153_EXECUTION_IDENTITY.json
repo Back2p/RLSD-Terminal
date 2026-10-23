@@ -1,0 +1,28 @@
+{
+  "schema": "TASK153_EXECUTION_IDENTITY_V1",
+  "branch": "codex/task153-real-docker-verifier-20261023",
+  "base_commit": "1b82920ffba4b592569d25c62c09fc08a516f0d8",
+  "execution_commit": "c4854ab7ce5167f08510d0bc94c97671fff9443e",
+  "execution_commit_scope": "Task153 runtime code and regression tests only",
+  "closeout_commit": null,
+  "task_id": "task_000000_f592bd63",
+  "ordered_index": 134,
+  "run_id": "task153-canary-001",
+  "run_root": "/mnt/data/ywj/task153_real_docker_verifier_20261023/canary-001",
+  "run_root_created": false,
+  "run_started_written": false,
+  "claim_created": false,
+  "server_execution": "NOT_RUN_REMOTE_EXECUTION_CONTEXT_UNAVAILABLE",
+  "execution_files_sha256": {
+    "handoff/task152/runtime/task152_docker_adapter.py": "9780b02bdaf65e9dd4df3bef0e83e1e63d05af06f5d2a427a3c692f0d284cb7c",
+    "handoff/task153/runtime/task153_canary_runner.py": "fd156269da0c5de94c425d320514bfbd584133880e1489644f29321cf5d9f6e8",
+    "handoff/task153/runtime/task153_docker_adapter.py": "e00016e2e1704eaf5ce26579995d615ef56f2202da6671bb7a7f6aeb32209469",
+    "handoff/task153/runtime/task153_execution_receipt.py": "ccb4d65b1a686b37e93a88c18ea2587b2819bfd5bcf083c868972641a333d91a",
+    "handoff/task153/tests/test_task153_contracts.py": "b57e5600c9787cdc0b921df94dc477724b1f582cc405049934cec1af2b778e66"
+  },
+  "local_cpu_regression": {
+    "python_3_12_13": "43 passed, 0 failed, 0 skipped",
+    "python_3_14_6_task153_subset": "13 passed, 0 failed, 0 skipped",
+    "python_3_12_14_server": "NOT_RUN"
+  }
+}

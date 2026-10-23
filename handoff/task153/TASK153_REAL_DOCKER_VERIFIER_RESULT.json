@@ -1,0 +1,48 @@
+{
+  "schema": "TASK153_REAL_DOCKER_VERIFIER_RESULT_V1",
+  "status": "PRECLAIM_BLOCKED",
+  "blocker": "REMOTE_EXECUTION_CONTEXT_UNAVAILABLE",
+  "execution_identity": {
+    "branch": "codex/task153-real-docker-verifier-20261023",
+    "base_commit": "1b82920ffba4b592569d25c62c09fc08a516f0d8",
+    "execution_commit": "c4854ab7ce5167f08510d0bc94c97671fff9443e",
+    "run_id": "task153-canary-001",
+    "run_root_created": false,
+    "run_started_written": false,
+    "claim_created": false
+  },
+  "local_context_observation": {
+    "docker_context": "desktop-linux",
+    "docker_daemon_reachable": false,
+    "docker_info_result": "failed: local Docker socket is absent",
+    "task152_residual_container_query": "NOT_VERIFIED; local daemon is unavailable and is not the authorized server daemon",
+    "server_data_mount_available": false,
+    "server_data_mount_observation": "/mnt/data is absent in this local workspace",
+    "local_python": "3.12.13",
+    "required_server_python": "3.12.14"
+  },
+  "stage_results": {
+    "frozen_source_and_server_runtime_preflight": "NOT_RUN_ON_SERVER",
+    "docker_root_space_and_image_identity": "NOT_VERIFIED",
+    "task152_owned_residual_container_check": "NOT_VERIFIED",
+    "in_container_pythonpath_inventory": "NOT_RUN",
+    "pytest_dist_info_discovery_under_python_S": "NOT_RUN",
+    "pytest_import_under_python_S": "NOT_RUN",
+    "frozen_pytest_execution": "NOT_RUN",
+    "verifier_reward": null,
+    "task150_capture_closeout": "NOT_RUN",
+    "task153_container_cleanup": "NOT_APPLICABLE; no Task153 container was started"
+  },
+  "scope_facts": {
+    "task_id": "task_000000_f592bd63",
+    "ordered_index": 134,
+    "task_role": "ENGINEERING_CANARY_ONLY",
+    "model_loaded": false,
+    "gpu_used": false,
+    "reference_executed": false,
+    "task151_slots_executed": 0,
+    "docker_builds": 0,
+    "docker_pulls": 0
+  },
+  "interpretation": "No Task153 run was started. This is not a verifier reward, not an environment qualification result, and not a Task152 retry. The authorized server-side one-shot remains unconsumed because the server preflight and RUN_STARTED were never reached."
+}

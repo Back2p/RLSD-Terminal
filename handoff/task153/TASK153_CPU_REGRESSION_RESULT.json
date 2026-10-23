@@ -1,0 +1,28 @@
+{
+  "schema": "TASK153_CPU_REGRESSION_RESULT_V1",
+  "status": "LOCAL_CPU_REGRESSION_PASS_SERVER_NOT_VERIFIED",
+  "execution_commit": "c4854ab7ce5167f08510d0bc94c97671fff9443e",
+  "runtime_versions": {
+    "local_primary": "Python 3.12.13",
+    "additional_task153_only": "Python 3.14.6",
+    "required_server": "Python 3.12.14"
+  },
+  "python_3_12_13": {
+    "task153_contract_tests": {"passed": 13, "failed": 0, "skipped": 0},
+    "task150_producer_integration": {"passed": 2, "failed": 0, "skipped": 0},
+    "task152_tests": {"passed": 13, "failed": 0, "skipped": 0},
+    "task151_preliminary_eval": {"passed": 15, "failed": 0, "skipped": 0},
+    "total": {"passed": 43, "failed": 0, "skipped": 0}
+  },
+  "python_3_14_6": {
+    "task153_contract_tests": {"passed": 13, "failed": 0, "skipped": 0}
+  },
+  "syntax_compile": "PASS",
+  "git_diff_check": "PASS",
+  "server_python_3_12_14": "NOT_RUN_UNAVAILABLE",
+  "real_docker_e2e": "NOT_RUN_DAEMON_UNAVAILABLE",
+  "notes": [
+    "Local CPU tests validate contracts and compatibility only; they do not prove remote container behavior.",
+    "No Docker build, pull, run, Claim, model load, GPU use, Reference execution, or Task151 slot occurred."
+  ]
+}
