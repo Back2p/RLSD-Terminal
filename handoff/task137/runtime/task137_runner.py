@@ -1958,7 +1958,11 @@ def _stage_synthetic(preflight: dict[str, Any], e2e_root: Path,
         _copy_file(source, runtime / name)
     _copy_file(source_paths["initial"], runtime / "test_initial_state.py")
     _copy_file(source_paths["verifier"], tests / "test_final_state.py")
-    _copy_file(source_paths["reference"], reference / "solve.sh", 0o600)
+    synthetic_reference_mode = 0o444 if RUN_NAMESPACE in {"TASK148", "TASK149"} else 0o600
+    _copy_file(source_paths["reference"], reference / "solve.sh", synthetic_reference_mode)
+    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
+        os.chmod(tests, 0o555)
+        os.chmod(reference, 0o555)
     config_path = runtime / "task_config.json"
     write_json_exclusive(config_path, synthetic_config, 0o444)
     manifest = file_manifest(runtime)
