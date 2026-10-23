@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -219,6 +220,69 @@ def _verify_tree_bindings(task86: Mapping[str, Any]) -> dict[str, str]:
     return observed
 
 
+def _verify_runtime_import_origins(task86: Mapping[str, Any]) -> dict[str, Any]:
+    roots = [Path(value).resolve(strict=True) for value in task86["pythonpath_roots"]]
+    if len(roots) < 9:
+        raise RuntimeError("Task159-P2 requires the complete frozen Task86/SkyRL Python path list")
+    root_set = set(roots)
+    remaining = []
+    for entry in sys.path:
+        if not entry:
+            continue
+        try:
+            if Path(entry).resolve() in root_set:
+                continue
+        except (OSError, RuntimeError):
+            pass
+        remaining.append(entry)
+    # Match the production trainer's exact path precedence before inspecting
+    # import origins.  The source snapshot (root 2) is intentionally not a Git
+    # checkout; its bound file hashes are verified separately.
+    sys.path[:] = [str(path) for path in roots] + remaining
+    expected = {
+        "skyrl_train.utils": roots[2] / "skyrl_train/utils/__init__.py",
+        "skyrl_train.workers.worker": roots[2] / "skyrl_train/workers/worker.py",
+        "skyrl_train.generators.skyrl_gym_generator": roots[2] / "skyrl_train/generators/skyrl_gym_generator.py",
+        "skyrl_train.inference_engines.vllm.vllm_engine": roots[2] / "skyrl_train/inference_engines/vllm/vllm_engine.py",
+        "skyrl_train.inference_engines.inference_engine_client": roots[2] / "skyrl_train/inference_engines/inference_engine_client.py",
+        "skyrl_gym": roots[8] / "skyrl_gym/__init__.py",
+    }
+    observed: dict[str, str] = {}
+    for module_name, expected_path in expected.items():
+        spec = importlib.util.find_spec(module_name)
+        if spec is None or not spec.origin:
+            raise RuntimeError(f"Task159-P2 runtime module cannot be resolved: {module_name}")
+        origin = Path(spec.origin).resolve(strict=True)
+        if origin != expected_path.resolve(strict=True):
+            raise RuntimeError(
+                f"Task159-P2 runtime module import origin differs from its frozen path: {module_name}"
+            )
+        observed[module_name] = str(origin)
+
+    upstream_root = roots[7]
+    mirrored_modules = (
+        "skyrl_train/utils/__init__.py",
+        "skyrl_train/generators/skyrl_gym_generator.py",
+        "skyrl_train/inference_engines/vllm/vllm_engine.py",
+        "skyrl_train/inference_engines/inference_engine_client.py",
+    )
+    mirrored_hashes = {}
+    for relative in mirrored_modules:
+        source_copy = roots[2] / relative
+        upstream_copy = upstream_root / relative
+        if sha256_file(source_copy) != sha256_file(upstream_copy):
+            raise RuntimeError(f"Task159-P2 SkyRL source snapshot differs from pinned upstream: {relative}")
+        mirrored_hashes[relative] = sha256_file(source_copy)
+    return {
+        "status": "TASK159_P2_RUNTIME_IMPORT_ORIGINS_PASS",
+        "observed_module_origins": observed,
+        "mirrored_upstream_file_sha256": mirrored_hashes,
+        "source_snapshot_worker_sha256": sha256_file(expected["skyrl_train.workers.worker"]),
+        "source_snapshot_is_git_checkout": False,
+        "upstream_git_checkout": str(upstream_root),
+    }
+
+
 def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_root: Path) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
@@ -263,7 +327,7 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
         raise RuntimeError("live Task117 model tree identity mismatch")
 
     source_hashes = _verify_tree_bindings(task86)
-    skyrl_root = Path(task86["pythonpath_roots"][2]).resolve(strict=True)
+    skyrl_root = Path(task86["pythonpath_roots"][7]).resolve(strict=True)
     skyrl_commit = _run(["git", "-C", str(skyrl_root), "rev-parse", "HEAD"])
     if skyrl_commit != EXPECTED_SKYRL_COMMIT:
         raise RuntimeError("pinned SkyRL source commit mismatch")
@@ -276,6 +340,8 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
     expected_python = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python").resolve(strict=True)
     if Path(sys.executable).resolve(strict=True) != expected_python:
         raise RuntimeError("smoke must run under the frozen rlsd_terminal_runtime08 Python 3.12.14")
+
+    runtime_imports = _verify_runtime_import_origins(task86)
 
     return {
         "subset_sha256": task86["training_parquet_sha256"],
@@ -291,6 +357,7 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
         },
         "source_sha256": source_hashes,
         "skyrl_commit": skyrl_commit,
+        "runtime_imports": runtime_imports,
         "rlsd_patch_sha256": patch_sha,
         "python": sys.version.split()[0],
         "python_executable": str(expected_python),
