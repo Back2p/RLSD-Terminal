@@ -132,9 +132,13 @@ class Task147PreclaimContractTests(unittest.TestCase):
             state_root.mkdir(mode=0o700)
             evidence = state_root / "attempt" / "evidence"
             evidence.mkdir(mode=0o700, parents=True)
+            verifier_logs = state_root / "attempt" / "logs" / "verifier"
+            verifier_logs.mkdir(mode=0o700, parents=True)
             with mock.patch.object(runner, "STATE_ROOT", state_root):
                 runner.prepare_task148_writable_mount(evidence)
+                runner.prepare_task148_writable_mount(verifier_logs)
                 self.assertEqual(S_IMODE(evidence.stat().st_mode), 0o733)
+                self.assertEqual(S_IMODE(verifier_logs.stat().st_mode), 0o733)
                 with self.assertRaises(runner.GateError):
                     runner.prepare_task148_writable_mount(state_root / "attempt")
                 outside = Path(temporary) / "logs"

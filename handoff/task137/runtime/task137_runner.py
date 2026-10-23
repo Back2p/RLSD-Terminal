@@ -1682,7 +1682,9 @@ def _container_mount_args(paths: dict[str, str], evidence: Path, logs: Path,
 def prepare_task148_writable_mount(path: Path) -> None:
     """Grant only the mounted leaf write/traverse bits; keep parents private."""
     target = Path(path)
-    if (target.name not in {"evidence", "logs"} or target.is_symlink()
+    allowed_leaf = target.name in {"evidence", "logs"} or (
+        target.name == "verifier" and target.parent.name == "logs")
+    if (not allowed_leaf or target.is_symlink()
             or not target.is_dir()):
         raise GateError("Task148 writable bind mount is not an owned evidence/log directory")
     resolved = target.resolve(strict=True)
@@ -1741,6 +1743,8 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
     if RUN_NAMESPACE in {"TASK148", "TASK149"}:
         prepare_task148_writable_mount(evidence)
         prepare_task148_writable_mount(logs)
+        if (logs / "verifier").exists():
+            prepare_task148_writable_mount(logs / "verifier")
     name = _docker_name(index, owner, suffix)
     cap_args = ["--cap-drop=ALL"]
     capabilities = config["container_identity"].get("capabilities", [])
