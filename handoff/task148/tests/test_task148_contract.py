@@ -109,8 +109,12 @@ class Task148ContractTests(unittest.TestCase):
         function_id = contract.sha256_text("test_param")
         case_map = {contract.case_key(function_id, ordinal): contract.sha256_text(f"frozen:{ordinal}")
                     for ordinal in (0, 1)}
-        expected = {f"test_final_state::test_param[{ordinal}]": case_map[
-            contract.case_key(function_id, ordinal)] for ordinal in (0, 1)}
+        # pytest identities use parameter values by default, while the frozen
+        # policy lookup intentionally uses stable collection ordinals.
+        expected = {
+            "test_final_state::test_param[a]": case_map[contract.case_key(function_id, 0)],
+            "test_final_state::test_param[b]": case_map[contract.case_key(function_id, 1)],
+        }
         runtime = root / "handoff/task148/runtime"
         with tempfile.TemporaryDirectory(prefix="task148-pytest-hook-") as temp_name:
             temp = Path(temp_name)
