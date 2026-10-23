@@ -120,6 +120,9 @@ class Task148ContractTests(unittest.TestCase):
             (temp / "case_map.json").write_text(
                 json.dumps({"case_map": case_map}), encoding="utf-8")
             report = temp / "calls.jsonl"
+            # The production adapter exclusively creates this file before
+            # pytest starts; the hook intentionally refuses to create outputs.
+            report.touch(mode=0o600, exist_ok=False)
             junit = temp / "results.xml"
             env = dict(os.environ)
             env.update({
