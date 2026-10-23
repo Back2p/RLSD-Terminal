@@ -1,0 +1,153 @@
+{
+  "schema": "TASK151_PRELIMINARY_2TASK_PROTOCOL_V1",
+  "protocol_status": "FROZEN_FOR_FUTURE_AUTHORIZATION_ONLY",
+  "execution_authorized": false,
+  "claim_created": false,
+  "task122_binding": {
+    "manifest_sha256": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+    "protocol_sha256": "08e835dd042c1f168fe57d1432aaae622d757cfc1358a2525cc51460d0245596",
+    "original_protocol_unchanged": true,
+    "original_grid": "24 tasks x 4 slots x 3 conditions = 288; not consumed by this pilot"
+  },
+  "selection": {
+    "rule": "Use only the two already-qualified PRIMARY environments named below; no reward or model output has been observed for either task.",
+    "task_order": ["task_000000_77c55706", "task_000000_edfab650"],
+    "ordered_indices": [135, 136],
+    "model_results_consulted": false,
+    "researcher_blind": false,
+    "exposure_boundary": "Prompts and reference solutions were exposed during environment qualification; index135 also received substantial task-specific engineering adaptation. Treat both only as model-held-out exploratory candidates, not researcher-blind tasks."
+  },
+  "environments": [
+    {
+      "ordered_index": 135,
+      "task_id": "task_000000_77c55706",
+      "qualification_status": "TASK140_PRIMARY_ENV_QUALIFIED",
+      "task_source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a",
+      "verifier_sha256": "3d52ff12500f2b928efd07433dc85725b67f645a6609c40b2285a53a78537424",
+      "image_id": "sha256:a16268c822dc52d33d3a2cab71b7b703f8276264c7bdeec5eebfa27695fc9645",
+      "qualification_result_sha256": "b4b60b31d3b7b2ef952017cd6c467aa9e91034c8af41f874bede6e60e8cb1822",
+      "qualification_summary_sha256": "4d1ba7cc34ce30c436c500b650273eecd7e5df4f59a09ed0caa267e18631d4ea",
+      "runtime_identity_sha256": "bde1a5fa7c8271a18103649474eb8f8e45e50b14ed3373acd7c95f644067d34f",
+      "claim_status": "CONSUMED_AND_CLOSED",
+      "future_run_rule": "Use the Task140-qualified environment contract and independently create a fresh environment instance for every model-slot; do not reuse qualification rewards as model outcomes."
+    },
+    {
+      "ordered_index": 136,
+      "task_id": "task_000000_edfab650",
+      "qualification_status": "TASK142_PRIMARY_ENV_QUALIFIED",
+      "task_source_tree_sha256": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca",
+      "verifier_sha256": "7bec989ffd2726a11221b0350078522cb9aaac12969f365ce9aa0e85f0671e9d",
+      "image_id": "sha256:03ed35d28662ad58aad8f07b23debc7bcb2fb1c022d4f90577d37ddba2e95402",
+      "qualification_result_sha256": "2e66c7e1350d2fd61b1e688d78b2c852ace2feaa8ca8e0f1bceb7538d02253b5",
+      "qualification_summary_sha256": "cbfc0befd622b59e0eac4eddad4614809d40362037d6b24a8c9fc470e1d5d4c4",
+      "claim_status": "CONSUMED_AND_CLOSED",
+      "future_run_rule": "Preserve the Task142-qualified UID/GID and capability contract; do not inherit index135 container identity."
+    }
+  ],
+  "model_condition_order": [
+    {
+      "name": "M0",
+      "frozen_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "lineage_boundary": "Task83 merged-SFT initialization; not raw Qwen3-8B",
+      "lineage_status": "FROZEN_IDENTITY; live tree rehash pending"
+    },
+    {
+      "name": "M3",
+      "frozen_tree_sha256": "e80c0fcbcefb56170c962000354fd505bd59c820b58c3ebe1ee962469ba604ab",
+      "lineage_boundary": "Task86 SFT+GRPO; source evidence PARTIAL",
+      "lineage_status": "FROZEN_IDENTITY; live tree rehash pending"
+    },
+    {
+      "name": "M2_POSTHOC_CANDIDATE",
+      "frozen_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+      "lineage_boundary": "Task115 FAILED / ONE_SHOT_CONSUMED; Task116 ARTIFACT_CANDIDATE_VERIFIED; Task117 POSTHOC_CPU_MERGE_COMPLETE; not a standard SFT completion",
+      "lineage_status": "POST-HOC CANDIDATE; selection/provenance caveat retained; live tree rehash pending"
+    }
+  ],
+  "slot_order": [[311, 0], [311, 1], [313, 0], [313, 1]],
+  "run_order_rule": "Task-major in the listed order; within each task use slot_order; within each task-slot rotate the fixed model_condition_order left by the zero-based global task-slot ordinal modulo 3. This outcome-independent rule is expanded and SHA-bound by the builder.",
+  "execution_schedule": [
+    {"condition":"M0","task_id":"task_000000_77c55706","seed":311,"slot":0},
+    {"condition":"M3","task_id":"task_000000_77c55706","seed":311,"slot":0},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_77c55706","seed":311,"slot":0},
+    {"condition":"M3","task_id":"task_000000_77c55706","seed":311,"slot":1},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_77c55706","seed":311,"slot":1},
+    {"condition":"M0","task_id":"task_000000_77c55706","seed":311,"slot":1},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_77c55706","seed":313,"slot":0},
+    {"condition":"M0","task_id":"task_000000_77c55706","seed":313,"slot":0},
+    {"condition":"M3","task_id":"task_000000_77c55706","seed":313,"slot":0},
+    {"condition":"M0","task_id":"task_000000_77c55706","seed":313,"slot":1},
+    {"condition":"M3","task_id":"task_000000_77c55706","seed":313,"slot":1},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_77c55706","seed":313,"slot":1},
+    {"condition":"M3","task_id":"task_000000_edfab650","seed":311,"slot":0},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_edfab650","seed":311,"slot":0},
+    {"condition":"M0","task_id":"task_000000_edfab650","seed":311,"slot":0},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_edfab650","seed":311,"slot":1},
+    {"condition":"M0","task_id":"task_000000_edfab650","seed":311,"slot":1},
+    {"condition":"M3","task_id":"task_000000_edfab650","seed":311,"slot":1},
+    {"condition":"M0","task_id":"task_000000_edfab650","seed":313,"slot":0},
+    {"condition":"M3","task_id":"task_000000_edfab650","seed":313,"slot":0},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_edfab650","seed":313,"slot":0},
+    {"condition":"M3","task_id":"task_000000_edfab650","seed":313,"slot":1},
+    {"condition":"M2_POSTHOC_CANDIDATE","task_id":"task_000000_edfab650","seed":313,"slot":1},
+    {"condition":"M0","task_id":"task_000000_edfab650","seed":313,"slot":1}
+  ],
+  "generation_parameters": {
+    "horizon_turns": 8,
+    "tensor_parallel_size": 4,
+    "dtype": "bfloat16",
+    "temperature": 0,
+    "top_k": -1,
+    "top_p": 1,
+    "min_p": 0,
+    "stop_strings": ["</command>", "</action>"],
+    "include_stop_str_in_output": true,
+    "max_generate_tokens_per_turn": 4096,
+    "max_input_tokens": 36608,
+    "max_environment_output_chars": 20000,
+    "max_num_batched_tokens": 4096,
+    "max_num_seqs": 4,
+    "gpu_memory_utilization": 0.4,
+    "trust_remote_code": false
+  },
+  "budget": {
+    "slots_per_task_per_model": 4,
+    "slots_per_model": 8,
+    "model_conditions": 3,
+    "total_model_slots": 24,
+    "max_generation_requests_per_slot": 8,
+    "max_generation_requests_per_model": 64,
+    "max_generation_requests_total": 192,
+    "retry_or_resume": false
+  },
+  "closeout_and_missingness": {
+    "task_success": {"stage": "VERIFIER", "reward": 1},
+    "task_failure": {"stage": "VERIFIER", "reward": 0},
+    "non_scored_statuses": {
+      "PARSER_FAILURE": {"stage": "PARSER", "reward": null},
+      "RUNTIME_FAILURE": {"stages": ["MODEL_LOAD", "GENERATION", "ENVIRONMENT", "VERIFIER"], "reward": null},
+      "TIMEOUT": {"stages": ["MODEL_LOAD", "GENERATION", "ENVIRONMENT", "VERIFIER"], "reward": null},
+      "INVALID_ENVIRONMENT": {"stages": ["PREFLIGHT", "ENVIRONMENT"], "reward": null},
+      "NOT_RUN": {"stage": "NOT_STARTED", "reward": null}
+    },
+    "missing_key_rule": "Every planned key must be represented once at closeout; unexecuted keys must be explicit NOT_RUN. Never convert absent slots or execution errors to reward 0; no automatic retries or replacement slots.",
+    "reward_source": "Only the task-bound frozen Verifier may produce a scored binary outcome. Qualification Pristine/Reference rewards are never imported as pilot outcomes."
+  },
+  "evidence_classes": {
+    "SYNTHETIC_FIXTURE": "Engineering fixtures only; excluded from research metrics and cannot be relabelled.",
+    "EXPLORATORY_UNAUTHENTICATED": "Real execution evidence lacking an independent production signer; report separately as exploratory and never promote to authenticated.",
+    "OBSERVED_AUTHENTICATED": "Reserved for an independently verified production receipt chain. This protocol has no production signer/trust registry and cannot issue this class."
+  },
+  "analysis_plan": {
+    "per_model": "Report per-task 4-slot success rates, scored/valid/missing counts, and 8-slot descriptive rate only when denominators are explicit.",
+    "paired_comparisons": ["M0_vs_M3", "M0_vs_M2_POSTHOC_CANDIDATE", "M3_vs_M2_POSTHOC_CANDIDATE"],
+    "paired_table": "Four-cell transitions on identical task/seed/slot keys with both sides scored; list excluded non-scored pairs separately.",
+    "task_weighting": "Equal weight over complete task clusters only; incomplete task clusters are not imputed.",
+    "uncertainty": "No inferential confidence interval or significance claim with only two task clusters; descriptive/exploratory only.",
+    "disclosure": "Not researcher-blind; model-held-out exploratory comparison only if no outputs are used for model or task selection."
+  },
+  "pilot_execution_authorized": false,
+  "model_loading_authorized": false,
+  "gpu_authorized": false,
+  "claim_creation_authorized": false
+}

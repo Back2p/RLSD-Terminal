@@ -248,6 +248,69 @@ class Task148ContractTests(unittest.TestCase):
             )
         self.assertEqual((result["status"], result["reward"]), ("VALID_NEGATIVE", "0"))
 
+    def test_all_pristine_cases_passing_is_not_a_valid_negative_control(self):
+        temp, policy, evidence, source, _xml, _stdout, calls, _ = make_case(
+            "from pathlib import Path\n\n"
+            "def test_sample():\n"
+            "    assert not Path('/home/user/result.txt').exists()\n"
+        )
+        with temp:
+            case = policy["verifier"]["cases"][0]
+            case["pristine_expected"] = "PASS"
+            case.pop("expected_failure")
+            junit_xml = (
+                '<testsuite tests="1" failures="0" errors="0" skipped="0">'
+                '<testcase classname="test_final_state" name="test_sample"/>'
+                '</testsuite>'
+            )
+            stdout = "==================== 1 passed in 0.01s ===================="
+            call = json.loads(calls)
+            call.update({"outcome": "passed", "exception_type": None,
+                         "exception_path_sha256": None, "source_frames": []})
+            result = contract.classify_result(
+                policy=policy, evidence=evidence, junit_xml=junit_xml,
+                stdout=stdout, returncode=0, phase="pristine",
+                call_report_jsonl=json.dumps(call), source_path=source,
+            )
+        self.assertEqual(result["status"], "INVALID")
+        self.assertIsNone(result["reward"])
+        self.assertIn("no expected task-negative", result["reason"])
+
+    def test_crosswalk_rejects_unknown_equal_role_and_operation(self):
+        self.assertFalse(contract._policy_role_matches_evidence("UNREVIEWED_ROLE", "UNREVIEWED_ROLE"))
+        self.assertFalse(contract._policy_operation_matches_evidence(
+            "UNREVIEWED_OPERATION", "UNREVIEWED_OPERATION"))
+
+    def test_classifier_rejects_unknown_policy_vocabulary_even_when_evidence_matches(self):
+        cases = (
+            ("AssertionError", "path_role", "UNREVIEWED_ROLE", "UNREVIEWED_ROLE", None, None),
+            ("FileNotFoundError", "operation", "UNREVIEWED_OPERATION",
+             "TASK_OUTPUT", "UNREVIEWED_OPERATION", "UNREVIEWED_OPERATION"),
+        )
+        for failure_kind, field, policy_value, evidence_role, policy_op, evidence_op in cases:
+            with self.subTest(field=field):
+                temp, policy, evidence, source, xml, stdout, calls, _ = make_case(
+                    "from pathlib import Path\n\n"
+                    "def test_sample():\n"
+                    + ("    assert not Path('/home/user/result.txt').exists()\n"
+                       if failure_kind == "AssertionError"
+                       else "    Path('/home/user/result.txt').read_text()\n"),
+                    failure_kind=failure_kind,
+                    evidence_role=evidence_role,
+                    failure_operation=policy_op,
+                    evidence_operation=evidence_op,
+                )
+                with temp:
+                    failure = policy["verifier"]["cases"][0]["expected_failure"]
+                    failure[field] = policy_value
+                    result = contract.classify_result(
+                        policy=policy, evidence=evidence, junit_xml=xml,
+                        stdout=stdout, returncode=1, phase="pristine",
+                        call_report_jsonl=calls, source_path=source,
+                    )
+                self.assertEqual(result["status"], "INVALID")
+                self.assertIsNone(result["reward"])
+
     def test_exact_output_filenotfound_is_accepted_only_at_frozen_site_and_path(self):
         temp, policy, evidence, source, xml, stdout, calls, path_sha = make_case(
             "from pathlib import Path\n\n"

@@ -40,30 +40,51 @@ _EVIDENCE_ROLES_BY_POLICY_ROLE = {
     }),
 }
 _EVIDENCE_OPERATIONS_BY_POLICY_OPERATION = {
+    "iterdir": frozenset({"iterdir"}),
     "stat": frozenset({"stat", "os.stat"}),
     "open": frozenset({"open", "open-read"}),
     "read_bytes": frozenset({
         "read_bytes",
         "read_bytes over frozen insertion-ordered truth map",
     }),
+    "read_text": frozenset({"read_text"}),
 }
 
 
 def _policy_role_matches_evidence(policy_role: Any, evidence_role: Any) -> bool:
     if not isinstance(policy_role, str) or not isinstance(evidence_role, str):
         return False
-    return evidence_role in _EVIDENCE_ROLES_BY_POLICY_ROLE.get(
-        policy_role, frozenset({policy_role})
-    )
+    allowed = _EVIDENCE_ROLES_BY_POLICY_ROLE.get(policy_role)
+    return allowed is not None and evidence_role in allowed
 
 
 def _policy_operation_matches_evidence(policy_operation: Any,
                                        evidence_operation: Any) -> bool:
     if not isinstance(policy_operation, str) or not isinstance(evidence_operation, str):
         return False
-    return evidence_operation in _EVIDENCE_OPERATIONS_BY_POLICY_OPERATION.get(
-        policy_operation, frozenset({policy_operation})
-    )
+    allowed = _EVIDENCE_OPERATIONS_BY_POLICY_OPERATION.get(policy_operation)
+    return allowed is not None and evidence_operation in allowed
+
+
+def _validate_crosswalk_vocabulary(cases: Any) -> None:
+    if not isinstance(cases, list):
+        raise Task148ContractError("frozen testcase inventory is malformed")
+    for case in cases:
+        if not isinstance(case, Mapping):
+            raise Task148ContractError("frozen testcase record is malformed")
+        failure = case.get("expected_failure")
+        if failure is None:
+            continue
+        if not isinstance(failure, Mapping):
+            raise Task148ContractError("frozen expected-failure record is malformed")
+        role = failure.get("path_role")
+        if not isinstance(role, str) or role not in _EVIDENCE_ROLES_BY_POLICY_ROLE:
+            raise Task148ContractError("frozen policy uses an unreviewed path role")
+        operation = failure.get("operation")
+        if operation is not None and (
+                not isinstance(operation, str)
+                or operation not in _EVIDENCE_OPERATIONS_BY_POLICY_OPERATION):
+            raise Task148ContractError("frozen policy uses an unreviewed path operation")
 
 
 class Task148ContractError(ValueError):
@@ -274,6 +295,7 @@ def classify_result(*, policy: Mapping[str, Any], evidence: Mapping[str, Any],
         console = base.parse_console_summary(stdout)
         calls = _parse_call_reports(call_report_jsonl)
         cases = policy["verifier"]["cases"]
+        _validate_crosswalk_vocabulary(cases)
         access_rows = evidence["verifier_access_evidence"]
         case_ids = [case["case_id_sha256"] for case in cases]
         access_by_id = {row["case_id_sha256"]: row for row in access_rows}
@@ -342,6 +364,10 @@ def classify_result(*, policy: Mapping[str, Any], evidence: Mapping[str, Any],
                 or junit["failures"] != len(expected_failures)
                 or returncode != (1 if expected_failures else 0)):
             raise Task148ContractError("Pristine outcomes differ from frozen per-case expectations")
+        if not expected_failures:
+            raise Task148ContractError(
+                "Pristine has no expected task-negative cases; all-pass is not a valid negative control"
+            )
         return {"status": "VALID_NEGATIVE", "reward": "0", "junit": junit,
                 "console": console, "directory_state": directory_state,
                 "per_case_outcomes": {key: ("FAILED_TASK_NEGATIVE" if key in expected_failures else "PASSED")
