@@ -1522,6 +1522,26 @@ def _verify_preflight_image(config: dict[str, Any], build: dict[str, Any]) -> di
     return image
 
 
+def verify_preflight_image_identity(config: dict[str, Any], build: dict[str, Any],
+                                    attempt_root: Path,
+                                    resources: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Bind the image receipt after resolving its default runtime identity.
+
+    For Task148/149 the first inspect is used to run an image-default UID/GID
+    probe. That probe updates ``config.container_identity``; re-inspect after
+    it so the frozen image receipt contains the same resolved identity as the
+    staged config and later preflight validator.
+    """
+    image = _verify_preflight_image(config, build)
+    identity_probe = None
+    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
+        identity_probe = probe_image_default_identity(
+            config, image["image_id"], attempt_root, resources)
+        build["image_default_identity_probe"] = identity_probe
+        image = _verify_preflight_image(config, build)
+    return image, identity_probe
+
+
 def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
                           reference: Path, source_root: Path) -> dict[str, Any]:
     runtime.mkdir(mode=0o700, parents=True)
@@ -2990,15 +3010,10 @@ def run_preflight(index: int, commit: str) -> dict[str, Any]:
     regressions = _fixed_server_regressions(attempt_root)
     if RUN_NAMESPACE in {"TASK139", "TASK140"}:
         build = reuse_task138_image(config)
-        image = verify_task139_reused_image(config, build)
     else:
         build = build_image(config, attempt_root, commit)
-        image = _verify_preflight_image(config, build)
-    image_identity_probe = None
-    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
-        image_identity_probe = probe_image_default_identity(
-            config, image["image_id"], attempt_root, resources)
-        build["image_default_identity_probe"] = image_identity_probe
+    image, image_identity_probe = verify_preflight_image_identity(
+        config, build, attempt_root, resources)
     staged = stage_inputs(config, attempt_root)
     config_sha = sha256_file(Path(staged["paths"]["config"]))
     if config_sha != config_file_sha256(config):

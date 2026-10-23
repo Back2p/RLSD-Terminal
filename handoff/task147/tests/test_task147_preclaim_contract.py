@@ -206,6 +206,35 @@ class Task147PreclaimContractTests(unittest.TestCase):
             checked = runner._verify_preflight_image(config, {})
         self.assertEqual(checked, {**base, "container_identity": config["container_identity"]})
 
+    def test_task149_preflight_rebinds_image_receipt_after_user_identity_probe(self):
+        initial_identity = {
+            "uid": -1, "gid": -1, "home": "/home/user", "capabilities": [],
+            "capability_masks": {"CapEff": "0x0", "CapPrm": "0x0",
+                                 "CapInh": "0x0", "CapBnd": "0x0"},
+            "privilege_mode": "container-default-no-capabilities",
+        }
+        resolved_identity = {**initial_identity, "uid": 1002, "gid": 1002}
+        config = {"container_identity": initial_identity}
+        base = {"image_id": "sha256:" + "a" * 64, "os": "linux",
+                "architecture": "amd64", "size_bytes": 123,
+                "task_id": "task_000000_8113449f", "recipe_sha256": "b" * 64,
+                "source_tree_sha256": "c" * 64, "code_commit": "d" * 40}
+        probe = {"status": "PASS", "uid": 1002, "gid": 1002}
+
+        def resolve_identity(_config, _image_id, _attempt_root, _resources):
+            config["container_identity"] = resolved_identity
+            return probe
+
+        with (mock.patch.object(runner, "RUN_NAMESPACE", "TASK149"),
+              mock.patch.object(runner, "verify_image", return_value=dict(base)) as inspect,
+              mock.patch.object(runner, "probe_image_default_identity", side_effect=resolve_identity)):
+            checked, observed_probe = runner.verify_preflight_image_identity(
+                config, {}, Path("/tmp/task149-test-attempt"), {})
+
+        self.assertEqual(observed_probe, probe)
+        self.assertEqual(checked, {**base, "container_identity": resolved_identity})
+        self.assertEqual(inspect.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
