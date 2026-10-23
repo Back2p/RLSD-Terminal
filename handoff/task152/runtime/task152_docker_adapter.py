@@ -21,6 +21,7 @@ from handoff.task152.runtime.task152_reward_bridge import (
     RewardBridgeError,
     canonical_bridge_bytes,
     normalize_adapter_evidence,
+    validate_reward_projection,
 )
 
 
@@ -53,6 +54,34 @@ EXPECTED_PYTEST_DISTRIBUTIONS = {
 
 class Task152DockerError(RuntimeError):
     pass
+
+
+def _verify_result_from_reward_bridge(
+    bridge: Mapping[str, Any], *, command: str, stdout: str, stderr: str,
+    returncode: int, timed_out: bool, reward_path: str, observation: str,
+    started_at: float, finished_at: float,
+) -> VerifyResult:
+    """Project a fully validated bridge into TermiGen's numeric API once."""
+    try:
+        validate_reward_projection(
+            status=bridge.get("status"), raw_reward=bridge.get("raw_reward"),
+            reward=bridge.get("normalized_reward"),
+            reward_written=bridge.get("reward_written"),
+        )
+    except RewardBridgeError as exc:
+        raise VerifierContractError("normalized reward bridge is invalid") from exc
+    expected_phase = "pristine" if bridge.get("status") == "VALID_NEGATIVE" else "reference"
+    if bridge.get("phase") != expected_phase:
+        raise VerifierContractError("Verifier status and phase are inconsistent")
+    if type(returncode) is not int or returncode != 0 or type(timed_out) is not bool or timed_out:
+        raise VerifierContractError("adapter execution did not complete successfully")
+    return VerifyResult(
+        command=command, stdout=stdout, stderr=stderr, returncode=returncode,
+        timed_out=timed_out, reward=float(bridge["normalized_reward"]),
+        reward_text=bridge["raw_reward"], reward_path=reward_path,
+        observation=observation, started_at=started_at, finished_at=finished_at,
+        duration_s=finished_at - started_at,
+    )
 
 
 def _normalized_capabilities(value: Any) -> list[str] | None:
@@ -557,13 +586,13 @@ class Task152DockerAdapter:
         self.verifier_result = adapter_result
         self.verifier_reward_bridge = bridge
         self.docker_root_free_after_bytes = self._check_space()
-        return VerifyResult(
+        return _verify_result_from_reward_bridge(
+            bridge,
             command="python3 -S /task132/task132_verifier_adapter.py --mode production --phase pristine",
             stdout=process.stdout, stderr=process.stderr, returncode=process.returncode,
-            timed_out=False, reward=float(bridge["normalized_reward"]),
-            reward_text=bridge["raw_reward"],
+            timed_out=False,
             reward_path=str(reward_path), observation="Task132 frozen Verifier completed.",
-            started_at=started, finished_at=finished, duration_s=finished - started,
+            started_at=started, finished_at=finished,
         )
 
     def close(self) -> None:

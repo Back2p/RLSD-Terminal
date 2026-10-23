@@ -29,6 +29,7 @@ from handoff.task152.runtime.task152_reward_bridge import (
     sha256_bytes,
     validate_reward_projection,
 )
+from handoff.task152.runtime.task152_docker_adapter import _verify_result_from_reward_bridge
 from handoff.task153.runtime import task153_canary_runner as task153_runner
 from handoff.task153.runtime.task153_execution_receipt import (
     Task153ReceiptError,
@@ -164,7 +165,7 @@ def _pytest_environment() -> dict[str, object]:
     }
 
 
-def _synthetic_capture(root: Path, normalized_reward: int) -> tuple[dict, dict, Path]:
+def _synthetic_capture(root: Path, bridge: dict) -> tuple[dict, dict, Path]:
     capture_root = root / "stage0a_runtime" / "task150_capture"
     capture = Task150ProducerCapture.create(capture_root, _identity())
     initial_history = [
@@ -193,18 +194,17 @@ def _synthetic_capture(root: Path, normalized_reward: int) -> tuple[dict, dict, 
     )
     capture.record_generation_response("request_1", "<action>done</action>")
     capture.record_episode("episode-task154-synthetic-001")
-    verifier_result = {
-        "stdout": "synthetic verifier result",
-        "stderr": "",
-        "returncode": 0,
-        "timed_out": False,
-        "reward": float(normalized_reward),
-        "observation": "synthetic verifier completed",
-    }
+    verifier_result = _verify_result_from_reward_bridge(
+        bridge,
+        command="python3 -S /task132/task132_verifier_adapter.py --mode production --phase pristine",
+        stdout="synthetic adapter completed", stderr="", returncode=0,
+        timed_out=False, reward_path="/synthetic/reward.txt",
+        observation="synthetic verifier completed", started_at=2.0, finished_at=2.1,
+    )
     verifier_ref = capture.record_verifier(verifier_result)
     manifest = capture.finalize(
         rollout_id="task154-synthetic-rollout-001",
-        reward=float(normalized_reward), verifier_artifact=verifier_ref,
+        reward=float(bridge["normalized_reward"]), verifier_artifact=verifier_ref,
     )
     checked = validate_capture(capture_root, _identity())
     return manifest, checked, capture_root
@@ -223,6 +223,17 @@ class Task154RewardBridgeTests(unittest.TestCase):
         self.assertEqual(positive["passed"], 4)
         self.assertTrue(negative["adapter_result_sha256"] == sha256_bytes(negative_evidence["adapter_result_raw"]))
         self.assertTrue(positive["reward_file_sha256"] == sha256_bytes(positive_evidence["reward_file_raw"]))
+
+        projected = _verify_result_from_reward_bridge(
+            negative, command="synthetic verifier", stdout="wrapper completed", stderr="",
+            returncode=0, timed_out=False, reward_path="/synthetic/reward.txt",
+            observation="Verifier completed", started_at=1.0, finished_at=1.25,
+        )
+        self.assertIs(type(projected.reward), float)
+        self.assertEqual(projected.reward, 0.0)
+        self.assertEqual(projected.reward_text, "0")
+        self.assertEqual(projected.returncode, 0)
+        self.assertEqual(projected.duration_s, 0.25)
 
     def test_rejects_noncanonical_or_nonstring_rewards(self):
         invalid_values = ["00", "0.0", "2", "", 0, 1, False, True, None]
@@ -330,7 +341,7 @@ class Task154RewardBridgeTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="task154-bridge-e2e-") as temporary:
             root = Path(temporary)
-            capture_manifest, capture_check, capture_root = _synthetic_capture(root, 0)
+            capture_manifest, capture_check, capture_root = _synthetic_capture(root, bridge)
             bridge_file = root / "docker_evidence" / "verifier_reward_bridge.json"
             bridge_file.parent.mkdir()
             bridge_file.write_bytes(bridge_raw)
@@ -412,7 +423,7 @@ class Task154RewardBridgeTests(unittest.TestCase):
         ))
         with tempfile.TemporaryDirectory(prefix="task154-nonscored-") as temporary:
             root = Path(temporary)
-            capture_manifest, capture_check, _capture_root = _synthetic_capture(root, 0)
+            capture_manifest, capture_check, _capture_root = _synthetic_capture(root, bridge)
             runtime_hashes = {
                 "task153_runner": hashlib.sha256(b"runner").hexdigest(),
                 "task152_adapter": hashlib.sha256(b"adapter").hexdigest(),
