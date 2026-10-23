@@ -1,0 +1,1275 @@
+#!/usr/bin/env python3
+"""Task159-P2 one-shot GPU smoke preflight and launcher.
+
+`--preflight-only` is read-only with respect to the run root, Claim, IPC roots,
+model weights, and GPU execution. `--run-once` repeats the complete preflight,
+then atomically consumes the unique run identity before spawning the frozen
+Task159 trainer. No retry/resume mode exists.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from typing import Any, Mapping
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from terminal_rlsd.task159_smoke import (
+    SMOKE_RUN_ID,
+    TASK86_FIRST_UPDATE_TASK_IDS,
+    build_task86_smoke_worker_env,
+    audit_private_runtime_directory,
+    token_ids_sha256,
+    validate_short_ipc_plan,
+    validate_single_update_budget,
+)
+
+
+EXPECTED_HOST = "lh4090-node031"
+EXPECTED_PYTHON = "3.12.14"
+EXPECTED_SKYRL_COMMIT = "fc591709e31e215c0147db748cb03208bb1c9e8b"
+EXPECTED_RLSD_PATCH_SHA256 = "1396a418e7eea8ef7a213e02ff869b65c53f3046eeccf5e7c360d42570308d3c"
+EXPECTED_MODEL_TREE_SHA256 = "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
+EXPECTED_TASK86_PARQUET_SHA256 = "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c"
+EXPECTED_TASK86_SCHEDULE_SHA256 = "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94"
+EXPECTED_RUN_ROOT = Path("/mnt/data/ywj/task159_p2_c_smoke_20261024/canary-001")
+EXPECTED_IPC_PARENT = Path("/mnt/data/ywj/t159p2c24/i")
+EXPECTED_TMP_PARENT = Path("/mnt/data/ywj/t159p2c24/m")
+EXPECTED_SHORT_PATH_ROOT = Path("/mnt/data/ywj/t159p2c24")
+EXPECTED_HELPER_ROOT = Path("/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64")
+MIN_ROOT_FREE_BYTES = 40 * 1024**3
+MIN_DATA_FREE_BYTES = int(110.5 * 1024**3)
+MIN_RAM_AVAILABLE_BYTES = 64 * 1024**3
+MIN_SHM_FREE_BYTES = 32 * 1024**3
+MIN_GPU_FREE_MIB = 20_000
+MAX_RUNTIME_SECONDS = 8 * 60 * 60
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _write_json_exclusive(path: Path, payload: Mapping[str, Any]) -> str:
+    data = (json.dumps(dict(payload), sort_keys=True, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    with path.open("xb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    directory_fd = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
+    return hashlib.sha256(data).hexdigest()
+
+
+def _run(args: list[str], *, timeout: int = 20) -> str:
+    completed = subprocess.run(args, check=True, text=True, capture_output=True, timeout=timeout)
+    return completed.stdout.strip()
+
+
+def _read_mem_available() -> int:
+    for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) * 1024
+    raise RuntimeError("MemAvailable is unavailable from /proc/meminfo")
+
+
+def _gpu_snapshot(*, require_idle: bool = True) -> dict[str, Any]:
+    output = _run(
+        [
+            "nvidia-smi",
+            "--query-gpu=index,name,uuid,memory.total,memory.used,memory.free,utilization.gpu",
+            "--format=csv,noheader,nounits",
+        ]
+    )
+    cards = []
+    for row in csv.reader(output.splitlines(), skipinitialspace=True):
+        if len(row) != 7:
+            raise RuntimeError(f"unexpected nvidia-smi GPU inventory row: {row}")
+        index, name, uuid, total, used, free, utilization = row
+        cards.append(
+            {
+                "index": int(index),
+                "name": name.strip(),
+                "uuid": uuid.strip(),
+                "memory_total_mib": int(total),
+                "memory_used_mib": int(used),
+                "memory_free_mib": int(free),
+                "utilization_percent": int(utilization),
+            }
+        )
+    if len(cards) != 8 or [card["index"] for card in cards] != list(range(8)):
+        raise RuntimeError("expected the authorized eight-device RTX 4090 inventory")
+    if any("4090" not in card["name"] for card in cards):
+        raise RuntimeError("GPU inventory differs from the authorized RTX 4090 host")
+
+    process_output = _run(
+        ["nvidia-smi", "--query-compute-apps=pid,gpu_uuid,used_memory", "--format=csv,noheader,nounits"]
+    )
+    processes = []
+    if process_output and "No running processes found" not in process_output:
+        for row in csv.reader(process_output.splitlines(), skipinitialspace=True):
+            if len(row) == 3:
+                processes.append({"pid": int(row[0]), "gpu_uuid": row[1].strip(), "memory_mib": int(row[2])})
+            elif any(item.strip() for item in row):
+                raise RuntimeError(f"unexpected nvidia-smi compute process row: {row}")
+    if require_idle and processes:
+        raise RuntimeError(f"exclusive GPU precondition failed: {len(processes)} compute process(es) are active")
+    if require_idle and any(card["memory_free_mib"] < MIN_GPU_FREE_MIB for card in cards):
+        raise RuntimeError("at least one RTX 4090 has less than 20,000 MiB free")
+    if require_idle and any(card["utilization_percent"] >= 20 for card in cards):
+        raise RuntimeError("GPU utilization indicates a possible conflicting workload")
+    return {
+        "cards": cards,
+        "compute_processes": processes,
+        "exclusive_snapshot_pass": not processes,
+        "idle_gate_enforced": require_idle,
+    }
+
+
+def _process_snapshot(*, require_clean: bool = True) -> dict[str, Any]:
+    lines = _run(["ps", "-eo", "pid=,comm=,args="], timeout=20).splitlines()
+    raylet = []
+    apptainer = []
+    for line in lines:
+        fields = line.strip().split(None, 2)
+        if len(fields) < 2:
+            continue
+        pid, comm = fields[:2]
+        args = fields[2] if len(fields) > 2 else ""
+        if comm == "raylet" or "/raylet" in args:
+            raylet.append(int(pid))
+        if comm in ("apptainer", "singularity") and ("task86" in args.lower() or "termigen" in args.lower()):
+            apptainer.append(int(pid))
+    if require_clean and (raylet or apptainer):
+        raise RuntimeError(
+            f"existing Ray/Task86 Apptainer process(es) conflict with isolated smoke: raylet={len(raylet)}, apptainer={len(apptainer)}"
+        )
+    return {
+        "raylet_process_count": len(raylet),
+        "raylet_pids": raylet,
+        "task86_apptainer_process_count": len(apptainer),
+        "task86_apptainer_pids": apptainer,
+        "clean_gate_enforced": require_clean,
+    }
+
+
+def _resource_snapshot() -> dict[str, Any]:
+    root = shutil.disk_usage("/")
+    data = shutil.disk_usage("/mnt/data")
+    shm = shutil.disk_usage("/dev/shm")
+    ram = _read_mem_available()
+    if root.free <= MIN_ROOT_FREE_BYTES:
+        raise RuntimeError("root filesystem is at or below the 40 GiB reserve")
+    if data.free < MIN_DATA_FREE_BYTES:
+        raise RuntimeError("/mnt/data free space is below the frozen 110.5 GiB conservative reserve")
+    if shm.free < MIN_SHM_FREE_BYTES:
+        raise RuntimeError("/dev/shm free space is below 32 GiB")
+    if ram < MIN_RAM_AVAILABLE_BYTES:
+        raise RuntimeError("host MemAvailable is below the frozen 64 GiB Task86 runtime gate")
+    return {
+        "root_free_bytes": root.free,
+        "root_free_gib": round(root.free / 1024**3, 3),
+        "data_free_bytes": data.free,
+        "data_free_gib": round(data.free / 1024**3, 3),
+        "dev_shm_free_bytes": shm.free,
+        "dev_shm_free_gib": round(shm.free / 1024**3, 3),
+        "mem_available_bytes": ram,
+        "mem_available_gib": round(ram / 1024**3, 3),
+        "thresholds_pass": True,
+    }
+
+
+def _verify_git(project_root: Path, expected_commit: str) -> dict[str, Any]:
+    head = _run(["git", "-C", str(project_root), "rev-parse", "HEAD"])
+    dirty = _run(["git", "-C", str(project_root), "status", "--porcelain"])
+    if head != expected_commit or dirty:
+        raise RuntimeError(f"execution checkout must be clean at {expected_commit}; observed {head}")
+    return {"head": head, "clean": True}
+
+
+def _verify_tree_bindings(task86: Mapping[str, Any]) -> dict[str, str]:
+    observed = {}
+    for name, binding in task86["source_file_sha256"].items():
+        path = Path(binding["path"]).resolve(strict=True)
+        value = sha256_file(path)
+        if value != binding["sha256"]:
+            raise RuntimeError(f"frozen source binding mismatch: {name}")
+        observed[name] = value
+    return observed
+
+
+def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_root: Path) -> dict[str, Any]:
+    import pyarrow.parquet as pq
+
+    task86 = config["task86"]
+    subset_path = Path(task86["training_parquet"]).resolve(strict=True)
+    if sha256_file(subset_path) != task86["training_parquet_sha256"]:
+        raise RuntimeError("P2 update-one subset Parquet SHA mismatch")
+    if task86["training_parquet_sha256"] != manifest["subset"]["sha256"]:
+        raise RuntimeError("P2 subset Parquet differs from the preclaim manifest")
+    source_path = Path(task86["schedule_manifest"]).resolve(strict=True)
+    if sha256_file(source_path) != EXPECTED_TASK86_SCHEDULE_SHA256:
+        raise RuntimeError("Task86 frozen schedule manifest SHA mismatch")
+    original_data = Path(
+        "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet"
+    )
+    if sha256_file(original_data) != EXPECTED_TASK86_PARQUET_SHA256:
+        raise RuntimeError("Task86 original frozen TRAIN Parquet SHA mismatch")
+    if task86.get("original_training_parquet_sha256") != EXPECTED_TASK86_PARQUET_SHA256:
+        raise RuntimeError("P2 config is not bound to the original frozen Task86 TRAIN Parquet")
+    subset_rows = pq.read_table(subset_path).to_pylist()
+    budget_audit = validate_single_update_budget(config, subset_rows)
+    if budget_audit["ordered_task_ids"] != list(TASK86_FIRST_UPDATE_TASK_IDS):
+        raise RuntimeError("P2 update-one task order is not the frozen Task86 order")
+    if config["data"]["train_data"] != [str(subset_path)] or config["data"]["val_data"] != []:
+        raise RuntimeError("SkyRL is not pointed exclusively at the frozen update-one subset")
+    if type(config.get("generator", {}).get("num_inference_engines")) is not int or config["generator"]["num_inference_engines"] != 1:
+        raise RuntimeError("raw-token client adapter requires exactly one frozen Student inference engine")
+    critic_engine_count = config.get("turn_credit", {}).get("critic", {}).get("num_engines")
+    if type(critic_engine_count) is not int or critic_engine_count != 1:
+        raise RuntimeError("raw-token client adapter requires exactly one frozen Critic inference engine")
+    if config["task86"].get("source_config_sha256") != manifest["source_p1_c_config_sha256"]:
+        raise RuntimeError("P2 config does not record the accepted P1 C configuration identity")
+    if config["task86"].get("model_identity", {}).get("tree_sha256") != EXPECTED_MODEL_TREE_SHA256:
+        raise RuntimeError("Task117 M2_POSTHOC_CANDIDATE identity mismatch in resolved config")
+
+    count, byte_count, tree_sha = _task117_tree_identity(project_root, task86)
+    if (count, byte_count, tree_sha) != (
+        int(task86["model_identity"]["file_count"]),
+        int(task86["model_identity"]["bytes"]),
+        EXPECTED_MODEL_TREE_SHA256,
+    ):
+        raise RuntimeError("live Task117 model tree identity mismatch")
+
+    source_hashes = _verify_tree_bindings(task86)
+    skyrl_root = Path(task86["pythonpath_roots"][2]).resolve(strict=True)
+    skyrl_commit = _run(["git", "-C", str(skyrl_root), "rev-parse", "HEAD"])
+    if skyrl_commit != EXPECTED_SKYRL_COMMIT:
+        raise RuntimeError("pinned SkyRL source commit mismatch")
+    patch_path = project_root / "patches/skyrl_fc591709_terminal_rlsd.patch"
+    patch_sha = sha256_file(patch_path)
+    if patch_sha != EXPECTED_RLSD_PATCH_SHA256:
+        raise RuntimeError("Task158 production RLSD patch identity mismatch")
+    if sys.version.split()[0] != EXPECTED_PYTHON:
+        raise RuntimeError(f"fixed server Python must be {EXPECTED_PYTHON}; got {sys.version.split()[0]}")
+    expected_python = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python").resolve(strict=True)
+    if Path(sys.executable).resolve(strict=True) != expected_python:
+        raise RuntimeError("smoke must run under the frozen rlsd_terminal_runtime08 Python 3.12.14")
+
+    return {
+        "subset_sha256": task86["training_parquet_sha256"],
+        "subset_rows": budget_audit["prompt_rows"],
+        "subset_ordered_task_ids": budget_audit["ordered_task_ids"],
+        "training_budget": budget_audit,
+        "model": {
+            "path": task86["model_path"],
+            "file_count": count,
+            "bytes": byte_count,
+            "tree_sha256": tree_sha,
+            "provenance_label": task86["model_identity"]["provenance_label"],
+        },
+        "source_sha256": source_hashes,
+        "skyrl_commit": skyrl_commit,
+        "rlsd_patch_sha256": patch_sha,
+        "python": sys.version.split()[0],
+        "python_executable": str(expected_python),
+        "model_weights_loaded": False,
+    }
+
+
+def _task117_tree_identity(project_root: Path, task86: Mapping[str, Any]) -> tuple[int, int, str]:
+    sys.path.insert(0, str(project_root / "src"))
+    from terminal_rlsd.task86_wiring import task117_model_tree_identity
+
+    return task117_model_tree_identity(Path(task86["model_path"]).resolve(strict=True))
+
+
+def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, Any]:
+    import copy
+
+    from transformers import AutoTokenizer
+
+    task86 = config["task86"]
+    python_roots = [Path(value).resolve(strict=True) for value in task86["pythonpath_roots"]]
+    for root in reversed(python_roots):
+        sys.path.insert(0, str(root))
+    sys.path.insert(0, str(project_root / "src"))
+    sys.path.insert(0, str(project_root / "scripts"))
+    from turn_credit_pilot_train import _install_task86_model_template_override
+    from terminal_rlsd.task159_smoke import _flat_ids, encode_task86_action_response, token_ids_sha256
+    from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
+    from skyrl_train.generators.utils import get_custom_chat_template
+
+    override = _install_task86_model_template_override(task86)
+    model_path = str(Path(task86["model_path"]).resolve(strict=True))
+    tokenizer = AutoTokenizer.from_pretrained(model_path, local_files_only=True, trust_remote_code=True)
+    template = get_custom_chat_template(model_path)
+    if not isinstance(template, str) or "{% generation" not in template:
+        raise RuntimeError("Task86 patched tokenizer selector did not return a generation-aware template")
+    prompt = [
+        {"role": "system", "content": ENDLESS_SYSTEM_MESSAGE},
+        {"role": "user", "content": "Synthetic tokenizer-only smoke prompt; do not execute."},
+    ]
+    history = copy.deepcopy(prompt)
+    initial_ids = _flat_ids(
+        tokenizer.apply_chat_template(history, add_generation_prompt=False, tokenize=True)
+    )
+    synthetic_sampled_ids = []
+    for action, observation in (
+        ("<command>printf synthetic-smoke</command>", "synthetic observation one"),
+        ("<command>printf synthetic-finish</command>", "synthetic observation two"),
+    ):
+        synthetic_sampled_ids.append(
+            _flat_ids(tokenizer(action, add_special_tokens=False)["input_ids"])
+        )
+        history.extend(
+            [
+                {"role": "assistant", "content": action},
+                {"role": "user", "content": observation},
+            ]
+        )
+        # This is the pinned SkyRL generator's custom-template branch: it
+        # rebuilds the accumulated chat history with the tokenizer default.
+        live_history_ids = _flat_ids(
+            tokenizer.apply_chat_template(history, add_generation_prompt=False, tokenize=True)
+        )
+    response_messages = history[len(prompt) :]
+    actual_suffix = live_history_ids[len(initial_ids) :]
+    response_ids, loss_mask = encode_task86_action_response(
+        tokenizer,
+        response_messages,
+        custom_chat_template=template,
+        use_conversation_multi_turn=True,
+        actual_response_ids=actual_suffix,
+        sampled_action_token_ids=synthetic_sampled_ids,
+        expected_action_message_count=2,
+        max_response_tokens=max(1, len(actual_suffix)),
+    )
+    if response_ids != actual_suffix or len(loss_mask) != len(actual_suffix):
+        raise RuntimeError("Task86 action-mask preflight did not reproduce the live generation suffix")
+    if any(value not in (0, 1) for value in loss_mask) or not any(loss_mask) or not any(value == 0 for value in loss_mask):
+        raise RuntimeError("Task86 action/observation mask is not binary and role-separated")
+    from terminal_rlsd.task159_smoke import _mask_runs
+
+    spans = _mask_runs(loss_mask)
+    if len(spans) != 2:
+        raise RuntimeError("Task86 mask does not contain exactly one action span for each synthetic turn")
+    observed_action_spans = [response_ids[start:end] for start, end in spans]
+    if observed_action_spans != synthetic_sampled_ids:
+        raise RuntimeError("Task86 tokenizer mask does not bind synthetic sampled action IDs to exact spans")
+    return {
+        "status": "TASK159_P2_LIVE_TOKENIZER_ACTION_MASK_PASS",
+        "tokenizer_path": model_path,
+        "template_sha256": hashlib.sha256(template.encode("utf-8")).hexdigest(),
+        "template_override": override,
+        "tokenizer_only": True,
+        "model_weights_loaded": False,
+        "synthetic_action_message_count": 2,
+        "response_token_count": len(response_ids),
+        "action_mask_token_count": sum(loss_mask),
+        "excluded_observation_and_template_token_count": len(loss_mask) - sum(loss_mask),
+        "action_mask_spans": spans,
+        "response_ids_match_live_generator_suffix": True,
+        "action_spans_match_synthetic_sampled_ids": True,
+        "synthetic_sampled_action_token_id_sha256": [
+            token_ids_sha256(values) for values in synthetic_sampled_ids
+        ],
+        "assistant_mask_is_not_all_ones": True,
+        "assistant_mask_is_not_all_zeros": True,
+    }
+
+
+def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -> dict[str, Any]:
+    if platform.node().split(".")[0] != EXPECTED_HOST:
+        raise RuntimeError(f"must run on the authorized Linux server {EXPECTED_HOST}")
+    config_path = config_path.resolve(strict=True)
+    manifest_path = manifest_path.resolve(strict=True)
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("status") != "PRECLAIM_ARTIFACTS_MATERIALIZED_CPU_ONLY_NO_MODEL_LOAD":
+        raise RuntimeError("preclaim artifact manifest status is not the frozen CPU-only status")
+    config_sha = sha256_file(config_path)
+    if config_sha != manifest.get("resolved_config_sha256"):
+        raise RuntimeError("resolved smoke config SHA differs from its artifact manifest")
+    if config["task86"]["smoke_budget"]["run_id"] != SMOKE_RUN_ID:
+        raise RuntimeError("Task159-P2 run ID differs from the frozen one-shot identity")
+    if config["task86"].get("execution_commit") != expected_commit:
+        raise RuntimeError("resolved config execution_commit differs from the clean checkout")
+    if config["task86"]["project_root"] != str(Path(__file__).resolve().parents[1]):
+        raise RuntimeError("config project root does not match the executing checkout")
+    project_root = Path(config["task86"]["project_root"]).resolve(strict=True)
+    code = _verify_git(project_root, expected_commit)
+    if manifest.get("execution_commit") != expected_commit:
+        raise RuntimeError("preclaim artifact manifest is not bound to this execution commit")
+
+    task86 = config["task86"]
+    runtime = task86["smoke_runtime"]
+    if (
+        Path(runtime["run_root"]) != EXPECTED_RUN_ROOT
+        or Path(runtime["ipc_parent"]) != EXPECTED_IPC_PARENT
+        or Path(runtime["tmp_parent"]) != EXPECTED_TMP_PARENT
+        or Path(runtime["apptainer_helper_root"]) != EXPECTED_HELPER_ROOT
+        or list(runtime.get("gpu_ids", ())) != list(range(8))
+    ):
+        raise RuntimeError("Task159-P2 runtime paths or 8x4090 allocation differ from the frozen smoke identity")
+    paths = {
+        "run_root": Path(runtime["run_root"]),
+        "ipc_parent": Path(runtime["ipc_parent"]),
+        "tmp_parent": Path(runtime["tmp_parent"]),
+    }
+    if runtime["ray_temp_dir"] != str(paths["ipc_parent"] / "ray"):
+        raise RuntimeError("Ray temp path differs from the frozen short IPC root")
+    ipc_audit = validate_short_ipc_plan(paths["ipc_parent"])
+    audit_private_runtime_directory(paths["run_root"].parent)
+    if EXPECTED_SHORT_PATH_ROOT.exists() or EXPECTED_SHORT_PATH_ROOT.is_symlink():
+        raise RuntimeError("Task159-P2 short-path namespace already exists; refusing reuse")
+    for label, path in paths.items():
+        if path.exists() or path.is_symlink():
+            raise RuntimeError(f"Task159-P2 {label} already exists; refusing to reuse one-shot paths")
+    for marker in (
+        paths["run_root"] / "TASK159_P2_C_SMOKE_CLAIM.json",
+        paths["run_root"] / "TASK159_P2_ONE_SHOT_CONSUMED.json",
+        paths["run_root"] / "RUN_STARTED.json",
+    ):
+        if marker.exists() or marker.is_symlink():
+            raise RuntimeError("Task159-P2 one-shot marker already exists")
+
+    helper_input = Path(runtime["apptainer_helper_root"])
+    if helper_input.is_symlink():
+        raise RuntimeError("Apptainer helper root must not be a symlink")
+    helper_root = helper_input.resolve(strict=True)
+    for relative in ("bin/apptainer", "utils/bin", "utils/sbin", "utils/lib"):
+        path = helper_root / relative
+        if path.is_symlink() or not path.exists():
+            raise RuntimeError(f"frozen Apptainer helper component is missing or symlinked: {relative}")
+    if not os.access(helper_root / "bin/apptainer", os.X_OK):
+        raise RuntimeError("frozen Apptainer helper is not executable")
+    worker_env = build_task86_smoke_worker_env(
+        base_env=os.environ,
+        pythonpath_roots=task86["pythonpath_roots"],
+        helper_root=helper_root,
+        ipc_parent=paths["ipc_parent"],
+        tmp_parent=paths["tmp_parent"],
+        run_root=paths["run_root"],
+        gpu_ids=runtime["gpu_ids"],
+    )
+
+    inputs = _verify_inputs(config, manifest, project_root)
+    gpu = _gpu_snapshot()
+    processes = _process_snapshot()
+    resources = _resource_snapshot()
+    mask = _action_mask_probe(config, project_root)
+
+    # Validate the exact resolved config through the pinned SkyRL validator;
+    # this imports the stack but does not initialize Ray or load any model.
+    sys.path[:0] = [str(Path(path)) for path in task86["pythonpath_roots"]]
+    os.chdir(Path(task86["pythonpath_roots"][2]).resolve(strict=True))
+    from omegaconf import OmegaConf
+    from skyrl_train.utils import validate_cfg
+
+    validate_cfg(OmegaConf.create(config))
+    from terminal_rlsd.task159_vllm_capture import install_task159_vllm_token_capture
+
+    token_capture = install_task159_vllm_token_capture()
+    if token_capture.get("status") != "TASK159_P2_RAW_TOKEN_CAPTURE_INSTALLED":
+        raise RuntimeError("Task159-P2 raw sampled-token capture installation failed")
+    if token_capture.get("ray_initialized") is not False:
+        raise RuntimeError("Task159-P2 preflight unexpectedly initialized Ray while installing token capture")
+    result = {
+        "schema": "TASK159_P2_C_SMOKE_PRECLAIM_V1",
+        "status": "PRECLAIM_PASS",
+        "host": platform.node(),
+        "execution_commit": expected_commit,
+        "resolved_config_path": str(config_path),
+        "resolved_config_sha256": config_sha,
+        "preclaim_manifest_sha256": sha256_file(manifest_path),
+        "code_identity": code,
+        "input_identity": inputs,
+        "tokenizer_action_mask": mask,
+        "skyrl_validate_cfg": "PASS; no Ray initialization or model load",
+        "raw_vllm_token_capture": token_capture,
+        "short_ipc": ipc_audit,
+        "runtime_paths_absent": {label: True for label in paths},
+        "worker_environment_contract": {
+            "ray_tmpdir": worker_env["RAY_TMPDIR"],
+            "vllm_rpc_base_path": worker_env["VLLM_RPC_BASE_PATH"],
+            "helper_path_prefix": str(helper_root),
+            "ld_library_helper_path": str(helper_root / "utils/lib"),
+            "cuda_visible_devices_forwarded_to_workers": False,
+        },
+        "gpu": gpu,
+        "processes": processes,
+        "resources": resources,
+        "model_loaded": False,
+        "ray_started": False,
+        "claim_created": False,
+        "one_shot_consumed": False,
+    }
+    return result
+
+
+def _create_private_directory(path: Path, created: list[Path]) -> None:
+    if path.is_symlink() or path.exists():
+        raise FileExistsError(f"refusing to reuse Task159-P2 runtime directory: {path}")
+    path.mkdir(mode=0o700, parents=False)
+    path.chmod(0o700)
+    audit_private_runtime_directory(path)
+    created.append(path)
+
+
+def _remove_only_new_empty_directories(created: list[Path]) -> None:
+    for path in reversed(created):
+        try:
+            if path.is_dir() and not path.is_symlink():
+                path.rmdir()
+        except OSError:
+            # Never remove non-empty content; preserve it for diagnosis.
+            pass
+
+
+def _critic_event_contract(
+    events: list[dict[str, Any]],
+    *,
+    run_id: str,
+    execution_commit: str,
+    expected_trajectory_ids: list[str],
+) -> dict[str, Any]:
+    allowed = {"STARTED", "COMPLETED"}
+    if any(
+        event.get("schema") != "task159_p2_critic_request_v1"
+        or event.get("run_id") != run_id
+        or event.get("execution_commit") != execution_commit
+        or event.get("status") not in allowed
+        for event in events
+    ):
+        return {"pass": False, "requested": 0, "returned": 0, "trajectory_count": 0}
+    started = [event for event in events if event["status"] == "STARTED"]
+    completed = [event for event in events if event["status"] == "COMPLETED"]
+
+    def identities(rows: list[dict[str, Any]], *, completed_phase: bool) -> list[str] | None:
+        flattened = []
+        for event in rows:
+            ids = event.get("trajectory_ids")
+            count_key = "returned_trajectory_count" if completed_phase else "requested_trajectory_count"
+            count = event.get(count_key)
+            if (
+                not isinstance(ids, list)
+                or any(not isinstance(item, str) or not item for item in ids)
+                or type(count) is not int
+                or count != len(ids)
+            ):
+                return None
+            flattened.extend(ids)
+        return flattened
+
+    started_ids = identities(started, completed_phase=False)
+    completed_ids = identities(completed, completed_phase=True)
+    expected_ids = [f"critic-{rollout_id}" for rollout_id in expected_trajectory_ids]
+    pairing_pass = (
+        started_ids is not None
+        and completed_ids is not None
+        and len(expected_ids) == 16
+        and len(set(expected_ids)) == 16
+        and sorted(started_ids) == sorted(expected_ids)
+        and sorted(completed_ids) == sorted(expected_ids)
+        and len(started) == len(completed)
+    )
+    requested = sum(event.get("requested_trajectory_count", 0) for event in started)
+    returned = sum(event.get("returned_trajectory_count", 0) for event in completed)
+    return {
+        "pass": pairing_pass,
+        "requested": requested,
+        "returned": returned,
+        "trajectory_count": len(started_ids) if started_ids is not None else 0,
+        "started_event_count": len(started),
+        "completed_event_count": len(completed),
+    }
+
+
+def _sampled_action_token_binding(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    matched = 0
+    passed = True
+    for row in rows:
+        metadata = row.get("metadata", {})
+        hashes = metadata.get("sampled_action_token_id_sha256")
+        counts = metadata.get("sampled_action_token_counts")
+        turns = row.get("turns", [])
+        if (
+            not isinstance(hashes, list)
+            or not isinstance(counts, list)
+            or not isinstance(turns, list)
+            or len(hashes) != len(counts)
+            or len(hashes) != len(turns)
+        ):
+            passed = False
+            continue
+        for index, turn in enumerate(turns):
+            ids = turn.get("action_token_ids") if isinstance(turn, dict) else None
+            if (
+                not isinstance(hashes[index], str)
+                or not re.fullmatch(r"[0-9a-f]{64}", hashes[index])
+                or type(counts[index]) is not int
+                or not isinstance(ids, list)
+            ):
+                passed = False
+                continue
+            try:
+                observed_hash = token_ids_sha256(ids)
+            except (TypeError, ValueError):
+                passed = False
+                continue
+            matched += 1
+            if observed_hash != hashes[index] or len(ids) != counts[index]:
+                passed = False
+    return {"pass": passed and matched > 0, "verified_turn_count": matched}
+
+
+def _turn_credit_audit(
+    provenance_rows: list[dict[str, Any]], diagnostics: list[dict[str, Any]]
+) -> dict[str, Any]:
+    expected = {
+        (str(row.get("rollout_id", "")), int(turn.get("turn_index", -1)))
+        for row in provenance_rows
+        for turn in row.get("turns", [])
+    }
+    records = [
+        turn_record
+        for update in diagnostics
+        for turn_record in update.get("turn_credit_records", [])
+        if isinstance(turn_record, dict)
+    ]
+    observed = [
+        (str(item.get("rollout_id", "")), item.get("turn_index"))
+        for item in records
+    ]
+    valid_values = all(
+        type(item.get("turn_index")) is int
+        and type(item.get("action_token_count")) is int
+        and item.get("action_token_count", 0) > 0
+        and type(item.get("episode_advantage")) in (int, float)
+        and type(item.get("turn_advantage")) in (int, float)
+        and math.isfinite(float(item.get("episode_advantage")))
+        and math.isfinite(float(item.get("turn_advantage")))
+        and (
+            item.get("critic_score") is None
+            or (type(item.get("critic_score")) in (int, float) and math.isfinite(float(item["critic_score"])))
+        )
+        for item in records
+    )
+    changed = sum(
+        int(item["action_token_count"])
+        for item in records
+        if type(item.get("action_token_count")) is int
+        and type(item.get("episode_advantage")) in (int, float)
+        and type(item.get("turn_advantage")) in (int, float)
+        and abs(float(item["episode_advantage"]) - float(item["turn_advantage"])) > 1e-8
+    )
+    total_action_tokens = sum(
+        int(item["action_token_count"])
+        for item in records
+        if type(item.get("action_token_count")) is int
+    )
+    return {
+        "pass": (
+            bool(expected)
+            and len(records) == len(expected)
+            and len(set(observed)) == len(expected)
+            and set(observed) == expected
+            and valid_values
+            and total_action_tokens > 0
+        ),
+        "turn_record_count": len(records),
+        "expected_turn_count": len(expected),
+        "changed_action_token_fraction": changed / max(1, total_action_tokens),
+        "total_action_tokens": total_action_tokens,
+    }
+
+
+def _actor_loss_mask_audit(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    checked = 0
+    action_tokens = 0
+    excluded_tokens = 0
+    passed = bool(rows)
+    for row in rows:
+        response_ids = row.get("response_token_ids")
+        loss_mask = row.get("loss_mask")
+        turns = row.get("turns")
+        if (
+            not isinstance(response_ids, list)
+            or not isinstance(loss_mask, list)
+            or not isinstance(turns, list)
+            or len(response_ids) != len(loss_mask)
+            or not response_ids
+            or any(type(value) is not int or value not in (0, 1) for value in loss_mask)
+        ):
+            passed = False
+            continue
+        expected = [0] * len(loss_mask)
+        intervals = []
+        for turn in turns:
+            start = turn.get("action_start")
+            end = turn.get("action_end")
+            if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(loss_mask):
+                passed = False
+                continue
+            intervals.append((start, end))
+            for index in range(start, end):
+                if expected[index] != 0:
+                    passed = False
+                expected[index] = 1
+        if sorted(intervals) != intervals or expected != loss_mask:
+            passed = False
+        if sum(loss_mask) == 0 or sum(loss_mask) == len(loss_mask):
+            passed = False
+        action_tokens += sum(loss_mask)
+        excluded_tokens += len(loss_mask) - sum(loss_mask)
+        checked += 1
+    return {
+        "pass": passed and checked == len(rows) and action_tokens > 0 and excluded_tokens > 0,
+        "rollout_count": checked,
+        "action_tokens": action_tokens,
+        "excluded_tokens": excluded_tokens,
+    }
+
+
+def _rlsd_rank_metric_audit(
+    rank_summaries: list[dict[str, Any]], *, run_id: str, execution_commit: str
+) -> dict[str, Any]:
+    metric_names = (
+        "terminal_rlsd/teacher_forward_time",
+        "terminal_rlsd/delta_abs_mean",
+        "terminal_rlsd/delta_nonzero_ratio",
+        "terminal_rlsd/effective_weight_changed_ratio",
+        "terminal_rlsd/effective_advantage_changed_ratio",
+        "terminal_rlsd/action_token_ratio",
+        "policy_update_steps",
+    )
+    per_rank = []
+    for summary in rank_summaries:
+        metrics = summary.get("rlsd_activation_metrics")
+        if (
+            summary.get("run_id") != run_id
+            or summary.get("execution_commit") != execution_commit
+            or not isinstance(metrics, dict)
+        ):
+            return {"pass": False, "per_rank": []}
+        values = {name: metrics.get(name) for name in metric_names}
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value))
+            for value in values.values()
+        ):
+            return {"pass": False, "per_rank": []}
+        if any(float(values[name]) <= 0 for name in metric_names[:-2]):
+            return {"pass": False, "per_rank": []}
+        if not 0 < float(values["terminal_rlsd/action_token_ratio"]) < 1:
+            return {"pass": False, "per_rank": []}
+        if abs(float(values["policy_update_steps"]) - 1) > 1e-8:
+            return {"pass": False, "per_rank": []}
+        rank = summary.get("rank")
+        if type(rank) is not int:
+            return {"pass": False, "per_rank": []}
+        per_rank.append({"rank": rank, **{key: float(value) for key, value in values.items()}})
+    ranks = [item["rank"] for item in per_rank]
+    return {"pass": len(per_rank) == 4 and sorted(ranks) == [0, 1, 2, 3], "per_rank": per_rank}
+
+
+def _optimizer_step_event_audit(
+    events: list[dict[str, Any]], *, run_id: str, execution_commit: str
+) -> dict[str, Any]:
+    expected_ranks = set(range(4))
+    paired: dict[int, dict[str, dict[str, Any]]] = {}
+    for event in events:
+        rank = event.get("rank")
+        status = event.get("status")
+        if (
+            event.get("schema") != "task159_p2_optimizer_step_event_v1"
+            or event.get("run_id") != run_id
+            or event.get("execution_commit") != execution_commit
+            or type(rank) is not int
+            or rank not in expected_ranks
+            or status not in ("STARTED", "COMPLETED")
+            or event.get("attempt") != 1
+        ):
+            return {"pass": False, "rank_pairs": {}}
+        rank_events = paired.setdefault(rank, {})
+        if status in rank_events:
+            return {"pass": False, "rank_pairs": {}}
+        rank_events[status] = event
+    passed = (
+        set(paired) == expected_ranks
+        and all(set(statuses) == {"STARTED", "COMPLETED"} for statuses in paired.values())
+    )
+    return {
+        "pass": passed,
+        "rank_pairs": {
+            str(rank): sorted(statuses)
+            for rank, statuses in sorted(paired.items())
+        },
+    }
+
+
+def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> dict[str, Any]:
+    # Run every live gate again at the irreversible boundary.
+    gate = preflight(config_path=config_path, manifest_path=manifest_path, expected_commit=expected_commit)
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    task86 = config["task86"]
+    runtime = task86["smoke_runtime"]
+    run_root = Path(runtime["run_root"])
+    ipc_parent = Path(runtime["ipc_parent"])
+    tmp_parent = Path(runtime["tmp_parent"])
+    created_directories: list[Path] = []
+    subdirs = (
+        "metrics",
+        "checkpoints",
+        "exports",
+        "runtime",
+        "cache",
+        "home",
+        "logs",
+    )
+    try:
+        _create_private_directory(EXPECTED_SHORT_PATH_ROOT, created_directories)
+        _create_private_directory(ipc_parent, created_directories)
+        _create_private_directory(tmp_parent, created_directories)
+        _create_private_directory(run_root, created_directories)
+        for relative in subdirs:
+            _create_private_directory(run_root / relative, created_directories)
+
+        worker_env = build_task86_smoke_worker_env(
+            base_env=os.environ,
+            pythonpath_roots=task86["pythonpath_roots"],
+            helper_root=runtime["apptainer_helper_root"],
+            ipc_parent=ipc_parent,
+            tmp_parent=tmp_parent,
+            run_root=run_root,
+            gpu_ids=runtime["gpu_ids"],
+        )
+        child_env = os.environ.copy()
+        child_env.update(worker_env)
+        child_env["CUDA_VISIBLE_DEVICES"] = ",".join(str(value) for value in runtime["gpu_ids"])
+        skyrl_root = Path(task86["pythonpath_roots"][2]).resolve(strict=True)
+        trainer_path = Path(task86["project_root"]) / "scripts/turn_credit_pilot_train.py"
+        if not trainer_path.is_file() or not os.access(trainer_path, os.R_OK):
+            raise RuntimeError("Task159-P2 production trainer entrypoint is missing or unreadable")
+        command = [
+            str(Path(sys.executable).resolve(strict=True)),
+            str(trainer_path),
+            "--resolved-config",
+            str(config_path.resolve(strict=True)),
+        ]
+        stdout_path = run_root / "logs/trainer.stdout.log"
+        stderr_path = run_root / "logs/trainer.stderr.log"
+        # Test the exact private log directory before the irreversible marker.
+        probe_path = run_root / "logs/.preclaim_write_probe"
+        with probe_path.open("xb") as probe:
+            probe.write(b"task159-p2-preclaim\n")
+            probe.flush()
+            os.fsync(probe.fileno())
+        probe_path.unlink()
+    except Exception:
+        _remove_only_new_empty_directories(created_directories)
+        raise
+
+    run_started_at = time.time()
+    common = {
+        "run_id": SMOKE_RUN_ID,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": gate["resolved_config_sha256"],
+        "preflight_result_sha256": hashlib.sha256(
+            json.dumps(gate, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest(),
+        "model_tree_sha256": EXPECTED_MODEL_TREE_SHA256,
+        "task86_original_parquet_sha256": EXPECTED_TASK86_PARQUET_SHA256,
+        "task86_schedule_sha256": EXPECTED_TASK86_SCHEDULE_SHA256,
+        "authorization": {
+            "full_machine_exclusive_8x4090": True,
+            "evidence": "explicit user confirmation in current conversation",
+            "scope": "single Task159-P2 C-group update smoke only",
+        },
+        "created_at_unix": run_started_at,
+    }
+    # The consumption marker is the first durable claim-side effect. Any
+    # failure after this point is a consumed one-shot and is never retried.
+    _write_json_exclusive(
+        run_root / "TASK159_P2_ONE_SHOT_CONSUMED.json",
+        {"schema": "TASK159_P2_ONE_SHOT_CONSUMED_V1", "status": "CONSUMED_BEFORE_TRAINER_SPAWN", **common},
+    )
+    _write_json_exclusive(run_root / "TASK159_P2_C_SMOKE_CLAIM.json", {"schema": "TASK159_P2_C_SMOKE_CLAIM_V1", **common})
+    _write_json_exclusive(
+        run_root / "RUN_STARTED.json",
+        {"schema": "TASK159_P2_RUN_STARTED_V1", "status": "RUN_STARTED", **common},
+    )
+
+    started = time.monotonic()
+    timed_out = False
+    returncode = None
+    process: subprocess.Popen[str] | None = None
+    gpu_samples: list[dict[str, Any]] = []
+    try:
+        with stdout_path.open("x", encoding="utf-8") as stdout_file, stderr_path.open("x", encoding="utf-8") as stderr_file:
+            process = subprocess.Popen(
+                command,
+                cwd=skyrl_root,
+                env=child_env,
+                stdout=stdout_file,
+                stderr=stderr_file,
+                start_new_session=True,
+                text=True,
+            )
+            trainer_pid = process.pid
+            print(
+                json.dumps(
+                    {
+                        "status": "TRAINER_STARTED",
+                        "run_id": SMOKE_RUN_ID,
+                        "pid": process.pid,
+                        "execution_commit": expected_commit,
+                        "gpu_count": len(runtime["gpu_ids"]),
+                    },
+                    sort_keys=True,
+                ),
+                flush=True,
+            )
+            next_heartbeat = time.monotonic() + 60
+            next_gpu_sample = time.monotonic()
+            while True:
+                returncode = process.poll()
+                if returncode is not None:
+                    break
+                now = time.monotonic()
+                if now >= next_gpu_sample:
+                    try:
+                        gpu_samples.append({"elapsed_seconds": round(now - started, 3), **_gpu_snapshot(require_idle=False)})
+                    except Exception as exc:
+                        gpu_samples.append(
+                            {
+                                "elapsed_seconds": round(now - started, 3),
+                                "snapshot_error": {"error_type": type(exc).__name__, "error": str(exc)},
+                            }
+                        )
+                    next_gpu_sample = now + 15
+                if now - started > MAX_RUNTIME_SECONDS:
+                    timed_out = True
+                    os.killpg(process.pid, signal.SIGTERM)
+                    try:
+                        returncode = process.wait(timeout=60)
+                    except subprocess.TimeoutExpired:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        returncode = process.wait(timeout=30)
+                    break
+                if now >= next_heartbeat:
+                    print(
+                        json.dumps(
+                            {
+                                "status": "TRAINER_RUNNING",
+                                "run_id": SMOKE_RUN_ID,
+                                "elapsed_seconds": int(now - started),
+                            },
+                            sort_keys=True,
+                        ),
+                        flush=True,
+                    )
+                    next_heartbeat = now + 60
+    except Exception as exc:
+        returncode = None
+        launch_error = {"error_type": type(exc).__name__, "error": str(exc)}
+    else:
+        launch_error = None
+
+    try:
+        result = audit_run(
+            run_root=run_root,
+            config=config,
+            returncode=returncode,
+            timed_out=timed_out,
+            config_sha256=gate["resolved_config_sha256"],
+            gpu_samples=gpu_samples,
+        )
+    except Exception as exc:
+        result = {
+            "schema": "TASK159_P2_C_SMOKE_RESULT_V1",
+            "status": "FAILED",
+            "run_id": SMOKE_RUN_ID,
+            "execution_commit": expected_commit,
+            "audit_error": {"error_type": type(exc).__name__, "error": str(exc)},
+            "one_shot_consumed": True,
+            "formal_evaluation": False,
+        }
+    result["trainer_launch_error"] = launch_error
+    result["preflight"] = gate
+    result["command"] = command
+    result["trainer_pid"] = trainer_pid if process is not None else None
+    result["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    result["run_started_at_unix"] = run_started_at
+    try:
+        result["gpu_after"] = _gpu_snapshot(require_idle=False)
+    except Exception as exc:
+        result["gpu_after"] = {"snapshot_error": {"error_type": type(exc).__name__, "error": str(exc)}}
+    try:
+        result["processes_after"] = _process_snapshot(require_clean=False)
+    except Exception as exc:
+        result["processes_after"] = {"snapshot_error": {"error_type": type(exc).__name__, "error": str(exc)}}
+    try:
+        result["resources_after"] = _resource_snapshot()
+    except Exception as exc:
+        result["resources_after"] = {"snapshot_error": {"error_type": type(exc).__name__, "error": str(exc)}}
+    result["container_cleanup"] = "NOT_APPLICABLE; Task86 uses Apptainer/SIF, not Docker"
+    release_checks = {
+        "trainer_process_exited": process is None or process.poll() is not None,
+        "no_compute_processes_after_run": not result.get("gpu_after", {}).get("compute_processes", ["snapshot-error"]),
+        "no_ray_or_task86_apptainer_processes_after_run": (
+            result.get("processes_after", {}).get("raylet_process_count") == 0
+            and result.get("processes_after", {}).get("task86_apptainer_process_count") == 0
+        ),
+        "resource_reserve_maintained": result.get("resources_after", {}).get("thresholds_pass") is True,
+    }
+    result["release_checks"] = release_checks
+    if not all(release_checks.values()):
+        result["status"] = "FAILED"
+    result_path = run_root / "TASK159_P2_GPU_SMOKE_RESULT.json"
+    _write_json_exclusive(result_path, result)
+    sums_path = run_root / "SHA256SUMS.txt"
+    with sums_path.open("x", encoding="utf-8") as sums:
+        for path in sorted(run_root.rglob("*")):
+            if path.is_file() and path != sums_path:
+                sums.write(f"{sha256_file(path)}  {path.relative_to(run_root).as_posix()}\n")
+    sums.flush()
+    os.fsync(sums.fileno())
+    print(json.dumps({"status": result["status"], "result_path": str(result_path), "one_shot_consumed": True}, sort_keys=True), flush=True)
+    return result
+
+
+def audit_run(
+    *,
+    run_root: Path,
+    config: dict[str, Any],
+    returncode: int | None,
+    timed_out: bool,
+    config_sha256: str,
+    gpu_samples: list[dict[str, Any]],
+) -> dict[str, Any]:
+    task86 = config["task86"]
+    budget = task86["smoke_budget"]
+    metrics = run_root / "metrics"
+    provenance_path = Path(config["trainer"]["turn_credit"]["provenance_path"])
+    provenance_rows = []
+    diagnostics = []
+    if provenance_path.is_file():
+        for line in provenance_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                record = json.loads(line)
+                diagnostics.append(record.get("diagnostics", {}))
+                provenance_rows.extend(record.get("trajectories", []))
+    expected_task_ids = list(TASK86_FIRST_UPDATE_TASK_IDS)
+    rollout_task_ids = [str(row.get("task_id", "")) for row in provenance_rows]
+    rollout_counts_by_task = {task_id: rollout_task_ids.count(task_id) for task_id in expected_task_ids}
+    rewards = [float(row.get("terminal_reward", 0.0)) for row in provenance_rows]
+    rollout_count = len(provenance_rows)
+    student_generation_requests = sum(len(row.get("rollout_sampling_seeds", [])) for row in provenance_rows)
+    critic_records = sum(
+        1
+        for row in provenance_rows
+        if row.get("metadata", {}).get("critic_valid") is True
+        and len(row.get("metadata", {}).get("critic_scores", [])) == len(row.get("turns", []))
+    )
+    all_critic_scores = [
+        score
+        for row in provenance_rows
+        for score in row.get("metadata", {}).get("critic_scores", [])
+    ]
+    critic_event_path = metrics / "critic_events.jsonl"
+    critic_events = []
+    if critic_event_path.is_file():
+        critic_events = [json.loads(line) for line in critic_event_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    critic_contract = _critic_event_contract(
+        critic_events,
+        run_id=SMOKE_RUN_ID,
+        execution_commit=task86["execution_commit"],
+        expected_trajectory_ids=[str(row.get("rollout_id", "")) for row in provenance_rows],
+    )
+    critic_requested = critic_contract["requested"]
+    critic_returned = critic_contract["returned"]
+
+    step_root = metrics / "terminal_rlsd_evidence" / "optimizer_step_events"
+    rank_summaries = []
+    if step_root.is_dir():
+        rank_summaries = [
+            json.loads(path.read_text(encoding="utf-8")) for path in sorted(step_root.glob("rank_*_summary.json"))
+        ]
+    optimizer_events = []
+    if step_root.is_dir():
+        optimizer_events = [
+            json.loads(path.read_text(encoding="utf-8")) for path in sorted(step_root.glob("rank_*_attempt_*.json"))
+        ]
+
+    sampled_token_audit = _sampled_action_token_binding(provenance_rows)
+    actor_loss_mask_contract = _actor_loss_mask_audit(provenance_rows)
+    turn_credit_contract = _turn_credit_audit(provenance_rows, diagnostics)
+    rlsd_contract = _rlsd_rank_metric_audit(
+        rank_summaries,
+        run_id=SMOKE_RUN_ID,
+        execution_commit=task86["execution_commit"],
+    )
+    gpu_use_observed = any(
+        isinstance(sample.get("compute_processes"), list) and bool(sample["compute_processes"])
+        for sample in gpu_samples
+    )
+
+    files_export = []
+    export_root = Path(config["trainer"]["export_path"])
+    if export_root.exists():
+        files_export = [path for path in export_root.rglob("*") if path.is_file()]
+    checkpoint_root = Path(config["trainer"]["ckpt_path"])
+    checkpoint_files = [path for path in checkpoint_root.rglob("*") if path.is_file()] if checkpoint_root.exists() else []
+
+    optimizer_event_contract = _optimizer_step_event_audit(
+        optimizer_events,
+        run_id=SMOKE_RUN_ID,
+        execution_commit=task86["execution_commit"],
+    )
+    checks = {
+        "trainer_exit_zero": returncode == 0 and not timed_out,
+        "exactly_16_rollouts": rollout_count == 16,
+        "exactly_four_rollouts_per_frozen_task": rollout_counts_by_task == {task_id: 4 for task_id in expected_task_ids},
+        "only_frozen_update1_tasks": sorted(set(rollout_task_ids)) == sorted(expected_task_ids),
+        "student_generation_requests_within_128": 0 < student_generation_requests <= 128,
+        "all_16_critic_requests_returned": (
+            critic_requested == 16
+            and critic_returned == 16
+            and critic_records == 16
+            and critic_contract["pass"]
+        ),
+        "all_critic_scores_finite": bool(all_critic_scores)
+        and len(all_critic_scores) == sum(len(row.get("turns", [])) for row in provenance_rows)
+        and all(type(value) in (int, float) and abs(float(value)) <= 1.0 for value in all_critic_scores),
+        "raw_sampled_token_ids_bound_to_actor_action_spans": sampled_token_audit["pass"],
+        "actor_loss_mask_exactly_covers_action_spans_only": actor_loss_mask_contract["pass"],
+        "turn_credit_records_match_every_action_span": turn_credit_contract["pass"],
+        "hindsight_changed_action_credit": turn_credit_contract["pass"]
+        and turn_credit_contract["changed_action_token_fraction"] > 0
+        and bool(diagnostics)
+        and any(float(item.get("changed_action_token_fraction", 0.0)) > 0 for item in diagnostics),
+        "grpo_advantage_nonzero": bool(diagnostics)
+        and all(item.get("all_advantages_zero") is False for item in diagnostics),
+        "rlsd_metrics_show_real_teacher_and_token_reweighting": rlsd_contract["pass"],
+        "actor_mask_has_action_and_nonaction_tokens": actor_loss_mask_contract["pass"]
+        and rlsd_contract["pass"]
+        and all(0 < item["terminal_rlsd/action_token_ratio"] < 1 for item in rlsd_contract["per_rank"]),
+        "nonaction_tokens_excluded_from_actor_loss": actor_loss_mask_contract["pass"]
+        and bool(diagnostics)
+        and all(item.get("action_span_ownership_pass") is True for item in diagnostics)
+        and rlsd_contract["pass"],
+        "four_policy_ranks_one_optimizer_step_each": len(rank_summaries) == 4
+        and {int(item.get("rank", -1)) for item in rank_summaries} == set(range(4))
+        and all(
+            item.get("run_id") == SMOKE_RUN_ID
+            and item.get("execution_commit") == task86["execution_commit"]
+            and item.get("attempts") == item.get("completed") == item.get("policy_update_steps") == 1
+            and item.get("training_microbatches") == budget["expected_gradient_accumulation_steps"]
+            and item.get("teacher_forward_calls") == budget["expected_gradient_accumulation_steps"]
+            for item in rank_summaries
+        ),
+        "optimizer_start_complete_event_pairs": len(optimizer_events) == 8
+        and optimizer_event_contract["pass"],
+        "gpu_use_observed_during_run": gpu_use_observed,
+        "checkpoint_or_export_exists": bool(checkpoint_files or files_export),
+    }
+    qualified = all(checks.values())
+    return {
+        "schema": "TASK159_P2_C_SMOKE_RESULT_V1",
+        "status": "SUCCESS" if qualified else "FAILED",
+        "run_id": SMOKE_RUN_ID,
+        "execution_commit": task86["execution_commit"],
+        "resolved_config_sha256": config_sha256,
+        "model_identity": task86["model_identity"],
+        "model_provenance": "M2_POSTHOC_CANDIDATE; not a standard completed SFT run",
+        "seed": 17,
+        "task_ids": expected_task_ids,
+        "rollout_count": rollout_count,
+        "student_generation_requests": student_generation_requests,
+        "critic_requested_trajectories": critic_requested,
+        "critic_returned_trajectories": critic_returned,
+        "critic_valid_trajectory_records": critic_records,
+        "critic_score_count": len(all_critic_scores),
+        "critic_event_count": len(critic_events),
+        "critic_event_pairing_pass": critic_contract["pass"],
+        "rollout_counts_by_task": rollout_counts_by_task,
+        "raw_sampled_action_token_turns_verified": sampled_token_audit["verified_turn_count"],
+        "actor_loss_mask_contract": actor_loss_mask_contract,
+        "turn_credit_contract": turn_credit_contract,
+        "rlsd_rank_metrics": rlsd_contract["per_rank"],
+        "gpu_samples": gpu_samples,
+        "gpu_use_observed_during_run": gpu_use_observed,
+        "episode_rewards": rewards,
+        "hindsight_diagnostics": diagnostics,
+        "rlsd": {
+            "per_rank_activation_metrics": rlsd_contract["per_rank"],
+            "teacher_forward_microbatches_expected": sum(
+                int(item.get("training_microbatches", 0)) for item in rank_summaries
+            ),
+            "teacher_forward_calls_observed_by_no_grad_model_hook": sum(
+                int(item.get("teacher_forward_calls", 0)) for item in rank_summaries
+            ),
+            "teacher_forward_contract": (
+                "Task158 worker performs one no-grad Teacher forward per training microbatch; "
+                "positive measured teacher_forward_time is required for every policy rank"
+            ),
+        },
+        "optimizer_rank_summaries": rank_summaries,
+        "optimizer_event_count": len(optimizer_events),
+        "optimizer_event_contract": optimizer_event_contract,
+        "trainer_returncode": returncode,
+        "timed_out": timed_out,
+        "checkpoint_files": [path.relative_to(checkpoint_root).as_posix() for path in checkpoint_files],
+        "export_files": [path.relative_to(export_root).as_posix() for path in files_export],
+        "checks": checks,
+        "one_shot_consumed": True,
+        "model_loaded": bool(checks["raw_sampled_token_ids_bound_to_actor_action_spans"] and rollout_count > 0),
+        "gpu_used": gpu_use_observed,
+        "formal_evaluation": False,
+    }
+
+
+def main() -> int:
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    os.umask(0o077)
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--preflight-only", action="store_true")
+    group.add_argument("--run-once", action="store_true")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--expected-commit", required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit):
+        raise SystemExit("expected commit must be a full lowercase SHA")
+    if args.preflight_only:
+        result = preflight(config_path=args.config, manifest_path=args.manifest, expected_commit=args.expected_commit)
+        print(json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2))
+        return 0
+    result = _run_once(args.config, args.manifest, args.expected_commit)
+    return 0 if result["status"] == "SUCCESS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

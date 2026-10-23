@@ -107,6 +107,7 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
             rollout_seed = None
             rollout_slot = None
             rollout_sampling_seeds: list[int] = []
+            sampled_action_token_ids: list[list[int]] = []
             if self.task86_config:
                 from terminal_rlsd.task86_wiring import (
                     TASK86_ENV_ID,
@@ -207,6 +208,16 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                     engine_output = await self.inference_engine_client.generate(engine_input)
                     generated_action = engine_output["responses"][0]
                     stop_reason = engine_output["stop_reasons"][0]
+                    if self.task86_config:
+                        response_token_ids = engine_output.get("response_token_ids")
+                        if not isinstance(response_token_ids, list) or len(response_token_ids) != 1:
+                            raise RuntimeError("Task86 VLLM call did not return one original sampled-token sequence")
+                        sampled = response_token_ids[0]
+                        if not isinstance(sampled, list) or not sampled:
+                            raise RuntimeError("Task86 VLLM call returned empty original sampled-token IDs")
+                        if any(isinstance(value, bool) or not isinstance(value, int) for value in sampled):
+                            raise TypeError("Task86 original sampled-token IDs must be integers")
+                        sampled_action_token_ids.append(list(sampled))
                     if self.env_executor is not None:
                         loop = asyncio.get_running_loop()
                         env_step_output = await loop.run_in_executor(self.env_executor, env.step, generated_action)
@@ -241,7 +252,28 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
             finally:
                 env.close()
             prompt_ids = _ids(input_ids[:initial_prompt_length])
-            if self.custom_chat_template and self.use_conversation_multi_turn:
+            max_response_tokens = (
+                max_tokens + max_input_length - initial_prompt_length if self.max_turns > 1 else max_tokens
+            )
+            if self.task86_config:
+                from terminal_rlsd.task159_smoke import encode_task86_action_response
+                from terminal_rlsd.task159_smoke import token_ids_sha256
+
+                response_ids, loss_mask = encode_task86_action_response(
+                    self.tokenizer,
+                    chat_history[len(prompt) :],
+                    custom_chat_template=self.custom_chat_template,
+                    use_conversation_multi_turn=self.use_conversation_multi_turn,
+                    actual_response_ids=_ids(input_ids[initial_prompt_length:]),
+                    sampled_action_token_ids=sampled_action_token_ids,
+                    expected_action_message_count=len(turn_records),
+                    max_response_tokens=max_response_tokens,
+                )
+                if len(sampled_action_token_ids) != len(turn_records):
+                    raise RuntimeError("Task86 sampled token sequence count differs from executed environment actions")
+                sampled_action_token_id_sha256 = [token_ids_sha256(values) for values in sampled_action_token_ids]
+                sampled_action_token_counts = [len(values) for values in sampled_action_token_ids]
+            elif self.custom_chat_template and self.use_conversation_multi_turn:
                 response_encodings = self.tokenizer.apply_chat_template(
                     chat_history[len(prompt) :],
                     chat_template=self.custom_chat_template,
@@ -255,14 +287,10 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
             else:
                 response_ids = _ids(input_ids[initial_prompt_length:])
                 loss_mask = [1] * len(response_ids)
-
-            max_response_tokens = (
-                max_tokens + max_input_length - initial_prompt_length if self.max_turns > 1 else max_tokens
-            )
-            if len(response_ids) > max_response_tokens:
-                stop_reason = "length"
-            response_ids = response_ids[:max_response_tokens]
-            loss_mask = loss_mask[:max_response_tokens]
+                if len(response_ids) > max_response_tokens:
+                    stop_reason = "length"
+                response_ids = response_ids[:max_response_tokens]
+                loss_mask = loss_mask[:max_response_tokens]
             if not turn_records:
                 raise RuntimeError("real rollout produced no environment turns")
 
@@ -284,6 +312,10 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 "response_ids": response_ids,
                 "loss_mask": loss_mask,
                 "turns": turn_records,
+                "sampled_action_token_id_sha256": (
+                    sampled_action_token_id_sha256 if self.task86_config else None
+                ),
+                "sampled_action_token_counts": sampled_action_token_counts if self.task86_config else None,
                 "stop_reason": stop_reason,
                 "critic_raw": None,
                 "critic_records": None,
@@ -474,6 +506,8 @@ class TurnCreditTrainerMixin:
                         "critic_fallback_reason": row.get("critic_fallback_reason"),
                         "critic_scores": [turn.get("critic_score") for turn in row["turns"]],
                         "hierarchical_token_sign_source": "A_turn" if condition == "hierarchical" else None,
+                        "sampled_action_token_id_sha256": row.get("sampled_action_token_id_sha256"),
+                        "sampled_action_token_counts": row.get("sampled_action_token_counts"),
                     },
                 )
             )
@@ -591,8 +625,37 @@ class TurnCreditTrainerMixin:
                 "action_span_ownership_pass": action_only_count == sum(len(record.turns) for record in records),
                 "changed_action_token_fraction": changed_count / max(1, total_action_tokens),
                 "all_advantages_zero": all(abs(value) < 1e-8 for value in episode_advantages),
+                "turn_credit_records": [
+                    {
+                        "task_id": record.task_id,
+                        "rollout_id": record.rollout_id,
+                        "turn_index": turn.turn_index,
+                        "episode_advantage": float(record.trajectory_advantage),
+                        "turn_advantage": float(turn_advantages[(record.rollout_id, turn.turn_index)]),
+                        "critic_score": (
+                            record.metadata.get("critic_scores", [])[turn.turn_index]
+                            if turn.turn_index < len(record.metadata.get("critic_scores", []))
+                            else None
+                        ),
+                        "action_token_count": int(turn.action_end - turn.action_start),
+                    }
+                    for record in records
+                    for turn in record.turns
+                ],
             }
         )
+        if self.cfg.get("task86") is not None and not diagnostics["action_span_ownership_pass"]:
+            raise RuntimeError("Task86 Action Loss Mask does not assign exactly one assistant span per environment turn")
+        task86_cfg = self.cfg.get("task86")
+        if task86_cfg is not None and task86_cfg.get("smoke_budget") is not None:
+            from terminal_rlsd.task159_smoke import validate_hindsight_update_signal
+
+            smoke_signal = validate_hindsight_update_signal(
+                metadata,
+                diagnostics,
+                expected_rollouts=int(task86_cfg["smoke_budget"]["expected_rollouts_per_arm"]),
+            )
+            diagnostics["task159_p2_hindsight_signal_status"] = smoke_signal["status"]
         self.all_metrics.update({f"turn_credit/{key}": value for key, value in diagnostics.items() if isinstance(value, (int, float, bool))})
         return data, records, diagnostics
 
@@ -782,6 +845,23 @@ def build_experiment_classes():
                     critic_cfg, critic_pg, self.tokenizer
                 )
                 critic_client = InferenceEngineClient(critic_engines)
+                smoke_budget = self.cfg.task86.get("smoke_budget") if self.cfg.get("task86") is not None else None
+                critic_event_path = None
+                if smoke_budget is not None:
+                    critic_event_path = (
+                        Path(str(self.cfg.trainer.turn_credit.provenance_path)).parent
+                        / "critic_events.jsonl"
+                    )
+
+                def write_critic_event(payload: Mapping[str, Any]) -> None:
+                    if critic_event_path is None:
+                        return
+                    critic_event_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    with critic_event_path.open("a", encoding="utf-8") as event_file:
+                        event_file.write(json.dumps(dict(payload), sort_keys=True) + "\n")
+                        event_file.flush()
+                        os.fsync(event_file.fileno())
+
                 rows_by_turn_count: dict[int, list[dict[str, Any]]] = defaultdict(list)
                 for row in rows:
                     rows_by_turn_count[len(row["turns"])].append(row)
@@ -809,9 +889,48 @@ def build_experiment_classes():
                             "guided_decoding": GuidedDecodingParams(json=_critic_schema(turn_count)),
                         },
                     )
-                    critic_output = await critic_client.generate(critic_input)
+                    request_ids = [f"critic-{row['rollout_id']}" for row in grouped_rows]
+                    write_critic_event(
+                        {
+                            "schema": "task159_p2_critic_request_v1",
+                            "run_id": str(smoke_budget["run_id"]) if smoke_budget is not None else None,
+                            "execution_commit": str(self.cfg.task86.execution_commit) if smoke_budget is not None else None,
+                            "status": "STARTED",
+                            "turn_count": int(turn_count),
+                            "requested_trajectory_count": len(grouped_rows),
+                            "trajectory_ids": request_ids,
+                        }
+                    )
+                    try:
+                        critic_output = await critic_client.generate(critic_input)
+                    except Exception as exc:
+                        write_critic_event(
+                            {
+                                "schema": "task159_p2_critic_request_v1",
+                                "run_id": str(smoke_budget["run_id"]) if smoke_budget is not None else None,
+                                "execution_commit": str(self.cfg.task86.execution_commit) if smoke_budget is not None else None,
+                                "status": "FAILED",
+                                "turn_count": int(turn_count),
+                                "requested_trajectory_count": len(grouped_rows),
+                                "trajectory_ids": request_ids,
+                                "error_type": type(exc).__name__,
+                            }
+                        )
+                        raise
                     if len(critic_output.get("responses", [])) != len(grouped_rows):
                         raise RuntimeError("Critic response count differs from the requested rollout count")
+                    write_critic_event(
+                        {
+                            "schema": "task159_p2_critic_request_v1",
+                            "run_id": str(smoke_budget["run_id"]) if smoke_budget is not None else None,
+                            "execution_commit": str(self.cfg.task86.execution_commit) if smoke_budget is not None else None,
+                            "status": "COMPLETED",
+                            "turn_count": int(turn_count),
+                            "requested_trajectory_count": len(grouped_rows),
+                            "returned_trajectory_count": len(critic_output["responses"]),
+                            "trajectory_ids": request_ids,
+                        }
+                    )
                     for row, response in zip(grouped_rows, critic_output["responses"]):
                         raw = str(response).strip()
                         row["critic_raw"] = raw
@@ -904,6 +1023,140 @@ def build_experiment_classes():
                         results = await asyncio.gather(*tasks)
                         self._model_update_group = results[-1]
                     torch.distributed.barrier()
+
+                def _task159_p2_budget(self):
+                    task86_config = self.cfg.get("task86")
+                    if task86_config is None:
+                        return None
+                    return task86_config.get("smoke_budget")
+
+                def _task159_p2_optimizer_step_guard(self):
+                    budget = self._task159_p2_budget()
+                    if budget is None:
+                        return None
+                    existing = getattr(self, "_task159_p2_optimizer_guard_state", None)
+                    if existing is not None:
+                        return existing
+
+                    from terminal_rlsd.task159_smoke import ExactOptimizerStepGuard
+
+                    import torch
+
+                    rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
+                    event_root = Path(str(self.cfg.trainer.terminal_rlsd.evidence_dir)) / "optimizer_step_events"
+                    event_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+                    original = self.strategy.optimizer_step
+                    maximum = int(budget["max_optimizer_steps_per_policy_rank"])
+                    state = {
+                        "rank": int(rank),
+                        "event_root": event_root,
+                        "training_microbatches": 0,
+                        "teacher_no_grad_forwards": 0,
+                    }
+                    run_id = str(budget["run_id"])
+                    execution_commit = str(self.cfg.task86.execution_commit)
+
+                    def write_event(attempt: int, status: str, *, error_type: str | None = None) -> None:
+                        destination = event_root / f"rank_{rank:02d}_attempt_{attempt:02d}_{status.lower()}.json"
+                        payload = {
+                            "schema": "task159_p2_optimizer_step_event_v1",
+                            "run_id": run_id,
+                            "execution_commit": execution_commit,
+                            "rank": int(rank),
+                            "attempt": attempt,
+                            "status": status,
+                            "error_type": error_type,
+                        }
+                        with destination.open("x", encoding="utf-8") as handle:
+                            json.dump(payload, handle, sort_keys=True)
+                            handle.write("\n")
+                            handle.flush()
+                            os.fsync(handle.fileno())
+
+                    guard = ExactOptimizerStepGuard(
+                        original,
+                        max_steps=maximum,
+                        on_event=lambda attempt, status, error_type=None: write_event(
+                            attempt, status, error_type=error_type
+                        ),
+                    )
+                    self.strategy.optimizer_step = guard
+                    self._task159_p2_optimizer_guard_state = state
+                    self._task159_p2_optimizer_guard = guard
+                    return state
+
+                def training_step(self, experience, global_step, local_step, accumulation_steps):
+                    if self._task159_p2_budget() is not None:
+                        state = self._task159_p2_optimizer_step_guard()
+                        state["training_microbatches"] += 1
+                        register_hook = getattr(self.model, "register_forward_pre_hook", None)
+                        if not callable(register_hook):
+                            raise RuntimeError("Task159-P2 cannot instrument the actual policy model forward")
+
+                        def count_no_grad_model_forward(_module, _inputs):
+                            import torch
+
+                            if not torch.is_grad_enabled():
+                                state["teacher_no_grad_forwards"] += 1
+
+                        hook = register_hook(count_no_grad_model_forward)
+                        try:
+                            return super().training_step(experience, global_step, local_step, accumulation_steps)
+                        finally:
+                            hook.remove()
+                    return super().training_step(experience, global_step, local_step, accumulation_steps)
+
+                def ppo_train(self, train_data):
+                    output = super().ppo_train(train_data)
+                    budget = self._task159_p2_budget()
+                    if budget is None:
+                        return output
+                    state = getattr(self, "_task159_p2_optimizer_guard_state", None)
+                    guard = getattr(self, "_task159_p2_optimizer_guard", None)
+                    expected = int(budget["max_optimizer_steps_per_policy_rank"])
+                    expected_microbatches = int(budget["expected_gradient_accumulation_steps"])
+                    if (
+                        state is None
+                        or guard is None
+                        or guard.attempts != expected
+                        or guard.completed != expected
+                        or state["training_microbatches"] != expected_microbatches
+                        or state["teacher_no_grad_forwards"] != expected_microbatches
+                    ):
+                        raise RuntimeError(
+                            "Task159-P2 policy worker did not complete the frozen microbatch, no-grad Teacher, and optimizer-step budget"
+                        )
+                    train_status = (output.metadata or {}).get("train_status", {})
+                    observed_updates = train_status.get("policy_update_steps")
+                    if observed_updates is None or abs(float(observed_updates) - 1.0) > 1e-8:
+                        raise RuntimeError(
+                            f"Task159-P2 SkyRL policy_update_steps is not exactly one: {observed_updates}"
+                        )
+                    from terminal_rlsd.task159_smoke import validate_rlsd_update_signal
+
+                    activation_metrics = validate_rlsd_update_signal(train_status)
+                    rank_receipt = state["event_root"] / f"rank_{state['rank']:02d}_summary.json"
+                    with rank_receipt.open("x", encoding="utf-8") as handle:
+                        json.dump(
+                            {
+                                "schema": "task159_p2_optimizer_rank_summary_v1",
+                                "run_id": str(budget["run_id"]),
+                                "execution_commit": str(self.cfg.task86.execution_commit),
+                                "rank": int(state["rank"]),
+                                "attempts": int(guard.attempts),
+                                "completed": int(guard.completed),
+                                "training_microbatches": int(state["training_microbatches"]),
+                                "teacher_forward_calls": int(state["teacher_no_grad_forwards"]),
+                                "policy_update_steps": float(observed_updates),
+                                "rlsd_activation_metrics": activation_metrics,
+                            },
+                            handle,
+                            sort_keys=True,
+                        )
+                        handle.write("\n")
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    return output
 
             TurnCreditPolicyWorkerRemote = ray.remote(num_gpus=1)(TurnCreditPolicyWorker)
 
@@ -1018,7 +1271,7 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
     # available through the active Python interpreter's normal path entries.
     remaining = [entry for entry in sys.path if entry and Path(entry).resolve() not in roots]
     sys.path[:] = [*map(str, roots), *remaining]
-    return {
+    worker_env = {
         "PYTHONPATH": pythonpath,
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "PYTHONUNBUFFERED": "1",
@@ -1026,6 +1279,55 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
         "TRANSFORMERS_OFFLINE": "1",
         "HF_HUB_OFFLINE": "1",
     }
+
+    smoke_runtime = task86_cfg.get("smoke_runtime")
+    smoke_budget = task86_cfg.get("smoke_budget")
+    if smoke_runtime is not None or smoke_budget is not None:
+        if not isinstance(smoke_runtime, Mapping) or not isinstance(smoke_budget, Mapping):
+            raise ValueError("Task159-P2 requires both smoke_runtime and smoke_budget mappings")
+        from terminal_rlsd.task159_smoke import (
+            SMOKE_RUN_ID,
+            audit_private_runtime_directory,
+            build_task86_smoke_worker_env,
+            validate_short_ipc_plan,
+        )
+
+        if smoke_runtime.get("run_id") != SMOKE_RUN_ID or smoke_budget.get("run_id") != SMOKE_RUN_ID:
+            raise ValueError("Task159-P2 runtime and budget run IDs do not match the frozen identity")
+        run_root = Path(str(smoke_runtime["run_root"]))
+        ipc_parent = Path(str(smoke_runtime["ipc_parent"]))
+        tmp_parent = Path(str(smoke_runtime["tmp_parent"]))
+        helper_root = Path(str(smoke_runtime["apptainer_helper_root"]))
+        for path in (run_root, ipc_parent, tmp_parent):
+            audit_private_runtime_directory(path)
+        ipc_audit = validate_short_ipc_plan(ipc_parent)
+        if str(smoke_runtime.get("ray_temp_dir")) != ipc_audit["ray_temp_dir"]:
+            raise RuntimeError("Task159-P2 configured Ray _temp_dir differs from the short IPC contract")
+        for relative in ("bin/apptainer", "utils/bin", "utils/sbin", "utils/lib"):
+            candidate = helper_root / relative
+            if not candidate.exists() or candidate.is_symlink():
+                raise FileNotFoundError(f"Task159-P2 frozen Apptainer helper component is missing: {candidate}")
+        apptainer_binary = helper_root / "bin/apptainer"
+        if not apptainer_binary.is_file() or not os.access(apptainer_binary, os.X_OK):
+            raise PermissionError("Task159-P2 Apptainer helper is not executable")
+        runtime_env = build_task86_smoke_worker_env(
+            base_env=os.environ,
+            pythonpath_roots=roots,
+            helper_root=helper_root,
+            ipc_parent=ipc_parent,
+            tmp_parent=tmp_parent,
+            run_root=run_root,
+            gpu_ids=smoke_runtime.get("gpu_ids", tuple(range(8))),
+        )
+        os.environ.update(runtime_env)
+        # The eight-device mask belongs only to the driver. Ray assigns a
+        # narrower CUDA_VISIBLE_DEVICES mask to each GPU actor; forwarding the
+        # complete mask through runtime_env would defeat that allocation.
+        driver_cuda_visible_devices = ",".join(str(value) for value in smoke_runtime.get("gpu_ids", range(8)))
+        os.environ["CUDA_VISIBLE_DEVICES"] = driver_cuda_visible_devices
+        worker_env.update(runtime_env)
+
+    return worker_env
 
 
 def _bind_ray_init_to_task86(ray_module, worker_env: Mapping[str, str]) -> None:
@@ -1035,15 +1337,25 @@ def _bind_ray_init_to_task86(ray_module, worker_env: Mapping[str, str]) -> None:
 
     current = ray_module.init
     if getattr(current, "__task159_bound__", False):
+        if getattr(current, "__task159_worker_env__", None) != dict(worker_env):
+            raise RuntimeError("Task159 ray.init was already bound to a different worker environment")
         return
 
     def bound_init(*args, **kwargs):
         kwargs = dict(kwargs)
         kwargs["runtime_env"] = bind_task86_ray_runtime_env(kwargs.get("runtime_env"), worker_env)
+        ipc_parent = worker_env.get("RAY_TMPDIR")
+        if ipc_parent:
+            expected_temp = str(Path(ipc_parent) / "ray")
+            existing_temp = kwargs.get("_temp_dir")
+            if existing_temp is not None and os.fspath(existing_temp) != expected_temp:
+                raise RuntimeError("SkyRL Ray _temp_dir conflicts with the Task159-P2 short IPC root")
+            kwargs["_temp_dir"] = expected_temp
         return current(*args, **kwargs)
 
     bound_init.__task159_bound__ = True
     bound_init.__task159_original__ = current
+    bound_init.__task159_worker_env__ = dict(worker_env)
     ray_module.init = bound_init
 
 
@@ -1092,7 +1404,6 @@ def main() -> None:
     args = parser.parse_args()
 
     import hydra
-    import ray
     from omegaconf import OmegaConf
     os.environ.setdefault("VLLM_USE_V1", "1")
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
@@ -1114,10 +1425,15 @@ def main() -> None:
     task86_cfg = cfg.get("task86")
     worker_env = None
     if task86_cfg is not None:
-        from terminal_rlsd.task86_wiring import TASK86_ENV_ID
-
         task86_plain = OmegaConf.to_container(task86_cfg, resolve=True)
         worker_env = _configure_task86_process(task86_plain)
+
+    # Ray imports native runtime modules and reads IPC-related environment
+    # variables during initialization, so Task159-P2 must configure its short
+    # private roots before importing Ray itself.
+    import ray
+
+    if worker_env is not None:
         _bind_ray_init_to_task86(ray, worker_env)
 
     from skyrl_train.utils import initialize_ray, validate_cfg
@@ -1141,6 +1457,12 @@ def main() -> None:
 
             register_task86_environment(registry=registry, register=register)
             _install_task86_model_template_override(OmegaConf.to_container(configured_task86, resolve=True))
+            if configured_task86.get("smoke_budget") is not None:
+                from terminal_rlsd.task159_vllm_capture import install_task159_vllm_token_capture
+
+                token_capture = install_task159_vllm_token_capture()
+                if token_capture.get("status") != "TASK159_P2_RAW_TOKEN_CAPTURE_INSTALLED":
+                    raise RuntimeError("Task159-P2 failed to install original sampled-token capture")
         exp_cls = build_experiment_classes()
         exp = exp_cls(cfg)
         try:

@@ -1,0 +1,534 @@
+from __future__ import annotations
+
+import copy
+import asyncio
+import json
+from pathlib import Path
+
+import pytest
+
+from terminal_rlsd.task159_smoke import (
+    ExactOptimizerStepGuard,
+    SMOKE_RUN_ID,
+    TASK86_FIRST_UPDATE_TASK_IDS,
+    build_task86_smoke_worker_env,
+    encode_task86_action_response,
+    validate_hindsight_update_signal,
+    validate_short_ipc_plan,
+    validate_single_update_budget,
+    token_ids_sha256,
+)
+
+
+class FakeTokenizer:
+    def __init__(self, ids: list[int], mask: list[int]):
+        self.ids = ids
+        self.mask = mask
+
+    def apply_chat_template(self, messages, **kwargs):
+        assert kwargs["return_assistant_tokens_mask"] is True
+        return {"input_ids": self.ids, "assistant_masks": self.mask}
+
+
+def _messages():
+    return [
+        {"role": "assistant", "content": "<action>one</action>"},
+        {"role": "user", "content": "observation one"},
+        {"role": "assistant", "content": "<action>two</action>"},
+    ]
+
+
+def test_task86_mask_is_aligned_to_exact_response_suffix():
+    messages = _messages()
+    ids = [10, 11, 12, 20, 21, 22, 23]
+    mask = [1, 1, 0, 0, 1, 1, 0]
+    actual_ids, actual_mask = encode_task86_action_response(
+        FakeTokenizer(ids, mask),
+        messages,
+        custom_chat_template="{% generation %}assistant-only{% endgeneration %}",
+        use_conversation_multi_turn=True,
+        actual_response_ids=ids,
+        sampled_action_token_ids=[[10, 11], [21, 22]],
+        expected_action_message_count=2,
+        max_response_tokens=6,
+    )
+    assert actual_ids == ids[:6]
+    assert actual_mask == mask[:6]
+    assert actual_mask == [1, 1, 0, 0, 1, 1]
+
+
+@pytest.mark.parametrize(
+    "kwargs, tokenizer, messages, match",
+    [
+        ({"custom_chat_template": "plain template"}, FakeTokenizer([1, 2, 3], [1, 0, 1]), _messages(), "generation-aware"),
+        ({"use_conversation_multi_turn": False}, FakeTokenizer([1, 2, 3], [1, 0, 1]), _messages(), "multi-turn"),
+        ({}, FakeTokenizer([1, 2, 3], [0, 0, 0]), _messages(), "all-zero"),
+        ({}, FakeTokenizer([1, 2, 3], [1, 0]), _messages(), "mask length"),
+        ({}, FakeTokenizer([1, 2, 3], [1, 1, 0]), _messages(), "spans"),
+    ],
+)
+def test_task86_mask_contract_rejects_unproven_alignment(kwargs, tokenizer, messages, match):
+    params = {
+        "custom_chat_template": "{% generation %}x{% endgeneration %}",
+        "use_conversation_multi_turn": True,
+        **kwargs,
+    }
+    with pytest.raises(ValueError, match=match):
+        encode_task86_action_response(
+            tokenizer,
+            messages,
+            actual_response_ids=[1, 2, 3],
+            sampled_action_token_ids=[[1], [3]],
+            expected_action_message_count=2,
+            max_response_tokens=16,
+            **params,
+        )
+
+
+def test_task86_mask_contract_rejects_response_id_drift_and_truncation_to_zero():
+    with pytest.raises(ValueError, match="actual generation suffix"):
+        encode_task86_action_response(
+            FakeTokenizer([1, 2, 3], [1, 0, 1]),
+            _messages(),
+            custom_chat_template="{% generation %}x{% endgeneration %}",
+            use_conversation_multi_turn=True,
+            actual_response_ids=[1, 2, 4],
+            sampled_action_token_ids=[[1], [3]],
+            expected_action_message_count=2,
+            max_response_tokens=16,
+        )
+    with pytest.raises(ValueError, match="truncation would alter the sampled"):
+        encode_task86_action_response(
+            FakeTokenizer([1, 2, 3, 4], [1, 1, 0, 1]),
+            _messages(),
+            custom_chat_template="{% generation %}x{% endgeneration %}",
+            use_conversation_multi_turn=True,
+            actual_response_ids=[1, 2, 3, 4],
+            sampled_action_token_ids=[[1, 2], [4]],
+            expected_action_message_count=2,
+            max_response_tokens=2,
+        )
+
+
+def test_task86_mask_rejects_retokenized_span_that_differs_from_sampled_vllm_ids():
+    with pytest.raises(ValueError, match="original sampled vLLM token IDs"):
+        encode_task86_action_response(
+            FakeTokenizer([10, 11, 12, 20, 21, 22, 23], [1, 1, 0, 0, 1, 1, 0]),
+            _messages(),
+            custom_chat_template="{% generation %}assistant-only{% endgeneration %}",
+            use_conversation_multi_turn=True,
+            actual_response_ids=[10, 11, 12, 20, 21, 22, 23],
+            sampled_action_token_ids=[[10, 99], [21, 22]],
+            expected_action_message_count=2,
+            max_response_tokens=16,
+        )
+
+
+def test_token_ids_hash_binds_order_and_rejects_coercible_values():
+    assert token_ids_sha256([4, 8, 15]) != token_ids_sha256([4, 15, 8])
+    with pytest.raises(TypeError):
+        token_ids_sha256([True])
+
+
+def test_task159_vllm_capture_preserves_original_completion_token_ids():
+    from types import SimpleNamespace
+
+    from terminal_rlsd.task159_vllm_capture import _postprocess_outputs_with_token_ids, validate_captured_output
+
+    outputs = [
+        SimpleNamespace(
+            outputs=[SimpleNamespace(text="<command>pwd</command>", finish_reason="stop", token_ids=[11, 12, 13])]
+        ),
+        SimpleNamespace(
+            outputs=[SimpleNamespace(text="<command>ls</command>", finish_reason="length", token_ids=[21, 22])]
+        ),
+    ]
+    captured = _postprocess_outputs_with_token_ids(None, outputs)
+    assert captured["response_token_ids"] == [[11, 12, 13], [21, 22]]
+    assert validate_captured_output(captured) == {
+        "status": "RAW_VLLM_TOKEN_OUTPUT_CONTRACT_PASS",
+        "response_count": 2,
+    }
+
+
+def test_task159_vllm_capture_rejects_missing_or_coercible_completion_ids():
+    from types import SimpleNamespace
+
+    from terminal_rlsd.task159_vllm_capture import _postprocess_outputs_with_token_ids, validate_captured_output
+
+    missing = [SimpleNamespace(outputs=[SimpleNamespace(text="x", finish_reason="stop")])]
+    with pytest.raises(RuntimeError, match="omitted original sampled token IDs"):
+        _postprocess_outputs_with_token_ids(None, missing)
+
+    boolean_id = [SimpleNamespace(outputs=[SimpleNamespace(text="x", finish_reason="stop", token_ids=[True])])]
+    with pytest.raises(TypeError, match="integer values"):
+        _postprocess_outputs_with_token_ids(None, boolean_id)
+
+    with pytest.raises(ValueError, match="equal lengths"):
+        validate_captured_output({"responses": ["x"], "stop_reasons": [], "response_token_ids": [[1]]})
+
+
+def test_task159_vllm_client_adapter_preserves_one_engine_result():
+    from terminal_rlsd.task159_vllm_capture import _single_engine_generate_with_raw_tokens
+
+    class FakeEngine:
+        async def generate(self, _input_batch):
+            return {"responses": ["action"], "stop_reasons": ["stop"], "response_token_ids": [[42, 43]]}
+
+    class FakeClient:
+        engines = [FakeEngine()]
+
+    result = asyncio.run(
+        _single_engine_generate_with_raw_tokens(
+            FakeClient(),
+            {"prompts": [[1, 2]], "sampling_params": {"temperature": 0.0}},
+        )
+    )
+    assert result["response_token_ids"] == [[42, 43]]
+
+    FakeClient.engines = [FakeEngine(), FakeEngine()]
+    with pytest.raises(RuntimeError, match="exactly one inference engine"):
+        asyncio.run(_single_engine_generate_with_raw_tokens(FakeClient(), {"prompts": [[1]]}))
+
+
+def test_task159_smoke_audit_helpers_bind_critic_and_actual_action_token_identity():
+    from scripts.task159_p2_smoke_runtime import (
+        _actor_loss_mask_audit,
+        _critic_event_contract,
+        _optimizer_step_event_audit,
+        _rlsd_rank_metric_audit,
+        _sampled_action_token_binding,
+        _turn_credit_audit,
+    )
+
+    rollout_ids = [f"rollout-{index:02d}" for index in range(16)]
+    started = {
+        "schema": "task159_p2_critic_request_v1",
+        "run_id": SMOKE_RUN_ID,
+        "execution_commit": "a" * 40,
+        "status": "STARTED",
+        "requested_trajectory_count": 16,
+        "trajectory_ids": [f"critic-{value}" for value in rollout_ids],
+    }
+    completed = {
+        **started,
+        "status": "COMPLETED",
+        "returned_trajectory_count": 16,
+    }
+    assert _critic_event_contract(
+        [started, completed],
+        run_id=SMOKE_RUN_ID,
+        execution_commit="a" * 40,
+        expected_trajectory_ids=rollout_ids,
+    )["pass"] is True
+    assert _critic_event_contract(
+        [started, {**completed, "execution_commit": "b" * 40}],
+        run_id=SMOKE_RUN_ID,
+        execution_commit="a" * 40,
+        expected_trajectory_ids=rollout_ids,
+    )["pass"] is False
+
+    action_ids = [7, 8, 9]
+    row = {
+        "metadata": {
+            "sampled_action_token_id_sha256": [token_ids_sha256(action_ids)],
+            "sampled_action_token_counts": [len(action_ids)],
+        },
+        "turns": [{"action_token_ids": action_ids}],
+    }
+    assert _sampled_action_token_binding([row]) == {"pass": True, "verified_turn_count": 1}
+    changed = copy.deepcopy(row)
+    changed["turns"][0]["action_token_ids"][1] = 99
+    assert _sampled_action_token_binding([changed])["pass"] is False
+
+    turn_row = {
+        "rollout_id": "rollout-a",
+        "turns": [{"turn_index": 0, "action_token_ids": action_ids}],
+    }
+    turn_diagnostics = [
+        {
+            "turn_credit_records": [
+                {
+                    "rollout_id": "rollout-a",
+                    "turn_index": 0,
+                    "action_token_count": len(action_ids),
+                    "episode_advantage": 0.5,
+                    "turn_advantage": 0.75,
+                    "critic_score": 0.8,
+                }
+            ]
+        }
+    ]
+    assert _turn_credit_audit([turn_row], turn_diagnostics)["pass"] is True
+    assert _turn_credit_audit([turn_row], [])["pass"] is False
+
+    mask_row = {
+        "response_token_ids": [1, 2, 3, 4, 5, 6, 7],
+        "loss_mask": [0, 1, 1, 0, 0, 1, 0],
+        "turns": [
+            {"action_start": 1, "action_end": 3},
+            {"action_start": 5, "action_end": 6},
+        ],
+    }
+    assert _actor_loss_mask_audit([mask_row])["pass"] is True
+    observation_in_loss = copy.deepcopy(mask_row)
+    observation_in_loss["loss_mask"][3] = 1
+    assert _actor_loss_mask_audit([observation_in_loss])["pass"] is False
+    missing_action_mask = copy.deepcopy(mask_row)
+    missing_action_mask["loss_mask"][2] = 0
+    assert _actor_loss_mask_audit([missing_action_mask])["pass"] is False
+    all_action_mask = {
+        "response_token_ids": [1, 2],
+        "loss_mask": [1, 1],
+        "turns": [{"action_start": 0, "action_end": 2}],
+    }
+    assert _actor_loss_mask_audit([all_action_mask])["pass"] is False
+
+    metric_values = {
+        "terminal_rlsd/teacher_forward_time": 0.02,
+        "terminal_rlsd/delta_abs_mean": 0.15,
+        "terminal_rlsd/delta_nonzero_ratio": 0.95,
+        "terminal_rlsd/effective_weight_changed_ratio": 0.42,
+        "terminal_rlsd/effective_advantage_changed_ratio": 0.39,
+        "terminal_rlsd/action_token_ratio": 0.13,
+        "policy_update_steps": 1.0,
+    }
+    summaries = [
+        {
+            "run_id": SMOKE_RUN_ID,
+            "execution_commit": "a" * 40,
+            "rank": rank,
+            "rlsd_activation_metrics": metric_values,
+        }
+        for rank in range(4)
+    ]
+    assert _rlsd_rank_metric_audit(summaries, run_id=SMOKE_RUN_ID, execution_commit="a" * 40)["pass"] is True
+    duplicate_rank = copy.deepcopy(summaries)
+    duplicate_rank[3]["rank"] = 2
+    assert _rlsd_rank_metric_audit(duplicate_rank, run_id=SMOKE_RUN_ID, execution_commit="a" * 40)["pass"] is False
+    zero_signal = copy.deepcopy(summaries)
+    zero_signal[0]["rlsd_activation_metrics"]["terminal_rlsd/effective_advantage_changed_ratio"] = 0.0
+    assert _rlsd_rank_metric_audit(zero_signal, run_id=SMOKE_RUN_ID, execution_commit="a" * 40)["pass"] is False
+
+    optimizer_events = [
+        {
+            "schema": "task159_p2_optimizer_step_event_v1",
+            "run_id": SMOKE_RUN_ID,
+            "execution_commit": "a" * 40,
+            "rank": rank,
+            "attempt": 1,
+            "status": status,
+        }
+        for rank in range(4)
+        for status in ("STARTED", "COMPLETED")
+    ]
+    assert _optimizer_step_event_audit(
+        optimizer_events, run_id=SMOKE_RUN_ID, execution_commit="a" * 40
+    )["pass"] is True
+    duplicate_optimizer_event = copy.deepcopy(optimizer_events)
+    duplicate_optimizer_event[-1]["rank"] = 2
+    assert _optimizer_step_event_audit(
+        duplicate_optimizer_event, run_id=SMOKE_RUN_ID, execution_commit="a" * 40
+    )["pass"] is False
+
+
+def test_short_ipc_path_budget_accepts_short_root_and_rejects_long_root():
+    result = validate_short_ipc_plan("/mnt/data/ywj/t159p2c24/i")
+    assert result["ray_socket_worst_case_bytes"] <= result["max_path_bytes"]
+    assert result["vllm_ipc_worst_case_bytes"] <= result["max_path_bytes"]
+    with pytest.raises(ValueError, match="exceeds"):
+        validate_short_ipc_plan("/mnt/data/ywj/" + "long-component-" * 8)
+
+
+def test_worker_runtime_environment_is_explicit_and_does_not_override_ray_gpu_assignment():
+    env = build_task86_smoke_worker_env(
+        base_env={"PATH": "/usr/local/bin:/usr/bin", "LD_LIBRARY_PATH": "/usr/local/lib"},
+        pythonpath_roots=["/workspace/src", "/frozen/skyrl"],
+        helper_root="/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64",
+        ipc_parent="/mnt/data/ywj/t159p2c24/i",
+        tmp_parent="/mnt/data/ywj/t159p2c24/m",
+        run_root="/mnt/data/ywj/task159_p2_c_smoke_20261024/canary-001",
+    )
+    assert env["RAY_TMPDIR"] == env["VLLM_RPC_BASE_PATH"]
+    assert env["RAY_TMPDIR"] == "/mnt/data/ywj/t159p2c24/i"
+    assert "/utils/lib" in env["LD_LIBRARY_PATH"]
+    assert "CUDA_VISIBLE_DEVICES" not in env
+    with pytest.raises(ValueError, match="APPTAINERENV"):
+        build_task86_smoke_worker_env(
+            base_env={"APPTAINERENV_PATH": "/tmp"},
+            pythonpath_roots=["/workspace/src"],
+            helper_root="/helper",
+            ipc_parent="/mnt/data/ywj/t159p2c24/i",
+            tmp_parent="/mnt/data/ywj/t159p2c24/m",
+            run_root="/run",
+        )
+
+
+def test_runtime_directory_must_be_private_and_owned(tmp_path: Path):
+    from terminal_rlsd.task159_smoke import audit_private_runtime_directory
+
+    target = tmp_path / "private"
+    target.mkdir(mode=0o700)
+    target.chmod(0o700)
+    audit_private_runtime_directory(target)
+    target.chmod(0o755)
+    with pytest.raises(ValueError, match="mode 0700"):
+        audit_private_runtime_directory(target)
+
+
+def _smoke_config():
+    config_path = Path(__file__).parents[1] / "configs/task159_seed17/TASK159_HIERARCHICAL_SEED17_RESOLVED.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    task86 = config["task86"]
+    trainer = config["trainer"]
+    task86.update(
+        {
+            "expected_updates": 1,
+            "expected_rollouts_per_arm": 16,
+            "rollouts_per_prompt": 4,
+            "ordered_task_ids_by_update": {"1": list(TASK86_FIRST_UPDATE_TASK_IDS)},
+            "training_parquet": "/tmp/preclaim/task86-update1.parquet",
+            "smoke_budget": {
+                "schema": "task159_p2_c_hierarchical_update1_v1",
+                "run_id": SMOKE_RUN_ID,
+                "expected_updates": 1,
+                "expected_rollouts_per_arm": 16,
+                "rollouts_per_prompt": 4,
+                "max_optimizer_steps_per_policy_rank": 1,
+                "expected_gradient_accumulation_steps": 8,
+                "critic_max_trajectory_requests": 16,
+                "student_generation_request_upper_bound": 128,
+            },
+            "smoke_runtime": {
+                "run_id": SMOKE_RUN_ID,
+                "gpu_ids": list(range(8)),
+            },
+        }
+    )
+    config["data"]["train_data"] = [task86["training_parquet"]]
+    config["data"]["val_data"] = []
+    trainer["turn_credit"]["condition"] = "hierarchical"
+    trainer["turn_credit"]["max_critic_invalid_ratio"] = 0.0
+    trainer["turn_credit"]["critic_max_trajectory_requests"] = 16
+    trainer["train_batch_size"] = 4
+    trainer["epochs"] = 1
+    trainer["update_epochs_per_batch"] = 1
+    trainer["policy_mini_batch_size"] = 4
+    trainer["micro_train_batch_size_per_gpu"] = 1
+    trainer["seed"] = 17
+    trainer["eval_before_train"] = False
+    trainer["eval_interval"] = -1
+    trainer["terminal_rlsd"]["enabled"] = True
+    trainer["terminal_rlsd"]["oracle_required"] = True
+    config["turn_credit"]["condition"] = "hierarchical"
+    config["turn_credit"]["critic_max_trajectory_requests"] = 16
+    config["generator"]["max_turns"] = 8
+    config["generator"]["n_samples_per_prompt"] = 4
+    task_rows = [
+        {
+            "extra_info": {
+                "schedule_update": 1,
+                "task_id": task_id,
+                "oracle_guideline": f"frozen train-only guide for {task_id}",
+            }
+        }
+        for task_id in TASK86_FIRST_UPDATE_TASK_IDS
+    ]
+    return config, task_rows
+
+
+def test_resolved_smoke_config_proves_exactly_one_optimizer_update():
+    config, rows = _smoke_config()
+    result = validate_single_update_budget(config, rows)
+    assert result["rollouts"] == 16
+    assert result["max_student_generation_requests"] == 128
+    assert result["optimizer_steps_per_rank"] == 1
+    assert result["global_optimizer_updates"] == 1
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda c, r: c["trainer"].update({"epochs": 2}),
+        lambda c, r: c["trainer"].update({"train_batch_size": 8}),
+        lambda c, r: c["trainer"].update({"policy_mini_batch_size": 2}),
+        lambda c, r: c["task86"]["smoke_budget"].update({"expected_updates": 2}),
+        lambda c, r: c["turn_credit"].update({"critic_max_trajectory_requests": 80}),
+        lambda c, r: c["trainer"]["terminal_rlsd"].update({"enabled": False}),
+        lambda c, r: c["data"].update({"val_data": ["/dev40.parquet"]}),
+        lambda c, r: r[0]["extra_info"].update({"task_id": "task_000000_unfrozen"}),
+        lambda c, r: r[0]["extra_info"].update({"oracle_guideline": ""}),
+    ],
+)
+def test_one_update_budget_rejects_changed_schedule_or_method(mutate):
+    config, rows = _smoke_config()
+    config = copy.deepcopy(config)
+    rows = copy.deepcopy(rows)
+    mutate(config, rows)
+    with pytest.raises(ValueError):
+        validate_single_update_budget(config, rows)
+
+
+def _valid_critic_rows():
+    result = []
+    for index in range(16):
+        scores = [0.0, 0.5]
+        result.append(
+            {
+                "critic_valid": True,
+                "critic_records": [
+                    {"turn_index": turn, "credit_score": score, "uncertainty": 0.1}
+                    for turn, score in enumerate(scores)
+                ],
+                "turns": [{}, {}],
+            }
+        )
+    return result
+
+
+def test_hindsight_gate_requires_complete_valid_nontrivial_signal():
+    rows = _valid_critic_rows()
+    diagnostics = {
+        "critic_fallback_count": 0,
+        "critic_invalid_ratio": 0.0,
+        "all_advantages_zero": False,
+        "action_span_ownership_pass": True,
+        "changed_action_token_fraction": 0.25,
+    }
+    assert validate_hindsight_update_signal(rows, diagnostics)["critic_valid_count"] == 16
+    for field, value in (
+        ("critic_fallback_count", 1),
+        ("critic_invalid_ratio", 1 / 16),
+        ("all_advantages_zero", True),
+        ("action_span_ownership_pass", False),
+        ("changed_action_token_fraction", 0.0),
+    ):
+        bad = dict(diagnostics)
+        bad[field] = value
+        with pytest.raises(ValueError):
+            validate_hindsight_update_signal(rows, bad)
+    invalid = _valid_critic_rows()
+    invalid[7]["critic_valid"] = False
+    with pytest.raises(ValueError):
+        validate_hindsight_update_signal(invalid, diagnostics)
+
+
+def test_optimizer_guard_calls_once_and_blocks_second_call_before_side_effect():
+    calls = []
+    events = []
+    guard = ExactOptimizerStepGuard(
+        lambda value: calls.append(value) or value + 1,
+        max_steps=1,
+        on_event=lambda attempt, status, error_type=None: events.append((attempt, status, error_type)),
+    )
+    assert guard(4) == 5
+    with pytest.raises(RuntimeError, match="before optimizer invocation"):
+        guard(8)
+    assert calls == [4]
+    assert guard.attempts == 2
+    assert guard.completed == 1
+    assert events == [
+        (1, "STARTED", None),
+        (1, "COMPLETED", None),
+        (2, "BLOCKED_BEFORE_OPTIMIZER_STEP", None),
+    ]
