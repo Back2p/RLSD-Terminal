@@ -18,6 +18,7 @@ from pathlib import Path
 import ast
 import subprocess
 import sys
+from types import SimpleNamespace
 
 
 PROJECT = Path(os.environ.get("TASK159_PROJECT_ROOT", "/mnt/data/ywj/rlsd_terminal_runtime08/project"))
@@ -148,6 +149,7 @@ def _loss_for_condition(
 
     trainer = object.__new__(trainer_cls)
     trainer.all_metrics = {}
+    trainer.cfg = SimpleNamespace(turn_credit={"max_critic_invalid_ratio": 0.05})
     batch, provenance, turn_metrics = trainer._apply_turn_credit(batch)
     advantages_for_pg = batch["advantages"]
     before_rlsd = advantages_for_pg.detach().clone()
