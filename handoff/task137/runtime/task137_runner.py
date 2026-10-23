@@ -1547,6 +1547,12 @@ def _stage_runtime_bundle(config: dict[str, Any], runtime: Path, tests: Path,
     _copy_file(source_root / config["initial_state"]["path"], runtime / "test_initial_state.py")
     _copy_file(source_root / config["reference"]["path"], reference / "solve.sh",
                int(config["reference"]["mode_octal"], 8))
+    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
+        # These are bind-mount leaf directories. The phase container runs with
+        # all capabilities dropped, so host mode 0700 would make even 0444
+        # inputs unreachable. Keep both trees read-only and traversable.
+        os.chmod(tests, 0o555)
+        os.chmod(reference, 0o555)
     _copy_file(runtime.parent / "task_config.json", runtime / "task_config.json")
     manifest = file_manifest(runtime)
     write_exclusive(runtime / "TASK137_RUNTIME_SHA256SUMS.txt",
@@ -1636,6 +1642,24 @@ def _container_mount_args(paths: dict[str, str], evidence: Path, logs: Path,
     return args
 
 
+def prepare_task148_writable_mount(path: Path) -> None:
+    """Grant only the mounted leaf write/traverse bits; keep parents private."""
+    target = Path(path)
+    if (target.name not in {"evidence", "logs"} or target.is_symlink()
+            or not target.is_dir()):
+        raise GateError("Task148 writable bind mount is not an owned evidence/log directory")
+    resolved = target.resolve(strict=True)
+    state_root = STATE_ROOT.resolve(strict=True)
+    if resolved == state_root or not resolved.is_relative_to(state_root):
+        raise GateError("Task148 writable bind mount escapes its private state root")
+    metadata = resolved.stat()
+    if metadata.st_uid != os.getuid():
+        raise GateError("Task148 writable bind mount is not owned by the executing user")
+    os.chmod(resolved, 0o733)
+    if stat.S_IMODE(resolved.stat().st_mode) != 0o733:
+        raise GateError("Task148 writable bind mount permissions did not apply exactly")
+
+
 def _docker_name(index: int, owner: str, suffix: str) -> str:
     owner_token = next((part[-8:] for part in reversed(owner.split("-"))
                         if re.fullmatch(r"[a-f0-9]{8,64}", part)), None)
@@ -1677,6 +1701,9 @@ def _docker_command(*, config: dict[str, Any], image_id: str, paths: dict[str, s
         suffix = phase
         entry = ["-lc", f"exec python3 -S /task137/task137_container_phase.py {phase}"]
         reference = phase == "reference"
+    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
+        prepare_task148_writable_mount(evidence)
+        prepare_task148_writable_mount(logs)
     name = _docker_name(index, owner, suffix)
     cap_args = ["--cap-drop=ALL"]
     capabilities = config["container_identity"].get("capabilities", [])

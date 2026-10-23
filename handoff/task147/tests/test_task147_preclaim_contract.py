@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from stat import S_IMODE
+from unittest import mock
 
 from handoff.task144.runtime.task144_static_contract import EXPECTED_INDICES, validate_bundle
 
@@ -122,6 +125,22 @@ class Task147PreclaimContractTests(unittest.TestCase):
         with self.assertRaises(runner.GateError):
             runner.parse_image_identity_probe_output(raw.replace("CapEff:=0x0000000000000000",
                                                                   "CapEff:=0x0000000000000002"))
+
+    def test_task148_writable_bind_leaf_is_limited_to_owned_private_state(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            state_root = Path(temporary) / "state"
+            state_root.mkdir(mode=0o700)
+            evidence = state_root / "attempt" / "evidence"
+            evidence.mkdir(mode=0o700, parents=True)
+            with mock.patch.object(runner, "STATE_ROOT", state_root):
+                runner.prepare_task148_writable_mount(evidence)
+                self.assertEqual(S_IMODE(evidence.stat().st_mode), 0o733)
+                with self.assertRaises(runner.GateError):
+                    runner.prepare_task148_writable_mount(state_root / "attempt")
+                outside = Path(temporary) / "logs"
+                outside.mkdir(mode=0o700)
+                with self.assertRaises(runner.GateError):
+                    runner.prepare_task148_writable_mount(outside)
 
 
 if __name__ == "__main__":
