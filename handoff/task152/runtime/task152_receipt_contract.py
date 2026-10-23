@@ -11,8 +11,13 @@ import json
 import re
 from typing import Any, Mapping
 
+from handoff.task152.runtime.task152_reward_bridge import (
+    RewardBridgeError,
+    validate_reward_projection,
+)
 
-SCHEMA = "TASK152_REAL_EXECUTION_ENGINEERING_CANARY_V1"
+
+SCHEMA = "TASK152_REAL_EXECUTION_ENGINEERING_CANARY_V2"
 TASK_ID = "task_000000_f592bd63"
 IMAGE_ID = "sha256:226745399b545fa5f8004926054d9008f82f801acd3859d1b8b5194b74d9d334"
 TASK151_PROTOCOL_SHA256 = "d3d6f088dc527d15b3adf8186622205c13bb3d1753a469cb4cbcb473f8ca0611"
@@ -204,13 +209,24 @@ def validate_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
 
     verifier = receipt.get("verifier")
     verifier_fields = {
-        "status", "reward", "reward_written", "frozen_test_sha256", "test_count",
+        "status", "phase", "reward", "raw_reward", "reward_written",
+        "reward_file_sha256", "reward_bridge_sha256", "frozen_test_sha256", "test_count",
         "execution_errors", "skipped", "passed", "failed", "pytest_returncode",
         "junit_sha256", "stdout_sha256", "stderr_sha256", "adapter_result_sha256",
     }
-    if (not isinstance(verifier, Mapping) or set(verifier) != verifier_fields
-            or verifier.get("status") != "VALID_NEGATIVE"
-            or type(verifier.get("reward")) is not int or verifier.get("reward") != 0
+    if not isinstance(verifier, Mapping) or set(verifier) != verifier_fields:
+        raise Task152ReceiptError("Task132 frozen Verifier result fields are malformed")
+    try:
+        validate_reward_projection(
+            status=verifier.get("status"), raw_reward=verifier.get("raw_reward"),
+            reward=verifier.get("reward"), reward_written=verifier.get("reward_written"),
+        )
+    except RewardBridgeError as exc:
+        raise Task152ReceiptError("Task132 reward string and normalized numeric result disagree") from exc
+    if (verifier.get("status") != "VALID_NEGATIVE"
+            or verifier.get("phase") != "pristine"
+            or verifier.get("reward") != 0
+            or verifier.get("raw_reward") != "0"
             or verifier.get("reward_written") is not True
             or verifier.get("frozen_test_sha256") != "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15"
             or any(type(verifier.get(key)) is not int for key in (
@@ -224,6 +240,9 @@ def validate_receipt(receipt: Mapping[str, Any]) -> dict[str, Any]:
             or verifier.get("skipped") != 0):
         raise Task152ReceiptError("Task132 frozen Verifier result is not the expected engineering Canary negative")
     for key in ("junit_sha256", "stdout_sha256", "stderr_sha256", "adapter_result_sha256"):
+        if not isinstance(verifier.get(key), str) or not HEX64.fullmatch(verifier[key]):
+            raise Task152ReceiptError(f"Task132 verifier {key} is invalid")
+    for key in ("reward_file_sha256", "reward_bridge_sha256"):
         if not isinstance(verifier.get(key), str) or not HEX64.fullmatch(verifier[key]):
             raise Task152ReceiptError(f"Task132 verifier {key} is invalid")
 

@@ -26,6 +26,11 @@ for _path in (REPO_ROOT, REPO_ROOT / "src"):
         sys.path.insert(0, str(_path))
 
 from handoff.task150.runtime.task150_producer_capture import validate_capture
+from handoff.task152.runtime.task152_reward_bridge import (
+    RewardBridgeError,
+    reconcile_reward_bridge_files,
+    sha256_bytes as reward_bridge_sha256,
+)
 from handoff.task151.runtime.task151_preliminary_eval import load_frozen_protocol
 from handoff.task152.runtime.task152_docker_adapter import (
     FROZEN_ACTION, FROZEN_ADAPTER_SHA256, FROZEN_CONTRACT_SHA256,
@@ -96,6 +101,7 @@ def _assert_clean_commit(expected_commit: str) -> None:
 def _source_runtime_identity() -> dict[str, str]:
     identity = {
         "task152_docker_adapter": REPO_ROOT / "handoff/task152/runtime/task152_docker_adapter.py",
+        "task152_reward_bridge": REPO_ROOT / "handoff/task152/runtime/task152_reward_bridge.py",
         "task152_receipt_contract": REPO_ROOT / "handoff/task152/runtime/task152_receipt_contract.py",
         "task152_canary_runner": REPO_ROOT / "handoff/task152/runtime/task152_canary_runner.py",
         "task150_capture": REPO_ROOT / "handoff/task150/runtime/task150_producer_capture.py",
@@ -332,22 +338,50 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
         capture_manifest_path = capture_root / "capture_manifest.json"
         capture_manifest = json.loads(capture_manifest_path.read_text(encoding="utf-8"))
         evidence_result_path = evidence_path / "verifier_adapter_result.json"
-        adapter_result = json.loads(evidence_result_path.read_text(encoding="utf-8"))
-        classification = adapter_result.get("classification", {})
-        junit = classification.get("junit", {})
+        bridge_path = evidence_path / "verifier_reward_bridge.json"
+        reward_path = logs_path / "verifier" / "reward.txt"
+        pytest_paths = {
+            name: evidence_path / name for name in (
+                "verifier.junit.xml", "verifier.stdout.txt", "verifier.stderr.txt",
+                "pytest.returncode.txt",
+            )
+        }
+        evidence_paths = [evidence_result_path, bridge_path, reward_path, *pytest_paths.values()]
+        if any(path.is_symlink() or not path.is_file() for path in evidence_paths):
+            raise CanaryError("Task132 verifier evidence or normalized reward bridge is absent")
+        bridge_raw = bridge_path.read_bytes()
+        try:
+            bridge = reconcile_reward_bridge_files(
+                json.loads(bridge_raw.decode("utf-8")),
+                adapter_result_raw=evidence_result_path.read_bytes(),
+                reward_file_raw=reward_path.read_bytes(),
+                junit_raw=pytest_paths["verifier.junit.xml"].read_bytes(),
+                stdout_raw=pytest_paths["verifier.stdout.txt"].read_bytes(),
+                stderr_raw=pytest_paths["verifier.stderr.txt"].read_bytes(),
+                pytest_returncode_raw=pytest_paths["pytest.returncode.txt"].read_bytes(),
+            )
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, RewardBridgeError) as exc:
+            raise CanaryError("Task132 frozen reward failed strict bridge reconciliation") from exc
+        junit = {
+            "tests": bridge["test_count"], "errors": bridge["errors"],
+            "skipped": bridge["skipped"], "passed": bridge["passed"],
+            "failures": bridge["failed"],
+        }
         if (capture_check.get("observed_receipt_issued") is not False
                 or capture_manifest.get("claim_created") is not False
                 or capture_manifest.get("model_loaded_by_test") is not False
                 or capture_manifest.get("gpu_used") is not False):
             raise CanaryError("Task150 unsigned capture attempted to claim authenticated/model evidence")
-        if (adapter_result.get("status") != "VALID_NEGATIVE"
-                or adapter_result.get("reward") != 0
-                or adapter_result.get("reward_written") is not True
+        if (bridge.get("status") != "VALID_NEGATIVE"
+                or bridge.get("phase") != "pristine"
+                or type(bridge.get("normalized_reward")) is not int
+                or bridge.get("normalized_reward") != 0
+                or bridge.get("raw_reward") != "0"
+                or bridge.get("reward_written") is not True
                 or junit.get("tests") != 4 or junit.get("errors") != 0
                 or junit.get("skipped") != 0):
             raise CanaryError("real frozen Task132 Verifier did not produce a complete valid negative")
 
-        test_adapter_sha = sha256_file(evidence_result_path)
         pytest_files = {
             name: sha256_file(evidence_path / name)
             for name in ("verifier.junit.xml", "verifier.stdout.txt", "verifier.stderr.txt")
@@ -457,17 +491,20 @@ def run_canary(*, expected_commit: str, run_root: Path) -> dict[str, Any]:
                 "generation_request_count": capture_manifest["request_count"],
             },
             "verifier": {
-                "status": adapter_result["status"], "reward": adapter_result["reward"],
-                "reward_written": adapter_result["reward_written"],
-                "frozen_test_sha256": adapter_result["test_sha256"],
+                "status": bridge["status"], "phase": bridge["phase"],
+                "reward": bridge["normalized_reward"], "raw_reward": bridge["raw_reward"],
+                "reward_written": bridge["reward_written"],
+                "reward_file_sha256": bridge["reward_file_sha256"],
+                "reward_bridge_sha256": reward_bridge_sha256(bridge_raw),
+                "frozen_test_sha256": bridge["test_sha256"],
                 "test_count": junit["tests"], "execution_errors": junit["errors"],
                 "skipped": junit["skipped"], "passed": junit["passed"],
                 "failed": junit["failures"],
-                "pytest_returncode": adapter_result["pytest_returncode"],
+                "pytest_returncode": bridge["pytest_returncode"],
                 "junit_sha256": pytest_files["verifier.junit.xml"],
                 "stdout_sha256": pytest_files["verifier.stdout.txt"],
                 "stderr_sha256": pytest_files["verifier.stderr.txt"],
-                "adapter_result_sha256": test_adapter_sha,
+                "adapter_result_sha256": bridge["adapter_result_sha256"],
             },
             "protocol_reference": {
                 "schema": "TASK151_PRELIMINARY_2TASK_PROTOCOL_V1",

@@ -72,7 +72,9 @@ def payload() -> dict:
             "generation_request_count": 2,
         },
         "verifier": {
-            "status": "VALID_NEGATIVE", "reward": 0, "reward_written": True,
+            "status": "VALID_NEGATIVE", "phase": "pristine", "reward": 0,
+            "raw_reward": "0", "reward_written": True,
+            "reward_file_sha256": h("reward file"), "reward_bridge_sha256": h("reward bridge"),
             "frozen_test_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
             "test_count": 4, "execution_errors": 0, "skipped": 0,
             "passed": 0, "failed": 4, "pytest_returncode": 1,
@@ -156,6 +158,19 @@ class Task152ReceiptContractTests(unittest.TestCase):
         value["verifier"]["execution_errors"] = 1
         with self.assertRaises(Task152ReceiptError):
             seal_receipt(value)
+
+    def test_reward_bridge_requires_exact_raw_status_and_phase_mapping(self):
+        for updates in (
+            {"raw_reward": "00"},
+            {"raw_reward": "1"},
+            {"phase": "reference"},
+            {"reward": False},
+        ):
+            with self.subTest(updates=updates):
+                value = payload()
+                value["verifier"].update(updates)
+                with self.assertRaises(Task152ReceiptError):
+                    seal_receipt(value)
 
 
 if __name__ == "__main__":

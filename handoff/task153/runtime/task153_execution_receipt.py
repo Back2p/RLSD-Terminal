@@ -11,8 +11,13 @@ import json
 import re
 from typing import Any, Mapping, Sequence
 
+from handoff.task152.runtime.task152_reward_bridge import (
+    RewardBridgeError,
+    validate_reward_projection,
+)
 
-SCHEMA = "TASK153_REAL_EXECUTION_RECEIPT_V1"
+
+SCHEMA = "TASK153_REAL_EXECUTION_RECEIPT_V2"
 EVIDENCE_CLASSES = {
     "SYNTHETIC_FIXTURE",
     "EXPLORATORY_UNAUTHENTICATED",
@@ -285,35 +290,61 @@ def validate_receipt(
 
     verifier = receipt.get("verifier")
     verifier_fields = {
-        "status", "reward", "reward_written", "test_sha256", "test_count", "passed",
+        "status", "phase", "reward", "raw_reward", "reward_written", "test_sha256",
+        "test_count", "passed",
         "failed", "errors", "skipped", "pytest_returncode", "junit_sha256",
         "stdout_sha256", "stderr_sha256", "adapter_result_sha256",
+        "reward_file_sha256", "reward_bridge_sha256",
     }
     if not isinstance(verifier, Mapping) or set(verifier) != verifier_fields:
         raise Task153ReceiptError("Verifier result fields are malformed")
     if verifier.get("status") not in VERIFIER_STATES:
         raise Task153ReceiptError("unknown Verifier terminal state")
+    if verifier.get("phase") not in {None, "pristine", "reference"}:
+        raise Task153ReceiptError("Verifier phase is invalid")
+    if verifier["status"] == "NOT_RUN":
+        if verifier.get("phase") is not None:
+            raise Task153ReceiptError("NOT_RUN Verifier cannot claim an executed phase")
+    elif verifier.get("phase") not in {"pristine", "reference"}:
+        raise Task153ReceiptError("executed Verifier status must identify its phase")
     for key in ("test_count", "passed", "failed", "errors", "skipped"):
         if type(verifier.get(key)) is not int or verifier[key] < 0:
             raise Task153ReceiptError(f"Verifier {key} is invalid")
     if type(verifier.get("pytest_returncode")) is not int or type(verifier.get("reward_written")) is not bool:
         raise Task153ReceiptError("Verifier return code/reward-written facts are invalid")
     if verifier["status"] in NON_SCORED:
-        if verifier.get("reward") is not None or verifier["reward_written"]:
+        if (verifier.get("reward") is not None
+                or verifier.get("raw_reward") is not None
+                or verifier["reward_written"]
+                or verifier.get("reward_file_sha256") is not None
+                or verifier.get("reward_bridge_sha256") is not None):
             raise Task153ReceiptError("non-scored execution status cannot contain a reward")
-    elif verifier["status"] == "VALID_NEGATIVE":
-        if (type(verifier.get("reward")) is not int or verifier["reward"] != 0
-                or not verifier["reward_written"] or verifier["test_count"] < 1
+    elif verifier["status"] in {"VALID_NEGATIVE", "VALID_POSITIVE"}:
+        expected_phase = "pristine" if verifier["status"] == "VALID_NEGATIVE" else "reference"
+        if verifier["phase"] != expected_phase:
+            raise Task153ReceiptError("Verifier status and phase are inconsistent")
+        try:
+            validate_reward_projection(
+                status=verifier["status"], raw_reward=verifier.get("raw_reward"),
+                reward=verifier.get("reward"), reward_written=verifier["reward_written"],
+            )
+        except RewardBridgeError as exc:
+            raise Task153ReceiptError("raw and normalized verifier rewards disagree") from exc
+        if verifier["status"] == "VALID_NEGATIVE" and (
+                verifier["reward"] != 0 or not verifier["reward_written"] or verifier["test_count"] < 1
                 or verifier["passed"] + verifier["failed"] != verifier["test_count"]
                 or verifier["failed"] < 1 or verifier["errors"] or verifier["skipped"]
                 or verifier["pytest_returncode"] != 1):
             raise Task153ReceiptError("valid negative does not reconcile with complete pytest execution")
-    else:
-        if (type(verifier.get("reward")) is not int or verifier["reward"] != 1
-                or not verifier["reward_written"] or verifier["test_count"] < 1
+        if verifier["status"] == "VALID_POSITIVE" and (
+                verifier["reward"] != 1 or not verifier["reward_written"] or verifier["test_count"] < 1
                 or verifier["passed"] != verifier["test_count"] or verifier["failed"]
                 or verifier["errors"] or verifier["skipped"] or verifier["pytest_returncode"] != 0):
             raise Task153ReceiptError("valid positive does not reconcile with complete pytest execution")
+        _require_sha(verifier.get("reward_file_sha256"), "Verifier reward-file SHA")
+        _require_sha(verifier.get("reward_bridge_sha256"), "Verifier reward-bridge SHA")
+    else:
+        raise Task153ReceiptError("unsupported scored Verifier state")
     _require_sha(verifier.get("test_sha256"), "Verifier test SHA", nullable=verifier["status"] == "NOT_RUN")
     for key in ("junit_sha256", "stdout_sha256", "stderr_sha256", "adapter_result_sha256"):
         _require_sha(verifier.get(key), f"Verifier {key}", nullable=verifier["status"] == "NOT_RUN")
@@ -346,7 +377,7 @@ def validate_receipt(
     artifacts = receipt.get("artifacts")
     artifact_fields = {
         "generation_log_sha256", "action_log_sha256", "observation_sha256",
-        "runtime_manifest_sha256", "event_log_sha256",
+        "runtime_manifest_sha256", "event_log_sha256", "verifier_reward_bridge_sha256",
     }
     if not isinstance(artifacts, Mapping) or set(artifacts) != artifact_fields:
         raise Task153ReceiptError("artifact digest inventory is malformed")
@@ -354,6 +385,7 @@ def validate_receipt(
         _require_sha(value, f"artifact {key}", nullable=receipt["status"] != "COMPLETE")
     if receipt["status"] == "COMPLETE":
         if (artifacts["event_log_sha256"] != capture["event_log_sha256"]
+                or artifacts["verifier_reward_bridge_sha256"] != verifier["reward_bridge_sha256"]
                 or capture["request_count"] != generation["request_count"]
                 or verifier["test_sha256"] is None):
             raise Task153ReceiptError("receipt artifact/capture/verifier identities do not reconcile")

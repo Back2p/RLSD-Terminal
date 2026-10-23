@@ -17,6 +17,11 @@ from typing import Any, Mapping
 from uuid import uuid4
 
 from terminal_rlsd.termigen_env import StepResult, VerifyResult, VerifierContractError
+from handoff.task152.runtime.task152_reward_bridge import (
+    RewardBridgeError,
+    canonical_bridge_bytes,
+    normalize_adapter_evidence,
+)
 
 
 TASK_ID = "task_000000_f592bd63"
@@ -165,6 +170,7 @@ class Task152DockerAdapter:
         self.container_facts: dict[str, Any] = {}
         self.snapshot_sha256: str | None = None
         self.verifier_result: dict[str, Any] | None = None
+        self.verifier_reward_bridge: dict[str, Any] | None = None
         self.cleanup_status = "NOT_STARTED"
 
     def _run(self, argv: list[str], *, timeout: float = 30.0) -> subprocess.CompletedProcess[str]:
@@ -507,30 +513,55 @@ class Task152DockerAdapter:
             self._verified = True
             details = process.stderr[-800:] if process.stderr else "missing adapter result"
             raise VerifierContractError(f"Task152 frozen Verifier adapter rejected evidence: {details}")
-        try:
-            adapter_result = json.loads(result_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            self._verified = True
-            raise VerifierContractError("Task152 adapter result is missing or malformed") from exc
-        if (adapter_result.get("mode") != "production"
-                or adapter_result.get("test_sha256") != FROZEN_TEST_SHA256
-                or adapter_result.get("status") not in {"VALID_NEGATIVE", "VALID_POSITIVE"}
-                or adapter_result.get("reward_written") is not True
-                or type(adapter_result.get("reward")) not in (int, float)):
-            self._verified = True
-            raise VerifierContractError("Task152 frozen Verifier returned an invalid classification")
         reward_path = self.logs_path / "verifier" / "reward.txt"
-        if not reward_path.is_file() or reward_path.read_text(encoding="utf-8").strip() != str(adapter_result["reward"]):
+        junit_path = self.evidence_path / "verifier.junit.xml"
+        stdout_path = self.evidence_path / "verifier.stdout.txt"
+        stderr_path = self.evidence_path / "verifier.stderr.txt"
+        returncode_path = self.evidence_path / "pytest.returncode.txt"
+        evidence_files = (
+            result_path, reward_path, junit_path, stdout_path, stderr_path, returncode_path,
+        )
+        if any(path.is_symlink() or not path.is_file() for path in evidence_files):
             self._verified = True
-            raise VerifierContractError("Task152 reward file does not reconcile with adapter output")
+            raise VerifierContractError("Task152 verifier evidence file is absent or symlinked")
+        try:
+            adapter_result_raw = result_path.read_bytes()
+            adapter_result = json.loads(adapter_result_raw.decode("utf-8"))
+            reward_file_raw = reward_path.read_bytes()
+            bridge = normalize_adapter_evidence(
+                adapter_result_raw=adapter_result_raw,
+                reward_file_raw=reward_file_raw,
+                junit_raw=junit_path.read_bytes(),
+                stdout_raw=stdout_path.read_bytes(),
+                stderr_raw=stderr_path.read_bytes(),
+                pytest_returncode_raw=returncode_path.read_bytes(),
+            )
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, RewardBridgeError) as exc:
+            self._verified = True
+            raise VerifierContractError("Task152 frozen Verifier evidence failed strict reconciliation") from exc
+
+        bridge_path = self.evidence_path / "verifier_reward_bridge.json"
+        if bridge_path.exists() or bridge_path.is_symlink():
+            self._verified = True
+            raise VerifierContractError("Task152 normalized reward bridge already exists")
+        bridge_raw = canonical_bridge_bytes(bridge)
+        try:
+            with bridge_path.open("xb") as stream:
+                stream.write(bridge_raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except OSError as exc:
+            self._verified = True
+            raise VerifierContractError("Task152 normalized reward bridge could not be persisted") from exc
         self._verified = True
         self.verifier_result = adapter_result
+        self.verifier_reward_bridge = bridge
         self.docker_root_free_after_bytes = self._check_space()
         return VerifyResult(
             command="python3 -S /task132/task132_verifier_adapter.py --mode production --phase pristine",
             stdout=process.stdout, stderr=process.stderr, returncode=process.returncode,
-            timed_out=False, reward=float(adapter_result["reward"]),
-            reward_text=reward_path.read_text(encoding="utf-8").strip(),
+            timed_out=False, reward=float(bridge["normalized_reward"]),
+            reward_text=bridge["raw_reward"],
             reward_path=str(reward_path), observation="Task132 frozen Verifier completed.",
             started_at=started, finished_at=finished, duration_s=finished - started,
         )

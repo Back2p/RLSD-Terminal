@@ -19,7 +19,7 @@ import subprocess
 import sys
 import traceback
 import types
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 from uuid import uuid4
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -29,6 +29,7 @@ for _path in (REPO_ROOT, REPO_ROOT / "src"):
 
 from handoff.task150.runtime.task150_producer_capture import validate_capture
 from handoff.task151.runtime.task151_preliminary_eval import load_frozen_protocol
+from handoff.task132.runtime.task132_verifier_contract import FROZEN_CASE_ID_SHA256
 from handoff.task152.runtime.task152_docker_adapter import (
     FROZEN_ADAPTER_SHA256,
     FROZEN_CONTRACT_SHA256,
@@ -42,6 +43,10 @@ from handoff.task152.runtime.task152_docker_adapter import (
     Task152DockerError,
     sha256_file,
     source_tree_sha256,
+)
+from handoff.task152.runtime.task152_reward_bridge import (
+    reconcile_reward_bridge_files,
+    receipt_verifier_fields,
 )
 from handoff.task153.runtime.task153_docker_adapter import Task153DockerAdapter
 from handoff.task153.runtime.task153_execution_receipt import (
@@ -207,6 +212,7 @@ def _source_runtime_identity(repo_root: Path, task132_runtime: Path) -> dict[str
         "task153_adapter": repo_root / "handoff/task153/runtime/task153_docker_adapter.py",
         "task153_receipt": repo_root / "handoff/task153/runtime/task153_execution_receipt.py",
         "task152_docker_adapter": repo_root / "handoff/task152/runtime/task152_docker_adapter.py",
+        "task152_reward_bridge": repo_root / "handoff/task152/runtime/task152_reward_bridge.py",
         "task150_capture": repo_root / "handoff/task150/runtime/task150_producer_capture.py",
         "task151_protocol_validator": repo_root / "handoff/task151/runtime/task151_preliminary_eval.py",
         "stage0a_agent_loop": repo_root / "scripts/formal_v22_stage0a_action_format.py",
@@ -347,16 +353,17 @@ def preflight(*, task_source: Path, task132_runtime: Path, dependencies: Path,
 def _receipt_payload(*, run_id: str, execution_commit: str, source_sha: str,
                      runtime_hashes: Mapping[str, str], adapter: Task153DockerAdapter,
                      capture_check: Mapping[str, Any], capture_manifest: Mapping[str, Any],
-                     adapter_result: Mapping[str, Any], artifact_hashes: Mapping[str, str]) -> dict[str, Any]:
-    classification = adapter_result.get("classification", {})
-    junit = classification.get("junit", {}) if isinstance(classification, Mapping) else {}
-    verifier_files = {
-        "test_sha256": adapter_result.get("test_sha256"),
-        "junit_sha256": adapter_result.get("junit_sha256"),
-        "stdout_sha256": adapter_result.get("stdout_sha256"),
-        "stderr_sha256": sha256_file(adapter.evidence_path / "verifier.stderr.txt"),
-        "adapter_result_sha256": sha256_file(adapter.evidence_path / "verifier_adapter_result.json"),
-    }
+                     reward_bridge: Mapping[str, Any], reward_bridge_sha256: str,
+                     artifact_hashes: Mapping[str, str],
+                     expected_test_sha256: str = FROZEN_TEST_SHA256,
+                     expected_case_id_sha256: Sequence[str] = tuple(sorted(FROZEN_CASE_ID_SHA256)),
+                     expected_test_count: int = 4) -> dict[str, Any]:
+    verifier_projection = receipt_verifier_fields(
+        reward_bridge, reward_bridge_sha256=reward_bridge_sha256,
+        expected_test_sha256=expected_test_sha256,
+        expected_case_id_sha256=expected_case_id_sha256,
+        expected_count=expected_test_count,
+    )
     event_log = adapter.evidence_path.parent / "stage0a_runtime" / "task150_capture" / "events.jsonl"
     return {
         "schema": SCHEMA,
@@ -430,19 +437,7 @@ def _receipt_payload(*, run_id: str, execution_commit: str, source_sha: str,
             "initial_snapshot_sha256": adapter.snapshot_sha256,
             "pytest_environment": adapter.container_facts.get("pytest_environment"),
         },
-        "verifier": {
-            "status": adapter_result["status"], "reward": adapter_result["reward"],
-            "reward_written": adapter_result["reward_written"],
-            "test_sha256": verifier_files["test_sha256"],
-            "test_count": junit["tests"], "passed": junit["passed"],
-            "failed": junit["failures"], "errors": junit["errors"],
-            "skipped": junit["skipped"],
-            "pytest_returncode": adapter_result["pytest_returncode"],
-            "junit_sha256": verifier_files["junit_sha256"],
-            "stdout_sha256": verifier_files["stdout_sha256"],
-            "stderr_sha256": verifier_files["stderr_sha256"],
-            "adapter_result_sha256": verifier_files["adapter_result_sha256"],
-        },
+        "verifier": verifier_projection,
         "capture": {
             "status": capture_check["status"],
             "signing_status": capture_check["signing_status"],
@@ -602,23 +597,51 @@ def run_canary(*, expected_commit: str, run_root: Path, task_source: Path,
         manifest_path = capture_root / "capture_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         adapter_result_path = evidence_path / "verifier_adapter_result.json"
-        adapter_result = json.loads(adapter_result_path.read_text(encoding="utf-8"))
-        junit = adapter_result.get("classification", {}).get("junit", {})
-        if (adapter_result.get("mode") != "production"
-                or adapter_result.get("test_sha256") != FROZEN_TEST_SHA256
-                or adapter_result.get("status") != "VALID_NEGATIVE"
-                or adapter_result.get("reward") != 0
-                or adapter_result.get("reward_written") is not True
-                or adapter_result.get("pytest_returncode") != 1
-                or junit.get("tests") != 4 or junit.get("failures") != 4
-                or junit.get("errors") != 0 or junit.get("skipped") != 0):
+        reward_path = logs_path / "verifier" / "reward.txt"
+        bridge_path = evidence_path / "verifier_reward_bridge.json"
+        pytest_paths = (
+            evidence_path / "verifier.junit.xml",
+            evidence_path / "verifier.stdout.txt",
+            evidence_path / "verifier.stderr.txt",
+            evidence_path / "pytest.returncode.txt",
+        )
+        if any(path.is_symlink() or not path.is_file()
+               for path in (adapter_result_path, reward_path, bridge_path, *pytest_paths)):
+            raise Task153CanaryError("normalized verifier evidence is absent or symlinked")
+        adapter_result_raw = adapter_result_path.read_bytes()
+        reward_file_raw = reward_path.read_bytes()
+        bridge_raw = bridge_path.read_bytes()
+        try:
+            bridge_record = json.loads(bridge_raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise Task153CanaryError("normalized verifier reward bridge is malformed") from exc
+        try:
+            bridge_record = reconcile_reward_bridge_files(
+                bridge_record, adapter_result_raw=adapter_result_raw,
+                reward_file_raw=reward_file_raw,
+                junit_raw=pytest_paths[0].read_bytes(),
+                stdout_raw=pytest_paths[1].read_bytes(),
+                stderr_raw=pytest_paths[2].read_bytes(),
+                pytest_returncode_raw=pytest_paths[3].read_bytes(),
+            )
+        except ValueError as exc:
+            raise Task153CanaryError("Task153 reward bridge failed receipt reconciliation") from exc
+        if (bridge_record["status"] != "VALID_NEGATIVE"
+                or type(bridge_record["normalized_reward"]) is not int
+                or bridge_record["normalized_reward"] != 0
+                or bridge_record["raw_reward"] != "0"
+                or bridge_record["pytest_returncode"] != 1
+                or bridge_record["test_count"] != 4
+                or bridge_record["failed"] != 4
+                or bridge_record["errors"] != 0
+                or bridge_record["skipped"] != 0):
             raise Task153CanaryError("frozen Task132 Verifier did not produce the complete expected negative")
         if (capture_check.get("observed_receipt_issued") is not False
                 or manifest.get("signatures") is not None
                 or manifest.get("claim_created") is not False
                 or manifest.get("model_loaded_by_test") is not False
                 or manifest.get("gpu_used") is not False
-                or manifest.get("verifier_reward") != 0):
+                or manifest.get("verifier_reward") != bridge_record["normalized_reward"]):
             raise Task153CanaryError("Task150 closeout overstates execution or differs from Verifier")
 
         runtime_hashes = dict(prepared["runtime_source_sha256"])
@@ -644,12 +667,15 @@ def run_canary(*, expected_commit: str, run_root: Path, task_source: Path,
             "observation_sha256": _artifact_inventory_sha256(capture_root / "artifacts" / "observations"),
             "runtime_manifest_sha256": sha256_bytes(canonical_bytes(runtime_hashes)),
             "event_log_sha256": sha256_file(event_path),
+            "verifier_reward_bridge_sha256": sha256_bytes(bridge_raw),
         }
         receipt = seal_receipt(_receipt_payload(
             run_id=TASK153_RUN_ID, execution_commit=expected_commit,
             source_sha=FROZEN_TREE_SHA256, runtime_hashes=runtime_hashes,
             adapter=adapter, capture_check=capture_check, capture_manifest=manifest,
-            adapter_result=adapter_result, artifact_hashes=artifacts,
+            reward_bridge=bridge_record,
+            reward_bridge_sha256=artifacts["verifier_reward_bridge_sha256"],
+            artifact_hashes=artifacts,
         ))
         validate_receipt(receipt)
         _write_json_exclusive(run_root / "TASK153_REAL_DOCKER_VERIFIER_RESULT.json", receipt)

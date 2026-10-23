@@ -110,12 +110,15 @@ def complete_receipt() -> dict:
             "pytest_environment": pytest_probe(),
         },
         "verifier": {
-            "status": "VALID_NEGATIVE", "reward": 0, "reward_written": True,
+            "status": "VALID_NEGATIVE", "phase": "pristine", "reward": 0, "raw_reward": "0",
+            "reward_written": True,
             "test_sha256": "4c12e08e66ca5350bb42d2c22e2a6be486d56d8eaabf8f109ffe34c7a922fd15",
             "test_count": 4, "passed": 0, "failed": 4, "errors": 0, "skipped": 0,
             "pytest_returncode": 1, "junit_sha256": h("junit"),
             "stdout_sha256": h("pytest stdout"), "stderr_sha256": h("pytest stderr"),
             "adapter_result_sha256": h("adapter result"),
+            "reward_file_sha256": h("reward file"),
+            "reward_bridge_sha256": h("reward bridge"),
         },
         "capture": {
             "status": "UNSIGNED_CAPTURE_VALID",
@@ -131,6 +134,7 @@ def complete_receipt() -> dict:
             "observation_sha256": h("observation"),
             "runtime_manifest_sha256": h("runtime manifest"),
             "event_log_sha256": h("event log"),
+            "verifier_reward_bridge_sha256": h("reward bridge"),
         },
         "limitations": [
             "Synthetic inference; this is not a model score.",
@@ -231,7 +235,9 @@ class Task153ExecutionReceiptTests(unittest.TestCase):
         value["status"] = "FAILED"
         value["generation"]["response_count"] = 1
         value["verifier"].update({
-            "status": "RUNTIME_FAILURE", "reward": None, "reward_written": False,
+            "status": "RUNTIME_FAILURE", "reward": None, "raw_reward": None,
+            "reward_written": False, "reward_file_sha256": None,
+            "reward_bridge_sha256": None,
         })
         value["capture"].update({
             "status": "INCOMPLETE", "manifest_sha256": None,
