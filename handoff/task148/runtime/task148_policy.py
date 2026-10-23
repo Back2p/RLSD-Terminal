@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 try:  # Production bundle is mounted flat at /task137.
     from task148_contract import TASKS, Task148ContractError, build_case_map
@@ -124,9 +124,10 @@ def validate_runtime_config(config: dict[str, Any], runtime_root: Path | None = 
             != policy.get("initial_state", {}).get("source_sha256")):
         raise Task148PolicyError("runtime test source identity differs from frozen Task144 policy")
     reference_source = evidence.get("reference")
+    reference_config = config.get("reference")
     if (not isinstance(reference_source, Mapping)
-            or config.get("reference", {}).get("sha256")
-            != reference_source.get("source_sha256")):
+            or not isinstance(reference_config, Mapping)
+            or reference_config.get("sha256") != reference_source.get("source_sha256")):
         raise Task148PolicyError("runtime Reference identity differs from frozen Task144 evidence")
     cases = policy.get("verifier", {}).get("cases")
     if not isinstance(cases, list) or len(cases) != policy["verifier"].get("expanded_case_count"):
