@@ -123,6 +123,11 @@ def validate_runtime_config(config: dict[str, Any], runtime_root: Path | None = 
             or config.get("initial_state", {}).get("sha256")
             != policy.get("initial_state", {}).get("source_sha256")):
         raise Task148PolicyError("runtime test source identity differs from frozen Task144 policy")
+    reference_source = evidence.get("reference")
+    if (not isinstance(reference_source, Mapping)
+            or config.get("reference", {}).get("sha256")
+            != reference_source.get("source_sha256")):
+        raise Task148PolicyError("runtime Reference identity differs from frozen Task144 evidence")
     cases = policy.get("verifier", {}).get("cases")
     if not isinstance(cases, list) or len(cases) != policy["verifier"].get("expanded_case_count"):
         raise Task148PolicyError("Task144 expanded verifier inventory is incomplete")

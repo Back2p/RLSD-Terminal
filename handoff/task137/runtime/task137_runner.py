@@ -652,8 +652,8 @@ def _make_task148_config(index: int, frozen: dict[str, Any]) -> tuple[dict[str, 
         raise GateError("Task144 policy Verifier SHA differs from the frozen source")
     if sha256_file(initial_path) != policy["initial_state"]["source_sha256"]:
         raise GateError("Task144 policy initial-state SHA differs from the frozen source")
-    if sha256_file(reference_path) != policy["reference"]["source_sha256"]:
-        raise GateError("Task144 policy Reference SHA differs from the frozen source")
+    if sha256_file(reference_path) != evidence["reference"]["source_sha256"]:
+        raise GateError("Task144 evidence Reference SHA differs from the frozen source")
 
     docker_text = dockerfile_path.read_text(encoding="utf-8")
     user_directives = [line.split(None, 1)[1].strip() for line in docker_text.splitlines()
