@@ -73,7 +73,8 @@ def main() -> int:
     if config.get("schema") == "TASK148_TASK_ENV_CONFIG_V1":
         index = config.get("ordered_index")
         required.update({"task148_contract.py", "task148_policy.py", "task148_pytest_plugin.py",
-                         "task148_verifier_adapter.py", "task148_case_map.json",
+                         "task148_verifier_adapter.py", "task148_runner_entry.py",
+                         "task148_case_map.json",
                          f"TASK144_INDEX{index}_SEMANTIC_POLICY_V1.json",
                          f"TASK144_INDEX{index}_STATIC_COVERAGE_EVIDENCE_V1.json"})
     required = tuple(sorted(required))
