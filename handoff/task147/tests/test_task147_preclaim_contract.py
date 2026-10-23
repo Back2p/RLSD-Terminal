@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from handoff.task144.runtime.task144_static_contract import EXPECTED_INDICES, validate_bundle
+
+
+ROOT = Path(__file__).resolve().parents[3]
+READINESS_PATH = ROOT / "handoff/task144/TASK144_PRIMARY_READINESS.json"
+
+
+class Task147PreclaimContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.readiness = json.loads(READINESS_PATH.read_text(encoding="utf-8"))
+        cls.bundle = validate_bundle(ROOT)
+        cls.rows = {row["ordered_index"]: row for row in cls.readiness["tasks"]}
+
+    def policy(self, index):
+        row = self.rows[index]
+        return json.loads((ROOT / row["policy_path"]).read_text(encoding="utf-8"))
+
+    def evidence(self, index):
+        row = self.rows[index]
+        return json.loads((ROOT / row["evidence_path"]).read_text(encoding="utf-8"))
+
+    def test_frozen_order_and_task_ids_are_unchanged(self):
+        self.assertEqual(tuple(self.rows), EXPECTED_INDICES)
+        self.assertEqual(self.rows[138]["task_id"], "task_000000_164fd07b")
+        self.assertEqual(self.rows[139]["task_id"], "task_000000_8113449f")
+        self.assertEqual(self.bundle["status"], "PASS")
+
+    def test_index138_parameterized_testcase_expansion_is_11_not_9(self):
+        policy = self.policy(138)
+        self.assertEqual(policy["verifier"]["test_function_count"], 9)
+        self.assertEqual(policy["verifier"]["expanded_case_count"], 11)
+        self.assertEqual(len(policy["verifier"]["cases"]), 11)
+        ids = [row["case_id_sha256"] for row in policy["verifier"]["cases"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(policy["initial_state"]["expanded_case_count"], 5)
+
+    def test_index138_does_not_infer_a_specific_uid_or_capability(self):
+        policy = self.policy(138)
+        identity = policy["runtime_identity"]
+        self.assertEqual(identity["dockerfile_user_directive"], "NONE_DEFAULT_ROOT")
+        self.assertEqual(identity["verifier_uid_assertion"], "NONE_FOUND")
+        self.assertEqual(identity["future_runtime_uid_numeric"], "NOT_VERIFIED")
+        self.assertFalse(self.evidence(138)["environment_and_permission_evidence"]["container_permissions_or_mounts_tested"])
+
+    def test_index139_four_tests_and_writable_image_user_are_frozen(self):
+        policy = self.policy(139)
+        self.assertEqual(policy["verifier"]["test_function_count"], 4)
+        self.assertEqual(policy["verifier"]["expanded_case_count"], 4)
+        self.assertEqual(len(policy["verifier"]["cases"]), 4)
+        self.assertEqual(policy["initial_state"]["expanded_case_count"], 2)
+        identity = policy["runtime_identity"]
+        self.assertIn("USER user", identity["dockerfile_user_directive"])
+        self.assertIn("writable identity", identity["future_runtime_principal"])
+        self.assertEqual(identity["future_runtime_uid_numeric"], "NOT_VERIFIED_WITHOUT_BUILD_OR_CONTAINER")
+
+    def test_index139_directory_enumeration_remains_conditional_and_fail_closed(self):
+        case = self.policy(139)["verifier"]["cases"][-1]
+        self.assertEqual(case["pristine_expected"], "CONDITIONAL")
+        self.assertTrue(case["condition"]["invalid_if_unexpected_csv_present"])
+        self.assertEqual(case["expected_failure"]["exception_type"], "AssertionError")
+
+    def test_index137_static_conflict_remains_blocked(self):
+        self.assertEqual(self.rows[137]["preclaim_status"], "STATIC_PRECLAIM_BLOCKED")
+        self.assertEqual(
+            self.rows[137]["preclaim_blocker"],
+            "FROZEN_REFERENCE_APPENDS_TWICE_WHILE_FROZEN_VERIFIER_REQUIRES_ONE_RESULT",
+        )
+
+    def test_static_readiness_is_not_an_environment_or_model_evaluation(self):
+        for index in (138, 139):
+            row = self.rows[index]
+            evidence = self.evidence(index)
+            self.assertEqual(row["static_semantics_status"], "STATIC_SEMANTICS_QUALIFIED")
+            self.assertNotEqual(row["preclaim_status"], "ENV_QUALIFIED")
+            self.assertFalse(evidence["analysis_boundary"]["verifier_executed"])
+            self.assertFalse(evidence["analysis_boundary"]["reference_executed"])
+            self.assertFalse(evidence["analysis_boundary"]["container_started"])
+        self.assertEqual(self.readiness["historical_boundary"]["task141"], "FAILED / ONE_SHOT_CONSUMED; unchanged")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
