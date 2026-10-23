@@ -1268,9 +1268,27 @@ def use_bundled_docker_frontend(text: str) -> str:
     if syntax_lines:
         text = "\n".join(line for line in text.splitlines()
                           if line.strip() != syntax_directive) + "\n"
-    supported_instructions = {"FROM", "LABEL", "RUN", "ENV", "WORKDIR", "USER"}
-    for line in text.splitlines():
-        stripped = line.strip()
+    supported_instructions = {"FROM", "LABEL", "RUN", "ENV", "WORKDIR", "USER", "CMD"}
+    lines = text.splitlines()
+    pending_heredocs: list[tuple[str, bool]] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if pending_heredocs:
+            delimiter, strip_tabs = pending_heredocs[0]
+            candidate = line.lstrip("\t") if strip_tabs else line
+            if candidate == delimiter:
+                pending_heredocs.pop(0)
+            index += 1
+            continue
+        parts = [line]
+        index += 1
+        while parts[-1].rstrip().endswith("\\") and index < len(lines):
+            parts[-1] = parts[-1].rstrip()[:-1]
+            parts.append(lines[index])
+            index += 1
+        logical = " ".join(part.strip() for part in parts).strip()
+        stripped = logical
         if not stripped or stripped.startswith("#"):
             continue
         instruction = stripped.split(None, 1)[0].upper()
@@ -1278,6 +1296,10 @@ def use_bundled_docker_frontend(text: str) -> str:
             raise GateError("derived Dockerfile uses an instruction outside the bundled frontend contract")
         if instruction == "RUN" and stripped.upper().startswith("RUN --"):
             raise GateError("derived Dockerfile RUN flags require a non-default frontend")
+        for match in re.finditer(r"<<(-?)[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\2", logical):
+            pending_heredocs.append((match.group(3), match.group(1) == "-"))
+    if pending_heredocs:
+        raise GateError("derived Dockerfile contains an unterminated heredoc")
     return text
 
 

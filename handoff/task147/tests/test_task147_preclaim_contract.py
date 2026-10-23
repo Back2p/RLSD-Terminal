@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from handoff.task144.runtime.task144_static_contract import EXPECTED_INDICES, va
 
 ROOT = Path(__file__).resolve().parents[3]
 READINESS_PATH = ROOT / "handoff/task144/TASK144_PRIMARY_READINESS.json"
+sys.path.insert(0, str(ROOT / "handoff/task137/runtime"))
+import task137_runner as runner  # noqa: E402
 
 
 class Task147PreclaimContractTests(unittest.TestCase):
@@ -83,6 +86,27 @@ class Task147PreclaimContractTests(unittest.TestCase):
             self.assertFalse(evidence["analysis_boundary"]["reference_executed"])
             self.assertFalse(evidence["analysis_boundary"]["container_started"])
         self.assertEqual(self.readiness["historical_boundary"]["task141"], "FAILED / ONE_SHOT_CONSUMED; unchanged")
+
+    def test_bundled_docker_frontend_skips_heredoc_body_and_accepts_cmd(self):
+        source = (
+            "# syntax=docker/dockerfile:1\n"
+            "FROM ubuntu:22.04\n"
+            "RUN cat > /tmp/app.env <<'APP_ENV'\n"
+            "APP_NAME=SampleApp\n"
+            "APP_PORT=8080\n"
+            "APP_ENV\n"
+            "CMD [\"bash\"]\n"
+        )
+        normalized = runner.use_bundled_docker_frontend(source)
+        self.assertNotIn("# syntax=", normalized)
+        self.assertIn("APP_NAME=SampleApp", normalized)
+        self.assertIn('CMD ["bash"]', normalized)
+
+    def test_bundled_docker_frontend_still_rejects_unapproved_instructions_and_run_flags(self):
+        with self.assertRaises(runner.GateError):
+            runner.use_bundled_docker_frontend("FROM ubuntu:22.04\nCOPY secret /tmp/secret\n")
+        with self.assertRaises(runner.GateError):
+            runner.use_bundled_docker_frontend("FROM ubuntu:22.04\nRUN --mount=type=cache echo x\n")
 
 
 if __name__ == "__main__":
