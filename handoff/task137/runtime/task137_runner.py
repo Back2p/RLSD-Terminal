@@ -1598,6 +1598,12 @@ def stage_inputs(config: dict[str, Any], attempt_root: Path) -> dict[str, Any]:
     tests = attempt_root / "task_tests"
     reference = attempt_root / "reference_bundle"
     dep_info = prior.verify_pytest_dependency_bundle()
+    if RUN_NAMESPACE in {"TASK148", "TASK149"}:
+        source_deps = Path(dep_info["path"])
+        staged_deps = attempt_root / "pytest_deps"
+        stage_readonly_tree(source_deps, staged_deps, dep_info["tree_sha256"])
+        dep_info = {**dep_info, "source_path": str(source_deps),
+                    "path": str(staged_deps), "staged_readonly_copy": True}
     compat = prior.extract_pytest_compat_bundle(attempt_root)
     config_path = attempt_root / "task_config.json"
     write_json_exclusive(config_path, config, 0o444)
@@ -1611,6 +1617,37 @@ def stage_inputs(config: dict[str, Any], attempt_root: Path) -> dict[str, Any]:
         "pytest_dependency_bundle": dep_info,
         "pytest_compat_bundle": compat,
     }
+
+
+def stage_readonly_tree(source: Path, target: Path, expected_sha256: str) -> None:
+    """Copy a frozen dependency tree without changing its shared source permissions."""
+    source = Path(source)
+    target = Path(target)
+    if (source.is_symlink() or not source.is_dir() or target.exists()
+            or target.is_symlink()
+            or not re.fullmatch(r"[0-9a-f]{64}", str(expected_sha256))):
+        raise GateError("Task148 dependency tree source/target identity is invalid")
+    if source_tree_identity(source) != expected_sha256:
+        raise GateError("Task148 dependency tree source SHA256 changed before staging")
+    target.mkdir(mode=0o700, parents=False)
+    directories = [target]
+    for entry in sorted(source.rglob("*"), key=lambda item: item.relative_to(source).as_posix()):
+        if entry.is_symlink():
+            raise GateError("Task148 dependency tree contains an unexpected symlink")
+        destination = target / entry.relative_to(source)
+        if entry.is_dir():
+            destination.mkdir(mode=0o700, parents=True, exist_ok=False)
+            directories.append(destination)
+        elif entry.is_file():
+            destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            shutil.copyfile(entry, destination)
+            os.chmod(destination, 0o444)
+        else:
+            raise GateError("Task148 dependency tree contains a non-file entry")
+    for directory in sorted(directories, key=lambda item: len(item.parts), reverse=True):
+        os.chmod(directory, 0o555)
+    if source_tree_identity(target) != expected_sha256:
+        raise GateError("Task148 staged dependency tree differs from the frozen source SHA256")
 
 
 def _container_mount_args(paths: dict[str, str], evidence: Path, logs: Path,

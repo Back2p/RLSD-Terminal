@@ -142,6 +142,30 @@ class Task147PreclaimContractTests(unittest.TestCase):
                 with self.assertRaises(runner.GateError):
                     runner.prepare_task148_writable_mount(outside)
 
+    def test_task148_dependency_staging_preserves_bytes_and_makes_private_copy_readable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "shared-deps"
+            source.mkdir(mode=0o700)
+            nested = source / "package-1.0.dist-info"
+            nested.mkdir(mode=0o700)
+            metadata = nested / "METADATA"
+            metadata.write_text("Name: package\nVersion: 1.0\n", encoding="utf-8")
+            metadata.chmod(0o600)
+            expected = runner.source_tree_identity(source)
+            target = root / "private-attempt" / "pytest_deps"
+            target.parent.mkdir(mode=0o700)
+
+            runner.stage_readonly_tree(source, target, expected)
+
+            self.assertEqual(runner.source_tree_identity(target), expected)
+            self.assertEqual(S_IMODE(target.stat().st_mode), 0o555)
+            self.assertEqual(S_IMODE((target / nested.name).stat().st_mode), 0o555)
+            self.assertEqual(S_IMODE((target / nested.name / "METADATA").stat().st_mode), 0o444)
+            self.assertEqual(S_IMODE(source.stat().st_mode), 0o700)
+            with self.assertRaises(runner.GateError):
+                runner.stage_readonly_tree(source, target, expected)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
