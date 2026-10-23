@@ -386,6 +386,9 @@ def preflight(*, expected_commit: str, run_root: Path = TASK157_RUN_ROOT,
             or shared_preflight.get("source_tree_sha256") != FROZEN_TREE_SHA256
             or shared_preflight.get("dependency_tree_sha256") != dependencies_sha):
         raise Task157PreclaimError("shared production preflight identities do not reconcile")
+    shared_docker = shared_preflight.get("docker")
+    if not isinstance(shared_docker, Mapping) or shared_docker.get("task152_labelled_residual_count") != 0:
+        raise Task157PreclaimError("shared Task152-owned container inventory is not clear")
     history_auditor = __import__(
         "handoff.task156.runtime.task156_history_invariance", fromlist=["snapshot"]
     )
@@ -408,6 +411,8 @@ def preflight(*, expected_commit: str, run_root: Path = TASK157_RUN_ROOT,
     if stage0a_extras["extra_info"]["source_commit"] != git["actual_checkout_sha"]:
         raise Task157PreclaimError("Stage0A source_commit differs from actual checkout SHA")
     docker = _docker_preflight(docker_cli)
+    docker["task152_labelled_residual_count"] = shared_docker["task152_labelled_residual_count"]
+    docker["shared_docker_system_df_sha256"] = shared_docker.get("docker_system_df_sha256")
     historical_after = history_auditor.snapshot()
     if historical_after != historical_before:
         raise Task157PreclaimError("Task153/155 historical evidence changed during read-only preflight")
