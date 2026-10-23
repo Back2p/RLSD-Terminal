@@ -62,6 +62,9 @@ def _require_sha(value: Any, field: str, *, nullable: bool = False) -> None:
 def seal_receipt(
     payload: Mapping[str, Any], *,
     protocol_schedule: Sequence[Mapping[str, Any]] | None = None,
+    run_namespace: str = "task153",
+    expected_schema: str = SCHEMA,
+    expected_authorization_source: str | None = None,
 ) -> dict[str, Any]:
     """Add an unsigned integrity digest and validate; never signs or authenticates."""
     if not isinstance(payload, Mapping):
@@ -69,14 +72,27 @@ def seal_receipt(
     receipt = dict(payload)
     receipt.pop("receipt_integrity_sha256", None)
     receipt["receipt_integrity_sha256"] = sha256_bytes(canonical_bytes(receipt) + b"\n")
-    validate_receipt(receipt, protocol_schedule=protocol_schedule)
+    validate_receipt(
+        receipt, protocol_schedule=protocol_schedule,
+        run_namespace=run_namespace, expected_schema=expected_schema,
+        expected_authorization_source=expected_authorization_source,
+    )
     return receipt
 
 
 def validate_receipt(
     receipt: Mapping[str, Any], *,
     protocol_schedule: Sequence[Mapping[str, Any]] | None = None,
+    run_namespace: str = "task153",
+    expected_schema: str = SCHEMA,
+    expected_authorization_source: str | None = None,
 ) -> dict[str, Any]:
+    if run_namespace not in {"task153", "task155"}:
+        raise Task153ReceiptError("receipt namespace is not registered")
+    if expected_schema != SCHEMA and not (
+            run_namespace == "task155"
+            and expected_schema == "TASK155_REAL_EXECUTION_RECEIPT_V1"):
+        raise Task153ReceiptError("receipt schema is not registered for this namespace")
     fields = {
         "schema", "status", "run_class", "evidence_class", "run_id",
         "execution_commit", "authorization", "task", "runtime", "model", "generation",
@@ -91,8 +107,8 @@ def validate_receipt(
     if sha256_bytes(canonical_bytes(payload) + b"\n") != claimed_integrity:
         raise Task153ReceiptError("receipt integrity digest mismatch")
 
-    if receipt.get("schema") != SCHEMA:
-        raise Task153ReceiptError("unsupported Task153 receipt schema")
+    if receipt.get("schema") != expected_schema:
+        raise Task153ReceiptError("receipt schema does not match its namespace")
     if receipt.get("evidence_class") not in EVIDENCE_CLASSES:
         raise Task153ReceiptError("unknown evidence class")
     if receipt.get("evidence_class") == "OBSERVED_AUTHENTICATED":
@@ -102,7 +118,7 @@ def validate_receipt(
     if receipt.get("status") not in {"COMPLETE", "FAILED", "NOT_RUN"}:
         raise Task153ReceiptError("invalid receipt status")
     if not isinstance(receipt.get("run_id"), str) or not re.fullmatch(
-            r"task153-[A-Za-z0-9_-]{1,80}", receipt["run_id"]):
+            rf"{re.escape(run_namespace)}-[A-Za-z0-9_-]{{1,80}}", receipt["run_id"]):
         raise Task153ReceiptError("run identity is invalid")
     if not isinstance(receipt.get("execution_commit"), str) or not HEX40.fullmatch(
             receipt["execution_commit"]):
@@ -121,6 +137,9 @@ def validate_receipt(
             or type(authorization.get("claim_created")) is not bool):
         raise Task153ReceiptError("authorization facts are malformed")
     _require_sha(authorization.get("authorization_record_sha256"), "authorization record SHA")
+    if (expected_authorization_source is not None
+            and authorization.get("source") != expected_authorization_source):
+        raise Task153ReceiptError("authorization source does not match the receipt namespace")
     if authorization["claim_created"]:
         if (not isinstance(authorization.get("claim_id"), str)
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,120}", authorization["claim_id"])

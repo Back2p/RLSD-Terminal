@@ -35,6 +35,7 @@ FROZEN_ADAPTER_SHA256 = "cb80594875269286429c4efdfd88d235ee765a12b5061c37d78fbad
 FROZEN_CONTRACT_SHA256 = "f610432f98b78113cca4ead1bae698a9297f18b6be2a9b32fa014327da7dbfb7"
 FROZEN_ACTION = "printf 'task152-engineering-canary-ok\\n'"
 TASK153_FIXED_ACTION = "printf 'task153-engineering-canary-ok\\n'"
+TASK155_FIXED_ACTION = "printf 'task155-engineering-canary-ok\\n'"
 MIN_DOCKER_FREE_BYTES = 40 * 1024**3
 WARN_DOCKER_FREE_BYTES = 44 * 1024**3
 MAX_DOCKER_GROWTH_BYTES = int(2.25 * 1024**3)
@@ -172,14 +173,18 @@ class Task152DockerAdapter:
         self.run_id = str(self.config["run_id"])
         self.owner_namespace = str(self.config.get("owner_namespace", "task152"))
         if (not re.fullmatch(r"task[0-9]{3}", self.owner_namespace)
-                or self.owner_namespace not in {"task152", "task153"}):
+                or self.owner_namespace not in {"task152", "task153", "task155"}):
             raise Task152DockerError("Docker ownership namespace is not approved")
         self.require_pytest_environment = self.config.get("require_pytest_environment", False)
         if type(self.require_pytest_environment) is not bool:
             raise Task152DockerError("pytest environment preflight flag must be boolean")
-        if self.owner_namespace == "task153" and not self.require_pytest_environment:
-            raise Task152DockerError("Task153 requires the in-container pytest metadata preflight")
-        expected_action = TASK153_FIXED_ACTION if self.owner_namespace == "task153" else FROZEN_ACTION
+        if self.owner_namespace in {"task153", "task155"} and not self.require_pytest_environment:
+            raise Task152DockerError("Task153/Task155 requires the in-container pytest metadata preflight")
+        expected_action = {
+            "task152": FROZEN_ACTION,
+            "task153": TASK153_FIXED_ACTION,
+            "task155": TASK155_FIXED_ACTION,
+        }[self.owner_namespace]
         if self.config.get("fixed_action", expected_action) != expected_action:
             raise Task152DockerError("fixed engineering action differs from its ownership namespace")
         self.fixed_action = expected_action
@@ -625,6 +630,7 @@ class Task152DockerAdapter:
 
 
 __all__ = [
-    "EXPECTED_PYTEST_DISTRIBUTIONS", "FROZEN_ACTION", "TASK153_FIXED_ACTION", "Task152DockerAdapter",
+    "EXPECTED_PYTEST_DISTRIBUTIONS", "FROZEN_ACTION", "TASK153_FIXED_ACTION",
+    "TASK155_FIXED_ACTION", "Task152DockerAdapter",
     "Task152DockerError", "source_tree_sha256", "validate_pytest_environment_probe",
 ]
