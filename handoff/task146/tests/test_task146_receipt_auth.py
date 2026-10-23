@@ -188,7 +188,9 @@ class Task146AuthenticatedReceiptPipelineTests(unittest.TestCase):
         for condition_index, condition in enumerate(task145.EXPECTED_CONDITIONS):
             paths = []
             for ordinal, key in enumerate(cls.contract["ordered_keys"]):
-                reward = int((ordinal + condition_index) % 4 in (0, 1))
+                task_position, slot_position = divmod(ordinal, 4)
+                successes_for_task = (task_position + condition_index) % 5
+                reward = int(slot_position < successes_for_task)
                 bundle = make_terminal_bundle(
                     cls.root, cls.contract, cls.registry, cls.keys,
                     condition=condition, key=key, reward=reward,
@@ -350,6 +352,11 @@ class Task146AuthenticatedReceiptPipelineTests(unittest.TestCase):
         self.assertEqual(first["seed"], 20261023)
         self.assertEqual(first["per_model"]["M0"]["complete_task_clusters"], 24)
         self.assertIsNotNone(first["per_model"]["M0"]["ci_95_percentile"])
+        low, high = first["per_model"]["M0"]["ci_95_percentile"]
+        self.assertLess(low, high)
+        self.assertEqual(first["per_model"]["M0"]["task_equal_macro_rate_on_complete_tasks"], 23 / 48)
+        self.assertEqual(first["paired_differences"][1]["complete_paired_task_clusters"], 24)
+        self.assertNotEqual(first["paired_differences"][1]["task_equal_difference_left_minus_right"], 0.0)
 
     def test_incomplete_task_slots_are_reported_not_zero_filled(self):
         rows = copy.deepcopy(self.payload["records"])
