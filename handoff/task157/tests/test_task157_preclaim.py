@@ -151,78 +151,22 @@ def _receipt_for_synthetic(*, commit: str, extras: dict, capture_check: dict,
                            manifest: dict, capture_root: Path,
                            adapter: _Task157SyntheticAdapter,
                            receipt_path: Path) -> tuple[dict, bytes]:
-    identity = extras["extra_info"]["task150_capture_identity"]
     authorization = _authorization(commit)
     auth_raw = canonical_bytes(authorization) + b"\n"
-    binding = {
-        "stage0a_source_commit": extras["extra_info"]["source_commit"],
-        "actual_checkout_sha": commit,
-        "authorization_execution_commit": authorization["execution_commit"],
-        "receipt_execution_commit": commit,
-    }
-    event_raw = (capture_root / "events.jsonl").read_bytes()
-    bridge = adapter.bridge
-    evidence = adapter.evidence
-    bridge_sha = sha256_bytes(adapter.bridge_raw)
-    identity_sha = sha256_bytes(canonical_bytes(identity))
-    capture = {
-        "status": capture_check["status"],
-        "signing_status": capture_check["signing_status"],
-        "signatures_present": False,
-        "observed_receipt_issued": False,
-        "identity_sha256": identity_sha,
-        "manifest_sha256": capture_check["manifest_sha256"],
-        "event_log_sha256": sha256_bytes(event_raw),
-        "event_chain_tip_sha256": manifest["event_chain_tip_sha256"],
-        "request_count": manifest["request_count"],
-        "tool_action_count": manifest["tool_action_count"],
-        "observation_count": manifest["observation_count"],
-        "event_count": manifest["event_count"],
-    }
-    verifier = {
-        "status": bridge["status"], "phase": bridge["phase"],
-        "reward": bridge["normalized_reward"], "raw_reward": bridge["raw_reward"],
-        "pytest_returncode": bridge["pytest_returncode"], "test_count": bridge["test_count"],
-        "passed": bridge["passed"], "failed": bridge["failed"],
-        "errors": bridge["errors"], "skipped": bridge["skipped"],
-        "junit_sha256": sha256_bytes(evidence["junit_raw"]),
-        "stdout_sha256": sha256_bytes(evidence["stdout_raw"]),
-        "stderr_sha256": sha256_bytes(evidence["stderr_raw"]),
-        "adapter_result_sha256": sha256_bytes(evidence["adapter_result_raw"]),
-        "reward_file_sha256": sha256_bytes(evidence["reward_file_raw"]),
-        "reward_bridge_sha256": bridge_sha,
-    }
-    artifacts = {
-        "capture_manifest_sha256": capture["manifest_sha256"],
-        "capture_event_log_sha256": capture["event_log_sha256"],
-        "verifier_bridge_sha256": bridge_sha,
-        "adapter_result_sha256": verifier["adapter_result_sha256"],
-        "reward_file_sha256": verifier["reward_file_sha256"],
-        "junit_sha256": verifier["junit_sha256"],
-        "stdout_sha256": verifier["stdout_sha256"],
-        "stderr_sha256": verifier["stderr_sha256"],
-    }
-    payload = {
-        "status": "COMPLETE", "evidence_class": "SYNTHETIC_FIXTURE",
-        "run_id": RUN_ID, "execution_commit": commit,
-        "authorization": {
-            "source": authorization["source"],
-            "authorization_record_sha256": sha256_bytes(auth_raw),
-            "claim_created": False, "claim_id": None,
-            "approved_by": authorization["approved_by"], "scope": authorization["scope"],
-        },
-        "execution_binding": binding,
-        "task": {
-            "task_id": CONTRACT_TASK_ID, "ordered_index": ORDERED_INDEX,
-            "source_tree_sha256": FROZEN_TREE_SHA256, "image_id": IMAGE_ID,
-        },
-        "model": {"condition": "M0", "model_loaded": False, "gpu_used": False, "gpu_uuids": []},
-        "verifier": verifier, "capture": capture, "artifacts": artifacts,
-    }
-    receipt = seal_task157_receipt(payload, authorization_record_raw=auth_raw)
-    receipt_path.write_bytes(json.dumps(receipt, sort_keys=True, indent=2).encode() + b"\n")
-    readback = json.loads(receipt_path.read_text(encoding="utf-8"))
-    return validate_task157_receipt(readback, authorization_record_raw=auth_raw), auth_raw
+    payload, auth_raw = runner._build_task157_receipt_payload(
+        execution_commit=commit, checkout_sha=commit,
+        stage0a_extras=extras, authorization_record_value=authorization,
+        capture_check=capture_check, capture_manifest=manifest,
+        capture_event_log_raw=(capture_root / "events.jsonl").read_bytes(),
+        reward_bridge=adapter.bridge, reward_bridge_raw=adapter.bridge_raw,
+        verifier_evidence=adapter.evidence,
+    )
+    receipt = runner._seal_and_readback_task157_receipt(
+        receipt_path=receipt_path, payload=payload,
+        authorization_record_raw=auth_raw, stage0a_extras=extras,
+        checkout_sha=commit,
+    )
+    return receipt, auth_raw
 
 
 class Task157PreclaimTests(unittest.TestCase):

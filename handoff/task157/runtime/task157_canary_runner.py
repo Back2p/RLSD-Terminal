@@ -51,7 +51,12 @@ from handoff.task157.runtime.task157_execution_contract import (
     ORDERED_INDEX,
     RUN_ID,
     Task157ContractError,
+    authorization_bytes,
     assert_execution_identity_binding,
+    canonical_bytes as task157_canonical_bytes,
+    seal_task157_receipt,
+    sha256_bytes as task157_sha256_bytes,
+    validate_task157_receipt,
 )
 
 
@@ -139,6 +144,146 @@ def _build_docker_config(*, run_root: Path, task_source: Path,
         "agent_timeout_s": 30.0,
         "verifier_timeout_s": 180.0,
     }
+
+
+def _build_task157_receipt_payload(*, execution_commit: str, checkout_sha: str,
+                                   stage0a_extras: Mapping[str, Any],
+                                   authorization_record_value: Mapping[str, Any],
+                                   capture_check: Mapping[str, Any],
+                                   capture_manifest: Mapping[str, Any],
+                                   capture_event_log_raw: bytes,
+                                   reward_bridge: Mapping[str, Any],
+                                   reward_bridge_raw: bytes,
+                                   verifier_evidence: Mapping[str, bytes]) -> tuple[dict[str, Any], bytes]:
+    """Build the one production receipt shape from checked Capture/Verifier bytes."""
+    auth_raw = authorization_bytes(
+        authorization_record_value, expected_execution_commit=execution_commit,
+    )
+    shell = {"run_id": RUN_ID, "execution_commit": execution_commit}
+    binding = assert_execution_identity_binding(
+        stage0a_extras=stage0a_extras, checkout_sha=checkout_sha,
+        authorization_record_value=authorization_record_value, receipt=shell,
+    )
+    identity = stage0a_extras["extra_info"]["task150_capture_identity"]
+    verifier_keys = {
+        "adapter_result_raw", "reward_file_raw", "junit_raw", "stdout_raw", "stderr_raw",
+        "pytest_returncode_raw",
+    }
+    if set(verifier_evidence) != verifier_keys:
+        raise Task157PreclaimError("Verifier evidence byte inventory is incomplete")
+    bridge_sha = task157_sha256_bytes(reward_bridge_raw)
+    verifier = {
+        "status": reward_bridge.get("status"),
+        "phase": reward_bridge.get("phase"),
+        "reward": reward_bridge.get("normalized_reward"),
+        "raw_reward": reward_bridge.get("raw_reward"),
+        "pytest_returncode": reward_bridge.get("pytest_returncode"),
+        "test_count": reward_bridge.get("test_count"),
+        "passed": reward_bridge.get("passed"),
+        "failed": reward_bridge.get("failed"),
+        "errors": reward_bridge.get("errors"),
+        "skipped": reward_bridge.get("skipped"),
+        "junit_sha256": task157_sha256_bytes(verifier_evidence["junit_raw"]),
+        "stdout_sha256": task157_sha256_bytes(verifier_evidence["stdout_raw"]),
+        "stderr_sha256": task157_sha256_bytes(verifier_evidence["stderr_raw"]),
+        "pytest_returncode_sha256": task157_sha256_bytes(verifier_evidence["pytest_returncode_raw"]),
+        "adapter_result_sha256": task157_sha256_bytes(verifier_evidence["adapter_result_raw"]),
+        "reward_file_sha256": task157_sha256_bytes(verifier_evidence["reward_file_raw"]),
+        "reward_bridge_sha256": bridge_sha,
+    }
+    capture = {
+        "status": capture_check.get("status"),
+        "signing_status": capture_check.get("signing_status"),
+        "signatures_present": False,
+        "observed_receipt_issued": False,
+        "identity_sha256": task157_sha256_bytes(task157_canonical_bytes(dict(identity))),
+        "manifest_sha256": capture_check.get("manifest_sha256"),
+        "event_log_sha256": task157_sha256_bytes(capture_event_log_raw),
+        "event_chain_tip_sha256": capture_manifest.get("event_chain_tip_sha256"),
+        "request_count": capture_manifest.get("request_count"),
+        "tool_action_count": capture_manifest.get("tool_action_count"),
+        "observation_count": capture_manifest.get("observation_count"),
+        "event_count": capture_manifest.get("event_count"),
+    }
+    artifacts = {
+        "capture_manifest_sha256": capture["manifest_sha256"],
+        "capture_event_log_sha256": capture["event_log_sha256"],
+        "verifier_bridge_sha256": bridge_sha,
+        "adapter_result_sha256": verifier["adapter_result_sha256"],
+        "reward_file_sha256": verifier["reward_file_sha256"],
+        "junit_sha256": verifier["junit_sha256"],
+        "stdout_sha256": verifier["stdout_sha256"],
+        "stderr_sha256": verifier["stderr_sha256"],
+        "pytest_returncode_sha256": verifier["pytest_returncode_sha256"],
+    }
+    payload = {
+        "status": "COMPLETE",
+        "evidence_class": "SYNTHETIC_FIXTURE",
+        "run_id": RUN_ID,
+        "execution_commit": execution_commit,
+        "authorization": {
+            "source": authorization_record_value["source"],
+            "authorization_record_sha256": task157_sha256_bytes(auth_raw),
+            "claim_created": False,
+            "claim_id": None,
+            "approved_by": authorization_record_value["approved_by"],
+            "scope": authorization_record_value["scope"],
+        },
+        "execution_binding": binding,
+        "task": {
+            "task_id": TASK_ID,
+            "ordered_index": ORDERED_INDEX,
+            "source_tree_sha256": FROZEN_TREE_SHA256,
+            "image_id": IMAGE_ID,
+        },
+        "model": {
+            "condition": "M0", "model_loaded": False,
+            "gpu_used": False, "gpu_uuids": [],
+        },
+        "verifier": verifier,
+        "capture": capture,
+        "artifacts": artifacts,
+    }
+    return payload, auth_raw
+
+
+def _write_receipt_exclusive(path: Path, value: Mapping[str, Any]) -> bytes:
+    raw = json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.open("xb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    return raw
+
+
+def _seal_and_readback_task157_receipt(*, receipt_path: Path,
+                                       payload: Mapping[str, Any],
+                                       authorization_record_raw: bytes,
+                                       stage0a_extras: Mapping[str, Any],
+                                       checkout_sha: str) -> dict[str, Any]:
+    """Use the production Task157 seal/validator and verify persisted readback."""
+    receipt = seal_task157_receipt(
+        payload, authorization_record_raw=authorization_record_raw,
+    )
+    assert_execution_identity_binding(
+        stage0a_extras=stage0a_extras, checkout_sha=checkout_sha,
+        authorization_record_value=json.loads(authorization_record_raw.decode("utf-8")),
+        receipt=receipt,
+    )
+    _write_receipt_exclusive(receipt_path, receipt)
+    saved = json.loads(receipt_path.read_text(encoding="utf-8"))
+    checked = validate_task157_receipt(
+        saved, authorization_record_raw=authorization_record_raw,
+    )
+    assert_execution_identity_binding(
+        stage0a_extras=stage0a_extras, checkout_sha=checkout_sha,
+        authorization_record_value=json.loads(authorization_record_raw.decode("utf-8")),
+        receipt=checked,
+    )
+    if saved != checked:
+        raise Task157PreclaimError("Task157 receipt readback differs from validated receipt")
+    return checked
 
 
 def _validate_initialization(*, stage0a_extras: Mapping[str, Any],

@@ -123,7 +123,7 @@ def _validate_verifier(value: Any) -> dict[str, Any]:
     fields = {
         "status", "phase", "reward", "raw_reward", "pytest_returncode", "test_count",
         "passed", "failed", "errors", "skipped", "junit_sha256", "stdout_sha256",
-        "stderr_sha256", "adapter_result_sha256", "reward_file_sha256",
+        "stderr_sha256", "pytest_returncode_sha256", "adapter_result_sha256", "reward_file_sha256",
         "reward_bridge_sha256",
     }
     if not isinstance(value, Mapping) or set(value) != fields:
@@ -131,7 +131,7 @@ def _validate_verifier(value: Any) -> dict[str, Any]:
     for field in ("test_count", "passed", "failed", "errors", "skipped", "pytest_returncode"):
         if type(value.get(field)) is not int or value[field] < 0:
             raise Task157ContractError(f"Verifier {field} is invalid")
-    for field in ("junit_sha256", "stdout_sha256", "stderr_sha256", "adapter_result_sha256",
+    for field in ("junit_sha256", "stdout_sha256", "stderr_sha256", "pytest_returncode_sha256", "adapter_result_sha256",
                   "reward_file_sha256", "reward_bridge_sha256"):
         _require_sha(value.get(field), f"verifier.{field}")
     status = value.get("status")
@@ -251,7 +251,7 @@ def validate_task157_receipt(receipt: Mapping[str, Any], *,
     artifact_fields = {
         "capture_manifest_sha256", "capture_event_log_sha256", "verifier_bridge_sha256",
         "adapter_result_sha256", "reward_file_sha256", "junit_sha256", "stdout_sha256",
-        "stderr_sha256",
+        "stderr_sha256", "pytest_returncode_sha256",
     }
     if not isinstance(artifacts, Mapping) or set(artifacts) != artifact_fields:
         raise Task157ContractError("receipt artifact inventory is malformed")
@@ -264,7 +264,8 @@ def validate_task157_receipt(receipt: Mapping[str, Any], *,
             or artifacts["reward_file_sha256"] != receipt["verifier"]["reward_file_sha256"]
             or artifacts["junit_sha256"] != receipt["verifier"]["junit_sha256"]
             or artifacts["stdout_sha256"] != receipt["verifier"]["stdout_sha256"]
-            or artifacts["stderr_sha256"] != receipt["verifier"]["stderr_sha256"]):
+            or artifacts["stderr_sha256"] != receipt["verifier"]["stderr_sha256"]
+            or artifacts["pytest_returncode_sha256"] != receipt["verifier"]["pytest_returncode_sha256"]):
         raise Task157ContractError("receipt artifacts disagree with capture or verifier facts")
     return dict(receipt)
 
