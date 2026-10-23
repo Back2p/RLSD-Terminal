@@ -256,6 +256,10 @@ def _validate_result_shape(row: Any, evidence_class: str) -> None:
     if (not isinstance(evidence_class, str)
             or evidence_class not in {"SYNTHETIC_FIXTURE", "EXPLORATORY_UNAUTHENTICATED", "OBSERVED_AUTHENTICATED"}):
         raise Task151PilotError("unknown pilot evidence class")
+    if evidence_class == "OBSERVED_AUTHENTICATED":
+        raise Task151PilotError(
+            "PRODUCTION_PROVENANCE_PENDING: this schema has no registered production verifier"
+        )
     common = {"condition", "task_id", "seed", "slot", "stage", "status", "reward", "evidence_class"}
     class_fields = {
         "SYNTHETIC_FIXTURE": {"fixture_id"},
@@ -334,8 +338,7 @@ def _verify_artifact_refs(root: Path, refs: Any) -> None:
 
 def build_pilot_run(*, protocol: Mapping[str, Any], protocol_sha256: str,
                     records: Sequence[Mapping[str, Any]], evidence_class: str,
-                    artifact_root: Path | None = None,
-                    authenticated_receipt_verifier: Any | None = None) -> dict[str, Any]:
+                    artifact_root: Path | None = None) -> dict[str, Any]:
     if (not isinstance(evidence_class, str)
             or evidence_class not in {"SYNTHETIC_FIXTURE", "EXPLORATORY_UNAUTHENTICATED", "OBSERVED_AUTHENTICATED"}):
         raise Task151PilotError("unknown evidence class")
@@ -359,16 +362,6 @@ def build_pilot_run(*, protocol: Mapping[str, Any], protocol_sha256: str,
             if artifact_root is None:
                 raise Task151PilotError("non-synthetic pilot requires a controlled evidence root")
             _verify_artifact_refs(artifact_root, row["evidence_refs"])
-        if evidence_class == "OBSERVED_AUTHENTICATED":
-            verifier = authenticated_receipt_verifier
-            if (verifier is None
-                    or getattr(verifier, "trust_domain", None) != "PRODUCTION"
-                    or not isinstance(getattr(verifier, "registry_sha256", None), str)
-                    or not HEX64.fullmatch(verifier.registry_sha256)
-                    or not callable(getattr(verifier, "verify_slot", None))
-                    or verifier.verify_slot(row) is not True):
-                raise Task151PilotError("no independent production receipt verifier accepted this slot")
-            _verify_artifact_refs(artifact_root, row["auth_receipt_refs"])
     payload = {
         "schema": RUN_SCHEMA,
         "evidence_class": evidence_class,
@@ -383,14 +376,12 @@ def build_pilot_run(*, protocol: Mapping[str, Any], protocol_sha256: str,
     validate_pilot_run(
         protocol=protocol, protocol_sha256=protocol_sha256, run=run,
         artifact_root=artifact_root,
-        authenticated_receipt_verifier=authenticated_receipt_verifier,
     )
     return run
 
 
 def validate_pilot_run(*, protocol: Mapping[str, Any], protocol_sha256: str,
-                       run: Mapping[str, Any], artifact_root: Path | None = None,
-                       authenticated_receipt_verifier: Any | None = None) -> dict[str, Any]:
+                       run: Mapping[str, Any], artifact_root: Path | None = None) -> dict[str, Any]:
     _validate_protocol_document(protocol)
     fields = {"schema", "evidence_class", "protocol_sha256", "records",
               "execution_authorized", "claim_created", "model_loaded", "gpu_used", "content_sha256"}
@@ -423,16 +414,6 @@ def validate_pilot_run(*, protocol: Mapping[str, Any], protocol_sha256: str,
             if artifact_root is None:
                 raise Task151PilotError("pilot evidence root is required")
             _verify_artifact_refs(artifact_root, row["evidence_refs"])
-        if evidence_class == "OBSERVED_AUTHENTICATED":
-            verifier = authenticated_receipt_verifier
-            if (verifier is None
-                    or getattr(verifier, "trust_domain", None) != "PRODUCTION"
-                    or not isinstance(getattr(verifier, "registry_sha256", None), str)
-                    or not HEX64.fullmatch(verifier.registry_sha256)
-                    or not callable(getattr(verifier, "verify_slot", None))
-                    or verifier.verify_slot(row) is not True):
-                raise Task151PilotError("no independent production receipt verifier accepted this slot")
-            _verify_artifact_refs(artifact_root, row["auth_receipt_refs"])
     counts = Counter(row["status"] for row in records)
     return {"status": "PILOT_CONTRACT_VALID", "evidence_class": evidence_class,
             "record_count": len(records), "status_counts": dict(sorted(counts.items())),
@@ -460,8 +441,7 @@ def persist_pilot_run(path: Path, run: Mapping[str, Any]) -> str:
 
 
 def read_pilot_run(path: Path, *, protocol: Mapping[str, Any],
-                   protocol_sha256: str, artifact_root: Path | None = None,
-                   authenticated_receipt_verifier: Any | None = None) -> tuple[dict[str, Any], str]:
+                   protocol_sha256: str, artifact_root: Path | None = None) -> tuple[dict[str, Any], str]:
     target = Path(path)
     if target.is_symlink() or not target.is_file():
         raise Task151PilotError("persisted pilot run is missing or symlinked")
@@ -475,19 +455,16 @@ def read_pilot_run(path: Path, *, protocol: Mapping[str, Any],
     validate_pilot_run(
         protocol=protocol, protocol_sha256=protocol_sha256, run=run,
         artifact_root=artifact_root,
-        authenticated_receipt_verifier=authenticated_receipt_verifier,
     )
     return run, sha256_bytes(raw)
 
 
 def summarize_pilot(*, protocol: Mapping[str, Any], run: Mapping[str, Any],
-                    artifact_root: Path | None = None,
-                    authenticated_receipt_verifier: Any | None = None) -> dict[str, Any]:
+                    artifact_root: Path | None = None) -> dict[str, Any]:
     """Produce explicitly descriptive counts; never calculate a CI for two tasks."""
     validate_pilot_run(
         protocol=protocol, protocol_sha256=str(run.get("protocol_sha256", "")),
         run=run, artifact_root=artifact_root,
-        authenticated_receipt_verifier=authenticated_receipt_verifier,
     )
     records = run.get("records") if isinstance(run, Mapping) else None
     if not isinstance(records, list):
