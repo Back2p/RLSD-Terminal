@@ -385,7 +385,7 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
     sys.path.insert(0, str(project_root / "scripts"))
     from turn_credit_pilot_train import _install_task86_model_template_override
     from terminal_rlsd.task159_smoke import _flat_ids, encode_task86_action_response, token_ids_sha256
-    from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE
+    from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE, extract_terminal_action
     from skyrl_train.generators import utils as skyrl_generator_utils
 
     override = _install_task86_model_template_override(task86)
@@ -409,12 +409,19 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
         ("<command>printf synthetic-smoke</command>", "synthetic observation one"),
         ("<command>printf synthetic-finish</command>", "synthetic observation two"),
     ):
+        # Mirror the production generator: retain the original sampled IDs,
+        # but append the environment's postprocessed command to chat history.
+        # This intentionally detects parser normalization that breaks the
+        # sampled-token-to-actor-mask identity.
         synthetic_sampled_ids.append(
             _flat_ids(tokenizer(action, add_special_tokens=False)["input_ids"])
         )
+        parsed_action = extract_terminal_action(action)
+        if parsed_action.get("type") != "command" or not parsed_action.get("command"):
+            raise RuntimeError("synthetic Task86 action did not pass the production parser")
         history.extend(
             [
-                {"role": "assistant", "content": action},
+                {"role": "assistant", "content": parsed_action["command"]},
                 {"role": "user", "content": observation},
             ]
         )
@@ -425,16 +432,23 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
         )
     response_messages = history[len(prompt) :]
     actual_suffix = live_history_ids[len(initial_ids) :]
-    response_ids, loss_mask = encode_task86_action_response(
-        tokenizer,
-        response_messages,
-        custom_chat_template=template,
-        use_conversation_multi_turn=True,
-        actual_response_ids=actual_suffix,
-        sampled_action_token_ids=synthetic_sampled_ids,
-        expected_action_message_count=2,
-        max_response_tokens=max(1, len(actual_suffix)),
-    )
+    try:
+        response_ids, loss_mask = encode_task86_action_response(
+            tokenizer,
+            response_messages,
+            custom_chat_template=template,
+            use_conversation_multi_turn=True,
+            actual_response_ids=actual_suffix,
+            sampled_action_token_ids=synthetic_sampled_ids,
+            expected_action_message_count=2,
+            max_response_tokens=max(1, len(actual_suffix)),
+        )
+    except ValueError as exc:
+        if "differs from the original sampled vLLM token IDs" in str(exc):
+            raise RuntimeError(
+                "Task86 production postprocessed_action history cannot be bound to the original sampled vLLM token IDs"
+            ) from exc
+        raise
     if response_ids != actual_suffix or len(loss_mask) != len(actual_suffix):
         raise RuntimeError("Task86 action-mask preflight did not reproduce the live generation suffix")
     if any(value not in (0, 1) for value in loss_mask) or not any(loss_mask) or not any(value == 0 for value in loss_mask):
@@ -447,6 +461,15 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
     observed_action_spans = [response_ids[start:end] for start, end in spans]
     if observed_action_spans != synthetic_sampled_ids:
         raise RuntimeError("Task86 tokenizer mask does not bind synthetic sampled action IDs to exact spans")
+    im_end_id = tokenizer.convert_tokens_to_ids("<|im_end|>")
+    if type(im_end_id) is not int or tokenizer.eos_token_id != im_end_id:
+        raise RuntimeError("Task86 tokenizer does not bind <|im_end|> to its frozen EOS token ID")
+    excluded_template_terminators = sum(
+        end < len(response_ids) and response_ids[end] == im_end_id
+        for _, end in spans
+    )
+    if excluded_template_terminators != len(spans):
+        raise RuntimeError("Task86 action mask did not exclude exactly one template-added <|im_end|> per turn")
     return {
         "status": "TASK159_P2_LIVE_TOKENIZER_ACTION_MASK_PASS",
         "tokenizer_path": model_path,
@@ -461,6 +484,7 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
         "action_mask_spans": spans,
         "response_ids_match_live_generator_suffix": True,
         "action_spans_match_synthetic_sampled_ids": True,
+        "template_added_im_end_tokens_excluded_from_action_loss": excluded_template_terminators,
         "synthetic_sampled_action_token_id_sha256": [
             token_ids_sha256(values) for values in synthetic_sampled_ids
         ],

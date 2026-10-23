@@ -11,6 +11,7 @@ from terminal_rlsd.task159_smoke import (
     ExactOptimizerStepGuard,
     SMOKE_RUN_ID,
     TASK86_FIRST_UPDATE_TASK_IDS,
+    _mask_runs,
     build_task86_smoke_worker_env,
     encode_task86_action_response,
     validate_hindsight_update_signal,
@@ -21,9 +22,18 @@ from terminal_rlsd.task159_smoke import (
 
 
 class FakeTokenizer:
-    def __init__(self, ids: list[int], mask: list[int]):
+    def __init__(self, ids: list[int], mask: list[int], *, im_end_id: int | None = None):
         self.ids = ids
         self.mask = mask
+        self.eos_token_id = im_end_id
+        self.im_end_id = im_end_id
+
+    def convert_tokens_to_ids(self, token):
+        assert token == "<|im_end|>"
+        return self.im_end_id
+
+    def convert_ids_to_tokens(self, token_id):
+        return "<|im_end|>" if token_id == self.im_end_id else "<|unknown|>"
 
     def apply_chat_template(self, messages, **kwargs):
         assert kwargs["return_assistant_tokens_mask"] is True
@@ -55,6 +65,70 @@ def test_task86_mask_is_aligned_to_exact_response_suffix():
     assert actual_ids == ids[:6]
     assert actual_mask == mask[:6]
     assert actual_mask == [1, 1, 0, 0, 1, 1]
+
+
+def test_task86_mask_excludes_only_verified_template_added_im_end():
+    messages = _messages()
+    sampled = [[10, 11], [21, 22]]
+    ids = [10, 11, 99, 20, 21, 22, 99]
+    mask = [1, 1, 1, 0, 1, 1, 1]
+    actual_ids, actual_mask = encode_task86_action_response(
+        FakeTokenizer(ids, mask, im_end_id=99),
+        messages,
+        custom_chat_template="{% generation %}assistant-only{% endgeneration %}",
+        use_conversation_multi_turn=True,
+        actual_response_ids=ids,
+        sampled_action_token_ids=sampled,
+        expected_action_message_count=2,
+        max_response_tokens=len(ids),
+    )
+    assert actual_ids == ids
+    assert actual_mask == [1, 1, 0, 0, 1, 1, 0]
+    assert [ids[start:end] for start, end in _mask_runs(actual_mask)] == sampled
+
+
+def test_task86_mask_rejects_unverified_template_suffix_and_wrong_marker_identity():
+    messages = _messages()
+    kwargs = {
+        "custom_chat_template": "{% generation %}assistant-only{% endgeneration %}",
+        "use_conversation_multi_turn": True,
+        "actual_response_ids": [10, 11, 98, 20, 21, 22, 99],
+        "sampled_action_token_ids": [[10, 11], [21, 22]],
+        "expected_action_message_count": 2,
+        "max_response_tokens": 16,
+    }
+    with pytest.raises(ValueError, match="verified template-added"):
+        encode_task86_action_response(
+            FakeTokenizer(kwargs["actual_response_ids"], [1, 1, 1, 0, 1, 1, 1], im_end_id=99),
+            messages,
+            **kwargs,
+        )
+
+    wrong_identity = dict(kwargs)
+    wrong_identity["actual_response_ids"] = [10, 11, 99, 20, 21, 22, 99]
+    with pytest.raises(ValueError, match="verified template-added"):
+        encode_task86_action_response(
+            FakeTokenizer(wrong_identity["actual_response_ids"], [1, 1, 1, 0, 1, 1, 1], im_end_id=98),
+            messages,
+            **wrong_identity,
+        )
+
+
+def test_task86_mask_rejects_raw_parser_markup_when_history_is_postprocessed():
+    # Production TermiGen history uses the parsed command body, while vLLM
+    # sampled the full <command>...</command> response. Never coerce these
+    # different token sequences into a seemingly aligned Actor mask.
+    with pytest.raises(ValueError, match="original sampled vLLM token IDs"):
+        encode_task86_action_response(
+            FakeTokenizer([10, 11, 99, 20, 21, 22, 99], [1, 1, 1, 0, 1, 1, 1], im_end_id=99),
+            _messages(),
+            custom_chat_template="{% generation %}assistant-only{% endgeneration %}",
+            use_conversation_multi_turn=True,
+            actual_response_ids=[10, 11, 99, 20, 21, 22, 99],
+            sampled_action_token_ids=[[30, 31, 32], [40, 41, 42]],
+            expected_action_message_count=2,
+            max_response_tokens=16,
+        )
 
 
 @pytest.mark.parametrize(

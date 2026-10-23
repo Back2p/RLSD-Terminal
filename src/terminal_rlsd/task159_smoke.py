@@ -130,6 +130,7 @@ def encode_task86_action_response(
     action_runs = _mask_runs(raw_mask)
     if len(sampled_action_token_ids) != len(action_runs):
         raise ValueError("Task86 sampled-token response count differs from assistant action span count")
+    loss_mask = list(raw_mask)
     for turn_index, ((start, end), sampled_ids) in enumerate(zip(action_runs, sampled_action_token_ids)):
         if not isinstance(sampled_ids, (list, tuple)) or not sampled_ids:
             raise ValueError(f"Task86 sampled token IDs are missing for action turn {turn_index}")
@@ -138,7 +139,37 @@ def encode_task86_action_response(
             if isinstance(value, bool) or not isinstance(value, int):
                 raise TypeError(f"Task86 sampled token IDs are invalid for action turn {turn_index}")
             normalized_sampled.append(value)
-        if response_ids[start:end] != normalized_sampled:
+        observed_span = response_ids[start:end]
+        if observed_span == normalized_sampled:
+            continue
+
+        # The frozen Task86 Qwen3 template places the structural assistant
+        # terminator inside its `{% generation %}` block. In multi-turn
+        # rollouts, however, SkyRL/vLLM stops on `</command>` or `</action>`;
+        # the tokenizer adds `<|im_end|>` while rebuilding chat history. Keep
+        # the full response IDs for context reconstruction, but do not train
+        # on that template-added token. Accept only this exact one-token
+        # suffix, after verifying its frozen tokenizer identity.
+        if len(observed_span) == len(normalized_sampled) + 1 and observed_span[:-1] == normalized_sampled:
+            convert_to_id = getattr(tokenizer, "convert_tokens_to_ids", None)
+            convert_to_token = getattr(tokenizer, "convert_ids_to_tokens", None)
+            terminator_id = convert_to_id("<|im_end|>") if callable(convert_to_id) else None
+            eos_token_id = getattr(tokenizer, "eos_token_id", None)
+            if (
+                type(terminator_id) is not int
+                or type(eos_token_id) is not int
+                or terminator_id != eos_token_id
+                or observed_span[-1] != terminator_id
+                or not callable(convert_to_token)
+                or convert_to_token(terminator_id) != "<|im_end|>"
+            ):
+                raise ValueError(
+                    "Task86 assistant span has an extra token that is not the verified template-added <|im_end|>"
+                )
+            loss_mask[end - 1] = 0
+            continue
+
+        if observed_span != normalized_sampled:
             raise ValueError(
                 "Task86 assistant action span differs from the original sampled vLLM token IDs "
                 f"at turn {turn_index}"
@@ -147,7 +178,7 @@ def encode_task86_action_response(
     if any(end > max_response_tokens for _, end in action_runs):
         raise ValueError("Task86 truncation would alter the sampled multi-turn action target")
     response_ids = response_ids[:max_response_tokens]
-    loss_mask = raw_mask[:max_response_tokens]
+    loss_mask = loss_mask[:max_response_tokens]
     if not any(loss_mask):
         raise ValueError("Task86 truncation removed every assistant action token")
     return response_ids, loss_mask
