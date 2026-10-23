@@ -1,0 +1,69 @@
+{
+  "schema": "TASK151_CPU_REGRESSION_RESULT_V1",
+  "status": "TASK151_CPU_ENGINEERING_PASS",
+  "execution_commit": "0e223e74065a9256a3c7350248efd9de3891c91d",
+  "branch": "codex/task151-classifier-pilot-prep-20261023",
+  "local": {
+    "python": "3.14.6",
+    "suite_count": 9,
+    "tests_run": 110,
+    "passed": 106,
+    "skipped": 4,
+    "failed": 0,
+    "note": "The 3 pytest hook tests require the fixed server environment; the Task144 pinned-source copy test was also skipped locally."
+  },
+  "fixed_server": {
+    "python": "3.12.14",
+    "suite_count": 9,
+    "tests_run": 110,
+    "passed": 109,
+    "skipped": 1,
+    "failed": 0,
+    "log_path": "handoff/task151/evidence/TASK151_SERVER_REGRESSION_0e223e7.log",
+    "log_sha256": "47863a511e974174e9e559914e89e9f339b0e8b64b77bbec2223898affb5fe03",
+    "skip_reason": "Task144 source-tree comparison requires a local copy of the exact pinned Task122 source revision."
+  },
+  "intermediate_fixed_server_run": {
+    "execution_commit": "437f40b23a46603f21169fd76b19f489069901c8",
+    "tests_run": 110,
+    "passed": 109,
+    "skipped": 1,
+    "failed": 0,
+    "log_path": "handoff/task151/evidence/TASK151_SERVER_REGRESSION_437f40b.log",
+    "log_sha256": "2b22957e0d8821d06f828e0c405156030970d1390e72d9bdefc37bba952194b5",
+    "note": "Superseded by the fixed-server run on the final execution commit; retained as iteration evidence."
+  },
+  "previous_final_runtime_run": {
+    "execution_commit": "5f3ada7be577b04081cf15a99b6c0f8e64e62add",
+    "tests_run": 110,
+    "passed": 109,
+    "skipped": 1,
+    "failed": 0,
+    "log_path": "handoff/task151/evidence/TASK151_SERVER_REGRESSION_5f3ada7.log",
+    "log_sha256": "924d87d671a93218b810204466a5ce03aa2c79b4456b5cf2e07022a52e842b39",
+    "note": "Same runtime behavior as the final commit; only the regression test name was clarified afterward."
+  },
+  "protocol": {
+    "path": "handoff/task151/config/TASK151_PRELIMINARY_2TASK_PROTOCOL_V1.json",
+    "file_sha256": "d3d6f088dc527d15b3adf8186622205c13bb3d1753a469cb4cbcb473f8ca0611",
+    "canonical_content_sha256": "fa4f718de3fb894b6dcfd50aeac7adf671c649483350fb6a88a014d8e9222754",
+    "task122_manifest_sha256": "8f383867b3ed9d9e567ab74eda3b7ca36dcd17c59f3cec73dcfbef919e5770a4",
+    "task122_protocol_sha256": "08e835dd042c1f168fe57d1432aaae622d757cfc1358a2525cc51460d0245596",
+    "expected_keys": 24,
+    "claim_created": false,
+    "model_loaded": false,
+    "gpu_used": false
+  },
+  "live_model_identity": {
+    "m0_tree_matches_frozen": true,
+    "m3_tree_matches_frozen_under_task86_algorithm": true,
+    "m3_lineage_status": "PARTIAL",
+    "m2_posthoc_candidate_tree_matches_frozen": true,
+    "model_load_authorized": false,
+    "gpu_used": false
+  },
+  "formal_environment_claims_created": 0,
+  "formal_model_evaluations_started": 0,
+  "docker_build_or_run": false,
+  "historical_evidence_modified": false
+}
