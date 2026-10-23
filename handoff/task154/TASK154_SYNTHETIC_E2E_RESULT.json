@@ -1,0 +1,26 @@
+{
+  "schema": "TASK154_SYNTHETIC_E2E_RESULT_V1",
+  "status": "PASS",
+  "execution_code_commit": "2a4272a6fb06285af4dc9b17d939056bf05fe5e0",
+  "environment": "fixed_server_python_3.12.14",
+  "test_file": "handoff/task154/tests/test_task154_reward_bridge.py",
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "verified_contracts": [
+    "canonical string rewards are accepted only after frozen classifier replay",
+    "invalid reward types and noncanonical strings are rejected",
+    "status, phase, reward file, evidence hashes, pytest counts, and bridge tampering are rejected when inconsistent",
+    "non-scored status cannot carry a reward",
+    "Task150 capture finalize and readback use the normalized value",
+    "Task153 V2 receipt seal, validation, and artifact hashes round-trip",
+    "non-scored execution receipt remains rewardless"
+  ],
+  "data_kind": "SYNTHETIC_FIXTURE",
+  "docker_used": false,
+  "frozen_task_verifier_executed": false,
+  "reference_executed": false,
+  "model_loaded": false,
+  "gpu_used": false,
+  "log_sha256": "89ce5277a1df44291e0a5a76ad701a436208ac37531c4ee47a23dd930e2a9e4b"
+}

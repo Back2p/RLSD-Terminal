@@ -1,0 +1,47 @@
+{
+  "schema": "TASK154_POSTHOC_READ_ONLY_REPLAY_V1",
+  "status": "POSTHOC_READ_ONLY_REPLAY_PASS",
+  "replay_code_commit": "2a4272a6fb06285af4dc9b17d939056bf05fe5e0",
+  "historical_task153": {
+    "execution_commit": "c4854ab7ce5167f08510d0bc94c97671fff9443e",
+    "closeout_commit": "80e8e03331018e6f0781eb0a197dcf0098a73d13",
+    "status": "ENGINEERING_CANARY_FAILED / ONE_SHOT_CONSUMED",
+    "run_started": true,
+    "consumed_marker_present": true,
+    "claim_created": false,
+    "completion_receipt_present": false,
+    "capture_manifest_present": false,
+    "historical_status_changed": false
+  },
+  "adapter_projection": {
+    "status": "VALID_NEGATIVE",
+    "raw_reward": "0",
+    "raw_reward_type": "str",
+    "normalized_adapter_value": 0,
+    "historical_task153_effective_reward": null,
+    "interpretation": "offline classifier compatibility only; not a Task153 completion or model score"
+  },
+  "pytest": {
+    "test_count": 4,
+    "passed": 0,
+    "failed": 4,
+    "errors": 0,
+    "skipped": 0,
+    "returncode": 1
+  },
+  "integrity": {
+    "frozen_evidence_hashes_verified": 13,
+    "task153_run_file_count_before_after": [26, 26],
+    "task153_run_tree_sha256_before_after": [
+      "fb2888ff011c1ba6520cf1aa35a083a4c097d896c4a4e70374c68f9f75fd7911",
+      "fb2888ff011c1ba6520cf1aa35a083a4c097d896c4a4e70374c68f9f75fd7911"
+    ],
+    "consumed_marker_sha256_before_after": [
+      "a437e1625bc3c0fec94297d8f4de5c5656a93aa3f586f0251551ccb2819ddecc",
+      "a437e1625bc3c0fec94297d8f4de5c5656a93aa3f586f0251551ccb2819ddecc"
+    ],
+    "historical_evidence_unchanged": true,
+    "completion_receipt_capture_manifest_or_bridge_created": false
+  },
+  "evidence_log_sha256": "3aed8c5d65bf474f6e3f7e05e9ceae5dc9b0e191cfcf12188807aff7fa85daf7"
+}

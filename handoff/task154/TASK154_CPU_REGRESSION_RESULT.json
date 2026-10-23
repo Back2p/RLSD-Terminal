@@ -1,0 +1,35 @@
+{
+  "schema": "TASK154_CPU_REGRESSION_RESULT_V1",
+  "status": "PASS",
+  "execution_code_commit": "2a4272a6fb06285af4dc9b17d939056bf05fe5e0",
+  "server": {
+    "platform": "Linux",
+    "host_identity_verified": true,
+    "python": "3.12.14"
+  },
+  "suite": {
+    "pytest_passed": 61,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "handoff/task132/tests/test_task132_qualification.py",
+      "handoff/task150/tests/test_task150_producer_integration.py",
+      "handoff/task151/tests/test_task151_preliminary_eval.py",
+      "handoff/task152/tests/test_task152_dependency_identity.py",
+      "handoff/task152/tests/test_task152_docker_cleanup.py",
+      "handoff/task152/tests/test_task152_receipt_contract.py",
+      "handoff/task152/tests/test_task152_verifier_env.py",
+      "handoff/task153/tests/test_task153_contracts.py",
+      "handoff/task154/tests/test_task154_reward_bridge.py"
+    ]
+  },
+  "task154_focused_synthetic_e2e": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "docker_invocations": 0,
+  "model_or_gpu_execution": false,
+  "regression_log_sha256": "e9735c5d28025e6fead22b66e0037fdf7181f03c921b8e505d6c08362d49247a",
+  "focused_e2e_log_sha256": "89ce5277a1df44291e0a5a76ad701a436208ac37531c4ee47a23dd930e2a9e4b"
+}
