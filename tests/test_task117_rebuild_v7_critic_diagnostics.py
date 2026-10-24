@@ -300,8 +300,8 @@ def test_production_turn_credit_path_records_all_scores_before_quality_gate(tmp_
 
     assert diagnostics["critic_invalid_ratio"] == 0.0
     assert diagnostics["nontrivial_turn_variation"] is True
-    assert len(batch["turn_credit_records"]) == 16
-    assert batch["turn_credit_records"][0][0]["critic_uncertainty"] == 0.2
+    assert len(batch.metadata["turn_credit_records"]) == 16
+    assert batch.metadata["turn_credit_records"][0][0]["critic_uncertainty"] == 0.2
     response_records = [json.loads(line) for line in response_path.read_text().splitlines()]
     credit_path = tmp_path / "metrics" / "turn_credit_diagnostics.jsonl"
     credit_record = json.loads(credit_path.read_text().splitlines()[0])
