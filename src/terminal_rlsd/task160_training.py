@@ -12,12 +12,17 @@ from typing import Any
 TASK160_RUN_ID = "task160-c-hindsight-rlsd-seed17-five-updates"
 TASK161_RUN_ID = "task161-c-hindsight-rlsd-seed17-five-updates"
 TASK162_RUN_ID = "task162-c-hindsight-rlsd-seed17-five-updates"
+TASK117_REBUILD_RUN_ID = "task117-rebuild-c-hindsight-rlsd-seed17-five-updates"
 TASK160_BUDGET_SCHEMA = "task160_c_training_budget_v1"
 TASK86_TURN_SCHEMA = "task86_sampled_turn_v1"
 TASK162_TEXT_TOKEN_BINDING_SCHEMA = "task162_vllm_completion_text_token_pair_v1"
 TASK117_MODEL_PATH = "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE"
+TASK117_REBUILD_MODEL_PATH = "/dev/shm/rlsd_task117_rebuild"
 TASK117_MODEL_TREE_SHA256 = "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e"
 TASK117_MODEL_CONFIG_SHA256 = "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4"
+TASK117_REBUILD_INDEX_SHA256 = "e7e4bdc58d3302c97357f27979b270987dd620cf0cd9b1c130e3a51c9d64df95"
+TASK117_REBUILD_FILE_COUNT = 14
+TASK117_REBUILD_TOTAL_BYTES = 16_397_433_728
 TASK86_TRAIN_PARQUET_SHA256 = "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c"
 TASK86_SCHEDULE_SHA256 = "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94"
 
@@ -45,7 +50,7 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 must not reuse the consumed one-update smoke contract")
     if budget.get("schema") != TASK160_BUDGET_SCHEMA:
         raise ValueError("Task160 training budget schema mismatch")
-    if expected_run_id not in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID}:
+    if expected_run_id not in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID, TASK117_REBUILD_RUN_ID}:
         raise ValueError("unsupported frozen Task86 C-group run identity")
     if budget.get("run_id") != expected_run_id or runtime.get("run_id") != expected_run_id:
         raise ValueError("Task86 C-group run identity mismatch")
@@ -68,7 +73,7 @@ def validate_task160_c_training_contract(
         raise ValueError("Task86 schedule does not match the five-update, 80-rollout contract")
     if task86.get("rollouts_per_prompt") != 4 or task86.get("turn_representation_schema") != TASK86_TURN_SCHEMA:
         raise ValueError("Task86 sampled-turn representation or rollout multiplicity changed")
-    if expected_run_id == TASK162_RUN_ID:
+    if expected_run_id in {TASK162_RUN_ID, TASK117_REBUILD_RUN_ID}:
         if task86.get("token_text_binding_schema") != TASK162_TEXT_TOKEN_BINDING_SCHEMA:
             raise ValueError("Task162 requires the versioned vLLM completion text/token binding")
     elif task86.get("token_text_binding_schema") is not None:
@@ -77,20 +82,37 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 TRAIN10 parquet identity changed")
     if task86.get("schedule_manifest_sha256") != TASK86_SCHEDULE_SHA256:
         raise ValueError("Task160 TRAIN10 schedule identity changed")
-    if task86.get("model_path") != TASK117_MODEL_PATH:
-        raise ValueError("Task160 Student/Teacher model path differs from the frozen Task117 artifact")
     model_identity = task86.get("model_identity")
     if not isinstance(model_identity, Mapping):
         raise ValueError("Task160 is missing the frozen Task117 model identity")
-    if (
-        model_identity.get("tree_sha256") != TASK117_MODEL_TREE_SHA256
-        or model_identity.get("config_sha256") != TASK117_MODEL_CONFIG_SHA256
-        or model_identity.get("provenance_label")
-        != "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run"
-    ):
-        raise ValueError("Task160 Task117 model identity or provenance label changed")
-    if trainer.get("policy", {}).get("model", {}).get("path") != TASK117_MODEL_PATH:
-        raise ValueError("Task160 Trainer model path differs from the frozen Task117 artifact")
+    provenance = "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run"
+    if expected_run_id == TASK117_REBUILD_RUN_ID:
+        if task86.get("model_path") != TASK117_REBUILD_MODEL_PATH:
+            raise ValueError("rebuilt Task117 run must use the independent /dev/shm model path")
+        if (
+            model_identity.get("identity_schema") != "task117_cpu_rebuild_metadata_v1"
+            or model_identity.get("tree_sha256") is not None
+            or model_identity.get("config_sha256") != TASK117_MODEL_CONFIG_SHA256
+            or model_identity.get("index_sha256") != TASK117_REBUILD_INDEX_SHA256
+            or model_identity.get("file_count") != TASK117_REBUILD_FILE_COUNT
+            or model_identity.get("bytes") != TASK117_REBUILD_TOTAL_BYTES
+            or model_identity.get("source_task117_tree_sha256") != TASK117_MODEL_TREE_SHA256
+            or model_identity.get("provenance_label") != provenance
+        ):
+            raise ValueError("rebuilt Task117 metadata identity or provenance label changed")
+        expected_model_path = TASK117_REBUILD_MODEL_PATH
+    else:
+        if task86.get("model_path") != TASK117_MODEL_PATH:
+            raise ValueError("Task160 Student/Teacher model path differs from the frozen Task117 artifact")
+        if (
+            model_identity.get("tree_sha256") != TASK117_MODEL_TREE_SHA256
+            or model_identity.get("config_sha256") != TASK117_MODEL_CONFIG_SHA256
+            or model_identity.get("provenance_label") != provenance
+        ):
+            raise ValueError("Task160 Task117 model identity or provenance label changed")
+        expected_model_path = TASK117_MODEL_PATH
+    if trainer.get("policy", {}).get("model", {}).get("path") != expected_model_path:
+        raise ValueError("Task160 Trainer model path differs from the configured initialization")
     if not isinstance(task86.get("execution_commit"), str) or not re.fullmatch(
         r"[0-9a-f]{40}", task86["execution_commit"]
     ):
@@ -183,15 +205,12 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 runtime timeout is missing")
 
     return {
-        "schema": (
-            "TASK160_C_TRAINING_CONTRACT_CHECK_V1"
-            if expected_run_id == TASK160_RUN_ID
-            else (
-                "TASK161_C_TRAINING_CONTRACT_CHECK_V1"
-                if expected_run_id == TASK161_RUN_ID
-                else "TASK162_C_TRAINING_CONTRACT_CHECK_V1"
-            )
-        ),
+        "schema": {
+            TASK160_RUN_ID: "TASK160_C_TRAINING_CONTRACT_CHECK_V1",
+            TASK161_RUN_ID: "TASK161_C_TRAINING_CONTRACT_CHECK_V1",
+            TASK162_RUN_ID: "TASK162_C_TRAINING_CONTRACT_CHECK_V1",
+            TASK117_REBUILD_RUN_ID: "TASK117_REBUILD_C_TRAINING_CONTRACT_CHECK_V1",
+        }[expected_run_id],
         "status": "PASS",
         "run_id": expected_run_id,
         "updates": 5,

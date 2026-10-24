@@ -2395,8 +2395,128 @@ def _bind_ray_init_to_task86(ray_module, worker_env: Mapping[str, str]) -> None:
     ray_module.init = bound_init
 
 
+def _install_task86_rebuilt_model_template_override(
+    task86_cfg: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Validate the RAM-rebuilt artifact by small metadata, then scope template fix."""
+    from terminal_rlsd.task86_wiring import sha256_file
+    from terminal_rlsd.task160_training import (
+        TASK117_REBUILD_FILE_COUNT,
+        TASK117_REBUILD_INDEX_SHA256,
+        TASK117_REBUILD_MODEL_PATH,
+        TASK117_REBUILD_TOTAL_BYTES,
+        TASK117_MODEL_CONFIG_SHA256,
+    )
+
+    root = Path(task86_cfg["model_path"]).resolve(strict=True)
+    if root != Path(TASK117_REBUILD_MODEL_PATH) or root.is_symlink():
+        raise RuntimeError("rebuilt Task117 model path is not the dedicated RAM artifact")
+    identity = task86_cfg["model_identity"]
+    config_path = root / "config.json"
+    index_path = root / "model.safetensors.index.json"
+    if sha256_file(config_path) != TASK117_MODEL_CONFIG_SHA256:
+        raise RuntimeError("rebuilt Task117 config differs from the verified Qwen3 config")
+    if sha256_file(index_path) != TASK117_REBUILD_INDEX_SHA256:
+        raise RuntimeError("rebuilt Task117 shard index differs from the loaded artifact")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if config.get("model_type") != "qwen3" or config.get("num_hidden_layers") != 36:
+        raise RuntimeError("rebuilt model is not the expected Qwen3-8B architecture")
+
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    weight_map = index.get("weight_map")
+    if not isinstance(weight_map, dict) or not weight_map:
+        raise RuntimeError("rebuilt model index has no weight map")
+    shard_names = sorted(set(weight_map.values()))
+    if len(shard_names) != 4 or any(Path(name).name != name for name in shard_names):
+        raise RuntimeError("rebuilt model index has an unexpected shard layout")
+    expected_sizes = {
+        "model-00001-of-00004.safetensors": 4_902_257_696,
+        "model-00002-of-00004.safetensors": 4_915_960_368,
+        "model-00003-of-00004.safetensors": 4_983_068_496,
+        "model-00004-of-00004.safetensors": 1_580_230_264,
+    }
+    shard_sizes: dict[str, int] = {}
+    for name in shard_names:
+        shard = root / name
+        if shard.is_symlink() or not shard.is_file():
+            raise RuntimeError(f"rebuilt model shard is missing or unsafe: {name}")
+        shard_sizes[name] = shard.stat().st_size
+        if expected_sizes.get(name) != shard_sizes[name]:
+            raise RuntimeError(f"rebuilt model shard size differs from the loaded artifact: {name}")
+    entries = list(root.rglob("*"))
+    files = [path for path in entries if path.is_file()]
+    if any(path.is_symlink() for path in entries):
+        raise RuntimeError("rebuilt model contains a symlink")
+    observed_bytes = sum(path.stat().st_size for path in files)
+    if len(files) != TASK117_REBUILD_FILE_COUNT or observed_bytes != TASK117_REBUILD_TOTAL_BYTES:
+        raise RuntimeError("rebuilt model file inventory differs from the loaded artifact")
+    if identity.get("tree_sha256") is not None:
+        raise RuntimeError("rebuilt RAM artifact must not claim a recomputed tree hash")
+
+    module_path = Path(task86_cfg["template_override_path"]).resolve(strict=True)
+    spec = importlib.util.spec_from_file_location("task159_task86_rebuilt_template_override", module_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("cannot load frozen Task86 template override helper")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    import importlib
+
+    utils = importlib.import_module("skyrl_train.generators.utils")
+    generator = importlib.import_module("skyrl_train.generators.skyrl_gym_generator")
+    utils_path = Path(utils.__file__).resolve(strict=True)
+    generator_path = Path(generator.__file__).resolve(strict=True)
+    sources = task86_cfg["skyrl_template_sources"]
+    if (
+        utils_path != Path(sources["utils_path"]).resolve(strict=True)
+        or generator_path != Path(sources["generator_path"]).resolve(strict=True)
+        or sha256_file(utils_path) != sources["utils_sha256"]
+        or sha256_file(generator_path) != sources["generator_sha256"]
+    ):
+        raise RuntimeError("rebuilt model template selector sources differ from the frozen runtime")
+    original = utils.get_custom_chat_template
+    if original is not generator.get_custom_chat_template:
+        raise RuntimeError("SkyRL template selector aliases differ")
+    templates = getattr(utils, "CUSTOM_CHAT_TEMPLATES", None)
+    if not isinstance(templates, dict) or not isinstance(templates.get("qwen3_thinking"), str):
+        raise RuntimeError("the frozen Qwen3 chat template is unavailable")
+    qwen3_template = templates["qwen3_thinking"]
+    baseline = Path(task86_cfg["template_baseline_model_path"]).resolve(strict=True)
+    if original(str(baseline)) != qwen3_template:
+        raise RuntimeError("baseline M0 no longer selects the frozen Qwen3 template")
+    before = original(str(root))
+    if before is None:
+        selector = module.make_path_scoped_selector(
+            original, model_root=root, qwen3_template=qwen3_template
+        )
+        utils.get_custom_chat_template = selector
+        generator.get_custom_chat_template = selector
+    elif before != qwen3_template:
+        raise RuntimeError("rebuilt model path selects an unexpected chat template")
+    if (
+        utils.get_custom_chat_template(str(root)) != qwen3_template
+        or generator.get_custom_chat_template(str(root)) != qwen3_template
+    ):
+        raise RuntimeError("rebuilt model did not resolve to the frozen Qwen3 chat template")
+    return {
+        "status": "TASK86_REBUILT_QWEN3_TEMPLATE_READY",
+        "model_path": str(root),
+        "identity_mode": "small_config_index_and_file_metadata; no weight-tree hashing",
+        "file_count": len(files),
+        "bytes": observed_bytes,
+        "weight_shards": shard_sizes,
+        "same_template_bytes_as_m0": True,
+        "forward_calls": 0,
+        "generation_requests": 0,
+        "optimizer_updates": 0,
+    }
+
+
 def _install_task86_model_template_override(task86_cfg: Mapping[str, Any]) -> dict[str, Any]:
     """Install Task86's exact-path Qwen3 selector fix in this process only."""
+
+    if task86_cfg.get("model_identity", {}).get("identity_schema") == "task117_cpu_rebuild_metadata_v1":
+        return _install_task86_rebuilt_model_template_override(task86_cfg)
 
     from terminal_rlsd.task86_wiring import task117_model_tree_identity
 
@@ -2544,11 +2664,12 @@ def _validate_task160_resolved_config(cfg, *, omega_conf) -> dict[str, Any] | No
         TASK160_RUN_ID,
         TASK161_RUN_ID,
         TASK162_RUN_ID,
+        TASK117_REBUILD_RUN_ID,
         validate_task160_c_training_contract,
     )
 
     run_id = budget.get("run_id")
-    if run_id not in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID}:
+    if run_id not in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID, TASK117_REBUILD_RUN_ID}:
         raise ValueError("bounded Task86 config has an unknown frozen run identity")
 
     return validate_task160_c_training_contract(

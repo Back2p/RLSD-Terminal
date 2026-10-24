@@ -8,6 +8,11 @@ from terminal_rlsd.task160_training import (
     TASK160_BUDGET_SCHEMA,
     TASK160_RUN_ID,
     TASK161_RUN_ID,
+    TASK117_REBUILD_RUN_ID,
+    TASK117_REBUILD_MODEL_PATH,
+    TASK117_REBUILD_INDEX_SHA256,
+    TASK117_REBUILD_FILE_COUNT,
+    TASK117_REBUILD_TOTAL_BYTES,
     TASK117_MODEL_CONFIG_SHA256,
     TASK117_MODEL_PATH,
     TASK117_MODEL_TREE_SHA256,
@@ -140,6 +145,41 @@ def test_task161_uses_independent_run_id_with_frozen_five_update_contract():
     config["task86"]["training_runtime"]["run_id"] = TASK160_RUN_ID
     with pytest.raises(ValueError, match="run identity mismatch"):
         validate_task160_c_training_contract(config, rows, expected_run_id=TASK161_RUN_ID)
+
+
+def test_task117_rebuild_config_uses_metadata_identity_without_claiming_weight_hash():
+    config, rows = _fixture()
+    config["task86"]["training_budget"]["run_id"] = TASK117_REBUILD_RUN_ID
+    config["task86"]["training_runtime"]["run_id"] = TASK117_REBUILD_RUN_ID
+    config["task86"]["token_text_binding_schema"] = "task162_vllm_completion_text_token_pair_v1"
+    config["task86"]["model_path"] = TASK117_REBUILD_MODEL_PATH
+    config["task86"]["model_identity"] = {
+        "identity_schema": "task117_cpu_rebuild_metadata_v1",
+        "tree_sha256": None,
+        "config_sha256": TASK117_MODEL_CONFIG_SHA256,
+        "index_sha256": TASK117_REBUILD_INDEX_SHA256,
+        "file_count": TASK117_REBUILD_FILE_COUNT,
+        "bytes": TASK117_REBUILD_TOTAL_BYTES,
+        "source_task117_tree_sha256": TASK117_MODEL_TREE_SHA256,
+        "provenance_label": (
+            "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, "
+            "not a standard completed SFT run"
+        ),
+    }
+    config["trainer"]["policy"]["model"]["path"] = TASK117_REBUILD_MODEL_PATH
+
+    result = validate_task160_c_training_contract(
+        config, rows, expected_run_id=TASK117_REBUILD_RUN_ID
+    )
+    assert result["status"] == "PASS"
+    assert result["schema"] == "TASK117_REBUILD_C_TRAINING_CONTRACT_CHECK_V1"
+    assert result["rollouts"] == 80
+
+    config["task86"]["model_identity"]["tree_sha256"] = TASK117_MODEL_TREE_SHA256
+    with pytest.raises(ValueError, match="metadata identity"):
+        validate_task160_c_training_contract(
+            config, rows, expected_run_id=TASK117_REBUILD_RUN_ID
+        )
 
 
 @pytest.mark.parametrize(
