@@ -48,7 +48,13 @@ def test_v8_rejects_a_prompt_plus_output_budget_that_exceeds_context(tmp_path):
 
 def test_v8_rejects_misaligned_student_and_task86_model_paths(tmp_path):
     config = _config(tmp_path)
-    config["task86"]["model_path"] = "/different/model"
+    other_model = tmp_path / "other-model"
+    other_model.mkdir()
+    (other_model / "config.json").write_text(
+        json.dumps({"model_type": "qwen3", "max_position_embeddings": 40960}),
+        encoding="utf-8",
+    )
+    config["task86"]["model_path"] = str(other_model)
 
     with pytest.raises(ValueError, match="model paths are not aligned"):
         _token_context_summary(config)
