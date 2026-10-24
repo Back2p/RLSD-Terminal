@@ -756,11 +756,24 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 )
             ]
             rows = await asyncio.gather(*tasks)
+            turn_representation_schema = None
+            if self.task86_config:
+                turn_representation_schema = str(
+                    self.task86_config.get("turn_representation_schema", "")
+                )
+                if not turn_representation_schema:
+                    raise ValueError("Task86 generator requires a configured turn representation schema")
+                if any(
+                    not isinstance(row, Mapping)
+                    or row.get("turn_representation_schema") != turn_representation_schema
+                    for row in rows
+                ):
+                    raise ValueError("Task86 Episode rows do not share the configured turn representation schema")
             if self.turn_credit_condition in ("hindsight", "hierarchical"):
                 if self.lifecycle_manager is None:
                     raise RuntimeError("hindsight-based arm requires a sequential lifecycle manager")
                 await self.lifecycle_manager.score_hindsight_rows(rows)
-            return {
+            generator_output = {
                 "prompt_token_ids": [
                     row["initial_sampling_prompt_token_ids"]
                     if self.task86_config
@@ -774,6 +787,9 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                 "turn_metadata": rows,
                 "rollout_metrics": None,
             }
+            if self.task86_config:
+                generator_output["turn_representation_schema"] = turn_representation_schema
+            return generator_output
 
     return InstrumentedGenerator
 
@@ -816,6 +832,15 @@ class TurnCreditTrainerMixin:
                 )
             if generator_output.get("turn_representation_schema") != expected_schema:
                 raise ValueError("Task86 generator output schema differs from the resolved config")
+            episodes = generator_output.get("turn_metadata")
+            if not isinstance(episodes, list) or not episodes:
+                raise ValueError("Task86 generator output must contain a non-empty Episode metadata list")
+            if any(
+                not isinstance(episode, Mapping)
+                or episode.get("turn_representation_schema") != expected_schema
+                for episode in episodes
+            ):
+                raise ValueError("Task86 Episode metadata schema differs from the resolved config")
             # The pinned batch continues to carry one masked sentinel row per
             # Episode for the frozen GRPO reward/group contract. Privileged
             # teacher inputs are constructed per sampled TurnRecord below.

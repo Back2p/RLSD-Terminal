@@ -512,12 +512,17 @@ def validate_episode_turns(episode: Mapping[str, Any]) -> None:
 
 
 def require_production_sampled_token_source(episodes: Sequence[Mapping[str, Any]]) -> None:
-    """Prevent synthetic fixture IDs from crossing into a training batch."""
+    """Prevent synthetic fixture IDs from crossing into a training batch.
+
+    Both v1 and v2 are production capture sources.  The v2 source is used when
+    the exact vLLM CompletionOutput text/token binding is enabled.
+    """
     if not episodes:
         raise ValueError("production Task86 batch cannot be empty")
+    production_sources = {VLLM_SAMPLED_TOKEN_SOURCE, VLLM_SAMPLED_TOKEN_SOURCE_V2}
     for episode in episodes:
         validate_episode_turns(episode)
-        if any(turn.get("sampled_token_source") != VLLM_SAMPLED_TOKEN_SOURCE for turn in episode["turns"]):
+        if any(turn.get("sampled_token_source") not in production_sources for turn in episode["turns"]):
             raise ValueError("Task86 production training refuses synthetic sampled-token provenance")
 
 
