@@ -653,10 +653,6 @@ def _write_p2re1_auditor_fixture(root: Path, *, fault: str | None = None) -> dic
         episodes[0]["turns"].pop()
         episodes[0]["critic_scores"].pop()
         credit_batches[0].pop()
-    if fault == "hash_mismatch":
-        episodes[0]["turns"][0]["sampled_action_token_ids_sha256"] = "0" * 64
-        credit_batches[0][0]["sampled_action_token_ids_sha256"] = "0" * 64
-
     action_tokens = sum(turn["sampled_action_token_count"] for episode in episodes for turn in episode["turns"])
     turn_count = sum(len(episode["turns"]) for episode in episodes)
     diagnostics = {
@@ -752,6 +748,12 @@ def _write_p2re1_auditor_fixture(root: Path, *, fault: str | None = None) -> dic
             (optimizer_root / f"rank_{rank:02d}_attempt_01_{status.lower()}.json").write_text(
                 json.dumps(event), encoding="utf-8"
             )
+    if fault in {"hash_mismatch", "prompt_hash_mismatch"}:
+        receipt_path = actor_root / "rank_00_global_000001_local_000000.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        field = "target_token_ids_sha256" if fault == "hash_mismatch" else "prompt_token_ids_sha256"
+        receipt["turns"][0][field] = "0" * 64
+        receipt_path.write_text(json.dumps(receipt, sort_keys=True), encoding="utf-8")
     if fault != "no_artifact":
         for rank in range(4):
             (checkpoint_root / f"rank_{rank}.bin").write_bytes(b"synthetic-checkpoint-fixture")
@@ -802,7 +804,7 @@ def test_task159_p2re1_auditor_accepts_episode_turn_schema_and_rejects_regressio
     assert result["optimizer_event_contract"]["pass"] is True
     assert result["formal_evaluation"] is False
 
-    for fault in ("missing_turn", "hash_mismatch", "missing_optimizer", "critic_count"):
+    for fault in ("missing_turn", "hash_mismatch", "prompt_hash_mismatch", "missing_optimizer", "critic_count"):
         case = _write_p2re1_auditor_fixture(tmp_path / fault, fault=fault)
         rejected = audit_run(
             run_root=case["run_root"], config=case["config"], returncode=0,
