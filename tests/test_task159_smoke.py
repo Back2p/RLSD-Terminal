@@ -680,11 +680,13 @@ def _write_p2re1_auditor_fixture(root: Path, *, fault: str | None = None) -> dic
         "schema": "task159_p2_critic_request_v1", "run_id": run_id,
         "execution_commit": commit, "status": "STARTED",
         "requested_trajectory_count": len(critic_ids),
+        "turn_count": 2,
         "trajectory_ids": [f"critic-{value}" for value in critic_ids],
     }, {
         "schema": "task159_p2_critic_request_v1", "run_id": run_id,
         "execution_commit": commit, "status": "COMPLETED",
         "requested_trajectory_count": len(critic_ids), "returned_trajectory_count": len(critic_ids),
+        "turn_count": 2,
         "trajectory_ids": [f"critic-{value}" for value in critic_ids],
     }]
     (metrics / "critic_events.jsonl").write_text(
@@ -793,7 +795,7 @@ def test_task159_p2re1_auditor_accepts_episode_turn_schema_and_rejects_regressio
         gpu_samples=[{"compute_processes": ["synthetic-fixture-only"]}],
     )
     assert result["auditor_schema"] == "task159_p2r_e1_postrun_audit_v1"
-    assert result["status"] == "SUCCESS"
+    assert result["status"] == "SUCCESS", result["checks"]
     assert result["execution_state"] == "FULL_SUCCESS"
     assert result["rollout_count"] == 16 and result["turn_count"] == 32
     assert result["actor_turn_position_contract"]["pass"] is True
