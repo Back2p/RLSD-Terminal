@@ -8,6 +8,7 @@ from terminal_rlsd.task160_training import (
     TASK160_BUDGET_SCHEMA,
     TASK160_RUN_ID,
     TASK161_RUN_ID,
+    TASK162_RUN_ID,
     TASK117_REBUILD_RUN_ID,
     TASK117_REBUILD_MODEL_PATH,
     TASK117_REBUILD_INDEX_SHA256,
@@ -18,6 +19,7 @@ from terminal_rlsd.task160_training import (
     TASK117_MODEL_TREE_SHA256,
     TASK86_SCHEDULE_SHA256,
     TASK86_TRAIN_PARQUET_SHA256,
+    is_supported_task160_c_training_run_id,
     validate_task160_c_training_contract,
     validate_task160_update_progress,
     validate_prior_update_persisted,
@@ -147,10 +149,7 @@ def test_task161_uses_independent_run_id_with_frozen_five_update_contract():
         validate_task160_c_training_contract(config, rows, expected_run_id=TASK161_RUN_ID)
 
 
-def test_task117_rebuild_config_uses_metadata_identity_without_claiming_weight_hash():
-    config, rows = _fixture()
-    config["task86"]["training_budget"]["run_id"] = TASK117_REBUILD_RUN_ID
-    config["task86"]["training_runtime"]["run_id"] = TASK117_REBUILD_RUN_ID
+def _set_rebuilt_model_identity(config):
     config["task86"]["token_text_binding_schema"] = "task162_vllm_completion_text_token_pair_v1"
     config["task86"]["model_path"] = TASK117_REBUILD_MODEL_PATH
     config["task86"]["model_identity"] = {
@@ -168,6 +167,13 @@ def test_task117_rebuild_config_uses_metadata_identity_without_claiming_weight_h
     }
     config["trainer"]["policy"]["model"]["path"] = TASK117_REBUILD_MODEL_PATH
 
+
+def test_task117_rebuild_config_uses_metadata_identity_without_claiming_weight_hash():
+    config, rows = _fixture()
+    config["task86"]["training_budget"]["run_id"] = TASK117_REBUILD_RUN_ID
+    config["task86"]["training_runtime"]["run_id"] = TASK117_REBUILD_RUN_ID
+    _set_rebuilt_model_identity(config)
+
     result = validate_task160_c_training_contract(
         config, rows, expected_run_id=TASK117_REBUILD_RUN_ID
     )
@@ -180,6 +186,74 @@ def test_task117_rebuild_config_uses_metadata_identity_without_claiming_weight_h
         validate_task160_c_training_contract(
             config, rows, expected_run_id=TASK117_REBUILD_RUN_ID
         )
+
+
+def test_task162_historical_run_id_keeps_its_token_binding_contract():
+    config, rows = _fixture()
+    config["task86"]["training_budget"]["run_id"] = TASK162_RUN_ID
+    config["task86"]["training_runtime"]["run_id"] = TASK162_RUN_ID
+    config["task86"]["token_text_binding_schema"] = "task162_vllm_completion_text_token_pair_v1"
+
+    result = validate_task160_c_training_contract(
+        config, rows, expected_run_id=TASK162_RUN_ID
+    )
+
+    assert result["status"] == "PASS"
+    assert result["schema"] == "TASK162_C_TRAINING_CONTRACT_CHECK_V1"
+
+
+def test_task117_rebuild_v3_series_run_id_passes_with_independent_root():
+    config, rows = _fixture()
+    run_id = "task117-rebuild-c-v3-seed17-five-updates"
+    config["task86"]["training_budget"]["run_id"] = run_id
+    config["task86"]["training_runtime"]["run_id"] = run_id
+    config["task86"]["training_runtime"]["run_root"] = (
+        f"/mnt/data/ywj/{run_id}/run/runtime"
+    )
+    _set_rebuilt_model_identity(config)
+
+    result = validate_task160_c_training_contract(config, rows, expected_run_id=run_id)
+
+    assert result["status"] == "PASS"
+    assert result["schema"] == "TASK117_REBUILD_C_TRAINING_CONTRACT_CHECK_V1"
+    assert result["run_id"] == run_id
+    assert is_supported_task160_c_training_run_id(run_id)
+
+    config["task86"]["token_text_binding_schema"] = None
+    with pytest.raises(ValueError, match="versioned vLLM completion text/token binding"):
+        validate_task160_c_training_contract(config, rows, expected_run_id=run_id)
+
+
+@pytest.mark.parametrize(
+    "run_id",
+    [
+        "",
+        "task117-rebuild-c-v2-seed17-five-updates",
+        "task117-rebuild-c-v3-seed41-five-updates",
+    ],
+)
+def test_task117_rebuild_run_id_rejects_consumed_or_unfrozen_identity(run_id):
+    config, rows = _fixture()
+    config["task86"]["training_budget"]["run_id"] = run_id
+    config["task86"]["training_runtime"]["run_id"] = run_id
+
+    assert not is_supported_task160_c_training_run_id(run_id)
+    with pytest.raises(ValueError, match="unsupported frozen Task86 C-group run identity"):
+        validate_task160_c_training_contract(config, rows, expected_run_id=run_id)
+
+
+def test_task117_rebuild_v3_run_root_must_bind_new_run_id():
+    config, rows = _fixture()
+    run_id = "task117-rebuild-c-v3-seed17-five-updates"
+    config["task86"]["training_budget"]["run_id"] = run_id
+    config["task86"]["training_runtime"]["run_id"] = run_id
+    config["task86"]["training_runtime"]["run_root"] = (
+        "/mnt/data/ywj/task117-rebuild-c-v2-seed17-five-updates/run/runtime"
+    )
+    _set_rebuilt_model_identity(config)
+
+    with pytest.raises(ValueError, match="independent run_id"):
+        validate_task160_c_training_contract(config, rows, expected_run_id=run_id)
 
 
 @pytest.mark.parametrize(

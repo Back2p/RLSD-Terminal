@@ -13,6 +13,9 @@ TASK160_RUN_ID = "task160-c-hindsight-rlsd-seed17-five-updates"
 TASK161_RUN_ID = "task161-c-hindsight-rlsd-seed17-five-updates"
 TASK162_RUN_ID = "task162-c-hindsight-rlsd-seed17-five-updates"
 TASK117_REBUILD_RUN_ID = "task117-rebuild-c-hindsight-rlsd-seed17-five-updates"
+TASK117_REBUILD_C_VERSIONED_RUN_ID = re.compile(
+    r"^task117-rebuild-c-v(?P<version>[1-9][0-9]*)-seed17-five-updates$"
+)
 TASK160_BUDGET_SCHEMA = "task160_c_training_budget_v1"
 TASK86_TURN_SCHEMA = "task86_sampled_turn_v1"
 TASK162_TEXT_TOKEN_BINDING_SCHEMA = "task162_vllm_completion_text_token_pair_v1"
@@ -25,6 +28,29 @@ TASK117_REBUILD_FILE_COUNT = 14
 TASK117_REBUILD_TOTAL_BYTES = 16_397_433_728
 TASK86_TRAIN_PARQUET_SHA256 = "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c"
 TASK86_SCHEDULE_SHA256 = "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94"
+
+
+def is_task117_rebuild_c_run_id(run_id: Any) -> bool:
+    """Recognize the legacy rebuild ID and fresh versioned rebuild runs.
+
+    v2 was attempted and sealed; only v3 and later identities are eligible for
+    this series contract. The version is encoded in the identity, avoiding a
+    growing per-run allowlist.
+    """
+    if run_id == TASK117_REBUILD_RUN_ID:
+        return True
+    if not isinstance(run_id, str):
+        return False
+    match = TASK117_REBUILD_C_VERSIONED_RUN_ID.fullmatch(run_id)
+    return match is not None and int(match.group("version")) >= 3
+
+
+def is_supported_task160_c_training_run_id(run_id: Any) -> bool:
+    if not isinstance(run_id, str) or not run_id.strip():
+        return False
+    return run_id in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID} or is_task117_rebuild_c_run_id(
+        run_id
+    )
 
 
 def validate_task160_c_training_contract(
@@ -50,7 +76,7 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 must not reuse the consumed one-update smoke contract")
     if budget.get("schema") != TASK160_BUDGET_SCHEMA:
         raise ValueError("Task160 training budget schema mismatch")
-    if expected_run_id not in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID, TASK117_REBUILD_RUN_ID}:
+    if not is_supported_task160_c_training_run_id(expected_run_id):
         raise ValueError("unsupported frozen Task86 C-group run identity")
     if budget.get("run_id") != expected_run_id or runtime.get("run_id") != expected_run_id:
         raise ValueError("Task86 C-group run identity mismatch")
@@ -73,9 +99,13 @@ def validate_task160_c_training_contract(
         raise ValueError("Task86 schedule does not match the five-update, 80-rollout contract")
     if task86.get("rollouts_per_prompt") != 4 or task86.get("turn_representation_schema") != TASK86_TURN_SCHEMA:
         raise ValueError("Task86 sampled-turn representation or rollout multiplicity changed")
-    if expected_run_id in {TASK162_RUN_ID, TASK117_REBUILD_RUN_ID}:
+    is_rebuild_run = is_task117_rebuild_c_run_id(expected_run_id)
+    if expected_run_id == TASK162_RUN_ID or is_rebuild_run:
         if task86.get("token_text_binding_schema") != TASK162_TEXT_TOKEN_BINDING_SCHEMA:
-            raise ValueError("Task162 requires the versioned vLLM completion text/token binding")
+            raise ValueError(
+                "Task162 and Task117 rebuild runs require the versioned "
+                "vLLM completion text/token binding"
+            )
     elif task86.get("token_text_binding_schema") is not None:
         raise ValueError("Task160/161 must retain their frozen v1 vLLM token/text contract")
     if task86.get("training_parquet_sha256") != TASK86_TRAIN_PARQUET_SHA256:
@@ -86,7 +116,7 @@ def validate_task160_c_training_contract(
     if not isinstance(model_identity, Mapping):
         raise ValueError("Task160 is missing the frozen Task117 model identity")
     provenance = "M2_POSTHOC_CANDIDATE; Task115/117 post-hoc artifact, not a standard completed SFT run"
-    if expected_run_id == TASK117_REBUILD_RUN_ID:
+    if is_rebuild_run:
         if task86.get("model_path") != TASK117_REBUILD_MODEL_PATH:
             raise ValueError("rebuilt Task117 run must use the independent /dev/shm model path")
         if (
@@ -199,18 +229,25 @@ def validate_task160_c_training_contract(
         value = runtime.get(key)
         if not isinstance(value, str) or not value.startswith("/"):
             raise ValueError(f"Task160 runtime path is missing or not absolute: {key}")
+    if is_rebuild_run and expected_run_id != TASK117_REBUILD_RUN_ID:
+        if expected_run_id not in runtime["run_root"]:
+            raise ValueError("versioned Task117 rebuild run_root must include its independent run_id")
     if runtime.get("ray_temp_dir") != f"{runtime['ipc_parent'].rstrip('/')}/ray":
         raise ValueError("Task160 Ray temporary directory differs from the short IPC root")
     if runtime.get("max_runtime_seconds", 0) < 60:
         raise ValueError("Task160 runtime timeout is missing")
 
-    return {
-        "schema": {
+    result_schema = (
+        "TASK117_REBUILD_C_TRAINING_CONTRACT_CHECK_V1"
+        if is_rebuild_run
+        else {
             TASK160_RUN_ID: "TASK160_C_TRAINING_CONTRACT_CHECK_V1",
             TASK161_RUN_ID: "TASK161_C_TRAINING_CONTRACT_CHECK_V1",
             TASK162_RUN_ID: "TASK162_C_TRAINING_CONTRACT_CHECK_V1",
-            TASK117_REBUILD_RUN_ID: "TASK117_REBUILD_C_TRAINING_CONTRACT_CHECK_V1",
-        }[expected_run_id],
+        }[expected_run_id]
+    )
+    return {
+        "schema": result_schema,
         "status": "PASS",
         "run_id": expected_run_id,
         "updates": 5,
