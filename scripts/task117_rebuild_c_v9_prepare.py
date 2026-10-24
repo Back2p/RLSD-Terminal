@@ -19,7 +19,7 @@ DEFAULT_BASE = Path(
 )
 DEFAULT_OUTPUT = Path(
     "/mnt/data/ywj/task117-rebuild-c-v9-seed17-five-updates/artifacts/"
-    "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V9.json"
+    "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V9_FINAL.json"
 )
 OLD_IPC = "/mnt/data/ywj/t117rcv8"
 NEW_IPC = "/mnt/data/ywj/t117rcv9"
@@ -132,9 +132,12 @@ def materialize(base_path: Path, output_path: Path, project_root: Path) -> tuple
     for name, binding in bindings.items():
         old_path = Path(binding["path"])
         try:
-            relative = old_path.relative_to(old_project)
+            relative = old_path.relative_to(project_root)
         except ValueError:
-            continue
+            try:
+                relative = old_path.relative_to(old_project)
+            except ValueError:
+                continue
         new_path = project_root / relative
         if not new_path.is_file():
             raise FileNotFoundError(f"bound source file is missing in v9 checkout: {new_path}")
