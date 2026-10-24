@@ -43,7 +43,7 @@ def test_valid_multiturn_response_is_hashed_and_transforms_into_turn_credit():
     assert parsed["raw_response"] == raw
     assert parsed["response_sha256"] == hashlib.sha256(raw.encode()).hexdigest()
     assert [row["turn_index"] for row in parsed["records"]] == [0.0, 1.0]
-    assert [row["uncertainty"] for row in parsed["records"]] == [0.2, 0.3]
+    assert [row["uncertainty"] for row in parsed["records"]] == pytest.approx([0.2, 0.3])
 
     credits, diagnostics = estimate_hindsight_turn_credit(
         [1.0], {"rollout-1": parsed["records"]}, {"rollout-1": 2}, HindsightCreditConfig()

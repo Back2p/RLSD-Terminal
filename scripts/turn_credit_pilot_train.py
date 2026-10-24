@@ -1326,7 +1326,7 @@ class TurnCreditTrainerMixin:
                 {
                     "schema": "task117_hindsight_turn_credit_batch_v1",
                     "run_id": str(_task86_run_budget(self.cfg.get("task86"))["run_id"]),
-                    "execution_commit": str(self.cfg.task86.execution_commit),
+                    "execution_commit": str(self.cfg.get("task86").get("execution_commit")),
                     "quality_gate_status": "BLOCKED"
                     if condition in {"hindsight", "hierarchical"}
                     and diagnostics["critic_invalid_ratio"] > maximum_invalid_ratio
