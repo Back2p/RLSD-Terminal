@@ -43,8 +43,6 @@ EXPECTED_HELPER_ROOT = Path("/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/a
 TASK160_ROOT = Path("/mnt/data/ywj/task160_c_hindsight_rlsd_seed17_20261024")
 RUN_ROOT = TASK160_ROOT / "run"
 ARTIFACT_ROOT = TASK160_ROOT / "artifacts"
-CONFIG_PATH = ARTIFACT_ROOT / "TASK160_C_HIERARCHICAL_SEED17_RESOLVED.json"
-MANIFEST_PATH = ARTIFACT_ROOT / "TASK160_C_CONFIG_MANIFEST.json"
 AUTH_PATH = RUN_ROOT / "TASK160_GPU_AUTHORIZATION.json"
 CLAIM_PATH = RUN_ROOT / "TASK160_C_CLAIM.json"
 STARTED_PATH = RUN_ROOT / "RUN_STARTED.json"
@@ -230,7 +228,8 @@ def materialize(*, base_config_path: Path, expected_commit: str) -> dict[str, An
         + ", ".join(key for key in differences if key not in allowed_exact and not key.startswith("task86.source_file_sha256.")),
     )
 
-    config_path = CONFIG_PATH
+    config_path = ARTIFACT_ROOT / f"TASK160_C_HIERARCHICAL_SEED17_RESOLVED_{expected_commit[:8]}.json"
+    manifest_path = ARTIFACT_ROOT / f"TASK160_C_CONFIG_MANIFEST_{expected_commit[:8]}.json"
     _require(not RUN_ROOT.exists() and not RUN_ROOT.is_symlink(), "refusing to reuse a Task160 run root")
     _require(not config_path.exists() and not config_path.is_symlink(), "refusing to overwrite Task160 config")
     config_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -256,7 +255,7 @@ def materialize(*, base_config_path: Path, expected_commit: str) -> dict[str, An
         "schedule_manifest_sha256": TASK86_SCHEDULE_SHA256,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
     }
-    _write_json_exclusive(MANIFEST_PATH, manifest)
+    _write_json_exclusive(manifest_path, manifest)
     return manifest
 
 
@@ -497,10 +496,6 @@ def _run_trainer_startup_check(config_path: Path, config: Mapping[str, Any]) -> 
         component = helper / relative
         if not component.exists() or component.is_symlink():
             raise RuntimeError(f"Task160 Apptainer helper component missing: {component}")
-    helper_output = _run([str(helper / "bin/apptainer"), "--version"]).strip()
-    if "apptainer version 1.5.3" not in helper_output.lower():
-        raise RuntimeError(f"Task160 helper version differs from the frozen runtime: {helper_output}")
-
     runtime_env = build_task86_smoke_worker_env(
         base_env=os.environ,
         pythonpath_roots=roots,
@@ -512,6 +507,11 @@ def _run_trainer_startup_check(config_path: Path, config: Mapping[str, Any]) -> 
     )
     runtime_env["CUDA_VISIBLE_DEVICES"] = ",".join(str(value) for value in runtime["gpu_ids"])
     runtime_env["PYTHONPATH"] = os.pathsep.join(roots)
+    helper_output = _run(
+        [str(helper / "bin/apptainer"), "--version"], env=runtime_env
+    ).strip()
+    if "apptainer version 1.5.3" not in helper_output.lower():
+        raise RuntimeError(f"Task160 helper version differs from the frozen runtime: {helper_output}")
     cwd = Path(roots[2]).resolve(strict=True)
     trainer = PROJECT_ROOT / "scripts/turn_credit_pilot_train.py"
     result = subprocess.run(
