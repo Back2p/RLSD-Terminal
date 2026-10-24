@@ -20,8 +20,10 @@ TURN_RECORD_SCHEMA = "task86_sampled_turn_v1"
 TURN_BATCH_SCHEMA = "task86_episode_preserving_turn_batch_v1"
 EPISODE_REWARD_CARRIER_SCHEMA = "task86_episode_reward_carrier_v1"
 VLLM_SAMPLED_TOKEN_SOURCE = "task159_vllm_capture.response_token_ids"
+VLLM_SAMPLED_TOKEN_SOURCE_V2 = "task159_vllm_capture.response_token_ids.v2"
 SYNTHETIC_SAMPLED_TOKEN_SOURCE = "SYNTHETIC_TOKENIZER_FIXTURE"
 TERMINATION_TOKEN_POLICY = "preserve_exact_returned_completion_ids_no_append_or_strip"
+VLLM_TEXT_TOKEN_BINDING_SCHEMA = "task162_vllm_completion_text_token_pair_v1"
 
 
 def make_episode_reward_carrier(eos_token_id: int) -> dict[str, Any]:
@@ -103,6 +105,7 @@ def make_turn_record(
     step_reward: float,
     returncode: int | None,
     timed_out: bool = False,
+    completion_text_binding: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     if not episode_id or not task_id:
         raise ValueError("TurnRecord requires non-empty Episode and task identities")
@@ -146,6 +149,8 @@ def make_turn_record(
         "returncode": returncode,
         "timed_out": bool(timed_out),
     }
+    if completion_text_binding is not None:
+        record["completion_text_binding"] = dict(completion_text_binding)
     validate_turn_record(record)
     return record
 
@@ -408,6 +413,7 @@ def validate_turn_record(record: Mapping[str, Any]) -> None:
         raise ValueError("TurnRecord sampled action token hash mismatch")
     if record.get("sampled_token_source") not in {
         VLLM_SAMPLED_TOKEN_SOURCE,
+        VLLM_SAMPLED_TOKEN_SOURCE_V2,
         SYNTHETIC_SAMPLED_TOKEN_SOURCE,
     }:
         raise ValueError("TurnRecord sampled token source is not a recognized real or synthetic source")
@@ -435,6 +441,53 @@ def validate_turn_record(record: Mapping[str, Any]) -> None:
         raise ValueError("TurnRecord is missing decoded sampled action text")
     if not isinstance(record.get("stop_reason"), str) or not record["stop_reason"]:
         raise ValueError("TurnRecord is missing the inference stop reason")
+    binding = record.get("completion_text_binding")
+    if record.get("sampled_token_source") == VLLM_SAMPLED_TOKEN_SOURCE_V2 and not isinstance(binding, Mapping):
+        raise ValueError("Task162 TurnRecord requires its versioned vLLM text/token binding")
+    if binding is not None:
+        if not isinstance(binding, Mapping) or binding.get("schema") != VLLM_TEXT_TOKEN_BINDING_SCHEMA:
+            raise ValueError("TurnRecord vLLM text/token binding schema is unknown")
+        if binding.get("request_prompt_token_ids_sha256") != token_ids_sha256(prompt_ids):
+            raise ValueError("TurnRecord vLLM binding belongs to a different sampling prompt")
+        if binding.get("sampled_action_token_ids_sha256") != token_ids_sha256(response_ids):
+            raise ValueError("TurnRecord vLLM binding belongs to different sampled Action IDs")
+        if binding.get("completion_text_sha256") != hashlib.sha256(
+            record["generated_action"].encode("utf-8")
+        ).hexdigest():
+            raise ValueError("TurnRecord vLLM binding belongs to different parser input text")
+        if binding.get("finish_reason") != record["stop_reason"]:
+            raise ValueError("TurnRecord finish_reason differs from the captured completion")
+        if binding.get("source") != "same_vllm_completion_output_object":
+            raise ValueError("TurnRecord vLLM binding has an unrecognized text/token source")
+        if binding.get("completion_index") != 0:
+            raise ValueError("Task162 requires the single completion at output index zero")
+        completion_class = binding.get("completion_class")
+        if (
+            not isinstance(completion_class, str)
+            or not completion_class.startswith("vllm.")
+            or not completion_class.endswith("CompletionOutput")
+        ):
+            raise ValueError("TurnRecord binding does not identify a production CompletionOutput")
+        version = binding.get("vllm_version")
+        if not isinstance(version, str) or not version or version == "SYNTHETIC_FIXTURE_ONLY":
+            raise ValueError("TurnRecord binding has no production vLLM version")
+        stop_value = binding.get("stop_reason")
+        if stop_value is not None and (
+            isinstance(stop_value, bool) or not isinstance(stop_value, (int, str))
+        ):
+            raise ValueError("TurnRecord binding stop_reason has an unsupported type")
+        sampling_hash = binding.get("sampling_params_sha256")
+        if not isinstance(sampling_hash, str) or len(sampling_hash) != 64 or any(
+            char not in "0123456789abcdef" for char in sampling_hash
+        ):
+            raise ValueError("TurnRecord binding has an invalid sampling-parameter identity")
+        binding_hash = binding.get("binding_sha256")
+        unhashed_binding = {key: value for key, value in binding.items() if key != "binding_sha256"}
+        canonical_binding = json.dumps(
+            unhashed_binding, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+        if not isinstance(binding_hash, str) or binding_hash != hashlib.sha256(canonical_binding).hexdigest():
+            raise ValueError("TurnRecord vLLM binding hash mismatch")
     if "teacher_prompt_token_ids" in record or "teacher_target_response_ids" in record:
         teacher_prompt = _strict_token_ids(record.get("teacher_prompt_token_ids"), "teacher_prompt_token_ids")
         teacher_target = _strict_token_ids(record.get("teacher_target_response_ids"), "teacher_target_response_ids")

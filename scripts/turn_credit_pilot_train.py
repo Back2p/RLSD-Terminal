@@ -18,6 +18,7 @@ import json
 import importlib.util
 import math
 import os
+from functools import partial
 from pathlib import Path
 import subprocess
 import sys
@@ -45,6 +46,62 @@ def _task86_run_runtime(task86_config: Mapping[str, Any] | None) -> Mapping[str,
         raise ValueError("Task86 cannot combine the historical smoke and Task160 runtime identities")
     runtime = training_runtime if training_runtime is not None else smoke_runtime
     return runtime if isinstance(runtime, Mapping) else None
+
+
+def _task86_step_after_token_binding(
+    env_step,
+    engine_output: Mapping[str, Any],
+    *,
+    expected_parser_text: str,
+    request_prompt_token_ids: Sequence[int],
+    request_sampling_params: Mapping[str, Any],
+    tokenizer: Any,
+    token_text_binding_schema: str | None,
+):
+    """Validate the exact parser input/Student target pair before env.step."""
+    responses = engine_output.get("responses")
+    token_rows = engine_output.get("response_token_ids")
+    if not isinstance(responses, list) or len(responses) != 1 or not isinstance(responses[0], str):
+        raise ValueError("Task86 requires exactly one captured vLLM response text")
+    if not isinstance(token_rows, list) or len(token_rows) != 1:
+        raise ValueError("Task86 requires exactly one original vLLM completion-token sequence")
+    action_text = responses[0]
+    if action_text != expected_parser_text:
+        raise ValueError("parser input differs from the exact captured vLLM completion text")
+    sampled_ids = token_rows[0]
+    binding = None
+    if token_text_binding_schema is not None:
+        from terminal_rlsd.task159_vllm_capture import (
+            VLLM_TEXT_TOKEN_BINDING_SCHEMA,
+            validate_vllm_completion_binding,
+        )
+
+        if token_text_binding_schema != VLLM_TEXT_TOKEN_BINDING_SCHEMA:
+            raise ValueError("Task86 token/text binding schema is not recognized")
+        binding = validate_vllm_completion_binding(
+            engine_output,
+            response_index=0,
+            generated_action=action_text,
+            sampled_action_token_ids=sampled_ids,
+            request_prompt_token_ids=request_prompt_token_ids,
+            request_sampling_params=request_sampling_params,
+        )
+    else:
+        if not isinstance(sampled_ids, list) or not sampled_ids:
+            raise ValueError("Task86 vLLM completion token IDs are missing")
+        if any(isinstance(item, bool) or not isinstance(item, int) for item in sampled_ids):
+            raise TypeError("Task86 vLLM completion token IDs must be integers")
+        decoded = tokenizer.decode(
+            sampled_ids,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
+        )
+        if decoded != action_text:
+            raise ValueError("parser input text differs from decoding the original sampled Action IDs")
+    # No parser-normalized command is substituted here.  TermiGen receives
+    # the exact completion.text paired by the capture contract; it returns a
+    # separate postprocessed action for execution/history.
+    return binding, env_step(action_text)
 
 
 def _task86_mesh_dp_size(actor_group: Any, *, label: str) -> int:
@@ -455,7 +512,35 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                             raise TypeError("Task86 original sampled-token IDs must be integers")
                         sampled_ids_for_turn = list(sampled)
                         sampled_action_token_ids.append(sampled_ids_for_turn)
-                    if self.env_executor is not None:
+                    completion_text_binding = None
+                    if self.task86_config:
+                        binding_schema = self.task86_config.get("token_text_binding_schema")
+                        if self.env_executor is not None:
+                            loop = asyncio.get_running_loop()
+                            step_call = partial(
+                                _task86_step_after_token_binding,
+                                env.step,
+                                engine_output,
+                                expected_parser_text=generated_action,
+                                request_prompt_token_ids=sampling_prompt_ids,
+                                request_sampling_params=request_params,
+                                tokenizer=self.tokenizer,
+                                token_text_binding_schema=binding_schema,
+                            )
+                            completion_text_binding, env_step_output = await loop.run_in_executor(
+                                self.env_executor, step_call
+                            )
+                        else:
+                            completion_text_binding, env_step_output = _task86_step_after_token_binding(
+                                env.step,
+                                engine_output,
+                                expected_parser_text=generated_action,
+                                request_prompt_token_ids=sampling_prompt_ids,
+                                request_sampling_params=request_params,
+                                tokenizer=self.tokenizer,
+                                token_text_binding_schema=binding_schema,
+                            )
+                    elif self.env_executor is not None:
                         loop = asyncio.get_running_loop()
                         env_step_output = await loop.run_in_executor(self.env_executor, env.step, generated_action)
                     else:
@@ -467,9 +552,9 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                     if self.task86_config:
                         from terminal_rlsd.task86_turnwise import (
                             make_turn_record,
-                            validate_decoded_action_binding,
                             validate_turn_sampling_binding,
                             VLLM_SAMPLED_TOKEN_SOURCE,
+                            VLLM_SAMPLED_TOKEN_SOURCE_V2,
                         )
 
                         environment_turn = getattr(env, "turn_records", [])
@@ -481,7 +566,11 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                             sampling_prompt_messages=sampling_prompt_messages,
                             sampling_prompt_token_ids=sampling_prompt_ids,
                             sampled_action_token_ids=sampled_ids_for_turn,
-                            sampled_token_source=VLLM_SAMPLED_TOKEN_SOURCE,
+                            sampled_token_source=(
+                                VLLM_SAMPLED_TOKEN_SOURCE_V2
+                                if completion_text_binding is not None
+                                else VLLM_SAMPLED_TOKEN_SOURCE
+                            ),
                             generated_action=str(generated_action),
                             environment_action=(
                                 None if output == generated_action else str(output)
@@ -495,16 +584,12 @@ def make_instrumented_generator(base_cls, *, task86_config: Mapping[str, Any] | 
                                 else None
                             ),
                             timed_out=bool(environment_turn.get("timed_out", False)),
+                            completion_text_binding=completion_text_binding,
                         )
                         validate_turn_sampling_binding(
                             turn_record,
                             request_prompt_token_ids=sampling_prompt_ids,
                             engine_response_token_ids=sampled_ids_for_turn,
-                        )
-                        validate_decoded_action_binding(
-                            turn_record,
-                            tokenizer=self.tokenizer,
-                            generated_action=str(generated_action),
                         )
                         turn_record["sampling_seed"] = (
                             rollout_sampling_seeds[-1] if rollout_sampling_seeds else None
@@ -2458,11 +2543,12 @@ def _validate_task160_resolved_config(cfg, *, omega_conf) -> dict[str, Any] | No
     from terminal_rlsd.task160_training import (
         TASK160_RUN_ID,
         TASK161_RUN_ID,
+        TASK162_RUN_ID,
         validate_task160_c_training_contract,
     )
 
     run_id = budget.get("run_id")
-    if run_id not in {TASK160_RUN_ID, TASK161_RUN_ID}:
+    if run_id not in {TASK160_RUN_ID, TASK161_RUN_ID, TASK162_RUN_ID}:
         raise ValueError("bounded Task86 config has an unknown frozen run identity")
 
     return validate_task160_c_training_contract(
