@@ -262,11 +262,13 @@ def test_p2re1_sampled_turn_probe_uses_production_turn_packer_and_normalized_his
 
         def apply_chat_template(self, messages, *, add_generation_prompt, tokenize, **kwargs):
             assert tokenize is True
-            assert not kwargs
+            return_dict = kwargs.pop("return_dict", False)
+            assert kwargs in ({}, {"add_special_tokens": False})
             serialized = "\n".join(f"<{row['role']}>{row['content']}" for row in messages)
             if add_generation_prompt:
                 serialized += "\n<assistant>"
-            return self._encode(serialized)
+            input_ids = self._encode(serialized)
+            return {"input_ids": input_ids} if return_dict else input_ids
 
     class SyntheticSkyRLGymGenerator:
         def _update_engine_input_chat_history(
