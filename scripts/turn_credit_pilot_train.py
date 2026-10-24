@@ -24,6 +24,47 @@ import sys
 from typing import Any, Mapping, Sequence
 from uuid import uuid4
 
+
+def _task86_run_budget(task86_config: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
+    if task86_config is None:
+        return None
+    smoke_budget = task86_config.get("smoke_budget")
+    training_budget = task86_config.get("training_budget")
+    if smoke_budget is not None and training_budget is not None:
+        raise ValueError("Task86 cannot combine the historical smoke and Task160 training budgets")
+    budget = training_budget if training_budget is not None else smoke_budget
+    return budget if isinstance(budget, Mapping) else None
+
+
+def _task86_run_runtime(task86_config: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
+    if task86_config is None:
+        return None
+    smoke_runtime = task86_config.get("smoke_runtime")
+    training_runtime = task86_config.get("training_runtime")
+    if smoke_runtime is not None and training_runtime is not None:
+        raise ValueError("Task86 cannot combine the historical smoke and Task160 runtime identities")
+    runtime = training_runtime if training_runtime is not None else smoke_runtime
+    return runtime if isinstance(runtime, Mapping) else None
+
+
+def _task86_expected_rollouts_in_update(task86_config: Mapping[str, Any]) -> int:
+    budget = _task86_run_budget(task86_config)
+    if budget is None:
+        return int(task86_config.get("expected_rollouts_per_arm", 0))
+    if budget.get("schema") == "task160_c_training_budget_v1":
+        return int(budget["expected_rollouts_per_update"])
+    return int(budget["expected_rollouts_per_arm"])
+
+
+def _write_durable_json_exclusive(path: Path, payload: Mapping[str, Any]) -> None:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as handle:
+        json.dump(dict(payload), handle, sort_keys=True)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def _ids(value: Any) -> list[int]:
     if hasattr(value, "detach"):
         value = value.detach().cpu().tolist()
@@ -1018,13 +1059,13 @@ class TurnCreditTrainerMixin:
             }
         )
         task86_cfg = self.cfg.get("task86")
-        if task86_cfg is not None and task86_cfg.get("smoke_budget") is not None:
+        if _task86_run_budget(task86_cfg) is not None:
             from terminal_rlsd.task159_smoke import validate_hindsight_update_signal
 
             smoke_signal = validate_hindsight_update_signal(
                 episodes,
                 diagnostics,
-                expected_rollouts=int(task86_cfg["smoke_budget"]["expected_rollouts_per_arm"]),
+                expected_rollouts=_task86_expected_rollouts_in_update(task86_cfg),
             )
             diagnostics["task159_p2_hindsight_signal_status"] = smoke_signal["status"]
         return data, diagnostics
@@ -1235,13 +1276,13 @@ class TurnCreditTrainerMixin:
         if self.cfg.get("task86") is not None and not diagnostics["action_span_ownership_pass"]:
             raise RuntimeError("Task86 Action Loss Mask does not assign exactly one assistant span per environment turn")
         task86_cfg = self.cfg.get("task86")
-        if task86_cfg is not None and task86_cfg.get("smoke_budget") is not None:
+        if _task86_run_budget(task86_cfg) is not None:
             from terminal_rlsd.task159_smoke import validate_hindsight_update_signal
 
             smoke_signal = validate_hindsight_update_signal(
                 metadata,
                 diagnostics,
-                expected_rollouts=int(task86_cfg["smoke_budget"]["expected_rollouts_per_arm"]),
+                expected_rollouts=_task86_expected_rollouts_in_update(task86_cfg),
             )
             diagnostics["task159_p2_hindsight_signal_status"] = smoke_signal["status"]
         self.all_metrics.update({f"turn_credit/{key}": value for key, value in diagnostics.items() if isinstance(value, (int, float, bool))})
@@ -1461,9 +1502,9 @@ def build_experiment_classes():
                     critic_cfg, critic_pg, self.tokenizer
                 )
                 critic_client = InferenceEngineClient(critic_engines)
-                smoke_budget = self.cfg.task86.get("smoke_budget") if self.cfg.get("task86") is not None else None
+                run_budget = _task86_run_budget(self.cfg.get("task86"))
                 critic_event_path = None
-                if smoke_budget is not None:
+                if run_budget is not None:
                     critic_event_path = (
                         Path(str(self.cfg.trainer.turn_credit.provenance_path)).parent
                         / "critic_events.jsonl"
@@ -1509,8 +1550,8 @@ def build_experiment_classes():
                     write_critic_event(
                         {
                             "schema": "task159_p2_critic_request_v1",
-                            "run_id": str(smoke_budget["run_id"]) if smoke_budget is not None else None,
-                            "execution_commit": str(self.cfg.task86.execution_commit) if smoke_budget is not None else None,
+                            "run_id": str(run_budget["run_id"]) if run_budget is not None else None,
+                            "execution_commit": str(self.cfg.task86.execution_commit) if run_budget is not None else None,
                             "status": "STARTED",
                             "turn_count": int(turn_count),
                             "requested_trajectory_count": len(grouped_rows),
@@ -1523,8 +1564,8 @@ def build_experiment_classes():
                         write_critic_event(
                             {
                                 "schema": "task159_p2_critic_request_v1",
-                                "run_id": str(smoke_budget["run_id"]) if smoke_budget is not None else None,
-                                "execution_commit": str(self.cfg.task86.execution_commit) if smoke_budget is not None else None,
+                                "run_id": str(run_budget["run_id"]) if run_budget is not None else None,
+                                "execution_commit": str(self.cfg.task86.execution_commit) if run_budget is not None else None,
                                 "status": "FAILED",
                                 "turn_count": int(turn_count),
                                 "requested_trajectory_count": len(grouped_rows),
@@ -1538,8 +1579,8 @@ def build_experiment_classes():
                     write_critic_event(
                         {
                             "schema": "task159_p2_critic_request_v1",
-                            "run_id": str(smoke_budget["run_id"]) if smoke_budget is not None else None,
-                            "execution_commit": str(self.cfg.task86.execution_commit) if smoke_budget is not None else None,
+                            "run_id": str(run_budget["run_id"]) if run_budget is not None else None,
+                            "execution_commit": str(self.cfg.task86.execution_commit) if run_budget is not None else None,
                             "status": "COMPLETED",
                             "turn_count": int(turn_count),
                             "requested_trajectory_count": len(grouped_rows),
@@ -1650,9 +1691,7 @@ def build_experiment_classes():
 
                 def _task159_p2_budget(self):
                     task86_config = self.cfg.get("task86")
-                    if task86_config is None:
-                        return None
-                    return task86_config.get("smoke_budget")
+                    return _task86_run_budget(task86_config)
 
                 def _task159_p2_optimizer_step_guard(self):
                     return _task159_install_optimizer_step_guard(self)
@@ -1755,10 +1794,11 @@ def build_experiment_classes():
                         if torch.distributed.is_available() and torch.distributed.is_initialized()
                         else 0
                     )
+                    run_budget = _task86_run_budget(self.cfg.task86)
                     position_receipt.update(
                         {
-                            "run_id": str(self.cfg.task86.smoke_budget.run_id)
-                            if self.cfg.task86.get("smoke_budget") is not None
+                            "run_id": str(run_budget["run_id"])
+                            if run_budget is not None
                             else "task159-p2r-engineering",
                             "execution_commit": str(self.cfg.task86.execution_commit),
                             "rank": rank,
@@ -1888,12 +1928,95 @@ def build_experiment_classes():
                     return status
 
                 def ppo_train(self, train_data):
-                    output = super().ppo_train(train_data)
                     budget = self._task159_p2_budget()
+                    task160_update = None
+                    if budget is not None and budget.get("schema") == "task160_c_training_budget_v1":
+                        task160_update = int((train_data.metadata or {}).get("global_step", -1))
+                        maximum = int(budget["expected_updates"])
+                        if not 1 <= task160_update <= maximum:
+                            raise RuntimeError(
+                                f"Task160 refuses policy update {task160_update}; frozen maximum is {maximum}"
+                            )
+                        if task160_update > 1:
+                            state = getattr(self, "_task159_p2_optimizer_guard_state", None)
+                            if state is None:
+                                raise RuntimeError("Task160 previous-update guard state is missing")
+                            from terminal_rlsd.task160_training import validate_prior_update_persisted
+
+                            validate_prior_update_persisted(
+                                event_root=Path(state["event_root"]),
+                                checkpoint_root=Path(str(self.cfg.trainer.ckpt_path)),
+                                run_id=str(budget["run_id"]),
+                                execution_commit=str(self.cfg.task86.execution_commit),
+                                rank=int(state["rank"]),
+                                update=task160_update,
+                            )
+                    output = super().ppo_train(train_data)
                     if budget is None:
                         return output
                     state = getattr(self, "_task159_p2_optimizer_guard_state", None)
                     guard = getattr(self, "_task159_p2_optimizer_guard", None)
+                    train_status = (output.metadata or {}).get("train_status", {})
+                    if budget.get("schema") == "task160_c_training_budget_v1":
+                        from terminal_rlsd.task159_smoke import validate_rlsd_update_signal
+                        from terminal_rlsd.task160_training import validate_task160_update_progress
+
+                        update = int(train_data.metadata.get("global_step", -1))
+                        microbatches_per_update = int(
+                            budget["expected_gradient_accumulation_steps_per_update"]
+                        )
+                        if state is None or guard is None:
+                            raise RuntimeError("Task160 optimizer-step guard was not installed on the production worker")
+                        progress = validate_task160_update_progress(
+                            global_step=update,
+                            max_updates=int(budget["expected_updates"]),
+                            completed_optimizer_steps=int(guard.completed),
+                            attempted_optimizer_steps=int(guard.attempts),
+                            training_microbatches=int(state["training_microbatches"]),
+                            teacher_no_grad_forwards=int(state["teacher_no_grad_forwards"]),
+                            microbatches_per_update=microbatches_per_update,
+                        )
+                        observed_updates = train_status.get("policy_update_steps")
+                        if observed_updates is None or abs(float(observed_updates) - 1.0) > 1e-8:
+                            raise RuntimeError(
+                                f"Task160 update {update} did not report exactly one Policy update: {observed_updates}"
+                            )
+                        activation_metrics = validate_rlsd_update_signal(train_status)
+                        update_receipt = {
+                            "schema": "task160_c_update_gate_receipt_v1",
+                            "run_id": str(budget["run_id"]),
+                            "execution_commit": str(self.cfg.task86.execution_commit),
+                            "rank": int(state["rank"]),
+                            "global_step": update,
+                            "status": "UPDATE_SIGNAL_PASS",
+                            "progress": progress,
+                            "rlsd_activation_metrics": activation_metrics,
+                            "hindsight_pre_optimizer_gate": "PASS",
+                            "durable_before_next_update": True,
+                        }
+                        _write_durable_json_exclusive(
+                            state["event_root"] / f"rank_{state['rank']:02d}_update_{update:02d}_gate.json",
+                            update_receipt,
+                        )
+                        if update == int(budget["expected_updates"]):
+                            _write_durable_json_exclusive(
+                                state["event_root"] / f"rank_{state['rank']:02d}_summary.json",
+                                {
+                                    "schema": "task160_c_optimizer_rank_summary_v1",
+                                    "run_id": str(budget["run_id"]),
+                                    "execution_commit": str(self.cfg.task86.execution_commit),
+                                    "rank": int(state["rank"]),
+                                    "expected_updates": int(budget["expected_updates"]),
+                                    "attempts": int(guard.attempts),
+                                    "completed": int(guard.completed),
+                                    "training_microbatches": int(state["training_microbatches"]),
+                                    "teacher_forward_calls": int(state["teacher_no_grad_forwards"]),
+                                    "final_update_signal": activation_metrics,
+                                    "all_update_gate_receipts": int(budget["expected_updates"]),
+                                },
+                            )
+                        return output
+
                     expected = int(budget["max_optimizer_steps_per_policy_rank"])
                     expected_microbatches = int(budget["expected_gradient_accumulation_steps"])
                     if (
@@ -1907,7 +2030,6 @@ def build_experiment_classes():
                         raise RuntimeError(
                             "Task159-P2 policy worker did not complete the frozen microbatch, no-grad Teacher, and optimizer-step budget"
                         )
-                    train_status = (output.metadata or {}).get("train_status", {})
                     observed_updates = train_status.get("policy_update_steps")
                     if observed_updates is None or abs(float(observed_updates) - 1.0) > 1e-8:
                         raise RuntimeError(
@@ -2061,29 +2183,29 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
         "HF_HUB_OFFLINE": "1",
     }
 
-    smoke_runtime = task86_cfg.get("smoke_runtime")
-    smoke_budget = task86_cfg.get("smoke_budget")
-    if smoke_runtime is not None or smoke_budget is not None:
-        if not isinstance(smoke_runtime, Mapping) or not isinstance(smoke_budget, Mapping):
-            raise ValueError("Task159-P2 requires both smoke_runtime and smoke_budget mappings")
+    run_runtime = _task86_run_runtime(task86_cfg)
+    run_budget = _task86_run_budget(task86_cfg)
+    if run_runtime is not None or run_budget is not None:
+        if not isinstance(run_runtime, Mapping) or not isinstance(run_budget, Mapping):
+            raise ValueError("Task86 bounded execution requires a matching runtime and budget mapping")
         from terminal_rlsd.task159_smoke import (
             audit_private_runtime_directory,
             build_task86_smoke_worker_env,
             validate_short_ipc_plan,
         )
 
-        configured_run_id = str(smoke_budget.get("run_id", ""))
-        if not configured_run_id or smoke_runtime.get("run_id") != configured_run_id:
-            raise ValueError("Task159 runtime and optimizer budget run IDs do not match")
-        run_root = Path(str(smoke_runtime["run_root"]))
-        ipc_parent = Path(str(smoke_runtime["ipc_parent"]))
-        tmp_parent = Path(str(smoke_runtime["tmp_parent"]))
-        helper_root = Path(str(smoke_runtime["apptainer_helper_root"]))
+        configured_run_id = str(run_budget.get("run_id", ""))
+        if not configured_run_id or run_runtime.get("run_id") != configured_run_id:
+            raise ValueError("Task86 runtime and optimizer budget run IDs do not match")
+        run_root = Path(str(run_runtime["run_root"]))
+        ipc_parent = Path(str(run_runtime["ipc_parent"]))
+        tmp_parent = Path(str(run_runtime["tmp_parent"]))
+        helper_root = Path(str(run_runtime["apptainer_helper_root"]))
         for path in (run_root, ipc_parent, tmp_parent):
             audit_private_runtime_directory(path)
         ipc_audit = validate_short_ipc_plan(ipc_parent)
-        if str(smoke_runtime.get("ray_temp_dir")) != ipc_audit["ray_temp_dir"]:
-            raise RuntimeError("Task159-P2 configured Ray _temp_dir differs from the short IPC contract")
+        if str(run_runtime.get("ray_temp_dir")) != ipc_audit["ray_temp_dir"]:
+            raise RuntimeError("Task86 configured Ray _temp_dir differs from the short IPC contract")
         for relative in ("bin/apptainer", "utils/bin", "utils/lib"):
             candidate = helper_root / relative
             if not candidate.exists() or candidate.is_symlink():
@@ -2098,13 +2220,13 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
             ipc_parent=ipc_parent,
             tmp_parent=tmp_parent,
             run_root=run_root,
-            gpu_ids=smoke_runtime.get("gpu_ids", tuple(range(8))),
+            gpu_ids=run_runtime.get("gpu_ids", tuple(range(8))),
         )
         os.environ.update(runtime_env)
         # The eight-device mask belongs only to the driver. Ray assigns a
         # narrower CUDA_VISIBLE_DEVICES mask to each GPU actor; forwarding the
         # complete mask through runtime_env would defeat that allocation.
-        driver_cuda_visible_devices = ",".join(str(value) for value in smoke_runtime.get("gpu_ids", range(8)))
+        driver_cuda_visible_devices = ",".join(str(value) for value in run_runtime.get("gpu_ids", range(8)))
         os.environ["CUDA_VISIBLE_DEVICES"] = driver_cuda_visible_devices
         worker_env.update(runtime_env)
 
@@ -2261,6 +2383,26 @@ def _trainer_startup_check(cfg, *, config_path: Path, omega_conf) -> dict[str, A
     }
 
 
+def _validate_task160_resolved_config(cfg, *, omega_conf) -> dict[str, Any] | None:
+    task86_cfg = cfg.get("task86")
+    if task86_cfg is None:
+        return None
+    task86_plain = omega_conf.to_container(task86_cfg, resolve=True)
+    budget = task86_plain.get("training_budget")
+    if not isinstance(budget, Mapping) or budget.get("schema") != "task160_c_training_budget_v1":
+        return None
+    import pyarrow.parquet as pq
+
+    rows = pq.read_table(
+        str(task86_plain["training_parquet"]), columns=["extra_info"]
+    ).to_pylist()
+    from terminal_rlsd.task160_training import validate_task160_c_training_contract
+
+    return validate_task160_c_training_contract(
+        omega_conf.to_container(cfg, resolve=True), rows
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config-dir", required=False)
@@ -2282,12 +2424,15 @@ def main() -> None:
     if args.startup_check and not args.resolved_config:
         raise ValueError("--startup-check requires --resolved-config")
     cfg = _load_cli_config(args, omega_conf=OmegaConf)
+    task160_contract = _validate_task160_resolved_config(cfg, omega_conf=OmegaConf)
     if args.startup_check:
         result = _trainer_startup_check(
             cfg,
             config_path=Path(args.resolved_config),
             omega_conf=OmegaConf,
         )
+        if task160_contract is not None:
+            result["task160_training_contract"] = task160_contract
         print("TASK159_TRAINER_STARTUP_CHECK=" + json.dumps(result, sort_keys=True), flush=True)
         return
 
@@ -2326,7 +2471,7 @@ def main() -> None:
 
             register_task86_environment(registry=registry, register=register)
             _install_task86_model_template_override(OmegaConf.to_container(configured_task86, resolve=True))
-            if configured_task86.get("smoke_budget") is not None:
+            if _task86_run_budget(configured_task86) is not None:
                 from terminal_rlsd.task159_vllm_capture import install_task159_vllm_token_capture
 
                 token_capture = install_task159_vllm_token_capture()
