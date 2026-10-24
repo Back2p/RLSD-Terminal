@@ -252,6 +252,76 @@ def _write_json_exclusive(path: Path, payload: Mapping[str, Any]) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _write_sha256_manifest(run_root: Path) -> Path:
+    """Write and durably flush hashes for all current run artifacts."""
+    sums_path = run_root / "SHA256SUMS.txt"
+    with sums_path.open("x", encoding="utf-8") as sums:
+        for path in sorted(run_root.rglob("*")):
+            if path.is_file() and path != sums_path:
+                sums.write(f"{sha256_file(path)}  {path.relative_to(run_root).as_posix()}\n")
+        sums.flush()
+        os.fsync(sums.fileno())
+    return sums_path
+
+
+TRAINER_STARTUP_CHECK_PREFIX = "TASK159_TRAINER_STARTUP_CHECK="
+
+
+def _run_trainer_startup_check(
+    command: list[str],
+    *,
+    cwd: Path,
+    env: Mapping[str, str],
+    expected_config_sha256: str,
+) -> dict[str, Any]:
+    """Run startup imports with the exact Python, cwd, and env before consumption."""
+    if len(command) != 4 or command[2] != "--resolved-config":
+        raise ValueError("startup check requires the frozen resolved-config trainer command")
+    startup_command = [command[0], command[1], "--startup-check", command[2], command[3]]
+    completed = subprocess.run(
+        startup_command,
+        cwd=cwd,
+        env=dict(env),
+        text=True,
+        capture_output=True,
+        timeout=180,
+        check=False,
+    )
+    if completed.returncode != 0:
+        detail = completed.stderr[-4000:].strip() or completed.stdout[-4000:].strip()
+        raise RuntimeError(
+            "Trainer startup check failed before the one-shot boundary "
+            f"(exit={completed.returncode}): {detail}"
+        )
+    records = [
+        line[len(TRAINER_STARTUP_CHECK_PREFIX) :]
+        for line in completed.stdout.splitlines()
+        if line.startswith(TRAINER_STARTUP_CHECK_PREFIX)
+    ]
+    if len(records) != 1:
+        raise RuntimeError("Trainer startup check did not emit exactly one structured result")
+    try:
+        payload = json.loads(records[0])
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Trainer startup check emitted invalid JSON") from exc
+    if (
+        payload.get("schema") != "TASK159_TRAINER_STARTUP_CHECK_V1"
+        or payload.get("status") != "PASS"
+        or payload.get("resolved_config_sha256") != expected_config_sha256
+        or payload.get("hydra_required_for_resolved_config") is not False
+        or payload.get("ray_initialized") is not False
+        or payload.get("cuda_initialized") is not False
+        or payload.get("model_loaded") is not False
+        or payload.get("trainer_instantiated") is not False
+    ):
+        raise RuntimeError("Trainer startup check returned a failed or mismatched contract")
+    if payload.get("python_executable") != os.path.abspath(command[0]):
+        raise RuntimeError("Trainer startup check used a different Python executable")
+    if payload.get("cwd") != str(cwd.resolve(strict=True)):
+        raise RuntimeError("Trainer startup check used a different cwd")
+    return payload
+
+
 def _run(args: list[str], *, timeout: int = 20) -> str:
     completed = subprocess.run(args, check=True, text=True, capture_output=True, timeout=timeout)
     return completed.stdout.strip()
@@ -510,7 +580,10 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
         raise RuntimeError("Task158 production RLSD patch identity mismatch")
     if sys.version.split()[0] != EXPECTED_PYTHON:
         raise RuntimeError(f"fixed server Python must be {EXPECTED_PYTHON}; got {sys.version.split()[0]}")
-    expected_python = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python").resolve(strict=True)
+    expected_python_launcher = Path("/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python")
+    expected_python = expected_python_launcher.resolve(strict=True)
+    if Path(sys.executable).absolute() != expected_python_launcher:
+        raise RuntimeError("smoke must use the frozen rlsd_terminal_runtime08 venv launcher")
     if Path(sys.executable).resolve(strict=True) != expected_python:
         raise RuntimeError("smoke must run under the frozen rlsd_terminal_runtime08 Python 3.12.14")
 
@@ -534,6 +607,8 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
         "rlsd_patch_sha256": patch_sha,
         "python": sys.version.split()[0],
         "python_executable": str(expected_python),
+        "python_launcher": os.path.abspath(sys.executable),
+        "python_prefix": sys.prefix,
         "model_weights_loaded": False,
     }
 
@@ -1994,15 +2069,6 @@ def _run_once(
         "logs",
     )
     try:
-        _create_private_directory(profile["short_path_root"], created_directories)
-        _create_private_directory(ipc_parent, created_directories)
-        _create_private_directory(tmp_parent, created_directories)
-        if not run_root.parent.exists():
-            _create_private_directory(run_root.parent, created_directories)
-        _create_private_directory(run_root, created_directories)
-        for relative in subdirs:
-            _create_private_directory(run_root / relative, created_directories)
-
         worker_env = build_task86_smoke_worker_env(
             base_env=os.environ,
             pythonpath_roots=task86["pythonpath_roots"],
@@ -2020,11 +2086,32 @@ def _run_once(
         if not trainer_path.is_file() or not os.access(trainer_path, os.R_OK):
             raise RuntimeError("Task159-P2 production trainer entrypoint is missing or unreadable")
         command = [
-            str(Path(sys.executable).resolve(strict=True)),
+            os.path.abspath(sys.executable),
             str(trainer_path),
             "--resolved-config",
             str(config_path.resolve(strict=True)),
         ]
+        startup_check = _run_trainer_startup_check(
+            command,
+            cwd=skyrl_root,
+            env=child_env,
+            expected_config_sha256=gate["resolved_config_sha256"],
+        )
+
+        # The startup probe is deliberately before any run directory, Claim,
+        # or consumption marker is created. If deterministic imports or the
+        # resolved-config path fail, there is no one-shot-side effect.
+        _create_private_directory(profile["short_path_root"], created_directories)
+        _create_private_directory(ipc_parent, created_directories)
+        _create_private_directory(tmp_parent, created_directories)
+        if not run_root.parent.exists():
+            _create_private_directory(run_root.parent, created_directories)
+        _create_private_directory(run_root, created_directories)
+        for relative in subdirs:
+            _create_private_directory(run_root / relative, created_directories)
+
+        startup_check_path = run_root / "TRAINER_STARTUP_CHECK.json"
+        startup_check_file_sha = _write_json_exclusive(startup_check_path, startup_check)
         stdout_path = run_root / "logs/trainer.stdout.log"
         stderr_path = run_root / "logs/trainer.stderr.log"
         # Test the exact private log directory before the irreversible marker.
@@ -2050,6 +2137,7 @@ def _run_once(
         "task86_original_parquet_sha256": EXPECTED_TASK86_PARQUET_SHA256,
         "task86_schedule_sha256": EXPECTED_TASK86_SCHEDULE_SHA256,
         "authorization": authorization,
+        "trainer_startup_check_sha256": startup_check_file_sha,
         "created_at_unix": run_started_at,
     }
     # The consumption marker is the first durable claim-side effect. Any
@@ -2161,6 +2249,8 @@ def _run_once(
         }
     result["trainer_launch_error"] = launch_error
     result["preflight"] = gate
+    result["trainer_startup_check"] = startup_check
+    result["trainer_startup_check_sha256"] = startup_check_file_sha
     result["command"] = command
     result["trainer_pid"] = trainer_pid if process is not None else None
     result["elapsed_seconds"] = round(time.monotonic() - started, 3)
@@ -2191,13 +2281,7 @@ def _run_once(
     if not all(release_checks.values()):
         result["status"] = "FAILED"
     _write_json_exclusive(result_path, result)
-    sums_path = run_root / "SHA256SUMS.txt"
-    with sums_path.open("x", encoding="utf-8") as sums:
-        for path in sorted(run_root.rglob("*")):
-            if path.is_file() and path != sums_path:
-                sums.write(f"{sha256_file(path)}  {path.relative_to(run_root).as_posix()}\n")
-    sums.flush()
-    os.fsync(sums.fileno())
+    _write_sha256_manifest(run_root)
     print(json.dumps({"status": result["status"], "result_path": str(result_path), "one_shot_consumed": True}, sort_keys=True), flush=True)
     return result
 

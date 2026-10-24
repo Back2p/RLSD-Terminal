@@ -2176,16 +2176,100 @@ def _install_task86_model_template_override(task86_cfg: Mapping[str, Any]) -> di
     return result
 
 
+def _load_cli_config(args, *, omega_conf=None):
+    """Load a resolved config without importing Hydra.
+
+    Hydra is needed only for the config-dir composition path. The frozen
+    Task159 smoke supplies a materialized resolved config, so that path must
+    not require Hydra to be installed.
+    """
+    if omega_conf is None:
+        from omegaconf import OmegaConf as omega_conf
+
+    if args.resolved_config:
+        return omega_conf.load(str(Path(args.resolved_config).resolve()))
+    if not args.config_dir:
+        raise ValueError("either --resolved-config or --config-dir is required")
+
+    import hydra
+
+    with hydra.initialize_config_dir(version_base=None, config_dir=str(Path(args.config_dir).resolve())):
+        return hydra.compose(config_name=args.config_name, overrides=args.overrides)
+
+
+def _trainer_startup_check(cfg, *, config_path: Path, omega_conf) -> dict[str, Any]:
+    """Import and validate production startup dependencies without training."""
+    task86_cfg = cfg.get("task86")
+    if task86_cfg is not None:
+        task86_plain = omega_conf.to_container(task86_cfg, resolve=True)
+        expected_pythonpath = os.pathsep.join(
+            str(Path(root).resolve(strict=True)) for root in task86_plain["pythonpath_roots"]
+        )
+        if os.environ.get("PYTHONPATH") != expected_pythonpath:
+            raise RuntimeError("startup-check PYTHONPATH differs from the frozen Task86 roots")
+        expected_cwd = Path(task86_plain["pythonpath_roots"][2]).resolve(strict=True)
+        if Path.cwd().resolve(strict=True) != expected_cwd:
+            raise RuntimeError("startup-check cwd differs from the production Trainer cwd")
+
+    # Match the real Trainer's pre-Ray imports and validation, then import the
+    # Task86 registration/capture and Trainer class path without starting Ray.
+    import ray
+
+    if ray.is_initialized():
+        raise RuntimeError("startup-check unexpectedly began with an initialized Ray runtime")
+    from skyrl_train.utils import validate_cfg
+
+    validate_cfg(cfg)
+    if task86_cfg is not None:
+        from skyrl_gym.envs import register
+        from skyrl_gym.envs.registration import registry
+        from terminal_rlsd.task86_wiring import register_task86_environment
+        from terminal_rlsd.task159_vllm_capture import install_task159_vllm_token_capture
+
+        register_task86_environment(registry=registry, register=register)
+        capture = install_task159_vllm_token_capture()
+        if (
+            capture.get("status") != "TASK159_P2_RAW_TOKEN_CAPTURE_INSTALLED"
+            or capture.get("ray_initialized") is not False
+            or capture.get("model_weights_loaded") is not False
+        ):
+            raise RuntimeError("startup-check could not install the frozen token-capture adapter")
+
+    build_experiment_classes()
+    import torch
+
+    ray_initialized = bool(ray.is_initialized())
+    cuda_initialized = bool(torch.cuda.is_initialized())
+    if ray_initialized or cuda_initialized:
+        raise RuntimeError(
+            "startup-check must not initialize Ray or CUDA "
+            f"(ray={ray_initialized}, cuda={cuda_initialized})"
+        )
+
+    config_path = config_path.resolve(strict=True)
+    return {
+        "schema": "TASK159_TRAINER_STARTUP_CHECK_V1",
+        "status": "PASS",
+        "resolved_config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
+        "python_executable": os.path.abspath(sys.executable),
+        "cwd": str(Path.cwd().resolve(strict=True)),
+        "hydra_required_for_resolved_config": False,
+        "ray_initialized": ray_initialized,
+        "cuda_initialized": cuda_initialized,
+        "model_loaded": False,
+        "trainer_instantiated": False,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config-dir", required=False)
     parser.add_argument("--config-name", default="ppo_base_config")
     parser.add_argument("--resolved-config", required=False)
+    parser.add_argument("--startup-check", action="store_true")
     parser.add_argument("overrides", nargs=argparse.REMAINDER)
     args = parser.parse_args()
 
-    import hydra
-    from omegaconf import OmegaConf
     os.environ.setdefault("VLLM_USE_V1", "1")
     os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
     os.environ.setdefault("VLLM_ALLOW_INSECURE_SERIALIZATION", "1")
@@ -2193,16 +2277,20 @@ def main() -> None:
     os.environ.setdefault("VLLM_USE_RAY_COMPILED_DAG", "0")
     os.environ.setdefault("VLLM_RAY_PER_WORKER_GPUS", "1")
 
-    if args.resolved_config:
-        cfg = OmegaConf.load(str(Path(args.resolved_config).resolve()))
-    else:
-        if not args.config_dir:
-            raise ValueError("either --resolved-config or --config-dir is required")
-        # Hydra is used only to obtain the pinned SkyRL base config plus
-        # explicit command-line overrides.  Resolved configs are preferred
-        # for the Task-14 runs so the pre-training equivalence gate is exact.
-        with hydra.initialize_config_dir(version_base=None, config_dir=str(Path(args.config_dir).resolve())):
-            cfg = hydra.compose(config_name=args.config_name, overrides=args.overrides)
+    from omegaconf import OmegaConf
+
+    if args.startup_check and not args.resolved_config:
+        raise ValueError("--startup-check requires --resolved-config")
+    cfg = _load_cli_config(args, omega_conf=OmegaConf)
+    if args.startup_check:
+        result = _trainer_startup_check(
+            cfg,
+            config_path=Path(args.resolved_config),
+            omega_conf=OmegaConf,
+        )
+        print("TASK159_TRAINER_STARTUP_CHECK=" + json.dumps(result, sort_keys=True), flush=True)
+        return
+
     task86_cfg = cfg.get("task86")
     worker_env = None
     if task86_cfg is not None:

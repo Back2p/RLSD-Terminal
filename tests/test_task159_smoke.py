@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import copy
 import asyncio
+import builtins
+import hashlib
 import json
 import os
 from pathlib import Path
+import sys
+import types
 
 import pytest
 
@@ -22,6 +26,7 @@ from terminal_rlsd.task159_smoke import (
     token_ids_sha256,
 )
 from turn_credit_pilot_train import (
+    _load_cli_config,
     _task159_install_optimizer_step_guard,
     _task159_run_task86_turnwise_training_step,
 )
@@ -927,6 +932,152 @@ def test_p2re1_gpu_launch_requires_exact_unexpired_external_authorization(tmp_pa
             execution_commit,
         )
     assert not run_root.exists()
+
+
+def test_resolved_config_loader_does_not_import_hydra(tmp_path, monkeypatch):
+    config_path = tmp_path / "resolved.json"
+    config_path.write_text("{}", encoding="utf-8")
+    loaded = []
+
+    class FakeOmegaConf:
+        @staticmethod
+        def load(path):
+            loaded.append(path)
+            return {"loaded": True}
+
+    omega_module = types.ModuleType("omegaconf")
+    omega_module.OmegaConf = FakeOmegaConf
+    monkeypatch.setitem(sys.modules, "omegaconf", omega_module)
+    original_import = builtins.__import__
+
+    def reject_hydra(name, *args, **kwargs):
+        if name == "hydra":
+            raise AssertionError("resolved-config path must not import Hydra")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_hydra)
+    args = types.SimpleNamespace(
+        resolved_config=str(config_path),
+        config_dir=None,
+        config_name="unused",
+        overrides=[],
+    )
+
+    assert _load_cli_config(args) == {"loaded": True}
+    assert loaded == [str(config_path.resolve())]
+
+
+def test_trainer_startup_check_uses_exact_python_cwd_and_environment(tmp_path, monkeypatch):
+    from scripts import task159_p2_smoke_runtime as runtime
+
+    cwd = tmp_path.resolve()
+    trainer = tmp_path / "trainer.py"
+    trainer.write_text("", encoding="utf-8")
+    config = tmp_path / "resolved.json"
+    config.write_text("{}", encoding="utf-8")
+    python = tmp_path / "python"
+    python.symlink_to(sys.executable)
+    python_launcher = os.path.abspath(python)
+    command = [python_launcher, str(trainer), "--resolved-config", str(config)]
+    env = {"PYTHONPATH": "/frozen/src:/frozen/skyrl", "CUDA_VISIBLE_DEVICES": "0,1"}
+    config_sha = hashlib.sha256(config.read_bytes()).hexdigest()
+    payload = {
+        "schema": "TASK159_TRAINER_STARTUP_CHECK_V1",
+        "status": "PASS",
+        "resolved_config_sha256": config_sha,
+        "python_executable": python_launcher,
+        "cwd": str(cwd),
+        "hydra_required_for_resolved_config": False,
+        "ray_initialized": False,
+        "cuda_initialized": False,
+        "model_loaded": False,
+        "trainer_instantiated": False,
+    }
+    observed = {}
+
+    def fake_run(args, **kwargs):
+        observed["args"] = args
+        observed.update(kwargs)
+        return types.SimpleNamespace(
+            returncode=0,
+            stdout=runtime.TRAINER_STARTUP_CHECK_PREFIX + json.dumps(payload) + "\n",
+            stderr="",
+        )
+
+    monkeypatch.setattr(runtime.subprocess, "run", fake_run)
+    result = runtime._run_trainer_startup_check(
+        command,
+        cwd=cwd,
+        env=env,
+        expected_config_sha256=config_sha,
+    )
+
+    assert result == payload
+    assert observed["args"] == [python_launcher, str(trainer), "--startup-check", "--resolved-config", str(config)]
+    assert observed["cwd"] == cwd
+    assert observed["env"] == env
+    assert observed["timeout"] == 180
+
+
+def test_trainer_startup_check_rejects_ray_cuda_or_model_initialization(tmp_path, monkeypatch):
+    from scripts import task159_p2_smoke_runtime as runtime
+
+    cwd = tmp_path.resolve()
+    trainer = tmp_path / "trainer.py"
+    trainer.write_text("", encoding="utf-8")
+    config = tmp_path / "resolved.json"
+    config.write_text("{}", encoding="utf-8")
+    python = tmp_path / "python"
+    python.symlink_to(sys.executable)
+    python_launcher = os.path.abspath(python)
+    config_sha = hashlib.sha256(config.read_bytes()).hexdigest()
+    payload = {
+        "schema": "TASK159_TRAINER_STARTUP_CHECK_V1",
+        "status": "PASS",
+        "resolved_config_sha256": config_sha,
+        "python_executable": python_launcher,
+        "cwd": str(cwd),
+        "hydra_required_for_resolved_config": False,
+        "ray_initialized": False,
+        "cuda_initialized": True,
+        "model_loaded": False,
+        "trainer_instantiated": False,
+    }
+    monkeypatch.setattr(
+        runtime.subprocess,
+        "run",
+        lambda *args, **kwargs: types.SimpleNamespace(
+            returncode=0,
+            stdout=runtime.TRAINER_STARTUP_CHECK_PREFIX + json.dumps(payload) + "\n",
+            stderr="",
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="failed or mismatched contract"):
+        runtime._run_trainer_startup_check(
+            [python_launcher, str(trainer), "--resolved-config", str(config)],
+            cwd=cwd,
+            env={},
+            expected_config_sha256=config_sha,
+        )
+
+
+def test_sha256_closeout_manifest_is_flushed_and_matches_run_files(tmp_path):
+    from scripts import task159_p2_smoke_runtime as runtime
+
+    run_root = tmp_path / "run"
+    (run_root / "logs").mkdir(parents=True)
+    (run_root / "RUN_STARTED.json").write_bytes(b"started\n")
+    (run_root / "logs" / "trainer.stderr.log").write_bytes(b"failed before model load\n")
+
+    manifest_path = runtime._write_sha256_manifest(run_root)
+    rows = [line.split("  ", 1) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
+    observed = {relative: digest for digest, relative in rows}
+    assert observed == {
+        "RUN_STARTED.json": hashlib.sha256(b"started\n").hexdigest(),
+        "logs/trainer.stderr.log": hashlib.sha256(b"failed before model load\n").hexdigest(),
+    }
+    assert manifest_path.stat().st_size > 0
 
 
 def _smoke_config():
