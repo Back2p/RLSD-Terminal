@@ -219,7 +219,13 @@ def materialize(*, base_config_path: Path, expected_commit: str) -> dict[str, An
         "trainer.terminal_rlsd.evidence_dir", "turn_credit.critic_max_trajectory_requests",
     }
     _require(
-        all(key in allowed_exact or key.startswith("task86.source_file_sha256.") for key in differences),
+        all(
+            key in allowed_exact
+            or key.startswith("task86.source_file_sha256.")
+            or key.startswith("task86.training_budget.")
+            or key.startswith("task86.training_runtime.")
+            for key in differences
+        ),
         "Task160 materializer changed a non-operational or scientific config field: "
         + ", ".join(key for key in differences if key not in allowed_exact and not key.startswith("task86.source_file_sha256.")),
     )
