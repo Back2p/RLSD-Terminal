@@ -87,6 +87,132 @@ def _assert_task162_unconsumed() -> None:
             raise FileExistsError(f"Task162 one-shot identity already exists; refusing reuse: {path}")
     if RUN_ROOT.exists() and (RUN_ROOT.is_symlink() or not RUN_ROOT.is_dir()):
         raise RuntimeError("Task162 run root is not a real directory")
+    for relative in ("trainer.log", "checkpoints", "exports", "metrics"):
+        path = RUN_ROOT / relative
+        if path.is_symlink() or (path.is_file() and path.exists()):
+            raise FileExistsError(f"Task162 training output already exists; refusing reuse: {path}")
+        if path.is_dir() and any(item.is_file() or item.is_symlink() for item in path.rglob("*")):
+            raise FileExistsError(f"Task162 training output already exists; refusing reuse: {path}")
+
+
+def _required_path(path_value: str, *, label: str, directory: bool) -> Path:
+    path = Path(path_value)
+    if path.is_symlink():
+        raise RuntimeError(f"Task162 {label} must not be a symlink: {path}")
+    resolved = path.resolve(strict=True)
+    if directory:
+        valid = resolved.is_dir()
+    else:
+        valid = resolved.is_file() and resolved.stat().st_size > 0
+    if not valid or not os.access(resolved, os.R_OK):
+        raise RuntimeError(f"Task162 {label} is missing, empty, or unreadable: {resolved}")
+    return resolved
+
+
+def _check_task117_metadata(config: Mapping[str, Any]) -> dict[str, Any]:
+    """Check model structure without rereading multi-GB weight contents."""
+    task86 = config["task86"]
+    root = _required_path(str(task86["model_path"]), label="Task117 model root", directory=True)
+    if root != Path(TASK117_MODEL_PATH):
+        raise RuntimeError("Task162 model path differs from the frozen Task117 initialization")
+    identity = task86["model_identity"]
+    model_config_path = _required_path(str(root / "config.json"), label="Task117 model config", directory=False)
+    config_bytes = model_config_path.read_bytes()
+    config_sha = hashlib.sha256(config_bytes).hexdigest()
+    if config_sha != identity.get("config_sha256"):
+        raise RuntimeError("Task117 small model config identity mismatch")
+    model_config = json.loads(config_bytes)
+    if model_config.get("model_type") != "qwen3":
+        raise RuntimeError("Task117 model config is not the expected Qwen3 family")
+
+    index_path = _required_path(str(root / "model.safetensors.index.json"), label="Task117 weight index", directory=False)
+    if index_path.stat().st_size > 2 * 1024 * 1024:
+        raise RuntimeError("Task117 weight index is unexpectedly large")
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    weight_map = index.get("weight_map")
+    if not isinstance(weight_map, dict) or not weight_map:
+        raise RuntimeError("Task117 weight index has no weight map")
+    shard_names = sorted(set(weight_map.values()))
+    if any(Path(name).name != name for name in shard_names):
+        raise RuntimeError("Task117 weight index contains an unsafe shard path")
+    shard_sizes = {}
+    for name in shard_names:
+        shard = _required_path(str(root / name), label=f"Task117 shard {name}", directory=False)
+        shard_sizes[name] = shard.stat().st_size
+
+    files = [item for item in root.rglob("*") if item.is_file()]
+    if any(item.is_symlink() for item in files):
+        raise RuntimeError("Task117 model tree contains a symlink")
+    observed_bytes = sum(item.stat().st_size for item in files)
+    if len(files) != identity.get("file_count") or observed_bytes != identity.get("bytes"):
+        raise RuntimeError("Task117 model file count/size differs from the frozen metadata")
+    return {
+        "path": str(root),
+        "provenance": identity.get("provenance_label"),
+        "declared_tree_sha256": identity.get("tree_sha256"),
+        "tree_sha256_recomputed": False,
+        "integrity_check": "readability_and_file_size_metadata_only; full content hash intentionally skipped",
+        "file_count": len(files),
+        "bytes": observed_bytes,
+        "config_sha256": config_sha,
+        "weight_shards": shard_sizes,
+    }
+
+
+def _check_task86_inputs_light(config: Mapping[str, Any], *, expected_run_id: str) -> dict[str, Any]:
+    """Validate the frozen schedule contract and paths without hashing large inputs."""
+    import pyarrow.parquet as pq
+
+    task86 = config["task86"]
+    parquet_path = _required_path(str(task86["training_parquet"]), label="Task86 TRAIN10 parquet", directory=False)
+    schedule_path = _required_path(str(task86["schedule_manifest"]), label="Task86 schedule", directory=False)
+    if schedule_path.stat().st_size > 2 * 1024 * 1024:
+        raise RuntimeError("Task86 schedule manifest is unexpectedly large")
+    rows = pq.read_table(parquet_path, columns=["extra_info"]).to_pylist()
+    contract = validate_task160_c_training_contract(config, rows, expected_run_id=expected_run_id)
+    schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
+    entries = schedule.get("entries")
+    if not isinstance(entries, list) or len(entries) != len(rows):
+        raise RuntimeError("Task86 schedule entry count differs from TRAIN10 metadata")
+
+    observed_entries = []
+    for row in rows:
+        info = row["extra_info"]
+        source = _required_path(str(info["source_path"]), label=f"Task source {info['task_id']}", directory=True)
+        tests = _required_path(str(info["tests_path"]), label=f"Task tests {info['task_id']}", directory=True)
+        sif = _required_path(str(info["sif_path"]), label=f"Task SIF {info['task_id']}", directory=False)
+        observed_entries.append({
+            "task_id": str(info["task_id"]),
+            "update": int(info["schedule_update"]),
+            "sif_path": str(sif),
+            "sif_sha256_declared": str(info["sif_sha256"]),
+            "source_path": str(source),
+            "tests_path": str(tests),
+        })
+    for index, (entry, observed) in enumerate(zip(entries, observed_entries, strict=True)):
+        if (
+            entry.get("task_id") != observed["task_id"]
+            or entry.get("update") != observed["update"]
+            or entry.get("sif_path") != observed["sif_path"]
+            or entry.get("sif_sha256") != observed["sif_sha256_declared"]
+        ):
+            raise RuntimeError(f"Task86 schedule and TRAIN10 row differ at entry {index}")
+    if schedule.get("seed") != 17 or schedule.get("derived_parquet_rows") != 20:
+        raise RuntimeError("Task86 schedule seed or row count differs from the frozen run")
+    return {
+        "contract": contract,
+        "parquet_path": str(parquet_path),
+        "parquet_bytes": parquet_path.stat().st_size,
+        "schedule_path": str(schedule_path),
+        "schedule_bytes": schedule_path.stat().st_size,
+        "train_rows": len(rows),
+        "distinct_train_tasks": len({item["task_id"] for item in observed_entries}),
+        "source_tests_sif_paths_readable": len(observed_entries),
+        "content_hashes_recomputed": False,
+        "frozen_parquet_sha256_declared": task86.get("training_parquet_sha256"),
+        "frozen_schedule_sha256_declared": task86.get("schedule_manifest_sha256"),
+        "sif_sha256_values_crosschecked_against_schedule": True,
+    }
 
 
 def _validate_manifest(config: Mapping[str, Any], manifest: Mapping[str, Any], *, config_sha: str,
@@ -151,17 +277,8 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str,
     _assert_task162_unconsumed()
 
     source_files = shared._validate_source_bindings(config, expected_commit)
-    input_identity = shared._check_task86_inputs(config, expected_run_id=TASK162_RUN_ID)
-    model_identity = shared._validate_task117(config)
-    if Path(task86["model_path"]).resolve(strict=True) != Path(TASK117_MODEL_PATH):
-        raise RuntimeError("Task162 model path differs from the frozen Task117 initialization")
-    import pyarrow.parquet as pq
-
-    contract = validate_task160_c_training_contract(
-        config,
-        pq.read_table(task86["training_parquet"], columns=["extra_info"]).to_pylist(),
-        expected_run_id=TASK162_RUN_ID,
-    )
+    input_identity = _check_task86_inputs_light(config, expected_run_id=TASK162_RUN_ID)
+    model_identity = _check_task117_metadata(config)
     runtime_dirs = _prepare_task162_runtime_dirs(config)
     resources = shared._resource_snapshot()
     startup = shared._run_trainer_startup_check(config_path, config)
@@ -177,7 +294,7 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str,
         "resolved_config_sha256": config_sha,
         "model_identity": model_identity,
         "input_identity": input_identity,
-        "task162_contract": contract,
+        "task162_contract": input_identity["contract"],
         "source_file_sha256_verified": source_files,
         "runtime_private_directories": runtime_dirs,
         "trainer_startup_check": startup,
@@ -323,6 +440,7 @@ def _run_once(*, config_path: Path, manifest_path: Path, expected_commit: str,
             config, expected_commit=expected_commit, returncode=returncode,
             timed_out=timed_out, run_id=TASK162_RUN_ID,
             result_schema="TASK162_C_TRAINING_RESULT_V1",
+            hash_export_content=False,
         )
     except Exception as exc:
         result = {

@@ -128,6 +128,32 @@ def _source_bindings(config: dict[str, Any]) -> dict[str, dict[str, str]]:
     return normalized
 
 
+def _assert_reusable_empty_runtime_paths() -> None:
+    """Reuse only the private directory skeleton left by preflight; never erase it."""
+    for path in (TASK162_RUN_ROOT, TASK162_IPC_ROOT, TASK162_TMP_ROOT):
+        if not path.exists():
+            continue
+        if path.is_symlink() or not path.is_dir():
+            raise RuntimeError(f"Task162 runtime path is not a real directory: {path}")
+        info = path.stat(follow_symlinks=False)
+        if info.st_uid != os.getuid() or info.st_mode & 0o777 != 0o700:
+            raise RuntimeError(f"Task162 runtime path is not privately owned: {path}")
+
+    if TASK162_RUN_ROOT.exists():
+        children = {item.name for item in TASK162_RUN_ROOT.iterdir()}
+        if children - {"runtime"}:
+            raise FileExistsError(f"Task162 run root contains unexpected prior output: {sorted(children)}")
+        runtime_root = TASK162_RUN_ROOT / "runtime"
+        if runtime_root.exists():
+            if runtime_root.is_symlink() or not runtime_root.is_dir():
+                raise RuntimeError("Task162 runtime skeleton is unsafe")
+            if any(item.is_file() or item.is_symlink() for item in runtime_root.rglob("*")):
+                raise FileExistsError("Task162 runtime contains prior files; refusing reuse")
+    for path in (TASK162_IPC_ROOT, TASK162_TMP_ROOT):
+        if path.exists() and any(path.iterdir()):
+            raise FileExistsError(f"Task162 short runtime path is not empty: {path}")
+
+
 def materialize(expected_commit: str) -> dict[str, Any]:
     if socket.gethostname() != EXPECTED_HOST or sys.version.split()[0] != EXPECTED_PYTHON:
         raise RuntimeError("Task162 config materialization requires the authorized server Python 3.12.14")
@@ -148,12 +174,7 @@ def materialize(expected_commit: str) -> dict[str, Any]:
     if source["task86"].get("training_parquet_sha256") != TASK86_TRAIN_PARQUET_SHA256:
         raise RuntimeError("Task86 TRAIN10 identity mismatch")
 
-    if TASK162_RUN_ROOT.exists() or TASK162_RUN_ROOT.is_symlink():
-        raise FileExistsError("Task162 run root already exists; refusing to reuse or overwrite it")
-    if TASK162_IPC_ROOT.exists() or TASK162_IPC_ROOT.is_symlink():
-        raise FileExistsError("Task162 IPC path already exists; refusing to reuse it")
-    if TASK162_TMP_ROOT.exists() or TASK162_TMP_ROOT.is_symlink():
-        raise FileExistsError("Task162 temporary path already exists; refusing to reuse it")
+    _assert_reusable_empty_runtime_paths()
 
     commit_short = expected_commit[:8]
     config_path = TASK162_ARTIFACT_ROOT / f"TASK162_C_HIERARCHICAL_SEED17_RESOLVED_{commit_short}.json"

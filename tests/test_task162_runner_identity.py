@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import time
+from pathlib import Path
 
 import pytest
 
@@ -101,3 +103,42 @@ def test_task162_authorization_contract_is_namespaced_and_bounded(tmp_path, monk
     path.chmod(0o600)
     with pytest.raises(RuntimeError, match="run_id"):
         runner._validate_authorization(path, config_sha="b" * 64, expected_commit="a" * 40)
+
+
+def test_task162_model_preflight_checks_shard_metadata_without_reading_weights(tmp_path, monkeypatch):
+    model = tmp_path / "model"
+    model.mkdir()
+    config_bytes = b'{"model_type":"qwen3"}'
+    (model / "config.json").write_bytes(config_bytes)
+    shard_name = "model-00001-of-00001.safetensors"
+    shard_bytes = b"synthetic-weight-bytes"
+    (model / shard_name).write_bytes(shard_bytes)
+    (model / "model.safetensors.index.json").write_text(
+        json.dumps({"weight_map": {"weight": shard_name}}), encoding="utf-8"
+    )
+    (model / "tokenizer.json").write_text("{}", encoding="utf-8")
+    expected_bytes = sum(path.stat().st_size for path in model.iterdir() if path.is_file())
+    monkeypatch.setattr(runner, "TASK117_MODEL_PATH", str(model))
+    original_open = Path.open
+
+    def reject_weight_content_read(path, *args, **kwargs):
+        if path.name.endswith(".safetensors"):
+            raise AssertionError("preflight must not read model weight contents")
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", reject_weight_content_read)
+    result = runner._check_task117_metadata({
+        "task86": {
+            "model_path": str(model),
+            "model_identity": {
+                "tree_sha256": "frozen-declared-sha",
+                "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
+                "file_count": 4,
+                "bytes": expected_bytes,
+                "provenance_label": "synthetic fixture",
+            },
+        }
+    })
+    assert result["tree_sha256_recomputed"] is False
+    assert result["declared_tree_sha256"] == "frozen-declared-sha"
+    assert result["weight_shards"][shard_name] == len(shard_bytes)

@@ -712,6 +712,7 @@ def _audit_outputs(
     timed_out: bool,
     run_id: str = TASK160_RUN_ID,
     result_schema: str = "TASK160_C_TRAINING_RESULT_V1",
+    hash_export_content: bool = True,
 ) -> dict[str, Any]:
     run_budget = config["task86"]["training_budget"]
     evidence_root = Path(config["trainer"]["terminal_rlsd"]["evidence_dir"])
@@ -832,18 +833,28 @@ def _audit_outputs(
     )
     export_identity = None
     if export_pass:
-        digest = hashlib.sha256()
         total_bytes = 0
+        export_files_metadata = []
+        digest = hashlib.sha256() if hash_export_content else None
         for path in sorted(export_files):
             if path.is_symlink():
                 raise RuntimeError("Task160 final HF export contains a symlink")
             relative = path.relative_to(final_export).as_posix()
             size = path.stat().st_size
             total_bytes += size
-            digest.update(relative.encode("utf-8") + b"\0")
-            digest.update(str(size).encode("ascii") + b"\0")
-            digest.update(sha256_file(path).encode("ascii") + b"\n")
-        export_identity = {"file_count": len(export_files), "bytes": total_bytes, "tree_sha256": digest.hexdigest()}
+            export_files_metadata.append({"path": relative, "bytes": size})
+            if digest is not None:
+                digest.update(relative.encode("utf-8") + b"\0")
+                digest.update(str(size).encode("ascii") + b"\0")
+                digest.update(sha256_file(path).encode("ascii") + b"\n")
+        export_identity = {
+            "file_count": len(export_files),
+            "bytes": total_bytes,
+            "files": export_files_metadata,
+            "content_sha256_recomputed": hash_export_content,
+        }
+        if digest is not None:
+            export_identity["tree_sha256"] = digest.hexdigest()
 
     checks = {
         "trainer_exit_zero": returncode == 0 and not timed_out,
