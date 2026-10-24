@@ -144,9 +144,10 @@ def main() -> int:
             "HF_HUB_OFFLINE": "1",
         }
     )
-    argv = [sys.executable, str(trainer), "--resolved-config", str(config_path)]
+    argv = [sys.executable, str(trainer)]
     if args.startup_check:
         argv.append("--startup-check")
+    argv.extend(["--resolved-config", str(config_path)])
     return subprocess.run(argv, cwd=pythonpath_roots[2], env=env, check=False).returncode
 
 
