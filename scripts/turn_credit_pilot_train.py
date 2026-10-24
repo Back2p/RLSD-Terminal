@@ -27,6 +27,90 @@ from typing import Any, Mapping, Sequence
 from uuid import uuid4
 
 
+def _append_private_jsonl(path: str | Path, payload: Mapping[str, Any]) -> None:
+    """Append one durable diagnostic record with private file permissions."""
+
+    destination = Path(path)
+    destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if destination.is_symlink():
+        raise RuntimeError(f"refusing symlink diagnostic file: {destination}")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(destination, flags, 0o600)
+    with os.fdopen(descriptor, "a", encoding="utf-8") as handle:
+        os.fchmod(handle.fileno(), 0o600)
+        handle.write(json.dumps(dict(payload), sort_keys=True, allow_nan=False))
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _record_critic_response(
+    row: dict[str, Any],
+    response: Any,
+    *,
+    expected_turn_count: int,
+    config: Any,
+    requested_max_tokens: int,
+    stop_reason: Any,
+    diagnostic_path: str | Path | None,
+    run_id: str,
+    execution_commit: str,
+) -> dict[str, Any]:
+    """Use the strict parser and durably record each Critic result immediately."""
+
+    from terminal_rlsd.hindsight_credit import parse_hindsight_credit_response
+
+    parsed = parse_hindsight_credit_response(response, expected_turn_count, config)
+    if stop_reason is not None and not isinstance(stop_reason, str):
+        stop_reason = str(stop_reason)
+    row["critic_raw"] = parsed["raw_response"]
+    row["critic_response_sha256"] = parsed["response_sha256"]
+    row["critic_response_type"] = parsed["response_type"]
+    row["critic_stop_reason"] = stop_reason
+    row["critic_records"] = parsed["records"]
+    row["critic_valid"] = parsed["parse_status"] == "VALID"
+    row["critic_fallback_reason"] = (
+        None
+        if row["critic_valid"]
+        else f"{parsed['parse_error_type']}:{parsed['parse_error']}"
+    )
+    if diagnostic_path is not None:
+        _append_private_jsonl(
+            diagnostic_path,
+            {
+                "schema": "task117_critic_response_diagnostic_v1",
+                "run_id": run_id,
+                "execution_commit": execution_commit,
+                "rollout_id": str(row["rollout_id"]),
+                "turn_count": expected_turn_count,
+                "requested_max_tokens": requested_max_tokens,
+                "response_type": parsed["response_type"],
+                "response_sha256": parsed["response_sha256"],
+                "stop_reason": stop_reason,
+                "raw_response": parsed["raw_response"],
+                "parse_status": parsed["parse_status"],
+                "parse_error_type": parsed["parse_error_type"],
+                "parse_error": parsed["parse_error"],
+                "turn_credits": parsed["records"],
+                # The fallback is applied later, when Episode-level GRPO
+                # advantages are available. This event records that state.
+                "fallback_applied": False,
+                "fallback_pending": parsed["parse_status"] != "VALID",
+            },
+        )
+    return parsed
+
+
+def _critic_output_token_budget(turn_count: int, configured_max_tokens: int) -> int:
+    """Keep the frozen 32-token/turn budget, bounded by the configured cap."""
+
+    if type(turn_count) is not int or turn_count < 1:
+        raise ValueError("Critic turn_count must be a positive integer")
+    if type(configured_max_tokens) is not int or configured_max_tokens < 1:
+        raise ValueError("Critic output-token ceiling must be a positive integer")
+    return max(32, min(configured_max_tokens, turn_count * 32))
+
+
 def _task86_run_budget(task86_config: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
     if task86_config is None:
         return None
@@ -1102,7 +1186,16 @@ class TurnCreditTrainerMixin:
                     score = critic.get("credit_score")
                     if isinstance(score, bool) or not isinstance(score, (int, float)) or not _finite(score):
                         raise ValueError("Hindsight returned a non-finite or non-numeric Turn score")
+                    uncertainty = critic.get("uncertainty")
+                    if (
+                        isinstance(uncertainty, bool)
+                        or not isinstance(uncertainty, (int, float))
+                        or not _finite(uncertainty)
+                        or not 0.0 <= float(uncertainty) <= 1.0
+                    ):
+                        raise ValueError("Hindsight returned an invalid Turn uncertainty")
                     turn["critic_score"] = float(score)
+                    turn["critic_uncertainty"] = float(uncertainty)
                     turn["episode_advantage"] = float(episode_advantage)
                     turn["critic_fallback"] = False
                     group_rows[str(episode.get("group_id"))].append(
@@ -1173,12 +1266,6 @@ class TurnCreditTrainerMixin:
             ),
         }
         maximum_invalid_ratio = float(self.cfg.turn_credit.get("max_critic_invalid_ratio", 0.05))
-        if condition in {"hindsight", "hierarchical"} and diagnostics["critic_invalid_ratio"] > maximum_invalid_ratio:
-            raise RuntimeError(
-                "Task86 Critic fallback ratio exceeds the frozen limit: "
-                f"{diagnostics['critic_invalid_ratio']:.6f} > {maximum_invalid_ratio:.6f}"
-            )
-
         data.metadata["turn_credit_records"] = [
             [
                 {
@@ -1188,12 +1275,74 @@ class TurnCreditTrainerMixin:
                     "episode_advantage": float(turn["episode_advantage"]),
                     "turn_advantage": float(turn["turn_advantage"]),
                     "critic_score": turn.get("critic_score"),
+                    "critic_uncertainty": turn.get("critic_uncertainty"),
                     "critic_fallback": bool(turn.get("critic_fallback", False)),
                 }
                 for turn in episode["turns"]
             ]
             for episode in episodes
         ]
+        if _task86_run_budget(self.cfg.get("task86")) is not None:
+            provenance_path = Path(str(self.cfg.trainer.turn_credit.provenance_path))
+            diagnostic_rows = []
+            for episode in episodes:
+                turn_rows = []
+                for turn in episode["turns"]:
+                    turn_rows.append(
+                        {
+                            "turn_index": int(turn["turn_index"]),
+                            "sampled_action_token_ids_sha256": turn[
+                                "sampled_action_token_ids_sha256"
+                            ],
+                            "action_token_count": len(turn["sampled_action_token_ids"]),
+                            "credit_score": turn.get("critic_score"),
+                            "uncertainty": turn.get("critic_uncertainty"),
+                            "critic_z": turn.get("critic_z"),
+                            "episode_advantage": float(turn["episode_advantage"]),
+                            "turn_advantage": float(turn["turn_advantage"]),
+                            "fallback_applied": bool(turn.get("critic_fallback", False)),
+                            "fallback_reason": episode.get("critic_fallback_reason"),
+                        }
+                    )
+                diagnostic_rows.append(
+                    {
+                        "rollout_id": str(episode.get("rollout_id", "")),
+                        "turn_count": len(episode["turns"]),
+                        "parse_status": "VALID"
+                        if episode.get("critic_valid") is True
+                        else "INVALID",
+                        "response_sha256": episode.get("critic_response_sha256"),
+                        "response_type": episode.get("critic_response_type"),
+                        "stop_reason": episode.get("critic_stop_reason"),
+                        "fallback_applied": any(
+                            bool(turn.get("critic_fallback", False)) for turn in episode["turns"]
+                        ),
+                        "fallback_reason": episode.get("critic_fallback_reason"),
+                        "turns": turn_rows,
+                    }
+                )
+            _append_private_jsonl(
+                provenance_path.parent / "turn_credit_diagnostics.jsonl",
+                {
+                    "schema": "task117_hindsight_turn_credit_batch_v1",
+                    "run_id": str(_task86_run_budget(self.cfg.get("task86"))["run_id"]),
+                    "execution_commit": str(self.cfg.task86.execution_commit),
+                    "quality_gate_status": "BLOCKED"
+                    if condition in {"hindsight", "hierarchical"}
+                    and diagnostics["critic_invalid_ratio"] > maximum_invalid_ratio
+                    else "PASS",
+                    "critic_invalid_ratio": diagnostics["critic_invalid_ratio"],
+                    "max_critic_invalid_ratio": maximum_invalid_ratio,
+                    "episode_count": len(episodes),
+                    "episodes": diagnostic_rows,
+                },
+            )
+        if condition in {"hindsight", "hierarchical"} and diagnostics["critic_invalid_ratio"] > maximum_invalid_ratio:
+            raise RuntimeError(
+                "Task86 Critic fallback ratio exceeds the frozen limit: "
+                f"{diagnostics['critic_invalid_ratio']:.6f} > {maximum_invalid_ratio:.6f}"
+            )
+
         self.all_metrics.update(
             {
                 f"turn_credit/{key}": value
@@ -1559,7 +1708,7 @@ def build_experiment_classes():
             from collections import defaultdict
 
             from skyrl_train.inference_engines.base import InferenceEngineInput
-            from terminal_rlsd.hindsight_credit import HindsightCreditConfig, parse_hindsight_credit
+            from terminal_rlsd.hindsight_credit import HindsightCreditConfig
             from vllm.sampling_params import GuidedDecodingParams
 
             def _critic_schema(turn_count: int) -> dict[str, Any]:
@@ -1638,7 +1787,7 @@ def build_experiment_classes():
                     critic_settings.get("max_input_length", max(4096, int(self.cfg.generator.max_input_length)))
                 )
                 critic_cfg.generator.sampling_params.max_generate_length = int(
-                    self.cfg.turn_credit.get("critic_max_output_tokens", 128)
+                    self.cfg.turn_credit.get("critic_max_output_tokens", 256)
                 )
                 critic_pg = self._make_engine_pg(critic_cfg)
                 critic_engines = create_ray_wrapped_inference_engines_from_config(
@@ -1656,11 +1805,13 @@ def build_experiment_classes():
                 def write_critic_event(payload: Mapping[str, Any]) -> None:
                     if critic_event_path is None:
                         return
-                    critic_event_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-                    with critic_event_path.open("a", encoding="utf-8") as event_file:
-                        event_file.write(json.dumps(dict(payload), sort_keys=True) + "\n")
-                        event_file.flush()
-                        os.fsync(event_file.fileno())
+                    _append_private_jsonl(critic_event_path, payload)
+
+                critic_response_path = (
+                    critic_event_path.parent / "critic_response_diagnostics.jsonl"
+                    if critic_event_path is not None
+                    else None
+                )
 
                 rows_by_turn_count: dict[int, list[dict[str, Any]]] = defaultdict(list)
                 for row in rows:
@@ -1669,17 +1820,15 @@ def build_experiment_classes():
                     # The schema is identical to the frozen strict parser contract.
                     # Rows are grouped because each request batch must use the exact
                     # expected array length for its own completed trajectory.
+                    requested_max_tokens = _critic_output_token_budget(
+                        turn_count,
+                        int(self.cfg.turn_credit.get("critic_max_output_tokens", 256)),
+                    )
                     critic_input = InferenceEngineInput(
                         prompts=[row["critic_prompt"] for row in grouped_rows],
                         trajectory_ids=[f"critic-{row['rollout_id']}" for row in grouped_rows],
                         sampling_params={
-                            "max_tokens": max(
-                                32,
-                                min(
-                                    int(self.cfg.turn_credit.get("critic_max_output_tokens", 128)),
-                                    turn_count * 32,
-                                ),
-                            ),
+                            "max_tokens": requested_max_tokens,
                             "temperature": 0.0,
                             "top_p": 1.0,
                             "top_k": -1,
@@ -1697,6 +1846,7 @@ def build_experiment_classes():
                             "execution_commit": str(self.cfg.task86.execution_commit) if run_budget is not None else None,
                             "status": "STARTED",
                             "turn_count": int(turn_count),
+                            "requested_max_tokens": requested_max_tokens,
                             "requested_trajectory_count": len(grouped_rows),
                             "trajectory_ids": request_ids,
                         }
@@ -1717,8 +1867,14 @@ def build_experiment_classes():
                             }
                         )
                         raise
-                    if len(critic_output.get("responses", [])) != len(grouped_rows):
-                        raise RuntimeError("Critic response count differs from the requested rollout count")
+                    if not isinstance(critic_output, Mapping):
+                        raise RuntimeError("Critic inference output must be a mapping")
+                    responses = critic_output.get("responses")
+                    if not isinstance(responses, list):
+                        raise RuntimeError("Critic inference output responses must be a list")
+                    stop_reasons = critic_output.get("stop_reasons")
+                    if not isinstance(stop_reasons, list) or len(stop_reasons) != len(responses):
+                        stop_reasons = [None] * len(responses)
                     write_critic_event(
                         {
                             "schema": "task159_p2_critic_request_v1",
@@ -1727,28 +1883,38 @@ def build_experiment_classes():
                             "status": "COMPLETED",
                             "turn_count": int(turn_count),
                             "requested_trajectory_count": len(grouped_rows),
-                            "returned_trajectory_count": len(critic_output["responses"]),
+                            "returned_trajectory_count": len(responses),
                             "trajectory_ids": request_ids,
                         }
                     )
-                    for row, response in zip(grouped_rows, critic_output["responses"]):
-                        raw = str(response).strip()
-                        row["critic_raw"] = raw
-                        try:
-                            row["critic_records"] = parse_hindsight_credit(
-                                raw,
-                                len(row["turns"]),
-                                HindsightCreditConfig(
-                                    beta=float(self.cfg.turn_credit.get("critic_beta", 0.5)),
-                                    criticality_clip=float(
-                                        self.cfg.turn_credit.get("critic_criticality_clip", 1.0)
-                                    ),
+                    for index, row in enumerate(grouped_rows):
+                        response = responses[index] if index < len(responses) else None
+                        _record_critic_response(
+                            row,
+                            response,
+                            expected_turn_count=len(row["turns"]),
+                            config=HindsightCreditConfig(
+                                beta=float(self.cfg.turn_credit.get("critic_beta", 0.5)),
+                                criticality_clip=float(
+                                    self.cfg.turn_credit.get("critic_criticality_clip", 1.0)
                                 ),
-                            )
-                            row["critic_valid"] = True
-                        except Exception as exc:
-                            row["critic_valid"] = False
-                            row["critic_fallback_reason"] = f"{type(exc).__name__}:{exc}"
+                            ),
+                            requested_max_tokens=requested_max_tokens,
+                            stop_reason=(
+                                stop_reasons[index] if index < len(stop_reasons) else None
+                            ),
+                            diagnostic_path=critic_response_path,
+                            run_id=str(run_budget["run_id"])
+                            if run_budget is not None
+                            else "unbounded",
+                            execution_commit=str(self.cfg.task86.execution_commit)
+                            if run_budget is not None
+                            else "unbound",
+                        )
+                    if len(responses) != len(grouped_rows):
+                        raise RuntimeError(
+                            "Critic response count differs from request; per-rollout diagnostics were persisted"
+                        )
             finally:
                 await self._destroy_engine_bundle(critic_engines, critic_pg, "CRITIC")
                 await self._restore_student_engines()

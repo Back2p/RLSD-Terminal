@@ -8,6 +8,7 @@ environment turn before it can affect an actor loss.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import json
 import math
 from typing import Any, Mapping, Sequence
@@ -62,8 +63,14 @@ def parse_hindsight_credit(raw: str, expected_turn_count: int, config: Hindsight
         if turn_index in seen or not 0 <= turn_index < expected_turn_count:
             raise ValueError("critic turn indices must be unique and contiguous")
         seen.add(turn_index)
-        score = float(item["credit_score"])
-        uncertainty = float(item["uncertainty"])
+        raw_score = item["credit_score"]
+        raw_uncertainty = item["uncertainty"]
+        if isinstance(raw_score, bool) or not isinstance(raw_score, (int, float)):
+            raise ValueError("critic credit_score must be a JSON number")
+        if isinstance(raw_uncertainty, bool) or not isinstance(raw_uncertainty, (int, float)):
+            raise ValueError("critic uncertainty must be a JSON number")
+        score = float(raw_score)
+        uncertainty = float(raw_uncertainty)
         if not math.isfinite(score) or not config.score_min <= score <= config.score_max:
             raise ValueError("critic credit_score is non-finite or out of range")
         if not math.isfinite(uncertainty) or not config.uncertainty_min <= uncertainty <= config.uncertainty_max:
@@ -73,6 +80,57 @@ def parse_hindsight_credit(raw: str, expected_turn_count: int, config: Hindsight
     if [int(row["turn_index"]) for row in result] != list(range(expected_turn_count)):
         raise ValueError("critic turn indices must be contiguous and ordered")
     return result
+
+
+def parse_hindsight_credit_response(
+    response: Any,
+    expected_turn_count: int,
+    config: HindsightCreditConfig,
+) -> dict[str, Any]:
+    """Parse a production response without coercing its type or losing bytes.
+
+    The strict wire parser remains the only authority for accepted scores. This
+    wrapper records the actual response type and exact string/hash so a failed
+    parse can be diagnosed after the rollout has ended. Only the same outer
+    whitespace trimming used by the production caller is applied before JSON
+    parsing.
+    """
+
+    response_type = f"{type(response).__module__}.{type(response).__qualname__}"
+    if not isinstance(response, str):
+        return {
+            "response_type": response_type,
+            "raw_response": None,
+            "response_sha256": None,
+            "parse_status": "INVALID",
+            "parse_error_type": "TypeError",
+            "parse_error": "Critic response must be a string",
+            "records": None,
+        }
+
+    raw_response = response
+    digest = hashlib.sha256(raw_response.encode("utf-8")).hexdigest()
+    try:
+        records = parse_hindsight_credit(raw_response.strip(), expected_turn_count, config)
+    except Exception as exc:
+        return {
+            "response_type": response_type,
+            "raw_response": raw_response,
+            "response_sha256": digest,
+            "parse_status": "INVALID",
+            "parse_error_type": type(exc).__name__,
+            "parse_error": str(exc),
+            "records": None,
+        }
+    return {
+        "response_type": response_type,
+        "raw_response": raw_response,
+        "response_sha256": digest,
+        "parse_status": "VALID",
+        "parse_error_type": None,
+        "parse_error": None,
+        "records": records,
+    }
 
 
 def estimate_hindsight_turn_credit(
@@ -134,5 +192,6 @@ def estimate_hindsight_turn_credit(
 __all__ = [
     "HindsightCreditConfig",
     "parse_hindsight_credit",
+    "parse_hindsight_credit_response",
     "estimate_hindsight_turn_credit",
 ]
