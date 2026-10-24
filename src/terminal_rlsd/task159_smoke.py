@@ -16,6 +16,8 @@ from typing import Any, Mapping, Sequence
 
 SMOKE_SCHEMA = "task159_p2_c_hierarchical_update1_v1"
 SMOKE_RUN_ID = "task159-p2-c-smoke-seed17-update01"
+P2R_E1_SMOKE_SCHEMA = "task159_p2r_e1_c_hierarchical_update1_v1"
+P2R_E1_SMOKE_RUN_ID = "task159-p2r-e1-c-smoke-seed17-update01"
 MAX_UNIX_SOCKET_PATH_BYTES = 100
 TASK86_FIRST_UPDATE_TASK_IDS = (
     "task_000000_86043975",
@@ -308,7 +310,12 @@ def build_task86_smoke_worker_env(
     return env
 
 
-def validate_single_update_budget(config: Mapping[str, Any], task_rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def validate_single_update_budget(
+    config: Mapping[str, Any],
+    task_rows: Sequence[Mapping[str, Any]],
+    *,
+    expected_run_id: str = SMOKE_RUN_ID,
+) -> dict[str, Any]:
     """Prove the resolved C smoke is exactly one Task86 update before launch."""
     task86 = config.get("task86")
     trainer = config.get("trainer")
@@ -316,10 +323,21 @@ def validate_single_update_budget(config: Mapping[str, Any], task_rows: Sequence
     if not all(isinstance(value, Mapping) for value in (task86, trainer, generator)):
         raise ValueError("smoke config is missing task86/trainer/generator mappings")
     budget = task86.get("smoke_budget")
-    if not isinstance(budget, Mapping) or budget.get("schema") != SMOKE_SCHEMA:
-        raise ValueError("resolved config is not a versioned Task159-P2 smoke config")
-    if budget.get("run_id") != SMOKE_RUN_ID:
-        raise ValueError("smoke run identity differs from the frozen Task159-P2 run ID")
+    expected_schema = {
+        SMOKE_RUN_ID: SMOKE_SCHEMA,
+        P2R_E1_SMOKE_RUN_ID: P2R_E1_SMOKE_SCHEMA,
+    }.get(expected_run_id)
+    if expected_schema is None:
+        raise ValueError("smoke run identity is not registered in the frozen Task159 smoke contract")
+    if not isinstance(budget, Mapping) or budget.get("schema") != expected_schema:
+        raise ValueError("resolved config is not the matching versioned Task159 smoke config")
+    if budget.get("run_id") != expected_run_id:
+        raise ValueError("smoke run identity differs from the selected frozen profile")
+    if task86.get("turn_representation_schema") != "task86_sampled_turn_v1":
+        raise ValueError("Task86 smoke must use the frozen sampled-turn representation")
+    runtime = task86.get("smoke_runtime")
+    if not isinstance(runtime, Mapping) or runtime.get("run_id") != expected_run_id:
+        raise ValueError("smoke runtime identity does not match the selected frozen profile")
 
     if len(task_rows) != 4:
         raise ValueError(f"single-update smoke requires exactly four frozen prompt rows, found {len(task_rows)}")
@@ -415,7 +433,7 @@ def validate_single_update_budget(config: Mapping[str, Any], task_rows: Sequence
 
     return {
         "status": "TASK159_P2_ONE_UPDATE_BUDGET_PASS",
-        "run_id": SMOKE_RUN_ID,
+        "run_id": expected_run_id,
         "ordered_task_ids": list(task_ids),
         "prompt_rows": len(task_rows),
         "rollouts": len(task_rows) * n_samples,

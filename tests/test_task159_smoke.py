@@ -20,6 +20,10 @@ from terminal_rlsd.task159_smoke import (
     validate_single_update_budget,
     token_ids_sha256,
 )
+from turn_credit_pilot_train import (
+    _task159_install_optimizer_step_guard,
+    _task159_run_task86_turnwise_training_step,
+)
 
 
 def _positive_rlsd_metrics(*, action_ratio=0.13, action_targets_only=None):
@@ -530,6 +534,7 @@ def _smoke_config():
             "expected_updates": 1,
             "expected_rollouts_per_arm": 16,
             "rollouts_per_prompt": 4,
+            "turn_representation_schema": "task86_sampled_turn_v1",
             "ordered_task_ids_by_update": {"1": list(TASK86_FIRST_UPDATE_TASK_IDS)},
             "training_parquet": "/tmp/preclaim/task86-update1.parquet",
             "smoke_budget": {
@@ -588,6 +593,24 @@ def test_resolved_smoke_config_proves_exactly_one_optimizer_update():
     assert result["max_student_generation_requests"] == 128
     assert result["optimizer_steps_per_rank"] == 1
     assert result["global_optimizer_updates"] == 1
+
+
+def test_p2r_e1_smoke_identity_is_independent_and_requires_explicit_profile():
+    from terminal_rlsd.task159_smoke import P2R_E1_SMOKE_RUN_ID, P2R_E1_SMOKE_SCHEMA
+
+    config, rows = _smoke_config()
+    budget = config["task86"]["smoke_budget"]
+    budget.update({"run_id": P2R_E1_SMOKE_RUN_ID, "schema": P2R_E1_SMOKE_SCHEMA})
+    config["task86"]["smoke_runtime"]["run_id"] = P2R_E1_SMOKE_RUN_ID
+    with pytest.raises(ValueError, match="selected frozen profile"):
+        validate_single_update_budget(config, rows)
+    result = validate_single_update_budget(config, rows, expected_run_id=P2R_E1_SMOKE_RUN_ID)
+    assert result["run_id"] == P2R_E1_SMOKE_RUN_ID
+    assert result["optimizer_steps_per_rank"] == 1
+
+    budget["schema"] = "task159_p2_c_hierarchical_update1_v1"
+    with pytest.raises(ValueError, match="matching versioned"):
+        validate_single_update_budget(config, rows, expected_run_id=P2R_E1_SMOKE_RUN_ID)
 
 
 @pytest.mark.parametrize(
@@ -675,4 +698,94 @@ def test_optimizer_guard_calls_once_and_blocks_second_call_before_side_effect():
         (1, "STARTED", None),
         (1, "COMPLETED", None),
         (2, "BLOCKED_BEFORE_OPTIMIZER_STEP", None),
+    ]
+
+
+def test_task86_production_dispatch_installs_guard_before_optimizer_and_counts_teacher(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    class FakeTorch:
+        grad_enabled = True
+        distributed = SimpleNamespace(is_initialized=lambda: False, get_rank=lambda: 0)
+
+        @classmethod
+        def is_grad_enabled(cls):
+            return cls.grad_enabled
+
+    monkeypatch.setitem(__import__("sys").modules, "torch", FakeTorch)
+
+    class HookHandle:
+        def __init__(self, callbacks, callback):
+            self.callbacks = callbacks
+            self.callback = callback
+
+        def remove(self):
+            self.callbacks.remove(self.callback)
+
+    class FakePolicyModel:
+        def __init__(self):
+            self.callbacks = []
+
+        def register_forward_pre_hook(self, callback):
+            self.callbacks.append(callback)
+            return HookHandle(self.callbacks, callback)
+
+        def __call__(self):
+            for callback in list(self.callbacks):
+                callback(self, ())
+
+    raw_optimizer_calls = []
+    model = FakePolicyModel()
+    budget = {
+        "run_id": "task159-p2r-e1-c-smoke-seed17-update01",
+        "max_optimizer_steps_per_policy_rank": 1,
+        "expected_gradient_accumulation_steps": 8,
+    }
+    worker = SimpleNamespace(
+        cfg=SimpleNamespace(
+            trainer=SimpleNamespace(
+                terminal_rlsd=SimpleNamespace(evidence_dir=str(tmp_path / "evidence"))
+            ),
+            task86=SimpleNamespace(execution_commit="a" * 40),
+        ),
+        strategy=SimpleNamespace(optimizer_step=lambda: raw_optimizer_calls.append("step")),
+        model=model,
+    )
+    worker._task159_p2_budget = lambda: budget
+    worker._task159_p2_optimizer_step_guard = lambda: _task159_install_optimizer_step_guard(worker)
+
+    def task86_turnwise_step(_experience, _global_step, local_step, _accumulation_steps):
+        FakeTorch.grad_enabled = True
+        model()  # Student forward.
+        FakeTorch.grad_enabled = False
+        model()  # The C-group no-grad Teacher forward.
+        FakeTorch.grad_enabled = True
+        if local_step == 7:
+            worker.strategy.optimizer_step()
+        return {"local_step": local_step}
+
+    worker._task86_turnwise_training_step = task86_turnwise_step
+    for local_step in range(8):
+        result = _task159_run_task86_turnwise_training_step(
+            worker, object(), 1, local_step, 8
+        )
+        assert result == {"local_step": local_step}
+
+    state = worker._task159_p2_optimizer_guard_state
+    guard = worker._task159_p2_optimizer_guard
+    assert raw_optimizer_calls == ["step"]
+    assert state["training_microbatches"] == 8
+    assert state["teacher_no_grad_forwards"] == 8
+    assert guard.attempts == guard.completed == 1
+
+    with pytest.raises(RuntimeError, match="before optimizer invocation"):
+        worker.strategy.optimizer_step()
+    assert raw_optimizer_calls == ["step"]
+    assert guard.attempts == 2
+    assert guard.completed == 1
+    events = sorted(path.name for path in (tmp_path / "evidence/optimizer_step_events").glob("*.json"))
+    assert events == [
+        "rank_00_attempt_01_completed.json",
+        "rank_00_attempt_01_started.json",
+        "rank_00_attempt_02_blocked_before_optimizer_step.json",
     ]

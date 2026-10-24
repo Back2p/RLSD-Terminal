@@ -34,6 +34,109 @@ def _finite(value: float) -> bool:
     return math.isfinite(float(value))
 
 
+def _task159_run_guarded_training_step(worker, step_fn, *args, **kwargs):
+    """Run one production worker step under the frozen smoke instrumentation.
+
+    Task86 uses a custom sampled-turn Actor path, so its override must pass
+    through this exact wrapper just like the pinned SkyRL training path.  The
+    guard is installed before the callback can reach ``optimizer_step``.
+    """
+
+    if worker._task159_p2_budget() is None:
+        return step_fn(*args, **kwargs)
+
+    state = worker._task159_p2_optimizer_step_guard()
+    state["training_microbatches"] += 1
+    register_hook = getattr(worker.model, "register_forward_pre_hook", None)
+    if not callable(register_hook):
+        raise RuntimeError("Task159-P2 cannot instrument the actual policy model forward")
+
+    def count_no_grad_model_forward(_module, _inputs):
+        import torch
+
+        if not torch.is_grad_enabled():
+            state["teacher_no_grad_forwards"] += 1
+
+    hook = register_hook(count_no_grad_model_forward)
+    try:
+        return step_fn(*args, **kwargs)
+    finally:
+        hook.remove()
+
+
+def _task159_run_task86_turnwise_training_step(
+    worker, experience, global_step, local_step, accumulation_steps
+):
+    """Production Task86 dispatch, including its one-update smoke guard."""
+
+    return _task159_run_guarded_training_step(
+        worker,
+        worker._task86_turnwise_training_step,
+        experience,
+        global_step,
+        local_step,
+        accumulation_steps,
+    )
+
+
+def _task159_install_optimizer_step_guard(worker):
+    """Install the real rank-local optimizer guard exactly once per worker."""
+
+    budget = worker._task159_p2_budget()
+    if budget is None:
+        return None
+    existing = getattr(worker, "_task159_p2_optimizer_guard_state", None)
+    if existing is not None:
+        return existing
+
+    from terminal_rlsd.task159_smoke import ExactOptimizerStepGuard
+
+    import torch
+
+    rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
+    event_root = Path(str(worker.cfg.trainer.terminal_rlsd.evidence_dir)) / "optimizer_step_events"
+    event_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    original = worker.strategy.optimizer_step
+    maximum = int(budget["max_optimizer_steps_per_policy_rank"])
+    state = {
+        "rank": int(rank),
+        "event_root": event_root,
+        "training_microbatches": 0,
+        "teacher_no_grad_forwards": 0,
+    }
+    run_id = str(budget["run_id"])
+    execution_commit = str(worker.cfg.task86.execution_commit)
+
+    def write_event(attempt: int, status: str, *, error_type: str | None = None) -> None:
+        destination = event_root / f"rank_{rank:02d}_attempt_{attempt:02d}_{status.lower()}.json"
+        payload = {
+            "schema": "task159_p2_optimizer_step_event_v1",
+            "run_id": run_id,
+            "execution_commit": execution_commit,
+            "rank": int(rank),
+            "attempt": attempt,
+            "status": status,
+            "error_type": error_type,
+        }
+        with destination.open("x", encoding="utf-8") as handle:
+            json.dump(payload, handle, sort_keys=True)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+
+    guard = ExactOptimizerStepGuard(
+        original,
+        max_steps=maximum,
+        on_event=lambda attempt, status, error_type=None: write_event(
+            attempt, status, error_type=error_type
+        ),
+    )
+    worker.strategy.optimizer_step = guard
+    worker._task159_p2_optimizer_guard_state = state
+    worker._task159_p2_optimizer_guard = guard
+    return state
+
+
 def _critic_prompt(prompt: list[dict[str, str]], turns: list[dict[str, Any]], reward: float) -> list[dict[str, str]]:
     compact_turns = []
     for index, turn in enumerate(turns):
@@ -1552,83 +1655,22 @@ def build_experiment_classes():
                     return task86_config.get("smoke_budget")
 
                 def _task159_p2_optimizer_step_guard(self):
-                    budget = self._task159_p2_budget()
-                    if budget is None:
-                        return None
-                    existing = getattr(self, "_task159_p2_optimizer_guard_state", None)
-                    if existing is not None:
-                        return existing
-
-                    from terminal_rlsd.task159_smoke import ExactOptimizerStepGuard
-
-                    import torch
-
-                    rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
-                    event_root = Path(str(self.cfg.trainer.terminal_rlsd.evidence_dir)) / "optimizer_step_events"
-                    event_root.mkdir(mode=0o700, parents=True, exist_ok=True)
-                    original = self.strategy.optimizer_step
-                    maximum = int(budget["max_optimizer_steps_per_policy_rank"])
-                    state = {
-                        "rank": int(rank),
-                        "event_root": event_root,
-                        "training_microbatches": 0,
-                        "teacher_no_grad_forwards": 0,
-                    }
-                    run_id = str(budget["run_id"])
-                    execution_commit = str(self.cfg.task86.execution_commit)
-
-                    def write_event(attempt: int, status: str, *, error_type: str | None = None) -> None:
-                        destination = event_root / f"rank_{rank:02d}_attempt_{attempt:02d}_{status.lower()}.json"
-                        payload = {
-                            "schema": "task159_p2_optimizer_step_event_v1",
-                            "run_id": run_id,
-                            "execution_commit": execution_commit,
-                            "rank": int(rank),
-                            "attempt": attempt,
-                            "status": status,
-                            "error_type": error_type,
-                        }
-                        with destination.open("x", encoding="utf-8") as handle:
-                            json.dump(payload, handle, sort_keys=True)
-                            handle.write("\n")
-                            handle.flush()
-                            os.fsync(handle.fileno())
-
-                    guard = ExactOptimizerStepGuard(
-                        original,
-                        max_steps=maximum,
-                        on_event=lambda attempt, status, error_type=None: write_event(
-                            attempt, status, error_type=error_type
-                        ),
-                    )
-                    self.strategy.optimizer_step = guard
-                    self._task159_p2_optimizer_guard_state = state
-                    self._task159_p2_optimizer_guard = guard
-                    return state
+                    return _task159_install_optimizer_step_guard(self)
 
                 def training_step(self, experience, global_step, local_step, accumulation_steps):
                     if self.cfg.get("task86") is not None:
-                        return self._task86_turnwise_training_step(
-                            experience, global_step, local_step, accumulation_steps
+                        return _task159_run_task86_turnwise_training_step(
+                            self, experience, global_step, local_step, accumulation_steps
                         )
                     if self._task159_p2_budget() is not None:
-                        state = self._task159_p2_optimizer_step_guard()
-                        state["training_microbatches"] += 1
-                        register_hook = getattr(self.model, "register_forward_pre_hook", None)
-                        if not callable(register_hook):
-                            raise RuntimeError("Task159-P2 cannot instrument the actual policy model forward")
-
-                        def count_no_grad_model_forward(_module, _inputs):
-                            import torch
-
-                            if not torch.is_grad_enabled():
-                                state["teacher_no_grad_forwards"] += 1
-
-                        hook = register_hook(count_no_grad_model_forward)
-                        try:
-                            return super().training_step(experience, global_step, local_step, accumulation_steps)
-                        finally:
-                            hook.remove()
+                        return _task159_run_guarded_training_step(
+                            self,
+                            super().training_step,
+                            experience,
+                            global_step,
+                            local_step,
+                            accumulation_steps,
+                        )
                     return super().training_step(experience, global_step, local_step, accumulation_steps)
 
                 def _task86_turnwise_training_step(self, experience, global_step, local_step, accumulation_steps):
@@ -2025,14 +2067,14 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
         if not isinstance(smoke_runtime, Mapping) or not isinstance(smoke_budget, Mapping):
             raise ValueError("Task159-P2 requires both smoke_runtime and smoke_budget mappings")
         from terminal_rlsd.task159_smoke import (
-            SMOKE_RUN_ID,
             audit_private_runtime_directory,
             build_task86_smoke_worker_env,
             validate_short_ipc_plan,
         )
 
-        if smoke_runtime.get("run_id") != SMOKE_RUN_ID or smoke_budget.get("run_id") != SMOKE_RUN_ID:
-            raise ValueError("Task159-P2 runtime and budget run IDs do not match the frozen identity")
+        configured_run_id = str(smoke_budget.get("run_id", ""))
+        if not configured_run_id or smoke_runtime.get("run_id") != configured_run_id:
+            raise ValueError("Task159 runtime and optimizer budget run IDs do not match")
         run_root = Path(str(smoke_runtime["run_root"]))
         ipc_parent = Path(str(smoke_runtime["ipc_parent"]))
         tmp_parent = Path(str(smoke_runtime["tmp_parent"]))
