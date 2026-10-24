@@ -7,12 +7,15 @@ from types import MethodType, SimpleNamespace
 import pytest
 
 from scripts.turn_credit_pilot_train import TurnCreditTrainerMixin, make_instrumented_generator
+from terminal_rlsd.alignment import ORACLE_GUIDELINE_PREFIX
 from terminal_rlsd.hindsight_credit import HindsightCreditConfig, parse_hindsight_credit
 from terminal_rlsd.task159_vllm_capture import bind_captured_output_to_request
 from terminal_rlsd.task86_turnwise import (
     TURN_RECORD_SCHEMA,
     VLLM_SAMPLED_TOKEN_SOURCE_V2,
     make_turn_record,
+    pack_turnwise_examples,
+    token_ids_sha256,
 )
 from terminal_rlsd.task86_wiring import TASK86_ENV_ID
 
@@ -267,11 +270,42 @@ def test_v3_shaped_generator_output_converts_all_16_v2_turn_episodes():
         row["turns"][0]["teacher_target_response_ids"] == row["turns"][0]["sampled_action_token_ids"]
         for row in training_input.metadata["turn_metadata"]
     )
+    expected_guidelines = [
+        f"TRAIN-only guideline for {item['task_id']}" for item in output["turn_metadata"]
+    ]
+    for row, guideline in zip(training_input.metadata["turn_metadata"], expected_guidelines):
+        for turn in row["turns"]:
+            assert turn["teacher_prompt_token_ids_sha256"] == token_ids_sha256(
+                turn["teacher_prompt_token_ids"]
+            )
+            assert turn["teacher_target_response_ids"] == turn["sampled_action_token_ids"]
+            student_text = "\n".join(message["content"] for message in turn["sampling_prompt_messages"])
+            assert guideline not in student_text
+            assert ORACLE_GUIDELINE_PREFIX not in student_text
+            assert turn["teacher_prompt_token_ids"] != turn["sampling_prompt_token_ids"]
     assert all(
         [record["credit_score"] for record in row["critic_records"]] == [-0.5, 0.75]
         for row in training_input.metadata["turn_metadata"]
     )
     assert all(len(row["turns"]) == 2 for row in training_input.metadata["turn_metadata"])
+
+    episodes = training_input.metadata["turn_metadata"]
+    student_packed = pack_turnwise_examples(
+        episodes, pad_token_id=0, dispatch_multiple=4
+    )
+    teacher_packed = pack_turnwise_examples(
+        episodes,
+        pad_token_id=0,
+        prompt_field="teacher_prompt_token_ids",
+        dispatch_multiple=4,
+    )
+    assert student_packed["valid_turn_count"] == teacher_packed["valid_turn_count"] == 32
+    assert student_packed["episode_indices"] == teacher_packed["episode_indices"]
+    assert student_packed["turn_indices"] == teacher_packed["turn_indices"]
+    assert student_packed["response_ids"] == teacher_packed["response_ids"]
+    assert [item["target_token_ids_sha256"] for item in student_packed["turn_identity_map"]] == [
+        item["target_token_ids_sha256"] for item in teacher_packed["turn_identity_map"]
+    ]
 
 
 @pytest.mark.parametrize("fault", ["missing_top_level", "wrong_top_level", "wrong_episode", "mixed_episode"])
@@ -300,3 +334,50 @@ def test_generator_rejects_mixed_episode_schema_before_hindsight_scoring():
     generator, batch = _generator_and_batch(bad_row_schema=5)
     with pytest.raises(ValueError, match="Episode rows do not share"):
         asyncio.run(generator.generate(batch))
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("teacher_prompt_ids", "Teacher prompt token hash mismatch"),
+        ("teacher_prompt_hash", "Teacher prompt token hash mismatch"),
+        ("teacher_target", "Teacher context/target"),
+    ],
+)
+def test_teacher_turn_packer_rejects_tampered_prompt_or_raw_target(fault, message):
+    output = _generated_output()
+    trainer = _Trainer()
+    training_input = trainer.convert_to_training_input(
+        output,
+        uids=[f"uid-{index}" for index in range(16)],
+        oracle_guidelines=["TRAIN-only fixture guideline"] * 16,
+    )
+    turn = training_input.metadata["turn_metadata"][0]["turns"][0]
+    if fault == "teacher_prompt_ids":
+        turn["teacher_prompt_token_ids"] = [999, *turn["teacher_prompt_token_ids"][1:]]
+    elif fault == "teacher_prompt_hash":
+        turn["teacher_prompt_token_ids_sha256"] = "0" * 64
+    else:
+        turn["teacher_target_response_ids"] = [999, *turn["teacher_target_response_ids"][1:]]
+
+    with pytest.raises(ValueError, match=message):
+        pack_turnwise_examples(
+            training_input.metadata["turn_metadata"],
+            pad_token_id=0,
+            prompt_field="teacher_prompt_token_ids",
+        )
+
+
+def test_trainer_refuses_train_guideline_leak_into_student_sampling_prompt():
+    output = _generated_output()
+    guideline = "TRAIN-only fixture guideline"
+    output["turn_metadata"][0]["turns"][0]["sampling_prompt_messages"].append(
+        {"role": "user", "content": ORACLE_GUIDELINE_PREFIX + guideline}
+    )
+
+    with pytest.raises(ValueError, match="privileged TRAIN guideline"):
+        _Trainer().convert_to_training_input(
+            output,
+            uids=[f"uid-{index}" for index in range(16)],
+            oracle_guidelines=[guideline] * 16,
+        )

@@ -869,10 +869,8 @@ class TurnCreditTrainerMixin:
         training_input.metadata["turn_credit_condition"] = str(self.cfg.turn_credit.condition)
         training_input.metadata["turn_credit_seed"] = int(self.cfg.trainer.seed)
         if task86_turnwise:
-            from copy import deepcopy
-
             from terminal_rlsd.task86_turnwise import (
-                generation_prompt_token_ids,
+                attach_teacher_guideline_context,
                 require_production_sampled_token_source,
                 validate_episode_turns,
             )
@@ -896,29 +894,16 @@ class TurnCreditTrainerMixin:
                 from terminal_rlsd.alignment import ORACLE_GUIDELINE_PREFIX
 
                 for episode, guideline in zip(episodes, oracle_guidelines):
-                    if not isinstance(guideline, str) or not guideline.strip():
-                        raise ValueError("Task86 hierarchical arm received an empty TRAIN guideline")
-                    guideline = guideline.strip()
-                    for turn in episode["turns"]:
-                        student_text = "\n".join(
-                            str(message.get("content", ""))
-                            for message in turn["sampling_prompt_messages"]
-                        )
-                        if guideline in student_text or ORACLE_GUIDELINE_PREFIX in student_text:
-                            raise ValueError("privileged TRAIN guideline leaked into a Student sampling prompt")
-                        teacher_messages = deepcopy(turn["sampling_prompt_messages"])
-                        teacher_messages.append(
-                            {"role": "user", "content": ORACLE_GUIDELINE_PREFIX + guideline}
-                        )
-                        # Append the same sampled response IDs after a valid
-                        # assistant generation prefix. Never decode/re-tokenize
-                        # the target Action for the Teacher.
-                        turn["teacher_prompt_token_ids"] = generation_prompt_token_ids(
-                            self.tokenizer, teacher_messages
-                        )
-                        turn["teacher_target_response_ids"] = list(
-                            turn["sampled_action_token_ids"]
-                        )
+                    # Keep the prompt hash and raw sampled target attached by
+                    # the shared production helper.  Hand-building these
+                    # fields here previously omitted the prompt hash, causing
+                    # the first real turnwise pack to fail closed.
+                    attach_teacher_guideline_context(
+                        episode,
+                        guideline=guideline,
+                        tokenizer=self.tokenizer,
+                        guideline_prefix=ORACLE_GUIDELINE_PREFIX,
+                    )
             return training_input
 
         if str(self.cfg.turn_credit.condition) == "hierarchical":
