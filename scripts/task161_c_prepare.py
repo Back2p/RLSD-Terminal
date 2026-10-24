@@ -34,7 +34,6 @@ TASK160_BASE_CONFIG = TASK160_ROOT / "artifacts/TASK160_C_HIERARCHICAL_SEED17_RE
 TASK161_ROOT = Path("/mnt/data/ywj/task161_c_hindsight_rlsd_seed17_20261024")
 TASK161_RUN_ROOT = TASK161_ROOT / "run"
 TASK161_ARTIFACT_ROOT = TASK161_ROOT / "artifacts"
-TASK161_RUN_ID = "task161-c-hindsight-rlsd-seed17-five-updates"
 TASK161_IPC_ROOT = Path("/mnt/data/ywj/t161ci")
 TASK161_TMP_ROOT = Path("/mnt/data/ywj/t161tm")
 TASK161_CLAIM = TASK161_RUN_ROOT / "TASK161_C_CLAIM.json"
