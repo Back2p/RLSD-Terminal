@@ -32,13 +32,11 @@ TASK160_ROOT = Path("/mnt/data/ywj/task160_c_hindsight_rlsd_seed17_20261024")
 TASK160_CODE_ROOT = TASK160_ROOT / "code_26f0420"
 TASK160_BASE_CONFIG = TASK160_ROOT / "artifacts/TASK160_C_HIERARCHICAL_SEED17_RESOLVED_92f566f2.json"
 TASK161_ROOT = Path("/mnt/data/ywj/task161_c_hindsight_rlsd_seed17_20261024")
-TASK161_CODE_ROOT = TASK161_ROOT / f"code_{subprocess.check_output(['git', '-C', str(PROJECT_ROOT), 'rev-parse', '--short=8', 'HEAD'], text=True).strip()}"
 TASK161_RUN_ROOT = TASK161_ROOT / "run"
 TASK161_ARTIFACT_ROOT = TASK161_ROOT / "artifacts"
 TASK161_RUN_ID = "task161-c-hindsight-rlsd-seed17-five-updates"
 TASK161_IPC_ROOT = Path("/mnt/data/ywj/t161ci")
 TASK161_TMP_ROOT = Path("/mnt/data/ywj/t161tm")
-TASK161_AUTH_DRAFT = TASK161_ARTIFACT_ROOT / "TASK161_C_GPU_AUTHORIZATION_DRAFT.json"
 TASK161_CLAIM = TASK161_RUN_ROOT / "TASK161_C_CLAIM.json"
 TASK161_STARTED = TASK161_RUN_ROOT / "RUN_STARTED.json"
 TASK161_CONSUMED = TASK161_RUN_ROOT / "TASK161_C_ONE_SHOT_CONSUMED.json"
@@ -101,8 +99,13 @@ def materialize(expected_commit: str) -> dict[str, Any]:
                  TASK161_ARTIFACT_ROOT / "TASK161_C_ONE_SHOT_CONSUMED.json"):
         if path.exists() or path.is_symlink():
             raise FileExistsError(f"Task161 path already exists; refusing reuse: {path}")
-    if TASK161_AUTH_DRAFT.exists() or TASK161_AUTH_DRAFT.is_symlink():
-        raise FileExistsError("Task161 authorization draft already exists; refusing overwrite")
+    commit_short = expected_commit[:8]
+    config_path = TASK161_ARTIFACT_ROOT / f"TASK161_C_HIERARCHICAL_SEED17_RESOLVED_{commit_short}.json"
+    manifest_path = TASK161_ARTIFACT_ROOT / f"TASK161_C_CONFIG_MANIFEST_{commit_short}.json"
+    auth_draft_path = TASK161_ARTIFACT_ROOT / f"TASK161_C_GPU_AUTHORIZATION_DRAFT_{commit_short}.json"
+    for path in (config_path, manifest_path, auth_draft_path):
+        if path.exists() or path.is_symlink():
+            raise FileExistsError(f"Task161 artifact already exists; refusing overwrite: {path}")
 
     config = json.loads(base_raw)
     task86 = config["task86"]
@@ -179,13 +182,11 @@ def materialize(expected_commit: str) -> dict[str, Any]:
         if sha256_file(path) != binding["sha256"]:
             raise RuntimeError(f"Task161 source file binding mismatch: {name}")
 
-    config_path = TASK161_ARTIFACT_ROOT / "TASK161_C_HIERARCHICAL_SEED17_RESOLVED.json"
     TASK161_ARTIFACT_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     config_bytes = (json.dumps(config, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode()
     _write_exclusive(config_path, config)
     config_sha = sha256_bytes(config_bytes)
 
-    manifest_path = TASK161_ARTIFACT_ROOT / "TASK161_C_CONFIG_MANIFEST.json"
     manifest = {
         "schema": "TASK161_C_CONFIG_MANIFEST_V1",
         "status": "PREPARED_PENDING_SEPARATE_GPU_EXECUTION_RELEASE",
@@ -231,7 +232,7 @@ def materialize(expected_commit: str) -> dict[str, Any]:
         "signature": None,
         "note": "Unsigned draft only; no authorization, Claim, or execution is created by this file.",
     }
-    _write_exclusive(TASK161_AUTH_DRAFT, authorization_draft)
+    _write_exclusive(auth_draft_path, authorization_draft)
     return {
         "status": "PREPARED_PENDING_SEPARATE_GPU_EXECUTION_RELEASE",
         "run_id": TASK161_RUN_ID,
@@ -239,7 +240,7 @@ def materialize(expected_commit: str) -> dict[str, Any]:
         "resolved_config_path": str(config_path),
         "resolved_config_sha256": config_sha,
         "manifest_path": str(manifest_path),
-        "authorization_draft_path": str(TASK161_AUTH_DRAFT),
+        "authorization_draft_path": str(auth_draft_path),
         "claim_created": False,
         "run_started": False,
         "one_shot_consumed": False,
