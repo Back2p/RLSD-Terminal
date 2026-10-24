@@ -315,7 +315,11 @@ def _resource_snapshot(*, require_warning_line: bool = True) -> dict[str, Any]:
         raise RuntimeError(f"/dev/shm is below the 32 GiB runtime floor: {shm.free}")
 
     process_text = _run(["ps", "-u", pwd.getpwuid(os.getuid()).pw_name, "-o", "pid=,args="])
-    conflicts = _find_conflicting_training_processes(process_text, current_pid=os.getpid())
+    conflicts = _find_conflicting_training_processes(
+        process_text,
+        current_pid=os.getpid(),
+        ignored_pids=_current_process_ancestor_pids(os.getpid()),
+    )
     if conflicts:
         raise RuntimeError(f"a possibly conflicting training process exists; preserve it: {conflicts}")
 
@@ -331,7 +335,36 @@ def _resource_snapshot(*, require_warning_line: bool = True) -> dict[str, Any]:
     }
 
 
-def _find_conflicting_training_processes(process_listing: str, *, current_pid: int) -> list[str]:
+def _current_process_ancestor_pids(process_id: int) -> set[int]:
+    """Return this runner's /proc ancestry so SSH/shell wrappers are not conflicts."""
+    ancestors = {process_id}
+    cursor = process_id
+    for _ in range(64):
+        stat_path = Path(f"/proc/{cursor}/stat")
+        if not stat_path.is_file():
+            break
+        stat_text = stat_path.read_text(encoding="utf-8")
+        if ")" not in stat_text:
+            break
+        fields = stat_text.rsplit(")", 1)[1].split()
+        if len(fields) < 2:
+            break
+        try:
+            parent = int(fields[1])
+        except ValueError:
+            break
+        if parent <= 1 or parent in ancestors:
+            break
+        ancestors.add(parent)
+        cursor = parent
+    return ancestors
+
+
+def _find_conflicting_training_processes(
+    process_listing: str, *, current_pid: int, ignored_pids: set[int] | None = None
+) -> list[str]:
+    ignored = set(ignored_pids or ())
+    ignored.add(current_pid)
     conflicts = []
     for line in process_listing.splitlines():
         fields = line.strip().split(maxsplit=1)
@@ -342,7 +375,7 @@ def _find_conflicting_training_processes(process_listing: str, *, current_pid: i
         except ValueError:
             continue
         command_line = fields[1]
-        if process_pid == current_pid:
+        if process_pid in ignored:
             continue
         if any(
             token in command_line
