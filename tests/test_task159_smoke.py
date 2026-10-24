@@ -240,6 +240,72 @@ def test_task86_mask_rejects_retokenized_span_that_differs_from_sampled_vllm_ids
         )
 
 
+def test_p2re1_sampled_turn_probe_uses_production_turn_packer_and_normalized_history(tmp_path):
+    from scripts.task159_p2_smoke_runtime import _sampled_turn_action_probe
+
+    class ByteTokenizer:
+        pad_token_id = 0
+        eos_token_id = 1
+
+        @staticmethod
+        def _encode(text):
+            return [value + 10 for value in text.encode("utf-8")]
+
+        def __call__(self, text, *, add_special_tokens=False):
+            assert add_special_tokens is False
+            return {"input_ids": self._encode(text)}
+
+        def decode(self, token_ids, *, skip_special_tokens, clean_up_tokenization_spaces):
+            assert skip_special_tokens is True
+            assert clean_up_tokenization_spaces is False
+            return bytes(value - 10 for value in token_ids).decode("utf-8")
+
+        def apply_chat_template(self, messages, *, add_generation_prompt, tokenize, **kwargs):
+            assert tokenize is True
+            assert not kwargs
+            serialized = "\n".join(f"<{row['role']}>{row['content']}" for row in messages)
+            if add_generation_prompt:
+                serialized += "\n<assistant>"
+            return self._encode(serialized)
+
+    class SyntheticSkyRLGymGenerator:
+        def _update_engine_input_chat_history(
+            self, history, chat_end_index, loss_mask, input_ids, output, new_obs
+        ):
+            del chat_end_index, loss_mask, input_ids
+            updated = [dict(row) for row in history]
+            updated.append({"role": "assistant", "content": output})
+            updated.extend(dict(row) for row in new_obs)
+            token_ids = self.tokenizer.apply_chat_template(
+                updated, add_generation_prompt=False, tokenize=True
+            )
+            return updated, len(updated), [], token_ids
+
+    model_path = tmp_path / "tokenizer"
+    model_path.mkdir()
+    result = _sampled_turn_action_probe(
+        config={
+            "task86": {
+                "turn_representation_schema": "task86_sampled_turn_v1",
+                "model_path": str(model_path),
+            }
+        },
+        project_root=Path(__file__).parents[1],
+        tokenizer=ByteTokenizer(),
+        template="{% generation %}assistant{% endgeneration %}",
+        template_override={"status": "SYNTHETIC_FIXTURE_ONLY"},
+        generator_cls=SyntheticSkyRLGymGenerator,
+    )
+
+    assert result["status"] == "TASK159_P2R_E1_SAMPLED_TURN_ACTION_MASK_PASS"
+    assert result["synthetic_turn_count"] == 2
+    assert result["normalized_history_actions_differ_from_raw_sampled_targets"] is True
+    assert result["actor_prompt_target_positions_exact"] is True
+    assert result["observation_and_template_tokens_outside_actor_targets"] is True
+    assert result["normalized_command_substitution_rejected"] is True
+    assert result["mismatched_turn2_prompt_rejected"] is True
+
+
 def test_token_ids_hash_binds_order_and_rejects_coercible_values():
     assert token_ids_sha256([4, 8, 15]) != token_ids_sha256([4, 15, 8])
     with pytest.raises(TypeError):

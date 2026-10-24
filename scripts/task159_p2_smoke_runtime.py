@@ -545,6 +545,221 @@ def _task117_tree_identity(project_root: Path, task86: Mapping[str, Any]) -> tup
     return task117_model_tree_identity(Path(task86["model_path"]).resolve(strict=True))
 
 
+def _sampled_turn_action_probe(
+    *,
+    config: dict[str, Any],
+    project_root: Path,
+    tokenizer: Any,
+    template: str,
+    template_override: Mapping[str, Any],
+    generator_cls: Any | None = None,
+) -> dict[str, Any]:
+    """Validate P2R's per-Turn sampling targets through the production packer.
+
+    The legacy continuous-response probe below intentionally binds assistant
+    spans reconstructed from a normalized conversation. That is not the
+    Task86 sampled-turn contract: TermiGen stores a parsed command in later
+    History, while the Actor target remains the original wrapped completion.
+    For sampled-turn configs, prove the exact request/target pair and the
+    production turn packer's position receipt instead.
+    """
+    import copy
+
+    task86 = config["task86"]
+    sys.path.insert(0, str(project_root / "src"))
+    sys.path.insert(0, str(project_root / "scripts"))
+    from terminal_rlsd.task86_turnwise import (
+        SYNTHETIC_SAMPLED_TOKEN_SOURCE,
+        build_turn_position_receipt,
+        generation_prompt_token_ids,
+        make_turn_record,
+        pack_turnwise_examples,
+        token_ids_sha256,
+        validate_decoded_action_binding,
+        validate_turn_sampling_binding,
+    )
+    from terminal_rlsd.termigen_skyrl_env import ENDLESS_SYSTEM_MESSAGE, extract_terminal_action
+    from terminal_rlsd.task159_smoke import _flat_ids
+
+    if generator_cls is None:
+        from skyrl_train.generators.skyrl_gym_generator import SkyRLGymGenerator
+
+        generator_cls = SkyRLGymGenerator
+
+    generator = generator_cls.__new__(generator_cls)
+    generator.tokenizer = tokenizer
+    generator.custom_chat_template = template
+    history = [
+        {"role": "system", "content": ENDLESS_SYSTEM_MESSAGE},
+        {"role": "user", "content": "Synthetic two-turn sampled-action alignment fixture."},
+    ]
+    raw_actions = ("<command>ls -la</command>", "<command>pwd</command>")
+    observations = (
+        [{"role": "user", "content": "synthetic observation after ls"}],
+        [{"role": "user", "content": "synthetic observation after pwd"}],
+    )
+    episode_id = "task159-p2r-e1-preflight-episode"
+    task_id = "task159-p2r-e1-synthetic-only"
+    turn_records: list[dict[str, Any]] = []
+    request_ids_by_turn: list[list[int]] = []
+    sampled_ids_by_turn: list[list[int]] = []
+    parsed_actions: list[str] = []
+
+    for turn_index, (raw_action, turn_observations) in enumerate(zip(raw_actions, observations)):
+        sampling_messages = copy.deepcopy(history)
+        request_ids = generation_prompt_token_ids(tokenizer, sampling_messages)
+        sampled_ids = _flat_ids(tokenizer(raw_action, add_special_tokens=False)["input_ids"])
+        decoded_action = tokenizer.decode(
+            sampled_ids,
+            skip_special_tokens=True,
+            clean_up_tokenization_spaces=False,
+        )
+        if decoded_action != raw_action:
+            raise RuntimeError("synthetic sampled Action IDs do not decode to the original parser input")
+        parsed = extract_terminal_action(decoded_action)
+        if parsed.get("type") != "command" or not parsed.get("command"):
+            raise RuntimeError("synthetic sampled Action failed the production TermiGen parser")
+        parsed_actions.append(str(parsed["command"]))
+
+        turn = make_turn_record(
+            episode_id=episode_id,
+            task_id=task_id,
+            turn_index=turn_index,
+            sampling_prompt_messages=sampling_messages,
+            sampling_prompt_token_ids=request_ids,
+            sampled_action_token_ids=sampled_ids,
+            sampled_token_source=SYNTHETIC_SAMPLED_TOKEN_SOURCE,
+            generated_action=decoded_action,
+            environment_action=str(parsed["command"]),
+            observations=turn_observations,
+            stop_reason="stop",
+            step_reward=0.0,
+            returncode=0,
+        )
+        validate_turn_sampling_binding(
+            turn,
+            request_prompt_token_ids=request_ids,
+            engine_response_token_ids=sampled_ids,
+        )
+        validate_decoded_action_binding(
+            turn,
+            tokenizer=tokenizer,
+            generated_action=decoded_action,
+        )
+        turn_records.append(turn)
+        request_ids_by_turn.append(request_ids)
+        sampled_ids_by_turn.append(sampled_ids)
+
+        # Match the pinned SkyRL history transition used after each TermiGen
+        # step. The next inference request is tokenized from this normalized
+        # History, never reconstructed by concatenating sampled Action IDs.
+        history_input_ids = _flat_ids(
+            tokenizer.apply_chat_template(history, add_generation_prompt=False, tokenize=True)
+        )
+        history, _, _, _ = generator._update_engine_input_chat_history(
+            history,
+            len(history),
+            [],
+            history_input_ids,
+            str(parsed["command"]),
+            turn_observations,
+        )
+
+    if parsed_actions != ["ls -la", "pwd"]:
+        raise RuntimeError("TermiGen did not preserve the expected normalized History actions")
+    if turn_records[0]["sampled_action_token_ids"] == _flat_ids(
+        tokenizer(parsed_actions[0], add_special_tokens=False)["input_ids"]
+    ):
+        raise RuntimeError("fixture failed to distinguish raw sampled Action IDs from normalized command IDs")
+
+    # Exercise the production packer and its identity-bearing position receipt.
+    episode = {
+        "rollout_id": episode_id,
+        "task_id": task_id,
+        "group_id": task_id,
+        "seed": 17,
+        "reward": 0.0,
+        "turns": turn_records,
+    }
+    pad_token_id = tokenizer.pad_token_id
+    if pad_token_id is None:
+        pad_token_id = tokenizer.eos_token_id
+    if type(pad_token_id) is not int:
+        raise RuntimeError("Task117 tokenizer has no integer PAD or EOS ID for turnwise packing")
+    packed = pack_turnwise_examples([episode], pad_token_id=pad_token_id)
+    position_receipt = build_turn_position_receipt([episode], packed)
+    if packed["episode_turn_ranges"] != [(0, 2)] or position_receipt["valid_turn_count"] != 2:
+        raise RuntimeError("production turnwise packer changed Episode/Turn grouping")
+
+    for row_index, turn in enumerate(turn_records):
+        prompt_start, prompt_end = packed["position_spans"][row_index]["prompt_token_positions"]
+        target_start, target_end = packed["position_spans"][row_index]["action_target_positions"]
+        prompt_ids = turn["sampling_prompt_token_ids"]
+        target_ids = turn["sampled_action_token_ids"]
+        response_length = packed["response_lengths"][row_index]
+        response_row = packed["response_ids"][row_index]
+        loss_mask = packed["loss_mask"][row_index]
+        if packed["sequences"][row_index][prompt_start:prompt_end] != prompt_ids:
+            raise RuntimeError(f"turn {row_index} Actor prompt positions differ from the exact sampled prompt IDs")
+        if packed["sequences"][row_index][target_start:target_end] != target_ids:
+            raise RuntimeError(f"turn {row_index} Actor target positions differ from original sampled Action IDs")
+        if response_length != len(target_ids) or response_row[:response_length] != target_ids:
+            raise RuntimeError(f"turn {row_index} packed response IDs differ from the sampled completion")
+        if loss_mask != [1] * response_length + [0] * (len(loss_mask) - response_length):
+            raise RuntimeError(f"turn {row_index} Actor loss mask includes non-Action or padding positions")
+        if position_receipt["turns"][row_index]["target_token_ids_sha256"] != token_ids_sha256(target_ids):
+            raise RuntimeError(f"turn {row_index} position receipt is not bound to the sampled Action IDs")
+
+    # Fail closed if a parser-normalized command is substituted for the raw
+    # sample or if the second turn's actual sampling prompt is altered.
+    try:
+        validate_turn_sampling_binding(
+            turn_records[0],
+            request_prompt_token_ids=request_ids_by_turn[0],
+            engine_response_token_ids=_flat_ids(tokenizer(parsed_actions[0], add_special_tokens=False)["input_ids"]),
+        )
+    except ValueError:
+        normalized_command_substitution_rejected = True
+    else:
+        raise RuntimeError("turnwise binding accepted parser-normalized command IDs as sampled targets")
+    wrong_prompt = list(request_ids_by_turn[1])
+    wrong_prompt[-1] = wrong_prompt[-1] + 1
+    try:
+        validate_turn_sampling_binding(
+            turn_records[1],
+            request_prompt_token_ids=wrong_prompt,
+            engine_response_token_ids=sampled_ids_by_turn[1],
+        )
+    except ValueError:
+        wrong_second_turn_prompt_rejected = True
+    else:
+        raise RuntimeError("turnwise binding accepted a mismatched second-turn sampling prompt")
+
+    return {
+        "status": "TASK159_P2R_E1_SAMPLED_TURN_ACTION_MASK_PASS",
+        "turn_representation_schema": task86.get("turn_representation_schema"),
+        "tokenizer_path": str(Path(task86["model_path"]).resolve(strict=True)),
+        "chat_template_sha256": hashlib.sha256(template.encode("utf-8")).hexdigest(),
+        "template_override": dict(template_override),
+        "tokenizer_only": True,
+        "model_weights_loaded": False,
+        "synthetic_turn_count": 2,
+        "sampling_prompt_token_counts": [len(ids) for ids in request_ids_by_turn],
+        "sampling_prompt_token_ids_sha256": [token_ids_sha256(ids) for ids in request_ids_by_turn],
+        "sampled_action_token_counts": [len(ids) for ids in sampled_ids_by_turn],
+        "sampled_action_token_ids_sha256": [token_ids_sha256(ids) for ids in sampled_ids_by_turn],
+        "normalized_history_actions_differ_from_raw_sampled_targets": True,
+        "episode_turn_ranges": [list(value) for value in packed["episode_turn_ranges"]],
+        "action_loss_token_count": int(position_receipt["action_loss_token_count"]),
+        "non_action_target_token_count": int(position_receipt["non_action_target_token_count"]),
+        "actor_position_receipt_schema": position_receipt["schema"],
+        "actor_prompt_target_positions_exact": True,
+        "observation_and_template_tokens_outside_actor_targets": True,
+        "normalized_command_substitution_rejected": normalized_command_substitution_rejected,
+        "mismatched_turn2_prompt_rejected": wrong_second_turn_prompt_rejected,
+    }
+
+
 def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, Any]:
     import copy
 
@@ -569,6 +784,14 @@ def _action_mask_probe(config: dict[str, Any], project_root: Path) -> dict[str, 
     template = skyrl_generator_utils.get_custom_chat_template(model_path)
     if not isinstance(template, str) or "{% generation" not in template:
         raise RuntimeError("Task86 patched tokenizer selector did not return a generation-aware template")
+    if task86.get("turn_representation_schema") == "task86_sampled_turn_v1":
+        return _sampled_turn_action_probe(
+            config=config,
+            project_root=project_root,
+            tokenizer=tokenizer,
+            template=template,
+            template_override=override,
+        )
     prompt = [
         {"role": "system", "content": ENDLESS_SYSTEM_MESSAGE},
         {"role": "user", "content": "Synthetic tokenizer-only smoke prompt; do not execute."},
