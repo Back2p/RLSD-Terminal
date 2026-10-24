@@ -1345,6 +1345,605 @@ def _optimizer_step_event_audit(
     }
 
 
+def _p2re1_sha256(value: Any) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _p2re1_read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file() or path.is_symlink():
+        return []
+    result = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        value = json.loads(line)
+        if not isinstance(value, dict):
+            raise ValueError(f"{path.name}:{line_number} must contain a JSON object")
+        result.append(value)
+    return result
+
+
+def _p2re1_critic_event_audit(
+    events: list[dict[str, Any]],
+    *,
+    run_id: str,
+    execution_commit: str,
+    expected_turn_counts: Mapping[str, int],
+) -> dict[str, Any]:
+    started_batches: dict[tuple[str, ...], dict[str, Any]] = {}
+    completed_batches: dict[tuple[str, ...], dict[str, Any]] = {}
+    valid = bool(events)
+    for event in events:
+        ids = event.get("trajectory_ids")
+        status = event.get("status")
+        count_key = "returned_trajectory_count" if status == "COMPLETED" else "requested_trajectory_count"
+        count = event.get(count_key)
+        if (
+            event.get("schema") != "task159_p2_critic_request_v1"
+            or event.get("run_id") != run_id
+            or event.get("execution_commit") != execution_commit
+            or status not in {"STARTED", "COMPLETED"}
+            or not isinstance(ids, list)
+            or not ids
+            or any(not isinstance(item, str) or not item.startswith("critic-") for item in ids)
+            or len(set(ids)) != len(ids)
+            or type(count) is not int
+            or count != len(ids)
+            or type(event.get("turn_count")) is not int
+            or event["turn_count"] <= 0
+        ):
+            valid = False
+            continue
+        rollout_ids = tuple(sorted(item.removeprefix("critic-") for item in ids))
+        expected_turn_values = {expected_turn_counts.get(item) for item in rollout_ids}
+        if expected_turn_values != {event["turn_count"]}:
+            valid = False
+        target = started_batches if status == "STARTED" else completed_batches
+        if rollout_ids in target:
+            valid = False
+        target[rollout_ids] = event
+        if status == "COMPLETED" and event.get("requested_trajectory_count") != len(ids):
+            valid = False
+    expected_ids = set(expected_turn_counts)
+    started_ids = [item for batch in started_batches for item in batch]
+    completed_ids = [item for batch in completed_batches for item in batch]
+    valid = (
+        valid
+        and set(started_batches) == set(completed_batches)
+        and sorted(started_ids) == sorted(expected_ids)
+        and sorted(completed_ids) == sorted(expected_ids)
+        and len(started_ids) == len(set(started_ids))
+        and len(completed_ids) == len(set(completed_ids))
+    )
+    return {
+        "pass": valid,
+        "requested": len(started_ids),
+        "returned": len(completed_ids),
+        "started_event_count": len(started_batches),
+        "completed_event_count": len(completed_batches),
+    }
+
+
+def _p2re1_actor_position_audit(
+    receipt_root: Path,
+    *,
+    expected_turns: Mapping[tuple[str, str, int], Mapping[str, Any]],
+    run_id: str,
+    execution_commit: str,
+) -> dict[str, Any]:
+    receipts = []
+    if receipt_root.is_dir() and not receipt_root.is_symlink():
+        for path in sorted(receipt_root.glob("rank_*_global_*_local_*.json")):
+            if path.is_symlink() or not path.is_file():
+                return {"pass": False, "receipt_count": len(receipts), "verified_turn_count": 0}
+            value = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(value, dict):
+                return {"pass": False, "receipt_count": len(receipts), "verified_turn_count": 0}
+            receipts.append(value)
+
+    observed: set[tuple[str, str, int]] = set()
+    ranks: set[int] = set()
+    passed = len(receipts) >= 4
+    for receipt in receipts:
+        rank = receipt.get("rank")
+        rows = receipt.get("turns")
+        ranges = receipt.get("episode_turn_ranges")
+        if (
+            receipt.get("schema") != "task86_actor_turn_position_receipt_v1"
+            or receipt.get("run_id") != run_id
+            or receipt.get("execution_commit") != execution_commit
+            or type(rank) is not int
+            or rank not in range(4)
+            or not isinstance(rows, list)
+            or not isinstance(ranges, list)
+            or receipt.get("valid_turn_count") != len(rows)
+            or receipt.get("non_action_target_token_count") != 0
+        ):
+            passed = False
+            continue
+        ranks.add(rank)
+        cursor = 0
+        for item in ranges:
+            if (
+                not isinstance(item, list)
+                or len(item) != 2
+                or type(item[0]) is not int
+                or type(item[1]) is not int
+                or item[0] != cursor
+                or item[1] <= item[0]
+            ):
+                passed = False
+                break
+            cursor = item[1]
+        if not ranges or cursor != len(rows):
+            passed = False
+
+        episode_turns: dict[int, list[int]] = {}
+        episode_identities: dict[int, tuple[str, str]] = {}
+        action_count = 0
+        for item in rows:
+            if not isinstance(item, dict):
+                passed = False
+                continue
+            episode_index = item.get("episode_index")
+            turn_index = item.get("turn_index")
+            episode_id = item.get("episode_id")
+            task_id = item.get("task_id")
+            key = (str(episode_id), str(task_id), turn_index)
+            expected = expected_turns.get(key) if type(turn_index) is int else None
+            target_positions = item.get("action_target_positions")
+            logprob_positions = item.get("action_logprob_positions")
+            target_count = item.get("target_token_count")
+            if (
+                type(episode_index) is not int
+                or not 0 <= episode_index < len(ranges)
+                or type(turn_index) is not int
+                or turn_index < 0
+                or not isinstance(episode_id, str)
+                or not episode_id
+                or not isinstance(task_id, str)
+                or not task_id
+                or expected is None
+                or item.get("prompt_token_ids_sha256") != expected.get("prompt_sha256")
+                or item.get("target_token_ids_sha256") != expected.get("action_sha256")
+                or type(item.get("prompt_token_count")) is not int
+                or item["prompt_token_count"] <= 0
+                or type(target_count) is not int
+                or target_count != expected.get("action_token_count")
+                or item.get("action_loss_token_count") != target_count
+                or item.get("non_action_target_token_count") != 0
+                or not isinstance(target_positions, list)
+                or len(target_positions) != 2
+                or any(type(value) is not int for value in target_positions)
+                or target_positions[0] < 1
+                or target_positions[1] - target_positions[0] != target_count
+                or logprob_positions != [target_positions[0] - 1, target_positions[1] - 1]
+            ):
+                passed = False
+                continue
+            observed.add(key)
+            episode_turns.setdefault(episode_index, []).append(turn_index)
+            identity = (episode_id, task_id)
+            if episode_index in episode_identities and episode_identities[episode_index] != identity:
+                passed = False
+            episode_identities[episode_index] = identity
+            action_count += target_count
+        for episode_index, turn_range in enumerate(ranges):
+            actual_indices = sorted(episode_turns.get(episode_index, []))
+            if actual_indices != list(range(turn_range[1] - turn_range[0])):
+                passed = False
+        if receipt.get("action_loss_token_count") != action_count:
+            passed = False
+
+    passed = passed and ranks == {0, 1, 2, 3} and observed == set(expected_turns)
+    return {
+        "pass": passed,
+        "receipt_count": len(receipts),
+        "rank_ids": sorted(ranks),
+        "verified_turn_count": len(observed),
+        "expected_turn_count": len(expected_turns),
+    }
+
+
+def _audit_p2re1_run(
+    *,
+    run_root: Path,
+    config: dict[str, Any],
+    returncode: int | None,
+    timed_out: bool,
+    config_sha256: str,
+    gpu_samples: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Audit the P2R sampled-Turn evidence without requiring legacy P2 spans."""
+    task86 = config["task86"]
+    profile = _runtime_profile(config)
+    run_id = profile["run_id"]
+    execution_commit = task86["execution_commit"]
+    budget = task86["smoke_budget"]
+    expected_task_ids = list(task86["ordered_task_ids_by_update"]["1"])
+    provenance_path = Path(config["trainer"]["turn_credit"]["provenance_path"])
+    evidence_root = Path(config["trainer"]["terminal_rlsd"]["evidence_dir"])
+    metrics = run_root / "metrics"
+    if (
+        provenance_path.resolve(strict=False).parent != metrics.resolve(strict=False)
+        or evidence_root.resolve(strict=False) != (metrics / "terminal_rlsd_evidence").resolve(strict=False)
+        or Path(config["trainer"]["ckpt_path"]).resolve(strict=False)
+        != (run_root / "checkpoints").resolve(strict=False)
+        or Path(config["trainer"]["export_path"]).resolve(strict=False)
+        != (run_root / "exports").resolve(strict=False)
+    ):
+        raise ValueError("P2R audit evidence paths must resolve within this isolated run root")
+    audit_error = None
+    provenance_rows: list[dict[str, Any]] = []
+    diagnostics_rows: list[dict[str, Any]] = []
+    turn_credit_batches: list[Any] = []
+    checks: dict[str, Any] = {}
+
+    try:
+        provenance_records = _p2re1_read_jsonl(provenance_path)
+        checks["provenance_present"] = bool(provenance_records)
+        checks["provenance_schema"] = bool(provenance_records) and all(
+            row.get("schema") == "task86_turnwise_credit_provenance_v1"
+            and type(row.get("global_step")) is int
+            and isinstance(row.get("diagnostics"), dict)
+            and isinstance(row.get("episodes"), list)
+            and isinstance(row.get("turn_credit_records"), list)
+            for row in provenance_records
+        )
+        if not checks["provenance_schema"]:
+            raise ValueError("missing or invalid task86_turnwise_credit_provenance_v1 evidence")
+        global_steps = {row["global_step"] for row in provenance_records}
+        checks["single_update_provenance"] = len(global_steps) == 1
+        for row in provenance_records:
+            diagnostics_rows.append(row["diagnostics"])
+            provenance_rows.extend(row["episodes"])
+            turn_credit_batches.extend(row["turn_credit_records"])
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        audit_error = {"error_type": type(exc).__name__, "error": str(exc)}
+        checks.setdefault("provenance_present", provenance_path.is_file())
+        checks.setdefault("provenance_schema", False)
+        checks.setdefault("single_update_provenance", False)
+
+    rollout_ids = [str(row.get("rollout_id", "")) for row in provenance_rows if isinstance(row, dict)]
+    task_ids = [str(row.get("task_id", "")) for row in provenance_rows if isinstance(row, dict)]
+    rewards = [row.get("terminal_reward") for row in provenance_rows if isinstance(row, dict)]
+    rollout_counts = {task_id: task_ids.count(task_id) for task_id in expected_task_ids}
+    expected_turns: dict[tuple[str, str, int], dict[str, Any]] = {}
+    total_turn_count = 0
+    total_action_tokens = 0
+    generation_requests = 0
+    episode_contract = (
+        len(provenance_rows) == 16
+        and len(expected_task_ids) == 4
+        and len(set(expected_task_ids)) == 4
+    )
+    slots_by_task: dict[str, list[int]] = {task_id: [] for task_id in expected_task_ids}
+    for episode in provenance_rows:
+        if not isinstance(episode, dict):
+            episode_contract = False
+            continue
+        task_id = episode.get("task_id")
+        rollout_id = episode.get("rollout_id")
+        turns = episode.get("turns")
+        sampling_seeds = episode.get("rollout_sampling_seeds")
+        reward = episode.get("terminal_reward")
+        sample_index = episode.get("sample_index")
+        rollout_slot = episode.get("rollout_slot")
+        if (
+            episode.get("turn_representation_schema") != "task86_sampled_turn_v1"
+            or task_id not in expected_task_ids
+            or not isinstance(rollout_id, str)
+            or not rollout_id
+            or not isinstance(turns, list)
+            or not turns
+            or not isinstance(sampling_seeds, list)
+            or len(sampling_seeds) != len(turns)
+            or any(type(seed) is not int for seed in sampling_seeds)
+            or type(episode.get("seed")) is not int
+            or episode.get("seed") != int(config["trainer"]["seed"])
+            or episode.get("schedule_update") != 1
+            or type(sample_index) is not int
+            or type(rollout_slot) is not int
+            or sample_index not in range(4)
+            or rollout_slot not in range(4)
+            or isinstance(reward, bool)
+            or not isinstance(reward, (int, float))
+            or not math.isfinite(float(reward))
+            or not isinstance(episode.get("stop_reason"), str)
+            or not episode.get("stop_reason")
+        ):
+            episode_contract = False
+            continue
+        slots_by_task[str(task_id)].append(rollout_slot)
+        generation_requests += len(sampling_seeds)
+        for turn_index, turn in enumerate(turns):
+            total_turn_count += 1
+            if not isinstance(turn, dict):
+                episode_contract = False
+                continue
+            prompt_sha = turn.get("sampling_prompt_token_ids_sha256")
+            action_sha = turn.get("sampled_action_token_ids_sha256")
+            action_count = turn.get("sampled_action_token_count")
+            if (
+                type(turn.get("turn_index")) is not int
+                or turn.get("turn_index") != turn_index
+                or not _p2re1_sha256(prompt_sha)
+                or not _p2re1_sha256(action_sha)
+                or type(action_count) is not int
+                or action_count <= 0
+                or type(turn.get("action_mask_token_count")) is not int
+                or turn.get("action_mask_token_count") != action_count
+                or turn.get("sampled_token_source") != "task159_vllm_capture.response_token_ids"
+                or turn.get("termination_token_policy") != "preserve_exact_returned_completion_ids_no_append_or_strip"
+                or not isinstance(turn.get("stop_reason"), str)
+                or not turn.get("stop_reason")
+                or isinstance(turn.get("critic_score"), bool)
+                or not isinstance(turn.get("critic_score"), (int, float))
+                or not math.isfinite(float(turn["critic_score"]))
+                or abs(float(turn["critic_score"])) > 1.0
+            ):
+                episode_contract = False
+                continue
+            key = (rollout_id, str(task_id), turn_index)
+            if key in expected_turns:
+                episode_contract = False
+                continue
+            expected_turns[key] = {
+                "prompt_sha256": prompt_sha,
+                "action_sha256": action_sha,
+                "action_token_count": action_count,
+            }
+            total_action_tokens += action_count
+        scores = episode.get("critic_scores")
+        if (
+            episode.get("critic_valid") is not True
+            or episode.get("critic_fallback_reason") not in (None, "")
+            or not isinstance(scores, list)
+            or len(scores) != len(turns)
+            or any(
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(float(value))
+                or abs(float(value)) > 1.0
+                for value in scores
+            )
+            or any(
+                not isinstance(turn, dict) or turn.get("critic_score") != scores[index]
+                for index, turn in enumerate(turns)
+            )
+        ):
+            episode_contract = False
+    checks["episodes_and_turns"] = (
+        episode_contract
+        and len(set(rollout_ids)) == 16
+        and rollout_counts == {task_id: 4 for task_id in expected_task_ids}
+        and all(sorted(slots) == [0, 1, 2, 3] for slots in slots_by_task.values())
+        and 0 < generation_requests <= int(budget["student_generation_request_upper_bound"])
+        and total_turn_count == len(expected_turns)
+    )
+
+    credit_contract = len(turn_credit_batches) == len(provenance_rows) == 16
+    changed_action_tokens = 0
+    for episode, credit_rows in zip(provenance_rows, turn_credit_batches):
+        turns = episode.get("turns", []) if isinstance(episode, dict) else []
+        if not isinstance(credit_rows, list) or len(credit_rows) != len(turns):
+            credit_contract = False
+            continue
+        for turn_index, (turn, credit) in enumerate(zip(turns, credit_rows)):
+            if not isinstance(turn, dict) or not isinstance(credit, dict):
+                credit_contract = False
+                continue
+            episode_advantage = credit.get("episode_advantage")
+            turn_advantage = credit.get("turn_advantage")
+            score = credit.get("critic_score")
+            valid_numbers = all(
+                not isinstance(value, bool)
+                and isinstance(value, (int, float))
+                and math.isfinite(float(value))
+                for value in (episode_advantage, turn_advantage)
+            )
+            if score is not None:
+                valid_numbers = valid_numbers and (
+                    not isinstance(score, bool)
+                    and isinstance(score, (int, float))
+                    and math.isfinite(float(score))
+                )
+            if (
+                credit.get("task_id") != episode.get("task_id")
+                or credit.get("rollout_id") != episode.get("rollout_id")
+                or type(credit.get("turn_index")) is not int
+                or credit.get("turn_index") != turn_index
+                or credit.get("sampled_action_token_ids_sha256") != turn.get("sampled_action_token_ids_sha256")
+                or credit.get("action_token_count") != turn.get("sampled_action_token_count")
+                or credit.get("critic_score") != turn.get("critic_score")
+                or credit.get("critic_fallback") is not False
+                or not valid_numbers
+            ):
+                credit_contract = False
+            elif abs(float(episode_advantage) - float(turn_advantage)) > 1e-8:
+                changed_action_tokens += int(credit["action_token_count"])
+
+    diagnostics_contract = bool(diagnostics_rows) and all(
+        item.get("condition") == "hierarchical"
+        and item.get("episode_count") == 16
+        and item.get("turn_count") == total_turn_count
+        and item.get("action_token_count") == total_action_tokens
+        and item.get("critic_fallback_count") == 0
+        and item.get("critic_invalid_ratio") == 0.0
+        and item.get("all_advantages_zero") is False
+        and item.get("action_span_ownership_pass") is True
+        and item.get("episode_grouping_preserved") is True
+        and item.get("teacher_target_ids_equal_student") is True
+        and isinstance(item.get("changed_action_token_fraction"), (int, float))
+        and not isinstance(item.get("changed_action_token_fraction"), bool)
+        and math.isfinite(float(item["changed_action_token_fraction"]))
+        and float(item["changed_action_token_fraction"]) > 0.0
+        for item in diagnostics_rows
+    )
+    checks["episode_turn_credit_binding"] = credit_contract and diagnostics_contract and changed_action_tokens > 0
+
+    critic_events = _p2re1_read_jsonl(metrics / "critic_events.jsonl")
+    expected_turn_counts = {
+        str(row.get("rollout_id")): len(row.get("turns", []))
+        for row in provenance_rows
+        if isinstance(row, dict) and isinstance(row.get("rollout_id"), str)
+    }
+    critic_contract = _p2re1_critic_event_audit(
+        critic_events,
+        run_id=run_id,
+        execution_commit=execution_commit,
+        expected_turn_counts=expected_turn_counts,
+    )
+    checks["critic_events_and_responses"] = (
+        checks["episodes_and_turns"]
+        and critic_contract["pass"]
+        and critic_contract["requested"] == 16
+        and critic_contract["returned"] == 16
+    )
+
+    optimizer_root = evidence_root / "optimizer_step_events"
+    rank_summaries = []
+    optimizer_events = []
+    if optimizer_root.is_dir() and not optimizer_root.is_symlink():
+        for path in sorted(optimizer_root.glob("rank_*_summary.json")):
+            if path.is_symlink() or not path.is_file():
+                continue
+            rank_summaries.append(json.loads(path.read_text(encoding="utf-8")))
+        for path in sorted(optimizer_root.glob("rank_*_attempt_*.json")):
+            if path.is_symlink() or not path.is_file():
+                continue
+            optimizer_events.append(json.loads(path.read_text(encoding="utf-8")))
+    optimizer_event_contract = _optimizer_step_event_audit(
+        optimizer_events,
+        run_id=run_id,
+        execution_commit=execution_commit,
+    )
+    summary_ranks = [item.get("rank") for item in rank_summaries if isinstance(item, dict)]
+    microbatches = int(budget["expected_gradient_accumulation_steps"])
+    rank_summaries_contract = (
+        len(rank_summaries) == 4
+        and sorted(summary_ranks) == [0, 1, 2, 3]
+        and all(
+            item.get("schema") == "task159_p2_optimizer_rank_summary_v1"
+            and item.get("run_id") == run_id
+            and item.get("execution_commit") == execution_commit
+            and item.get("attempts") == item.get("completed") == item.get("policy_update_steps") == 1
+            and item.get("training_microbatches") == microbatches
+            and item.get("teacher_forward_calls") == microbatches
+            for item in rank_summaries
+        )
+    )
+    rlsd_contract = _rlsd_rank_metric_audit(
+        rank_summaries,
+        run_id=run_id,
+        execution_commit=execution_commit,
+    )
+    actor_position_contract = _p2re1_actor_position_audit(
+        evidence_root / "actor_turn_positions",
+        expected_turns=expected_turns,
+        run_id=run_id,
+        execution_commit=execution_commit,
+    )
+    checks["actor_turn_positions"] = actor_position_contract["pass"]
+    checks["four_policy_rank_summaries"] = rank_summaries_contract
+    checks["four_optimizer_step_pairs"] = len(optimizer_events) == 8 and optimizer_event_contract["pass"]
+    checks["rlsd_teacher_and_token_signal"] = rlsd_contract["pass"]
+
+    checkpoint_root = Path(config["trainer"]["ckpt_path"])
+    export_root = Path(config["trainer"]["export_path"])
+    checkpoint_files = [
+        path for path in checkpoint_root.rglob("*")
+        if path.is_file() and not path.is_symlink() and path.stat().st_size > 0
+    ] if checkpoint_root.is_dir() and not checkpoint_root.is_symlink() else []
+    export_files = [
+        path for path in export_root.rglob("*")
+        if path.is_file() and not path.is_symlink() and path.stat().st_size > 0
+    ] if export_root.is_dir() and not export_root.is_symlink() else []
+    checks["checkpoint_or_export_artifact"] = bool(checkpoint_files or export_files)
+    gpu_use_observed = any(
+        isinstance(sample.get("compute_processes"), list) and bool(sample["compute_processes"])
+        for sample in gpu_samples
+    )
+    checks["trainer_exit_zero"] = returncode == 0 and not timed_out
+    checks["gpu_use_observed"] = gpu_use_observed
+    optimizer_completed_ranks = sum(
+        1 for event in optimizer_events
+        if isinstance(event, dict) and event.get("status") == "COMPLETED"
+    )
+    successful = all(checks.values())
+    critic_or_teacher_ran = bool(critic_events) or any(
+        isinstance(item, dict)
+        and type(item.get("teacher_forward_calls")) is int
+        and item["teacher_forward_calls"] > 0
+        for item in rank_summaries
+    )
+    effective_credit = checks.get("episode_turn_credit_binding", False) and checks.get("rlsd_teacher_and_token_signal", False)
+    if successful:
+        execution_state = "FULL_SUCCESS"
+    elif optimizer_completed_ranks > 0:
+        execution_state = "OPTIMIZER_UPDATED_POSTRUN_INCOMPLETE"
+    elif critic_or_teacher_ran and not effective_credit:
+        execution_state = "CREDIT_PATH_RAN_NO_EFFECTIVE_SIGNAL"
+    elif provenance_rows:
+        execution_state = "ROLLOUTS_PRODUCED_UPDATE_FAILED"
+    else:
+        execution_state = "EXECUTION_NOT_OBSERVED_OR_INCOMPLETE"
+
+    artifacts = [
+        {
+            "kind": kind,
+            "path": path.relative_to(root).as_posix(),
+            "size_bytes": path.stat().st_size,
+            "sha256": sha256_file(path),
+        }
+        for kind, root, paths in (
+            ("checkpoint", checkpoint_root, checkpoint_files),
+            ("export", export_root, export_files),
+        )
+        for path in paths
+    ]
+    return {
+        "schema": profile["result_schema"],
+        "auditor_schema": "task159_p2r_e1_postrun_audit_v1",
+        "status": "SUCCESS" if successful else "FAILED",
+        "execution_state": execution_state,
+        "run_id": run_id,
+        "execution_commit": execution_commit,
+        "resolved_config_sha256": config_sha256,
+        "model_identity": task86["model_identity"],
+        "model_provenance": "M2_POSTHOC_CANDIDATE; not a standard completed SFT run",
+        "seed": 17,
+        "task_ids": expected_task_ids,
+        "rollout_count": len(provenance_rows),
+        "rollout_counts_by_task": rollout_counts,
+        "turn_count": total_turn_count,
+        "student_generation_requests": generation_requests,
+        "episode_rewards": rewards,
+        "critic_requested_trajectories": critic_contract["requested"],
+        "critic_returned_trajectories": critic_contract["returned"],
+        "critic_event_count": len(critic_events),
+        "critic_event_pairing_pass": critic_contract["pass"],
+        "actor_turn_position_contract": actor_position_contract,
+        "hindsight_diagnostics": diagnostics_rows,
+        "rlsd_rank_metrics": rlsd_contract["per_rank"],
+        "optimizer_rank_summaries": rank_summaries,
+        "optimizer_event_count": len(optimizer_events),
+        "optimizer_completed_rank_count": optimizer_completed_ranks,
+        "optimizer_event_contract": optimizer_event_contract,
+        "gpu_samples": gpu_samples,
+        "gpu_use_observed_during_run": gpu_use_observed,
+        "checkpoint_or_export_artifacts": artifacts,
+        "trainer_returncode": returncode,
+        "timed_out": timed_out,
+        "audit_error": audit_error,
+        "checks": checks,
+        "one_shot_consumed": True,
+        "model_loaded": bool(rollout_ids and checks.get("episodes_and_turns", False)),
+        "gpu_used": gpu_use_observed,
+        "formal_evaluation": False,
+    }
+
+
 def _run_once(
     config_path: Path,
     manifest_path: Path,
@@ -1614,6 +2213,31 @@ def audit_run(
 ) -> dict[str, Any]:
     task86 = config["task86"]
     profile = _runtime_profile(config)
+    if profile["namespace"] == "TASK159_P2R_E1":
+        try:
+            return _audit_p2re1_run(
+                run_root=run_root,
+                config=config,
+                returncode=returncode,
+                timed_out=timed_out,
+                config_sha256=config_sha256,
+                gpu_samples=gpu_samples,
+            )
+        except Exception as exc:
+            return {
+                "schema": profile["result_schema"],
+                "auditor_schema": "task159_p2r_e1_postrun_audit_v1",
+                "status": "FAILED",
+                "execution_state": "POSTRUN_AUDIT_INVALID",
+                "run_id": profile["run_id"],
+                "execution_commit": task86.get("execution_commit"),
+                "resolved_config_sha256": config_sha256,
+                "audit_error": {"error_type": type(exc).__name__, "error": str(exc)},
+                "trainer_returncode": returncode,
+                "timed_out": timed_out,
+                "one_shot_consumed": True,
+                "formal_evaluation": False,
+            }
     run_id = profile["run_id"]
     budget = task86["smoke_budget"]
     metrics = run_root / "metrics"

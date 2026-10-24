@@ -586,6 +586,253 @@ def test_task159_materializer_cli_maps_p1_config_to_production_function(monkeypa
     assert '"status": "SYNTHETIC_ARGUMENT_BINDING_CHECK"' in capsys.readouterr().out
 
 
+def _write_p2re1_auditor_fixture(root: Path, *, fault: str | None = None) -> dict:
+    import hashlib
+
+    from scripts import task159_p2_smoke_runtime as runtime
+    from terminal_rlsd.task159_smoke import P2R_E1_SMOKE_RUN_ID, P2R_E1_SMOKE_SCHEMA
+
+    run_root = root / "run"
+    metrics = run_root / "metrics"
+    evidence = metrics / "terminal_rlsd_evidence"
+    actor_root = evidence / "actor_turn_positions"
+    optimizer_root = evidence / "optimizer_step_events"
+    checkpoint_root = run_root / "checkpoints"
+    export_root = run_root / "exports"
+    for path in (metrics, actor_root, optimizer_root, checkpoint_root, export_root):
+        path.mkdir(parents=True, exist_ok=True)
+    run_id, commit = P2R_E1_SMOKE_RUN_ID, "a" * 40
+    task_ids = list(TASK86_FIRST_UPDATE_TASK_IDS)
+
+    def sha(label: str) -> str:
+        return hashlib.sha256(label.encode()).hexdigest()
+
+    episodes, credit_batches, expected_turns = [], [], {}
+    for task_index, task_id in enumerate(task_ids):
+        for slot in range(4):
+            rollout_id = f"synthetic-rollout-{task_index}-{slot}"
+            turns, credits, scores = [], [], [0.2, 0.3]
+            episode_advantage = -1.0 if slot % 2 == 0 else 1.0
+            for turn_index, score in enumerate(scores):
+                prompt_sha, action_sha = sha(f"prompt:{rollout_id}:{turn_index}"), sha(f"action:{rollout_id}:{turn_index}")
+                turns.append({
+                    "turn_index": turn_index,
+                    "sampling_prompt_token_ids_sha256": prompt_sha,
+                    "sampling_prompt_message_sha256": sha(f"messages:{rollout_id}:{turn_index}"),
+                    "sampled_action_token_ids_sha256": action_sha,
+                    "sampled_action_token_count": 3,
+                    "sampled_token_source": "task159_vllm_capture.response_token_ids",
+                    "termination_token_policy": "preserve_exact_returned_completion_ids_no_append_or_strip",
+                    "action_mask_token_count": 3,
+                    "observation_sha256": sha(f"observation:{rollout_id}:{turn_index}"),
+                    "stop_reason": "stop", "step_reward": 0.0, "returncode": 0,
+                    "timed_out": False, "critic_score": score,
+                    "turn_advantage": episode_advantage * (1.0 if fault == "credit_no_signal" else 1.0 + 0.1 * turn_index),
+                })
+                expected_turns[(rollout_id, task_id, turn_index)] = {
+                    "prompt_sha256": prompt_sha, "action_sha256": action_sha, "action_token_count": 3,
+                }
+                credits.append({
+                    "task_id": task_id, "rollout_id": rollout_id, "turn_index": turn_index,
+                    "sampled_action_token_ids_sha256": action_sha, "action_token_count": 3,
+                    "episode_advantage": episode_advantage,
+                    "turn_advantage": episode_advantage * (1.0 if fault == "credit_no_signal" else 1.0 + 0.1 * turn_index),
+                    "critic_score": score, "critic_fallback": False,
+                })
+            episodes.append({
+                "turn_representation_schema": "task86_sampled_turn_v1", "task_id": task_id,
+                "rollout_id": rollout_id, "group_id": task_id, "seed": 17,
+                "schedule_update": 1, "sample_index": slot, "rollout_slot": slot,
+                "rollout_sampling_seeds": [17000 + task_index * 100 + slot * 10 + i for i in range(2)],
+                "terminal_reward": float(slot % 2), "stop_reason": "stop",
+                "critic_valid": True, "critic_fallback_reason": None,
+                "critic_scores": scores, "turns": turns,
+            })
+            credit_batches.append(credits)
+    if fault == "missing_turn":
+        episodes[0]["turns"].pop()
+        episodes[0]["critic_scores"].pop()
+        credit_batches[0].pop()
+    if fault == "hash_mismatch":
+        episodes[0]["turns"][0]["sampled_action_token_ids_sha256"] = "0" * 64
+        credit_batches[0][0]["sampled_action_token_ids_sha256"] = "0" * 64
+
+    action_tokens = sum(turn["sampled_action_token_count"] for episode in episodes for turn in episode["turns"])
+    turn_count = sum(len(episode["turns"]) for episode in episodes)
+    diagnostics = {
+        "condition": "hierarchical", "episode_count": 16, "turn_count": turn_count,
+        "action_token_count": action_tokens, "nontrivial_turn_variation": True,
+        "critic_fallback_count": 0, "critic_invalid_ratio": 0.0,
+        "critic_score_range_mean": 0.1, "all_advantages_zero": False,
+        "changed_action_token_fraction": 0.0 if fault == "credit_no_signal" else 0.5,
+        "action_span_ownership_pass": True,
+        "episode_grouping_preserved": True, "teacher_target_ids_equal_student": True,
+    }
+    (metrics / "provenance.jsonl").write_text(json.dumps({
+        "schema": "task86_turnwise_credit_provenance_v1", "global_step": 1,
+        "diagnostics": diagnostics, "episodes": episodes, "turn_credit_records": credit_batches,
+    }, sort_keys=True) + "\n", encoding="utf-8")
+
+    critic_ids = [episode["rollout_id"] for episode in episodes]
+    if fault == "critic_count":
+        critic_ids = critic_ids[:-1]
+    critic_events = [{
+        "schema": "task159_p2_critic_request_v1", "run_id": run_id,
+        "execution_commit": commit, "status": "STARTED",
+        "requested_trajectory_count": len(critic_ids),
+        "trajectory_ids": [f"critic-{value}" for value in critic_ids],
+    }, {
+        "schema": "task159_p2_critic_request_v1", "run_id": run_id,
+        "execution_commit": commit, "status": "COMPLETED",
+        "requested_trajectory_count": len(critic_ids), "returned_trajectory_count": len(critic_ids),
+        "trajectory_ids": [f"critic-{value}" for value in critic_ids],
+    }]
+    (metrics / "critic_events.jsonl").write_text(
+        "".join(json.dumps(row, sort_keys=True) + "\n" for row in critic_events), encoding="utf-8"
+    )
+
+    for rank in range(4):
+        rank_episodes = episodes[rank * 4 : (rank + 1) * 4]
+        receipt_turns, ranges, cursor = [], [], 0
+        for local_index, episode in enumerate(rank_episodes):
+            start = cursor
+            for turn in episode["turns"]:
+                action_start, count = 5, turn["sampled_action_token_count"]
+                receipt_turns.append({
+                    "episode_index": local_index, "episode_id": episode["rollout_id"],
+                    "task_id": episode["task_id"], "turn_index": turn["turn_index"],
+                    "prompt_token_ids_sha256": turn["sampling_prompt_token_ids_sha256"],
+                    "prompt_token_count": 12,
+                    "target_token_ids_sha256": turn["sampled_action_token_ids_sha256"],
+                    "target_token_count": count,
+                    "action_target_positions": [action_start, action_start + count],
+                    "action_logprob_positions": [action_start - 1, action_start + count - 1],
+                    "action_loss_token_count": count, "non_action_target_token_count": 0,
+                })
+                cursor += 1
+            ranges.append([start, cursor])
+        receipt = {
+            "schema": "task86_actor_turn_position_receipt_v1", "valid_turn_count": len(receipt_turns),
+            "episode_turn_ranges": ranges,
+            "action_loss_token_count": sum(row["action_loss_token_count"] for row in receipt_turns),
+            "non_action_target_token_count": 0, "turns": receipt_turns,
+            "run_id": run_id, "execution_commit": commit, "rank": rank,
+            "global_step": 1, "local_step": 0,
+        }
+        (actor_root / f"rank_{rank:02d}_global_000001_local_000000.json").write_text(
+            json.dumps(receipt, sort_keys=True), encoding="utf-8"
+        )
+
+        if fault == "credit_no_signal" or (fault == "missing_optimizer" and rank == 3):
+            continue
+        summary = {
+            "schema": "task159_p2_optimizer_rank_summary_v1", "run_id": run_id,
+            "execution_commit": commit, "rank": rank, "attempts": 1, "completed": 1,
+            "training_microbatches": 8, "teacher_forward_calls": 8, "policy_update_steps": 1.0,
+            "rlsd_activation_metrics": {
+                "terminal_rlsd/teacher_forward_time": 0.02,
+                "terminal_rlsd/delta_abs_mean": 0.15,
+                "terminal_rlsd/delta_nonzero_ratio": 0.95,
+                "terminal_rlsd/effective_weight_changed_ratio": 0.42,
+                "terminal_rlsd/effective_advantage_changed_ratio": 0.39,
+                "terminal_rlsd/action_token_ratio": 0.25, "policy_update_steps": 1.0,
+            },
+        }
+        (optimizer_root / f"rank_{rank:02d}_summary.json").write_text(json.dumps(summary), encoding="utf-8")
+        for status in ("STARTED", "COMPLETED"):
+            if fault in {"credit_no_signal", "update_failed"} or (fault == "missing_optimizer" and rank == 3 and status == "COMPLETED"):
+                continue
+            event = {
+                "schema": "task159_p2_optimizer_step_event_v1", "run_id": run_id,
+                "execution_commit": commit, "rank": rank, "attempt": 1,
+                "status": status, "error_type": None,
+            }
+            (optimizer_root / f"rank_{rank:02d}_attempt_01_{status.lower()}.json").write_text(
+                json.dumps(event), encoding="utf-8"
+            )
+    if fault != "no_artifact":
+        for rank in range(4):
+            (checkpoint_root / f"rank_{rank}.bin").write_bytes(b"synthetic-checkpoint-fixture")
+        (export_root / "config.json").write_text('{"fixture":true}', encoding="utf-8")
+
+    config = {
+        "task86": {
+            "execution_commit": commit, "model_identity": {"tree_sha256": "c" * 64},
+            "ordered_task_ids_by_update": {"1": task_ids},
+            "smoke_budget": {
+                "schema": P2R_E1_SMOKE_SCHEMA, "run_id": run_id,
+                "expected_gradient_accumulation_steps": 8,
+                "student_generation_request_upper_bound": 128,
+            },
+            "smoke_runtime": {
+                "run_id": run_id, "run_root": str(runtime.P2R_E1_RUN_ROOT),
+                "ipc_parent": str(runtime.P2R_E1_IPC_PARENT), "tmp_parent": str(runtime.P2R_E1_TMP_PARENT),
+                "ray_temp_dir": str(runtime.P2R_E1_IPC_PARENT / "ray"),
+                "claim_path": str(runtime.P2R_E1_RUN_ROOT / "TASK159_P2R_E1_C_SMOKE_CLAIM.json"),
+                "consumption_marker": str(runtime.P2R_E1_RUN_ROOT / "TASK159_P2R_E1_ONE_SHOT_CONSUMED.json"),
+                "run_started_path": str(runtime.P2R_E1_RUN_ROOT / "RUN_STARTED.json"),
+                "result_path": str(runtime.P2R_E1_RUN_ROOT / "TASK159_P2R_E1_C_SMOKE_RESULT.json"),
+            },
+        },
+        "trainer": {
+            "seed": 17, "turn_credit": {"provenance_path": str(metrics / "provenance.jsonl")},
+            "terminal_rlsd": {"evidence_dir": str(evidence)},
+            "ckpt_path": str(checkpoint_root), "export_path": str(export_root),
+        },
+    }
+    return {"config": config, "run_root": run_root}
+
+
+def test_task159_p2re1_auditor_accepts_episode_turn_schema_and_rejects_regressions(tmp_path):
+    from scripts.task159_p2_smoke_runtime import audit_run
+
+    positive = _write_p2re1_auditor_fixture(tmp_path / "positive")
+    result = audit_run(
+        run_root=positive["run_root"], config=positive["config"], returncode=0,
+        timed_out=False, config_sha256="b" * 64,
+        gpu_samples=[{"compute_processes": ["synthetic-fixture-only"]}],
+    )
+    assert result["auditor_schema"] == "task159_p2r_e1_postrun_audit_v1"
+    assert result["status"] == "SUCCESS"
+    assert result["execution_state"] == "FULL_SUCCESS"
+    assert result["rollout_count"] == 16 and result["turn_count"] == 32
+    assert result["actor_turn_position_contract"]["pass"] is True
+    assert result["optimizer_event_contract"]["pass"] is True
+    assert result["formal_evaluation"] is False
+
+    for fault in ("missing_turn", "hash_mismatch", "missing_optimizer", "critic_count"):
+        case = _write_p2re1_auditor_fixture(tmp_path / fault, fault=fault)
+        rejected = audit_run(
+            run_root=case["run_root"], config=case["config"], returncode=0,
+            timed_out=False, config_sha256="b" * 64,
+            gpu_samples=[{"compute_processes": ["synthetic-fixture-only"]}],
+        )
+        assert rejected["status"] == "FAILED", fault
+        assert rejected["execution_state"] != "FULL_SUCCESS", fault
+
+    rollout_only = _write_p2re1_auditor_fixture(tmp_path / "rollout-only", fault="update_failed")
+    result = audit_run(
+        run_root=rollout_only["run_root"], config=rollout_only["config"], returncode=1,
+        timed_out=False, config_sha256="b" * 64, gpu_samples=[],
+    )
+    assert result["execution_state"] == "ROLLOUTS_PRODUCED_UPDATE_FAILED"
+
+    no_signal = _write_p2re1_auditor_fixture(tmp_path / "no-signal", fault="credit_no_signal")
+    result = audit_run(
+        run_root=no_signal["run_root"], config=no_signal["config"], returncode=1,
+        timed_out=False, config_sha256="b" * 64, gpu_samples=[],
+    )
+    assert result["execution_state"] == "CREDIT_PATH_RAN_NO_EFFECTIVE_SIGNAL"
+
+    postrun_incomplete = _write_p2re1_auditor_fixture(tmp_path / "postrun-incomplete", fault="no_artifact")
+    result = audit_run(
+        run_root=postrun_incomplete["run_root"], config=postrun_incomplete["config"], returncode=0,
+        timed_out=False, config_sha256="b" * 64,
+        gpu_samples=[{"compute_processes": ["synthetic-fixture-only"]}],
+    )
+    assert result["execution_state"] == "OPTIMIZER_UPDATED_POSTRUN_INCOMPLETE"
+
+
 def test_runtime_directory_must_be_private_and_owned(tmp_path: Path):
     from terminal_rlsd.task159_smoke import audit_private_runtime_directory
 
