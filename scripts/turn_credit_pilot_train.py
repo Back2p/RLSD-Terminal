@@ -47,6 +47,28 @@ def _task86_run_runtime(task86_config: Mapping[str, Any] | None) -> Mapping[str,
     return runtime if isinstance(runtime, Mapping) else None
 
 
+def _task86_mesh_dp_size(actor_group: Any, *, label: str) -> int:
+    """Return the pinned mesh's actual data-parallel size, not its cardinality."""
+    actor_infos = getattr(actor_group, "actor_infos", None)
+    if not actor_infos:
+        raise RuntimeError(f"Task86 {label} group has no pinned mesh identity")
+    sizes: list[int] = []
+    for info in actor_infos:
+        raw_size = getattr(getattr(info, "rank", None), "dp_size", None)
+        if isinstance(raw_size, bool):
+            raise RuntimeError(f"Task86 {label} group has an invalid data-parallel size")
+        try:
+            size = int(raw_size)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(f"Task86 {label} group has an invalid data-parallel size") from exc
+        if size < 1 or str(raw_size) != str(size):
+            raise RuntimeError(f"Task86 {label} group has an invalid data-parallel size")
+        sizes.append(size)
+    if len(set(sizes)) != 1:
+        raise RuntimeError(f"Task86 {label} group has inconsistent data-parallel mesh sizes")
+    return sizes[0]
+
+
 def _task86_git_subprocess_env(
     task86_config: Mapping[str, Any], *, base_env: Mapping[str, str] | None = None
 ) -> dict[str, str]:
@@ -837,13 +859,7 @@ class TurnCreditTrainerMixin:
 
         if actor_group is None:
             raise RuntimeError("Task86 turn scoring requires the configured SkyRL actor group")
-        actor_infos = getattr(actor_group, "actor_infos", None)
-        if not actor_infos:
-            raise RuntimeError("Task86 score group does not expose its pinned mesh dispatch identities")
-        dp_sizes = {int(info.rank.dp_size) for info in actor_infos}
-        if len(dp_sizes) != 1:
-            raise RuntimeError("Task86 score group has inconsistent data-parallel mesh sizes")
-        dp_size = next(iter(dp_sizes))
+        dp_size = _task86_mesh_dp_size(actor_group, label="score")
         if int(turn_batch.batch_size) % dp_size:
             raise ValueError("Task86 turn score batch was not padded for pinned MeshDispatch")
         if colocated:
@@ -876,12 +892,7 @@ class TurnCreditTrainerMixin:
         if len(episodes) != training_input.batch_size:
             raise ValueError("Task86 TurnRecord rows do not match the Episode-level GRPO batch")
         policy_group = self.policy_model
-        policy_infos = getattr(policy_group, "actor_infos", None)
-        if not policy_infos:
-            raise RuntimeError("Task86 policy score group has no pinned mesh identity")
-        policy_dp = len({int(info.rank.dp_size) for info in policy_infos})
-        if policy_dp < 1:
-            raise RuntimeError("Task86 policy score group has an invalid data-parallel size")
+        policy_dp = _task86_mesh_dp_size(policy_group, label="policy score")
         turn_batch, packed = self._task86_turn_forward_batch(
             episodes,
             pad_token_id=self.tokenizer.pad_token_id,
@@ -903,10 +914,7 @@ class TurnCreditTrainerMixin:
             if self.ref_model is None:
                 raise RuntimeError("Task86 KL contract requires the frozen SkyRL reference model")
             reference_group = self.ref_model
-            reference_infos = getattr(reference_group, "actor_infos", None)
-            if not reference_infos:
-                raise RuntimeError("Task86 reference score group has no pinned mesh identity")
-            reference_dp = len({int(info.rank.dp_size) for info in reference_infos})
+            reference_dp = _task86_mesh_dp_size(reference_group, label="reference score")
             reference_batch, reference_packed = self._task86_turn_forward_batch(
                 episodes,
                 pad_token_id=self.tokenizer.pad_token_id,

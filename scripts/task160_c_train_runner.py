@@ -379,7 +379,12 @@ def _find_conflicting_training_processes(
             continue
         if any(
             token in command_line
-            for token in ("turn_credit_pilot_train.py", "task86_grpo_runner.py", "task160_c_train_runner.py --run-once")
+            for token in (
+                "turn_credit_pilot_train.py",
+                "task86_grpo_runner.py",
+                "task160_c_train_runner.py --run-once",
+                "task161_c_train_runner.py --run-once",
+            )
         ):
             conflicts.append(command_line)
     return conflicts
@@ -699,9 +704,16 @@ def _monitor_child(proc: subprocess.Popen, log_path: Path, *, timeout_seconds: i
     return returncode, timed_out, {"root_free_bytes_at_close": shutil.disk_usage("/").free, "log_path": str(log_path)}
 
 
-def _audit_outputs(config: Mapping[str, Any], *, expected_commit: str, returncode: int, timed_out: bool) -> dict[str, Any]:
+def _audit_outputs(
+    config: Mapping[str, Any],
+    *,
+    expected_commit: str,
+    returncode: int,
+    timed_out: bool,
+    run_id: str = TASK160_RUN_ID,
+    result_schema: str = "TASK160_C_TRAINING_RESULT_V1",
+) -> dict[str, Any]:
     run_budget = config["task86"]["training_budget"]
-    run_root = RUN_ROOT
     evidence_root = Path(config["trainer"]["terminal_rlsd"]["evidence_dir"])
     step_root = evidence_root / "optimizer_step_events"
     gates = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(step_root.glob("rank_*_update_*_gate.json"))] if step_root.is_dir() else []
@@ -711,7 +723,7 @@ def _audit_outputs(config: Mapping[str, Any], *, expected_commit: str, returncod
     gate_complete = len(gates) == 20 and len(gate_index) == 20
     if gate_complete:
         gate_complete = all(
-            item.get("run_id") == TASK160_RUN_ID
+            item.get("run_id") == run_id
             and item.get("execution_commit") == expected_commit
             and item.get("status") == "UPDATE_SIGNAL_PASS"
             and item.get("durable_before_next_update") is True
@@ -721,7 +733,7 @@ def _audit_outputs(config: Mapping[str, Any], *, expected_commit: str, returncod
     rank_summary_pass = len(summaries) == 4 and sorted(item.get("rank") for item in summaries) == list(range(4))
     if rank_summary_pass:
         rank_summary_pass = all(
-            item.get("run_id") == TASK160_RUN_ID
+            item.get("run_id") == run_id
             and item.get("execution_commit") == expected_commit
             and item.get("expected_updates") == 5
             and item.get("attempts") == item.get("completed") == 5
@@ -739,7 +751,7 @@ def _audit_outputs(config: Mapping[str, Any], *, expected_commit: str, returncod
             for update in range(1, 6)
             for status in ("STARTED", "COMPLETED")
         ) and all(
-            item.get("run_id") == TASK160_RUN_ID and item.get("execution_commit") == expected_commit
+            item.get("run_id") == run_id and item.get("execution_commit") == expected_commit
             for item in events
         )
 
@@ -847,9 +859,9 @@ def _audit_outputs(config: Mapping[str, Any], *, expected_commit: str, returncod
         "fifth_update_hf_export_complete": export_pass,
     }
     return {
-        "schema": "TASK160_C_TRAINING_RESULT_V1",
+        "schema": result_schema,
         "status": "SUCCESS" if all(checks.values()) else "FAILED",
-        "run_id": TASK160_RUN_ID,
+        "run_id": run_id,
         "execution_commit": expected_commit,
         "returncode": returncode,
         "timed_out": timed_out,

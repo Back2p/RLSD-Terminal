@@ -94,10 +94,16 @@ def materialize(expected_commit: str) -> dict[str, Any]:
     if sha256_bytes(base_raw) != EXPECTED_BASE_CONFIG_SHA256:
         raise RuntimeError("Task160 frozen five-update C config identity mismatch")
 
-    for path in (TASK161_RUN_ROOT, TASK161_CLAIM, TASK161_STARTED, TASK161_CONSUMED,
+    for path in (TASK161_CLAIM, TASK161_STARTED, TASK161_CONSUMED,
                  TASK161_ARTIFACT_ROOT / "TASK161_C_ONE_SHOT_CONSUMED.json"):
         if path.exists() or path.is_symlink():
             raise FileExistsError(f"Task161 path already exists; refusing reuse: {path}")
+    if TASK161_RUN_ROOT.exists():
+        if TASK161_RUN_ROOT.is_symlink() or not TASK161_RUN_ROOT.is_dir():
+            raise RuntimeError("Task161 run root is not a real directory")
+        unexpected = [item.name for item in TASK161_RUN_ROOT.iterdir() if item.name != "runtime"]
+        if unexpected:
+            raise FileExistsError(f"Task161 run root contains unexpected pre-existing entries: {unexpected}")
     commit_short = expected_commit[:8]
     config_path = TASK161_ARTIFACT_ROOT / f"TASK161_C_HIERARCHICAL_SEED17_RESOLVED_{commit_short}.json"
     manifest_path = TASK161_ARTIFACT_ROOT / f"TASK161_C_CONFIG_MANIFEST_{commit_short}.json"
@@ -175,6 +181,10 @@ def materialize(expected_commit: str) -> dict[str, Any]:
     bindings["task161_config_materializer"] = {
         "path": str(PROJECT_ROOT / "scripts/task161_c_prepare.py"),
         "sha256": sha256_file(PROJECT_ROOT / "scripts/task161_c_prepare.py"),
+    }
+    bindings["task161_runner"] = {
+        "path": str(PROJECT_ROOT / "scripts/task161_c_train_runner.py"),
+        "sha256": sha256_file(PROJECT_ROOT / "scripts/task161_c_train_runner.py"),
     }
     for name, binding in bindings.items():
         path = Path(binding["path"]).resolve(strict=True)

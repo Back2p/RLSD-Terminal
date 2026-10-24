@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from terminal_rlsd.task86_turnwise import (
@@ -17,6 +19,7 @@ from terminal_rlsd.task86_turnwise import (
     validate_turn_score_binding,
 )
 from terminal_rlsd.task86_turnwise import make_turn_record
+from scripts.turn_credit_pilot_train import _task86_mesh_dp_size
 
 
 class TinyTokenizer:
@@ -176,6 +179,44 @@ def test_packing_maps_each_turn_to_its_exact_action_span_and_preserves_episode_g
     assert sum(packed["loss_mask"][-1]) == 0
     assert packed["position_spans"][-1]["valid_turn"] is False
     assert packed["turn_identity_map"][-1]["valid_turn"] is False
+
+
+def test_actual_dp_size_drives_padding_and_padding_rows_are_not_training_targets():
+    # Eight actor workers can all report a DP world size of four. Counting
+    # distinct values would incorrectly dispatch with multiple=1.
+    group = SimpleNamespace(
+        actor_infos=[SimpleNamespace(rank=SimpleNamespace(dp_size=4)) for _ in range(8)]
+    )
+    dp_size = _task86_mesh_dp_size(group, label="policy score")
+    assert dp_size == 4
+
+    episodes = [
+        _episode("ep-1", [_turn("ep-1", 0, [1, 2], [31]), _turn("ep-1", 1, [1, 2, 3], [32])]),
+        _episode("ep-2", [_turn("ep-2", 0, [4, 5], [41])]),
+        _episode("ep-3", [_turn("ep-3", 0, [6, 7], [51]), _turn("ep-3", 1, [6, 7, 8], [52])]),
+    ]
+    packed = pack_turnwise_examples(episodes, pad_token_id=0, dispatch_multiple=dp_size)
+
+    assert packed["valid_turn_count"] == 5
+    assert packed["padding_row_count"] == 3
+    assert len(packed["sequences"]) == 8
+    assert packed["episode_turn_ranges"] == [(0, 2), (2, 3), (3, 5)]
+    assert packed["episode_indices"] == [0, 0, 1, 2, 2, -1, -1, -1]
+    assert packed["turn_indices"] == [0, 1, 0, 0, 1, -1, -1, -1]
+    assert all(sum(mask) > 0 for mask in packed["loss_mask"][:5])
+    assert all(sum(mask) == 0 for mask in packed["loss_mask"][5:])
+    assert all(span["valid_turn"] is False for span in packed["position_spans"][5:])
+
+
+def test_mesh_dp_size_rejects_inconsistent_rank_metadata():
+    group = SimpleNamespace(
+        actor_infos=[
+            SimpleNamespace(rank=SimpleNamespace(dp_size=4)),
+            SimpleNamespace(rank=SimpleNamespace(dp_size=2)),
+        ]
+    )
+    with pytest.raises(RuntimeError, match="inconsistent data-parallel"):
+        _task86_mesh_dp_size(group, label="policy score")
 
 
 def test_packer_rejects_action_mask_that_includes_non_action_template_positions():

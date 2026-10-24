@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""Preflight and run the independent, one-shot Task161 C-group identity."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import pwd
+import socket
+import subprocess
+import sys
+import time
+from typing import Any, Mapping
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from terminal_rlsd.task160_training import (  # noqa: E402
+    TASK117_MODEL_PATH,
+    TASK117_MODEL_TREE_SHA256,
+    TASK160_BUDGET_SCHEMA,
+    TASK161_RUN_ID,
+    TASK86_SCHEDULE_SHA256,
+    validate_task160_c_training_contract,
+)
+from scripts import task160_c_train_runner as shared  # noqa: E402
+
+
+EXPECTED_HOST = shared.EXPECTED_HOST
+EXPECTED_PYTHON = shared.EXPECTED_PYTHON
+TASK161_ROOT = Path("/mnt/data/ywj/task161_c_hindsight_rlsd_seed17_20261024")
+RUN_ROOT = TASK161_ROOT / "run"
+ARTIFACT_ROOT = TASK161_ROOT / "artifacts"
+AUTH_PATH = RUN_ROOT / "TASK161_GPU_AUTHORIZATION.json"
+CLAIM_PATH = RUN_ROOT / "TASK161_C_CLAIM.json"
+STARTED_PATH = RUN_ROOT / "RUN_STARTED.json"
+CONSUMED_PATH = RUN_ROOT / "TASK161_C_ONE_SHOT_CONSUMED.json"
+RESULT_PATH = RUN_ROOT / "TASK161_C_TRAINING_RESULT.json"
+TRAINING_DEADLINE_UNIX = shared.TRAINING_DEADLINE_UNIX
+
+
+def _sha256_file(path: Path) -> str:
+    return shared.sha256_file(path)
+
+
+def _write_exclusive(path: Path, payload: Mapping[str, Any]) -> None:
+    shared._write_json_exclusive(path, payload)
+
+
+def _prepare_task161_runtime_dirs(config: Mapping[str, Any]) -> list[str]:
+    runtime = config["task86"]["training_runtime"]
+    paths = [
+        RUN_ROOT,
+        Path(runtime["run_root"]),
+        Path(runtime["ipc_parent"]),
+        Path(runtime["tmp_parent"]),
+    ]
+    for path in paths:
+        if path.exists() and (path.is_symlink() or not path.is_dir()):
+            raise RuntimeError(f"Task161 runtime path is not a real directory: {path}")
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(path, 0o700)
+        info = path.stat(follow_symlinks=False)
+        if info.st_uid != os.getuid() or info.st_mode & 0o777 != 0o700:
+            raise RuntimeError(f"Task161 runtime directory is not privately owned: {path}")
+    runtime_root = Path(runtime["run_root"])
+    for relative in (
+        "home", "tmp", "cache", "cache/huggingface", "cache/huggingface/hub",
+        "cache/huggingface/transformers", "cache/torch", "cache/cuda",
+        "cache/torch_extensions", "cache/triton", "cache/vllm", "cache/apptainer",
+        "cache/apptainer_tmp",
+    ):
+        target = runtime_root / relative
+        target.mkdir(mode=0o700, parents=True, exist_ok=True)
+        os.chmod(target, 0o700)
+    return [str(path) for path in paths]
+
+
+def _assert_task161_unconsumed() -> None:
+    for path in (AUTH_PATH, CLAIM_PATH, STARTED_PATH, CONSUMED_PATH, RESULT_PATH):
+        if path.exists() or path.is_symlink():
+            raise FileExistsError(f"Task161 one-shot identity already exists; refusing reuse: {path}")
+    if RUN_ROOT.exists() and (RUN_ROOT.is_symlink() or not RUN_ROOT.is_dir()):
+        raise RuntimeError("Task161 run root is not a real directory")
+
+
+def _validate_manifest(config: Mapping[str, Any], manifest: Mapping[str, Any], *, config_sha: str,
+                       expected_commit: str) -> None:
+    task86 = config.get("task86")
+    if not isinstance(task86, Mapping):
+        raise RuntimeError("Task161 config has no task86 identity")
+    if manifest.get("schema") != "TASK161_C_CONFIG_MANIFEST_V1":
+        raise RuntimeError("Task161 manifest schema mismatch")
+    if manifest.get("status") != "PREPARED_PENDING_SEPARATE_GPU_EXECUTION_RELEASE":
+        raise RuntimeError("Task161 manifest is not in the frozen prepared state")
+    expected = {
+        "run_id": TASK161_RUN_ID,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": config_sha,
+        "model_tree_sha256": TASK117_MODEL_TREE_SHA256,
+        "task86_schedule_sha256": TASK86_SCHEDULE_SHA256,
+        "expected_updates": 5,
+        "max_rollouts": 80,
+        "planned_run_root": str(RUN_ROOT),
+        "planned_claim_path": str(CLAIM_PATH),
+        "planned_run_started_path": str(STARTED_PATH),
+        "planned_one_shot_marker_path": str(CONSUMED_PATH),
+        "claim_created": False,
+        "run_started": False,
+        "one_shot_consumed": False,
+        "gpu_started": False,
+    }
+    for key, value in expected.items():
+        if manifest.get(key) != value:
+            raise RuntimeError(f"Task161 manifest mismatch at {key}")
+    if manifest.get("task86_train_parquet_sha256") != task86.get("training_parquet_sha256"):
+        raise RuntimeError("Task161 manifest TRAIN10 identity mismatch")
+
+
+def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str,
+              persist: bool = True) -> dict[str, Any]:
+    if socket.gethostname() != EXPECTED_HOST or sys.version.split()[0] != EXPECTED_PYTHON:
+        raise RuntimeError("Task161 requires the authorized server and Python 3.12.14")
+    config_raw = config_path.read_bytes()
+    config_sha = hashlib.sha256(config_raw).hexdigest()
+    config = json.loads(config_raw)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if Path(manifest.get("resolved_config_path", "")).resolve(strict=False) != config_path.resolve(strict=False):
+        raise RuntimeError("Task161 manifest resolved-config path mismatch")
+    _validate_manifest(config, manifest, config_sha=config_sha, expected_commit=expected_commit)
+    task86 = config["task86"]
+    runtime = task86.get("training_runtime", {})
+    budget = task86.get("training_budget", {})
+    if task86.get("execution_commit") != expected_commit:
+        raise RuntimeError("Task161 resolved-config execution commit mismatch")
+    if budget.get("run_id") != TASK161_RUN_ID or runtime.get("run_id") != TASK161_RUN_ID:
+        raise RuntimeError("Task161 resolved-config run identity mismatch")
+    if budget.get("schema") != TASK160_BUDGET_SCHEMA:
+        raise RuntimeError("Task161 five-update budget schema mismatch")
+    if Path(runtime.get("run_root", "")).resolve(strict=False) != (RUN_ROOT / "runtime").resolve(strict=False):
+        raise RuntimeError("Task161 resolved-config runtime root escapes its independent run root")
+    if runtime.get("ipc_parent") != "/mnt/data/ywj/t161ci" or runtime.get("tmp_parent") != "/mnt/data/ywj/t161tm":
+        raise RuntimeError("Task161 must use its frozen independent short IPC and temporary roots")
+    if runtime.get("ray_temp_dir") != "/mnt/data/ywj/t161ci/ray":
+        raise RuntimeError("Task161 Ray temporary path differs from its frozen short IPC root")
+    _assert_task161_unconsumed()
+
+    source_files = shared._validate_source_bindings(config, expected_commit)
+    input_identity = shared._check_task86_inputs(config, expected_run_id=TASK161_RUN_ID)
+    model_identity = shared._validate_task117(config)
+    if Path(task86["model_path"]).resolve(strict=True) != Path(TASK117_MODEL_PATH):
+        raise RuntimeError("Task161 model path differs from the frozen Task117 initialization")
+    import pyarrow.parquet as pq
+
+    contract = validate_task160_c_training_contract(
+        config,
+        pq.read_table(task86["training_parquet"], columns=["extra_info"]).to_pylist(),
+        expected_run_id=TASK161_RUN_ID,
+    )
+    runtime_dirs = _prepare_task161_runtime_dirs(config)
+    resources = shared._resource_snapshot()
+    startup = shared._run_trainer_startup_check(config_path, config)
+    now = int(time.time())
+    if now >= TRAINING_DEADLINE_UNIX:
+        raise RuntimeError("the current weekly exclusive GPU authorization window has expired")
+
+    result: dict[str, Any] = {
+        "schema": "TASK161_C_PRECLAIM_RESULT_V1",
+        "status": "PRECLAIM_PASS",
+        "run_id": TASK161_RUN_ID,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": config_sha,
+        "model_identity": model_identity,
+        "input_identity": input_identity,
+        "task161_contract": contract,
+        "source_file_sha256_verified": source_files,
+        "runtime_private_directories": runtime_dirs,
+        "trainer_startup_check": startup,
+        "resource_snapshot": resources,
+        "authorization_window_deadline_unix": TRAINING_DEADLINE_UNIX,
+        "claim_created": False,
+        "run_started": False,
+        "one_shot_consumed": False,
+        "ray_initialized": False,
+        "cuda_initialized": False,
+        "model_loaded": False,
+    }
+    if persist:
+        ARTIFACT_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target = ARTIFACT_ROOT / f"TASK161_PRECLAIM_{time.time_ns()}_{os.getpid()}.json"
+        _write_exclusive(target, result)
+        result["preclaim_record_path"] = str(target)
+    return result
+
+
+def _validate_authorization(path: Path, *, config_sha: str, expected_commit: str) -> dict[str, Any]:
+    raw = path.read_bytes()
+    info = path.stat(follow_symlinks=False)
+    if path.is_symlink() or not path.is_file() or info.st_uid != os.getuid() or info.st_mode & 0o777 != 0o600:
+        raise RuntimeError("Task161 authorization must be a current-user-owned regular 0600 file")
+    record = json.loads(raw)
+    expected = {
+        "schema": "TASK161_C_GPU_AUTHORIZATION_V1",
+        "status": "APPROVED_FOR_ONE_FIVE_UPDATE_C_RUN",
+        "run_id": TASK161_RUN_ID,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": config_sha,
+        "model_tree_sha256": TASK117_MODEL_TREE_SHA256,
+        "task86_schedule_sha256": TASK86_SCHEDULE_SHA256,
+        "gpu_indices": list(range(8)),
+        "full_machine_exclusive_8x4090": True,
+        "max_optimizer_updates": 5,
+        "max_rollouts": 80,
+        "scope": "single Task161-C five-update Hindsight+RLSD run; no A/B training",
+        "execution_os_user": pwd.getpwuid(os.getuid()).pw_name,
+        "execution_uid": os.getuid(),
+    }
+    for key, value in expected.items():
+        if record.get(key) != value:
+            raise RuntimeError(f"Task161 GPU authorization mismatch at {key}")
+    for key in ("authorization_id", "authorized_by", "authorization_source", "resource_basis", "signature"):
+        if not isinstance(record.get(key), str) or not record[key].strip():
+            raise RuntimeError(f"Task161 GPU authorization is missing {key}")
+    approved_at, expires_at = record.get("approved_at_unix"), record.get("expires_at_unix")
+    if type(approved_at) is not int or type(expires_at) is not int:
+        raise RuntimeError("Task161 authorization timestamps must be integer Unix seconds")
+    now = int(time.time())
+    if approved_at > now or not now < expires_at <= TRAINING_DEADLINE_UNIX:
+        raise RuntimeError("Task161 authorization is not currently valid or exceeds the weekly window")
+    return record
+
+
+def _run_once(*, config_path: Path, manifest_path: Path, expected_commit: str,
+              authorization_path: Path) -> dict[str, Any]:
+    config_sha = _sha256_file(config_path)
+    authorization = _validate_authorization(
+        authorization_path, config_sha=config_sha, expected_commit=expected_commit
+    )
+    preclaim = preflight(
+        config_path=config_path, manifest_path=manifest_path,
+        expected_commit=expected_commit, persist=True,
+    )
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    _assert_task161_unconsumed()
+    _write_exclusive(AUTH_PATH, authorization)
+    consumed_at = int(time.time())
+    _write_exclusive(CONSUMED_PATH, {
+        "schema": "TASK161_C_ONE_SHOT_CONSUMED_V1",
+        "status": "CONSUMED",
+        "run_id": TASK161_RUN_ID,
+        "consumed_at_unix": consumed_at,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": config_sha,
+        "reason": "Task161 five-update C-group training execution has begun",
+        "retry": False,
+        "resume": False,
+    })
+    _write_exclusive(CLAIM_PATH, {
+        "schema": "TASK161_C_TRAINING_CLAIM_V1",
+        "status": "CLAIM_CONSUMED",
+        "run_id": TASK161_RUN_ID,
+        "created_at_unix": consumed_at,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": config_sha,
+        "retry": False,
+        "resume": False,
+    })
+    _write_exclusive(STARTED_PATH, {
+        "schema": "TASK161_C_RUN_STARTED_V1",
+        "status": "RUN_STARTED",
+        "run_id": TASK161_RUN_ID,
+        "started_at_unix": consumed_at,
+        "execution_commit": expected_commit,
+        "resolved_config_sha256": config_sha,
+        "authorization_sha256": _sha256_file(AUTH_PATH),
+        "resource_snapshot": preclaim["resource_snapshot"],
+        "one_shot_consumed": True,
+    })
+
+    runtime = config["task86"]["training_runtime"]
+    roots = [str(Path(value).resolve(strict=True)) for value in config["task86"]["pythonpath_roots"]]
+    from terminal_rlsd.task159_smoke import build_task86_smoke_worker_env
+
+    env = build_task86_smoke_worker_env(
+        base_env=os.environ,
+        pythonpath_roots=roots,
+        helper_root=runtime["apptainer_helper_root"],
+        ipc_parent=runtime["ipc_parent"],
+        tmp_parent=runtime["tmp_parent"],
+        run_root=runtime["run_root"],
+        gpu_ids=runtime["gpu_ids"],
+    )
+    env["CUDA_VISIBLE_DEVICES"] = ",".join(str(value) for value in runtime["gpu_ids"])
+    env["PYTHONPATH"] = os.pathsep.join(roots)
+    cwd = Path(roots[2]).resolve(strict=True)
+    trainer = PROJECT_ROOT / "scripts/turn_credit_pilot_train.py"
+    log_path = RUN_ROOT / "trainer.log"
+    timed_out = False
+    close_resource: dict[str, Any] = {"log_path": str(log_path)}
+    returncode = -1
+    try:
+        with log_path.open("x", encoding="utf-8") as log:
+            proc = subprocess.Popen(
+                [sys.executable, str(trainer), "--resolved-config", str(config_path.resolve(strict=True))],
+                cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                start_new_session=True, text=True,
+            )
+            remaining = min(
+                int(runtime["max_runtime_seconds"]),
+                max(1, authorization["expires_at_unix"] - int(time.time())),
+            )
+            returncode, timed_out, close_resource = shared._monitor_child(
+                proc, log_path, timeout_seconds=remaining
+            )
+            log.flush()
+            os.fsync(log.fileno())
+        result = shared._audit_outputs(
+            config, expected_commit=expected_commit, returncode=returncode,
+            timed_out=timed_out, run_id=TASK161_RUN_ID,
+            result_schema="TASK161_C_TRAINING_RESULT_V1",
+        )
+    except Exception as exc:
+        result = {
+            "schema": "TASK161_C_TRAINING_RESULT_V1",
+            "status": "FAILED",
+            "run_id": TASK161_RUN_ID,
+            "execution_commit": expected_commit,
+            "returncode": returncode,
+            "timed_out": timed_out,
+            "audit_error": f"{type(exc).__name__}: {exc}",
+            "dev40": "NOT_RUN_AFTER_TRAINING_OR_AUDIT_FAILURE",
+        }
+    result["resource_close"] = close_resource
+    result["preclaim_record_path"] = preclaim.get("preclaim_record_path")
+    result["one_shot_consumed"] = True
+    result["run_started"] = True
+    try:
+        result["resource_snapshot_after_run"] = shared._resource_snapshot(require_warning_line=False)
+        result["post_run_resource_gate"] = "PASS"
+    except Exception as exc:
+        result["resource_snapshot_after_run"] = None
+        result["post_run_resource_gate"] = "FAIL"
+        result["post_run_resource_error"] = f"{type(exc).__name__}: {exc}"
+        result["status"] = "FAILED"
+    _write_exclusive(RESULT_PATH, result)
+    result["result_path"] = str(RESULT_PATH)
+    if result["status"] != "SUCCESS":
+        raise RuntimeError(f"Task161 run did not satisfy its frozen contract; see {RESULT_PATH}")
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--preflight-only", action="store_true")
+    group.add_argument("--run-once", action="store_true")
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--expected-commit", required=True)
+    parser.add_argument("--authorization-record", type=Path)
+    args = parser.parse_args()
+    if args.preflight_only:
+        result = preflight(
+            config_path=args.config, manifest_path=args.manifest,
+            expected_commit=args.expected_commit, persist=True,
+        )
+    else:
+        if args.authorization_record is None:
+            parser.error("--run-once requires a separately approved --authorization-record")
+        result = _run_once(
+            config_path=args.config, manifest_path=args.manifest,
+            expected_commit=args.expected_commit,
+            authorization_path=args.authorization_record,
+        )
+    print(json.dumps(result, sort_keys=True, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
