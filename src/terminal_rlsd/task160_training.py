@@ -27,8 +27,9 @@ def validate_task160_c_training_contract(
     trainer = config.get("trainer")
     generator = config.get("generator")
     data = config.get("data")
-    if not all(isinstance(value, Mapping) for value in (task86, trainer, generator, data)):
-        raise ValueError("Task160 config requires task86/trainer/generator/data mappings")
+    turn_credit = config.get("turn_credit")
+    if not all(isinstance(value, Mapping) for value in (task86, trainer, generator, data, turn_credit)):
+        raise ValueError("Task160 config requires task86/trainer/generator/data/turn_credit mappings")
 
     budget = task86.get("training_budget")
     runtime = task86.get("training_runtime")
@@ -134,7 +135,11 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 rollout multiplicity or Task86 turn horizon changed")
     if trainer.get("turn_credit", {}).get("condition") != "hierarchical":
         raise ValueError("Task160 must use the frozen C-group Hindsight condition")
-    if trainer.get("turn_credit", {}).get("critic_max_trajectory_requests") != 80:
+    if (
+        turn_credit.get("condition") != "hierarchical"
+        or turn_credit.get("critic_max_trajectory_requests") != 80
+        or budget.get("max_critic_trajectory_requests") != 80
+    ):
         raise ValueError("Task160 Critic request ceiling must be 80 trajectories")
     if trainer.get("terminal_rlsd", {}).get("enabled") is not True:
         raise ValueError("Task160 must enable the production RLSD Actor path")

@@ -337,7 +337,7 @@ def _find_conflicting_training_processes(process_listing: str, *, current_pid: i
         except ValueError:
             continue
         command_line = fields[1]
-        if process_pid == os.getpid():
+        if process_pid == current_pid:
             continue
         if any(
             token in command_line

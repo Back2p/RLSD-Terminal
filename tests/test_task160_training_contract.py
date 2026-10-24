@@ -80,8 +80,13 @@ def _fixture():
             "ckpt_interval": 1,
             "eval_before_train": False,
             "eval_interval": -1,
-            "turn_credit": {"condition": "hierarchical", "critic_max_trajectory_requests": 80},
-            "terminal_rlsd": {"enabled": True, "oracle_required": True},
+            "turn_credit": {"condition": "hierarchical"},
+            "terminal_rlsd": {
+                "enabled": True,
+                "oracle_required": True,
+                "lambda": 0.5,
+                "reweight_clip_range": 0.2,
+            },
             "policy": {"model": {"path": TASK117_MODEL_PATH}},
             "algorithm": {"loss_reduction": "token_mean"},
             "resume_mode": "none",
@@ -89,6 +94,10 @@ def _fixture():
             "hf_save_interval": 5,
         },
         "generator": {"n_samples_per_prompt": 4, "max_turns": 8},
+        "turn_credit": {
+            "condition": "hierarchical",
+            "critic_max_trajectory_requests": 80,
+        },
         "data": {
             "train_data": ["/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet"],
             "val_data": [],
