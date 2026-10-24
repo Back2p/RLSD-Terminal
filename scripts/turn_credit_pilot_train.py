@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import copy
 import hashlib
+import importlib
 import json
 import importlib.util
 import math
@@ -2459,8 +2460,6 @@ def _install_task86_rebuilt_model_template_override(
         raise RuntimeError("cannot load frozen Task86 template override helper")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-
-    import importlib
 
     utils = importlib.import_module("skyrl_train.generators.utils")
     generator = importlib.import_module("skyrl_train.generators.skyrl_gym_generator")
