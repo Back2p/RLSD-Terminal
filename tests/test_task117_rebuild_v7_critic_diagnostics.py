@@ -91,13 +91,19 @@ def test_non_string_inference_response_is_not_coerced_into_valid_json():
     assert parsed["records"] is None
 
 
+@pytest.mark.parametrize("turn_count", range(1, 9))
+def test_v8_output_budget_gives_each_trajectory_the_full_configured_cap(turn_count):
+    assert _critic_output_token_budget(turn_count, 1024) == 1024
+    assert _critic_output_token_budget(turn_count, 256) == 256
+
+
 @pytest.mark.parametrize(
-    ("turn_count", "expected"),
-    [(1, 32), (2, 64), (3, 96), (4, 128), (5, 160), (6, 192), (7, 224), (8, 256)],
+    ("turn_count", "configured_max_tokens"),
+    [(0, 1024), (-1, 1024), (1, 0), (1, -1)],
 )
-def test_v7_output_budget_covers_all_eight_configured_turns(turn_count, expected):
-    assert _critic_output_token_budget(turn_count, 256) == expected
-    assert _critic_output_token_budget(turn_count, 128) == min(expected, 128)
+def test_critic_output_budget_rejects_non_positive_inputs(turn_count, configured_max_tokens):
+    with pytest.raises(ValueError):
+        _critic_output_token_budget(turn_count, configured_max_tokens)
 
 
 def test_production_response_recorder_persists_raw_output_before_fallback(tmp_path):

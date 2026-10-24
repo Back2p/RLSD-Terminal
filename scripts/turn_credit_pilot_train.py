@@ -102,13 +102,19 @@ def _record_critic_response(
 
 
 def _critic_output_token_budget(turn_count: int, configured_max_tokens: int) -> int:
-    """Keep the frozen 32-token/turn budget, bounded by the configured cap."""
+    """Apply the configured per-trajectory ceiling without a turn-count heuristic.
+
+    The Critic emits one structured JSON record per turn.  A fixed token budget
+    per turn can truncate otherwise valid JSON (especially for one-turn rows),
+    so the configured ceiling is available to every trajectory.  The model
+    may still stop earlier; the ceiling is not a request to fill the budget.
+    """
 
     if type(turn_count) is not int or turn_count < 1:
         raise ValueError("Critic turn_count must be a positive integer")
     if type(configured_max_tokens) is not int or configured_max_tokens < 1:
         raise ValueError("Critic output-token ceiling must be a positive integer")
-    return max(32, min(configured_max_tokens, turn_count * 32))
+    return configured_max_tokens
 
 
 def _task86_run_budget(task86_config: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
