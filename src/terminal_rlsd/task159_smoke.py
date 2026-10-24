@@ -329,10 +329,12 @@ def validate_single_update_budget(
     }.get(expected_run_id)
     if expected_schema is None:
         raise ValueError("smoke run identity is not registered in the frozen Task159 smoke contract")
-    if not isinstance(budget, Mapping) or budget.get("schema") != expected_schema:
+    if not isinstance(budget, Mapping):
         raise ValueError("resolved config is not the matching versioned Task159 smoke config")
     if budget.get("run_id") != expected_run_id:
         raise ValueError("smoke run identity differs from the selected frozen profile")
+    if budget.get("schema") != expected_schema:
+        raise ValueError("resolved config is not the matching versioned Task159 smoke config")
     if task86.get("turn_representation_schema") != "task86_sampled_turn_v1":
         raise ValueError("Task86 smoke must use the frozen sampled-turn representation")
     runtime = task86.get("smoke_runtime")
