@@ -47,6 +47,45 @@ def _task86_run_runtime(task86_config: Mapping[str, Any] | None) -> Mapping[str,
     return runtime if isinstance(runtime, Mapping) else None
 
 
+def _task86_git_subprocess_env(
+    task86_config: Mapping[str, Any], *, base_env: Mapping[str, str] | None = None
+) -> dict[str, str]:
+    """Return a private Git environment without the Apptainer helper libraries.
+
+    The helper's ``utils/lib`` is required by Apptainer processes, but must not
+    shadow the system libraries used by the host Git executable.  This only
+    changes the child environment; the Trainer/worker environment is preserved.
+    """
+
+    env = dict(os.environ if base_env is None else base_env)
+    runtime = _task86_run_runtime(task86_config)
+    if runtime is None:
+        return env
+    helper_root = Path(str(runtime["apptainer_helper_root"])).resolve(strict=False)
+    helper_lib = (helper_root / "utils/lib").resolve(strict=False)
+
+    def normalized_path(value: str) -> Path | None:
+        if not value:
+            return None
+        try:
+            return Path(value).resolve(strict=False)
+        except (OSError, RuntimeError):
+            return None
+
+    ld_entries = env.get("LD_LIBRARY_PATH")
+    if ld_entries is not None:
+        kept = [
+            entry
+            for entry in ld_entries.split(os.pathsep)
+            if normalized_path(entry) != helper_lib
+        ]
+        if kept:
+            env["LD_LIBRARY_PATH"] = os.pathsep.join(kept)
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
 def _task86_expected_rollouts_in_update(task86_config: Mapping[str, Any]) -> int:
     budget = _task86_run_budget(task86_config)
     if budget is None:
@@ -2143,13 +2182,14 @@ def _configure_task86_process(task86_cfg: Mapping[str, Any]) -> dict[str, str]:
     expected_commit = str(task86_cfg["execution_commit"])
     if len(expected_commit) != 40 or any(ch not in "0123456789abcdef" for ch in expected_commit):
         raise ValueError("Task159 execution_commit must be a full lowercase Git SHA")
+    git_env = _task86_git_subprocess_env(task86_cfg)
     actual_commit = subprocess.check_output(
-        ["git", "-C", str(project_root), "rev-parse", "HEAD"], text=True
+        ["git", "-C", str(project_root), "rev-parse", "HEAD"], text=True, env=git_env
     ).strip()
     if actual_commit != expected_commit:
         raise RuntimeError(f"Task159 checkout identity mismatch: {actual_commit} != {expected_commit}")
     dirty = subprocess.check_output(
-        ["git", "-C", str(project_root), "status", "--porcelain"], text=True
+        ["git", "-C", str(project_root), "status", "--porcelain"], text=True, env=git_env
     ).strip()
     if dirty:
         raise RuntimeError("Task159 runner requires a clean, frozen execution checkout")
@@ -2322,6 +2362,7 @@ def _load_cli_config(args, *, omega_conf=None):
 def _trainer_startup_check(cfg, *, config_path: Path, omega_conf) -> dict[str, Any]:
     """Import and validate production startup dependencies without training."""
     task86_cfg = cfg.get("task86")
+    task86_process_configured = False
     if task86_cfg is not None:
         task86_plain = omega_conf.to_container(task86_cfg, resolve=True)
         expected_pythonpath = os.pathsep.join(
@@ -2332,6 +2373,14 @@ def _trainer_startup_check(cfg, *, config_path: Path, omega_conf) -> dict[str, A
         expected_cwd = Path(task86_plain["pythonpath_roots"][2]).resolve(strict=True)
         if Path.cwd().resolve(strict=True) != expected_cwd:
             raise RuntimeError("startup-check cwd differs from the production Trainer cwd")
+
+        # Follow the same Task86 production setup used by main() before its
+        # first Ray import.  This includes the exact Git identity check under a
+        # child-only environment with the Apptainer helper library removed.
+        worker_env = _configure_task86_process(task86_plain)
+        if worker_env.get("PYTHONPATH") != expected_pythonpath:
+            raise RuntimeError("startup-check production process setup changed the frozen PYTHONPATH")
+        task86_process_configured = True
 
     # Match the real Trainer's pre-Ray imports and validation, then import the
     # Task86 registration/capture and Trainer class path without starting Ray.
@@ -2376,6 +2425,8 @@ def _trainer_startup_check(cfg, *, config_path: Path, omega_conf) -> dict[str, A
         "python_executable": os.path.abspath(sys.executable),
         "cwd": str(Path.cwd().resolve(strict=True)),
         "hydra_required_for_resolved_config": False,
+        "task86_production_process_configured": task86_process_configured,
+        "git_child_ld_library_path_excludes_apptainer_helper": task86_process_configured,
         "ray_initialized": ray_initialized,
         "cuda_initialized": cuda_initialized,
         "model_loaded": False,
