@@ -385,7 +385,9 @@ def _find_conflicting_training_processes(
     return conflicts
 
 
-def _check_task86_inputs(config: Mapping[str, Any]) -> dict[str, Any]:
+def _check_task86_inputs(
+    config: Mapping[str, Any], *, expected_run_id: str = TASK160_RUN_ID
+) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
     task86 = config["task86"]
@@ -396,7 +398,9 @@ def _check_task86_inputs(config: Mapping[str, Any]) -> dict[str, Any]:
     if sha256_file(schedule_path) != TASK86_SCHEDULE_SHA256:
         raise RuntimeError("Task86 frozen schedule manifest SHA mismatch")
     rows = pq.read_table(parquet_path, columns=["extra_info"]).to_pylist()
-    contract = validate_task160_c_training_contract(config, rows)
+    contract = validate_task160_c_training_contract(
+        config, rows, expected_run_id=expected_run_id
+    )
 
     def tree_digest(root: Path) -> str:
         digest = hashlib.sha256()
