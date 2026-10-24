@@ -7,6 +7,7 @@ import pytest
 from terminal_rlsd.task160_training import (
     TASK160_BUDGET_SCHEMA,
     TASK160_RUN_ID,
+    TASK161_RUN_ID,
     TASK117_MODEL_CONFIG_SHA256,
     TASK117_MODEL_PATH,
     TASK117_MODEL_TREE_SHA256,
@@ -123,6 +124,22 @@ def test_task160_five_update_training_contract_passes():
     assert result["status"] == "PASS"
     assert result["updates"] == 5
     assert result["rollouts"] == 80
+
+
+def test_task161_uses_independent_run_id_with_frozen_five_update_contract():
+    config, rows = _fixture()
+    config["task86"]["training_budget"]["run_id"] = TASK161_RUN_ID
+    config["task86"]["training_runtime"]["run_id"] = TASK161_RUN_ID
+
+    result = validate_task160_c_training_contract(config, rows, expected_run_id=TASK161_RUN_ID)
+
+    assert result["status"] == "PASS"
+    assert result["schema"] == "TASK161_C_TRAINING_CONTRACT_CHECK_V1"
+    assert result["run_id"] == TASK161_RUN_ID
+
+    config["task86"]["training_runtime"]["run_id"] = TASK160_RUN_ID
+    with pytest.raises(ValueError, match="run identity mismatch"):
+        validate_task160_c_training_contract(config, rows, expected_run_id=TASK161_RUN_ID)
 
 
 @pytest.mark.parametrize(

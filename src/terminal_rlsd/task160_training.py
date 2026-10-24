@@ -10,6 +10,7 @@ from typing import Any
 
 
 TASK160_RUN_ID = "task160-c-hindsight-rlsd-seed17-five-updates"
+TASK161_RUN_ID = "task161-c-hindsight-rlsd-seed17-five-updates"
 TASK160_BUDGET_SCHEMA = "task160_c_training_budget_v1"
 TASK86_TURN_SCHEMA = "task86_sampled_turn_v1"
 TASK117_MODEL_PATH = "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE"
@@ -20,7 +21,10 @@ TASK86_SCHEDULE_SHA256 = "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763
 
 
 def validate_task160_c_training_contract(
-    config: Mapping[str, Any], task_rows: Sequence[Mapping[str, Any]]
+    config: Mapping[str, Any],
+    task_rows: Sequence[Mapping[str, Any]],
+    *,
+    expected_run_id: str = TASK160_RUN_ID,
 ) -> dict[str, Any]:
     """Validate the frozen five-update C run without loading a model or CUDA."""
     task86 = config.get("task86")
@@ -39,8 +43,10 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 must not reuse the consumed one-update smoke contract")
     if budget.get("schema") != TASK160_BUDGET_SCHEMA:
         raise ValueError("Task160 training budget schema mismatch")
-    if budget.get("run_id") != TASK160_RUN_ID or runtime.get("run_id") != TASK160_RUN_ID:
-        raise ValueError("Task160 run identity mismatch")
+    if expected_run_id not in {TASK160_RUN_ID, TASK161_RUN_ID}:
+        raise ValueError("unsupported frozen Task86 C-group run identity")
+    if budget.get("run_id") != expected_run_id or runtime.get("run_id") != expected_run_id:
+        raise ValueError("Task86 C-group run identity mismatch")
 
     expected_values = {
         "expected_updates": 5,
@@ -170,9 +176,13 @@ def validate_task160_c_training_contract(
         raise ValueError("Task160 runtime timeout is missing")
 
     return {
-        "schema": "TASK160_C_TRAINING_CONTRACT_CHECK_V1",
+        "schema": (
+            "TASK160_C_TRAINING_CONTRACT_CHECK_V1"
+            if expected_run_id == TASK160_RUN_ID
+            else "TASK161_C_TRAINING_CONTRACT_CHECK_V1"
+        ),
         "status": "PASS",
-        "run_id": TASK160_RUN_ID,
+        "run_id": expected_run_id,
         "updates": 5,
         "train_rows": len(task_rows),
         "rollouts": 80,

@@ -2447,10 +2447,18 @@ def _validate_task160_resolved_config(cfg, *, omega_conf) -> dict[str, Any] | No
     rows = pq.read_table(
         str(task86_plain["training_parquet"]), columns=["extra_info"]
     ).to_pylist()
-    from terminal_rlsd.task160_training import validate_task160_c_training_contract
+    from terminal_rlsd.task160_training import (
+        TASK160_RUN_ID,
+        TASK161_RUN_ID,
+        validate_task160_c_training_contract,
+    )
+
+    run_id = budget.get("run_id")
+    if run_id not in {TASK160_RUN_ID, TASK161_RUN_ID}:
+        raise ValueError("bounded Task86 config has an unknown frozen run identity")
 
     return validate_task160_c_training_contract(
-        omega_conf.to_container(cfg, resolve=True), rows
+        omega_conf.to_container(cfg, resolve=True), rows, expected_run_id=str(run_id)
     )
 
 
