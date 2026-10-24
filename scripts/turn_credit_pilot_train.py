@@ -23,6 +23,7 @@ from functools import partial
 from pathlib import Path
 import subprocess
 import sys
+import time
 from typing import Any, Mapping, Sequence
 from uuid import uuid4
 
@@ -282,6 +283,30 @@ def _ids(value: Any) -> list[int]:
 
 def _finite(value: float) -> bool:
     return math.isfinite(float(value))
+
+
+def _task86_teacher_forward(
+    model: Any,
+    sequences: Any,
+    num_actions: int,
+    *,
+    attention_mask: Any,
+    temperature: float,
+) -> tuple[Any, float]:
+    """Run the production no-grad Teacher forward and measure its duration."""
+
+    import torch
+
+    started = time.perf_counter()
+    with torch.no_grad():
+        scores = model(
+            sequences,
+            num_actions,
+            attention_mask=attention_mask,
+            temperature=temperature,
+            return_output=False,
+        )
+    return scores, time.perf_counter() - started
 
 
 def _task159_run_guarded_training_step(worker, step_fn, *args, **kwargs):
@@ -2147,16 +2172,13 @@ def build_experiment_classes():
                             teacher_attention_mask = torch.tensor(
                                 teacher_packed["attention_mask"], dtype=torch.long, device=device
                             )
-                            teacher_start = time.perf_counter()
-                            with torch.no_grad():
-                                teacher_log_probs = self.model(
-                                    teacher_sequences,
-                                    num_actions,
-                                    attention_mask=teacher_attention_mask,
-                                    temperature=self.cfg.generator.sampling_params.temperature,
-                                    return_output=False,
-                                )
-                            teacher_forward_time = time.perf_counter() - teacher_start
+                            teacher_log_probs, teacher_forward_time = _task86_teacher_forward(
+                                self.model,
+                                teacher_sequences,
+                                num_actions,
+                                attention_mask=teacher_attention_mask,
+                                temperature=self.cfg.generator.sampling_params.temperature,
+                            )
 
                     reference_log_probs = None
                     use_kl_loss = bool(self.cfg.trainer.algorithm.use_kl_loss)
