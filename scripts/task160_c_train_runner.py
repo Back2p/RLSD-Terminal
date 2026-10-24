@@ -230,7 +230,7 @@ def materialize(*, base_config_path: Path, expected_commit: str) -> dict[str, An
 
     config_path = ARTIFACT_ROOT / f"TASK160_C_HIERARCHICAL_SEED17_RESOLVED_{expected_commit[:8]}.json"
     manifest_path = ARTIFACT_ROOT / f"TASK160_C_CONFIG_MANIFEST_{expected_commit[:8]}.json"
-    _require(not RUN_ROOT.exists() and not RUN_ROOT.is_symlink(), "refusing to reuse a Task160 run root")
+    _assert_no_consumed_state()
     _require(not config_path.exists() and not config_path.is_symlink(), "refusing to overwrite Task160 config")
     config_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     config_raw = (json.dumps(config, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
