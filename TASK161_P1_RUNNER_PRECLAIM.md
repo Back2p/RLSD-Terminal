@@ -25,7 +25,7 @@
 - DP padding 回归：8 个 worker identity 报告实际 DP size 4 时，以 4 补齐；5 个有效 Turn 补为 8 行，3 行 padding 的有效训练 loss mask 全零。
 - 预检时 GPU 为 8×RTX 4090，显存占用均为 0 MiB、无 compute process；末次只读快照仍为 0 MiB、0% utilization。可用 RAM 528,323,002,368 B，根盘余量 50,822,545,408 B（高于 44 GiB 警戒线），`/mnt/data` 余量 701,706,649,600 B，`/dev/shm` 余量 270,392,209,408 B。
 - Task161 run-root 下的授权、Claim、`RUN_STARTED`、消费标记及结果文件均不存在。仅生成了独立的配置、manifest、unsigned 授权草稿和 preflight 回执。
-- Task160 的已消费身份未被 Task161 Runner 引用或写入；Task161 的路径、marker、manifest 和后验收均使用独立命名空间。Task160 历史状态未作修改。
+- Task161 Runner 复用 Task160 的纯验证/资源辅助函数，但 Claim、授权、`RUN_STARTED`、消费标记和结果路径全部指向 Task161；它没有读取或写入 Task160 Claim/one-shot 文件。Task160 历史状态未作修改。
 
 ## 唯一 `--run-once` 命令（仅供后续单独放行后使用）
 
