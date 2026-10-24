@@ -21,6 +21,7 @@ import platform
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -30,6 +31,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from terminal_rlsd.task159_smoke import (
+    P2R_E1_SMOKE_RUN_ID,
+    P2R_E1_SMOKE_SCHEMA,
     SMOKE_RUN_ID,
     TASK86_FIRST_UPDATE_TASK_IDS,
     build_task86_smoke_worker_env,
@@ -51,6 +54,13 @@ EXPECTED_RUN_ROOT = Path("/mnt/data/ywj/task159_p2_c_smoke_20261024/canary-001")
 EXPECTED_IPC_PARENT = Path("/mnt/data/ywj/t159p2c24/i")
 EXPECTED_TMP_PARENT = Path("/mnt/data/ywj/t159p2c24/m")
 EXPECTED_SHORT_PATH_ROOT = Path("/mnt/data/ywj/t159p2c24")
+P2R_E1_RUN_ROOT = Path("/mnt/data/ywj/task159_p2re1_c_smoke_20261024/canary-001")
+P2R_E1_IPC_PARENT = Path("/tmp/t159e1c/i")
+P2R_E1_TMP_PARENT = Path("/tmp/t159e1c/m")
+P2R_E1_SHORT_PATH_ROOT = Path("/tmp/t159e1c")
+P2R_E1_AUTHORIZATION_PATH = Path(
+    "/mnt/data/ywj/task159_p2re1_c_smoke_20261024/TASK159_P2R_E1_GPU_SMOKE_AUTHORIZATION.json"
+)
 EXPECTED_HELPER_ROOT = Path("/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64")
 EXPECTED_APPTAINER_VERSION = "apptainer version 1.5.3-3.el8"
 MIN_ROOT_FREE_BYTES = 40 * 1024**3
@@ -59,6 +69,165 @@ MIN_RAM_AVAILABLE_BYTES = 64 * 1024**3
 MIN_SHM_FREE_BYTES = 32 * 1024**3
 MIN_GPU_FREE_MIB = 20_000
 MAX_RUNTIME_SECONDS = 8 * 60 * 60
+
+
+def _runtime_profile(config: Mapping[str, Any], manifest: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Resolve one explicitly registered, immutable smoke namespace."""
+    task86 = config.get("task86")
+    if not isinstance(task86, Mapping):
+        raise RuntimeError("smoke config is missing Task86 identity")
+    budget = task86.get("smoke_budget")
+    runtime = task86.get("smoke_runtime")
+    if not isinstance(budget, Mapping) or not isinstance(runtime, Mapping):
+        raise RuntimeError("smoke config is missing its budget/runtime identity")
+    run_id = budget.get("run_id")
+    if run_id == SMOKE_RUN_ID:
+        profile = {
+            "namespace": "TASK159_P2",
+            "run_id": SMOKE_RUN_ID,
+            "schema": "task159_p2_c_hierarchical_update1_v1",
+            "manifest_status": "PRECLAIM_ARTIFACTS_MATERIALIZED_CPU_ONLY_NO_MODEL_LOAD",
+            "config_sha_field": "resolved_config_sha256",
+            "subset_field": "subset",
+            "source_config_sha": lambda item: item.get("source_p1_c_config_sha256"),
+            "run_root": EXPECTED_RUN_ROOT,
+            "ipc_parent": EXPECTED_IPC_PARENT,
+            "tmp_parent": EXPECTED_TMP_PARENT,
+            "short_path_root": EXPECTED_SHORT_PATH_ROOT,
+            "consumption_name": "TASK159_P2_ONE_SHOT_CONSUMED.json",
+            "claim_name": "TASK159_P2_C_SMOKE_CLAIM.json",
+            "run_started_schema": "TASK159_P2_RUN_STARTED_V1",
+            "consumption_schema": "TASK159_P2_ONE_SHOT_CONSUMED_V1",
+            "claim_schema": "TASK159_P2_C_SMOKE_CLAIM_V1",
+            "preflight_schema": "TASK159_P2_C_SMOKE_PRECLAIM_V1",
+            "result_schema": "TASK159_P2_C_SMOKE_RESULT_V1",
+            "result_name": "TASK159_P2_GPU_SMOKE_RESULT.json",
+        }
+    elif run_id == P2R_E1_SMOKE_RUN_ID:
+        profile = {
+            "namespace": "TASK159_P2R_E1",
+            "run_id": P2R_E1_SMOKE_RUN_ID,
+            "schema": P2R_E1_SMOKE_SCHEMA,
+            "manifest_status": "CONFIGS_MATERIALIZED_CPU_ONLY_NO_MODEL_LOAD_NO_RUN_ROOT",
+            "config_sha_field": "c_smoke_config_sha256",
+            "subset_field": "smoke_subset",
+            "source_config_sha": lambda item: item.get("source_p1_config_sha256", {}).get("hierarchical"),
+            "run_root": P2R_E1_RUN_ROOT,
+            "ipc_parent": P2R_E1_IPC_PARENT,
+            "tmp_parent": P2R_E1_TMP_PARENT,
+            "short_path_root": P2R_E1_SHORT_PATH_ROOT,
+            "consumption_name": "TASK159_P2R_E1_ONE_SHOT_CONSUMED.json",
+            "claim_name": "TASK159_P2R_E1_C_SMOKE_CLAIM.json",
+            "run_started_schema": "TASK159_P2R_E1_RUN_STARTED_V1",
+            "consumption_schema": "TASK159_P2R_E1_ONE_SHOT_CONSUMED_V1",
+            "claim_schema": "TASK159_P2R_E1_C_SMOKE_CLAIM_V1",
+            "preflight_schema": "TASK159_P2R_E1_C_SMOKE_PRECLAIM_V1",
+            "result_schema": "TASK159_P2R_E1_C_SMOKE_RESULT_V1",
+            "result_name": "TASK159_P2R_E1_C_SMOKE_RESULT.json",
+        }
+    else:
+        raise RuntimeError("smoke run ID is not registered in the frozen Task159 runner profiles")
+
+    if budget.get("schema") != profile["schema"] or runtime.get("run_id") != profile["run_id"]:
+        raise RuntimeError("smoke run ID, budget schema, and runtime identity do not match one registered profile")
+    expected_paths = {
+        "run_root": profile["run_root"],
+        "ipc_parent": profile["ipc_parent"],
+        "tmp_parent": profile["tmp_parent"],
+        "ray_temp_dir": profile["ipc_parent"] / "ray",
+    }
+    if profile["namespace"] == "TASK159_P2R_E1":
+        expected_paths.update(
+            {
+                "claim_path": profile["run_root"] / profile["claim_name"],
+                "consumption_marker": profile["run_root"] / profile["consumption_name"],
+                "run_started_path": profile["run_root"] / "RUN_STARTED.json",
+                "result_path": profile["run_root"] / profile["result_name"],
+            }
+        )
+    for name, expected in expected_paths.items():
+        if Path(str(runtime.get(name, ""))) != expected:
+            raise RuntimeError(f"{profile['namespace']} runtime path mismatch: {name}")
+    if manifest is not None and manifest.get("status") != profile["manifest_status"]:
+        raise RuntimeError(f"{profile['namespace']} preclaim manifest has an unexpected status")
+    return profile
+
+
+def _validate_p2re1_gpu_authorization(
+    path: Path,
+    *,
+    config: Mapping[str, Any],
+    config_sha256: str,
+    execution_commit: str,
+) -> dict[str, Any]:
+    """Require a separate, scoped approval artifact before consuming the E1 run."""
+    if path != P2R_E1_AUTHORIZATION_PATH:
+        raise RuntimeError("Task159-P2R-E1 authorization must use its frozen approval-record path")
+    if path.is_symlink() or not path.is_file():
+        raise RuntimeError("Task159-P2R-E1 authorization must be a regular non-symlink file")
+    file_stat = path.stat(follow_symlinks=False)
+    if (
+        not stat.S_ISREG(file_stat.st_mode)
+        or file_stat.st_uid != os.getuid()
+        or (file_stat.st_mode & 0o022) != 0
+    ):
+        raise RuntimeError("Task159-P2R-E1 authorization file must be user-owned and not group/world writable")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    expected = {
+        "schema": "TASK159_P2R_E1_GPU_SMOKE_AUTHORIZATION_V1",
+        "status": "APPROVED_FOR_SINGLE_UPDATE_C_SMOKE",
+        "run_id": P2R_E1_SMOKE_RUN_ID,
+        "execution_commit": execution_commit,
+        "resolved_config_sha256": config_sha256,
+        "model_tree_sha256": EXPECTED_MODEL_TREE_SHA256,
+        "task86_schedule_sha256": EXPECTED_TASK86_SCHEDULE_SHA256,
+        "gpu_indices": list(range(8)),
+        "full_machine_exclusive_8x4090": True,
+        "max_optimizer_updates": 1,
+        "max_rollouts": 16,
+        "scope": "single Task159-P2R-E1 C-group update smoke only",
+    }
+    required_keys = set(expected) | {
+        "authorization_id",
+        "authorized_by",
+        "approved_at_unix",
+        "expires_at_unix",
+    }
+    if (
+        not isinstance(record, dict)
+        or set(record) != required_keys
+        or any(record.get(key) != value for key, value in expected.items())
+    ):
+        raise RuntimeError("Task159-P2R-E1 authorization record is missing or mismatched for this exact run")
+    authorization_id = record.get("authorization_id")
+    authorized_by = record.get("authorized_by")
+    approved_at = record.get("approved_at_unix")
+    expires_at = record.get("expires_at_unix")
+    if (
+        not isinstance(authorization_id, str)
+        or not authorization_id.strip()
+        or not isinstance(authorized_by, str)
+        or not authorized_by.strip()
+        or type(approved_at) not in (int, float)
+        or type(expires_at) not in (int, float)
+        or not math.isfinite(float(approved_at))
+        or not math.isfinite(float(expires_at))
+        or float(approved_at) > time.time()
+        or float(expires_at) <= time.time()
+        or float(expires_at) <= float(approved_at)
+    ):
+        raise RuntimeError("Task159-P2R-E1 authorization record is incomplete, future-dated, or expired")
+    if config["task86"]["smoke_runtime"]["run_id"] != record["run_id"]:
+        raise RuntimeError("Task159-P2R-E1 authorization run identity differs from the resolved config")
+    return {
+        "authorization_id": authorization_id,
+        "authorized_by": authorized_by,
+        "full_machine_exclusive_8x4090": True,
+        "gpu_indices": list(range(8)),
+        "scope": "single Task159-P2R-E1 C-group update smoke only",
+        "approval_sha256": sha256_file(path),
+        "expires_at_unix": float(expires_at),
+    }
 
 
 def sha256_file(path: Path) -> str:
@@ -286,12 +455,14 @@ def _verify_runtime_import_origins(task86: Mapping[str, Any]) -> dict[str, Any]:
 def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_root: Path) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
+    profile = _runtime_profile(config, manifest)
     task86 = config["task86"]
     subset_path = Path(task86["training_parquet"]).resolve(strict=True)
     if sha256_file(subset_path) != task86["training_parquet_sha256"]:
-        raise RuntimeError("P2 update-one subset Parquet SHA mismatch")
-    if task86["training_parquet_sha256"] != manifest["subset"]["sha256"]:
-        raise RuntimeError("P2 subset Parquet differs from the preclaim manifest")
+        raise RuntimeError(f"{profile['namespace']} update-one subset Parquet SHA mismatch")
+    subset_manifest = manifest.get(profile["subset_field"])
+    if not isinstance(subset_manifest, Mapping) or task86["training_parquet_sha256"] != subset_manifest.get("sha256"):
+        raise RuntimeError(f"{profile['namespace']} subset Parquet differs from the preclaim manifest")
     source_path = Path(task86["schedule_manifest"]).resolve(strict=True)
     if sha256_file(source_path) != EXPECTED_TASK86_SCHEDULE_SHA256:
         raise RuntimeError("Task86 frozen schedule manifest SHA mismatch")
@@ -303,7 +474,9 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
     if task86.get("original_training_parquet_sha256") != EXPECTED_TASK86_PARQUET_SHA256:
         raise RuntimeError("P2 config is not bound to the original frozen Task86 TRAIN Parquet")
     subset_rows = pq.read_table(subset_path).to_pylist()
-    budget_audit = validate_single_update_budget(config, subset_rows)
+    budget_audit = validate_single_update_budget(
+        config, subset_rows, expected_run_id=profile["run_id"]
+    )
     if budget_audit["ordered_task_ids"] != list(TASK86_FIRST_UPDATE_TASK_IDS):
         raise RuntimeError("P2 update-one task order is not the frozen Task86 order")
     if config["data"]["train_data"] != [str(subset_path)] or config["data"]["val_data"] != []:
@@ -313,8 +486,8 @@ def _verify_inputs(config: dict[str, Any], manifest: dict[str, Any], project_roo
     critic_engine_count = config.get("turn_credit", {}).get("critic", {}).get("num_engines")
     if type(critic_engine_count) is not int or critic_engine_count != 1:
         raise RuntimeError("raw-token client adapter requires exactly one frozen Critic inference engine")
-    if config["task86"].get("source_config_sha256") != manifest["source_p1_c_config_sha256"]:
-        raise RuntimeError("P2 config does not record the accepted P1 C configuration identity")
+    if config["task86"].get("source_config_sha256") != profile["source_config_sha"](manifest):
+        raise RuntimeError(f"{profile['namespace']} config does not record its frozen P1 C configuration identity")
     if config["task86"].get("model_identity", {}).get("tree_sha256") != EXPECTED_MODEL_TREE_SHA256:
         raise RuntimeError("Task117 M2_POSTHOC_CANDIDATE identity mismatch in resolved config")
 
@@ -500,13 +673,12 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
     manifest_path = manifest_path.resolve(strict=True)
     config = json.loads(config_path.read_text(encoding="utf-8"))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("status") != "PRECLAIM_ARTIFACTS_MATERIALIZED_CPU_ONLY_NO_MODEL_LOAD":
-        raise RuntimeError("preclaim artifact manifest status is not the frozen CPU-only status")
+    profile = _runtime_profile(config, manifest)
     config_sha = sha256_file(config_path)
-    if config_sha != manifest.get("resolved_config_sha256"):
+    if config_sha != manifest.get(profile["config_sha_field"]):
         raise RuntimeError("resolved smoke config SHA differs from its artifact manifest")
-    if config["task86"]["smoke_budget"]["run_id"] != SMOKE_RUN_ID:
-        raise RuntimeError("Task159-P2 run ID differs from the frozen one-shot identity")
+    if config["task86"]["smoke_budget"]["run_id"] != profile["run_id"]:
+        raise RuntimeError(f"{profile['namespace']} run ID differs from its frozen one-shot identity")
     if config["task86"].get("execution_commit") != expected_commit:
         raise RuntimeError("resolved config execution_commit differs from the clean checkout")
     if config["task86"]["project_root"] != str(Path(__file__).resolve().parents[1]):
@@ -519,13 +691,13 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
     task86 = config["task86"]
     runtime = task86["smoke_runtime"]
     if (
-        Path(runtime["run_root"]) != EXPECTED_RUN_ROOT
-        or Path(runtime["ipc_parent"]) != EXPECTED_IPC_PARENT
-        or Path(runtime["tmp_parent"]) != EXPECTED_TMP_PARENT
+        Path(runtime["run_root"]) != profile["run_root"]
+        or Path(runtime["ipc_parent"]) != profile["ipc_parent"]
+        or Path(runtime["tmp_parent"]) != profile["tmp_parent"]
         or Path(runtime["apptainer_helper_root"]) != EXPECTED_HELPER_ROOT
         or list(runtime.get("gpu_ids", ())) != list(range(8))
     ):
-        raise RuntimeError("Task159-P2 runtime paths or 8x4090 allocation differ from the frozen smoke identity")
+        raise RuntimeError(f"{profile['namespace']} runtime paths or 8x4090 allocation differ from its frozen identity")
     paths = {
         "run_root": Path(runtime["run_root"]),
         "ipc_parent": Path(runtime["ipc_parent"]),
@@ -534,19 +706,23 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
     if runtime["ray_temp_dir"] != str(paths["ipc_parent"] / "ray"):
         raise RuntimeError("Ray temp path differs from the frozen short IPC root")
     ipc_audit = validate_short_ipc_plan(paths["ipc_parent"])
-    audit_private_runtime_directory(paths["run_root"].parent)
-    if EXPECTED_SHORT_PATH_ROOT.exists() or EXPECTED_SHORT_PATH_ROOT.is_symlink():
-        raise RuntimeError("Task159-P2 short-path namespace already exists; refusing reuse")
+    run_parent = paths["run_root"].parent
+    if run_parent.is_symlink():
+        raise RuntimeError(f"{profile['namespace']} run-root parent must not be a symlink")
+    if run_parent.exists():
+        audit_private_runtime_directory(run_parent)
+    if profile["short_path_root"].exists() or profile["short_path_root"].is_symlink():
+        raise RuntimeError(f"{profile['namespace']} short-path namespace already exists; refusing reuse")
     for label, path in paths.items():
         if path.exists() or path.is_symlink():
-            raise RuntimeError(f"Task159-P2 {label} already exists; refusing to reuse one-shot paths")
+            raise RuntimeError(f"{profile['namespace']} {label} already exists; refusing to reuse one-shot paths")
     for marker in (
-        paths["run_root"] / "TASK159_P2_C_SMOKE_CLAIM.json",
-        paths["run_root"] / "TASK159_P2_ONE_SHOT_CONSUMED.json",
-        paths["run_root"] / "RUN_STARTED.json",
+        Path(runtime.get("claim_path", paths["run_root"] / profile["claim_name"])),
+        Path(runtime.get("consumption_marker", paths["run_root"] / profile["consumption_name"])),
+        Path(runtime.get("run_started_path", paths["run_root"] / "RUN_STARTED.json")),
     ):
         if marker.exists() or marker.is_symlink():
-            raise RuntimeError("Task159-P2 one-shot marker already exists")
+            raise RuntimeError(f"{profile['namespace']} one-shot marker already exists")
 
     helper_input = Path(runtime["apptainer_helper_root"])
     if helper_input.is_symlink():
@@ -607,8 +783,9 @@ def preflight(*, config_path: Path, manifest_path: Path, expected_commit: str) -
     if token_capture.get("ray_initialized") is not False:
         raise RuntimeError("Task159-P2 preflight unexpectedly initialized Ray while installing token capture")
     result = {
-        "schema": "TASK159_P2_C_SMOKE_PRECLAIM_V1",
+        "schema": profile["preflight_schema"],
         "status": "PRECLAIM_PASS",
+        "run_id": profile["run_id"],
         "host": platform.node(),
         "execution_commit": expected_commit,
         "resolved_config_path": str(config_path),
@@ -945,15 +1122,45 @@ def _optimizer_step_event_audit(
     }
 
 
-def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> dict[str, Any]:
+def _run_once(
+    config_path: Path,
+    manifest_path: Path,
+    expected_commit: str,
+    authorization_path: Path | None = None,
+) -> dict[str, Any]:
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    profile = _runtime_profile(config)
+    config_sha = sha256_file(config_path)
+    if profile["namespace"] == "TASK159_P2R_E1":
+        if authorization_path is None:
+            raise RuntimeError("Task159-P2R-E1 requires a separate exact-scope GPU authorization record")
+        if authorization_path != P2R_E1_AUTHORIZATION_PATH or authorization_path.is_symlink():
+            raise RuntimeError("Task159-P2R-E1 authorization path must be its frozen nonsymlink file")
+        authorization = _validate_p2re1_gpu_authorization(
+            authorization_path.resolve(strict=True),
+            config=config,
+            config_sha256=config_sha,
+            execution_commit=expected_commit,
+        )
+    else:
+        if authorization_path is not None:
+            raise RuntimeError("legacy Task159-P2 does not accept a Task159-P2R-E1 authorization record")
+        authorization = {
+            "full_machine_exclusive_8x4090": True,
+            "evidence": "explicit user confirmation in current conversation",
+            "scope": "single Task159-P2 C-group update smoke only",
+        }
     # Run every live gate again at the irreversible boundary.
     gate = preflight(config_path=config_path, manifest_path=manifest_path, expected_commit=expected_commit)
-    config = json.loads(config_path.read_text(encoding="utf-8"))
     task86 = config["task86"]
     runtime = task86["smoke_runtime"]
     run_root = Path(runtime["run_root"])
     ipc_parent = Path(runtime["ipc_parent"])
     tmp_parent = Path(runtime["tmp_parent"])
+    consumption_path = Path(runtime.get("consumption_marker", run_root / profile["consumption_name"]))
+    claim_path = Path(runtime.get("claim_path", run_root / profile["claim_name"]))
+    run_started_path = Path(runtime.get("run_started_path", run_root / "RUN_STARTED.json"))
+    result_path = Path(runtime.get("result_path", run_root / profile["result_name"]))
     created_directories: list[Path] = []
     subdirs = (
         "metrics",
@@ -965,9 +1172,11 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
         "logs",
     )
     try:
-        _create_private_directory(EXPECTED_SHORT_PATH_ROOT, created_directories)
+        _create_private_directory(profile["short_path_root"], created_directories)
         _create_private_directory(ipc_parent, created_directories)
         _create_private_directory(tmp_parent, created_directories)
+        if not run_root.parent.exists():
+            _create_private_directory(run_root.parent, created_directories)
         _create_private_directory(run_root, created_directories)
         for relative in subdirs:
             _create_private_directory(run_root / relative, created_directories)
@@ -1009,7 +1218,7 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
 
     run_started_at = time.time()
     common = {
-        "run_id": SMOKE_RUN_ID,
+        "run_id": profile["run_id"],
         "execution_commit": expected_commit,
         "resolved_config_sha256": gate["resolved_config_sha256"],
         "preflight_result_sha256": hashlib.sha256(
@@ -1018,23 +1227,19 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
         "model_tree_sha256": EXPECTED_MODEL_TREE_SHA256,
         "task86_original_parquet_sha256": EXPECTED_TASK86_PARQUET_SHA256,
         "task86_schedule_sha256": EXPECTED_TASK86_SCHEDULE_SHA256,
-        "authorization": {
-            "full_machine_exclusive_8x4090": True,
-            "evidence": "explicit user confirmation in current conversation",
-            "scope": "single Task159-P2 C-group update smoke only",
-        },
+        "authorization": authorization,
         "created_at_unix": run_started_at,
     }
     # The consumption marker is the first durable claim-side effect. Any
     # failure after this point is a consumed one-shot and is never retried.
     _write_json_exclusive(
-        run_root / "TASK159_P2_ONE_SHOT_CONSUMED.json",
-        {"schema": "TASK159_P2_ONE_SHOT_CONSUMED_V1", "status": "CONSUMED_BEFORE_TRAINER_SPAWN", **common},
+        consumption_path,
+        {"schema": profile["consumption_schema"], "status": "CONSUMED_BEFORE_TRAINER_SPAWN", **common},
     )
-    _write_json_exclusive(run_root / "TASK159_P2_C_SMOKE_CLAIM.json", {"schema": "TASK159_P2_C_SMOKE_CLAIM_V1", **common})
+    _write_json_exclusive(claim_path, {"schema": profile["claim_schema"], **common})
     _write_json_exclusive(
-        run_root / "RUN_STARTED.json",
-        {"schema": "TASK159_P2_RUN_STARTED_V1", "status": "RUN_STARTED", **common},
+        run_started_path,
+        {"schema": profile["run_started_schema"], "status": "RUN_STARTED", **common},
     )
 
     started = time.monotonic()
@@ -1058,7 +1263,7 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
                 json.dumps(
                     {
                         "status": "TRAINER_STARTED",
-                        "run_id": SMOKE_RUN_ID,
+                        "run_id": profile["run_id"],
                         "pid": process.pid,
                         "execution_commit": expected_commit,
                         "gpu_count": len(runtime["gpu_ids"]),
@@ -1099,7 +1304,7 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
                         json.dumps(
                             {
                                 "status": "TRAINER_RUNNING",
-                                "run_id": SMOKE_RUN_ID,
+                                "run_id": profile["run_id"],
                                 "elapsed_seconds": int(now - started),
                             },
                             sort_keys=True,
@@ -1124,9 +1329,9 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
         )
     except Exception as exc:
         result = {
-            "schema": "TASK159_P2_C_SMOKE_RESULT_V1",
+            "schema": profile["result_schema"],
             "status": "FAILED",
-            "run_id": SMOKE_RUN_ID,
+            "run_id": profile["run_id"],
             "execution_commit": expected_commit,
             "audit_error": {"error_type": type(exc).__name__, "error": str(exc)},
             "one_shot_consumed": True,
@@ -1163,7 +1368,6 @@ def _run_once(config_path: Path, manifest_path: Path, expected_commit: str) -> d
     result["release_checks"] = release_checks
     if not all(release_checks.values()):
         result["status"] = "FAILED"
-    result_path = run_root / "TASK159_P2_GPU_SMOKE_RESULT.json"
     _write_json_exclusive(result_path, result)
     sums_path = run_root / "SHA256SUMS.txt"
     with sums_path.open("x", encoding="utf-8") as sums:
@@ -1186,6 +1390,8 @@ def audit_run(
     gpu_samples: list[dict[str, Any]],
 ) -> dict[str, Any]:
     task86 = config["task86"]
+    profile = _runtime_profile(config)
+    run_id = profile["run_id"]
     budget = task86["smoke_budget"]
     metrics = run_root / "metrics"
     provenance_path = Path(config["trainer"]["turn_credit"]["provenance_path"])
@@ -1197,7 +1403,7 @@ def audit_run(
                 record = json.loads(line)
                 diagnostics.append(record.get("diagnostics", {}))
                 provenance_rows.extend(record.get("trajectories", []))
-    expected_task_ids = list(TASK86_FIRST_UPDATE_TASK_IDS)
+    expected_task_ids = list(task86["ordered_task_ids_by_update"]["1"])
     rollout_task_ids = [str(row.get("task_id", "")) for row in provenance_rows]
     rollout_counts_by_task = {task_id: rollout_task_ids.count(task_id) for task_id in expected_task_ids}
     rewards = [float(row.get("terminal_reward", 0.0)) for row in provenance_rows]
@@ -1220,7 +1426,7 @@ def audit_run(
         critic_events = [json.loads(line) for line in critic_event_path.read_text(encoding="utf-8").splitlines() if line.strip()]
     critic_contract = _critic_event_contract(
         critic_events,
-        run_id=SMOKE_RUN_ID,
+        run_id=run_id,
         execution_commit=task86["execution_commit"],
         expected_trajectory_ids=[str(row.get("rollout_id", "")) for row in provenance_rows],
     )
@@ -1244,7 +1450,7 @@ def audit_run(
     turn_credit_contract = _turn_credit_audit(provenance_rows, diagnostics)
     rlsd_contract = _rlsd_rank_metric_audit(
         rank_summaries,
-        run_id=SMOKE_RUN_ID,
+        run_id=run_id,
         execution_commit=task86["execution_commit"],
     )
     gpu_use_observed = any(
@@ -1261,7 +1467,7 @@ def audit_run(
 
     optimizer_event_contract = _optimizer_step_event_audit(
         optimizer_events,
-        run_id=SMOKE_RUN_ID,
+        run_id=run_id,
         execution_commit=task86["execution_commit"],
     )
     checks = {
@@ -1299,7 +1505,7 @@ def audit_run(
         "four_policy_ranks_one_optimizer_step_each": len(rank_summaries) == 4
         and {int(item.get("rank", -1)) for item in rank_summaries} == set(range(4))
         and all(
-            item.get("run_id") == SMOKE_RUN_ID
+            item.get("run_id") == run_id
             and item.get("execution_commit") == task86["execution_commit"]
             and item.get("attempts") == item.get("completed") == item.get("policy_update_steps") == 1
             and item.get("training_microbatches") == budget["expected_gradient_accumulation_steps"]
@@ -1313,9 +1519,9 @@ def audit_run(
     }
     qualified = all(checks.values())
     return {
-        "schema": "TASK159_P2_C_SMOKE_RESULT_V1",
+        "schema": profile["result_schema"],
         "status": "SUCCESS" if qualified else "FAILED",
-        "run_id": SMOKE_RUN_ID,
+        "run_id": run_id,
         "execution_commit": task86["execution_commit"],
         "resolved_config_sha256": config_sha256,
         "model_identity": task86["model_identity"],
@@ -1377,6 +1583,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--expected-commit", required=True)
+    parser.add_argument("--authorization-record", type=Path)
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit):
         raise SystemExit("expected commit must be a full lowercase SHA")
@@ -1384,7 +1591,12 @@ def main() -> int:
         result = preflight(config_path=args.config, manifest_path=args.manifest, expected_commit=args.expected_commit)
         print(json.dumps(result, sort_keys=True, ensure_ascii=False, indent=2))
         return 0
-    result = _run_once(args.config, args.manifest, args.expected_commit)
+    result = _run_once(
+        args.config,
+        args.manifest,
+        args.expected_commit,
+        authorization_path=args.authorization_record,
+    )
     return 0 if result["status"] == "SUCCESS" else 1
 
 

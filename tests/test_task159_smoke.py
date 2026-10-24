@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import asyncio
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,11 @@ from turn_credit_pilot_train import (
     _task159_install_optimizer_step_guard,
     _task159_run_task86_turnwise_training_step,
 )
+
+
+def _task159_p2re1_config_dir() -> Path:
+    configured = os.environ.get("TASK159_P2RE1_CONFIG_DIR")
+    return Path(configured) if configured else Path(__file__).parents[1] / "configs/task159_p2re1_seed17"
 
 
 def _positive_rlsd_metrics(*, action_ratio=0.13, action_targets_only=None):
@@ -522,6 +528,86 @@ def test_runtime_directory_must_be_private_and_owned(tmp_path: Path):
     target.chmod(0o755)
     with pytest.raises(ValueError, match="mode 0700"):
         audit_private_runtime_directory(target)
+
+
+def test_p2re1_runtime_profile_binds_its_own_paths_and_artifact_names():
+    from scripts.task159_p2_smoke_runtime import _runtime_profile
+
+    root = _task159_p2re1_config_dir()
+    config = json.loads((root / "TASK159_P2R_E1_C_SMOKE_SEED17_UPDATE01_RESOLVED.json").read_text())
+    manifest = json.loads((root / "TASK159_P2R_E1_CONFIG_MANIFEST.json").read_text())
+    profile = _runtime_profile(config, manifest)
+    assert profile["namespace"] == "TASK159_P2R_E1"
+    assert profile["run_id"] == "task159-p2r-e1-c-smoke-seed17-update01"
+    assert profile["claim_name"] == "TASK159_P2R_E1_C_SMOKE_CLAIM.json"
+    assert profile["consumption_name"] == "TASK159_P2R_E1_ONE_SHOT_CONSUMED.json"
+    assert profile["result_name"] == "TASK159_P2R_E1_C_SMOKE_RESULT.json"
+    config["task86"]["smoke_runtime"]["claim_path"] = "/tmp/legacy-claim.json"
+    with pytest.raises(RuntimeError, match="claim_path"):
+        _runtime_profile(config, manifest)
+
+
+def test_p2re1_gpu_launch_requires_exact_unexpired_external_authorization(tmp_path, monkeypatch):
+    import time
+
+    from scripts import task159_p2_smoke_runtime as runtime
+    from terminal_rlsd.task159_smoke import P2R_E1_SMOKE_RUN_ID
+
+    config_root = _task159_p2re1_config_dir()
+    config = json.loads((config_root / "TASK159_P2R_E1_C_SMOKE_SEED17_UPDATE01_RESOLVED.json").read_text())
+    config_sha = runtime.sha256_file(
+        config_root / "TASK159_P2R_E1_C_SMOKE_SEED17_UPDATE01_RESOLVED.json"
+    )
+    execution_commit = config["task86"]["execution_commit"]
+    auth_path = tmp_path / "authorization.json"
+    monkeypatch.setattr(runtime, "P2R_E1_AUTHORIZATION_PATH", auth_path)
+    now = time.time()
+    record = {
+        "schema": "TASK159_P2R_E1_GPU_SMOKE_AUTHORIZATION_V1",
+        "status": "APPROVED_FOR_SINGLE_UPDATE_C_SMOKE",
+        "run_id": P2R_E1_SMOKE_RUN_ID,
+        "execution_commit": execution_commit,
+        "resolved_config_sha256": config_sha,
+        "model_tree_sha256": runtime.EXPECTED_MODEL_TREE_SHA256,
+        "task86_schedule_sha256": runtime.EXPECTED_TASK86_SCHEDULE_SHA256,
+        "gpu_indices": list(range(8)),
+        "full_machine_exclusive_8x4090": True,
+        "max_optimizer_updates": 1,
+        "max_rollouts": 16,
+        "scope": "single Task159-P2R-E1 C-group update smoke only",
+        "authorization_id": "authorization-20261024-01",
+        "authorized_by": "Supervisor",
+        "approved_at_unix": now - 1,
+        "expires_at_unix": now + 3600,
+    }
+    auth_path.write_text(json.dumps(record))
+    validated = runtime._validate_p2re1_gpu_authorization(
+        auth_path,
+        config=config,
+        config_sha256=config_sha,
+        execution_commit=execution_commit,
+    )
+    assert validated["authorization_id"] == record["authorization_id"]
+    assert len(validated["approval_sha256"]) == 64
+    record["resolved_config_sha256"] = "0" * 64
+    auth_path.write_text(json.dumps(record))
+    with pytest.raises(RuntimeError, match="missing or mismatched"):
+        runtime._validate_p2re1_gpu_authorization(
+            auth_path,
+            config=config,
+            config_sha256=config_sha,
+            execution_commit=execution_commit,
+        )
+
+    run_root = Path(config["task86"]["smoke_runtime"]["run_root"])
+    assert not run_root.exists()
+    with pytest.raises(RuntimeError, match="requires a separate exact-scope"):
+        runtime._run_once(
+            config_root / "TASK159_P2R_E1_C_SMOKE_SEED17_UPDATE01_RESOLVED.json",
+            config_root / "TASK159_P2R_E1_CONFIG_MANIFEST.json",
+            execution_commit,
+        )
+    assert not run_root.exists()
 
 
 def _smoke_config():
