@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import ast
+import copy
+import json
 import math
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -331,3 +336,312 @@ def test_entropy_action_mask_shape_mismatch_is_not_cropped_or_padded():
             action_mask=mask[:, :-1],
             entropy_fn=_entropy,
         )
+
+
+class _AttrMap(dict):
+    def __getattr__(self, name):
+        try:
+            return self[name]
+        except KeyError as exc:
+            raise AttributeError(name) from exc
+
+
+def _attr_map(value):
+    if isinstance(value, dict):
+        return _AttrMap({key: _attr_map(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return [_attr_map(item) for item in value]
+    return value
+
+
+class _ProductionWorkerBase:
+    """Minimal SkyRL base contract; production override remains unmodified."""
+
+    def ppo_train(self, train_data):
+        del train_data
+        return SimpleNamespace(
+            metadata={"train_status": {**self.last_status, "policy_update_steps": 1.0}}
+        )
+
+
+def _production_worker_harness_class():
+    """Compile the checked-in Worker methods into a CPU-only test subclass."""
+
+    source_path = Path(trainer_module.__file__)
+    source_tree = ast.parse(source_path.read_text(encoding="utf-8"))
+    production_node = next(
+        node
+        for node in ast.walk(source_tree)
+        if isinstance(node, ast.ClassDef) and node.name == "TurnCreditPolicyWorker"
+    )
+    required = {
+        "_task159_p2_budget",
+        "_task159_p2_optimizer_step_guard",
+        "training_step",
+        "_task86_turnwise_training_step",
+        "ppo_train",
+    }
+    methods = [
+        copy.deepcopy(node)
+        for node in production_node.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name in required
+    ]
+    assert {node.name for node in methods} == required
+    harness_node = ast.ClassDef(
+        name="CPUProductionWorkerHarness",
+        bases=[ast.Name(id="_ProductionWorkerBase", ctx=ast.Load())],
+        keywords=[],
+        body=methods,
+        decorator_list=[],
+    )
+    module = ast.fix_missing_locations(ast.Module(body=[harness_node], type_ignores=[]))
+    namespace = dict(vars(trainer_module))
+    namespace["_ProductionWorkerBase"] = _ProductionWorkerBase
+    exec(compile(module, str(source_path), "exec"), namespace)
+    return namespace["CPUProductionWorkerHarness"]
+
+
+class _ContextSensitiveSequenceParallelActor(torch.nn.Module):
+    """CPU stand-in for pinned local-logits/full-sequence-entropy outputs."""
+
+    def __init__(self, *, rank=1, sequence_parallel_size=2):
+        super().__init__()
+        self.scale = torch.nn.Parameter(torch.tensor(0.31))
+        self.rank = rank
+        self.sequence_parallel_size = sequence_parallel_size
+        self.grad_enabled_calls: list[bool] = []
+
+    def forward(
+        self,
+        sequences,
+        num_actions,
+        *,
+        attention_mask,
+        temperature,
+        return_output,
+        **kwargs,
+    ):
+        del attention_mask, kwargs
+        self.grad_enabled_calls.append(torch.is_grad_enabled())
+        batch, width = sequences.shape
+        vocab_size = 512
+        positions = torch.arange(width, dtype=torch.float32).view(1, -1, 1)
+        vocab = torch.linspace(-1.0, 1.0, vocab_size).view(1, 1, -1)
+        prompt_width = width - num_actions
+        prompt_context = sequences[:, :prompt_width].float().mean(dim=1).view(batch, 1, 1)
+        full_logits = (
+            torch.cos(positions * 0.021 + vocab * 0.37)
+            + self.scale * (positions * 0.001 + vocab * 0.11)
+            + prompt_context * vocab * 0.002
+        ) / float(temperature)
+        action_logits = full_logits[:, -num_actions - 1 : -1, :]
+        targets = sequences[:, -num_actions:]
+        scores = F.log_softmax(action_logits.float(), dim=-1).gather(
+            -1, targets.unsqueeze(-1)
+        ).squeeze(-1)
+        if not return_output:
+            return scores
+
+        local_width = (width + self.sequence_parallel_size - 1) // self.sequence_parallel_size
+        padded_width = local_width * self.sequence_parallel_size
+        if padded_width != width:
+            full_logits = torch.cat(
+                [full_logits, full_logits.new_zeros((batch, padded_width - width, vocab_size))],
+                dim=1,
+            )
+        left = self.rank * local_width
+        local_logits = full_logits[:, left : left + local_width, :]
+        full_logits_for_entropy = full_logits[:, :width, :]
+        return scores, {
+            "logits": local_logits,
+            "entropy": _entropy(full_logits_for_entropy, requires_grad=False),
+        }
+
+
+class _ProductionActorWrapper(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.actor = _ContextSensitiveSequenceParallelActor()
+        self.model = SimpleNamespace(config=SimpleNamespace(pad_token_id=0))
+
+    def forward(self, *args, **kwargs):
+        return self.actor(*args, **kwargs)
+
+
+class _CPUWorkerStrategy:
+    def __init__(self):
+        self.optimizer_calls = 0
+        self.backward_calls = 0
+
+    def backward(self, loss, model, optimizer):
+        del model, optimizer
+        self.backward_calls += 1
+        loss.backward()
+
+    def optimizer_step(self, optimizer, model, scheduler, *, name):
+        assert name == "actor"
+        self.optimizer_calls += 1
+        optimizer.step()
+        optimizer.zero_grad(set_to_none=True)
+        return torch.tensor(0.25)
+
+
+class _CPUExperience:
+    def __init__(self, episode):
+        self.metadata = {
+            "turn_representation_schema": "task86_sampled_turn_v1",
+            "turn_metadata": [episode],
+            "terminal_rlsd_missing_oracle_ratio": 0.0,
+        }
+        self.sequences = torch.zeros((1, 2), dtype=torch.long)
+        self.info = {}
+
+    def to_device(self, device):
+        assert device == 0
+
+
+def _cpu_production_episode():
+    from terminal_rlsd.task86_turnwise import (
+        attach_teacher_guideline_context,
+        attach_turn_scores,
+    )
+
+    episode = _episode([8, 13], [4, 7])
+
+    class WorkerTokenizer:
+        def apply_chat_template(self, messages, **kwargs):
+            assert kwargs == {
+                "add_generation_prompt": True,
+                "add_special_tokens": False,
+                "return_dict": True,
+                "tokenize": True,
+            }
+            content_size = sum(len(str(row.get("content", ""))) for row in messages)
+            return {"input_ids": [801, 802 + content_size % 11, 803]}
+
+    attach_teacher_guideline_context(
+        episode,
+        guideline="frozen TRAIN-only worker fixture guideline",
+        tokenizer=WorkerTokenizer(),
+        guideline_prefix="Teacher-only: ",
+    )
+    for turn, advantage in zip(episode["turns"], (0.7, -0.4), strict=True):
+        turn["turn_advantage"] = advantage
+    attach_turn_scores(
+        [episode], [[0.0] * 4, [0.0] * 7], field="old_action_log_probs"
+    )
+    return episode
+
+
+def test_actual_production_worker_reaches_backward_optimizer_and_update_receipt(
+    tmp_path, monkeypatch
+):
+    """Execute actual nested Worker methods with CPU model/runtime stand-ins."""
+
+    real_device = torch.device
+
+    def cpu_device(*args, **kwargs):
+        if args and args[0] == "cuda":
+            return real_device("cpu")
+        return real_device(*args, **kwargs)
+
+    monkeypatch.setattr(torch.cuda, "current_device", lambda: 0)
+    monkeypatch.setattr(torch, "device", cpu_device)
+
+    run_id = "task117-rebuild-c-v12-seed17-five-updates"
+    evidence = tmp_path / "evidence"
+    cfg = _attr_map(
+        {
+            "task86": {
+                "execution_commit": "a" * 40,
+                "training_budget": {
+                    "schema": "task160_c_training_budget_v1",
+                    "run_id": run_id,
+                    "expected_updates": 5,
+                    "expected_rollouts": 80,
+                    "expected_gradient_accumulation_steps_per_update": 1,
+                    "max_optimizer_steps_per_policy_rank": 5,
+                },
+            },
+            "trainer": {
+                "ckpt_path": str(tmp_path / "checkpoints"),
+                "terminal_rlsd": {
+                    "enabled": True,
+                    "evidence_dir": str(evidence),
+                    "teacher_forward_microbatch_size": 1,
+                    "student_backward_microbatch_size": 1,
+                    "lambda": 0.5,
+                    "reweight_clip_range": 0.2,
+                },
+                "algorithm": {
+                    "use_kl_loss": False,
+                    "use_kl_estimator_k3": False,
+                    "kl_loss_coef": 0.0,
+                    "loss_reduction": "token_mean",
+                },
+            },
+            "generator": {"sampling_params": {"temperature": 1.0}},
+            "turn_credit": {"condition": "hierarchical"},
+        }
+    )
+
+    Worker = _production_worker_harness_class()
+    worker = Worker()
+    worker.cfg = cfg
+    worker.model = _ProductionActorWrapper()
+    worker.strategy = _CPUWorkerStrategy()
+    worker.optimizer = torch.optim.SGD(worker.model.parameters(), lr=0.01)
+    worker.scheduler = SimpleNamespace(get_last_lr=lambda: [0.01])
+    worker.actor_loss_fn = _policy_loss
+    worker.record_memory = False
+    worker.last_status = {}
+
+    experience = _CPUExperience(_cpu_production_episode())
+    before = worker.model.actor.scale.detach().clone()
+    worker.last_status = worker.training_step(
+        experience, global_step=1, local_step=0, accumulation_steps=1
+    )
+
+    assert worker.strategy.backward_calls == 2
+    assert worker.strategy.optimizer_calls == 1
+    assert not torch.equal(before, worker.model.actor.scale.detach())
+    assert worker.model.actor.grad_enabled_calls == [False, False, True, True]
+    state = worker._task159_p2_optimizer_guard_state
+    assert state["training_microbatches"] == 1
+    assert state["teacher_scored_training_microbatches"] == 1
+    assert state["teacher_real_forward_calls"] == 2
+    assert state["teacher_no_grad_forwards"] == 2
+    assert state["teacher_dummy_forward_calls"] == 0
+    assert worker.last_status["task86/policy_entropy_available"] == 1.0
+    assert worker.last_status["task86/action_targets_only"] == 1.0
+    assert worker.last_status["terminal_rlsd/delta_abs_mean"] > 0.0
+    assert worker.last_status["terminal_rlsd/effective_weight_changed_ratio"] > 0.0
+
+    experience.metadata["global_step"] = 1
+    output = worker.ppo_train(experience)
+    receipt_path = evidence / "optimizer_step_events" / "rank_00_update_01_gate.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert output.metadata["train_status"]["policy_update_steps"] == 1.0
+    assert receipt["schema"] == "task160_c_update_gate_receipt_v1"
+    assert receipt["status"] == "UPDATE_SIGNAL_PASS"
+    assert receipt["progress"]["completed_optimizer_steps"] == 1
+    assert receipt["progress"]["teacher_real_forward_calls"] == 2
+    assert receipt["rlsd_activation_metrics"]["terminal_rlsd/delta_abs_mean"] > 0.0
+
+    state["teacher_no_grad_forwards"] += 1
+    with pytest.raises(ValueError, match="observed no-grad model calls differ"):
+        worker.ppo_train(experience)
+    assert worker.strategy.optimizer_calls == 1
+    assert json.loads(receipt_path.read_text(encoding="utf-8")) == receipt
+
+    chunks = [
+        json.loads(line)
+        for line in (evidence / "student_chunk_memory" / "rank_00.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert [event["status"] for event in chunks] == ["SUCCESS", "SUCCESS"]
+    assert all(event["entropy_metric"]["status"] == "AVAILABLE" for event in chunks)
+    position_receipt = next((evidence / "actor_turn_positions").glob("*.json"))
+    assert json.loads(position_receipt.read_text(encoding="utf-8"))["valid_turn_count"] == 2
