@@ -1,0 +1,20 @@
+cd '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708' && '/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python' '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/scripts/step3_gpu_runtime_qual.py' --run-once --config '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/configs/step3_gpu_runtime_qual_r2_20261026.json' --expected-commit 'f57e7089e14a08fa2a759a3111638fedb566b216' --expected-config-sha '7030c58688f89351ddd92715d60ee08912529c0d7a0b827d092d8c8fcf8136b5'; rc=$?; printf '%s\n' "$rc" > '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026.exit_code'; exit "$rc"
+[?2004hywj@lh4090-node031:~$ cd '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708' && '/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python' '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/scripts/step3_gpu_runtime_qual.py' --run-once --config '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/configs/step3_gpu_runtime_qual_r2_20261026.json' --expected-commit 'f57e7089e14a08fa2a759a3111638fedb566b216' --expected-config-sha '7030c58688f89351ddd92715d60ee08912529c0d7a0b827d092d8c8fcf8136b5'; rc=$?; printf '%s\n' "$rc" > '/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026.exit_code'; exit "$rc"
+[?2004lINFO 10-25 21:35:51 [__init__.py:244] Automatically detected platform cuda.
+HASH_PROGRESS file=step3_export_manifest.json bytes=2006 size=2006 total_mib_s=54.2 interval_mib_s=54.2
+GPU_QUAL_PRECLAIM_NO_GO
+QualificationError: Step3 export manifest content differs from frozen identity
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/scripts/step3_gpu_runtime_qual.py", line 1554, in main
+    return run_once(args.config, args.expected_commit, args.expected_config_sha)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/scripts/step3_gpu_runtime_qual.py", line 1514, in run_once
+    preclaim = _live_preclaim(
+               ^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/scripts/step3_gpu_runtime_qual.py", line 712, in _live_preclaim
+    model = verify_model_identity(config, progress=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_code_f57e708/scripts/step3_gpu_runtime_qual.py", line 519, in verify_model_identity
+    raise QualificationError("Step3 export manifest content differs from frozen identity")
+QualificationError: Step3 export manifest content differs from frozen identity
+logout
