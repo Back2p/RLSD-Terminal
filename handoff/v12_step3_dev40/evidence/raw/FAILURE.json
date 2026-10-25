@@ -1,0 +1,9 @@
+{
+  "claim_sha256": "067b8ad3d669f1ac6c4e1f1c464c7b5fa1051a2dd4790ad1e57608b2e4f4701b",
+  "completed_trajectories": 0,
+  "error": "module 'task86_pinned_n20_eval_core' has no attribute 'EXPECTED_TRAIN_PARQUET_SHA256'",
+  "error_type": "AttributeError",
+  "failed_unix": 1792944901.4851294,
+  "status": "DEV40_FAILED_CLAIM_CONSUMED_NO_RETRY",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/data/ywj/task117_v12_step3_dev40_code_142c9f6/scripts/step3_dev40_runner.py\", line 875, in _run_once\n    _configure_core(config, stack, manifest_sha=manifest_sha, claim_sha=claim_sha, resources=resources, runner_sha=runner_sha)\n  File \"/mnt/data/ywj/task117_v12_step3_dev40_code_142c9f6/scripts/step3_dev40_runner.py\", line 693, in _configure_core\n    core.EXPECTED_PARQUET_SHA256 = core.EXPECTED_TRAIN_PARQUET_SHA256\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'task86_pinned_n20_eval_core' has no attribute 'EXPECTED_TRAIN_PARQUET_SHA256'. Did you mean: 'EXPECTED_PARQUET_SHA256'?\n"
+}

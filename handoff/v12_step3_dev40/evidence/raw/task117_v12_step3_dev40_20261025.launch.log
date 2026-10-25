@@ -1,0 +1,45 @@
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 1073741824, "bytes_total": 32762987816, "mib_per_sec": 689.08}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 2147483648, "bytes_total": 32762987816, "mib_per_sec": 691.47}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 3221225472, "bytes_total": 32762987816, "mib_per_sec": 692.52}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 4294967296, "bytes_total": 32762987816, "mib_per_sec": 692.51}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 5368709120, "bytes_total": 32762987816, "mib_per_sec": 692.54}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 6442450944, "bytes_total": 32762987816, "mib_per_sec": 692.58}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 7516192768, "bytes_total": 32762987816, "mib_per_sec": 692.97}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 8589934592, "bytes_total": 32762987816, "mib_per_sec": 692.99}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 9663676416, "bytes_total": 32762987816, "mib_per_sec": 693.32}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 10737418240, "bytes_total": 32762987816, "mib_per_sec": 693.55}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 11811160064, "bytes_total": 32762987816, "mib_per_sec": 693.56}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 12884901888, "bytes_total": 32762987816, "mib_per_sec": 693.73}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 13958643712, "bytes_total": 32762987816, "mib_per_sec": 693.88}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 15032385536, "bytes_total": 32762987816, "mib_per_sec": 693.86}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 16106127360, "bytes_total": 32762987816, "mib_per_sec": 693.99}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 17179869184, "bytes_total": 32762987816, "mib_per_sec": 694.1}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 18253611008, "bytes_total": 32762987816, "mib_per_sec": 694.2}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 19327352832, "bytes_total": 32762987816, "mib_per_sec": 694.17}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 20401094656, "bytes_total": 32762987816, "mib_per_sec": 693.66}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 21474836480, "bytes_total": 32762987816, "mib_per_sec": 693.66}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 22548578304, "bytes_total": 32762987816, "mib_per_sec": 693.74}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 23622320128, "bytes_total": 32762987816, "mib_per_sec": 693.92}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 24696061952, "bytes_total": 32762987816, "mib_per_sec": 694.09}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 25769803776, "bytes_total": 32762987816, "mib_per_sec": 694.06}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 26843545600, "bytes_total": 32762987816, "mib_per_sec": 694.14}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 27917287424, "bytes_total": 32762987816, "mib_per_sec": 694.21}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 28991029248, "bytes_total": 32762987816, "mib_per_sec": 694.27}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 30064771072, "bytes_total": 32762987816, "mib_per_sec": 694.33}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 31138512896, "bytes_total": 32762987816, "mib_per_sec": 694.38}
+{"event": "model_hash_progress", "file": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/model.safetensors", "bytes_read": 32212254720, "bytes_total": 32762987816, "mib_per_sec": 694.43}
+{"claim_sha256": "067b8ad3d669f1ac6c4e1f1c464c7b5fa1051a2dd4790ad1e57608b2e4f4701b", "event": "claim_consumed", "run_id": "task117-v12-step3-dev40-20261025"}
+{"error": "module 'task86_pinned_n20_eval_core' has no attribute 'EXPECTED_TRAIN_PARQUET_SHA256'", "error_type": "AttributeError", "status": "DEV40_FAILED_CLAIM_CONSUMED_NO_RETRY"}
+Traceback (most recent call last):
+  File "/mnt/data/ywj/task117_v12_step3_dev40_code_142c9f6/scripts/step3_dev40_runner.py", line 939, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt/data/ywj/task117_v12_step3_dev40_code_142c9f6/scripts/step3_dev40_runner.py", line 930, in main
+    return _run_once(config_path, config, config_sha, args.expected_config_sha256, args.expected_commit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/ywj/task117_v12_step3_dev40_code_142c9f6/scripts/step3_dev40_runner.py", line 875, in _run_once
+    _configure_core(config, stack, manifest_sha=manifest_sha, claim_sha=claim_sha, resources=resources, runner_sha=runner_sha)
+  File "/mnt/data/ywj/task117_v12_step3_dev40_code_142c9f6/scripts/step3_dev40_runner.py", line 693, in _configure_core
+    core.EXPECTED_PARQUET_SHA256 = core.EXPECTED_TRAIN_PARQUET_SHA256
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'task86_pinned_n20_eval_core' has no attribute 'EXPECTED_TRAIN_PARQUET_SHA256'. Did you mean: 'EXPECTED_PARQUET_SHA256'?
