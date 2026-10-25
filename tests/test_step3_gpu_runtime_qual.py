@@ -15,6 +15,7 @@ from scripts.step3_gpu_runtime_qual import (
     _create_exclusive_claim,
     _assert_effective_engine_config,
     _effective_engine_config,
+    _require_collective_rpc,
     _worker_device_identity,
     extract_core_engine_contract,
     parse_compute_app_rows,
@@ -228,6 +229,12 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(list(inspect.signature(restored).parameters), ["worker"])
         self.assertEqual(restored.__module__, _worker_device_identity.__module__)
 
+    def test_collective_rpc_contract_is_required_without_calling_rpc(self) -> None:
+        expected = lambda method, timeout=None: [method]
+        self.assertIs(_require_collective_rpc(SimpleNamespace(collective_rpc=expected)), expected)
+        with self.assertRaisesRegex(QualificationError, "no read-only collective_rpc"):
+            _require_collective_rpc(SimpleNamespace())
+
     def test_pinned_vllm_092_config_and_v1_mp_rpc_contract_is_static(self) -> None:
         try:
             distribution = importlib.metadata.distribution("vllm")
@@ -249,6 +256,17 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         self.assertEqual(ast.unparse(eager_field.annotation), "bool")
         self.assertIsInstance(eager_field.value, ast.Constant)
         self.assertIs(eager_field.value.value, False)
+
+        def declared_fields(class_name: str) -> set[str]:
+            return {
+                node.target.id for node in classes[class_name].body
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+            }
+
+        self.assertTrue({"model", "dtype", "max_model_len", "enforce_eager", "trust_remote_code"} <= set(model_fields))
+        self.assertTrue({"gpu_memory_utilization", "enable_prefix_caching"} <= declared_fields("CacheConfig"))
+        self.assertTrue({"tensor_parallel_size", "distributed_executor_backend"} <= declared_fields("ParallelConfig"))
+        self.assertTrue({"max_num_seqs", "max_num_batched_tokens", "enable_chunked_prefill"} <= declared_fields("SchedulerConfig"))
         vllm_fields = {
             node.target.id for node in classes["VllmConfig"].body
             if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)

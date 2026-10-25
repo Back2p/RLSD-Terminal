@@ -1072,6 +1072,15 @@ def _assert_effective_engine_config(
         raise QualificationError(f"effective vLLM engine config differs from pinned Core: {effective!r}")
 
 
+def _require_collective_rpc(engine: Any) -> Callable[..., Any]:
+    collective_rpc = getattr(engine, "collective_rpc", None)
+    if not callable(collective_rpc):
+        raise QualificationError(
+            "vLLM Engine has no read-only collective_rpc for worker mapping"
+        )
+    return collective_rpc
+
+
 def _process_descendant_pids() -> set[int]:
     try:
         import psutil
@@ -1272,9 +1281,7 @@ def _run_engine_once(config: dict[str, Any], preclaim: dict[str, Any]) -> int:
         event("cuda_runtime_uuid_map", devices=visible_map)
 
         engine = llm.llm_engine
-        collective_rpc = getattr(engine, "collective_rpc", None)
-        if not callable(collective_rpc):
-            raise QualificationError("vLLM Engine has no read-only collective_rpc for worker mapping")
+        collective_rpc = _require_collective_rpc(engine)
         stage = "vllm_worker_uuid_mapping"
         worker_rows = collective_rpc(_worker_device_identity, timeout=120)
         if not isinstance(worker_rows, list) or any(not isinstance(row, dict) for row in worker_rows):
