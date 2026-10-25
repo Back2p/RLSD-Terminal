@@ -598,6 +598,105 @@ def _task86_distributed_student_rounds(
     return local_rounds, 0
 
 
+def _task86_aligned_action_entropy(
+    output: Any,
+    sequences: Any,
+    num_actions: int,
+    *,
+    action_mask: Any,
+    entropy_fn: Callable[..., Any],
+) -> tuple[Any | None, dict[str, Any]]:
+    """Return exact full-vocabulary entropy for the sampled Action positions.
+
+    SkyRL's sequence-parallel Actor returns ``output["logits"]`` as the local
+    sequence shard, while its ``output["entropy"]`` path gathers per-position
+    entropy back to the original padded sequence.  Prefer that already aligned
+    metric.  Recompute from logits only when they cover the complete input
+    sequence; never crop or pad a partial shard to match the Action mask.
+    Entropy is diagnostic-only and does not participate in the Actor objective.
+    """
+
+    import torch
+
+    if sequences.ndim != 2:
+        raise ValueError("Student sequences must have batch and sequence dimensions")
+    if type(num_actions) is not int or num_actions < 1:
+        raise ValueError("Student Action token count must be a positive integer")
+    expected_shape = (int(sequences.shape[0]), num_actions)
+    if tuple(action_mask.shape) != expected_shape:
+        raise ValueError("Student Action mask shape differs from the exact sequence/target span")
+    action_start = int(sequences.shape[1]) - num_actions - 1
+    if action_start < 0:
+        raise ValueError("Student Action target span exceeds its full input sequence")
+
+    def field(name: str) -> Any | None:
+        if isinstance(output, Mapping):
+            return output.get(name)
+        try:
+            return output[name]
+        except (KeyError, IndexError, TypeError, AttributeError):
+            return getattr(output, name, None)
+
+    output_entropy = field("entropy")
+    if torch.is_tensor(output_entropy) and tuple(output_entropy.shape) == tuple(sequences.shape):
+        action_entropy = output_entropy[:, action_start:-1].detach()
+        source = "model_gathered_full_sequence_entropy"
+    else:
+        logits = field("logits")
+        if (
+            torch.is_tensor(logits)
+            and logits.ndim == 3
+            and int(logits.shape[0]) == expected_shape[0]
+            and int(logits.shape[1]) == int(sequences.shape[1])
+        ):
+            action_logits = logits[:, action_start:-1, :]
+            action_entropy = entropy_fn(action_logits, requires_grad=False).detach()
+            del action_logits
+            source = "full_sequence_logits"
+        else:
+            if torch.is_tensor(output_entropy):
+                reason = (
+                    "returned_entropy_not_full_sequence:"
+                    f"shape={tuple(output_entropy.shape)},expected={tuple(sequences.shape)}"
+                )
+            elif torch.is_tensor(logits):
+                reason = (
+                    "actor_logits_not_full_sequence:"
+                    f"shape={tuple(logits.shape)},expected_batch_sequence="
+                    f"{(expected_shape[0], int(sequences.shape[1]))}"
+                )
+            else:
+                reason = "actor_output_has_no_entropy_or_logits_tensor"
+            return None, {"status": "UNAVAILABLE", "source": None, "reason": reason}
+
+    if tuple(action_entropy.shape) != expected_shape:
+        actual_shape = tuple(action_entropy.shape)
+        return None, {
+            "status": "UNAVAILABLE",
+            "source": source,
+            "reason": f"aligned_action_entropy_shape_mismatch:{actual_shape}!={expected_shape}",
+        }
+    return action_entropy, {"status": "AVAILABLE", "source": source, "reason": None}
+
+
+def _task86_student_status_metrics(student_result: Mapping[str, Any]) -> dict[str, float]:
+    """Build numeric tracker metrics without serializing unavailable entropy as zero/None."""
+
+    available = student_result.get("entropy_metric_available") is True
+    metrics = {
+        "task86/policy_entropy_available": 1.0 if available else 0.0,
+        "task86/policy_entropy_unavailable_chunks": float(
+            student_result.get("entropy_unavailable_chunks", 0)
+        ),
+    }
+    if available:
+        value = student_result.get("policy_entropy")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+            raise ValueError("available Task86 policy entropy must be a finite numeric metric")
+        metrics["policy_entropy"] = float(value)
+    return metrics
+
+
 def _task86_student_chunked_backward(
     model: Any,
     episodes: Sequence[Mapping[str, Any]],
@@ -705,6 +804,8 @@ def _task86_student_chunked_backward(
     total_kl_loss = 0.0
     weighted_clip_ratio = 0.0
     weighted_entropy = 0.0
+    entropy_action_tokens = 0
+    entropy_unavailable_chunks: list[dict[str, Any]] = []
     rlsd_metric_numerators: dict[str, float] = {}
     metric_action_tokens = 0
     padded_tokens = 0
@@ -851,6 +952,7 @@ def _task86_student_chunked_backward(
         token_kl = None
         row_sum = None
         chunk_entropy = None
+        action_entropy = None
         chunk_memory_after_forward = None
         chunk_memory_after_backward = None
         failure_phase = "forward"
@@ -920,12 +1022,26 @@ def _task86_student_chunked_backward(
                 policy_component + kl_component * kl_loss_coef
             ) / accumulation_steps
 
-            action_logits = output["logits"][:, -num_actions - 1 : -1, :]
-            entropy_by_token = entropy_fn(action_logits, requires_grad=False)
-            chunk_entropy = (
-                entropy_by_token * chunk_mask
-            ).sum() / active_tokens
-            del action_logits, entropy_by_token
+            action_entropy, entropy_diagnostic = _task86_aligned_action_entropy(
+                output,
+                sequences,
+                num_actions,
+                action_mask=chunk_mask,
+                entropy_fn=entropy_fn,
+            )
+            chunk_event["entropy_metric"] = {
+                **entropy_diagnostic,
+                "action_token_count": active_tokens if action_entropy is not None else 0,
+            }
+            if action_entropy is None:
+                entropy_unavailable_chunks.append(
+                    {
+                        "chunk_index": round_index,
+                        "reason": entropy_diagnostic["reason"],
+                    }
+                )
+            else:
+                chunk_entropy = (action_entropy * chunk_mask).sum() / active_tokens
             del output
 
             total_policy_loss += float(objective["policy_loss"].detach().item()) * (
@@ -933,7 +1049,9 @@ def _task86_student_chunked_backward(
             )
             total_kl_loss += float(kl_component.detach().item())
             weighted_clip_ratio += float(objective["clip_ratio"]) * active_tokens
-            weighted_entropy += float(chunk_entropy.detach().item()) * active_tokens
+            if chunk_entropy is not None:
+                weighted_entropy += float(chunk_entropy.detach().item()) * active_tokens
+                entropy_action_tokens += active_tokens
             for key, value in objective["rlsd_metrics"].items():
                 if key != "action_token_ratio":
                     rlsd_metric_numerators[key] = (
@@ -982,6 +1100,7 @@ def _task86_student_chunked_backward(
             token_kl = None
             row_sum = None
             chunk_entropy = None
+            action_entropy = None
             sequences = None
             attention_mask = None
             chunk_mask = None
@@ -1035,11 +1154,19 @@ def _task86_student_chunked_backward(
         rlsd_metrics["action_token_ratio"] = total_action_tokens / max(
             1, row_count * int(loss_mask.shape[1])
         )
+    entropy_metric_available = (
+        not entropy_unavailable_chunks and entropy_action_tokens == total_action_tokens
+    )
     return {
         "policy_loss": total_policy_loss,
         "kl_loss": total_kl_loss,
         "clip_ratio": weighted_clip_ratio / total_action_tokens,
-        "policy_entropy": weighted_entropy / total_action_tokens,
+        "policy_entropy": (
+            weighted_entropy / total_action_tokens if entropy_metric_available else None
+        ),
+        "entropy_metric_available": entropy_metric_available,
+        "entropy_unavailable_chunks": len(entropy_unavailable_chunks),
+        "entropy_unavailable_reasons": entropy_unavailable_chunks,
         "rlsd_metrics": rlsd_metrics,
         "diagnostics": {
             "before": memory_before,
@@ -3010,7 +3137,7 @@ def build_experiment_classes():
                         _append_private_jsonl(
                             student_chunk_memory_path,
                             {
-                                "schema": "task117_v11_student_chunk_memory_v1",
+                                "schema": "task117_v12_student_chunk_memory_v1",
                                 "run_id": str(run_budget["run_id"])
                                 if run_budget is not None
                                 else "task159-p2r-engineering",
@@ -3060,7 +3187,6 @@ def build_experiment_classes():
                     del teacher_log_probs
                     actor_loss = student_result["policy_loss"]
                     kl_loss = student_result["kl_loss"]
-                    entropy = student_result["policy_entropy"]
                     rlsd_metrics = student_result["rlsd_metrics"]
                     forward_memory_diagnostics = {
                         "teacher": {
@@ -3078,7 +3204,7 @@ def build_experiment_classes():
                     _append_private_jsonl(
                         memory_diagnostics_path,
                         {
-                            "schema": "task117_v11_teacher_student_memory_v1",
+                            "schema": "task117_v12_teacher_student_memory_v1",
                             "run_id": str(run_budget["run_id"])
                             if run_budget is not None
                             else "task159-p2r-engineering",
@@ -3106,13 +3232,13 @@ def build_experiment_classes():
                         "policy_loss": actor_loss,
                         "policy_lr": self.scheduler.get_last_lr()[0],
                         "ppo_clip_ratio": student_result["clip_ratio"],
-                        "policy_entropy": entropy,
                         "response_length": float(sum(packed["response_lengths"]) / max(1, len(episodes))),
                         "task86/episode_count": len(episodes),
                         "task86/turn_count": len(packed["turn_indices"]),
                         "task86/action_token_count": int(loss_mask.sum().item()),
                         "task86/action_targets_only": 1.0,
                     }
+                    status.update(_task86_student_status_metrics(student_result))
                     if terminal_rlsd_enabled:
                         for key, value in rlsd_metrics.items():
                             status[f"terminal_rlsd/{key}"] = value
