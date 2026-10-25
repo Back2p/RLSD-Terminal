@@ -18,7 +18,8 @@ SPEC = importlib.util.spec_from_file_location("step3_dev40_runner", ROOT / "scri
 assert SPEC is not None and SPEC.loader is not None
 RUNNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RUNNER)
-CONFIG = json.loads((ROOT / "configs/step3_dev40_r2_20261026.json").read_text(encoding="utf-8"))
+CONFIG = json.loads((ROOT / "configs/step3_dev40_r3_20261026.json").read_text(encoding="utf-8"))
+R2_CONFIG = json.loads((ROOT / "configs/step3_dev40_r2_20261026.json").read_text(encoding="utf-8"))
 LEGACY_CONFIG = json.loads((ROOT / "configs/step3_dev40_v1.json").read_text(encoding="utf-8"))
 TRAIN_PARQUET_SHA = "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
 
@@ -81,14 +82,13 @@ def valid_entries() -> list[dict[str, object]]:
 
 
 class Step3Dev40ContractTests(unittest.TestCase):
-    def test_r2_uses_only_new_run_authorization_identity(self) -> None:
-        legacy = json.loads(json.dumps(LEGACY_CONFIG))
-        legacy["run_id"] = CONFIG["run_id"]
-        legacy["run_root"] = CONFIG["run_root"]
-        legacy["authorization"]["issue_comment_id"] = CONFIG["authorization"]["issue_comment_id"]
-        legacy["authorization"]["issue_url"] = CONFIG["authorization"]["issue_url"]
-        self.assertEqual(CONFIG, legacy)
+    def test_r3_uses_only_its_new_run_and_authorization_identity(self) -> None:
         RUNNER.validate_config(CONFIG)
+        self.assertEqual(CONFIG["run_id"], "task117-v12-step3-dev40-r3-20261026")
+        self.assertEqual(CONFIG["run_root"], "/mnt/data/ywj/task117_v12_step3_dev40_r3_20261026")
+        self.assertEqual(CONFIG["authorization"]["issue_comment_id"], 6401195373)
+        with self.assertRaises(RUNNER.EvalGateError):
+            RUNNER.validate_config(R2_CONFIG)
         with self.assertRaises(RUNNER.EvalGateError):
             RUNNER.validate_config(LEGACY_CONFIG)
 
