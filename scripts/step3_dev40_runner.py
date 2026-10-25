@@ -393,11 +393,11 @@ def _load_task86_schedule(harness: Any, core: Any, config: dict[str, Any]) -> tu
     evaluation = config["evaluation"]
     source_evaluation = source_manifest.get("evaluation", {})
     if (
-        source_evaluation.get("generation_sampling") != evaluation["sampling"]
+        source_evaluation.get("sampling") != evaluation["sampling"]
         or source_evaluation.get("horizon_turns") != evaluation["max_turns"]
         or source_evaluation.get("max_input_tokens") != evaluation["max_input_tokens"]
         or source_evaluation.get("max_generate_tokens_per_turn") != evaluation["max_generate_tokens_per_turn"]
-        or source_evaluation.get("environment", {}).get("max_output_length") != evaluation["max_environment_output_chars"]
+        or source_evaluation.get("max_environment_output_chars") != evaluation["max_environment_output_chars"]
     ):
         raise EvalGateError("Step3 evaluation config differs from frozen Task86 sampling/context/horizon contract")
     runtime_contract = {
