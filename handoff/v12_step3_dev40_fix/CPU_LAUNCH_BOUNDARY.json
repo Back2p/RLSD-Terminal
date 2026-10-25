@@ -1,0 +1,62 @@
+{
+  "claim_created": false,
+  "claim_exists_during_check": false,
+  "commit": "4961a15b91603aac720f3445ece6d33934d46f8e",
+  "config_sha256": "a7b09bc4e6ca454e93915830dd16bbadf7f921ec884d0e566c29f1d3f977800a",
+  "core_binding_plan_sha256": "dcb2e516dc81aa2a79d0ea73d6c4903860dbabd1e16d2140b156aa32839079a4",
+  "core_parquet_binding": {
+    "core_digest_matches": true,
+    "core_path_matches": true,
+    "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/data/train20_seed17.parquet",
+    "sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "source": "pinned Task86 harness EXPECTED_TRAIN_PARQUET_SHA256"
+  },
+  "cuda_initialized": false,
+  "environment_instantiated": false,
+  "manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+  "model": {
+    "export_manifest_sha256": "dbae89a29bd27e4ae97bd2e676be1889abe5a0982e7e761baffeb7a6ace7758e",
+    "global_step": 3,
+    "init_identity_status": "INIT_IDENTITY_UNPROVEN",
+    "path": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3",
+    "weights_bytes": 32762987816
+  },
+  "model_loaded": false,
+  "old_claim_or_output_touched": false,
+  "output_root_exists_during_check": false,
+  "pinned_runtime": {
+    "func_timeout_locked_sdist_sha256": "74cd3c428ec94f4edfba81f9b2f14904846d5ffccc27c92433b8b5939b5575dd",
+    "func_timeout_module_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/pydeps_skyrl_fc591_20260927/func_timeout/__init__.py",
+    "func_timeout_module_sha256": "ae70271677c53f2e7fc77970e3171127f7f38c766ec56add2dd56e8ea8251f08",
+    "func_timeout_version": "4.3.5",
+    "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "python_prefix": "/mnt/data/ywj/rlsd_terminal_runtime08/venv",
+    "python_version": "3.12.14",
+    "pythonpath": [
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/execution_20260926_982f06d/repo/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/runtime_overlay_main9bf2198/scripts",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/model_free_runtime_qualification_attempt2/repo/src",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean/skyrl-gym",
+      "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/pydeps_skyrl_fc591_20260927"
+    ],
+    "skyrl_commit": "fc591709e31e215c0147db748cb03208bb1c9e8b",
+    "skyrl_gym_module_path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean/skyrl-gym/skyrl_gym/__init__.py",
+    "skyrl_source_root": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/skyrl_fc591_clean",
+    "skyrl_worktree_clean": true
+  },
+  "run_base_called": false,
+  "run_dir_exists_during_check": false,
+  "run_id": "task117-v12-step3-dev40-20261025",
+  "runner_sha256": "9135e64addf50a578a2bc0d4b58ac7857c5dbed682a27fae698656b9c9b3a310",
+  "scratch_root_removed": true,
+  "slot_count": 40,
+  "status": "STEP3_DEV40_CPU_LAUNCH_BOUNDARY_PASS",
+  "tokenizer_check": {
+    "matched_prompts": 10,
+    "max_prompt_tokens": 1247,
+    "min_prompt_tokens": 596,
+    "sampling_params_constructed": true,
+    "tokenizer": "Qwen3 AutoTokenizer + ModeAwareTokenizer(current_thinking)"
+  }
+}
