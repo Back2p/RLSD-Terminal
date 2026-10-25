@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib.metadata
 import inspect
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -24,6 +26,7 @@ from scripts.step3_gpu_runtime_qual import (
     validate_config,
     validate_vllm_visible_device_parser,
     validate_worker_mapping,
+    verify_model_metadata_identity,
 )
 
 
@@ -59,8 +62,50 @@ def fixture_worker_rows() -> list[dict]:
 class Step3GpuRuntimeQualificationTests(unittest.TestCase):
     @staticmethod
     def _config() -> dict:
-        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_r2_20261026.json"
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_q3_20261026.json"
         return json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _model_fixture(config: dict, root: Path) -> dict:
+        model = config["model"]
+        root = root.resolve()
+        model["path"] = str(root)
+        root.mkdir()
+        contents = {
+            "added_tokens.json": b"{}\n",
+            "chat_template.jinja": b"{{ messages }}\n",
+            "config.json": b'{"model_type":"qwen3","architectures":["Qwen3ForCausalLM"]}\n',
+            "generation_config.json": b"{}\n",
+            "merges.txt": b"#version: 0.2\n",
+            "special_tokens_map.json": b"{}\n",
+            "tokenizer.json": b"{}\n",
+            "tokenizer_config.json": b"{}\n",
+            "vocab.json": b"{}\n",
+        }
+        metadata = {}
+        for name, data in contents.items():
+            (root / name).write_bytes(data)
+            metadata[name] = hashlib.sha256(data).hexdigest()
+        model["metadata_file_sha256"] = metadata
+        manifest = {
+            "schema": "TASK117_V12_STEP3_HF_EXPORT_V1",
+            "global_step": 3,
+            "tensor_count": 399,
+            "tensor_dtype": "float32",
+            "model_type": "qwen3",
+            "architecture": ["Qwen3ForCausalLM"],
+            "weights_file": model["weights_file"],
+            "weights_sha256": model["weights_sha256"],
+            "init_identity_status": model["init_identity_status"],
+            "metadata_file_sha256": metadata,
+        }
+        manifest_bytes = json.dumps(manifest, sort_keys=True).encode("utf-8") + b"\n"
+        (root / model["export_manifest_file"]).write_bytes(manifest_bytes)
+        model["export_manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+        weight_path = root / model["weights_file"]
+        with weight_path.open("wb") as handle:
+            handle.truncate(model["weights_bytes"])
+        return config
 
     @staticmethod
     def _fake_llm(*, enforce_eager=True, top_level_eager=False):
@@ -93,15 +138,18 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         return SimpleNamespace(llm_engine=SimpleNamespace(vllm_config=vllm_config))
 
     def test_frozen_config_scope_and_authorization(self) -> None:
-        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_r2_20261026.json"
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_q3_20261026.json"
         validate_config(json.loads(path.read_text(encoding="utf-8")))
 
-    def test_r2_identity_cannot_alias_legacy_q1_or_mismatched_claim_metadata(self) -> None:
+    def test_q3_identity_cannot_alias_q1_q2_or_mismatched_authorization(self) -> None:
         config = self._config()
         for field, bad_value in (
             ("run_id", "task117-step3-gpu-runtime-qual-20261026"),
             ("run_root", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_20261026"),
             ("claim_path", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json"),
+            ("run_id", "task117-step3-gpu-runtime-qual-r2-20261026"),
+            ("run_root", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026"),
+            ("claim_path", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json"),
         ):
             mutated = json.loads(json.dumps(config))
             mutated[field] = bad_value
@@ -111,11 +159,90 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         for field, bad_value in (
             ("issue_comment_id", 6401729864),
             ("issue_url", "https://github.com/Back2p/RLSD-Terminal/issues/31#issuecomment-6401729864"),
+            ("issue_comment_id", 6403125813),
+            ("issue_url", "https://github.com/Back2p/RLSD-Terminal/issues/32#issuecomment-6403125813"),
         ):
             mutated = json.loads(json.dumps(config))
             mutated["authorization"][field] = bad_value
             with self.subTest(field=field), self.assertRaises(QualificationError):
                 validate_config(mutated)
+
+    def test_cpu_asset_gate_matches_frozen_manifest_and_hashes_small_metadata_only(self) -> None:
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            from scripts.step3_gpu_runtime_qual import sha256_file
+
+            with patch("scripts.step3_gpu_runtime_qual.sha256_file", wraps=sha256_file) as hashed:
+                receipt = verify_model_metadata_identity(config)
+            self.assertEqual(receipt["status"], "GPU_QUAL_CPU_ASSET_BINDING_PASS")
+            self.assertEqual(receipt["tensor_count"], 399)
+            self.assertEqual(receipt["weights_full_sha256"], "NOT_RUN_IN_CPU_ASSET_BINDING_GATE")
+            self.assertEqual(set(receipt["metadata_file_sha256"]), set(config["model"]["metadata_file_sha256"]))
+            self.assertNotIn(str(Path(config["model"]["path"]) / "model.safetensors"), [
+                str(call.args[0]) for call in hashed.call_args_list
+            ])
+
+    def test_cpu_asset_gate_rejects_exact_q2_merges_typo(self) -> None:
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            config["model"]["metadata_file_sha256"]["merges.txt"] = (
+                "8831e4f1a044471340f7a0c83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+            )
+            with self.assertRaisesRegex(QualificationError, "manifest content differs"):
+                verify_model_metadata_identity(config)
+
+    def test_cpu_asset_gate_rejects_mutated_manifest_digest_and_content(self) -> None:
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            config["model"]["export_manifest_sha256"] = "0" * 64
+            with self.assertRaisesRegex(QualificationError, "manifest SHA256 mismatch"):
+                verify_model_metadata_identity(config)
+
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            manifest_path = Path(config["model"]["path"]) / config["model"]["export_manifest_file"]
+            manifest_path.write_text(manifest_path.read_text(encoding="utf-8").replace('"global_step": 3', '"global_step": 4'), encoding="utf-8")
+            with self.assertRaisesRegex(QualificationError, "manifest SHA256 mismatch"):
+                verify_model_metadata_identity(config)
+
+    def test_cpu_asset_gate_rejects_changed_or_missing_metadata(self) -> None:
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            (Path(config["model"]["path"]) / "merges.txt").write_bytes(b"changed\n")
+            with self.assertRaisesRegex(QualificationError, "metadata file hash mismatch: merges.txt"):
+                verify_model_metadata_identity(config)
+
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            (Path(config["model"]["path"]) / "vocab.json").unlink()
+            with self.assertRaisesRegex(QualificationError, "direct-file inventory"):
+                verify_model_metadata_identity(config)
+
+    def test_cpu_asset_gate_rejects_model_and_metadata_symlinks(self) -> None:
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            config = self._model_fixture(config, base / "model")
+            link = base / "model-link"
+            link.symlink_to(Path(config["model"]["path"]), target_is_directory=True)
+            config["model"]["path"] = str(link)
+            with self.assertRaisesRegex(QualificationError, "missing, indirect, or noncanonical"):
+                verify_model_metadata_identity(config)
+
+        config = self._config()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config = self._model_fixture(config, Path(temp_dir) / "model")
+            root = Path(config["model"]["path"])
+            (root / "vocab.json").unlink()
+            (root / "vocab.json").symlink_to(root / "tokenizer.json")
+            with self.assertRaisesRegex(QualificationError, "non-regular or symlinked"):
+                verify_model_metadata_identity(config)
 
     def test_numeric_and_physical_gpu_inventory_parsing(self) -> None:
         output = "\n".join(
@@ -400,7 +527,7 @@ llm = LLM(model=str(MODEL), tensor_parallel_size=4, dtype='float16')
         self.assertNotIn("SamplingParams", source)
 
     def test_config_rejects_expanded_scope_and_changed_engine_budget(self) -> None:
-        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_r2_20261026.json"
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_q3_20261026.json"
         config = json.loads(path.read_text(encoding="utf-8"))
         config["safety"]["dev40_slots"] = 40
         with self.assertRaisesRegex(QualificationError, "safety contract"):

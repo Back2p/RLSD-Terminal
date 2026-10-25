@@ -73,6 +73,14 @@ CORE_ENGINE_VALUES = {
     "enforce_eager": True,
     "trust_remote_code": False,
 }
+Q3_RUN_ID = "task117-step3-gpu-runtime-qual-r3-20261026"
+Q3_RUN_ROOT = "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r3_20261026"
+Q3_BRANCH = "codex/step3-gpu-runtime-qual-q3-20261026"
+Q3_AUTH_COMMENT_ID = 6404494440
+Q3_AUTH_URL = (
+    "https://github.com/Back2p/RLSD-Terminal/issues/33"
+    "#issuecomment-6404494440"
+)
 
 
 class QualificationError(RuntimeError):
@@ -135,24 +143,23 @@ def _assert(condition: bool, message: str) -> None:
 
 def validate_config(config: dict[str, Any]) -> None:
     _assert(config.get("schema") == "STEP3_GPU_RUNTIME_QUALIFICATION_V1", "unknown config schema")
-    _assert(config.get("run_id") == "task117-step3-gpu-runtime-qual-r2-20261026", "run_id mismatch")
+    _assert(config.get("run_id") == Q3_RUN_ID, "run_id mismatch")
     root = Path(config.get("run_root", ""))
-    _assert(str(root) == "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026", "run root mismatch")
+    _assert(str(root) == Q3_RUN_ROOT, "run root mismatch")
     _assert(
         config.get("claim_path")
-        == "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json",
+        == f"{Q3_RUN_ROOT}/status/GPU_RUNTIME_QUAL_CLAIM.json",
         "Claim path mismatch",
     )
     auth = config.get("authorization", {})
-    _assert(auth.get("issue_comment_id") == 6403125813, "authorization comment ID mismatch")
+    _assert(auth.get("issue_comment_id") == Q3_AUTH_COMMENT_ID, "authorization comment ID mismatch")
     _assert(
-        auth.get("issue_url")
-        == "https://github.com/Back2p/RLSD-Terminal/issues/32#issuecomment-6403125813",
+        auth.get("issue_url") == Q3_AUTH_URL,
         "authorization URL mismatch",
     )
     _assert(auth.get("scope") == EXPECTED_SCOPE, "authorization scope mismatch")
     execution = config.get("execution", {})
-    _assert(execution.get("branch") == "codex/step3-gpu-runtime-qual-r2-20261026", "branch mismatch")
+    _assert(execution.get("branch") == Q3_BRANCH, "branch mismatch")
     _assert(execution.get("python") == "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "Python path mismatch")
     _assert(execution.get("python_version") == "3.12.14", "Python version contract mismatch")
     _assert(execution.get("vllm_version") == "0.9.2", "vLLM version contract mismatch")
@@ -178,6 +185,8 @@ def validate_config(config: dict[str, Any]) -> None:
     )
     _assert(model.get("weights_file") == "model.safetensors", "weight filename mismatch")
     _assert(model.get("weights_bytes") == 32762987816, "weight size contract mismatch")
+    _assert(model.get("export_manifest_file") == "step3_export_manifest.json", "export manifest filename mismatch")
+    _assert(model.get("global_step") == 3, "Step3 global-step contract mismatch")
     _assert(
         model.get("weights_sha256")
         == "2f4e6e4bbbbf713623b2d684808e106db6e459401a782c15d8eca0b4950c88a8",
@@ -187,6 +196,24 @@ def validate_config(config: dict[str, Any]) -> None:
         model.get("export_manifest_sha256")
         == "dbae89a29bd27e4ae97bd2e676be1889abe5a0982e7e761baffeb7a6ace7758e",
         "export manifest digest contract mismatch",
+    )
+    metadata = model.get("metadata_file_sha256")
+    expected_metadata_names = {
+        "added_tokens.json",
+        "chat_template.jinja",
+        "config.json",
+        "generation_config.json",
+        "merges.txt",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json",
+    }
+    _assert(isinstance(metadata, dict), "metadata_file_sha256 must be an object")
+    _assert(set(metadata) == expected_metadata_names, "metadata file inventory differs from frozen contract")
+    _assert(
+        all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) for value in metadata.values()),
+        "metadata_file_sha256 contains an invalid digest",
     )
     _assert(model.get("init_identity_status") == "INIT_IDENTITY_UNPROVEN", "scientific identity boundary changed")
     gpus = config.get("authorized_gpus", {})
@@ -487,66 +514,110 @@ def _expected_model_files(config: dict[str, Any]) -> set[str]:
     }
 
 
-def verify_model_identity(config: dict[str, Any], *, progress: bool) -> dict[str, Any]:
+def verify_model_metadata_identity(config: dict[str, Any]) -> dict[str, Any]:
+    """Verify the frozen export manifest and small metadata files without reading weights."""
     spec = config["model"]
     root = Path(spec["path"])
     if not root.is_dir() or root.is_symlink() or root.resolve(strict=True) != root:
         raise QualificationError(f"Step3 export path missing, indirect, or noncanonical: {root}")
+
     direct = sorted(root.iterdir(), key=lambda path: path.name)
     expected_names = _expected_model_files(config)
     if {path.name for path in direct} != expected_names:
         raise QualificationError("Step3 export direct-file inventory differs from frozen model contract")
     if any(not path.is_file() or path.is_symlink() for path in direct):
         raise QualificationError("Step3 export contains a non-regular or symlinked direct entry")
+
     weight_path = root / spec["weights_file"]
     if weight_path.stat().st_size != spec["weights_bytes"]:
         raise QualificationError("Step3 weights size differs from frozen identity")
+
     export_path = root / spec["export_manifest_file"]
-    export_sha, export_size = sha256_file(export_path, progress=progress)
+    export_sha, export_size = sha256_file(export_path)
     if export_sha != spec["export_manifest_sha256"]:
         raise QualificationError("Step3 export manifest SHA256 mismatch")
     export = load_json(export_path)
+    expected_metadata = spec["metadata_file_sha256"]
     if (
         export.get("schema") != "TASK117_V12_STEP3_HF_EXPORT_V1"
         or export.get("global_step") != 3
         or export.get("tensor_count") != 399
         or export.get("tensor_dtype") != "float32"
+        or export.get("model_type") != "qwen3"
+        or export.get("architecture") != ["Qwen3ForCausalLM"]
         or export.get("weights_file") != spec["weights_file"]
         or export.get("weights_sha256") != spec["weights_sha256"]
-        or export.get("init_identity_status") != "INIT_IDENTITY_UNPROVEN"
-        or export.get("metadata_file_sha256") != spec["metadata_file_sha256"]
+        or export.get("init_identity_status") != spec["init_identity_status"]
+        or export.get("metadata_file_sha256") != expected_metadata
     ):
-        raise QualificationError("Step3 export manifest content differs from frozen identity")
-    hashes: dict[str, dict[str, Any]] = {
-        spec["export_manifest_file"]: {"sha256": export_sha, "size_bytes": export_size}
-    }
-    ordered = sorted(
-        (path for path in direct if path.name != spec["export_manifest_file"]),
-        key=lambda path: path.name,
-    )
-    for path in ordered:
-        digest, size = sha256_file(path, progress=progress)
-        expected = (
-            spec["weights_sha256"]
-            if path.name == spec["weights_file"]
-            else spec["metadata_file_sha256"][path.name]
-        )
-        if digest != expected:
-            raise QualificationError(f"Step3 file hash mismatch: {path.name}")
-        if path.name == spec["weights_file"] and size != spec["weights_bytes"]:
-            raise QualificationError("Step3 weight byte count changed during hashing")
-        hashes[path.name] = {"sha256": digest, "size_bytes": size}
+        raise QualificationError("Step3 export manifest content differs from frozen config")
+    if set(expected_metadata) != expected_names - {
+        spec["weights_file"],
+        spec["export_manifest_file"],
+    }:
+        raise QualificationError("frozen metadata map does not match the direct-file inventory")
+
+    actual_metadata: dict[str, dict[str, Any]] = {}
+    for name in sorted(expected_metadata):
+        path = root / name
+        if path.is_symlink() or not path.is_file():
+            raise QualificationError(f"Step3 metadata file is missing, indirect, or non-regular: {name}")
+        digest, size = sha256_file(path)
+        if digest != expected_metadata[name]:
+            raise QualificationError(f"Step3 metadata file hash mismatch: {name}")
+        actual_metadata[name] = {"sha256": digest, "size_bytes": size}
+
     config_json = load_json(root / "config.json")
     if config_json.get("model_type") != "qwen3" or config_json.get("architectures") != ["Qwen3ForCausalLM"]:
         raise QualificationError("Step3 config is not the frozen Qwen3ForCausalLM architecture")
+
+    return {
+        "status": "GPU_QUAL_CPU_ASSET_BINDING_PASS",
+        "model_path": str(root),
+        "export_manifest_file": spec["export_manifest_file"],
+        "export_manifest_sha256": export_sha,
+        "export_manifest_size_bytes": export_size,
+        "schema": export["schema"],
+        "global_step": export["global_step"],
+        "tensor_count": export["tensor_count"],
+        "tensor_dtype": export["tensor_dtype"],
+        "architecture": export["architecture"],
+        "weights_file": spec["weights_file"],
+        "weights_bytes": weight_path.stat().st_size,
+        "weights_sha256_expected_but_not_read": spec["weights_sha256"],
+        "init_identity_status": spec["init_identity_status"],
+        "metadata_file_sha256": actual_metadata,
+        "metadata_total_bytes": sum(row["size_bytes"] for row in actual_metadata.values()),
+        "weights_full_sha256": "NOT_RUN_IN_CPU_ASSET_BINDING_GATE",
+    }
+
+
+def verify_model_identity(config: dict[str, Any], *, progress: bool) -> dict[str, Any]:
+    spec = config["model"]
+    root = Path(spec["path"])
+    metadata_evidence = verify_model_metadata_identity(config)
+    weight_path = root / spec["weights_file"]
+    digest, size = sha256_file(weight_path, progress=progress)
+    if digest != spec["weights_sha256"]:
+        raise QualificationError(f"Step3 file hash mismatch: {spec['weights_file']}")
+    if size != spec["weights_bytes"]:
+        raise QualificationError("Step3 weight byte count changed during hashing")
+    hashes: dict[str, dict[str, Any]] = {
+        spec["export_manifest_file"]: {
+            "sha256": metadata_evidence["export_manifest_sha256"],
+            "size_bytes": metadata_evidence["export_manifest_size_bytes"],
+        },
+        **metadata_evidence["metadata_file_sha256"],
+        spec["weights_file"]: {"sha256": digest, "size_bytes": size},
+    }
     return {
         "model_path": str(root),
-        "global_step": 3,
+        "global_step": metadata_evidence["global_step"],
         "init_identity_status": "INIT_IDENTITY_UNPROVEN",
         "weights_file": spec["weights_file"],
         "weights_bytes": spec["weights_bytes"],
         "weights_sha256": spec["weights_sha256"],
-        "export_manifest_sha256": export_sha,
+        "export_manifest_sha256": metadata_evidence["export_manifest_sha256"],
         "metadata_file_sha256": dict(spec["metadata_file_sha256"]),
         "files": hashes,
         "file_inventory_sha256": sha256_bytes(canonical_json_bytes(hashes)),
@@ -1484,7 +1555,7 @@ def cpu_check(config_path: Path, expected_commit: str, expected_config_sha: str)
     )
     set_runtime_environment(config, binding["cuda_visible_devices"])
     runtime = verify_runtime_import_contract(config, binding["cuda_visible_devices"])
-    _assert(Path(config["model"]["path"]).is_dir(), "Step3 model directory is not present")
+    model_assets = verify_model_metadata_identity(config)
     _assert(not Path(config["run_root"]).exists(), "qualification run root exists")
     _assert(not Path(config["claim_path"]).exists(), "qualification Claim exists")
     return {
@@ -1497,7 +1568,7 @@ def cpu_check(config_path: Path, expected_commit: str, expected_config_sha: str)
         "gpu_snapshot": live,
         "gpu_binding_plan": binding,
         "runtime_import_contract": runtime,
-        "model_path_present": True,
+        "model_asset_binding": model_assets,
         "full_model_hash": "NOT_RUN_IN_CPU_CHECK; run-once performs the single preclaim read",
         "claim_created": False,
         "cuda_initialized": False,
