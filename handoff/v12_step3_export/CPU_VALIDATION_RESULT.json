@@ -1,0 +1,46 @@
+{
+  "adapter_status": "CPU_EXPORT_ADAPTER_PASS",
+  "actual_checkpoint_validation": {
+    "checkpoint_path": "/mnt/data/ywj/task117-rebuild-c-v12-seed17-five-updates/run/checkpoints/global_step_3",
+    "global_step": 3,
+    "model_shard_count": 4,
+    "model_keys_per_rank": [399, 399, 399, 399],
+    "merged_hf_keys": 399,
+    "hf_meta_architecture_keys": 399,
+    "key_sets_equal": true,
+    "shape_mismatches": 0,
+    "placements": "Shard(dim=0) on mesh [0,1,2,3]",
+    "dtype": "torch.float32",
+    "device": "cpu",
+    "optimizer_shards_read": 0,
+    "cuda_initialized": false,
+    "metadata_files_hash_checked": 9,
+    "tokenizer_length": 151669,
+    "config_vocab_size": 151936,
+    "tokenizer_max_id_within_embedding": true,
+    "model_forward_or_weighted_hf_load": "NOT_RUN",
+    "hf_files_written": false,
+    "claim_created": false
+  },
+  "cpu_tests": {
+    "command": "CUDA_VISIBLE_DEVICES= python -m pytest tests/test_task117_v12_step3_export_only.py -q",
+    "passed": 16,
+    "failed": 0,
+    "result": "16 passed in 1.45s"
+  },
+  "source_hash_check": {
+    "model_shards_checked": 4,
+    "all_sizes_match": true,
+    "rank_0_to_2_sha256_match_historical_audit": true,
+    "rank_3_sha256": "f9b62ea837ad361b5c932cf12eb9d7b97f3e14ff6b9a5659833364ff14523b1a",
+    "rank_3_historical_audit_value": "f9b62ea837ad361b5c932cf12eb9d7b97f3e14ff6b9a5659833364ff14523b1",
+    "rank_3_note": "Archived value has 63 hex characters; current valid SHA256 equals that prefix plus trailing a. Historical audit was not edited."
+  },
+  "resource_snapshot_during_validate_only": {
+    "available_ram_bytes_at_start": 511439470592,
+    "gpu_visible_to_process": false,
+    "gpu_initialized": false
+  },
+  "export_execution": "NOT_RUN",
+  "dev40": "NOT_RUN"
+}

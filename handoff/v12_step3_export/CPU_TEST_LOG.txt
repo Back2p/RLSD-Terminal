@@ -1,0 +1,19 @@
+Server: lh4090-node031
+Python: /mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python
+Environment: CUDA_VISIBLE_DEVICES= (GPU hidden)
+
+CPU contract tests:
+$ python -m pytest tests/test_task117_v12_step3_export_only.py -q
+................                                                         [100%]
+16 passed in 1.45s
+
+Actual Step3 validate-only command:
+$ python scripts/task117_v12_step3_export_only.py --validate-only \
+    --checkpoint-dir /mnt/data/ywj/task117-rebuild-c-v12-seed17-five-updates/run/checkpoints/global_step_3 \
+    --metadata-root /dev/shm/rlsd_task117_rebuild \
+    --checkpoint-manifest handoff/v12_step3_export/STEP3_SOURCE_MODEL_SHA256.json \
+    --metadata-manifest handoff/v12_step3_export/STEP3_METADATA_SOURCE_SHA256.json
+
+Result: CPU_EXPORT_ADAPTER_PASS; four model-shard hashes and nine small metadata hashes match the manifests; 4/4 ranks loaded with 399 DTensor keys each; concatenated state dict has 399 keys and exact Qwen3 meta-architecture key/shape match; FP32 CPU; CUDA initialized=false; no safetensors/HF output or claim created.
+
+An initial validate-only attempt stopped before loading rank 3 because the archived audit's rank-3 SHA string has 63 hex characters. A separate read-only SHA256 of that existing shard produced the valid 64-character value ending in "a", matching the archived 63-character prefix. The new manifest records this correction; the old audit and checkpoint were not changed. The final validate-only run then passed all four source hashes.
