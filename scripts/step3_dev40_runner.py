@@ -11,11 +11,13 @@ import argparse
 import hashlib
 import importlib
 import importlib.util
+import inspect
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from pathlib import Path
@@ -24,7 +26,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve()
 REPO_ROOT = HERE.parents[1]
-EXPECTED_BRANCH = "codex/step3-dev40-20261025"
+EXPECTED_BRANCH = "codex/step3-dev40-launch-fix-20261026"
 METADATA_FILES = (
     "added_tokens.json",
     "chat_template.jinja",
@@ -44,6 +46,33 @@ TOKENIZER_COMPARE_FILES = (
     "tokenizer_config.json",
 )
 GIB = 1024**3
+CORE_REQUIRED_EXISTING_ATTRS = (
+    "ROOT",
+    "MODEL",
+    "BASE_MODEL",
+    "RUN_DIR",
+    "PREFLIGHT_PATH",
+    "CONDITION",
+    "SUMMARY_STATUS",
+    "EVALUATION_SCOPE",
+    "PARENT_TRAINING_UPDATES",
+    "EXPECTED_MANIFEST_SHA256",
+    "EXPECTED_PARQUET_SHA256",
+    "EXPECTED_MODEL_CONFIG_SHA256",
+    "DISK_GUARD_BYTES",
+    "MAX_INPUT_TOKENS",
+    "MAX_GENERATE_TOKENS_PER_TURN",
+    "MAX_TURNS",
+    "MAX_OUTPUT_CHARS",
+    "TRAIN_PARQUET",
+)
+CORE_ALLOWED_DYNAMIC_ATTRS = frozenset({
+    "CHECKPOINT_TREE_SHA256",
+    "PARENT_TRAINING_EVIDENCE",
+    "VLLM_HF_OVERRIDES",
+    "MODEL_CALL_CEILING",
+    "EVALUATION_RUNTIME_EVIDENCE",
+})
 
 
 class EvalGateError(RuntimeError):
@@ -57,6 +86,19 @@ def _json_bytes(payload: Any) -> bytes:
 def canonical_sha(payload: Any) -> str:
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
+
+
+def _binding_plan_sha(plan: dict[str, Any]) -> str:
+    def json_value(value: Any) -> Any:
+        if isinstance(value, Path):
+            return str(value)
+        if isinstance(value, dict):
+            return {str(key): json_value(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [json_value(item) for item in value]
+        return value
+
+    return canonical_sha(json_value(plan))
 
 
 def sha256_file(path: Path, *, progress: bool = False) -> str:
@@ -639,8 +681,8 @@ def _write_new_json(path: Path, value: Any) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _prepare_private_runtime(root: Path) -> dict[str, str]:
-    paths = {
+def _private_runtime_paths(root: Path) -> dict[str, Path]:
+    return {
         "tmp": root / "runtime" / "tmp",
         "ray": root / "runtime" / "ray",
         "apptainer_cache": root / "runtime" / "apptainer_cache",
@@ -648,58 +690,46 @@ def _prepare_private_runtime(root: Path) -> dict[str, str]:
         "cuda_cache": root / "runtime" / "cuda_cache",
         "xdg_cache": root / "runtime" / "xdg_cache",
     }
+
+
+def _prepare_private_runtime(root: Path) -> dict[str, str]:
+    paths = _private_runtime_paths(root)
     for path in paths.values():
         path.mkdir(mode=0o700, parents=True, exist_ok=False)
         os.chmod(path, 0o700)
     return {name: str(path) for name, path in paths.items()}
 
 
-def _configure_core(config: dict[str, Any], stack: dict[str, Any], *, manifest_sha: str, claim_sha: str, resources: dict[str, Any], runner_sha: str) -> dict[str, Any]:
+def _build_core_binding_plan(
+    config: dict[str, Any],
+    stack: dict[str, Any],
+    *,
+    manifest_sha: str,
+    runner_sha: str,
+) -> dict[str, Any]:
+    """Resolve and validate every deterministic Core binding without mutation."""
     core = stack["core"]
+    harness = stack["harness"]
     root = Path(config["run_root"])
     run_dir = root / "run"
     status_dir = root / "status"
-    env_paths = stack["private_runtime"]
-    os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(config["resources"]["gpu_uuids"])
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    os.environ["HF_DATASETS_OFFLINE"] = "1"
-    os.environ["TMPDIR"] = env_paths["tmp"]
-    os.environ["TMP"] = env_paths["tmp"]
-    os.environ["TEMP"] = env_paths["tmp"]
-    os.environ["RAY_TMPDIR"] = env_paths["ray"]
-    os.environ["APPTAINER_CACHEDIR"] = env_paths["apptainer_cache"]
-    os.environ["APPTAINER_TMPDIR"] = env_paths["apptainer_tmp"]
-    os.environ["CUDA_CACHE_PATH"] = env_paths["cuda_cache"]
-    os.environ["XDG_CACHE_HOME"] = env_paths["xdg_cache"]
-    core.ROOT = root
-    core.MODEL = Path(config["model"]["path"])
-    core.BASE_MODEL = Path(config["model"]["path"])
-    core.RUN_DIR = run_dir
-    core.PREFLIGHT_PATH = status_dir / "PREFLIGHT.json"
-    core.CONDITION = "TASK117_V12_STEP3_GLOBAL_STEP_3"
-    core.SUMMARY_STATUS = "TASK117_V12_STEP3_DEV40_EVAL_COMPLETE"
-    core.EVALUATION_SCOPE = "TASK86_REPEATEDLY_OBSERVED_DEV40_NOT_BLIND_OR_EXTERNAL_GENERALIZATION"
-    core.PARENT_TRAINING_UPDATES = 3
-    core.CHECKPOINT_TREE_SHA256 = stack["model"]["file_inventory_sha256"]
-    core.PARENT_TRAINING_EVIDENCE = {
-        "training_run_id": "task117-rebuild-c-v12-seed17-five-updates",
-        "checkpoint": "global_step_3",
-        "export_manifest_sha256": stack["model"]["export_manifest_sha256"],
-        "init_identity_status": "INIT_IDENTITY_UNPROVEN",
-        "evaluation_optimizer_updates": 0,
-    }
-    core.EXPECTED_MANIFEST_SHA256 = manifest_sha
-    core.EXPECTED_PARQUET_SHA256 = core.EXPECTED_TRAIN_PARQUET_SHA256
-    core.EXPECTED_MODEL_CONFIG_SHA256 = stack["model"]["config_sha256"]
-    core.DISK_GUARD_BYTES = config["resources"]["disk_guard_bytes"]
-    core.VLLM_HF_OVERRIDES = {}
-    core.MAX_INPUT_TOKENS = config["evaluation"]["max_input_tokens"]
-    core.MAX_GENERATE_TOKENS_PER_TURN = config["evaluation"]["max_generate_tokens_per_turn"]
-    core.MAX_TURNS = config["evaluation"]["max_turns"]
-    core.MAX_OUTPUT_CHARS = config["evaluation"]["max_environment_output_chars"]
-    core.MODEL_CALL_CEILING = config["evaluation"]["max_model_calls"]
+    try:
+        parquet_path = Path(harness.N20_TRAIN_PARQUET).resolve(strict=True)
+        core_parquet_path = Path(core.TRAIN_PARQUET).resolve(strict=True)
+        expected_parquet_sha = harness.EXPECTED_TRAIN_PARQUET_SHA256
+        core_expected_parquet_sha = core.EXPECTED_PARQUET_SHA256
+    except (AttributeError, KeyError, OSError, TypeError) as exc:
+        raise EvalGateError(f"pinned Core/Task86 Parquet binding is incomplete: {type(exc).__name__}: {exc}") from exc
+    if core_parquet_path != parquet_path:
+        raise EvalGateError("pinned Core training Parquet path differs from the Task86 harness source")
+    if core_expected_parquet_sha != expected_parquet_sha:
+        raise EvalGateError("pinned Core training Parquet digest differs from the Task86 harness source")
+    if len(expected_parquet_sha) != 64 or any(char not in "0123456789abcdef" for char in expected_parquet_sha):
+        raise EvalGateError("Task86 harness training Parquet digest is not a lowercase SHA256")
+
     runtime = dict(stack["runtime"])
+    if runtime.get("python_version") != "3.12.14":
+        raise EvalGateError(f"unexpected pinned runtime Python version: {runtime.get('python_version')}")
     runtime.update({
         "model_path": str(config["model"]["path"]),
         "runtime_dtype": "bfloat16",
@@ -707,52 +737,189 @@ def _configure_core(config: dict[str, Any], stack: dict[str, Any], *, manifest_s
         "gpu_uuids": list(config["resources"]["gpu_uuids"]),
         "cuda_visible_devices_pinned": True,
     })
-    core.EVALUATION_RUNTIME_EVIDENCE = {
-        "runner_sha256": runner_sha,
-        "execution_manifest_sha256": manifest_sha,
-        "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
-        "task86_harness_sha256": config["task86"]["harness_sha256"],
-        "evaluator_core_sha256": config["task86"]["evaluator_core_sha256"],
-        "termigen_adapter_sha256": config["task86"]["termigen_adapter_sha256"],
-        "preflight_helper_sha256": config["task86"]["preflight_helper_sha256"],
-        "claim_sha256": claim_sha,
-        "fresh_resource_snapshot_sha256": canonical_sha(resources),
+    env_paths = {name: str(path) for name, path in _private_runtime_paths(root).items()}
+    core_values = {
+        "ROOT": root,
+        "MODEL": Path(config["model"]["path"]),
+        "BASE_MODEL": Path(config["model"]["path"]),
+        "RUN_DIR": run_dir,
+        "PREFLIGHT_PATH": status_dir / "PREFLIGHT.json",
+        "CONDITION": "TASK117_V12_STEP3_GLOBAL_STEP_3",
+        "SUMMARY_STATUS": "TASK117_V12_STEP3_DEV40_EVAL_COMPLETE",
+        "EVALUATION_SCOPE": "TASK86_REPEATEDLY_OBSERVED_DEV40_NOT_BLIND_OR_EXTERNAL_GENERALIZATION",
+        "PARENT_TRAINING_UPDATES": 3,
+        "CHECKPOINT_TREE_SHA256": stack["model"]["file_inventory_sha256"],
+        "PARENT_TRAINING_EVIDENCE": {
+            "training_run_id": "task117-rebuild-c-v12-seed17-five-updates",
+            "checkpoint": "global_step_3",
+            "export_manifest_sha256": stack["model"]["export_manifest_sha256"],
+            "init_identity_status": "INIT_IDENTITY_UNPROVEN",
+            "evaluation_optimizer_updates": 0,
+        },
+        "EXPECTED_MANIFEST_SHA256": manifest_sha,
+        # This is the pinned N20 training Parquet identity, not the Task86 eval manifest.
+        "EXPECTED_PARQUET_SHA256": expected_parquet_sha,
+        "EXPECTED_MODEL_CONFIG_SHA256": stack["model"]["config_sha256"],
+        "DISK_GUARD_BYTES": config["resources"]["disk_guard_bytes"],
+        "VLLM_HF_OVERRIDES": {},
+        "MAX_INPUT_TOKENS": config["evaluation"]["max_input_tokens"],
+        "MAX_GENERATE_TOKENS_PER_TURN": config["evaluation"]["max_generate_tokens_per_turn"],
+        "MAX_TURNS": config["evaluation"]["max_turns"],
+        "MAX_OUTPUT_CHARS": config["evaluation"]["max_environment_output_chars"],
+        "MODEL_CALL_CEILING": config["evaluation"]["max_model_calls"],
+        "EVALUATION_RUNTIME_EVIDENCE": {
+            "runner_sha256": runner_sha,
+            "execution_manifest_sha256": manifest_sha,
+            "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
+            "task86_harness_sha256": config["task86"]["harness_sha256"],
+            "evaluator_core_sha256": config["task86"]["evaluator_core_sha256"],
+            "termigen_adapter_sha256": config["task86"]["termigen_adapter_sha256"],
+            "preflight_helper_sha256": config["task86"]["preflight_helper_sha256"],
+            "claim_sha256": None,
+            "fresh_resource_snapshot_sha256": None,
+            "runtime": runtime,
+            "private_runtime_paths": env_paths,
+        },
+    }
+    environment = {
+        "CUDA_VISIBLE_DEVICES": ",".join(config["resources"]["gpu_uuids"]),
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_DATASETS_OFFLINE": "1",
+        "TMPDIR": env_paths["tmp"],
+        "TMP": env_paths["tmp"],
+        "TEMP": env_paths["tmp"],
+        "RAY_TMPDIR": env_paths["ray"],
+        "APPTAINER_CACHEDIR": env_paths["apptainer_cache"],
+        "APPTAINER_TMPDIR": env_paths["apptainer_tmp"],
+        "CUDA_CACHE_PATH": env_paths["cuda_cache"],
+        "XDG_CACHE_HOME": env_paths["xdg_cache"],
+    }
+    binding_names = set(core_values)
+    missing = sorted(name for name in CORE_REQUIRED_EXISTING_ATTRS if not hasattr(core, name))
+    unexpected_dynamic = sorted(
+        name for name in binding_names
+        if not hasattr(core, name) and name not in CORE_ALLOWED_DYNAMIC_ATTRS
+    )
+    if missing or unexpected_dynamic:
+        raise EvalGateError(
+            "pinned Core binding surface mismatch: "
+            f"missing_existing={missing}, unexpected_dynamic={unexpected_dynamic}"
+        )
+    run_base = getattr(core, "run_base", None)
+    if not callable(run_base):
+        raise EvalGateError("pinned Core run_base is missing or not callable")
+    try:
+        inspect.signature(run_base).bind({}, [], {}, {})
+    except (TypeError, ValueError) as exc:
+        raise EvalGateError(f"pinned Core run_base call contract is incompatible: {exc}") from exc
+    heldout_ids = stack["split"]["heldout_eval_task_ids"]
+    rows_by_task = stack["rows"]
+    missing_heldout = sorted(set(heldout_ids) - set(rows_by_task))
+    if missing_heldout:
+        raise EvalGateError(f"pinned Core launch rows are missing held-out task IDs: {missing_heldout}")
+    return {
+        "schema": "STEP3_DEV40_CORE_BINDING_PLAN_V1",
+        "core_values": core_values,
+        "environment": environment,
         "runtime": runtime,
         "private_runtime_paths": env_paths,
+        "parquet_binding": {
+            "path": str(parquet_path),
+            "sha256": expected_parquet_sha,
+            "source": "pinned Task86 harness EXPECTED_TRAIN_PARQUET_SHA256",
+            "core_path_matches": True,
+            "core_digest_matches": True,
+        },
     }
-    return runtime
+
+
+def _configure_core(stack: dict[str, Any], binding_plan: dict[str, Any], *, claim_sha: str, resources: dict[str, Any]) -> dict[str, Any]:
+    """Apply a prevalidated binding plan after the one-shot Claim boundary."""
+    core = stack["core"]
+    core_values = dict(binding_plan["core_values"])
+    runtime_evidence = dict(core_values["EVALUATION_RUNTIME_EVIDENCE"])
+    runtime_evidence["claim_sha256"] = claim_sha
+    runtime_evidence["fresh_resource_snapshot_sha256"] = canonical_sha(resources)
+    core_values["EVALUATION_RUNTIME_EVIDENCE"] = runtime_evidence
+    for name, value in core_values.items():
+        setattr(core, name, value)
+    os.environ.update(binding_plan["environment"])
+    return binding_plan["runtime"]
 
 
 def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expected_config_sha: str, expected_commit: str) -> int:
     if config_sha != expected_config_sha:
         raise EvalGateError("resolved config SHA256 differs from the supplied frozen digest")
     git_identity = _git_identity(expected_commit)
-    root, claim, run_dir = validate_isolation(config)
-    os.environ["CUDA_VISIBLE_DEVICES"] = ""
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    os.environ["HF_DATASETS_OFFLINE"] = "1"
-    stack = _cpu_contract(config, full_preclaim=False)
-    _check_no_cuda_initialized()
-    print(json.dumps({
-        "status": "STEP3_DEV40_CPU_ENTRY_PASS",
-        "run_id": config["run_id"],
-        "commit": git_identity["commit"],
-        "config_sha256": config_sha,
-        "runner_sha256": sha256_file(HERE),
-        "model": {k: stack["model"].get(k) for k in ("path", "global_step", "init_identity_status", "weights_bytes", "export_manifest_sha256")},
-        "manifest_sha256": config["task86"]["paired_manifest_sha256"],
-        "slot_count": len(stack["entries"]),
-        "tokenizer_check": stack["tokenizer"],
-        "pinned_runtime": stack["runtime"],
-        "cuda_initialized": False,
-        "model_loaded": False,
-        "environment_instantiated": False,
-        "claim_created": False,
-        "output_root_exists": root.exists(),
-        "claim_exists": claim.exists(),
-        "run_dir_exists": run_dir.exists(),
-    }, sort_keys=True), flush=True)
+    env_keys = (
+        "CUDA_VISIBLE_DEVICES",
+        "HF_HUB_OFFLINE",
+        "TRANSFORMERS_OFFLINE",
+        "HF_DATASETS_OFFLINE",
+    )
+    env_before = {key: os.environ.get(key) for key in env_keys}
+    sys_path_before = list(sys.path)
+    modules_before = set(sys.modules)
+    payload: dict[str, Any]
+    scratch: Path | None = None
+    try:
+        # The historical output root contains the consumed Claim. Never use it
+        # to validate a CPU launch boundary; use an isolated ephemeral path.
+        with tempfile.TemporaryDirectory(prefix="step3-dev40-cpu-boundary-") as temp_dir:
+            scratch = Path(temp_dir)
+            cpu_config = dict(config)
+            cpu_config["run_root"] = str(scratch / "output")
+            root, claim, run_dir = validate_isolation(cpu_config)
+            os.environ["CUDA_VISIBLE_DEVICES"] = ""
+            os.environ["HF_HUB_OFFLINE"] = "1"
+            os.environ["TRANSFORMERS_OFFLINE"] = "1"
+            os.environ["HF_DATASETS_OFFLINE"] = "1"
+            stack = _cpu_contract(cpu_config, full_preclaim=False)
+            _check_no_cuda_initialized()
+            manifest_sha = hashlib.sha256(_json_bytes(stack["execution_manifest"])).hexdigest()
+            runner_sha = sha256_file(HERE)
+            binding_plan = _build_core_binding_plan(
+                cpu_config,
+                stack,
+                manifest_sha=manifest_sha,
+                runner_sha=runner_sha,
+            )
+            payload = {
+                "status": "STEP3_DEV40_CPU_LAUNCH_BOUNDARY_PASS",
+                "run_id": config["run_id"],
+                "commit": git_identity["commit"],
+                "config_sha256": config_sha,
+                "runner_sha256": runner_sha,
+                "model": {k: stack["model"].get(k) for k in ("path", "global_step", "init_identity_status", "weights_bytes", "export_manifest_sha256")},
+                "manifest_sha256": config["task86"]["paired_manifest_sha256"],
+                "slot_count": len(stack["entries"]),
+                "tokenizer_check": stack["tokenizer"],
+                "pinned_runtime": stack["runtime"],
+                "core_binding_plan_sha256": _binding_plan_sha(binding_plan),
+                "core_parquet_binding": binding_plan["parquet_binding"],
+                "cuda_initialized": False,
+                "model_loaded": False,
+                "environment_instantiated": False,
+                "run_base_called": False,
+                "claim_created": False,
+                "output_root_exists_during_check": root.exists(),
+                "claim_exists_during_check": claim.exists(),
+                "run_dir_exists_during_check": run_dir.exists(),
+            }
+    finally:
+        for key, value in env_before.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        sys.path[:] = sys_path_before
+        for module_name in ("step3_pinned_task86_harness", "task86_pinned_n20_eval_core"):
+            if module_name not in modules_before:
+                sys.modules.pop(module_name, None)
+    payload["scratch_root_removed"] = scratch is not None and not scratch.exists()
+    payload["old_claim_or_output_touched"] = False
+    print(json.dumps(payload, sort_keys=True), flush=True)
     return 0
 
 
@@ -775,9 +942,16 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
     if root.exists() or root.is_symlink() or claim_path.exists() or run_dir.exists():
         raise EvalGateError("output/claim/run path appeared during preclaim; refusing to consume")
 
-    runner_sha = sha256_file(HERE)
     execution_manifest = stack["execution_manifest"]
     manifest_sha = hashlib.sha256(_json_bytes(execution_manifest)).hexdigest()
+    runner_sha = sha256_file(HERE)
+    binding_plan = _build_core_binding_plan(
+        config,
+        stack,
+        manifest_sha=manifest_sha,
+        runner_sha=runner_sha,
+    )
+    binding_plan_sha = _binding_plan_sha(binding_plan)
     plan = {
         "schema": "TASK117_V12_STEP3_DEV40_PLAN_V1",
         "status": "DEV40_PRECLAIM_PASS",
@@ -787,6 +961,8 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         "config_sha256": config_sha,
         "model": stack["model"],
         "execution_manifest_sha256": manifest_sha,
+        "core_binding_plan_sha256": binding_plan_sha,
+        "core_parquet_binding": binding_plan["parquet_binding"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "trajectory_target": 40,
         "maximum_model_calls": 320,
@@ -800,6 +976,8 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         "condition": "TASK117_V12_STEP3_GLOBAL_STEP_3",
         "plan_sha256": plan["plan_sha256"],
         "execution_manifest_sha256": manifest_sha,
+        "core_binding_plan_sha256": binding_plan_sha,
+        "core_parquet_binding": binding_plan["parquet_binding"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "model": stack["model"],
         "runtime": stack["runtime"],
@@ -853,6 +1031,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         "plan_sha256": plan["plan_sha256"],
         "preflight_sha256": preflight_sha,
         "execution_manifest_sha256": manifest_sha,
+        "core_binding_plan_sha256": binding_plan_sha,
         "model": stack["model"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "task86_harness_sha256": config["task86"]["harness_sha256"],
@@ -872,8 +1051,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
 
     core = stack["core"]
     try:
-        _configure_core(config, stack, manifest_sha=manifest_sha, claim_sha=claim_sha, resources=resources, runner_sha=runner_sha)
-        core.PREFLIGHT_PATH = preflight_path
+        _configure_core(stack, binding_plan, claim_sha=claim_sha, resources=resources)
         rows = stack["rows"]
         heldout_rows = {task: rows[task] for task in stack["split"]["heldout_eval_task_ids"]}
         core.run_base(execution_manifest, execution_manifest["entries"], heldout_rows, preflight)
@@ -929,8 +1107,11 @@ def main() -> int:
             return _cpu_check(config_path, config, config_sha, args.expected_config_sha256, args.expected_commit)
         return _run_once(config_path, config, config_sha, args.expected_config_sha256, args.expected_commit)
     except Exception as exc:
-        claim_path = Path(config["run_root"]) / "status" / "DEV40_CLAIM.json"
-        status = "DEV40_FAILED_CLAIM_CONSUMED_NO_RETRY" if claim_path.is_file() else "DEV40_PRECLAIM_NO_GO"
+        if args.cpu_check:
+            status = "DEV40_CPU_LAUNCH_BOUNDARY_BLOCKED"
+        else:
+            claim_path = Path(config["run_root"]) / "status" / "DEV40_CLAIM.json"
+            status = "DEV40_FAILED_CLAIM_CONSUMED_NO_RETRY" if claim_path.is_file() else "DEV40_PRECLAIM_NO_GO"
         print(json.dumps({"status": status, "error_type": type(exc).__name__, "error": str(exc)}, sort_keys=True), file=sys.stderr, flush=True)
         raise
 
