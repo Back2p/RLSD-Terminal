@@ -1,0 +1,81 @@
+{
+  "schema": "STEP3_CPU_POSTCHECK_ADAPTER_RESULT_V1",
+  "status": "CPU_POSTCHECK_ADAPTER_PASS",
+  "scope": "CPU-only checker contract and pinned vLLM source inspection; no GPU qualification",
+  "historical_gpu_qualification": {
+    "status": "GPU_RUNTIME_QUAL_FAILED_ONE_SHOT_CONSUMED",
+    "claim_sha256": "843dc0ae3b22bed22b517668a1f609d7a8caa500ff63a7744ca6a6361633da7e",
+    "historical_effective_model_config_enforce_eager": "HISTORICAL_EFFECTIVE_VALUE_NOT_SAVED",
+    "claim_modified_or_reused": false
+  },
+  "root_cause": {
+    "old_lookup": "getattr(vllm_config, 'enforce_eager', False)",
+    "pinned_vllm_version": "0.9.2",
+    "actual_field": "vllm_config.model_config.enforce_eager",
+    "field_type": "bool",
+    "vllm_config_top_level_field_declared": false,
+    "engine_args_passes_enforce_eager_to_model_config": true,
+    "historical_live_value_reconstructed": false
+  },
+  "repair": {
+    "reads_nested_model_config_field": true,
+    "missing_or_wrong_type_fails_closed": true,
+    "other_effective_fields_use_fallback_defaults": false,
+    "worker_uuid_evidence_persisted_before_effective_config_assertion": true,
+    "worker_rpc_missing_or_noncallable_fails_closed": true,
+    "final_all_checks_pass_requirement_retained": true
+  },
+  "worker_rpc_contract": {
+    "v1_engine_collective_rpc_available_in_pinned_source": true,
+    "v1_engine_collective_rpc_delegates_to_engine_core": true,
+    "multiprocess_executor_cloudpickle_serializes_callback": true,
+    "worker_callback_signature": "(worker)",
+    "worker_callback_cloudpickle_round_trip": "PASS",
+    "callback_executed": false,
+    "nvml_pid_uuid_rank_mapping_fixture_checks": "PASS",
+    "live_worker_uuid_mapping": "NOT_RUN"
+  },
+  "execution": {
+    "branch": "codex/step3-eager-postcheck-cpu-20261026",
+    "commit": "ca538918f6fe09a786db741dad36155a354c099c",
+    "server": "lh4090-node031",
+    "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "python_version": "3.12.14",
+    "vllm_version": "0.9.2",
+    "cuda_visible_devices": "",
+    "py_compile": "PASS",
+    "targeted_unittest": {
+      "run": 23,
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "torch_cuda_initialized_after_probe": false,
+    "post_test_script_import_probe": {
+      "ray_imported": false,
+      "vllm_imported": false
+    },
+    "engine_or_rpc_started": false,
+    "model_loaded": false,
+    "production_claim_created": false,
+    "generation_terminal_verifier_dev40_training_calls": 0
+  },
+  "artifacts": {
+    "runner_sha256": "30cb500fadfbc4dc08e8be1c6876ae14318469b4c73a29d496ee0fcf8c025612",
+    "test_sha256": "c241ad350f00063845c92de8574b8316a2a2bad4ba2c222fe046ce56336f30b4",
+    "frozen_config_sha256": "41ae06b77be703ad0c9ec2c83b595ea66737f5c839b144ac85998e5849e84e8c",
+    "cpu_test_log_sha256": "7ad1e3decaa31109e5d9b584aadbc2a75613d36262950d5c0ec057476a7dcf78"
+  },
+  "source_sha256": {
+    "vllm/config.py": "a56ee4c724bd69be5d248f9e4945cfa0c6d97236af9f3766c2793d2d3ca8e037",
+    "vllm/engine/arg_utils.py": "7b27b861a0b3bf8fa4017103a4c7d8eb53dc3fef9c550760f5eb9ba5e8879ffe",
+    "vllm/engine/llm_engine.py": "5b9dfe8024b354fdcf7e04652735c86d37ba8d7a4d63479b0bb5acc4fa57dbfd",
+    "vllm/v1/engine/llm_engine.py": "40743a7b8a0d81c17776f6b6013bb3821461b76861fc7ef06e5af0bbe40f4760",
+    "vllm/v1/executor/multiproc_executor.py": "da99b9115091d2b7fb886ccddb31fb0f9fe95a6af2d4b372778a8b4efb03638e"
+  },
+  "authorization_boundary": {
+    "new_gpu_runtime_qualification_authorized": false,
+    "dev40_authorized": false,
+    "new_claim_created": false
+  }
+}
