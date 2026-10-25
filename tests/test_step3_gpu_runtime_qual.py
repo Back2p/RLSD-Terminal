@@ -15,6 +15,7 @@ from scripts.step3_gpu_runtime_qual import (
     parse_gpu_rows,
     resolve_cuda_device_binding,
     validate_config,
+    validate_vllm_visible_device_parser,
     validate_worker_mapping,
 )
 
@@ -61,6 +62,23 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         rows = parse_gpu_rows(output)
         self.assertEqual(rows[0]["uuid"], "GPU-0")
         self.assertEqual(rows[3]["index"], 3)
+
+    def test_vllm_device_parser_receives_integer_ordinals(self) -> None:
+        seen: list[int] = []
+
+        def parser(ordinal: int) -> str:
+            self.assertIs(type(ordinal), int)
+            seen.append(ordinal)
+            return str(ordinal)
+
+        self.assertEqual(
+            validate_vllm_visible_device_parser(parser, "0,1,2,3"),
+            ["0", "1", "2", "3"],
+        )
+        self.assertEqual(seen, [0, 1, 2, 3])
+
+        with self.assertRaisesRegex(QualificationError, "preserve numeric device order"):
+            validate_vllm_visible_device_parser(lambda ordinal: str(ordinal + 1), "0,1,2,3")
 
     def test_compute_process_parser(self) -> None:
         rows = parse_compute_app_rows("GPU-0, 1234, python, 256")

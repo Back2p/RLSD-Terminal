@@ -22,7 +22,7 @@ import threading
 import time
 import traceback
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 
 HERE = Path(__file__).resolve()
@@ -586,12 +586,7 @@ def verify_runtime_import_contract(
     _assert(expected_fields <= set(engine_parameters), "pinned vLLM EngineArgs lacks a Core engine field")
     _assert("model" in llm_parameters and "tensor_parallel_size" in llm_parameters, "pinned LLM API differs")
     parser = CudaPlatformBase.device_id_to_physical_device_id
-    numeric_tokens = [int(token) for token in cuda_visible_devices.split(",")]
-    parser_output = [parser(str(token)) for token in numeric_tokens]
-    _assert(
-        parser_output == numeric_tokens,
-        f"pinned vLLM parser does not preserve the numeric device order: {parser_output}",
-    )
+    parser_output = validate_vllm_visible_device_parser(parser, cuda_visible_devices)
     parallel = ParallelConfig(tensor_parallel_size=4)
     backend = parallel.distributed_executor_backend
     _assert(
@@ -664,6 +659,28 @@ def _check_server_owner_and_resources(config: dict[str, Any]) -> dict[str, Any]:
         "mnt_data_free_bytes": disk_free,
         "observed_at_unix": time.time(),
     }
+
+
+def validate_vllm_visible_device_parser(
+    parser: Callable[[int], Any],
+    cuda_visible_devices: str,
+) -> list[str]:
+    ordinals = [int(token) for token in cuda_visible_devices.split(",")]
+    try:
+        parsed = [parser(ordinal) for ordinal in ordinals]
+    except Exception as exc:
+        raise QualificationError(
+            f"pinned vLLM device parser rejected integer CUDA ordinals: {type(exc).__name__}: {exc}"
+        ) from exc
+    try:
+        normalized = [str(int(value)) for value in parsed]
+    except (TypeError, ValueError) as exc:
+        raise QualificationError(f"pinned vLLM parser returned non-numeric device IDs: {parsed!r}") from exc
+    if normalized != [str(ordinal) for ordinal in ordinals]:
+        raise QualificationError(
+            f"pinned vLLM parser does not preserve numeric device order: {parsed!r}"
+        )
+    return [str(value) for value in parsed]
 
 
 def _live_preclaim(
