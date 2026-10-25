@@ -298,7 +298,11 @@ def _task86_teacher_forward(
     import torch
 
     started = time.perf_counter()
-    with torch.no_grad():
+    with torch.no_grad(), torch.autocast(
+        dtype=torch.bfloat16,
+        device_type=sequences.device.type,
+        enabled=sequences.device.type in {"cpu", "cuda"},
+    ):
         scores = model(
             sequences,
             num_actions,
@@ -307,6 +311,260 @@ def _task86_teacher_forward(
             return_output=False,
         )
     return scores, time.perf_counter() - started
+
+
+def _task86_distributed_teacher_rounds(local_turn_count: int, microbatch_size: int) -> tuple[int, int]:
+    """Agree on Teacher FSDP forward-call count before any model collective."""
+
+    import torch
+
+    if type(local_turn_count) is not int or local_turn_count < 0:
+        raise ValueError("local Teacher TurnRecord count must be a non-negative integer")
+    if type(microbatch_size) is not int or microbatch_size < 1:
+        raise ValueError("Teacher microbatch size must be a positive integer")
+    local_rounds = (local_turn_count + microbatch_size - 1) // microbatch_size
+    if torch.distributed.is_available() and torch.distributed.is_initialized():
+        backend = str(torch.distributed.get_backend()).lower()
+        collective_device = (
+            torch.device("cuda", torch.cuda.current_device())
+            if "nccl" in backend
+            else torch.device("cpu")
+        )
+        counts = torch.tensor(
+            [local_rounds, local_turn_count], dtype=torch.int64, device=collective_device
+        )
+        torch.distributed.all_reduce(counts, op=torch.distributed.ReduceOp.MAX)
+        global_rounds = int(counts[0].item())
+        global_max_turns = int(counts[1].item())
+        if global_max_turns < 1:
+            raise RuntimeError("all FSDP ranks have an empty Teacher TurnRecord batch")
+        return global_rounds, max(0, global_rounds - local_rounds)
+    if local_turn_count < 1:
+        raise ValueError("Teacher forward requires at least one local TurnRecord")
+    return local_rounds, 0
+
+
+def _task86_teacher_forward_chunked(
+    model: Any,
+    episodes: Sequence[Mapping[str, Any]],
+    *,
+    pad_token_id: int,
+    temperature: float,
+    microbatch_size: int = 1,
+    device: Any | None = None,
+) -> tuple[Any, float, dict[str, Any]]:
+    """Score exact Teacher prompts/Student targets in locally repadded chunks."""
+
+    import torch
+    from terminal_rlsd.task86_turnwise import (
+        pack_turnwise_records,
+        validate_episode_turns,
+        validate_teacher_turn_targets,
+    )
+
+    records: list[tuple[int, Mapping[str, Any]]] = []
+    prompt_lengths: list[int] = []
+    action_lengths: list[int] = []
+    for episode_index, episode in enumerate(episodes):
+        validate_episode_turns(episode)
+        validate_teacher_turn_targets(episode)
+        for turn in episode["turns"]:
+            if turn["teacher_target_response_ids"] != turn["sampled_action_token_ids"]:
+                raise ValueError("Teacher target differs from raw sampled Student Action IDs")
+            records.append((episode_index, turn))
+            prompt_lengths.append(len(turn["teacher_prompt_token_ids"]))
+            action_lengths.append(len(turn["sampled_action_token_ids"]))
+    if not records:
+        raise ValueError("Teacher forward received no TurnRecords")
+
+    forward_rounds, dummy_forward_calls = _task86_distributed_teacher_rounds(
+        len(records), microbatch_size
+    )
+    if device is None:
+        device = next(model.parameters()).device
+    else:
+        device = torch.device(device)
+    score_rows: list[list[float]] = []
+    elapsed = 0.0
+    padded_tokens = 0
+    attended_tokens = 0
+    forward_calls = 0
+
+    for round_index in range(forward_rounds):
+        start = round_index * microbatch_size
+        chunk = records[start : start + microbatch_size]
+        if chunk:
+            packed = pack_turnwise_records(
+                chunk,
+                pad_token_id=int(pad_token_id),
+                prompt_field="teacher_prompt_token_ids",
+            )
+            sequences = torch.tensor(packed["sequences"], dtype=torch.long, device=device)
+            attention_mask = torch.tensor(
+                packed["attention_mask"], dtype=torch.long, device=device
+            )
+            num_actions = int(packed["response_length"])
+            lengths = packed["response_lengths"]
+            padded_tokens += int(sequences.numel())
+            attended_tokens += int(attention_mask.sum().item())
+        else:
+            # A rank with fewer real chunks still enters every FSDP forward
+            # collective. This short, all-valid placeholder is never scored or
+            # attached to a TurnRecord.
+            sequences = torch.tensor(
+                [[int(pad_token_id), int(pad_token_id)]],
+                dtype=torch.long,
+                device=device,
+            )
+            attention_mask = torch.ones_like(sequences)
+            num_actions = 1
+            lengths = []
+            padded_tokens += int(sequences.numel())
+            attended_tokens += int(attention_mask.sum().item())
+
+        output, call_elapsed = _task86_teacher_forward(
+            model,
+            sequences,
+            num_actions,
+            attention_mask=attention_mask,
+            temperature=temperature,
+        )
+        elapsed += call_elapsed
+        forward_calls += 1
+        if output.ndim != 2 or output.shape != (sequences.shape[0], num_actions):
+            raise RuntimeError(
+                "Teacher forward scores do not match the locally padded Action target batch"
+            )
+        if chunk:
+            cpu_output = output.detach().to(device="cpu", dtype=torch.float32)
+            for row_index, response_length in enumerate(lengths):
+                score_rows.append(
+                    cpu_output[row_index, : int(response_length)].tolist()
+                )
+        del output, sequences, attention_mask
+        if chunk:
+            del packed, cpu_output
+
+    if len(score_rows) != len(records):
+        raise RuntimeError(
+            f"Teacher score rows lost TurnRecord order/count: {len(score_rows)} != {len(records)}"
+        )
+    max_action_length = max(action_lengths)
+    scores = torch.zeros(
+        (len(records), max_action_length), dtype=torch.float32, device=device
+    )
+    for row_index, values in enumerate(score_rows):
+        scores[row_index, : len(values)] = torch.tensor(
+            values, dtype=torch.float32, device=device
+        )
+    diagnostics = {
+        "turn_count": len(records),
+        "forward_calls": forward_calls,
+        "dummy_forward_calls": dummy_forward_calls,
+        "microbatch_size": microbatch_size,
+        "max_prompt_length": max(prompt_lengths),
+        "max_action_length": max_action_length,
+        "padding_ratio": (
+            0.0
+            if padded_tokens == 0
+            else 1.0 - attended_tokens / padded_tokens
+        ),
+    }
+    return scores, elapsed, diagnostics
+
+
+def _task86_cuda_memory_snapshot(device: Any) -> dict[str, int] | None:
+    import torch
+
+    if getattr(device, "type", None) != "cuda" or not torch.cuda.is_available():
+        return None
+    torch.cuda.synchronize(device)
+    return {
+        "allocated_bytes": int(torch.cuda.memory_allocated(device)),
+        "reserved_bytes": int(torch.cuda.memory_reserved(device)),
+        "peak_allocated_bytes": int(torch.cuda.max_memory_allocated(device)),
+        "peak_reserved_bytes": int(torch.cuda.max_memory_reserved(device)),
+    }
+
+
+def _task86_teacher_then_student_forward(
+    model: Any,
+    episodes: Sequence[Mapping[str, Any]],
+    student_sequences: Any,
+    student_attention_mask: Any,
+    num_actions: int,
+    *,
+    pad_token_id: int,
+    temperature: float,
+    terminal_rlsd_enabled: bool,
+    teacher_microbatch_size: int = 1,
+) -> tuple[Any, Any, Any, float, dict[str, Any]]:
+    """Production Worker forward order: no-grad Teacher, then graph Student."""
+
+    import torch
+
+    device = student_sequences.device
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    teacher_before = _task86_cuda_memory_snapshot(device)
+    teacher_log_probs = None
+    teacher_forward_time = 0.0
+    teacher_diagnostics: dict[str, Any] = {
+        "turn_count": 0,
+        "forward_calls": 0,
+        "dummy_forward_calls": 0,
+        "microbatch_size": teacher_microbatch_size,
+        "max_prompt_length": 0,
+        "max_action_length": 0,
+        "padding_ratio": 0.0,
+    }
+    if terminal_rlsd_enabled:
+        teacher_log_probs, teacher_forward_time, teacher_diagnostics = (
+            _task86_teacher_forward_chunked(
+                model,
+                episodes,
+                pad_token_id=pad_token_id,
+                temperature=temperature,
+                microbatch_size=teacher_microbatch_size,
+                device=device,
+            )
+        )
+    teacher_after = _task86_cuda_memory_snapshot(device)
+
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    student_before = _task86_cuda_memory_snapshot(device)
+    with torch.autocast(
+        dtype=torch.bfloat16,
+        device_type=device.type,
+        enabled=device.type in {"cpu", "cuda"},
+    ):
+        student_log_probs, student_output = model(
+            student_sequences,
+            num_actions,
+            attention_mask=student_attention_mask,
+            temperature=temperature,
+            return_output=True,
+            compute_entropy=True,
+        )
+    student_after = _task86_cuda_memory_snapshot(device)
+    if student_log_probs.shape != (student_sequences.shape[0], num_actions):
+        raise RuntimeError(
+            "actual Task86 Student forward returned scores outside the sampled Action target matrix"
+        )
+    diagnostics = {
+        "teacher": {"before": teacher_before, "after": teacher_after, **teacher_diagnostics},
+        "student": {
+            "before": student_before,
+            "after": student_after,
+            "turn_count": int(student_sequences.shape[0]),
+            "max_prompt_length": int(student_sequences.shape[1] - num_actions),
+            "padding_ratio": 0.0
+            if student_sequences.numel() == 0
+            else 1.0 - float(student_attention_mask.sum().item()) / student_sequences.numel(),
+        },
+    }
+    return student_log_probs, student_output, teacher_log_probs, teacher_forward_time, diagnostics
 
 
 def _task159_run_guarded_training_step(worker, step_fn, *args, **kwargs):
@@ -2111,19 +2369,52 @@ def build_experiment_classes():
 
                     terminal_rlsd_cfg = self.cfg.trainer.get("terminal_rlsd", {})
                     terminal_rlsd_enabled = bool(terminal_rlsd_cfg.get("enabled", False))
-                    teacher_log_probs = None
-                    teacher_forward_time = 0.0
-                    with torch.autocast(dtype=torch.bfloat16, device_type="cuda"):
-                        student_log_probs, output = self.model(
-                            turn_sequences,
-                            num_actions,
-                            attention_mask=turn_attention_mask,
-                            temperature=self.cfg.generator.sampling_params.temperature,
-                            return_output=True,
-                            compute_entropy=True,
+                    teacher_microbatch_size = int(
+                        terminal_rlsd_cfg.get("teacher_forward_microbatch_size", 1)
+                    )
+                    if teacher_microbatch_size not in (1, 2):
+                        raise ValueError("Task86 Teacher forward microbatch size must be 1 or 2")
+                    flat_turns = [turn for episode in episodes for turn in episode["turns"]]
+                    student_targets = [
+                        row[:length]
+                        for row, length in zip(
+                            packed["response_ids"], packed["response_lengths"], strict=True
                         )
+                    ]
+                    sampled_targets = [
+                        list(turn["sampled_action_token_ids"]) for turn in flat_turns
+                    ]
+                    teacher_targets = (
+                        [list(turn["teacher_target_response_ids"]) for turn in flat_turns]
+                        if terminal_rlsd_enabled
+                        else sampled_targets
+                    )
+                    if student_targets != sampled_targets or teacher_targets != sampled_targets:
+                        raise ValueError(
+                            "Student and Teacher targets do not exactly match the raw sampled Action IDs"
+                        )
+
+                    (
+                        student_log_probs,
+                        output,
+                        teacher_log_probs,
+                        teacher_forward_time,
+                        forward_memory_diagnostics,
+                    ) = _task86_teacher_then_student_forward(
+                        self.model,
+                        episodes,
+                        turn_sequences,
+                        turn_attention_mask,
+                        num_actions,
+                        pad_token_id=int(self.model.model.config.pad_token_id),
+                        temperature=float(self.cfg.generator.sampling_params.temperature),
+                        terminal_rlsd_enabled=terminal_rlsd_enabled,
+                        teacher_microbatch_size=teacher_microbatch_size,
+                    )
                     if student_log_probs.shape != loss_mask.shape:
-                        raise RuntimeError("actual Task86 Student forward returned scores outside the sampled Action target matrix")
+                        raise RuntimeError(
+                            "actual Task86 Student forward returned scores outside the sampled Action target matrix"
+                        )
                     position_receipt = build_turn_position_receipt(episodes, packed)
                     receipt_root = Path(
                         str(self.cfg.trainer.terminal_rlsd.evidence_dir)
@@ -2155,30 +2446,27 @@ def build_experiment_classes():
                         handle.write("\n")
                         handle.flush()
                         os.fsync(handle.fileno())
-                        if terminal_rlsd_enabled:
-                            teacher_packed = pack_turnwise_examples(
-                                episodes,
-                                pad_token_id=int(self.model.model.config.pad_token_id),
-                                prompt_field="teacher_prompt_token_ids",
-                            )
-                            if (
-                                teacher_packed["response_ids"] != packed["response_ids"]
-                                or teacher_packed["episode_turn_ranges"] != packed["episode_turn_ranges"]
-                            ):
-                                raise ValueError("Teacher and Student target IDs/turn grouping differ")
-                            teacher_sequences = torch.tensor(
-                                teacher_packed["sequences"], dtype=torch.long, device=device
-                            )
-                            teacher_attention_mask = torch.tensor(
-                                teacher_packed["attention_mask"], dtype=torch.long, device=device
-                            )
-                            teacher_log_probs, teacher_forward_time = _task86_teacher_forward(
-                                self.model,
-                                teacher_sequences,
-                                num_actions,
-                                attention_mask=teacher_attention_mask,
-                                temperature=self.cfg.generator.sampling_params.temperature,
-                            )
+                    memory_diagnostics_path = (
+                        Path(str(self.cfg.trainer.terminal_rlsd.evidence_dir))
+                        / "teacher_student_memory"
+                        / f"rank_{rank:02d}.jsonl"
+                    )
+                    _append_private_jsonl(
+                        memory_diagnostics_path,
+                        {
+                            "schema": "task117_v10_teacher_student_memory_v1",
+                            "run_id": str(run_budget["run_id"])
+                            if run_budget is not None
+                            else "task159-p2r-engineering",
+                            "execution_commit": str(self.cfg.task86.execution_commit),
+                            "rank": rank,
+                            "global_step": int(global_step),
+                            "local_step": int(local_step),
+                            "device": str(device),
+                            "teacher": forward_memory_diagnostics["teacher"],
+                            "student": forward_memory_diagnostics["student"],
+                        },
+                    )
 
                     reference_log_probs = None
                     use_kl_loss = bool(self.cfg.trainer.algorithm.use_kl_loss)
@@ -2213,6 +2501,7 @@ def build_experiment_classes():
                         use_kl_loss=use_kl_loss,
                         use_kl_estimator_k3=bool(self.cfg.trainer.algorithm.use_kl_estimator_k3),
                     )
+                    del teacher_log_probs
                     actor_loss = objective["policy_loss"]
                     kl_loss = objective["kl_loss"]
                     loss = actor_loss + kl_loss * float(self.cfg.trainer.algorithm.kl_loss_coef)

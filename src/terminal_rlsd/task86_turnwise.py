@@ -563,6 +563,61 @@ def pack_turnwise_examples(
     if not flat:
         raise ValueError("turnwise model batch contains no sampled actions")
 
+    return _pack_flat_turn_records(
+        flat,
+        episode_ranges=episode_ranges,
+        pad_token_id=pad_token_id,
+        prompt_field=prompt_field,
+        dispatch_multiple=dispatch_multiple,
+    )
+
+
+def pack_turnwise_records(
+    turn_records: Sequence[tuple[int, Mapping[str, Any]]],
+    *,
+    pad_token_id: int,
+    prompt_field: str = "sampling_prompt_token_ids",
+    response_field: str = "sampled_action_token_ids",
+) -> dict[str, Any]:
+    """Pack an ordered local TurnRecord microbatch with fresh local padding.
+
+    ``turn_records`` entries are ``(episode_index, turn_record)`` pairs.  This
+    is used for Teacher-only scoring, where a full Episode may span several
+    microbatches; original Episode/Turn identities remain in the records and
+    no global batch padding is materialized.
+    """
+
+    if isinstance(pad_token_id, bool) or not isinstance(pad_token_id, int):
+        raise TypeError("pad_token_id must be an integer")
+    if not turn_records:
+        raise ValueError("cannot pack an empty TurnRecord microbatch")
+    flat: list[tuple[int, int, Mapping[str, Any], list[int], list[int]]] = []
+    for episode_index, turn in turn_records:
+        if type(episode_index) is not int or episode_index < 0:
+            raise ValueError("TurnRecord episode_index must be a non-negative integer")
+        validate_turn_record(turn)
+        prompt = _strict_token_ids(turn.get(prompt_field), prompt_field)
+        response = _strict_token_ids(turn.get(response_field), response_field)
+        if not prompt or not response:
+            raise ValueError("packed turn prompt and response must be non-empty")
+        flat.append((episode_index, int(turn["turn_index"]), turn, prompt, response))
+    return _pack_flat_turn_records(
+        flat,
+        episode_ranges=[],
+        pad_token_id=pad_token_id,
+        prompt_field=prompt_field,
+        dispatch_multiple=1,
+    )
+
+
+def _pack_flat_turn_records(
+    flat: list[tuple[int, int, Mapping[str, Any], list[int], list[int]]],
+    *,
+    episode_ranges: list[tuple[int, int]],
+    pad_token_id: int,
+    prompt_field: str,
+    dispatch_multiple: int,
+) -> dict[str, Any]:
     valid_turn_count = len(flat)
     padding_row_count = (-valid_turn_count) % dispatch_multiple
     if padding_row_count:
@@ -822,6 +877,7 @@ __all__ = [
     "generation_prompt_token_ids",
     "make_turn_record",
     "make_episode_reward_carrier",
+    "pack_turnwise_records",
     "pack_turnwise_examples",
     "padded_turn_tensor_rows",
     "redacted_turn_provenance",
