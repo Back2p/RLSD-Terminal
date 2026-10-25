@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Materialize the independent v11 run config from the sealed v9 config."""
+"""Bind a fresh v11 gate-fix config to the updated execution checkout."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from typing import Any
 
 RUN_ID = "task117-rebuild-c-v11-seed17-five-updates"
 DEFAULT_BASE = Path(
-    "/mnt/data/ywj/task117-rebuild-c-v9-seed17-five-updates/artifacts/"
-    "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V9_00d5234.json"
+    "/mnt/data/ywj/task117-rebuild-c-v11-seed17-five-updates/artifacts/"
+    "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V11.json"
 )
 TASK_ROOT = Path("/mnt/data/ywj/task117-rebuild-c-v11-seed17-five-updates")
 ARTIFACT_ROOT = TASK_ROOT / "artifacts_gatefix"
@@ -100,10 +100,11 @@ def materialize(
     base_path = base_path.resolve(strict=True)
     base = json.loads(base_path.read_text(encoding="utf-8"))
     task86 = base.get("task86")
-    if not isinstance(task86, dict) or task86.get("training_budget", {}).get("run_id") != (
-        "task117-rebuild-c-v9-seed17-five-updates"
-    ):
-        raise ValueError("base config is not the sealed Task117-Rebuild-C v9 configuration")
+    if not isinstance(task86, dict) or task86.get("training_budget", {}).get("run_id") != RUN_ID:
+        raise ValueError("base config is not the existing, unconsumed Task117 v11 configuration")
+    base_runtime = task86.get("training_runtime")
+    if not isinstance(base_runtime, dict):
+        raise ValueError("base v11 config has no frozen Task86 runtime mapping")
     credit = base.get("turn_credit", {})
     if (
         credit.get("critic_max_output_tokens") != CRITIC_OUTPUT_TOKENS
@@ -114,14 +115,15 @@ def materialize(
 
     old_project = str(task86["project_root"])
     old_task_root = str(base_path.parent.parent.resolve(strict=True))
+    old_ipc_parent = str(base_runtime["ipc_parent"])
+    old_tmp_parent = str(base_runtime["tmp_parent"])
     config = _rewrite(
         base,
         (
             (old_project, str(project_root)),
             (old_task_root, str(task_root)),
-            ("/mnt/data/ywj/t117rcv9", str(IPC_PARENT)),
-            ("/mnt/data/ywj/t117rtv9", str(TMP_PARENT)),
-            ("task117-rebuild-c-v9-seed17-five-updates", RUN_ID),
+            (old_ipc_parent, str(IPC_PARENT)),
+            (old_tmp_parent, str(TMP_PARENT)),
         ),
     )
     task86 = config["task86"]
