@@ -11,6 +11,7 @@ import torch.multiprocessing as mp
 import torch.nn.functional as F
 
 import turn_credit_pilot_train as trainer_module
+from terminal_rlsd.task160_training import validate_task160_update_progress
 from terminal_rlsd.task86_turnwise import (
     SYNTHETIC_SAMPLED_TOKEN_SOURCE,
     attach_teacher_guideline_context,
@@ -475,3 +476,129 @@ def test_distributed_ranks_coordinate_chunked_student_forward_and_backward(tmp_p
         for row in result_rows
         for event in row["chunk_events"]
     )
+
+
+class _ProgressWorkerFixture:
+    """Exercise the same guarded Worker wrapper and counters as production."""
+
+    def __init__(self, model):
+        self.model = model
+        self.state = {
+            "training_microbatches": 0,
+            "teacher_no_grad_forwards": 0,
+            "teacher_scored_training_microbatches": 0,
+            "teacher_real_forward_calls": 0,
+            "teacher_dummy_forward_calls": 0,
+        }
+
+    def _task159_p2_budget(self):
+        return {"schema": "task160_c_training_budget_v1"}
+
+    def _task159_p2_optimizer_step_guard(self):
+        return self.state
+
+
+def _distributed_teacher_progress_worker(
+    rank: int, world_size: int, init_method: str, output_dir: str
+) -> None:
+    dist.init_process_group("gloo", init_method=init_method, rank=rank, world_size=world_size)
+    try:
+        model = _ToyCausalScorer()
+        worker = _ProgressWorkerFixture(model)
+        local_turn_count = 8 if rank == 0 else 3
+        for microbatch_index in range(8):
+            episode = _make_episode(
+                f"rank-{rank}-microbatch-{microbatch_index}", local_turn_count
+            )
+
+            def production_teacher_step():
+                _scores, _elapsed, diagnostics = trainer_module._task86_teacher_forward_chunked(
+                    model,
+                    [episode],
+                    pad_token_id=0,
+                    temperature=1.0,
+                    microbatch_size=1,
+                    device="cpu",
+                )
+                trainer_module._task159_record_task86_teacher_progress(
+                    worker.state, diagnostics
+                )
+
+            trainer_module._task159_run_guarded_training_step(
+                worker, production_teacher_step
+            )
+
+        state = worker.state
+        progress = validate_task160_update_progress(
+            global_step=1,
+            max_updates=5,
+            completed_optimizer_steps=1,
+            attempted_optimizer_steps=1,
+            training_microbatches=state["training_microbatches"],
+            teacher_scored_training_microbatches=state[
+                "teacher_scored_training_microbatches"
+            ],
+            teacher_no_grad_forwards=state["teacher_no_grad_forwards"],
+            teacher_real_forward_calls=state["teacher_real_forward_calls"],
+            teacher_dummy_forward_calls=state["teacher_dummy_forward_calls"],
+            microbatches_per_update=8,
+        )
+        Path(output_dir, f"teacher_rank_{rank}.json").write_text(
+            json.dumps(
+                {
+                    "progress": progress,
+                    "model_forward_calls": len(model.calls),
+                    "all_model_calls_no_grad": all(
+                        not call["grad_enabled"] for call in model.calls
+                    ),
+                },
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+    finally:
+        dist.destroy_process_group()
+
+
+def test_production_worker_teacher_progress_accepts_multi_turn_multi_rank_first_update(
+    tmp_path,
+):
+    output_dir = tmp_path / "teacher-progress-results"
+    output_dir.mkdir()
+    init_file = tmp_path / "teacher-progress-gloo-init"
+    mp.spawn(
+        _distributed_teacher_progress_worker,
+        args=(2, f"file://{init_file}", str(output_dir)),
+        nprocs=2,
+        join=True,
+    )
+    rows = [
+        json.loads((output_dir / f"teacher_rank_{rank}.json").read_text(encoding="utf-8"))
+        for rank in range(2)
+    ]
+    rank0, rank1 = [row["progress"] for row in rows]
+    assert [rank0["training_microbatches"], rank1["training_microbatches"]] == [8, 8]
+    assert [
+        rank0["teacher_scored_training_microbatches"],
+        rank1["teacher_scored_training_microbatches"],
+    ] == [8, 8]
+    assert [rank0["teacher_real_forward_calls"], rank1["teacher_real_forward_calls"]] == [64, 24]
+    assert [rank0["teacher_dummy_forward_calls"], rank1["teacher_dummy_forward_calls"]] == [0, 40]
+    assert [rank0["teacher_no_grad_forwards"], rank1["teacher_no_grad_forwards"]] == [64, 64]
+    assert all(row["all_model_calls_no_grad"] for row in rows)
+
+    for row in rows:
+        progress = row["progress"]
+        with pytest.raises(ValueError, match="Teacher-scored microbatch"):
+            validate_task160_update_progress(
+                global_step=1,
+                max_updates=5,
+                completed_optimizer_steps=1,
+                attempted_optimizer_steps=1,
+                training_microbatches=8,
+                teacher_scored_training_microbatches=7,
+                teacher_no_grad_forwards=progress["teacher_no_grad_forwards"],
+                teacher_real_forward_calls=progress["teacher_real_forward_calls"],
+                teacher_dummy_forward_calls=progress["teacher_dummy_forward_calls"],
+                microbatches_per_update=8,
+            )

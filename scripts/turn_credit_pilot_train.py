@@ -460,6 +460,7 @@ def _task86_teacher_forward_chunked(
     diagnostics = {
         "turn_count": len(records),
         "forward_calls": forward_calls,
+        "real_forward_calls": forward_calls - dummy_forward_calls,
         "dummy_forward_calls": dummy_forward_calls,
         "microbatch_size": microbatch_size,
         "max_prompt_length": max(prompt_lengths),
@@ -1068,7 +1069,6 @@ def _task159_run_guarded_training_step(worker, step_fn, *args, **kwargs):
 
     if worker._task159_p2_budget() is None:
         return step_fn(*args, **kwargs)
-
     state = worker._task159_p2_optimizer_step_guard()
     state["training_microbatches"] += 1
     register_hook = getattr(worker.model, "register_forward_pre_hook", None)
@@ -1086,6 +1086,29 @@ def _task159_run_guarded_training_step(worker, step_fn, *args, **kwargs):
         return step_fn(*args, **kwargs)
     finally:
         hook.remove()
+
+
+def _task159_record_task86_teacher_progress(
+    state: dict[str, Any], diagnostics: Mapping[str, Any]
+) -> None:
+    """Record one completed logical scoring batch and its real/dummy calls."""
+
+    forward_calls = diagnostics.get("forward_calls")
+    real_forward_calls = diagnostics.get("real_forward_calls")
+    dummy_forward_calls = diagnostics.get("dummy_forward_calls")
+    turn_count = diagnostics.get("turn_count")
+    values = (forward_calls, real_forward_calls, dummy_forward_calls, turn_count)
+    if any(type(value) is not int or value < 0 for value in values):
+        raise ValueError("Task160 Teacher diagnostics must contain non-negative integer counts")
+    if (
+        turn_count < 1
+        or real_forward_calls < 1
+        or forward_calls != real_forward_calls + dummy_forward_calls
+    ):
+        raise RuntimeError("Task160 Teacher diagnostics do not prove a completed real scoring batch")
+    state["teacher_scored_training_microbatches"] += 1
+    state["teacher_real_forward_calls"] += real_forward_calls
+    state["teacher_dummy_forward_calls"] += dummy_forward_calls
 
 
 def _task159_run_task86_turnwise_training_step(
@@ -1127,6 +1150,9 @@ def _task159_install_optimizer_step_guard(worker):
         "event_root": event_root,
         "training_microbatches": 0,
         "teacher_no_grad_forwards": 0,
+        "teacher_scored_training_microbatches": 0,
+        "teacher_real_forward_calls": 0,
+        "teacher_dummy_forward_calls": 0,
     }
     run_id = str(budget["run_id"])
     execution_commit = str(worker.cfg.task86.execution_commit)
@@ -2887,6 +2913,7 @@ def build_experiment_classes():
                     teacher_diagnostics = {
                         "turn_count": 0,
                         "forward_calls": 0,
+                        "real_forward_calls": 0,
                         "dummy_forward_calls": 0,
                         "microbatch_size": teacher_microbatch_size,
                         "max_prompt_length": 0,
@@ -2903,6 +2930,21 @@ def build_experiment_classes():
                                 microbatch_size=teacher_microbatch_size,
                                 device=device,
                             )
+                        )
+                    run_budget = _task86_run_budget(self.cfg.task86)
+                    if (
+                        run_budget is not None
+                        and run_budget.get("schema") == "task160_c_training_budget_v1"
+                    ):
+                        progress_state = getattr(
+                            self, "_task159_p2_optimizer_guard_state", None
+                        )
+                        if progress_state is None:
+                            raise RuntimeError(
+                                "Task160 Teacher progress guard state is missing on the production worker"
+                            )
+                        _task159_record_task86_teacher_progress(
+                            progress_state, teacher_diagnostics
                         )
                     teacher_memory_after = _task86_cuda_memory_snapshot(device)
                     position_receipt = build_turn_position_receipt(episodes, packed)
@@ -3135,7 +3177,16 @@ def build_experiment_classes():
                             completed_optimizer_steps=int(guard.completed),
                             attempted_optimizer_steps=int(guard.attempts),
                             training_microbatches=int(state["training_microbatches"]),
+                            teacher_scored_training_microbatches=int(
+                                state["teacher_scored_training_microbatches"]
+                            ),
                             teacher_no_grad_forwards=int(state["teacher_no_grad_forwards"]),
+                            teacher_real_forward_calls=int(
+                                state["teacher_real_forward_calls"]
+                            ),
+                            teacher_dummy_forward_calls=int(
+                                state["teacher_dummy_forward_calls"]
+                            ),
                             microbatches_per_update=microbatches_per_update,
                         )
                         observed_updates = train_status.get("policy_update_steps")
@@ -3172,7 +3223,16 @@ def build_experiment_classes():
                                     "attempts": int(guard.attempts),
                                     "completed": int(guard.completed),
                                     "training_microbatches": int(state["training_microbatches"]),
+                                    "teacher_scored_training_microbatches": int(
+                                        state["teacher_scored_training_microbatches"]
+                                    ),
                                     "teacher_forward_calls": int(state["teacher_no_grad_forwards"]),
+                                    "teacher_real_forward_calls": int(
+                                        state["teacher_real_forward_calls"]
+                                    ),
+                                    "teacher_dummy_forward_calls": int(
+                                        state["teacher_dummy_forward_calls"]
+                                    ),
                                     "final_update_signal": activation_metrics,
                                     "all_update_gate_receipts": int(budget["expected_updates"]),
                                 },

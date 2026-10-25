@@ -285,10 +285,16 @@ def test_task160_per_update_progress_is_contiguous_and_bounded():
             completed_optimizer_steps=step,
             attempted_optimizer_steps=step,
             training_microbatches=step * 8,
-            teacher_no_grad_forwards=step * 8,
+            teacher_scored_training_microbatches=step * 8,
+            teacher_no_grad_forwards=step * 32,
+            teacher_real_forward_calls=step * 24,
+            teacher_dummy_forward_calls=step * 8,
             microbatches_per_update=8,
         )
         assert result["global_step"] == step
+        assert result["teacher_scored_training_microbatches"] == step * 8
+        assert result["teacher_real_forward_calls"] == step * 24
+        assert result["teacher_dummy_forward_calls"] == step * 8
     with pytest.raises(ValueError, match="outside the frozen update range"):
         validate_task160_update_progress(
             global_step=6,
@@ -296,8 +302,38 @@ def test_task160_per_update_progress_is_contiguous_and_bounded():
             completed_optimizer_steps=6,
             attempted_optimizer_steps=6,
             training_microbatches=48,
-            teacher_no_grad_forwards=48,
+            teacher_scored_training_microbatches=48,
+            teacher_no_grad_forwards=192,
+            teacher_real_forward_calls=144,
+            teacher_dummy_forward_calls=48,
             microbatches_per_update=8,
+        )
+
+
+def test_task160_per_update_progress_rejects_missing_scoring_or_inconsistent_calls():
+    common = {
+        "global_step": 1,
+        "max_updates": 5,
+        "completed_optimizer_steps": 1,
+        "attempted_optimizer_steps": 1,
+        "training_microbatches": 8,
+        "teacher_scored_training_microbatches": 8,
+        "teacher_no_grad_forwards": 32,
+        "teacher_real_forward_calls": 24,
+        "teacher_dummy_forward_calls": 8,
+        "microbatches_per_update": 8,
+    }
+    with pytest.raises(ValueError, match="Teacher-scored microbatch"):
+        validate_task160_update_progress(
+            **(common | {"teacher_scored_training_microbatches": 7})
+        )
+    with pytest.raises(ValueError, match="real Teacher forward calls are insufficient"):
+        validate_task160_update_progress(
+            **(common | {"teacher_real_forward_calls": 7, "teacher_dummy_forward_calls": 25})
+        )
+    with pytest.raises(ValueError, match="observed no-grad model calls"):
+        validate_task160_update_progress(
+            **(common | {"teacher_no_grad_forwards": 31})
         )
 
 
@@ -360,6 +396,9 @@ def test_task160_next_update_requires_durable_prior_gate_and_checkpoint(tmp_path
             completed_optimizer_steps=1,
             attempted_optimizer_steps=1,
             training_microbatches=16,
-            teacher_no_grad_forwards=16,
+            teacher_scored_training_microbatches=16,
+            teacher_no_grad_forwards=64,
+            teacher_real_forward_calls=48,
+            teacher_dummy_forward_calls=16,
             microbatches_per_update=8,
         )

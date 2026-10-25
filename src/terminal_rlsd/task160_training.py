@@ -267,10 +267,20 @@ def validate_task160_update_progress(
     completed_optimizer_steps: int,
     attempted_optimizer_steps: int,
     training_microbatches: int,
+    teacher_scored_training_microbatches: int,
     teacher_no_grad_forwards: int,
+    teacher_real_forward_calls: int,
+    teacher_dummy_forward_calls: int,
     microbatches_per_update: int,
 ) -> dict[str, int]:
-    """Check cumulative rank-local counters before permitting the next update."""
+    """Validate logical Teacher scoring batches separately from model calls.
+
+    A v11 Teacher forward is chunked by TurnRecord, so one logical training
+    microbatch may invoke the model many times. Distributed ranks may also
+    issue dummy no-grad forwards to keep FSDP collectives aligned. The gate
+    therefore checks completed scoring batches and independently reconciles
+    observed real/dummy model calls with the no-grad forward hook.
+    """
     if type(global_step) is not int or not 1 <= global_step <= max_updates:
         raise ValueError("Task160 global_step is outside the frozen update range")
     if completed_optimizer_steps != global_step or attempted_optimizer_steps != global_step:
@@ -278,13 +288,33 @@ def validate_task160_update_progress(
     expected_microbatches = global_step * microbatches_per_update
     if training_microbatches != expected_microbatches:
         raise ValueError("Task160 training microbatch count differs from completed updates")
-    if teacher_no_grad_forwards != expected_microbatches:
-        raise ValueError("Task160 Teacher no-grad forward count differs from Action training batches")
+    if teacher_scored_training_microbatches != expected_microbatches:
+        raise ValueError(
+            "Task160 completed Teacher-scored microbatch count differs from training microbatches"
+        )
+    counters = {
+        "teacher_no_grad_forwards": teacher_no_grad_forwards,
+        "teacher_real_forward_calls": teacher_real_forward_calls,
+        "teacher_dummy_forward_calls": teacher_dummy_forward_calls,
+    }
+    if any(type(value) is not int or value < 0 for value in counters.values()):
+        raise ValueError("Task160 Teacher forward counters must be non-negative integers")
+    if teacher_real_forward_calls < teacher_scored_training_microbatches:
+        raise ValueError(
+            "Task160 real Teacher forward calls are insufficient for completed scoring microbatches"
+        )
+    if teacher_no_grad_forwards != teacher_real_forward_calls + teacher_dummy_forward_calls:
+        raise ValueError(
+            "Task160 observed no-grad model calls differ from real plus distributed dummy Teacher calls"
+        )
     return {
         "global_step": global_step,
         "completed_optimizer_steps": completed_optimizer_steps,
         "training_microbatches": training_microbatches,
+        "teacher_scored_training_microbatches": teacher_scored_training_microbatches,
         "teacher_no_grad_forwards": teacher_no_grad_forwards,
+        "teacher_real_forward_calls": teacher_real_forward_calls,
+        "teacher_dummy_forward_calls": teacher_dummy_forward_calls,
     }
 
 

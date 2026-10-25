@@ -18,10 +18,12 @@ DEFAULT_BASE = Path(
     "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V9_00d5234.json"
 )
 TASK_ROOT = Path("/mnt/data/ywj/task117-rebuild-c-v11-seed17-five-updates")
-DEFAULT_OUTPUT = TASK_ROOT / "artifacts" / "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V11.json"
-DEFAULT_MANIFEST = TASK_ROOT / "artifacts" / "TASK117_REBUILD_C_V11_CONFIG_MANIFEST.json"
-IPC_PARENT = Path("/mnt/data/ywj/t117rcv11")
-TMP_PARENT = Path("/mnt/data/ywj/t117rtv11")
+ARTIFACT_ROOT = TASK_ROOT / "artifacts_gatefix"
+DEFAULT_OUTPUT = ARTIFACT_ROOT / "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V11_GATE_FIX.json"
+DEFAULT_MANIFEST = ARTIFACT_ROOT / "TASK117_REBUILD_C_V11_GATE_FIX_CONFIG_MANIFEST.json"
+RUN_ROOT = TASK_ROOT / "run" / "gatefix" / "runtime"
+IPC_PARENT = Path("/mnt/data/ywj/t117rcv11g")
+TMP_PARENT = Path("/mnt/data/ywj/t117rtv11g")
 CRITIC_OUTPUT_TOKENS = 1024
 TEACHER_MICROBATCH_SIZE = 1
 STUDENT_BACKWARD_MICROBATCH_SIZE = 1
@@ -91,7 +93,7 @@ def materialize(
         raise ValueError(f"expected v11 checkout at {expected_project}; got {project_root}")
     if output_path.exists() or manifest_path.exists():
         raise FileExistsError("refusing to overwrite a v11 resolved config or manifest")
-    for path in (TASK_ROOT / "run", IPC_PARENT, TMP_PARENT):
+    for path in (RUN_ROOT, IPC_PARENT, TMP_PARENT):
         if path.exists() or path.is_symlink():
             raise FileExistsError(f"refusing to reuse an existing v11 runtime path: {path}")
 
@@ -128,11 +130,11 @@ def materialize(
     task86["execution_commit"] = commit
     task86["project_root"] = str(project_root)
     task86["pythonpath_roots"][0] = str(project_root / "src")
-    task86["runtime_root"] = str(TASK_ROOT / "run" / "runtime")
+    task86["runtime_root"] = str(RUN_ROOT)
     runtime.update(
         {
             "run_id": RUN_ID,
-            "run_root": str(TASK_ROOT / "run" / "runtime"),
+            "run_root": str(RUN_ROOT),
             "ipc_parent": str(IPC_PARENT),
             "tmp_parent": str(TMP_PARENT),
             "ray_temp_dir": str(IPC_PARENT / "ray"),
@@ -202,7 +204,7 @@ def materialize(
     _write_exclusive_json(output_path, config)
     config_sha = _sha256(output_path)
     manifest = {
-        "schema": "task117_rebuild_c_v11_config_manifest_v1",
+        "schema": "task117_rebuild_c_v11_gatefix_config_manifest_v1",
         "run_id": RUN_ID,
         "execution_commit": commit,
         "resolved_config_path": str(output_path),
@@ -216,6 +218,7 @@ def materialize(
         "expected_updates": budget["expected_updates"],
         "expected_rollouts": budget["expected_rollouts"],
         "student_backward_microbatch_size": STUDENT_BACKWARD_MICROBATCH_SIZE,
+        "teacher_progress_contract": "teacher_scored_microbatch_plus_real_dummy_forward_counts_v1",
     }
     _write_exclusive_json(manifest_path, manifest)
     return config, config_sha, _sha256(manifest_path)

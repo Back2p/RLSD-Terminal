@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CRITIC_OUTPUT_TOKENS = 1024
 TEACHER_MICROBATCH_SIZE = 1
 STUDENT_BACKWARD_MICROBATCH_SIZE = 1
-MANIFEST_NAME = "TASK117_REBUILD_C_V11_CONFIG_MANIFEST.json"
+MANIFEST_NAME = "TASK117_REBUILD_C_V11_GATE_FIX_CONFIG_MANIFEST.json"
 
 
 def _sha256(path: Path) -> str:
@@ -48,10 +48,12 @@ def _load_config(path: Path) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     config_sha = _sha256(path)
     if (
-        manifest.get("schema") != "task117_rebuild_c_v11_config_manifest_v1"
+        manifest.get("schema") != "task117_rebuild_c_v11_gatefix_config_manifest_v1"
         or manifest.get("run_id") != EXPECTED_RUN_ID
         or manifest.get("resolved_config_path") != str(path)
         or manifest.get("resolved_config_sha256") != config_sha
+        or manifest.get("teacher_progress_contract")
+        != "teacher_scored_microbatch_plus_real_dummy_forward_counts_v1"
     ):
         raise ValueError("v11 resolved config does not match its frozen manifest")
     task86 = config.get("task86")
