@@ -17,7 +17,8 @@ SPEC = importlib.util.spec_from_file_location("step3_dev40_runner", ROOT / "scri
 assert SPEC is not None and SPEC.loader is not None
 RUNNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RUNNER)
-CONFIG = json.loads((ROOT / "configs/step3_dev40_v1.json").read_text(encoding="utf-8"))
+CONFIG = json.loads((ROOT / "configs/step3_dev40_r2_20261026.json").read_text(encoding="utf-8"))
+LEGACY_CONFIG = json.loads((ROOT / "configs/step3_dev40_v1.json").read_text(encoding="utf-8"))
 TRAIN_PARQUET_SHA = "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
 
 
@@ -67,6 +68,17 @@ def valid_entries() -> list[dict[str, object]]:
 
 
 class Step3Dev40ContractTests(unittest.TestCase):
+    def test_r2_uses_only_new_run_authorization_identity(self) -> None:
+        legacy = json.loads(json.dumps(LEGACY_CONFIG))
+        legacy["run_id"] = CONFIG["run_id"]
+        legacy["run_root"] = CONFIG["run_root"]
+        legacy["authorization"]["issue_comment_id"] = CONFIG["authorization"]["issue_comment_id"]
+        legacy["authorization"]["issue_url"] = CONFIG["authorization"]["issue_url"]
+        self.assertEqual(CONFIG, legacy)
+        RUNNER.validate_config(CONFIG)
+        with self.assertRaises(RUNNER.EvalGateError):
+            RUNNER.validate_config(LEGACY_CONFIG)
+
     def test_config_freezes_step3_dtype_gpu_and_budget(self) -> None:
         RUNNER.validate_config(CONFIG)
         self.assertEqual(CONFIG["model"]["runtime_dtype"], "bfloat16")

@@ -26,7 +26,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve()
 REPO_ROOT = HERE.parents[1]
-EXPECTED_BRANCH = "codex/step3-dev40-launch-fix-20261026"
+EXPECTED_BRANCH = "codex/step3-dev40-r2-20261026"
 METADATA_FILES = (
     "added_tokens.json",
     "chat_template.jinja",
@@ -177,9 +177,9 @@ def _read_json(path: Path) -> dict[str, Any]:
 def validate_config(config: dict[str, Any]) -> None:
     if config.get("schema") != "TASK117_V12_STEP3_DEV40_CONFIG_V1":
         raise EvalGateError("unexpected Step3 DEV40 config schema")
-    if config.get("run_id") != "task117-v12-step3-dev40-20261025":
+    if config.get("run_id") != "task117-v12-step3-dev40-r2-20261026":
         raise EvalGateError("run ID differs from the authorized Step3 DEV40 identity")
-    if config.get("run_root") != "/mnt/data/ywj/task117_v12_step3_dev40_20261025":
+    if config.get("run_root") != "/mnt/data/ywj/task117_v12_step3_dev40_r2_20261026":
         raise EvalGateError("run root differs from the authorized independent output root")
     model = config["model"]
     expected_model = {
@@ -263,7 +263,7 @@ def validate_config(config: dict[str, Any]) -> None:
     if resources.get("disk_min_free_bytes") != resources.get("disk_reservation_bytes", 0) + resources.get("disk_guard_bytes", 0):
         raise EvalGateError("disk reserve and guard arithmetic mismatch")
     authorization = config["authorization"]
-    if authorization.get("issue_comment_id") != 6399672990 or authorization.get("issue_url") != "https://github.com/Back2p/RLSD-Terminal/issues/26#issuecomment-6399672990":
+    if authorization.get("issue_comment_id") != 6400640846 or authorization.get("issue_url") != "https://github.com/Back2p/RLSD-Terminal/issues/28#issuecomment-6400640846":
         raise EvalGateError("config is not bound to the accepted Supervisor authorization")
     if authorization.get("scope") != "one fresh Step3 fixed-DEV40 evaluation; 4 exclusive RTX4090; no training; no retry or resume":
         raise EvalGateError("authorization scope must prohibit retry and resume")
