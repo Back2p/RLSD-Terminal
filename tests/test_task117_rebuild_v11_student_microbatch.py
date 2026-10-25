@@ -240,7 +240,7 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
         rtol=2e-5, atol=2e-6,
     )
     torch.testing.assert_close(
-        torch.tensor(chunked["clip_ratio"]), full_objective["clip_ratio"],
+        torch.tensor(chunked["clip_ratio"]), torch.tensor(full_objective["clip_ratio"]),
         rtol=2e-5, atol=2e-6,
     )
     for key, value in full_objective["rlsd_metrics"].items():
