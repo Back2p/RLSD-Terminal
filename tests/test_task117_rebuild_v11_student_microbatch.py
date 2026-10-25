@@ -210,6 +210,7 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
     }
 
     chunk_model.calls.clear()
+    chunk_events: list[dict[str, object]] = []
     chunked = trainer_module._task86_student_chunked_backward(
         chunk_model,
         episodes,
@@ -234,6 +235,7 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
         microbatch_size=microbatch_size,
         device="cpu",
         autocast_enabled=False,
+        on_chunk=chunk_events.append,
     )
 
     torch.testing.assert_close(
@@ -270,6 +272,13 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
     assert chunked["rlsd_metrics"]["effective_weight_changed_ratio"] > 0.0
     assert all(call["grad_enabled"] and not call["autocast_enabled"] for call in chunk_model.calls)
     assert not any(chunk_model.previous_logits_alive)
+    assert len(chunk_events) == chunked["diagnostics"]["global_chunk_count"]
+    assert all(event["status"] == "SUCCESS" and not event["dummy"] for event in chunk_events)
+    assert all(
+        set(event["memory"])
+        == {"before_forward", "after_forward", "after_backward", "after_release"}
+        for event in chunk_events
+    )
 
 
 def test_student_chunked_path_keeps_production_bf16_autocast_by_default():
@@ -302,6 +311,48 @@ def test_student_chunked_path_keeps_production_bf16_autocast_by_default():
     )
     assert model.calls
     assert all(call["grad_enabled"] and call["autocast_enabled"] for call in model.calls)
+
+
+def test_student_chunk_failure_keeps_phase_and_memory_event():
+    episode = _make_episode("backward-failure", 1)
+    _packed, mask, old, _reference, advantages, _owners = _all_batch_inputs([episode])
+    events: list[dict[str, object]] = []
+
+    def fail_backward(_loss):
+        raise RuntimeError("injected backward failure")
+
+    with pytest.raises(RuntimeError, match="injected backward failure"):
+        trainer_module._task86_student_chunked_backward(
+            _ToyCausalScorer(),
+            [episode],
+            actor_loss_fn=_policy_loss,
+            old_log_probs=old,
+            advantages=advantages,
+            loss_mask=mask,
+            teacher_log_probs=None,
+            reference_log_probs=None,
+            terminal_rlsd_enabled=False,
+            rlsd_lambda=0.5,
+            rlsd_clip_range=0.2,
+            use_kl_loss=False,
+            use_kl_estimator_k3=False,
+            kl_loss_coef=0.0,
+            loss_reduction="token_mean",
+            accumulation_steps=1,
+            backward_fn=fail_backward,
+            entropy_fn=_entropy,
+            pad_token_id=0,
+            temperature=1.0,
+            microbatch_size=1,
+            device="cpu",
+            autocast_enabled=False,
+            on_chunk=events.append,
+        )
+    assert len(events) == 1
+    assert events[0]["status"] == "FAILED"
+    assert events[0]["failure_phase"] == "backward"
+    assert events[0]["error"] == "injected backward failure"
+    assert "after_release" in events[0]["memory"]
 
 
 def _distributed_student_worker(rank: int, world_size: int, init_method: str, output_dir: str) -> None:
@@ -348,6 +399,7 @@ def _distributed_student_worker(rank: int, world_size: int, init_method: str, ou
             for name, parameter in baseline.module.named_parameters()
         }
         chunked_model.module.calls.clear()
+        chunk_events: list[dict[str, object]] = []
         result = trainer_module._task86_student_chunked_backward(
             chunked_model,
             episodes,
@@ -372,6 +424,7 @@ def _distributed_student_worker(rank: int, world_size: int, init_method: str, ou
             microbatch_size=1,
             device="cpu",
             autocast_enabled=False,
+            on_chunk=chunk_events.append,
         )
         max_gradient_difference = max(
             float((parameter.grad - baseline_gradients[name]).abs().max().item())
@@ -389,6 +442,7 @@ def _distributed_student_worker(rank: int, world_size: int, init_method: str, ou
                     "dummy_forward_calls": result["diagnostics"]["dummy_forward_calls"],
                     "max_gradient_difference": max_gradient_difference,
                     "turn_count": result["diagnostics"]["turn_count"],
+                    "chunk_events": chunk_events,
                 },
                 sort_keys=True,
             ),
@@ -415,3 +469,9 @@ def test_distributed_ranks_coordinate_chunked_student_forward_and_backward(tmp_p
     assert [row["forward_calls"] for row in result_rows] == [3, 3]
     assert [row["dummy_forward_calls"] for row in result_rows] == [0, 2]
     assert all(row["max_gradient_difference"] < 3e-6 for row in result_rows)
+    assert all(len(row["chunk_events"]) == 3 for row in result_rows)
+    assert all(
+        event["status"] == "SUCCESS"
+        for row in result_rows
+        for event in row["chunk_events"]
+    )

@@ -693,6 +693,12 @@ def _task86_student_chunked_backward(
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     memory_before = _task86_cuda_memory_snapshot(device)
+    batch_peak_allocated = (
+        int(memory_before["allocated_bytes"]) if memory_before is not None else 0
+    )
+    batch_peak_reserved = (
+        int(memory_before["reserved_bytes"]) if memory_before is not None else 0
+    )
 
     total_policy_loss = 0.0
     total_kl_loss = 0.0
@@ -710,43 +716,99 @@ def _task86_student_chunked_backward(
         first = round_index * microbatch_size
         chunk_records = records[first : first + microbatch_size]
         if not chunk_records:
+            if device.type == "cuda":
+                torch.cuda.reset_peak_memory_stats(device)
+            dummy_memory_before = _task86_cuda_memory_snapshot(device)
             dummy_sequences = torch.tensor(
                 [[int(pad_token_id), int(pad_token_id)]], dtype=torch.long, device=device
             )
             dummy_attention = torch.ones_like(dummy_sequences)
-            with torch.autocast(
-                dtype=torch.bfloat16,
-                device_type=device.type,
-                enabled=autocast_enabled and device.type in {"cpu", "cuda"},
-            ):
-                dummy_scores, dummy_output = model(
-                    dummy_sequences,
-                    1,
-                    attention_mask=dummy_attention,
-                    temperature=temperature,
-                    return_output=True,
-                    compute_entropy=True,
-                )
-            dummy_loss = dummy_scores.sum() * 0.0 / accumulation_steps
-            forward_calls += 1
+            dummy_scores = None
+            dummy_output = None
+            dummy_loss = None
+            dummy_after_forward = None
+            dummy_after_backward = None
+            dummy_failure_phase = "forward"
+            dummy_event: dict[str, Any] = {
+                "chunk_index": round_index,
+                "dummy": True,
+                "status": "INCOMPLETE",
+                "turn_count": 0,
+                "memory": {"before_forward": dummy_memory_before},
+            }
             try:
-                backward_fn(dummy_loss)
-            except Exception as exc:
-                if on_chunk is not None:
-                    on_chunk(
-                        {
-                            "chunk_index": round_index,
-                            "dummy": True,
-                            "status": "BACKWARD_FAILED",
-                            "error_type": type(exc).__name__,
-                            "memory": _task86_cuda_memory_snapshot(device),
-                        }
+                with torch.autocast(
+                    dtype=torch.bfloat16,
+                    device_type=device.type,
+                    enabled=autocast_enabled and device.type in {"cpu", "cuda"},
+                ):
+                    dummy_scores, dummy_output = model(
+                        dummy_sequences,
+                        1,
+                        attention_mask=dummy_attention,
+                        temperature=temperature,
+                        return_output=True,
+                        compute_entropy=True,
                     )
+                dummy_after_forward = _task86_cuda_memory_snapshot(device)
+                dummy_loss = dummy_scores.sum() * 0.0 / accumulation_steps
+                dummy_failure_phase = "backward"
+                backward_fn(dummy_loss)
+                dummy_after_backward = _task86_cuda_memory_snapshot(device)
+                dummy_event["status"] = "SUCCESS"
+                forward_calls += 1
+            except Exception as exc:
+                dummy_event.update(
+                    {
+                        "status": "FAILED",
+                        "failure_phase": dummy_failure_phase,
+                        "error_type": type(exc).__name__,
+                        "error": str(exc),
+                    }
+                )
                 raise
             finally:
                 del dummy_loss, dummy_scores, dummy_output, dummy_sequences, dummy_attention
+                try:
+                    dummy_after_release = _task86_cuda_memory_snapshot(device)
+                except Exception as exc:
+                    dummy_after_release = None
+                    dummy_event["diagnostic_error"] = (
+                        f"{type(exc).__name__}:{exc}"
+                    )
+                dummy_event["memory"].update(
+                    {
+                        "after_forward": dummy_after_forward,
+                        "after_backward": dummy_after_backward,
+                        "after_release": dummy_after_release,
+                    }
+                )
+                for snapshot in (
+                    dummy_memory_before,
+                    dummy_after_forward,
+                    dummy_after_backward,
+                    dummy_after_release,
+                ):
+                    if snapshot is not None:
+                        batch_peak_allocated = max(
+                            batch_peak_allocated,
+                            int(snapshot["peak_allocated_bytes"]),
+                        )
+                        batch_peak_reserved = max(
+                            batch_peak_reserved,
+                            int(snapshot["peak_reserved_bytes"]),
+                        )
+                if on_chunk is not None:
+                    try:
+                        on_chunk(dummy_event)
+                    except Exception:
+                        if dummy_event["status"] != "FAILED":
+                            raise
             continue
 
+        if device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats(device)
+        chunk_memory_before = _task86_cuda_memory_snapshot(device)
         packed = pack_turnwise_records(
             chunk_records,
             pad_token_id=int(pad_token_id),
@@ -788,6 +850,24 @@ def _task86_student_chunked_backward(
         token_kl = None
         row_sum = None
         chunk_entropy = None
+        chunk_memory_after_forward = None
+        chunk_memory_after_backward = None
+        failure_phase = "forward"
+        chunk_event: dict[str, Any] = {
+            "chunk_index": round_index,
+            "dummy": False,
+            "status": "INCOMPLETE",
+            "turn_count": len(chunk_records),
+            "max_prompt_length": max(
+                len(turn["sampling_prompt_token_ids"]) for _, turn in chunk_records
+            ),
+            "max_action_length": max(len(turn["sampled_action_token_ids"]) for _, turn in chunk_records),
+            "active_action_tokens": active_tokens,
+            "padded_sequence_tokens": int(sequences.numel()),
+            "attended_sequence_tokens": int(attention_mask.sum().item()),
+            "padding_ratio": 1.0 - float(attention_mask.sum().item()) / max(1, sequences.numel()),
+            "memory": {"before_forward": chunk_memory_before},
+        }
         try:
             with torch.autocast(
                 dtype=torch.bfloat16,
@@ -802,6 +882,8 @@ def _task86_student_chunked_backward(
                     return_output=True,
                     compute_entropy=True,
                 )
+            chunk_memory_after_forward = _task86_cuda_memory_snapshot(device)
+            failure_phase = "objective"
             if student_scores.shape != chunk_mask.shape:
                 raise RuntimeError("chunked Student scores do not align with sampled Action IDs")
             objective = compute_turnwise_actor_objective(
@@ -867,27 +949,19 @@ def _task86_student_chunked_backward(
             max_action_length = max(max_action_length, max(packed["response_lengths"]))
             forward_calls += 1
 
+            failure_phase = "backward"
             backward_fn(chunk_loss)
+            chunk_memory_after_backward = _task86_cuda_memory_snapshot(device)
+            chunk_event["status"] = "SUCCESS"
         except Exception as exc:
-            if on_chunk is not None:
-                on_chunk(
-                    {
-                        "chunk_index": round_index,
-                        "dummy": False,
-                        "status": "FAILED",
-                        "error_type": type(exc).__name__,
-                        "turn_count": len(chunk_records),
-                        "max_prompt_length": max(
-                            len(turn["sampling_prompt_token_ids"])
-                            for _, turn in chunk_records
-                        ),
-                        "max_action_length": max(
-                            len(turn["sampled_action_token_ids"])
-                            for _, turn in chunk_records
-                        ),
-                        "memory": _task86_cuda_memory_snapshot(device),
-                    }
-                )
+            chunk_event.update(
+                {
+                    "status": "FAILED",
+                    "failure_phase": failure_phase,
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                }
+            )
             raise
         finally:
             # No graph/output/logit from this chunk may survive into the next
@@ -912,10 +986,46 @@ def _task86_student_chunked_backward(
             chunk_mask = None
             packed = None
             index_tensor = None
+            try:
+                chunk_memory_after_release = _task86_cuda_memory_snapshot(device)
+            except Exception as exc:
+                chunk_memory_after_release = None
+                chunk_event["diagnostic_error"] = f"{type(exc).__name__}:{exc}"
+            chunk_event["memory"].update(
+                {
+                    "after_forward": chunk_memory_after_forward,
+                    "after_backward": chunk_memory_after_backward,
+                    "after_release": chunk_memory_after_release,
+                }
+            )
+            for snapshot in (
+                chunk_memory_before,
+                chunk_memory_after_forward,
+                chunk_memory_after_backward,
+                chunk_memory_after_release,
+            ):
+                if snapshot is not None:
+                    batch_peak_allocated = max(
+                        batch_peak_allocated,
+                        int(snapshot["peak_allocated_bytes"]),
+                    )
+                    batch_peak_reserved = max(
+                        batch_peak_reserved,
+                        int(snapshot["peak_reserved_bytes"]),
+                    )
+            if on_chunk is not None:
+                try:
+                    on_chunk(chunk_event)
+                except Exception:
+                    if chunk_event["status"] != "FAILED":
+                        raise
 
     if device.type == "cuda":
         torch.cuda.synchronize(device)
     memory_after = _task86_cuda_memory_snapshot(device)
+    if memory_after is not None:
+        memory_after["peak_allocated_bytes"] = batch_peak_allocated
+        memory_after["peak_reserved_bytes"] = batch_peak_reserved
     rlsd_metrics = {
         key: value / max(1, metric_action_tokens)
         for key, value in rlsd_metric_numerators.items()
