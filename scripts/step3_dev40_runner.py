@@ -27,7 +27,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve()
 REPO_ROOT = HERE.parents[1]
-EXPECTED_BRANCH = "codex/step3-dev40-r3-20261026"
+EXPECTED_BRANCH = "codex/step3-r3-runtime-contract-fix-20261026"
 METADATA_FILES = (
     "added_tokens.json",
     "chat_template.jinja",
@@ -630,6 +630,118 @@ def _resource_snapshot(config: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _resolve_vllm_device_visibility(config: dict[str, Any], gpu_snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Bind authorized UUIDs to decimal IDs accepted by pinned vLLM 0.9.2.
+
+    This verifies the host inventory's index/UUID pairs only. A CPU-only call
+    cannot prove that CUDA or a vLLM worker sees the same physical UUID at a
+    given runtime ordinal; that needs a separately authorized GPU qualification.
+    """
+    resources = config.get("resources", {})
+    indices = resources.get("gpu_indices")
+    uuids = resources.get("gpu_uuids")
+    if not isinstance(indices, list) or not isinstance(uuids, list) or not indices or len(indices) != len(uuids):
+        raise EvalGateError("authorized GPU index/UUID pairs are malformed")
+    if any(type(index) is not int or index < 0 for index in indices) or len(set(indices)) != len(indices):
+        raise EvalGateError("authorized GPU indices must be unique non-negative integers")
+    if any(not isinstance(uuid, str) or not uuid.startswith("GPU-") for uuid in uuids) or len(set(uuids)) != len(uuids):
+        raise EvalGateError("authorized GPU UUIDs must be unique GPU UUID strings")
+
+    inventory = gpu_snapshot.get("all_host_devices")
+    if not isinstance(inventory, dict):
+        raise EvalGateError("GPU snapshot has no host index/UUID inventory")
+    pairs: list[dict[str, Any]] = []
+    for index, expected_uuid in zip(indices, uuids, strict=True):
+        device = inventory.get(str(index))
+        if not isinstance(device, dict) or type(device.get("index")) is not int or device["index"] != index:
+            raise EvalGateError(f"GPU snapshot index identity is missing or inconsistent: {index}")
+        if device.get("uuid") != expected_uuid:
+            raise EvalGateError(f"authorized GPU UUID does not match host inventory at index {index}")
+        pairs.append({"host_index": index, "uuid": expected_uuid})
+
+    selected = gpu_snapshot.get("selected_devices")
+    if selected is not None:
+        if not isinstance(selected, list):
+            raise EvalGateError("selected GPU snapshot must be a list")
+        observed_pairs = [
+            (row.get("index"), row.get("uuid"))
+            for row in selected
+            if isinstance(row, dict)
+        ]
+        expected_observed = [(row["host_index"], row["uuid"]) for row in pairs]
+        if len(observed_pairs) != len(selected) or observed_pairs != expected_observed:
+            raise EvalGateError("selected GPU list differs from the authorized index/UUID order")
+
+    numeric_ids = [str(row["host_index"]) for row in pairs]
+    return {
+        "cuda_visible_devices": ",".join(numeric_ids),
+        "authorized_host_index_uuid_pairs": pairs,
+        "vllm_version_contract": "0.9.2 requires decimal CUDA_VISIBLE_DEVICES entries for NVML index conversion",
+        "host_uuid_index_mapping": "VERIFIED_FROM_NVIDIA_SMI_SNAPSHOT",
+        "cuda_runtime_uuid_mapping": "NOT_VERIFIED_CPU_ONLY",
+        "vllm_worker_uuid_mapping": "NOT_VERIFIED_CPU_ONLY",
+    }
+
+
+COMPLETED_TRAJECTORY_CONDITION = "TASK117_V12_STEP3_GLOBAL_STEP_3"
+
+
+def _is_completed_trajectory_row(row: Any) -> bool:
+    """Recognize only the pinned Core's canonical completed-slot records."""
+    return (
+        isinstance(row, dict)
+        and row.get("condition") == COMPLETED_TRAJECTORY_CONDITION
+        and isinstance(row.get("task_id"), str)
+        and bool(row["task_id"])
+        and type(row.get("eval_seed")) is int
+        and type(row.get("eval_slot")) is int
+        and type(row.get("reward")) is int
+        and row["reward"] in (0, 1)
+        and type(row.get("turn_count")) is int
+        and row["turn_count"] >= 0
+        and isinstance(row.get("turns"), list)
+        and len(row["turns"]) == row["turn_count"]
+        and all(isinstance(turn, dict) for turn in row["turns"])
+        and isinstance(row.get("termination_cause"), str)
+        and bool(row["termination_cause"])
+    )
+
+
+def _read_completed_trajectory_rows(path: Path, *, strict: bool) -> list[dict[str, Any]]:
+    """Ignore file-created/event sentinels; optionally reject malformed records."""
+    if not path.is_file():
+        if strict:
+            raise EvalGateError(f"canonical trajectory file is missing: {path}")
+        return []
+    rows: list[dict[str, Any]] = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            value = json.loads(line)
+        except json.JSONDecodeError as exc:
+            if strict:
+                raise EvalGateError(f"invalid trajectory JSON at line {line_number}: {exc}") from exc
+            continue
+        if isinstance(value, dict) and value.get("event") == "file_created":
+            continue
+        if _is_completed_trajectory_row(value):
+            rows.append(value)
+        elif strict:
+            raise EvalGateError(f"non-canonical or incomplete trajectory row at line {line_number}")
+    return rows
+
+
+def _completed_trajectory_count(path: Path) -> int:
+    """Count unique completed DEV40 slots, never JSONL initialization events."""
+    rows = _read_completed_trajectory_rows(path, strict=False)
+    completed_slots = {
+        (row["task_id"], row["eval_seed"], row["eval_slot"])
+        for row in rows
+    }
+    return len(completed_slots)
+
+
 def _check_no_cuda_initialized() -> None:
     import torch
 
@@ -895,6 +1007,7 @@ def _build_core_binding_plan(
     *,
     manifest_sha: str,
     runner_sha: str,
+    gpu_snapshot: dict[str, Any],
 ) -> dict[str, Any]:
     """Resolve and validate every deterministic Core binding without mutation."""
     core = stack["core"]
@@ -916,6 +1029,8 @@ def _build_core_binding_plan(
     if len(expected_parquet_sha) != 64 or any(char not in "0123456789abcdef" for char in expected_parquet_sha):
         raise EvalGateError("Task86 harness training Parquet digest is not a lowercase SHA256")
 
+    gpu_device_binding = _resolve_vllm_device_visibility(config, gpu_snapshot)
+
     runtime = dict(stack["runtime"])
     if runtime.get("python_version") != "3.12.14":
         raise EvalGateError(f"unexpected pinned runtime Python version: {runtime.get('python_version')}")
@@ -925,6 +1040,8 @@ def _build_core_binding_plan(
         "tensor_parallel_size": 4,
         "gpu_uuids": list(config["resources"]["gpu_uuids"]),
         "cuda_visible_devices_pinned": True,
+        "cuda_visible_devices": gpu_device_binding["cuda_visible_devices"],
+        "gpu_device_binding": gpu_device_binding,
     })
     env_paths = {name: str(path) for name, path in _private_runtime_paths(root).items()}
     core_values = {
@@ -971,7 +1088,7 @@ def _build_core_binding_plan(
         },
     }
     environment = {
-        "CUDA_VISIBLE_DEVICES": ",".join(config["resources"]["gpu_uuids"]),
+        "CUDA_VISIBLE_DEVICES": gpu_device_binding["cuda_visible_devices"],
         "HF_HUB_OFFLINE": "1",
         "TRANSFORMERS_OFFLINE": "1",
         "HF_DATASETS_OFFLINE": "1",
@@ -1012,6 +1129,7 @@ def _build_core_binding_plan(
         "core_values": core_values,
         "environment": environment,
         "runtime": runtime,
+        "gpu_device_binding": gpu_device_binding,
         "private_runtime_paths": env_paths,
         "parquet_binding": {
             "path": str(parquet_path),
@@ -1064,6 +1182,7 @@ def _build_preclaim_documents(
         "execution_manifest_sha256": manifest_sha,
         "core_binding_plan_sha256": binding_plan_sha,
         "core_parquet_binding": binding_plan["parquet_binding"],
+        "gpu_device_binding": binding_plan["gpu_device_binding"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "trajectory_target": 40,
         "maximum_model_calls": 320,
@@ -1085,6 +1204,7 @@ def _build_preclaim_documents(
         "execution_manifest_sha256": manifest_sha,
         "core_binding_plan_sha256": binding_plan_sha,
         "core_parquet_binding": binding_plan["parquet_binding"],
+        "gpu_device_binding": binding_plan["gpu_device_binding"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "model": stack["model"],
         "runtime": stack["runtime"],
@@ -1159,20 +1279,29 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
                 "disk_reservation_bytes": int(cpu_config["resources"]["disk_reservation_bytes"]),
                 "disk_guard_bytes": int(cpu_config["resources"]["disk_guard_bytes"]),
                 "gpu": {
-                    "all_host_devices": {
-                        str(index): {
-                            "index": index,
-                            "name": "RTX 4090 CPU fixture",
-                            "uuid": f"CPU-FIXTURE-{index}",
-                            "memory_used_mib": 0,
-                            "utilization_percent": 0,
-                        }
-                        for index in range(8)
-                    },
+                    "all_host_devices": {},
                     "selected_devices": [],
                     "selected_compute_processes": [],
                 },
             }
+            authorized_pairs = list(zip(
+                cpu_config["resources"]["gpu_indices"],
+                cpu_config["resources"]["gpu_uuids"],
+                strict=True,
+            ))
+            authorized_by_index = dict(authorized_pairs)
+            for index in range(8):
+                probe_resources["gpu"]["all_host_devices"][str(index)] = {
+                    "index": index,
+                    "name": "RTX 4090 CPU fixture",
+                    "uuid": authorized_by_index.get(index, f"CPU-FIXTURE-{index}"),
+                    "memory_used_mib": 0,
+                    "utilization_percent": 0,
+                }
+            probe_resources["gpu"]["selected_devices"] = [
+                probe_resources["gpu"]["all_host_devices"][str(index)]
+                for index, _uuid in authorized_pairs
+            ]
             execution_manifest = _json_normalized(stack["execution_manifest"], label="EXECUTION_MANIFEST")
             if not isinstance(execution_manifest, dict):
                 raise EvalGateError("CPU probe EXECUTION_MANIFEST must be an object")
@@ -1182,6 +1311,7 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
                 stack,
                 manifest_sha=manifest_sha,
                 runner_sha=runner_sha,
+                gpu_snapshot=probe_resources["gpu"],
             )
             execution_manifest, manifest_sha, plan, preflight = _build_preclaim_documents(
                 cpu_config,
@@ -1279,14 +1409,21 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
     git_identity = _git_identity(expected_commit)
     root, claim_path, run_dir = validate_isolation(config)
     resources_before = _resource_snapshot(config)
-    # vLLM will only see the four UUID-pinned devices from this point onward.
-    os.environ["CUDA_VISIBLE_DEVICES"] = ",".join(config["resources"]["gpu_uuids"])
+    device_binding_before = _resolve_vllm_device_visibility(config, resources_before["gpu"])
+    # UUIDs remain the hardware authorization identity. The pinned vLLM 0.9.2
+    # parser requires decimal IDs; CUDA and worker UUID mapping is not claimed
+    # until a separately authorized GPU runtime qualification.
+    os.environ["CUDA_VISIBLE_DEVICES"] = device_binding_before["cuda_visible_devices"]
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_DATASETS_OFFLINE"] = "1"
     stack = _cpu_contract(config, full_preclaim=True, progress=True)
     _check_no_cuda_initialized()
     resources = _resource_snapshot(config)
+    device_binding = _resolve_vllm_device_visibility(config, resources["gpu"])
+    if device_binding != device_binding_before:
+        raise EvalGateError("authorized host GPU index/UUID mapping changed during preclaim")
+    os.environ["CUDA_VISIBLE_DEVICES"] = device_binding["cuda_visible_devices"]
     if resources["disk_available_bytes"] < resources_before["disk_available_bytes"] - 2 * GIB:
         raise EvalGateError("fresh disk availability dropped by more than 2 GiB during read-only preclaim")
     if root.exists() or root.is_symlink() or claim_path.exists() or run_dir.exists():
@@ -1302,6 +1439,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         stack,
         manifest_sha=manifest_sha,
         runner_sha=runner_sha,
+        gpu_snapshot=resources["gpu"],
     )
     execution_manifest, manifest_sha, plan, preflight = _build_preclaim_documents(
         config,
@@ -1348,6 +1486,9 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
     resources = _resource_snapshot(config)
     if resources["disk_available_bytes"] < config["resources"]["disk_min_free_bytes"]:
         raise EvalGateError("final disk reserve failed before Claim")
+    final_device_binding = _resolve_vllm_device_visibility(config, resources["gpu"])
+    if final_device_binding != binding_plan["gpu_device_binding"]:
+        raise EvalGateError("authorized host GPU index/UUID mapping changed before Claim")
     if root.exists() is False or claim_path.exists() or run_dir.exists():
         raise EvalGateError("new run paths changed before Claim")
     claim = {
@@ -1372,6 +1513,8 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         "termigen_adapter_sha256": config["task86"]["termigen_adapter_sha256"],
         "preflight_helper_sha256": config["task86"]["preflight_helper_sha256"],
         "gpu_uuids": config["resources"]["gpu_uuids"],
+        "cuda_visible_devices": binding_plan["gpu_device_binding"]["cuda_visible_devices"],
+        "gpu_device_binding": binding_plan["gpu_device_binding"],
         "fresh_resource_snapshot": resources,
         "trajectory_target": 40,
         "max_model_calls": 320,
@@ -1393,7 +1536,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         if summary.get("status") != "TASK117_V12_STEP3_DEV40_EVAL_COMPLETE" or summary.get("completed_trajectories") != 40:
             raise EvalGateError("evaluator returned without the exact 40-slot completion receipt")
         results_path = run_dir / "trajectories.jsonl"
-        results = [json.loads(line) for line in results_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        results = _read_completed_trajectory_rows(results_path, strict=True)
         keys = [(row.get("task_id"), int(row.get("eval_seed", -1)), int(row.get("eval_slot", -1))) for row in results]
         expected_keys = [(entry["task_id"], int(entry["eval_seed"]), int(entry["eval_slot"])) for entry in execution_manifest["entries"]]
         if keys != expected_keys or len(set(keys)) != 40:
@@ -1405,7 +1548,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         trajectory_path = run_dir / "trajectories.jsonl"
         if trajectory_path.is_file():
             try:
-                completed = sum(1 for line in trajectory_path.read_text(encoding="utf-8").splitlines() if line.strip())
+                completed = _completed_trajectory_count(trajectory_path)
             except Exception:
                 pass
         failure_path = status_dir / "FAILURE.json"

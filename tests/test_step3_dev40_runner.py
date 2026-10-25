@@ -81,6 +81,38 @@ def valid_entries() -> list[dict[str, object]]:
     return rows
 
 
+def gpu_snapshot_for_config(config: dict[str, object], *, corrupt_index: int | None = None) -> dict[str, object]:
+    resources = config["resources"]
+    indices = resources["gpu_indices"]
+    uuids = resources["gpu_uuids"]
+    authorized = dict(zip(indices, uuids, strict=True))
+    devices = {
+        str(index): {
+            "index": index,
+            "name": "NVIDIA GeForce RTX 4090 CPU fixture",
+            "uuid": ("GPU-CPU-FIXTURE-MISMATCH" if index == corrupt_index else authorized.get(index, f"GPU-CPU-FIXTURE-{index}")),
+            "memory_used_mib": 0,
+            "utilization_percent": 0,
+        }
+        for index in range(8)
+    }
+    selected = [devices[str(index)] for index in indices]
+    return {"all_host_devices": devices, "selected_devices": selected, "selected_compute_processes": []}
+
+
+def canonical_trajectory(slot: int, *, reward: int = 1) -> dict[str, object]:
+    return {
+        "condition": RUNNER.COMPLETED_TRAJECTORY_CONDITION,
+        "task_id": f"task_{slot:06d}_example",
+        "eval_seed": 311,
+        "eval_slot": slot % 2,
+        "reward": reward,
+        "turn_count": 1,
+        "turns": [{"turn_index": 0}],
+        "termination_cause": "environment_done",
+    }
+
+
 class Step3Dev40ContractTests(unittest.TestCase):
     def test_r3_uses_only_its_new_run_and_authorization_identity(self) -> None:
         RUNNER.validate_config(CONFIG)
@@ -199,10 +231,13 @@ class Step3Dev40ContractTests(unittest.TestCase):
             before_value = core.EXPECTED_PARQUET_SHA256
             before_env = os.environ.get("CUDA_VISIBLE_DEVICES")
             plan = RUNNER._build_core_binding_plan(
-                config, stack, manifest_sha="4" * 64, runner_sha="5" * 64
+                config, stack, manifest_sha="4" * 64, runner_sha="5" * 64,
+                gpu_snapshot=gpu_snapshot_for_config(config),
             )
             self.assertEqual(plan["parquet_binding"]["sha256"], TRAIN_PARQUET_SHA)
             self.assertEqual(plan["parquet_binding"]["source"], "pinned Task86 harness EXPECTED_TRAIN_PARQUET_SHA256")
+            self.assertEqual(plan["environment"]["CUDA_VISIBLE_DEVICES"], "0,1,2,3")
+            self.assertEqual(plan["gpu_device_binding"]["cuda_runtime_uuid_mapping"], "NOT_VERIFIED_CPU_ONLY")
             self.assertEqual(core.EXPECTED_PARQUET_SHA256, before_value)
             self.assertEqual(os.environ.get("CUDA_VISIBLE_DEVICES"), before_env)
             self.assertFalse((tmp / "output").exists())
@@ -248,12 +283,17 @@ class Step3Dev40ContractTests(unittest.TestCase):
             resources = {
                 "ram_available_bytes": 512 * RUNNER.GIB,
                 "disk_available_bytes": 600 * RUNNER.GIB,
-                "gpu": {"selected_devices": [], "selected_compute_processes": []},
+                "gpu": gpu_snapshot_for_config(config),
             }
+
+            def check_cpu_contract(*_args: object, **_kwargs: object) -> dict[str, object]:
+                self.assertEqual(os.environ.get("CUDA_VISIBLE_DEVICES"), "0,1,2,3")
+                return stack
+
             with (
                 mock.patch.object(RUNNER, "_git_identity", return_value={"commit": "x", "branch": "y", "clean": "true"}),
                 mock.patch.object(RUNNER, "_resource_snapshot", return_value=resources),
-                mock.patch.object(RUNNER, "_cpu_contract", return_value=stack),
+                mock.patch.object(RUNNER, "_cpu_contract", side_effect=check_cpu_contract),
                 mock.patch.object(RUNNER, "_check_no_cuda_initialized"),
             ):
                 with self.assertRaisesRegex(RUNNER.EvalGateError, "Parquet binding is incomplete"):
@@ -293,6 +333,53 @@ class Step3Dev40ContractTests(unittest.TestCase):
             snapshot = RUNNER._gpu_snapshot(config)
         self.assertEqual(set(snapshot["all_host_devices"]), {str(index) for index in range(8)})
         self.assertEqual([row["index"] for row in snapshot["selected_devices"]], [0, 1, 2, 3])
+
+    def test_vllm_device_visibility_uses_numeric_ids_and_preserves_uuid_authorization(self) -> None:
+        snapshot = gpu_snapshot_for_config(CONFIG)
+        binding = RUNNER._resolve_vllm_device_visibility(CONFIG, snapshot)
+        self.assertEqual(binding["cuda_visible_devices"], "0,1,2,3")
+        self.assertEqual(
+            [(row["host_index"], row["uuid"]) for row in binding["authorized_host_index_uuid_pairs"]],
+            list(zip(CONFIG["resources"]["gpu_indices"], CONFIG["resources"]["gpu_uuids"], strict=True)),
+        )
+        self.assertEqual(binding["host_uuid_index_mapping"], "VERIFIED_FROM_NVIDIA_SMI_SNAPSHOT")
+        self.assertEqual(binding["cuda_runtime_uuid_mapping"], "NOT_VERIFIED_CPU_ONLY")
+        self.assertEqual(binding["vllm_worker_uuid_mapping"], "NOT_VERIFIED_CPU_ONLY")
+        self.assertEqual([int(value) for value in binding["cuda_visible_devices"].split(",")], [0, 1, 2, 3])
+        with self.assertRaises(ValueError):
+            int(CONFIG["resources"]["gpu_uuids"][0])
+
+    def test_vllm_device_visibility_rejects_uuid_index_mismatch(self) -> None:
+        with self.assertRaisesRegex(RUNNER.EvalGateError, "UUID does not match"):
+            RUNNER._resolve_vllm_device_visibility(
+                CONFIG,
+                gpu_snapshot_for_config(CONFIG, corrupt_index=2),
+            )
+
+    def test_only_canonical_trajectory_rows_count_as_completed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trajectories.jsonl"
+            sentinel = {"event": "file_created"}
+            path.write_text(json.dumps(sentinel) + "\n", encoding="utf-8")
+            self.assertEqual(RUNNER._completed_trajectory_count(path), 0)
+            first = canonical_trajectory(0, reward=0)
+            second = canonical_trajectory(1, reward=1)
+            path.write_text("\n".join(json.dumps(row) for row in (sentinel, first, second, first)) + "\n", encoding="utf-8")
+            self.assertEqual(RUNNER._completed_trajectory_count(path), 2)
+            self.assertEqual(RUNNER._read_completed_trajectory_rows(path, strict=True), [first, second, first])
+
+    def test_incomplete_and_malformed_trajectory_rows_do_not_increment_failure_count(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trajectories.jsonl"
+            complete = canonical_trajectory(0)
+            incomplete = {"task_id": "partial", "eval_slot": 1}
+            path.write_text(
+                "\n".join((json.dumps({"event": "file_created"}), json.dumps(incomplete), "not-json", json.dumps(complete))) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(RUNNER._completed_trajectory_count(path), 1)
+            with self.assertRaisesRegex(RUNNER.EvalGateError, "non-canonical"):
+                RUNNER._read_completed_trajectory_rows(path, strict=True)
 
     def test_verified_json_persistence_roundtrips_nested_payload_exactly(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -374,7 +461,8 @@ class Step3Dev40ContractTests(unittest.TestCase):
             stack["core"].EXPECTED_PARQUET_SHA256 = "f" * 64
             with self.assertRaisesRegex(RUNNER.EvalGateError, "digest differs"):
                 RUNNER._build_core_binding_plan(
-                    config, stack, manifest_sha="4" * 64, runner_sha="5" * 64
+                    config, stack, manifest_sha="4" * 64, runner_sha="5" * 64,
+                    gpu_snapshot=gpu_snapshot_for_config(config),
                 )
             self.assertFalse((tmp / "output").exists())
 
@@ -387,14 +475,16 @@ class Step3Dev40ContractTests(unittest.TestCase):
             del stack["core"].RUN_DIR
             with self.assertRaisesRegex(RUNNER.EvalGateError, "missing_existing"):
                 RUNNER._build_core_binding_plan(
-                    config, stack, manifest_sha="4" * 64, runner_sha="5" * 64
+                    config, stack, manifest_sha="4" * 64, runner_sha="5" * 64,
+                    gpu_snapshot=gpu_snapshot_for_config(config),
                 )
 
             stack = binding_stack(tmp)
             stack["core"].run_base = lambda: None
             with self.assertRaisesRegex(RUNNER.EvalGateError, "call contract"):
                 RUNNER._build_core_binding_plan(
-                    config, stack, manifest_sha="4" * 64, runner_sha="5" * 64
+                    config, stack, manifest_sha="4" * 64, runner_sha="5" * 64,
+                    gpu_snapshot=gpu_snapshot_for_config(config),
                 )
 
     def test_configure_applies_only_validated_plan_and_never_calls_core(self) -> None:
@@ -404,7 +494,8 @@ class Step3Dev40ContractTests(unittest.TestCase):
             config["run_root"] = str(tmp / "output")
             stack = binding_stack(tmp)
             plan = RUNNER._build_core_binding_plan(
-                config, stack, manifest_sha="4" * 64, runner_sha="5" * 64
+                config, stack, manifest_sha="4" * 64, runner_sha="5" * 64,
+                gpu_snapshot=gpu_snapshot_for_config(config),
             )
             resources = {"gpu": {"selected_devices": []}}
             with mock.patch.dict(os.environ, {}, clear=False):
