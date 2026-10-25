@@ -1,0 +1,24 @@
+{
+  "audit_source": "codex/task117-v12-step3-audit-20261025/handoff/v12_step3_audit/CHECKPOINT_EXPORT_READINESS.md",
+  "audit_time_utc_approx": "2026-10-25T12:12:00Z",
+  "checkpoint_dir": "/mnt/data/ywj/task117-rebuild-c-v12-seed17-five-updates/run/checkpoints/global_step_3",
+  "files": {
+    "policy/model_world_size_4_rank_0.pt": {
+      "sha256": "e1dea79a6b5ba1299034d7fedca1de26f9bfffafdeafce635115a6e8225ccd03",
+      "size_bytes": 8190944155
+    },
+    "policy/model_world_size_4_rank_1.pt": {
+      "sha256": "831cd75ee11bd604a55201b1489acef7c2914cbb00e00067356882467c187b17",
+      "size_bytes": 8190944155
+    },
+    "policy/model_world_size_4_rank_2.pt": {
+      "sha256": "41f9d3cdb601c2ef81c8cd301f2050a4133b69e10723487d1cf753bb28ed3530",
+      "size_bytes": 8190944155
+    },
+    "policy/model_world_size_4_rank_3.pt": {
+      "sha256": "f9b62ea837ad361b5c932cf12eb9d7b97f3e14ff6b9a5659833364ff14523b1",
+      "size_bytes": 8190944155
+    }
+  },
+  "schema": "TASK117_V12_STEP3_MODEL_SHARD_SHA256_V1"
+}
