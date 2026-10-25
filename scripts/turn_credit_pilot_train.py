@@ -24,7 +24,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 from uuid import uuid4
 
 
@@ -565,6 +565,386 @@ def _task86_teacher_then_student_forward(
         },
     }
     return student_log_probs, student_output, teacher_log_probs, teacher_forward_time, diagnostics
+
+
+def _task86_distributed_student_rounds(
+    local_turn_count: int, microbatch_size: int, *, device: Any
+) -> tuple[int, int]:
+    """Ensure every distributed policy rank enters the same forward/backward rounds."""
+
+    import torch
+
+    if type(local_turn_count) is not int or local_turn_count < 0:
+        raise ValueError("local Student TurnRecord count must be a non-negative integer")
+    if type(microbatch_size) is not int or microbatch_size < 1:
+        raise ValueError("Student backward microbatch size must be a positive integer")
+    local_rounds = (local_turn_count + microbatch_size - 1) // microbatch_size
+    if torch.distributed.is_available() and torch.distributed.is_initialized():
+        backend = str(torch.distributed.get_backend()).lower()
+        collective_device = (
+            torch.device(device)
+            if "nccl" in backend
+            else torch.device("cpu")
+        )
+        rounds = torch.tensor([local_rounds], dtype=torch.int64, device=collective_device)
+        torch.distributed.all_reduce(rounds, op=torch.distributed.ReduceOp.MAX)
+        global_rounds = int(rounds.item())
+        if global_rounds < 1:
+            raise RuntimeError("all policy ranks have an empty Student TurnRecord batch")
+        return global_rounds, max(0, global_rounds - local_rounds)
+    if local_turn_count < 1:
+        raise ValueError("Student forward/backward requires at least one local TurnRecord")
+    return local_rounds, 0
+
+
+def _task86_student_chunked_backward(
+    model: Any,
+    episodes: Sequence[Mapping[str, Any]],
+    *,
+    actor_loss_fn: Any,
+    old_log_probs: Any,
+    advantages: Any,
+    loss_mask: Any,
+    teacher_log_probs: Any | None,
+    reference_log_probs: Any | None,
+    terminal_rlsd_enabled: bool,
+    rlsd_lambda: float,
+    rlsd_clip_range: float,
+    use_kl_loss: bool,
+    use_kl_estimator_k3: bool,
+    kl_loss_coef: float,
+    loss_reduction: str,
+    accumulation_steps: int,
+    backward_fn: Callable[[Any], None],
+    entropy_fn: Callable[..., Any],
+    pad_token_id: int,
+    temperature: float,
+    microbatch_size: int = 1,
+    device: Any | None = None,
+    on_chunk: Callable[[Mapping[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    """Run the production Student objective and backward in locally padded chunks.
+
+    Each chunk's token-mean PolicyLoss is weighted by its share of the complete
+    rank-local Action-token count. Episode-mean KL is accumulated by each
+    Episode's full Action-token denominator, so chunk boundaries do not change
+    either reduction. Raw sampled IDs remain the only model targets.
+    """
+
+    import torch
+    from terminal_rlsd.task86_turnwise import (
+        compute_turnwise_actor_objective,
+        pack_turnwise_records,
+        validate_episode_turns,
+    )
+
+    if loss_reduction != "token_mean":
+        raise ValueError("Task86 chunked backward currently preserves token_mean only")
+    if type(accumulation_steps) is not int or accumulation_steps < 1:
+        raise ValueError("gradient accumulation steps must be a positive integer")
+    if type(microbatch_size) is not int or microbatch_size not in (1, 2):
+        raise ValueError("Task86 Student backward microbatch size must be 1 or 2")
+    if not episodes:
+        raise ValueError("Task86 Student backward received no Episodes")
+
+    records: list[tuple[int, Mapping[str, Any]]] = []
+    for episode_index, episode in enumerate(episodes):
+        validate_episode_turns(episode)
+        records.extend((episode_index, turn) for turn in episode["turns"])
+    if not records:
+        raise ValueError("Task86 Student backward received no TurnRecords")
+    row_count = len(records)
+    if loss_mask.ndim != 2 or loss_mask.shape[0] != row_count:
+        raise ValueError("Student Action mask rows do not match the ordered TurnRecords")
+    if old_log_probs.shape != loss_mask.shape or advantages.shape != loss_mask.shape:
+        raise ValueError("old-policy scores, Turn advantages, and Action masks must align")
+    if terminal_rlsd_enabled:
+        if teacher_log_probs is None or teacher_log_probs.shape != loss_mask.shape:
+            raise ValueError("RLSD Teacher scores must align with every sampled Action token")
+    elif teacher_log_probs is not None:
+        raise ValueError("Teacher scores were supplied to a non-RLSD Task86 condition")
+    if use_kl_loss:
+        if reference_log_probs is None or reference_log_probs.shape != loss_mask.shape:
+            raise ValueError("Reference scores must align with every sampled Action token")
+    elif reference_log_probs is not None:
+        raise ValueError("Reference scores were supplied while Task86 KL loss is disabled")
+
+    if device is None:
+        device = loss_mask.device
+    device = torch.device(device)
+    if loss_mask.device != device:
+        raise ValueError("Student loss tensors and model execution device differ")
+    total_action_tokens = int(loss_mask.sum().item())
+    if total_action_tokens < 1:
+        raise ValueError("Task86 Student batch contains no Action tokens")
+
+    owner_indices = [episode_index for episode_index, _ in records]
+    episode_action_tokens = [0] * len(episodes)
+    for row_index, episode_index in enumerate(owner_indices):
+        episode_action_tokens[episode_index] += int(loss_mask[row_index].sum().item())
+    if any(count < 1 for count in episode_action_tokens):
+        raise ValueError("every rank-local Episode must contribute Action tokens")
+
+    local_rounds = (row_count + microbatch_size - 1) // microbatch_size
+    forward_rounds, dummy_forward_calls = _task86_distributed_student_rounds(
+        row_count, microbatch_size, device=device
+    )
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    memory_before = _task86_cuda_memory_snapshot(device)
+
+    total_policy_loss = 0.0
+    total_kl_loss = 0.0
+    weighted_clip_ratio = 0.0
+    weighted_entropy = 0.0
+    rlsd_metric_numerators: dict[str, float] = {}
+    metric_action_tokens = 0
+    padded_tokens = 0
+    attended_tokens = 0
+    max_prompt_length = 0
+    max_action_length = 0
+    forward_calls = 0
+
+    for round_index in range(forward_rounds):
+        first = round_index * microbatch_size
+        chunk_records = records[first : first + microbatch_size]
+        if not chunk_records:
+            dummy_sequences = torch.tensor(
+                [[int(pad_token_id), int(pad_token_id)]], dtype=torch.long, device=device
+            )
+            dummy_attention = torch.ones_like(dummy_sequences)
+            with torch.autocast(
+                dtype=torch.bfloat16,
+                device_type=device.type,
+                enabled=device.type in {"cpu", "cuda"},
+            ):
+                dummy_scores, dummy_output = model(
+                    dummy_sequences,
+                    1,
+                    attention_mask=dummy_attention,
+                    temperature=temperature,
+                    return_output=True,
+                    compute_entropy=True,
+                )
+            dummy_loss = dummy_scores.sum() * 0.0 / accumulation_steps
+            forward_calls += 1
+            try:
+                backward_fn(dummy_loss)
+            except Exception as exc:
+                if on_chunk is not None:
+                    on_chunk(
+                        {
+                            "chunk_index": round_index,
+                            "dummy": True,
+                            "status": "BACKWARD_FAILED",
+                            "error_type": type(exc).__name__,
+                            "memory": _task86_cuda_memory_snapshot(device),
+                        }
+                    )
+                raise
+            finally:
+                del dummy_loss, dummy_scores, dummy_output, dummy_sequences, dummy_attention
+            continue
+
+        packed = pack_turnwise_records(
+            chunk_records,
+            pad_token_id=int(pad_token_id),
+            prompt_field="sampling_prompt_token_ids",
+        )
+        sequences = torch.tensor(packed["sequences"], dtype=torch.long, device=device)
+        attention_mask = torch.tensor(packed["attention_mask"], dtype=torch.long, device=device)
+        chunk_mask = torch.tensor(packed["loss_mask"], dtype=loss_mask.dtype, device=device)
+        num_actions = int(packed["response_length"])
+        row_indices = list(range(first, first + len(chunk_records)))
+        index_tensor = torch.tensor(row_indices, dtype=torch.long, device=device)
+        old_chunk = old_log_probs.index_select(0, index_tensor)[:, :num_actions]
+        advantage_chunk = advantages.index_select(0, index_tensor)[:, :num_actions]
+        selected_full_mask = loss_mask.index_select(0, index_tensor)[:, :num_actions]
+        if not torch.equal(chunk_mask, selected_full_mask):
+            raise RuntimeError("local Student repadding changed an Action mask or target position")
+        teacher_chunk = (
+            teacher_log_probs.index_select(0, index_tensor)[:, :num_actions]
+            if terminal_rlsd_enabled
+            else None
+        )
+        reference_chunk = (
+            reference_log_probs.index_select(0, index_tensor)[:, :num_actions]
+            if use_kl_loss
+            else None
+        )
+        chunk_owners = [episode_index for episode_index, _ in chunk_records]
+        active_tokens = int(chunk_mask.sum().item())
+        if active_tokens < 1:
+            raise ValueError("a real Student microbatch contains no Action targets")
+
+        chunk_loss = None
+        objective = None
+        student_scores = None
+        output = None
+        kl_component = None
+        policy_component = None
+        difference = None
+        token_kl = None
+        row_sum = None
+        chunk_entropy = None
+        try:
+            with torch.autocast(
+                dtype=torch.bfloat16,
+                device_type=device.type,
+                enabled=device.type in {"cpu", "cuda"},
+            ):
+                student_scores, output = model(
+                    sequences,
+                    num_actions,
+                    attention_mask=attention_mask,
+                    temperature=temperature,
+                    return_output=True,
+                    compute_entropy=True,
+                )
+            if student_scores.shape != chunk_mask.shape:
+                raise RuntimeError("chunked Student scores do not align with sampled Action IDs")
+            objective = compute_turnwise_actor_objective(
+                actor_loss_fn=actor_loss_fn,
+                student_log_probs=student_scores,
+                old_log_probs=old_chunk,
+                advantages=advantage_chunk,
+                loss_mask=chunk_mask,
+                episode_indices=chunk_owners,
+                episode_count=len(episodes),
+                teacher_log_probs=teacher_chunk,
+                terminal_rlsd_enabled=terminal_rlsd_enabled,
+                rlsd_lambda=rlsd_lambda,
+                rlsd_clip_range=rlsd_clip_range,
+                use_kl_loss=False,
+            )
+            policy_component = objective["policy_loss"] * (
+                active_tokens / total_action_tokens
+            )
+            kl_component = student_scores.new_zeros(())
+            if use_kl_loss:
+                difference = student_scores - reference_chunk
+                if use_kl_estimator_k3:
+                    token_kl = torch.exp(-difference) - 1.0 + difference
+                else:
+                    token_kl = difference
+                for row_index, episode_index in enumerate(chunk_owners):
+                    row_sum = (token_kl[row_index] * chunk_mask[row_index]).sum()
+                    kl_component = kl_component + (
+                        row_sum / episode_action_tokens[episode_index] / len(episodes)
+                    )
+            chunk_loss = (
+                policy_component + kl_component * kl_loss_coef
+            ) / accumulation_steps
+
+            action_logits = output["logits"][:, -num_actions - 1 : -1, :]
+            entropy_by_token = entropy_fn(action_logits, requires_grad=False)
+            chunk_entropy = (
+                entropy_by_token * chunk_mask
+            ).sum() / active_tokens
+            del action_logits, entropy_by_token
+            del output
+
+            total_policy_loss += float(objective["policy_loss"].detach().item()) * (
+                active_tokens / total_action_tokens
+            )
+            total_kl_loss += float(kl_component.detach().item())
+            weighted_clip_ratio += float(objective["clip_ratio"]) * active_tokens
+            weighted_entropy += float(chunk_entropy.detach().item()) * active_tokens
+            for key, value in objective["rlsd_metrics"].items():
+                if key != "action_token_ratio":
+                    rlsd_metric_numerators[key] = (
+                        rlsd_metric_numerators.get(key, 0.0)
+                        + float(value) * active_tokens
+                    )
+            metric_action_tokens += active_tokens
+            padded_tokens += int(sequences.numel())
+            attended_tokens += int(attention_mask.sum().item())
+            max_prompt_length = max(
+                max_prompt_length,
+                max(len(turn["sampling_prompt_token_ids"]) for _, turn in chunk_records),
+            )
+            max_action_length = max(max_action_length, max(packed["response_lengths"]))
+            forward_calls += 1
+
+            backward_fn(chunk_loss)
+        except Exception as exc:
+            if on_chunk is not None:
+                on_chunk(
+                    {
+                        "chunk_index": round_index,
+                        "dummy": False,
+                        "status": "FAILED",
+                        "error_type": type(exc).__name__,
+                        "turn_count": len(chunk_records),
+                        "max_prompt_length": max(
+                            len(turn["sampling_prompt_token_ids"])
+                            for _, turn in chunk_records
+                        ),
+                        "max_action_length": max(
+                            len(turn["sampled_action_token_ids"])
+                            for _, turn in chunk_records
+                        ),
+                        "memory": _task86_cuda_memory_snapshot(device),
+                    }
+                )
+            raise
+        finally:
+            # No graph/output/logit from this chunk may survive into the next
+            # Student forward. Backward has already consumed this chunk graph.
+            chunk_loss = None
+            objective = None
+            student_scores = None
+            output = None
+            old_chunk = None
+            advantage_chunk = None
+            selected_full_mask = None
+            teacher_chunk = None
+            reference_chunk = None
+            kl_component = None
+            policy_component = None
+            difference = None
+            token_kl = None
+            row_sum = None
+            chunk_entropy = None
+            sequences = None
+            attention_mask = None
+            chunk_mask = None
+            packed = None
+            index_tensor = None
+
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    memory_after = _task86_cuda_memory_snapshot(device)
+    rlsd_metrics = {
+        key: value / max(1, metric_action_tokens)
+        for key, value in rlsd_metric_numerators.items()
+    }
+    if terminal_rlsd_enabled:
+        rlsd_metrics["action_token_ratio"] = total_action_tokens / max(
+            1, row_count * int(loss_mask.shape[1])
+        )
+    return {
+        "policy_loss": total_policy_loss,
+        "kl_loss": total_kl_loss,
+        "clip_ratio": weighted_clip_ratio / total_action_tokens,
+        "policy_entropy": weighted_entropy / total_action_tokens,
+        "rlsd_metrics": rlsd_metrics,
+        "diagnostics": {
+            "before": memory_before,
+            "after": memory_after,
+            "turn_count": row_count,
+            "forward_calls": forward_calls,
+            "dummy_forward_calls": dummy_forward_calls,
+            "local_chunk_count": local_rounds,
+            "global_chunk_count": forward_rounds,
+            "microbatch_size": microbatch_size,
+            "max_prompt_length": max_prompt_length,
+            "max_action_length": max_action_length,
+            "padding_ratio": (
+                0.0 if padded_tokens == 0 else 1.0 - attended_tokens / padded_tokens
+            ),
+        },
+    }
 
 
 def _task159_run_guarded_training_step(worker, step_fn, *args, **kwargs):
@@ -2315,7 +2695,6 @@ def build_experiment_classes():
                     from terminal_rlsd.task86_turnwise import (
                         build_turn_position_receipt,
                         build_turn_advantage_tensor,
-                        compute_turnwise_actor_objective,
                         pack_turnwise_examples,
                         padded_turn_tensor_rows,
                     )
@@ -2344,14 +2723,9 @@ def build_experiment_classes():
                                 turn,
                                 score_field="old_action_log_probs",
                             )
-                    device = torch.cuda.current_device()
-                    turn_sequences = torch.tensor(packed["sequences"], dtype=torch.long, device=device)
-                    turn_attention_mask = torch.tensor(
-                        packed["attention_mask"], dtype=torch.long, device=device
-                    )
+                    device = torch.device("cuda", torch.cuda.current_device())
                     loss_mask = torch.tensor(packed["loss_mask"], dtype=torch.float32, device=device)
                     num_actions = int(packed["response_length"])
-                    episode_indices = packed["episode_indices"]
                     old_rows, old_lengths = padded_turn_tensor_rows(
                         episodes,
                         field="old_action_log_probs",
@@ -2394,27 +2768,32 @@ def build_experiment_classes():
                             "Student and Teacher targets do not exactly match the raw sampled Action IDs"
                         )
 
-                    (
-                        student_log_probs,
-                        output,
-                        teacher_log_probs,
-                        teacher_forward_time,
-                        forward_memory_diagnostics,
-                    ) = _task86_teacher_then_student_forward(
-                        self.model,
-                        episodes,
-                        turn_sequences,
-                        turn_attention_mask,
-                        num_actions,
-                        pad_token_id=int(self.model.model.config.pad_token_id),
-                        temperature=float(self.cfg.generator.sampling_params.temperature),
-                        terminal_rlsd_enabled=terminal_rlsd_enabled,
-                        teacher_microbatch_size=teacher_microbatch_size,
-                    )
-                    if student_log_probs.shape != loss_mask.shape:
-                        raise RuntimeError(
-                            "actual Task86 Student forward returned scores outside the sampled Action target matrix"
+                    if device.type == "cuda":
+                        torch.cuda.reset_peak_memory_stats(device)
+                    teacher_memory_before = _task86_cuda_memory_snapshot(device)
+                    teacher_log_probs = None
+                    teacher_forward_time = 0.0
+                    teacher_diagnostics = {
+                        "turn_count": 0,
+                        "forward_calls": 0,
+                        "dummy_forward_calls": 0,
+                        "microbatch_size": teacher_microbatch_size,
+                        "max_prompt_length": 0,
+                        "max_action_length": 0,
+                        "padding_ratio": 0.0,
+                    }
+                    if terminal_rlsd_enabled:
+                        teacher_log_probs, teacher_forward_time, teacher_diagnostics = (
+                            _task86_teacher_forward_chunked(
+                                self.model,
+                                episodes,
+                                pad_token_id=int(self.model.model.config.pad_token_id),
+                                temperature=float(self.cfg.generator.sampling_params.temperature),
+                                microbatch_size=teacher_microbatch_size,
+                                device=device,
+                            )
                         )
+                    teacher_memory_after = _task86_cuda_memory_snapshot(device)
                     position_receipt = build_turn_position_receipt(episodes, packed)
                     receipt_root = Path(
                         str(self.cfg.trainer.terminal_rlsd.evidence_dir)
@@ -2446,28 +2825,6 @@ def build_experiment_classes():
                         handle.write("\n")
                         handle.flush()
                         os.fsync(handle.fileno())
-                    memory_diagnostics_path = (
-                        Path(str(self.cfg.trainer.terminal_rlsd.evidence_dir))
-                        / "teacher_student_memory"
-                        / f"rank_{rank:02d}.jsonl"
-                    )
-                    _append_private_jsonl(
-                        memory_diagnostics_path,
-                        {
-                            "schema": "task117_v10_teacher_student_memory_v1",
-                            "run_id": str(run_budget["run_id"])
-                            if run_budget is not None
-                            else "task159-p2r-engineering",
-                            "execution_commit": str(self.cfg.task86.execution_commit),
-                            "rank": rank,
-                            "global_step": int(global_step),
-                            "local_step": int(local_step),
-                            "device": str(device),
-                            "teacher": forward_memory_diagnostics["teacher"],
-                            "student": forward_memory_diagnostics["student"],
-                        },
-                    )
-
                     reference_log_probs = None
                     use_kl_loss = bool(self.cfg.trainer.algorithm.use_kl_loss)
                     if use_kl_loss:
@@ -2485,28 +2842,102 @@ def build_experiment_classes():
                                 )
                         reference_log_probs = torch.tensor(reference_rows, dtype=torch.float32, device=device)
 
-                    objective = compute_turnwise_actor_objective(
+                    from skyrl_train.utils.torch_utils import chunked_entropy_from_logits
+
+                    student_microbatch_size = int(
+                        terminal_rlsd_cfg.get("student_backward_microbatch_size", 1)
+                    )
+                    student_chunk_memory_path = (
+                        Path(str(self.cfg.trainer.terminal_rlsd.evidence_dir))
+                        / "student_chunk_memory"
+                        / f"rank_{rank:02d}.jsonl"
+                    )
+
+                    def record_student_chunk(payload: Mapping[str, Any]) -> None:
+                        _append_private_jsonl(
+                            student_chunk_memory_path,
+                            {
+                                "schema": "task117_v11_student_chunk_memory_v1",
+                                "run_id": str(run_budget["run_id"])
+                                if run_budget is not None
+                                else "task159-p2r-engineering",
+                                "execution_commit": str(self.cfg.task86.execution_commit),
+                                "rank": rank,
+                                "global_step": int(global_step),
+                                "local_step": int(local_step),
+                                "device": str(device),
+                                **dict(payload),
+                            },
+                        )
+
+                    def backward_student_chunk(loss: Any) -> None:
+                        self.strategy.backward(
+                            loss, self.model, self.optimizer
+                        )
+
+                    student_result = _task86_student_chunked_backward(
+                        self.model,
+                        episodes,
                         actor_loss_fn=self.actor_loss_fn,
-                        student_log_probs=student_log_probs,
                         old_log_probs=old_log_probs,
                         advantages=advantages,
                         loss_mask=loss_mask,
-                        episode_indices=episode_indices,
-                        episode_count=len(episodes),
                         teacher_log_probs=teacher_log_probs,
                         reference_log_probs=reference_log_probs,
                         terminal_rlsd_enabled=terminal_rlsd_enabled,
                         rlsd_lambda=float(terminal_rlsd_cfg.get("lambda", 0.5)),
-                        rlsd_clip_range=float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2)),
+                        rlsd_clip_range=float(
+                            terminal_rlsd_cfg.get("reweight_clip_range", 0.2)
+                        ),
                         use_kl_loss=use_kl_loss,
-                        use_kl_estimator_k3=bool(self.cfg.trainer.algorithm.use_kl_estimator_k3),
+                        use_kl_estimator_k3=bool(
+                            self.cfg.trainer.algorithm.use_kl_estimator_k3
+                        ),
+                        kl_loss_coef=float(self.cfg.trainer.algorithm.kl_loss_coef),
+                        loss_reduction=str(self.cfg.trainer.algorithm.loss_reduction),
+                        accumulation_steps=int(accumulation_steps),
+                        backward_fn=backward_student_chunk,
+                        entropy_fn=chunked_entropy_from_logits,
+                        pad_token_id=int(self.model.model.config.pad_token_id),
+                        temperature=float(self.cfg.generator.sampling_params.temperature),
+                        microbatch_size=student_microbatch_size,
+                        device=device,
+                        on_chunk=record_student_chunk,
                     )
                     del teacher_log_probs
-                    actor_loss = objective["policy_loss"]
-                    kl_loss = objective["kl_loss"]
-                    loss = actor_loss + kl_loss * float(self.cfg.trainer.algorithm.kl_loss_coef)
-                    loss = loss / accumulation_steps
-                    self.strategy.backward(loss, self.model, self.optimizer)
+                    actor_loss = student_result["policy_loss"]
+                    kl_loss = student_result["kl_loss"]
+                    entropy = student_result["policy_entropy"]
+                    rlsd_metrics = student_result["rlsd_metrics"]
+                    forward_memory_diagnostics = {
+                        "teacher": {
+                            "before": teacher_memory_before,
+                            "after": teacher_memory_after,
+                            **teacher_diagnostics,
+                        },
+                        "student": student_result["diagnostics"],
+                    }
+                    memory_diagnostics_path = (
+                        Path(str(self.cfg.trainer.terminal_rlsd.evidence_dir))
+                        / "teacher_student_memory"
+                        / f"rank_{rank:02d}.jsonl"
+                    )
+                    _append_private_jsonl(
+                        memory_diagnostics_path,
+                        {
+                            "schema": "task117_v11_teacher_student_memory_v1",
+                            "run_id": str(run_budget["run_id"])
+                            if run_budget is not None
+                            else "task159-p2r-engineering",
+                            "execution_commit": str(self.cfg.task86.execution_commit),
+                            "rank": rank,
+                            "global_step": int(global_step),
+                            "local_step": int(local_step),
+                            "device": str(device),
+                            "teacher": forward_memory_diagnostics["teacher"],
+                            "student": forward_memory_diagnostics["student"],
+                        },
+                    )
 
                     grad_norm = None
                     if (local_step + 1) % accumulation_steps == 0:
@@ -2518,16 +2949,10 @@ def build_experiment_classes():
                     if self.record_memory:
                         self.save_memory_snapshot(global_step, local_step)
 
-                    from skyrl_train.utils import masked_mean
-                    from skyrl_train.utils.torch_utils import chunked_entropy_from_logits
-
-                    action_logits = output["logits"][:, -num_actions - 1 : -1, :]
-                    entropy_by_token = chunked_entropy_from_logits(action_logits, requires_grad=False)
-                    entropy = masked_mean(entropy_by_token, loss_mask).item()
                     status = {
-                        "policy_loss": actor_loss.item(),
+                        "policy_loss": actor_loss,
                         "policy_lr": self.scheduler.get_last_lr()[0],
-                        "ppo_clip_ratio": objective["clip_ratio"],
+                        "ppo_clip_ratio": student_result["clip_ratio"],
                         "policy_entropy": entropy,
                         "response_length": float(sum(packed["response_lengths"]) / max(1, len(episodes))),
                         "task86/episode_count": len(episodes),
@@ -2536,19 +2961,19 @@ def build_experiment_classes():
                         "task86/action_targets_only": 1.0,
                     }
                     if terminal_rlsd_enabled:
-                        for key, value in objective["rlsd_metrics"].items():
+                        for key, value in rlsd_metrics.items():
                             status[f"terminal_rlsd/{key}"] = value
                         status["terminal_rlsd/missing_oracle_ratio"] = float(
                             metadata.get("terminal_rlsd_missing_oracle_ratio", 0.0)
                         )
                         status["terminal_rlsd/teacher_forward_time"] = teacher_forward_time
                     if use_kl_loss:
-                        status["policy_kl"] = kl_loss.item()
+                        status["policy_kl"] = kl_loss
                     if grad_norm is not None:
                         status["raw_grad_norm"] = grad_norm
                     for key, value in experience.info.items():
                         if key == "kl":
-                            status[key] = kl_loss.item() if use_kl_loss else 0.0
+                            status[key] = kl_loss if use_kl_loss else 0.0
                         else:
                             status[key] = value.mean().item() if isinstance(value, torch.Tensor) else value
                     return status
