@@ -1,15 +1,21 @@
 from __future__ import annotations
 
 import ast
+import importlib.metadata
+import inspect
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.step3_gpu_runtime_qual import (
     CORE_ENGINE_EXPR,
     QualificationError,
     _create_exclusive_claim,
+    _assert_effective_engine_config,
+    _effective_engine_config,
+    _worker_device_identity,
     extract_core_engine_contract,
     parse_compute_app_rows,
     parse_gpu_rows,
@@ -50,6 +56,41 @@ def fixture_worker_rows() -> list[dict]:
 
 
 class Step3GpuRuntimeQualificationTests(unittest.TestCase):
+    @staticmethod
+    def _config() -> dict:
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_20261026.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _fake_llm(*, enforce_eager=True, top_level_eager=False):
+        model_config = SimpleNamespace(
+            model="/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3",
+            dtype="torch.bfloat16",
+            max_model_len=36608,
+            enforce_eager=enforce_eager,
+            trust_remote_code=False,
+        )
+        vllm_config = SimpleNamespace(
+            # Deliberately conflicting top-level value: vLLM 0.9.2 stores the
+            # effective flag under ModelConfig.
+            enforce_eager=top_level_eager,
+            model_config=model_config,
+            parallel_config=SimpleNamespace(
+                tensor_parallel_size=4,
+                distributed_executor_backend="mp",
+            ),
+            scheduler_config=SimpleNamespace(
+                max_num_seqs=4,
+                max_num_batched_tokens=4096,
+                enable_chunked_prefill=True,
+            ),
+            cache_config=SimpleNamespace(
+                gpu_memory_utilization=0.4,
+                enable_prefix_caching=False,
+            ),
+        )
+        return SimpleNamespace(llm_engine=SimpleNamespace(vllm_config=vllm_config))
+
     def test_frozen_config_scope_and_authorization(self) -> None:
         path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_20261026.json"
         validate_config(json.loads(path.read_text(encoding="utf-8")))
@@ -147,6 +188,133 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         workers = fixture_worker_rows()
         with self.assertRaisesRegex(QualificationError, "NVML"):
             validate_worker_mapping(workers, visible, apps[:3], [f"GPU-{i}" for i in range(4)])
+
+    def test_enforce_eager_is_read_from_model_config_and_matches_frozen_value(self) -> None:
+        effective = _effective_engine_config(
+            self._fake_llm(enforce_eager=True, top_level_eager=False)
+        )
+        self.assertIs(effective["enforce_eager"], True)
+        _assert_effective_engine_config(effective, self._config())
+
+    def test_enforce_eager_missing_or_wrong_type_fails_closed(self) -> None:
+        llm = self._fake_llm()
+        del llm.llm_engine.vllm_config.model_config.enforce_eager
+        with self.assertRaisesRegex(QualificationError, "CHECKER_CONTRACT_BLOCKED.*model_config.enforce_eager"):
+            _effective_engine_config(llm)
+
+        llm = self._fake_llm(enforce_eager="true")
+        with self.assertRaisesRegex(QualificationError, "CHECKER_CONTRACT_BLOCKED.*must be bool"):
+            _effective_engine_config(llm)
+
+    def test_actual_false_and_other_effective_config_mismatches_are_rejected(self) -> None:
+        effective = _effective_engine_config(self._fake_llm(enforce_eager=False))
+        with self.assertRaisesRegex(QualificationError, "effective vLLM engine config differs"):
+            _assert_effective_engine_config(effective, self._config())
+
+        effective = _effective_engine_config(self._fake_llm())
+        effective["max_num_seqs"] = 8
+        with self.assertRaisesRegex(QualificationError, "effective vLLM engine config differs"):
+            _assert_effective_engine_config(effective, self._config())
+
+    def test_worker_identity_callback_is_serializable_and_has_worker_argument(self) -> None:
+        try:
+            import cloudpickle
+        except ModuleNotFoundError:
+            self.skipTest("cloudpickle serialization is exercised in the pinned vLLM server environment")
+
+        signature = inspect.signature(_worker_device_identity)
+        self.assertEqual(list(signature.parameters), ["worker"])
+        restored = cloudpickle.loads(cloudpickle.dumps(_worker_device_identity))
+        self.assertEqual(list(inspect.signature(restored).parameters), ["worker"])
+        self.assertEqual(restored.__module__, _worker_device_identity.__module__)
+
+    def test_pinned_vllm_092_config_and_v1_mp_rpc_contract_is_static(self) -> None:
+        try:
+            distribution = importlib.metadata.distribution("vllm")
+        except importlib.metadata.PackageNotFoundError:
+            self.skipTest("pinned vLLM source contract is checked on the authorized server")
+        self.assertEqual(distribution.version, "0.9.2")
+        package = Path(distribution.locate_file("vllm"))
+
+        config_tree = ast.parse((package / "config.py").read_text(encoding="utf-8"))
+        classes = {
+            node.name: node for node in config_tree.body if isinstance(node, ast.ClassDef)
+        }
+        model_fields = {
+            node.target.id: node
+            for node in classes["ModelConfig"].body
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+        }
+        eager_field = model_fields["enforce_eager"]
+        self.assertEqual(ast.unparse(eager_field.annotation), "bool")
+        self.assertIsInstance(eager_field.value, ast.Constant)
+        self.assertIs(eager_field.value.value, False)
+        vllm_fields = {
+            node.target.id for node in classes["VllmConfig"].body
+            if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+        }
+        self.assertNotIn("enforce_eager", vllm_fields)
+
+        arg_utils = (package / "engine/arg_utils.py").read_text(encoding="utf-8")
+        self.assertIn("enforce_eager=self.enforce_eager", arg_utils)
+        legacy_engine = (package / "engine/llm_engine.py").read_text(encoding="utf-8")
+        self.assertIn("LLMEngine = V1LLMEngine", legacy_engine)
+
+        v1_tree = ast.parse((package / "v1/engine/llm_engine.py").read_text(encoding="utf-8"))
+        v1_engine = next(
+            node for node in v1_tree.body
+            if isinstance(node, ast.ClassDef) and node.name == "LLMEngine"
+        )
+        rpc = next(
+            node for node in v1_engine.body
+            if isinstance(node, ast.FunctionDef) and node.name == "collective_rpc"
+        )
+        self.assertIn("method", [arg.arg for arg in rpc.args.args])
+        self.assertEqual(ast.unparse(rpc.returns), "list[_R]")
+        self.assertTrue(any(
+            isinstance(node, ast.Call) and ast.unparse(node.func) == "self.engine_core.collective_rpc"
+            for node in ast.walk(rpc)
+        ))
+
+        mp_tree = ast.parse((package / "v1/executor/multiproc_executor.py").read_text(encoding="utf-8"))
+        mp_executor = next(
+            node for node in ast.walk(mp_tree)
+            if isinstance(node, ast.ClassDef) and node.name == "MultiprocExecutor"
+        )
+        mp_rpc = next(
+            node for node in mp_executor.body
+            if isinstance(node, ast.FunctionDef) and node.name == "collective_rpc"
+        )
+        self.assertIn("method", [arg.arg for arg in mp_rpc.args.args])
+        self.assertEqual(ast.unparse(mp_rpc.returns), "list[Any]")
+        self.assertTrue(any(
+            isinstance(node, ast.Call) and ast.unparse(node.func) == "cloudpickle.dumps"
+            and node.args and ast.unparse(node.args[0]) == "method"
+            for node in ast.walk(mp_rpc)
+        ))
+        mp_source = (package / "v1/executor/multiproc_executor.py").read_text(encoding="utf-8")
+        self.assertIn("cloudpickle.loads(method)", mp_source)
+
+    def test_worker_uuid_evidence_is_written_before_engine_config_assertion(self) -> None:
+        path = Path(__file__).parents[1] / "scripts/step3_gpu_runtime_qual.py"
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        function = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_run_engine_once"
+        )
+        call_lines: dict[str, list[int]] = {}
+        mapping_persist_line = None
+        for node in ast.walk(function):
+            if not isinstance(node, ast.Call):
+                continue
+            name = ast.unparse(node.func).split(".")[-1]
+            call_lines.setdefault(name, []).append(node.lineno)
+            if name == "_write_json_fsync" and node.args and "GPU_UUID_WORKER_MAP.json" in ast.unparse(node.args[0]):
+                mapping_persist_line = node.lineno
+        self.assertIsNotNone(mapping_persist_line)
+        self.assertLess(max(call_lines["validate_worker_mapping"]), min(call_lines["_assert_effective_engine_config"]))
+        self.assertLess(mapping_persist_line, min(call_lines["_effective_engine_config"]))
+        self.assertLess(min(call_lines["_effective_engine_config"]), min(call_lines["_assert_effective_engine_config"]))
 
     def test_core_call_contract_is_exact(self) -> None:
         source = """

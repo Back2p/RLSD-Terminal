@@ -963,29 +963,97 @@ def validate_worker_mapping(
     }
 
 
-def _effective_engine_config(llm: Any, config: dict[str, Any]) -> dict[str, Any]:
+def _required_config_attr(owner: Any, name: str, owner_path: str) -> Any:
+    try:
+        return getattr(owner, name)
+    except AttributeError as exc:
+        raise QualificationError(
+            f"CHECKER_CONTRACT_BLOCKED: missing {owner_path}.{name}"
+        ) from exc
+
+
+def _strict_bool_config_attr(owner: Any, name: str, owner_path: str) -> bool:
+    value = _required_config_attr(owner, name, owner_path)
+    if type(value) is not bool:
+        raise QualificationError(
+            f"CHECKER_CONTRACT_BLOCKED: {owner_path}.{name} must be bool, "
+            f"got {type(value).__name__}"
+        )
+    return value
+
+
+def _strict_int_config_attr(owner: Any, name: str, owner_path: str) -> int:
+    value = _required_config_attr(owner, name, owner_path)
+    if type(value) is not int:
+        raise QualificationError(
+            f"CHECKER_CONTRACT_BLOCKED: {owner_path}.{name} must be int, "
+            f"got {type(value).__name__}"
+        )
+    return value
+
+
+def _strict_float_config_attr(owner: Any, name: str, owner_path: str) -> float:
+    value = _required_config_attr(owner, name, owner_path)
+    if type(value) not in (int, float):
+        raise QualificationError(
+            f"CHECKER_CONTRACT_BLOCKED: {owner_path}.{name} must be numeric, "
+            f"got {type(value).__name__}"
+        )
+    return float(value)
+
+
+def _effective_engine_config(llm: Any) -> dict[str, Any]:
+    """Read effective vLLM settings without turning missing fields into defaults."""
     engine = llm.llm_engine
-    vcfg = getattr(engine, "vllm_config", None)
-    if vcfg is None:
-        raise QualificationError("vLLM LLMEngine exposes no effective vllm_config")
-    model_cfg = vcfg.model_config
-    parallel_cfg = vcfg.parallel_config
-    scheduler_cfg = vcfg.scheduler_config
-    cache_cfg = vcfg.cache_config
+    vcfg = _required_config_attr(engine, "vllm_config", "llm_engine")
+    model_cfg = _required_config_attr(vcfg, "model_config", "vllm_config")
+    parallel_cfg = _required_config_attr(vcfg, "parallel_config", "vllm_config")
+    scheduler_cfg = _required_config_attr(vcfg, "scheduler_config", "vllm_config")
+    cache_cfg = _required_config_attr(vcfg, "cache_config", "vllm_config")
+    model_path = _required_config_attr(model_cfg, "model", "vllm_config.model_config")
+    dtype = _required_config_attr(model_cfg, "dtype", "vllm_config.model_config")
+    backend = _required_config_attr(
+        parallel_cfg, "distributed_executor_backend", "vllm_config.parallel_config"
+    )
     effective = {
-        "model": str(getattr(model_cfg, "model", "")),
-        "dtype": str(getattr(model_cfg, "dtype", "")),
-        "max_model_len": int(getattr(model_cfg, "max_model_len", -1)),
-        "tensor_parallel_size": int(getattr(parallel_cfg, "tensor_parallel_size", -1)),
-        "distributed_executor_backend": str(getattr(parallel_cfg, "distributed_executor_backend", "")),
-        "gpu_memory_utilization": float(getattr(cache_cfg, "gpu_memory_utilization", -1)),
-        "max_num_seqs": int(getattr(scheduler_cfg, "max_num_seqs", -1)),
-        "max_num_batched_tokens": int(getattr(scheduler_cfg, "max_num_batched_tokens", -1)),
-        "enable_chunked_prefill": bool(getattr(scheduler_cfg, "enable_chunked_prefill", False)),
-        "enable_prefix_caching": bool(getattr(cache_cfg, "enable_prefix_caching", False)),
-        "enforce_eager": bool(getattr(vcfg, "enforce_eager", False)),
-        "trust_remote_code": bool(getattr(model_cfg, "trust_remote_code", False)),
+        "model": str(model_path),
+        "dtype": str(dtype),
+        "max_model_len": _strict_int_config_attr(
+            model_cfg, "max_model_len", "vllm_config.model_config"
+        ),
+        "tensor_parallel_size": _strict_int_config_attr(
+            parallel_cfg, "tensor_parallel_size", "vllm_config.parallel_config"
+        ),
+        "distributed_executor_backend": str(backend),
+        "gpu_memory_utilization": _strict_float_config_attr(
+            cache_cfg, "gpu_memory_utilization", "vllm_config.cache_config"
+        ),
+        "max_num_seqs": _strict_int_config_attr(
+            scheduler_cfg, "max_num_seqs", "vllm_config.scheduler_config"
+        ),
+        "max_num_batched_tokens": _strict_int_config_attr(
+            scheduler_cfg, "max_num_batched_tokens", "vllm_config.scheduler_config"
+        ),
+        "enable_chunked_prefill": _strict_bool_config_attr(
+            scheduler_cfg, "enable_chunked_prefill", "vllm_config.scheduler_config"
+        ),
+        "enable_prefix_caching": _strict_bool_config_attr(
+            cache_cfg, "enable_prefix_caching", "vllm_config.cache_config"
+        ),
+        # In pinned vLLM 0.9.2 this field belongs to ModelConfig, not VllmConfig.
+        "enforce_eager": _strict_bool_config_attr(
+            model_cfg, "enforce_eager", "vllm_config.model_config"
+        ),
+        "trust_remote_code": _strict_bool_config_attr(
+            model_cfg, "trust_remote_code", "vllm_config.model_config"
+        ),
     }
+    return effective
+
+
+def _assert_effective_engine_config(
+    effective: dict[str, Any], config: dict[str, Any]
+) -> None:
     expected = {
         "model": config["model"]["path"],
         "dtype": "torch.bfloat16",
@@ -1002,7 +1070,6 @@ def _effective_engine_config(llm: Any, config: dict[str, Any]) -> dict[str, Any]
     }
     if effective != expected:
         raise QualificationError(f"effective vLLM engine config differs from pinned Core: {effective!r}")
-    return effective
 
 
 def _process_descendant_pids() -> set[int]:
@@ -1193,10 +1260,13 @@ def _run_engine_once(config: dict[str, Any], preclaim: dict[str, Any]) -> int:
         stage = "vllm_engine_initialization"
         event("engine_initialization_started", pid=os.getpid(), engine_kwargs=_engine_kwargs(config))
         llm = LLM(**_engine_kwargs(config))
-        effective_config = _effective_engine_config(llm, config)
+        # LLM construction returning means model loading and engine warmup returned.
+        # Preserve that fact separately from post-check qualification.
         engine_ready = True
-        event("vllm_engine_ready", effective_engine_config=effective_config)
+        event("vllm_engine_constructed", engine_ready=True)
 
+        # Capture the read-only hardware and worker identity evidence before any
+        # effective-config assertion can fail. This does not issue model work.
         stage = "cuda_runtime_uuid_mapping"
         visible_map = _cuda_visible_uuid_map(config["authorized_gpus"]["uuids"])
         event("cuda_runtime_uuid_map", devices=visible_map)
@@ -1219,6 +1289,14 @@ def _run_engine_once(config: dict[str, Any], preclaim: dict[str, Any]) -> int:
         stage = "persist_worker_mapping"
         _write_json_fsync(root / "GPU_UUID_WORKER_MAP.json", worker_map, exclusive=True)
         event("vllm_worker_uuid_mapping_verified", worker_count=len(worker_rows), mapping=worker_map)
+
+        # In vLLM 0.9.2 enforce_eager is nested under ModelConfig. Record the
+        # observed configuration before comparing it with the frozen contract.
+        stage = "effective_engine_config_postcheck"
+        effective_config = _effective_engine_config(llm)
+        event("vllm_engine_config_observed", effective_engine_config=effective_config)
+        _assert_effective_engine_config(effective_config, config)
+        event("vllm_engine_ready", effective_engine_config=effective_config)
     except BaseException as exc:
         failure_exc = exc
         failure_trace = traceback.format_exc()
