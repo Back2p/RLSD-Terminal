@@ -1,6 +1,7 @@
 {
   "audit_source": "codex/task117-v12-step3-audit-20261025/handoff/v12_step3_audit/CHECKPOINT_EXPORT_READINESS.md",
   "audit_time_utc_approx": "2026-10-25T12:12:00Z",
+  "audit_digest_note": "The archived rank_3 digest is 63 hex characters and is not a valid SHA256. The current exact digest is 63-character archived value plus trailing a; retain this discrepancy in the handoff and do not alter the archived audit.",
   "checkpoint_dir": "/mnt/data/ywj/task117-rebuild-c-v12-seed17-five-updates/run/checkpoints/global_step_3",
   "files": {
     "policy/model_world_size_4_rank_0.pt": {
@@ -16,7 +17,7 @@
       "size_bytes": 8190944155
     },
     "policy/model_world_size_4_rank_3.pt": {
-      "sha256": "f9b62ea837ad361b5c932cf12eb9d7b97f3e14ff6b9a5659833364ff14523b1",
+      "sha256": "f9b62ea837ad361b5c932cf12eb9d7b97f3e14ff6b9a5659833364ff14523b1a",
       "size_bytes": 8190944155
     }
   },

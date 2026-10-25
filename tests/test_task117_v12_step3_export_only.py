@@ -173,6 +173,13 @@ def test_file_manifest_checks_hash_and_rejects_missing_or_changed_file(tmp_path:
         )
 
 
+def test_frozen_source_manifest_uses_full_sha256_and_discloses_audit_typo() -> None:
+    path = Path(__file__).parents[1] / "handoff" / "v12_step3_export" / "STEP3_SOURCE_MODEL_SHA256.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    assert "63-character" in manifest["audit_digest_note"]
+    assert all(len(row["sha256"]) == 64 for row in manifest["files"].values())
+
+
 def test_output_must_not_touch_checkpoint_run_tree(tmp_path: Path) -> None:
     run_root = tmp_path / "frozen-run"
     checkpoint = run_root / "run" / "checkpoints" / "global_step_3"
