@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import hashlib
+import copy
 import json
 import os
 import io
@@ -34,9 +35,20 @@ def binding_stack(temp: Path, *, missing_harness_digest: bool = False) -> dict[s
         setattr(core, name, None)
     core.TRAIN_PARQUET = parquet
     core.EXPECTED_PARQUET_SHA256 = TRAIN_PARQUET_SHA
+    core.__file__ = str(ROOT / "scripts/step3_dev40_runner.py")
 
     def run_base(manifest: object, entries: object, rows: object, preflight: object) -> None:
-        raise AssertionError("run_base must never be called by a CPU binding test")
+        recorded = json.loads(Path(core.PREFLIGHT_PATH).read_text(encoding="utf-8"))
+        ignored = {"free_bytes", "evaluator_script_sha256"}
+        recorded_static = {key: value for key, value in recorded.items() if key not in ignored}
+        current_static = {key: value for key, value in preflight.items() if key not in ignored}
+        if recorded_static != current_static:
+            raise RuntimeError("N20 preflight record does not match current frozen task/environment identities")
+        if int(recorded.get("free_bytes", 0)) < core.DISK_GUARD_BYTES or int(preflight.get("free_bytes", 0)) < core.DISK_GUARD_BYTES:
+            raise RuntimeError("N20 preflight or current disk space is below the frozen guard")
+        if core.RUN_DIR.exists():
+            raise RuntimeError("N20 endpoint run directory already exists")
+        __import__("transformers")
 
     core.run_base = run_base
     core.EXPECTED_MANIFEST_SHA256 = "c" * 64
@@ -52,6 +64,7 @@ def binding_stack(temp: Path, *, missing_harness_digest: bool = False) -> dict[s
         "execution_manifest": {"entries": []},
         "split": {"heldout_eval_task_ids": []},
         "rows": {},
+        "environments": {"checked_sifs": 0, "checked_source_trees": 0},
         "entries": [],
         "tokenizer": {"status": "fixture-only"},
     }
@@ -114,6 +127,16 @@ class Step3Dev40ContractTests(unittest.TestCase):
         wrong_tp["evaluation"]["tensor_parallel_size"] = 8
         with self.assertRaises(RUNNER.EvalGateError):
             RUNNER.validate_config(wrong_tp)
+
+    def test_wrong_model_and_manifest_digests_are_rejected(self) -> None:
+        wrong_model_hash = json.loads(json.dumps(CONFIG))
+        wrong_model_hash["model"]["weights_sha256"] = "0" * 64
+        with self.assertRaisesRegex(RUNNER.EvalGateError, "model path is not the frozen Step3 export"):
+            RUNNER.validate_config(wrong_model_hash)
+        wrong_manifest_hash = json.loads(json.dumps(CONFIG))
+        wrong_manifest_hash["task86"]["paired_manifest_sha256"] = "0" * 64
+        with self.assertRaisesRegex(RUNNER.EvalGateError, "Task86 harness/core/data/environment identity"):
+            RUNNER.validate_config(wrong_manifest_hash)
 
     def test_protocol_change_rejected(self) -> None:
         wrong_sampling = json.loads(json.dumps(CONFIG))
@@ -237,6 +260,110 @@ class Step3Dev40ContractTests(unittest.TestCase):
                     RUNNER._run_once(Path(temp) / "config.json", config, "a" * 64, "a" * 64, "x")
             self.assertFalse((tmp / "output").exists())
             self.assertFalse((tmp / "output" / "status" / "DEV40_CLAIM.json").exists())
+
+    def test_r2_saved_preflight_reconstruction_has_only_gpu_map_key_type_diffs(self) -> None:
+        evidence = ROOT / "handoff/step3_dev40_preflight_rca_20261026/evidence/R2_PREFLIGHT.json"
+        persisted = json.loads(evidence.read_text(encoding="utf-8"))
+        reconstructed = copy.deepcopy(persisted)
+        device_map = reconstructed["resources"]["gpu"]["all_host_devices"]
+        reconstructed["resources"]["gpu"]["all_host_devices"] = {int(key): value for key, value in device_map.items()}
+        diffs = RUNNER._strict_json_diff(reconstructed, persisted)
+        self.assertEqual(len(diffs), 16)
+        self.assertEqual({row["path"] for row in diffs}, {"$.resources.gpu.all_host_devices"})
+        self.assertEqual(sum(row["kind"] == "missing_key" for row in diffs), 8)
+        self.assertEqual(sum(row["kind"] == "unexpected_key" for row in diffs), 8)
+        for key, value in reconstructed["resources"]["gpu"]["all_host_devices"].items():
+            self.assertEqual(RUNNER._strict_json_diff(value, persisted["resources"]["gpu"]["all_host_devices"][str(key)]), [])
+        rebuilt_bytes = RUNNER._json_bytes(reconstructed)
+        self.assertEqual(hashlib.sha256(rebuilt_bytes).hexdigest(), "2c81e804bb2bf49c4c444ea0160a8a7baf5095d44ec0ca56172d4b7576cdc5da")
+
+    def test_json_normalization_rejects_non_string_nested_object_keys(self) -> None:
+        with self.assertRaisesRegex(RUNNER.EvalGateError, r"non-string.*resources.gpu.all_host_devices"):
+            RUNNER._json_normalized({"resources": {"gpu": {"all_host_devices": {0: {"index": 0}}}}}, label="PREFLIGHT")
+        self.assertEqual(RUNNER._strict_json_diff({"claim_created": False}, {"claim_created": 0})[0]["kind"], "type_mismatch")
+
+    def test_gpu_snapshot_uses_json_stable_string_index_keys(self) -> None:
+        devices = "\n".join(
+            f"{index}, NVIDIA GeForce RTX 4090, GPU-FIXTURE-{index}, 0, 0" for index in range(8)
+        )
+        query_result = types.SimpleNamespace(stdout=devices)
+        process_result = types.SimpleNamespace(stdout="")
+        config = {"resources": {"gpu_indices": [0, 1, 2, 3], "gpu_uuids": [f"GPU-FIXTURE-{index}" for index in range(4)]}}
+        with mock.patch.object(RUNNER.subprocess, "run", side_effect=[query_result, process_result]):
+            snapshot = RUNNER._gpu_snapshot(config)
+        self.assertEqual(set(snapshot["all_host_devices"]), {str(index) for index in range(8)})
+        self.assertEqual([row["index"] for row in snapshot["selected_devices"]], [0, 1, 2, 3])
+
+    def test_verified_json_persistence_roundtrips_nested_payload_exactly(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "status.json"
+            value = {"resources": {"gpu": {"all_host_devices": {"0": {"index": 0, "available": False}}}}}
+            digest, readback = RUNNER._write_new_json_verified(path, value, label="PREFLIGHT")
+            self.assertEqual(readback, value)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+            self.assertEqual(RUNNER._strict_json_diff(value, readback), [])
+
+    def test_verified_json_write_failure_is_fail_closed_before_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "missing-parent"
+            claim = root / "DEV40_CLAIM.json"
+            with self.assertRaises(FileNotFoundError):
+                RUNNER._write_new_json_verified(root / "PREFLIGHT.json", {"status": "pass"}, label="PREFLIGHT")
+            self.assertFalse(claim.exists())
+
+    def test_verified_json_corrupt_readback_is_rejected_before_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "PREFLIGHT.json"
+            def write_corrupt(target: Path, _value: object) -> str:
+                target.write_text('{"status":"corrupt"}\n', encoding="utf-8")
+                return hashlib.sha256(target.read_bytes()).hexdigest()
+            with mock.patch.object(RUNNER, "_write_new_json", side_effect=write_corrupt):
+                with self.assertRaisesRegex(RUNNER.EvalGateError, "round-trip mismatch"):
+                    RUNNER._write_new_json_verified(path, {"status": "expected"}, label="PREFLIGHT")
+            self.assertFalse((Path(temp) / "DEV40_CLAIM.json").exists())
+
+    def test_pinned_core_pure_prefix_reaches_import_boundary_without_run_dir_or_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            tmp = Path(temp)
+            stack = binding_stack(tmp)
+            core = stack["core"]
+            core.PREFLIGHT_PATH = tmp / "PREFLIGHT.json"
+            core.RUN_DIR = tmp / "run"
+            core.DISK_GUARD_BYTES = 64
+            preflight = {"status": "ok", "free_bytes": 100}
+            RUNNER._write_new_json_verified(core.PREFLIGHT_PATH, preflight, label="PREFLIGHT")
+            plan = {"core_values": {"DISK_GUARD_BYTES": 64}}
+            result = RUNNER._probe_pinned_core_pure_prefix(
+                stack,
+                plan,
+                preflight_path=core.PREFLIGHT_PATH,
+                run_dir=core.RUN_DIR,
+                preflight=preflight,
+            )
+            self.assertEqual(result["status"], "PINNED_CORE_PREMODEL_GUARD_PASS")
+            self.assertFalse(core.RUN_DIR.exists())
+            self.assertFalse((tmp / "DEV40_CLAIM.json").exists())
+
+    def test_pinned_core_pure_prefix_rejects_mismatch_before_import_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            tmp = Path(temp)
+            stack = binding_stack(tmp)
+            core = stack["core"]
+            core.PREFLIGHT_PATH = tmp / "PREFLIGHT.json"
+            core.RUN_DIR = tmp / "run"
+            core.DISK_GUARD_BYTES = 64
+            recorded = {"status": "recorded", "free_bytes": 100}
+            RUNNER._write_new_json_verified(core.PREFLIGHT_PATH, recorded, label="PREFLIGHT")
+            passed = {"status": "tampered", "free_bytes": 100}
+            with self.assertRaisesRegex(RUNNER.EvalGateError, "pre-model guard rejected"):
+                RUNNER._probe_pinned_core_pure_prefix(
+                    stack,
+                    {"core_values": {"DISK_GUARD_BYTES": 64}},
+                    preflight_path=core.PREFLIGHT_PATH,
+                    run_dir=core.RUN_DIR,
+                    preflight=passed,
+                )
+            self.assertFalse(core.RUN_DIR.exists())
 
     def test_wrong_core_parquet_hash_is_rejected_preclaim(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

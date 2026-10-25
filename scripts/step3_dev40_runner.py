@@ -8,6 +8,7 @@ not train, download models, or use any old evaluation claim or run directory.
 from __future__ import annotations
 
 import argparse
+import builtins
 import hashlib
 import importlib
 import importlib.util
@@ -26,7 +27,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve()
 REPO_ROOT = HERE.parents[1]
-EXPECTED_BRANCH = "codex/step3-dev40-r2-20261026"
+EXPECTED_BRANCH = "codex/step3-r2-preflight-rca-20261026"
 METADATA_FILES = (
     "added_tokens.json",
     "chat_template.jinja",
@@ -473,12 +474,20 @@ def _load_task86_schedule(harness: Any, core: Any, config: dict[str, Any]) -> tu
     return split, old_eval, rows, entries, source_manifest
 
 
-def _verify_tokenizer_and_decode(config: dict[str, Any], harness: Any, split: dict[str, Any], rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _verify_tokenizer_and_decode(
+    config: dict[str, Any],
+    harness: Any,
+    split: dict[str, Any],
+    rows: dict[str, dict[str, Any]],
+    *,
+    construct_vllm_sampling_params: bool = True,
+) -> dict[str, Any]:
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from transformers import AutoTokenizer
     from formal_v22_stage0a_action_format import ModeAwareTokenizer
-    from vllm import SamplingParams
+    if construct_vllm_sampling_params:
+        from vllm import SamplingParams
 
     step3_root = Path(config["model"]["path"])
     baseline_root = Path(harness.EXPECTED_MODELS["M0"]["path"])
@@ -510,17 +519,25 @@ def _verify_tokenizer_and_decode(config: dict[str, Any], harness: Any, split: di
         if not step3_ids or len(step3_ids) > config["evaluation"]["max_input_tokens"]:
             raise EvalGateError(f"frozen prompt length outside the accepted input budget: {task_id}")
         lengths.append(len(step3_ids))
-    SamplingParams(
-        temperature=0.0,
-        top_p=1.0,
-        top_k=-1,
-        min_p=0.0,
-        max_tokens=config["evaluation"]["max_generate_tokens_per_turn"],
-        stop=config["evaluation"]["sampling"]["stop"],
-        include_stop_str_in_output=True,
-        seed=311,
-    )
-    return {"tokenizer": "Qwen3 AutoTokenizer + ModeAwareTokenizer(current_thinking)", "matched_prompts": len(lengths), "min_prompt_tokens": min(lengths), "max_prompt_tokens": max(lengths), "sampling_params_constructed": True}
+    if construct_vllm_sampling_params:
+        SamplingParams(
+            temperature=0.0,
+            top_p=1.0,
+            top_k=-1,
+            min_p=0.0,
+            max_tokens=config["evaluation"]["max_generate_tokens_per_turn"],
+            stop=config["evaluation"]["sampling"]["stop"],
+            include_stop_str_in_output=True,
+            seed=311,
+        )
+    return {
+        "tokenizer": "Qwen3 AutoTokenizer + ModeAwareTokenizer(current_thinking)",
+        "matched_prompts": len(lengths),
+        "min_prompt_tokens": min(lengths),
+        "max_prompt_tokens": max(lengths),
+        "sampling_params_constructed": construct_vllm_sampling_params,
+        "sampling_config_validated_from_frozen_config": True,
+    }
 
 
 def _verify_static_environments(config: dict[str, Any], core: Any, split: dict[str, Any], rows: dict[str, dict[str, Any]], old_eval: dict[str, Any]) -> dict[str, Any]:
@@ -556,20 +573,20 @@ def _gpu_snapshot(config: dict[str, Any]) -> dict[str, Any]:
         ["nvidia-smi", "--query-gpu=index,name,uuid,memory.used,utilization.gpu", "--format=csv,noheader,nounits"],
         check=True, capture_output=True, text=True,
     )
-    all_devices = {}
+    all_devices: dict[str, dict[str, Any]] = {}
     for line in query.stdout.splitlines():
         if line.strip():
             parts = [part.strip() for part in line.split(",")]
             if len(parts) != 5:
                 raise EvalGateError("cannot parse nvidia-smi inventory")
             index = int(parts[0])
-            all_devices[index] = {"index": index, "name": parts[1], "uuid": parts[2], "memory_used_mib": int(parts[3]), "utilization_percent": int(parts[4])}
+            all_devices[str(index)] = {"index": index, "name": parts[1], "uuid": parts[2], "memory_used_mib": int(parts[3]), "utilization_percent": int(parts[4])}
     if len(all_devices) != 8:
         raise EvalGateError(f"expected eight host GPUs, observed {len(all_devices)}")
     selected = []
     expected_pairs = list(zip(config["resources"]["gpu_indices"], config["resources"]["gpu_uuids"], strict=True))
     for index, uuid in expected_pairs:
-        device = all_devices.get(index)
+        device = all_devices.get(str(index))
         if device is None or device["uuid"] != uuid or "4090" not in device["name"]:
             raise EvalGateError(f"authorized GPU identity mismatch at index {index}")
         if device["memory_used_mib"] != 0 or device["utilization_percent"] > 5:
@@ -620,11 +637,183 @@ def _check_no_cuda_initialized() -> None:
         raise EvalGateError("CPU-only evaluator check unexpectedly initialized CUDA")
 
 
+def _assert_string_object_keys(value: Any, *, path: str = "$") -> None:
+    """Reject JSON object keys that would silently change type on disk."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise EvalGateError(
+                    f"non-string JSON object key at {path}: {type(key).__name__} {key!r}"
+                )
+            _assert_string_object_keys(item, path=f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            _assert_string_object_keys(item, path=f"{path}[{index}]")
+
+
+def _strict_json_diff(expected: Any, actual: Any, *, path: str = '$') -> list[dict[str, Any]]:
+    """Return type-sensitive differences between JSON-compatible values."""
+    diffs: list[dict[str, Any]] = []
+    if type(expected) is not type(actual):
+        return [{
+            "path": path,
+            "kind": "type_mismatch",
+            "expected_type": type(expected).__name__,
+            "actual_type": type(actual).__name__,
+        }]
+    if isinstance(expected, dict):
+        expected_keys = set(expected)
+        actual_keys = set(actual)
+        for key in sorted(expected_keys - actual_keys, key=str):
+            diffs.append({"path": path, "kind": "missing_key", "key": key})
+        for key in sorted(actual_keys - expected_keys, key=str):
+            diffs.append({"path": path, "kind": "unexpected_key", "key": key})
+        for key in sorted(expected_keys & actual_keys, key=str):
+            diffs.extend(_strict_json_diff(expected[key], actual[key], path=f"{path}.{key}"))
+        return diffs
+    if isinstance(expected, list):
+        if len(expected) != len(actual):
+            return [{"path": path, "kind": "length_mismatch", "expected": len(expected), "actual": len(actual)}]
+        for index, (left, right) in enumerate(zip(expected, actual, strict=True)):
+            diffs.extend(_strict_json_diff(left, right, path=f"{path}[{index}]"))
+        return diffs
+    if expected != actual:
+        return [{"path": path, "kind": "value_mismatch", "expected": expected, "actual": actual}]
+    return diffs
+
+
+def _json_normalized(value: Any, *, label: str) -> dict[str, Any] | list[Any] | str | int | float | bool | None:
+    _assert_string_object_keys(value, path=label)
+    try:
+        return json.loads(_json_bytes(value))
+    except (TypeError, ValueError) as exc:
+        raise EvalGateError(f"{label} cannot be represented as strict JSON: {type(exc).__name__}: {exc}") from exc
+
+
+def _write_new_json_verified(path: Path, value: Any, *, label: str) -> tuple[str, Any]:
+    """Persist one canonical JSON value and verify exact byte/readback identity."""
+    canonical = _json_normalized(value, label=label)
+    expected_raw = _json_bytes(canonical)
+    digest = _write_new_json(path, canonical)
+    try:
+        actual_raw = path.read_bytes()
+        actual = json.loads(actual_raw)
+    except Exception as exc:
+        raise EvalGateError(f"{label} failed to read back after persistence: {type(exc).__name__}: {exc}") from exc
+    diffs = _strict_json_diff(canonical, actual)
+    if actual_raw != expected_raw or diffs:
+        raise EvalGateError(f"{label} JSON round-trip mismatch: {json.dumps(diffs, sort_keys=True)}")
+    if hashlib.sha256(actual_raw).hexdigest() != digest:
+        raise EvalGateError(f"{label} persisted SHA256 differs from the written payload")
+    return digest, actual
+
+
+class _CorePreModelBoundaryReached(Exception):
+    """Sentinel raised before the pinned Core imports inference/environment code."""
+
+
+def _probe_pinned_core_pure_prefix(
+    stack: dict[str, Any],
+    binding_plan: dict[str, Any],
+    *,
+    preflight_path: Path,
+    run_dir: Path,
+    preflight: dict[str, Any],
+) -> dict[str, Any]:
+    """Call the real pinned run_base prelude, stopping at its first inference import."""
+    core = stack["core"]
+    mutable_names = ("PREFLIGHT_PATH", "RUN_DIR", "DISK_GUARD_BYTES")
+    previous = {name: getattr(core, name) for name in mutable_names}
+    env_names = (
+        "VLLM_USE_V1",
+        "VLLM_ENABLE_V1_MULTIPROCESSING",
+        "VLLM_ALLOW_INSECURE_SERIALIZATION",
+        "VLLM_USE_RAY_SPMD_WORKER",
+        "VLLM_USE_RAY_COMPILED_DAG",
+        "VLLM_RAY_PER_WORKER_GPUS",
+        "PYTORCH_CUDA_ALLOC_CONF",
+    )
+    environment_before = {name: os.environ.get(name) for name in env_names}
+    modules_before = set(sys.modules)
+    core.PREFLIGHT_PATH = preflight_path
+    core.RUN_DIR = run_dir
+    core.DISK_GUARD_BYTES = int(binding_plan["core_values"]["DISK_GUARD_BYTES"])
+    import_original = builtins.__import__
+
+    def stop_before_inference_import(name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "transformers":
+            raise _CorePreModelBoundaryReached("stopped before transformers/model/environment imports")
+        return import_original(name, *args, **kwargs)
+
+    reached = False
+    try:
+        builtins.__import__ = stop_before_inference_import
+        try:
+            core.run_base(
+                stack["execution_manifest"],
+                stack["execution_manifest"]["entries"],
+                stack["rows"],
+                preflight,
+            )
+        except _CorePreModelBoundaryReached:
+            reached = True
+        if not reached:
+            raise EvalGateError("pinned Core did not stop at its expected pre-model boundary")
+    except EvalGateError:
+        raise
+    except BaseException as exc:
+        raise EvalGateError(
+            f"pinned Core pre-model guard rejected the serialized preflight: {type(exc).__name__}: {exc}"
+        ) from exc
+    finally:
+        builtins.__import__ = import_original
+        for name, value in environment_before.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        for name, value in previous.items():
+            setattr(core, name, value)
+    if run_dir.exists():
+        raise EvalGateError("pinned Core created its run directory before the pre-model boundary")
+    new_inference_modules = sorted(
+        name for name in set(sys.modules) - modules_before
+        if name == "vllm" or name.startswith("vllm.")
+        or name == "skyrl_gym" or name.startswith("skyrl_gym.")
+    )
+    if new_inference_modules:
+        raise EvalGateError(f"CPU Core guard unexpectedly imported inference/environment modules: {new_inference_modules}")
+    return {
+        "status": "PINNED_CORE_PREMODEL_GUARD_PASS",
+        "core_sha256": sha256_file(Path(core.__file__).resolve()),
+        "checks_executed": [
+            "preflight_path_exists",
+            "preflight_json_readback",
+            "strict_static_identity_comparison",
+            "effective_disk_guard_for_saved_and_argument_preflight",
+            "run_directory_absent",
+        ],
+        "stopped_before": "transformers import, tokenizer/model load, vLLM import/engine, SkyRL environment registry/instance, RUN_DIR mkdir, RUN_STARTED write",
+        "cuda_initialized": False,
+        "model_loaded": False,
+        "environment_instantiated": False,
+        "claim_created": False,
+        "run_directory_created": False,
+        "inference_environment_modules_imported": new_inference_modules,
+    }
+
+
 def _cpu_contract(config: dict[str, Any], *, full_preclaim: bool, progress: bool = False) -> dict[str, Any]:
     harness, core, runtime, adapter = _load_harness_and_core(config)
     split, old_eval, rows, entries, source_manifest = _load_task86_schedule(harness, core, config)
     model_identity = _verify_small_model_identity(config, hash_weights=full_preclaim)
-    tokenizer_result = _verify_tokenizer_and_decode(config, harness, split, rows)
+    tokenizer_result = _verify_tokenizer_and_decode(
+        config,
+        harness,
+        split,
+        rows,
+        construct_vllm_sampling_params=full_preclaim,
+    )
     if full_preclaim:
         environment_result = _verify_static_environments(config, core, split, rows, old_eval)
     else:
@@ -848,9 +1037,89 @@ def _configure_core(stack: dict[str, Any], binding_plan: dict[str, Any], *, clai
     return binding_plan["runtime"]
 
 
+def _build_preclaim_documents(
+    config: dict[str, Any],
+    git_identity: dict[str, str],
+    stack: dict[str, Any],
+    binding_plan: dict[str, Any],
+    *,
+    config_sha: str,
+    runner_sha: str,
+    resources: dict[str, Any],
+    created_unix: float,
+) -> tuple[dict[str, Any], str, dict[str, Any], dict[str, Any]]:
+    execution_manifest = _json_normalized(stack["execution_manifest"], label="EXECUTION_MANIFEST")
+    if not isinstance(execution_manifest, dict):
+        raise EvalGateError("EXECUTION_MANIFEST must be a JSON object")
+    manifest_sha = hashlib.sha256(_json_bytes(execution_manifest)).hexdigest()
+    binding_plan_sha = _binding_plan_sha(binding_plan)
+    plan: dict[str, Any] = {
+        "schema": "TASK117_V12_STEP3_DEV40_PLAN_V1",
+        "status": "DEV40_PRECLAIM_PASS",
+        "run_id": config["run_id"],
+        "execution_commit": git_identity["commit"],
+        "runner_sha256": runner_sha,
+        "config_sha256": config_sha,
+        "model": stack["model"],
+        "execution_manifest_sha256": manifest_sha,
+        "core_binding_plan_sha256": binding_plan_sha,
+        "core_parquet_binding": binding_plan["parquet_binding"],
+        "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
+        "trajectory_target": 40,
+        "maximum_model_calls": 320,
+        "optimizer_updates": 0,
+        "gpu_uuids": config["resources"]["gpu_uuids"],
+        "no_retry_or_resume": True,
+    }
+    normalized_plan = _json_normalized(plan, label="RUN_PLAN")
+    if not isinstance(normalized_plan, dict):
+        raise EvalGateError("RUN_PLAN must be a JSON object")
+    normalized_plan["plan_sha256"] = canonical_sha(normalized_plan)
+    normalized_plan = _json_normalized(normalized_plan, label="RUN_PLAN")
+    if not isinstance(normalized_plan, dict):
+        raise EvalGateError("RUN_PLAN must remain a JSON object after normalization")
+    preflight = {
+        "status": "TASK117_V12_STEP3_DEV40_PRECLAIM_PASS",
+        "condition": "TASK117_V12_STEP3_GLOBAL_STEP_3",
+        "plan_sha256": normalized_plan["plan_sha256"],
+        "execution_manifest_sha256": manifest_sha,
+        "core_binding_plan_sha256": binding_plan_sha,
+        "core_parquet_binding": binding_plan["parquet_binding"],
+        "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
+        "model": stack["model"],
+        "runtime": stack["runtime"],
+        "resources": resources,
+        "free_bytes": resources["disk_available_bytes"],
+        "evaluator_script_sha256": runner_sha,
+        "task86_harness_sha256": config["task86"]["harness_sha256"],
+        "evaluator_core_sha256": config["task86"]["evaluator_core_sha256"],
+        "termigen_adapter_sha256": config["task86"]["termigen_adapter_sha256"],
+        "preflight_helper_sha256": config["task86"]["preflight_helper_sha256"],
+        "checked_sif_count": stack["environments"]["checked_sifs"],
+        "checked_source_tree_count": stack["environments"]["checked_source_trees"],
+        "trajectory_target": 40,
+        "model_calls": 0,
+        "optimizer_updates": 0,
+        "claim_created": False,
+        "cuda_initialized": False,
+        "created_unix": created_unix,
+    }
+    normalized_preflight = _json_normalized(preflight, label="PREFLIGHT")
+    if not isinstance(normalized_preflight, dict):
+        raise EvalGateError("PREFLIGHT must be a JSON object")
+    stack["execution_manifest"] = execution_manifest
+    return execution_manifest, manifest_sha, normalized_plan, normalized_preflight
+
+
 def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expected_config_sha: str, expected_commit: str) -> int:
     if config_sha != expected_config_sha:
         raise EvalGateError("resolved config SHA256 differs from the supplied frozen digest")
+    preexisting_vllm_modules = sorted(
+        name for name in sys.modules
+        if name == "vllm" or name.startswith("vllm.")
+    )
+    if preexisting_vllm_modules:
+        raise EvalGateError(f"CPU-only gate requires a process without vLLM imports: {preexisting_vllm_modules[:8]}")
     git_identity = _git_identity(expected_commit)
     env_keys = (
         "CUDA_VISIBLE_DEVICES",
@@ -864,12 +1133,12 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
     payload: dict[str, Any]
     scratch: Path | None = None
     try:
-        # The historical output root contains the consumed Claim. Never use it
-        # to validate a CPU launch boundary; use an isolated ephemeral path.
+        # The historical R2 root contains a consumed Claim. Never use it for
+        # validation; all boundary artifacts below live in an ephemeral root.
         with tempfile.TemporaryDirectory(prefix="step3-dev40-cpu-boundary-") as temp_dir:
             scratch = Path(temp_dir)
             cpu_config = dict(config)
-            cpu_config["run_root"] = str(scratch / "output")
+            cpu_config["run_root"] = str(scratch / "core-probe")
             root, claim, run_dir = validate_isolation(cpu_config)
             os.environ["CUDA_VISIBLE_DEVICES"] = ""
             os.environ["HF_HUB_OFFLINE"] = "1"
@@ -877,16 +1146,86 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
             os.environ["HF_DATASETS_OFFLINE"] = "1"
             stack = _cpu_contract(cpu_config, full_preclaim=False)
             _check_no_cuda_initialized()
-            manifest_sha = hashlib.sha256(_json_bytes(stack["execution_manifest"])).hexdigest()
             runner_sha = sha256_file(HERE)
+            # This is an explicitly synthetic resource snapshot for testing
+            # JSON and Core guards. It is not represented as a live GPU check.
+            probe_free_bytes = max(
+                int(cpu_config["resources"]["disk_min_free_bytes"]),
+                int(cpu_config["resources"]["disk_guard_bytes"]) + 1,
+            )
+            probe_resources = {
+                "ram_available_bytes": int(cpu_config["resources"]["ram_min_bytes"]),
+                "disk_available_bytes": probe_free_bytes,
+                "disk_reservation_bytes": int(cpu_config["resources"]["disk_reservation_bytes"]),
+                "disk_guard_bytes": int(cpu_config["resources"]["disk_guard_bytes"]),
+                "gpu": {
+                    "all_host_devices": {
+                        str(index): {
+                            "index": index,
+                            "name": "RTX 4090 CPU fixture",
+                            "uuid": f"CPU-FIXTURE-{index}",
+                            "memory_used_mib": 0,
+                            "utilization_percent": 0,
+                        }
+                        for index in range(8)
+                    },
+                    "selected_devices": [],
+                    "selected_compute_processes": [],
+                },
+            }
+            execution_manifest = _json_normalized(stack["execution_manifest"], label="EXECUTION_MANIFEST")
+            if not isinstance(execution_manifest, dict):
+                raise EvalGateError("CPU probe EXECUTION_MANIFEST must be an object")
+            manifest_sha = hashlib.sha256(_json_bytes(execution_manifest)).hexdigest()
             binding_plan = _build_core_binding_plan(
                 cpu_config,
                 stack,
                 manifest_sha=manifest_sha,
                 runner_sha=runner_sha,
             )
+            execution_manifest, manifest_sha, plan, preflight = _build_preclaim_documents(
+                cpu_config,
+                git_identity,
+                stack,
+                binding_plan,
+                config_sha=config_sha,
+                runner_sha=runner_sha,
+                resources=probe_resources,
+                created_unix=0.0,
+            )
+            stack["execution_manifest"] = execution_manifest
+            stack["entries"] = execution_manifest["entries"]
+            status_dir = root / "status"
+            status_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
+            manifest_sha_written, manifest_readback = _write_new_json_verified(
+                status_dir / "STEP3_DEV40_MANIFEST.json", execution_manifest, label="EXECUTION_MANIFEST"
+            )
+            if manifest_sha_written != manifest_sha:
+                raise EvalGateError("CPU probe manifest digest changed on persistence")
+            plan_sha_written, plan_readback = _write_new_json_verified(
+                status_dir / "RUN_PLAN.json", plan, label="RUN_PLAN"
+            )
+            preflight_sha, preflight_readback = _write_new_json_verified(
+                status_dir / "PREFLIGHT.json", preflight, label="PREFLIGHT"
+            )
+            if plan_readback != plan or preflight_readback != preflight:
+                raise EvalGateError("CPU probe canonical document objects changed after readback")
+            loaded_vllm_modules = sorted(
+                name for name in sys.modules
+                if name == "vllm" or name.startswith("vllm.")
+            )
+            if loaded_vllm_modules:
+                raise EvalGateError(f"CPU-only gate imported vLLM: {loaded_vllm_modules[:8]}")
+            core_guard = _probe_pinned_core_pure_prefix(
+                stack,
+                binding_plan,
+                preflight_path=status_dir / "PREFLIGHT.json",
+                run_dir=run_dir,
+                preflight=preflight_readback,
+            )
+            _check_no_cuda_initialized()
             payload = {
-                "status": "STEP3_DEV40_CPU_LAUNCH_BOUNDARY_PASS",
+                "status": "STEP3_DEV40_CPU_PREMODEL_GATE_PASS",
                 "run_id": config["run_id"],
                 "commit": git_identity["commit"],
                 "config_sha256": config_sha,
@@ -898,12 +1237,23 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
                 "pinned_runtime": stack["runtime"],
                 "core_binding_plan_sha256": _binding_plan_sha(binding_plan),
                 "core_parquet_binding": binding_plan["parquet_binding"],
+                "core_guard": core_guard,
+                "serialization_roundtrip": {
+                    "execution_manifest_sha256": manifest_sha_written,
+                    "run_plan_sha256": plan_sha_written,
+                    "preflight_sha256": preflight_sha,
+                    "strict_readback_match": True,
+                    "canonical_gpu_map_keys": "string",
+                },
                 "cuda_initialized": False,
                 "model_loaded": False,
                 "environment_instantiated": False,
-                "run_base_called": False,
+                "run_base_pure_prefix_called": True,
+                "run_base_evaluator_body_started": False,
+                "vllm_imported": bool(loaded_vllm_modules),
                 "claim_created": False,
-                "output_root_exists_during_check": root.exists(),
+                "production_run_root_touched": False,
+                "ephemeral_probe_root_created": root.exists(),
                 "claim_exists_during_check": claim.exists(),
                 "run_dir_exists_during_check": run_dir.exists(),
             }
@@ -942,61 +1292,30 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
     if root.exists() or root.is_symlink() or claim_path.exists() or run_dir.exists():
         raise EvalGateError("output/claim/run path appeared during preclaim; refusing to consume")
 
-    execution_manifest = stack["execution_manifest"]
-    manifest_sha = hashlib.sha256(_json_bytes(execution_manifest)).hexdigest()
     runner_sha = sha256_file(HERE)
+    execution_manifest = _json_normalized(stack["execution_manifest"], label="EXECUTION_MANIFEST")
+    if not isinstance(execution_manifest, dict):
+        raise EvalGateError("EXECUTION_MANIFEST must be a JSON object")
+    manifest_sha = hashlib.sha256(_json_bytes(execution_manifest)).hexdigest()
     binding_plan = _build_core_binding_plan(
         config,
         stack,
         manifest_sha=manifest_sha,
         runner_sha=runner_sha,
     )
+    execution_manifest, manifest_sha, plan, preflight = _build_preclaim_documents(
+        config,
+        git_identity,
+        stack,
+        binding_plan,
+        config_sha=config_sha,
+        runner_sha=runner_sha,
+        resources=resources,
+        created_unix=time.time(),
+    )
+    stack["execution_manifest"] = execution_manifest
+    stack["entries"] = execution_manifest["entries"]
     binding_plan_sha = _binding_plan_sha(binding_plan)
-    plan = {
-        "schema": "TASK117_V12_STEP3_DEV40_PLAN_V1",
-        "status": "DEV40_PRECLAIM_PASS",
-        "run_id": config["run_id"],
-        "execution_commit": git_identity["commit"],
-        "runner_sha256": runner_sha,
-        "config_sha256": config_sha,
-        "model": stack["model"],
-        "execution_manifest_sha256": manifest_sha,
-        "core_binding_plan_sha256": binding_plan_sha,
-        "core_parquet_binding": binding_plan["parquet_binding"],
-        "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
-        "trajectory_target": 40,
-        "maximum_model_calls": 320,
-        "optimizer_updates": 0,
-        "gpu_uuids": config["resources"]["gpu_uuids"],
-        "no_retry_or_resume": True,
-    }
-    plan["plan_sha256"] = canonical_sha(plan)
-    preflight = {
-        "status": "TASK117_V12_STEP3_DEV40_PRECLAIM_PASS",
-        "condition": "TASK117_V12_STEP3_GLOBAL_STEP_3",
-        "plan_sha256": plan["plan_sha256"],
-        "execution_manifest_sha256": manifest_sha,
-        "core_binding_plan_sha256": binding_plan_sha,
-        "core_parquet_binding": binding_plan["parquet_binding"],
-        "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
-        "model": stack["model"],
-        "runtime": stack["runtime"],
-        "resources": resources,
-        "free_bytes": resources["disk_available_bytes"],
-        "evaluator_script_sha256": runner_sha,
-        "task86_harness_sha256": config["task86"]["harness_sha256"],
-        "evaluator_core_sha256": config["task86"]["evaluator_core_sha256"],
-        "termigen_adapter_sha256": config["task86"]["termigen_adapter_sha256"],
-        "preflight_helper_sha256": config["task86"]["preflight_helper_sha256"],
-        "checked_sif_count": stack["environments"]["checked_sifs"],
-        "checked_source_tree_count": stack["environments"]["checked_source_trees"],
-        "trajectory_target": 40,
-        "model_calls": 0,
-        "optimizer_updates": 0,
-        "claim_created": False,
-        "cuda_initialized": False,
-        "created_unix": time.time(),
-    }
 
     root.mkdir(mode=0o700, parents=False, exist_ok=False)
     os.chmod(root, 0o700)
@@ -1007,11 +1326,24 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
     plan_path = status_dir / "RUN_PLAN.json"
     preflight_path = status_dir / "PREFLIGHT.json"
     manifest_path = status_dir / "STEP3_DEV40_MANIFEST.json"
-    manifest_sha_written = _write_new_json(manifest_path, execution_manifest)
+    manifest_sha_written, execution_manifest = _write_new_json_verified(
+        manifest_path, execution_manifest, label="EXECUTION_MANIFEST"
+    )
     if manifest_sha_written != manifest_sha:
         raise EvalGateError("persisted execution manifest SHA mismatch before Claim")
-    _write_new_json(plan_path, plan)
-    preflight_sha = _write_new_json(preflight_path, preflight)
+    _, plan = _write_new_json_verified(plan_path, plan, label="RUN_PLAN")
+    preflight_sha, preflight = _write_new_json_verified(preflight_path, preflight, label="PREFLIGHT")
+    core_guard = _probe_pinned_core_pure_prefix(
+        stack,
+        binding_plan,
+        preflight_path=preflight_path,
+        run_dir=run_dir,
+        preflight=preflight,
+    )
+    premodel_guard_path = status_dir / "PREMODEL_GUARD.json"
+    premodel_guard_sha, _ = _write_new_json_verified(
+        premodel_guard_path, core_guard, label="PREMODEL_GUARD"
+    )
     # Recheck selected resources immediately before the one-shot boundary.
     resources = _resource_snapshot(config)
     if resources["disk_available_bytes"] < config["resources"]["disk_min_free_bytes"]:
@@ -1030,6 +1362,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         "config_sha256": config_sha,
         "plan_sha256": plan["plan_sha256"],
         "preflight_sha256": preflight_sha,
+        "premodel_guard_sha256": premodel_guard_sha,
         "execution_manifest_sha256": manifest_sha,
         "core_binding_plan_sha256": binding_plan_sha,
         "model": stack["model"],
