@@ -48,7 +48,7 @@ This is confirmed as a representation mismatch in the returned UUID strings. It 
 - Worker identity RPC: not run; mapping: unverified.
 - Effective engine config postcheck: not reached.
 - Generation / Terminal / Verifier / DEV40 / training: `0 / NOT_RUN`.
-- Cleanup: no cleanup error; `owned_child_processes_remaining=[]`, `task_process_rows_at_receipt=[]`, `foreign_gpu_processes_after_shutdown=[]`.
+- Cleanup receipt: `cleanup_error=null`; `owned_child_processes_remaining=[]`, `task_process_rows_at_receipt=[]`, `foreign_gpu_processes_after_shutdown=[]`. After the runner printed its final status, the log also emitted an ignored Python `multiprocessing.resource_tracker` `ChildProcessError`; it was not recorded as a cleanup failure and no process/GPU residue was observed.
 - Post-run live snapshot: authorized GPU indices 0–3 each showed 0 MiB and 0% utilization; no compute-app process rows. GPU 7 showed a transient 2% utilization reading with 0 MiB and no compute-app row. The Q3 tmux wrapper session was removed; no Q3 runner process remained.
 - The one-shot is **not retryable**. This closeout does not authorize Q4 or DEV40.
 
