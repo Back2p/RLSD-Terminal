@@ -135,24 +135,24 @@ def _assert(condition: bool, message: str) -> None:
 
 def validate_config(config: dict[str, Any]) -> None:
     _assert(config.get("schema") == "STEP3_GPU_RUNTIME_QUALIFICATION_V1", "unknown config schema")
-    _assert(config.get("run_id") == "task117-step3-gpu-runtime-qual-20261026", "run_id mismatch")
+    _assert(config.get("run_id") == "task117-step3-gpu-runtime-qual-r2-20261026", "run_id mismatch")
     root = Path(config.get("run_root", ""))
-    _assert(str(root) == "/mnt/data/ywj/task117_step3_gpu_runtime_qual_20261026", "run root mismatch")
+    _assert(str(root) == "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026", "run root mismatch")
     _assert(
         config.get("claim_path")
-        == "/mnt/data/ywj/task117_step3_gpu_runtime_qual_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json",
+        == "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r2_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json",
         "Claim path mismatch",
     )
     auth = config.get("authorization", {})
-    _assert(auth.get("issue_comment_id") == 6401729864, "authorization comment ID mismatch")
+    _assert(auth.get("issue_comment_id") == 6403125813, "authorization comment ID mismatch")
     _assert(
         auth.get("issue_url")
-        == "https://github.com/Back2p/RLSD-Terminal/issues/31#issuecomment-6401729864",
+        == "https://github.com/Back2p/RLSD-Terminal/issues/32#issuecomment-6403125813",
         "authorization URL mismatch",
     )
     _assert(auth.get("scope") == EXPECTED_SCOPE, "authorization scope mismatch")
     execution = config.get("execution", {})
-    _assert(execution.get("branch") == "codex/step3-gpu-runtime-qual-20261026", "branch mismatch")
+    _assert(execution.get("branch") == "codex/step3-gpu-runtime-qual-r2-20261026", "branch mismatch")
     _assert(execution.get("python") == "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "Python path mismatch")
     _assert(execution.get("python_version") == "3.12.14", "Python version contract mismatch")
     _assert(execution.get("vllm_version") == "0.9.2", "vLLM version contract mismatch")

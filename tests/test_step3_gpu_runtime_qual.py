@@ -59,7 +59,7 @@ def fixture_worker_rows() -> list[dict]:
 class Step3GpuRuntimeQualificationTests(unittest.TestCase):
     @staticmethod
     def _config() -> dict:
-        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_20261026.json"
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_r2_20261026.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     @staticmethod
@@ -93,8 +93,29 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
         return SimpleNamespace(llm_engine=SimpleNamespace(vllm_config=vllm_config))
 
     def test_frozen_config_scope_and_authorization(self) -> None:
-        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_20261026.json"
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_r2_20261026.json"
         validate_config(json.loads(path.read_text(encoding="utf-8")))
+
+    def test_r2_identity_cannot_alias_legacy_q1_or_mismatched_claim_metadata(self) -> None:
+        config = self._config()
+        for field, bad_value in (
+            ("run_id", "task117-step3-gpu-runtime-qual-20261026"),
+            ("run_root", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_20261026"),
+            ("claim_path", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json"),
+        ):
+            mutated = json.loads(json.dumps(config))
+            mutated[field] = bad_value
+            with self.subTest(field=field), self.assertRaises(QualificationError):
+                validate_config(mutated)
+
+        for field, bad_value in (
+            ("issue_comment_id", 6401729864),
+            ("issue_url", "https://github.com/Back2p/RLSD-Terminal/issues/31#issuecomment-6401729864"),
+        ):
+            mutated = json.loads(json.dumps(config))
+            mutated["authorization"][field] = bad_value
+            with self.subTest(field=field), self.assertRaises(QualificationError):
+                validate_config(mutated)
 
     def test_numeric_and_physical_gpu_inventory_parsing(self) -> None:
         output = "\n".join(
@@ -379,7 +400,7 @@ llm = LLM(model=str(MODEL), tensor_parallel_size=4, dtype='float16')
         self.assertNotIn("SamplingParams", source)
 
     def test_config_rejects_expanded_scope_and_changed_engine_budget(self) -> None:
-        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_20261026.json"
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_r2_20261026.json"
         config = json.loads(path.read_text(encoding="utf-8"))
         config["safety"]["dev40_slots"] = 40
         with self.assertRaisesRegex(QualificationError, "safety contract"):
