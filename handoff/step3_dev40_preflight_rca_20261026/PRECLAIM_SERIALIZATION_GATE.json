@@ -1,0 +1,78 @@
+{
+  "schema": "STEP3_DEV40_PRECLAIM_SERIALIZATION_GATE_V1",
+  "status": "CPU_PREMODEL_GATE_PASS",
+  "scope": "CPU-only R2 preflight RCA and fixed-Core pure pre-model guard; no R3 authorization",
+  "execution": {
+    "branch": "codex/step3-r2-preflight-rca-20261026",
+    "commit": "69dbd314801f2bab5b37c6a39870a11a87062881",
+    "runner_sha256": "f971db0ef741c8a04e6e891232b8c960904ce8e7f2f3ae75b34dd54593b3ac90",
+    "config_sha256": "0aefafe9474cca729894f940396e4c1a186075a3e10b69a34d63042c63b3b4e3",
+    "server": "lh4090-node031",
+    "python_version": "3.12.14",
+    "fixed_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272"
+  },
+  "r2_reconstruction": {
+    "saved_preflight_sha256": "2c81e804bb2bf49c4c444ea0160a8a7baf5095d44ec0ca56172d4b7576cdc5da",
+    "persisted_gpu_map_keys": ["0", "1", "2", "3", "4", "5", "6", "7"],
+    "reconstructed_in_memory_key_type": "integer",
+    "recursive_diff_count": 16,
+    "missing_integer_keys": 8,
+    "unexpected_string_keys": 8,
+    "all_device_values_match_after_string_key_lookup": true,
+    "reconstructed_json_sha256_matches_saved_preflight": true,
+    "original_failed_process_memory_object_saved": false,
+    "interpretation": "The integer/string GPU map key mismatch is strongly supported as the deterministic comparison mechanism. The unavailable original in-memory object prevents claiming direct exhaustive comparison of that exact object."
+  },
+  "server_cpu_tests": {
+    "command": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python tests/test_step3_dev40_runner.py",
+    "result": "PASS",
+    "passed": 24,
+    "failed": 0,
+    "cuda_initialized": false,
+    "model_loaded": false,
+    "claim_created": false
+  },
+  "production_cpu_check": {
+    "result": "STEP3_DEV40_CPU_PREMODEL_GATE_PASS",
+    "core_binding_plan_sha256": "974d19167a4437b45b8d0d58e41233141789ec3b677b880682c167240686d748",
+    "task86_parquet_sha256": "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff",
+    "slot_count": 40,
+    "tokenizer_prompts_checked": 10,
+    "prompt_tokens_min": 596,
+    "prompt_tokens_max": 1247,
+    "serialized_documents": {
+      "execution_manifest_sha256": "4de17f906773ddbd7cde0f72106b0af248ebd9fe0af3ccb9a84951e28b188dca",
+      "run_plan_sha256": "d0777fa8bc0003887dd388f7bc1fab5f1684c47c3b36031f59f6bce83154ac33",
+      "preflight_sha256": "361b49588725126daded5893f0bf2c690dd1efe21603900da9ccc970fb5ed6a8"
+    },
+    "strict_json_readback_match": true,
+    "gpu_map_object_keys": "strings",
+    "pinned_core_run_base_pure_prefix_called": true,
+    "core_evaluator_body_started": false,
+    "stopped_before_inference_import": true,
+    "vllm_imported": false,
+    "cuda_initialized": false,
+    "model_loaded": false,
+    "environment_instantiated": false,
+    "claim_created": false,
+    "production_r2_root_touched": false,
+    "ephemeral_scratch_removed": true
+  },
+  "historical_immutability": {
+    "r1_claim_sha256": "067b8ad3d669f1ac6c4e1f1c464c7b5fa1051a2dd4790ad1e57608b2e4f4701b",
+    "r2_claim_sha256": "6fc15dc7130168ad4891ce358fc58d004cdb8394264f38c6bd32e74a1089a44e",
+    "r2_preflight_sha256": "2c81e804bb2bf49c4c444ea0160a8a7baf5095d44ec0ca56172d4b7576cdc5da",
+    "r2_failure_sha256": "34bedb1a2b8b75e0a7e4b58e17cbcded02d7752a75da51094944c3dff3b939f7",
+    "r2_run_dir_absent": true,
+    "r2_run_started_absent": true,
+    "new_claim_created": false
+  },
+  "not_verified": [
+    "live GPU availability or exclusivity",
+    "live RAM or disk reserve",
+    "HF weights load",
+    "vLLM BF16 TP=4 initialization",
+    "real environment registration and SIF execution",
+    "DEV40 trajectories or model capability"
+  ]
+}
