@@ -621,6 +621,7 @@ def _task86_student_chunked_backward(
     temperature: float,
     microbatch_size: int = 1,
     device: Any | None = None,
+    autocast_enabled: bool = True,
     on_chunk: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Run the production Student objective and backward in locally padded chunks.
@@ -716,7 +717,7 @@ def _task86_student_chunked_backward(
             with torch.autocast(
                 dtype=torch.bfloat16,
                 device_type=device.type,
-                enabled=device.type in {"cpu", "cuda"},
+                enabled=autocast_enabled and device.type in {"cpu", "cuda"},
             ):
                 dummy_scores, dummy_output = model(
                     dummy_sequences,
@@ -791,7 +792,7 @@ def _task86_student_chunked_backward(
             with torch.autocast(
                 dtype=torch.bfloat16,
                 device_type=device.type,
-                enabled=device.type in {"cpu", "cuda"},
+                enabled=autocast_enabled and device.type in {"cpu", "cuda"},
             ):
                 student_scores, output = model(
                     sequences,

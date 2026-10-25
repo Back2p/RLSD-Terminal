@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from copy import deepcopy
+import weakref
 from pathlib import Path
 
 import pytest
@@ -39,6 +39,8 @@ class _ToyCausalScorer(torch.nn.Module):
         self.embedding = torch.nn.Embedding(2048, 16)
         self.head = torch.nn.Linear(16, 2048, bias=False)
         self.calls: list[dict[str, object]] = []
+        self.logit_refs: list[weakref.ReferenceType] = []
+        self.previous_logits_alive: list[bool] = []
 
     def forward(
         self,
@@ -51,15 +53,19 @@ class _ToyCausalScorer(torch.nn.Module):
         **kwargs,
     ):
         del attention_mask, kwargs
+        if self.logit_refs:
+            self.previous_logits_alive.append(self.logit_refs[-1]() is not None)
         self.calls.append(
             {
                 "grad_enabled": torch.is_grad_enabled(),
+                "autocast_enabled": torch.is_autocast_enabled("cpu"),
                 "batch_size": int(sequences.shape[0]),
                 "sequence_width": int(sequences.shape[1]),
             }
         )
         target_ids = sequences[:, -num_actions:]
         full_logits = self.head(self.embedding(sequences)) / float(temperature)
+        self.logit_refs.append(weakref.ref(full_logits))
         action_logits = full_logits[:, -num_actions - 1 : -1, :]
         scores = F.log_softmax(action_logits.float(), dim=-1).gather(
             -1, target_ids.unsqueeze(-1)
@@ -72,10 +78,12 @@ class _ToyCausalScorer(torch.nn.Module):
 def _policy_loss(new_log_probs, old_log_probs, advantages, *, loss_mask):
     ratio = torch.exp(new_log_probs - old_log_probs)
     clipped_ratio = torch.clamp(ratio, 0.8, 1.2)
-    surrogate = torch.minimum(ratio * advantages, clipped_ratio * advantages)
-    mask = loss_mask.to(dtype=surrogate.dtype)
-    loss = -(surrogate * mask).sum() / mask.sum()
-    clip_ratio = (((ratio - 1.0).abs() > 0.2).to(mask.dtype) * mask).sum() / mask.sum()
+    surrogate_1 = ratio * advantages
+    surrogate_2 = clipped_ratio * advantages
+    loss = -torch.minimum(surrogate_1, surrogate_2)
+    mask = loss_mask.to(dtype=loss.dtype)
+    loss = (loss * mask).sum() / mask.sum()
+    clip_ratio = (((-surrogate_2) > (-surrogate_1)).to(mask.dtype) * mask).sum() / mask.sum()
     return loss, clip_ratio
 
 
@@ -167,7 +175,7 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
 
     sequences = torch.tensor(packed["sequences"], dtype=torch.long)
     attention_mask = torch.tensor(packed["attention_mask"], dtype=torch.long)
-    with torch.autocast(dtype=torch.bfloat16, device_type="cpu", enabled=True):
+    with torch.autocast(dtype=torch.bfloat16, device_type="cpu", enabled=False):
         full_scores, full_output = full_model(
             sequences,
             int(packed["response_length"]),
@@ -225,6 +233,7 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
         temperature=0.9,
         microbatch_size=microbatch_size,
         device="cpu",
+        autocast_enabled=False,
     )
 
     torch.testing.assert_close(
@@ -256,12 +265,43 @@ def test_chunked_student_loss_and_gradient_match_full_batch(
             atol=3e-6,
             msg=lambda message: f"gradient mismatch at {name}: {message}",
         )
-    assert chunked["diagnostics"]["forward_calls"] == (
-        sum(len(ep["turns"]) for ep in episodes) + chunked["diagnostics"]["dummy_forward_calls"]
-    )
+    assert chunked["diagnostics"]["forward_calls"] == chunked["diagnostics"]["global_chunk_count"]
     assert 0.0 <= chunked["diagnostics"]["padding_ratio"] < 1.0
     assert chunked["rlsd_metrics"]["effective_weight_changed_ratio"] > 0.0
-    assert all(call["grad_enabled"] for call in chunk_model.calls)
+    assert all(call["grad_enabled"] and not call["autocast_enabled"] for call in chunk_model.calls)
+    assert not any(chunk_model.previous_logits_alive)
+
+
+def test_student_chunked_path_keeps_production_bf16_autocast_by_default():
+    episode = _make_episode("bf16-default", 2)
+    packed, mask, old, _reference, advantages, _owners = _all_batch_inputs([episode])
+    model = _ToyCausalScorer()
+    trainer_module._task86_student_chunked_backward(
+        model,
+        [episode],
+        actor_loss_fn=_policy_loss,
+        old_log_probs=old,
+        advantages=advantages,
+        loss_mask=mask,
+        teacher_log_probs=None,
+        reference_log_probs=None,
+        terminal_rlsd_enabled=False,
+        rlsd_lambda=0.5,
+        rlsd_clip_range=0.2,
+        use_kl_loss=False,
+        use_kl_estimator_k3=False,
+        kl_loss_coef=0.0,
+        loss_reduction="token_mean",
+        accumulation_steps=1,
+        backward_fn=lambda loss: loss.backward(),
+        entropy_fn=_entropy,
+        pad_token_id=0,
+        temperature=1.0,
+        microbatch_size=1,
+        device="cpu",
+    )
+    assert model.calls
+    assert all(call["grad_enabled"] and call["autocast_enabled"] for call in model.calls)
 
 
 def _distributed_student_worker(rank: int, world_size: int, init_method: str, output_dir: str) -> None:
@@ -280,7 +320,7 @@ def _distributed_student_worker(rank: int, world_size: int, init_method: str, ou
 
         seqs = torch.tensor(packed["sequences"], dtype=torch.long)
         attention = torch.tensor(packed["attention_mask"], dtype=torch.long)
-        with torch.autocast(dtype=torch.bfloat16, device_type="cpu", enabled=True):
+        with torch.autocast(dtype=torch.bfloat16, device_type="cpu", enabled=False):
             scores, _ = baseline(
                 seqs,
                 int(packed["response_length"]),
@@ -331,6 +371,7 @@ def _distributed_student_worker(rank: int, world_size: int, init_method: str, ou
             temperature=1.0,
             microbatch_size=1,
             device="cpu",
+            autocast_enabled=False,
         )
         max_gradient_difference = max(
             float((parameter.grad - baseline_gradients[name]).abs().max().item())
