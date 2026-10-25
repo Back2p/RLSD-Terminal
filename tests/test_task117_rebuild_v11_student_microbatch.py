@@ -133,7 +133,7 @@ def _make_episode(episode_id: str, turn_count: int) -> dict:
         guideline_prefix="Teacher-only: ",
     )
     for turn in turns:
-        turn["turn_advantage"] = [0.25, -0.4, 0.9][turn["turn_index"]]
+        turn["turn_advantage"] = [0.25, -0.4, 0.9][turn["turn_index"] % 3]
     return episode
 
 
