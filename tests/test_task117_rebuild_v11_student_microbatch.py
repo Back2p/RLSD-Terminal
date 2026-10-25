@@ -58,14 +58,14 @@ class _ToyCausalScorer(torch.nn.Module):
                 "sequence_width": int(sequences.shape[1]),
             }
         )
-        context_ids = sequences[:, -num_actions - 1 : -1]
         target_ids = sequences[:, -num_actions:]
-        logits = self.head(self.embedding(context_ids)) / float(temperature)
-        scores = F.log_softmax(logits.float(), dim=-1).gather(
+        full_logits = self.head(self.embedding(sequences)) / float(temperature)
+        action_logits = full_logits[:, -num_actions - 1 : -1, :]
+        scores = F.log_softmax(action_logits.float(), dim=-1).gather(
             -1, target_ids.unsqueeze(-1)
         ).squeeze(-1)
         if return_output:
-            return scores, {"logits": logits}
+            return scores, {"logits": full_logits}
         return scores
 
 
