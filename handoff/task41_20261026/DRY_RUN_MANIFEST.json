@@ -1,7 +1,7 @@
 {
   "schema": "TASK41_DELETE_DRY_RUN_V1",
   "created_utc": "2026-10-26T15:16:26Z",
-  "status": "PREDELETE_DRY_RUN_PASS_DELETE_PENDING",
+  "status": "DELETE_COMPLETED_POSTCHECK_PASS",
   "authorization": "Back2p/RLSD-Terminal#41 comment 6419158466",
   "filesystem": {
     "mount": "/mnt/data",
@@ -556,7 +556,18 @@
     "fresh df",
     "HF exports and step20 still intact"
   ],
-  "actual_deletion": "PENDING",
+  "actual_deletion": {
+    "status": "COMPLETED_AND_POSTCHECKED",
+    "verified_utc": "2026-10-26T15:39:55Z",
+    "candidate_files_confirmed_absent": 28,
+    "candidate_roots_confirmed_absent": true,
+    "task03_step20_checkpoint_preserved": true,
+    "task03_hf_exports_steps_5_10_20_preserved_by_policy": true,
+    "open_claim_and_train_resources_not_touched": true,
+    "expected_candidate_allocated_bytes": 196583612416,
+    "observed_df_available_delta_bytes": 196583628800,
+    "delta_caveat": "df is on a shared ext4 filesystem; observed net available-space change is authoritative, but differs from candidate st_blocks sum by 16384 bytes and is not attributed beyond the cleanup window."
+  },
   "task39_runner_sha256": "f6f5ffb9bd035264c8ff28d5a41f812014062dd9b0f3d72792f7821aed2a67f8"
 }
 

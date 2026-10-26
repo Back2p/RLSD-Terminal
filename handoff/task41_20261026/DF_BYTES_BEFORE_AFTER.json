@@ -8,15 +8,22 @@
     "used_bytes": 3326419132416,
     "available_bytes": 401416433664
   },
-  "after": null,
+  "after": {
+    "utc": "2026-10-26T15:39:55Z",
+    "mount": "/mnt/data",
+    "source": "/dev/mapper/data--vg-data--lv",
+    "available_bytes": 598000062464
+  },
   "expected_allocated_bytes": 196583612416,
-  "actual_df_delta_bytes": null,
+  "actual_df_delta_bytes": 196583628800,
   "task39_gate": {
     "projected_output_bytes": 279283850464,
     "reserve_bytes": 206158430208,
     "required_free_bytes": 485442280672,
     "predelete_deficit_bytes": 84025847008,
-    "postdelete": "PENDING"
+    "postdelete_free_bytes": 598000062464,
+    "postdelete_surplus_bytes": 112557781792,
+    "postdelete": "SPACE_GATE_PASS_AT_SNAPSHOT_ONLY; production preflight still required"
   }
 }
 
