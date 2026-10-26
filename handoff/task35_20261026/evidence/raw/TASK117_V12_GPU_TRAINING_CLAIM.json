@@ -1,0 +1,15 @@
+{
+  "attempt": 1,
+  "authorization": "https://github.com/Back2p/RLSD-Terminal/issues/25#issuecomment-6395643892",
+  "claimed_at_unix": 1792919392.213842,
+  "claimed_at_utc": "2026-10-25T09:09:52.213835+00:00",
+  "execution_commit": "bfd37407f2a6e9772f55cb83cb52cbdb6796e357",
+  "hostname": "lh4090-node031",
+  "manifest_sha256": "cc7dc45f1d4dc6577f4e5c958766fd05d9d549ec2534023f97ccf2bd42824d10",
+  "resolved_config_sha256": "06121466acb433da61c5ca3678d4315401d6fb6d3959da7cb2deb9bf601b0a5b",
+  "resume_allowed": false,
+  "retry_allowed": false,
+  "run_id": "task117-rebuild-c-v12-seed17-five-updates",
+  "schema": "TASK117_V12_GPU_TRAINING_CLAIM_V1",
+  "status": "CLAIM_CONSUMED"
+}

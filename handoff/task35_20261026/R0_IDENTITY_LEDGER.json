@@ -1,0 +1,98 @@
+{
+  "schema": "task35_r0_identity_ledger_v1",
+  "decision": "R0_TRACEABLE_BUT_RUNTIME_BYTE_IDENTITY_UNPROVEN",
+  "historical_expanded_sft_identity": "UNPROVEN",
+  "causal_step3_vs_expanded_sft_claim": "NOT_SUPPORTED",
+  "identities": [
+    {
+      "name": "M0 merge input",
+      "tier": "A_FOR_RECORDED_INPUT_TREE_IDENTITY",
+      "path": "/mnt/data/ywj/task83_sft_cpu_audit_20261017/cpu_impl/status/sft_candidate1_qwen3_8b_merged_seed17",
+      "tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "receipt_sha256": "14760d3e9f004b15f13bd44b1b153ea2652d0df796ba5b288cd9c22a7d601402",
+      "evidence": "TASK117_MERGE_RECEIPT.json"
+    },
+    {
+      "name": "Task115 adapter artifact",
+      "tier": "B_ARTIFACT_CANDIDATE_NOT_COMPLETED_SFT",
+      "path": "/mnt/data/ywj/task115_sft_only_20261021/attempt_01/run/adapter",
+      "tree_sha256": "7588c5f71f47f186aef538cbe20b52d0eba2cde0ee4df44222e050631440733b",
+      "weights_sha256": "aa397321f813d8b332b86d0ccb87bb307f5d58cef2267a7880286608634678c6",
+      "task115_status": "FAILED / ONE_SHOT_CONSUMED",
+      "original_completion_receipt": "ABSENT",
+      "task116_verdict": "ARTIFACT_CANDIDATE_VERIFIED",
+      "evidence": "TASK117_MERGE_RECEIPT.json"
+    },
+    {
+      "name": "Historical Task117 M2_POSTHOC_CANDIDATE merge output",
+      "tier": "A_FOR_HISTORICAL_OUTPUT_TREE_ONLY",
+      "path": "/mnt/data/ywj/task117_posthoc_cpu_merge_20261021/models/M2_POSTHOC_CANDIDATE",
+      "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+      "file_count": 14,
+      "bytes": 16397433728,
+      "tensor_count": 399,
+      "dtype": "bfloat16",
+      "operations": {
+        "merge_operations": 1,
+        "grpo_updates": 0,
+        "evaluations": 0,
+        "forward_calls": 0,
+        "generation_calls": 0
+      },
+      "evidence": "TASK117_MERGE_RECEIPT.json"
+    },
+    {
+      "name": "Actual v12 initialization input R0",
+      "tier": "B_RUNTIME_PATH_AND_SOURCE_LINEAGE_ONLY",
+      "path": "/dev/shm/rlsd_task117_rebuild",
+      "runtime_model_tree_sha256": null,
+      "identity_schema": "task117_cpu_rebuild_metadata_v1",
+      "byte_identical_to_historical_task117": "NOT_CLAIMED",
+      "rebuild_script_sha256": "721de4fb29640e6800b740598c84eca86a8160143c78811f82041b95429d2bec",
+      "source_m0_tree_sha256": "54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db",
+      "source_adapter_tree_sha256": "7588c5f71f47f186aef538cbe20b52d0eba2cde0ee4df44222e050631440733b",
+      "v12_execution_commit": "bfd37407f2a6e9772f55cb83cb52cbdb6796e357",
+      "v12_resolved_config_sha256": "06121466acb433da61c5ca3678d4315401d6fb6d3959da7cb2deb9bf601b0a5b",
+      "v12_manifest_sha256": "cc7dc45f1d4dc6577f4e5c958766fd05d9d549ec2534023f97ccf2bd42824d10",
+      "last_read_only_metadata_observation": {
+        "observed_at_utc": "2026-10-26T03:26:07Z",
+        "directory_present": true,
+        "owner": "ywj",
+        "mode": "0700",
+        "file_count": 14,
+        "bytes": 16397433728,
+        "tmpfs_free_bytes": 253991550976,
+        "content_hash_performed": false,
+        "raw_command_transcript_in_handoff": false
+      },
+      "current_presence": "UNKNOWN_LIVE_REFRESH_CONNECTION_CLOSED",
+      "evidence": [
+        "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V12.json",
+        "TASK117_REBUILD_C_V12_CONFIG_MANIFEST.json",
+        "TASK117_V12_GPU_TRAINING_CLAIM.json",
+        "trainer log SHA256 311d387faa2e571d16011a6d457b88f8d29264e38a3696f43d3339399311e29e"
+      ]
+    },
+    {
+      "name": "Step3 global_step_3 model",
+      "tier": "A_FOR_EXPORTED_STEP3_WEIGHT_IDENTITY",
+      "path": "/mnt/data/ywj/task117-rebuild-c-v12-seed17-five-updates/run/exports/global_step_3",
+      "weights_sha256": "2f4e6e4bbbbf713623b2d684808e106db6e459401a782c15d8eca0b4950c88a8",
+      "identity_role": "C3_THREE_UPDATE_OUTPUT_NOT_R0",
+      "dev40_r4": "28/40",
+      "dev40_protocol_note": "Repeatedly observed development set; 18 length/parser failures; not blind",
+      "evidence": "docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md"
+    }
+  ],
+  "minimum_missing_evidence_for_c3_causal_comparison": [
+    "Content-addressed identity of the exact R0 bytes at v12 training start, or an immutable snapshot proven to be the same file tree",
+    "Evidence linking the historical expanded-SFT 28/40 model to those exact same bytes if that historical score is used as the baseline"
+  ],
+  "current_task_permissions": {
+    "gpu": false,
+    "model_inference": false,
+    "training": false,
+    "dev40": false,
+    "new_claim": false
+  }
+}

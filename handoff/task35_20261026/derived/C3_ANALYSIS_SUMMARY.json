@@ -1,0 +1,447 @@
+{
+  "critic_event_status_counts": {
+    "COMPLETED|task159_p2_critic_request_v1": 22,
+    "STARTED|task159_p2_critic_request_v1": 22
+  },
+  "critic_prompt": {
+    "action_chars_cap_per_turn": 2400,
+    "observations_chars_cap_per_turn_after_join": 2400,
+    "per_record_prompt_or_truncation_count_saved": false,
+    "task_chars_cap": 4000,
+    "verifier_feedback_in_prompt": "only terminal numeric reward; no verifier text field"
+  },
+  "critic_response_all_stop_and_valid": true,
+  "critic_response_count": 64,
+  "critic_semantic_numeric_examples": [
+    {
+      "action_token_count": 1614,
+      "critic_group_z": 0.4185179307012815,
+      "critic_response_sha256": "bcbd29e4f6ef549df8b31ed7931e4112b06901f94d2bfdb723d61181d4a3cd8c",
+      "critic_score": 0.0,
+      "critic_uncertainty": 0.5,
+      "episode_advantage": -0.8660238981246948,
+      "episode_reward": 0.0,
+      "rollout_id": "c090c61a4f6341c187d1f01b62b4cb9c",
+      "sampled_action_token_ids_sha256": "f4ea77f7615ce3b2310de2d85fe65dccfad5d619a33e2c6fd0e80339466e2f10",
+      "task_id": "task_000000_15ad2bda",
+      "turn_advantage": -1.0472471630151972,
+      "turn_index": 0,
+      "update": 2
+    },
+    {
+      "action_token_count": 2608,
+      "critic_group_z": 0.4185179307012815,
+      "critic_response_sha256": "dd2b48df89a1750a1a099b1efdaecf5d3cfe52a676e3e5a63e961beea2dea722",
+      "critic_score": 0.0,
+      "critic_uncertainty": 0.0,
+      "episode_advantage": -0.8660238981246948,
+      "episode_reward": 0.0,
+      "rollout_id": "be7f8b25b7b145c9a2632359d3c03380",
+      "sampled_action_token_ids_sha256": "8251127569db2519f4c85c273a0ed11086b3046f11b544f5bd87a2a5f183032a",
+      "task_id": "task_000000_15ad2bda",
+      "turn_advantage": -1.0472471630151972,
+      "turn_index": 0,
+      "update": 2
+    },
+    {
+      "action_token_count": 2813,
+      "critic_group_z": 1.0,
+      "critic_response_sha256": "dd2b48df89a1750a1a099b1efdaecf5d3cfe52a676e3e5a63e961beea2dea722",
+      "critic_score": 0.0,
+      "critic_uncertainty": 0.0,
+      "episode_advantage": -0.4999989867210388,
+      "episode_reward": 0.0,
+      "rollout_id": "8757f4e50c13460f9f0b36597d3b4288",
+      "sampled_action_token_ids_sha256": "a03671e67eac8e7649656830c27bec6be1e845e4901f10b68bb266bf63625072",
+      "task_id": "task_000000_f4786414",
+      "turn_advantage": -0.7499984800815582,
+      "turn_index": 0,
+      "update": 2
+    },
+    {
+      "action_token_count": 680,
+      "critic_group_z": 1.0,
+      "critic_response_sha256": "44f3cb3f408f66acf927863352caac3eb0163bf9a7687ce51e8320ee3106891d",
+      "critic_score": 0.0,
+      "critic_uncertainty": 0.5,
+      "episode_advantage": -0.8660238981246948,
+      "episode_reward": 0.0,
+      "rollout_id": "b5fd69014f2c4f1eaacfbab40101d4ad",
+      "sampled_action_token_ids_sha256": "0873fc4a85c5dc43283790c35cd01a680e91c77ab625ed1b9a09d681149a5c3a",
+      "task_id": "task_000000_f4786414",
+      "turn_advantage": -1.2990358471870422,
+      "turn_index": 5,
+      "update": 3
+    },
+    {
+      "action_token_count": 4096,
+      "critic_group_z": 1.0,
+      "critic_response_sha256": "4b4a451a87c7cde6a77b3ba366f1abde6da359224f6fe72dc51572705661ffc4",
+      "critic_score": 0.0,
+      "critic_uncertainty": 0.5,
+      "episode_advantage": -0.4999989867210388,
+      "episode_reward": 0.0,
+      "rollout_id": "68e306f9b5f144d796932938534bbb4c",
+      "sampled_action_token_ids_sha256": "2dcbf7985d2bbe56c4da6bdf0f7451ff20353ce762e0bdf01035e1d97bef1e4f",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_advantage": -0.7499984800815582,
+      "turn_index": 0,
+      "update": 3
+    },
+    {
+      "action_token_count": 4096,
+      "critic_group_z": 1.0,
+      "critic_response_sha256": "a40c83b09ec68490777263e07e7ba294809a42084d88ee8a9124638e7123193f",
+      "critic_score": 0.0,
+      "critic_uncertainty": 0.5,
+      "episode_advantage": -0.4999989867210388,
+      "episode_reward": 0.0,
+      "rollout_id": "3800de684afc453298875a4ae691587a",
+      "sampled_action_token_ids_sha256": "2ce0188e6d44012f9e2ddb378573118c1f0fdb46bb44defc827ffeecf39c77eb",
+      "task_id": "task_000000_4ad2b6d1",
+      "turn_advantage": -0.7499984800815582,
+      "turn_index": 0,
+      "update": 3
+    }
+  ],
+  "execution_commit": "bfd37407f2a6e9772f55cb83cb52cbdb6796e357",
+  "rlsd_config": {
+    "critic_beta": 0.5,
+    "critic_criticality_clip": 1.0,
+    "critic_invalid_ratio_limit": 0.05,
+    "critic_max_output_tokens": 1024,
+    "kl_loss_coef": 0.001,
+    "lambda": 0.5,
+    "loss_reduction": "token_mean",
+    "reweight_clip_range": 0.2,
+    "sampling_max_generate_length": 4096,
+    "use_kl_estimator_k3": true
+  },
+  "run_id": "task117-rebuild-c-v12-seed17-five-updates",
+  "schema": "task35_c3_analysis_v1",
+  "source_snapshot_hashes": {
+    "TASK117_MERGE_RECEIPT.json": {
+      "bytes": 5676,
+      "sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9"
+    },
+    "TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V12.json": {
+      "bytes": 26756,
+      "sha256": "06121466acb433da61c5ca3678d4315401d6fb6d3959da7cb2deb9bf601b0a5b"
+    },
+    "TASK117_REBUILD_C_V12_CONFIG_MANIFEST.json": {
+      "bytes": 4027,
+      "sha256": "cc7dc45f1d4dc6577f4e5c958766fd05d9d549ec2534023f97ccf2bd42824d10"
+    },
+    "TASK117_V12_GPU_TRAINING_CLAIM.json": {
+      "bytes": 683,
+      "sha256": "60e05dd91523f7fc73a58fc194164847358563e27037a6473fa7647c425b1adb"
+    },
+    "v12_critic_events.jsonl": {
+      "bytes": 18047,
+      "sha256": "25c4b019be412db1b861c5780892e07843cf8c46ab00a965c884842c63122ae5"
+    },
+    "v12_critic_response_diagnostics.jsonl": {
+      "bytes": 87232,
+      "sha256": "dc9081a1fbc9c0c78baf5cd7b032cc766f6b2eb9dda068cb34f2d85ec727912c"
+    },
+    "v12_provenance.jsonl": {
+      "bytes": 463903,
+      "sha256": "077662140d525af8c2f8cdd59278168875e983a247d0ac02af0f4ef880a0d5c0"
+    },
+    "v12_turn_credit_diagnostics.jsonl": {
+      "bytes": 144549,
+      "sha256": "f48b753e01260509335e984f01289fc77f02d9663dafa3f285a64a9a6a71957a"
+    }
+  },
+  "u1_to_u3_total": {
+    "action_tokens": 430085,
+    "changed_turn_advantage_action_token_fraction": 0.4648592720043712,
+    "changed_turn_advantage_tokens": 199929,
+    "critic_fallback_episodes": 0,
+    "critic_valid_episodes": 48,
+    "episodes": 48,
+    "nonzero_advantage_action_token_fraction": 0.4648592720043712,
+    "nonzero_episode_advantages": 24,
+    "nonzero_turn_advantage_tokens": 199929,
+    "nonzero_turn_advantages": 118,
+    "successes": 31,
+    "turns": 272
+  },
+  "update_details": [
+    {
+      "action_token_count": 142221,
+      "episode_advantages": {
+        "02231cb9615c4542a9b1fec126b8da06": 0.0,
+        "04bd85f314cc444d901ce036aa96a630": 0.0,
+        "0cf9c2afcb8c49908fc3140af76ae208": 0.4999989867210388,
+        "1519e1e84114449c952d6233df02584a": 0.0,
+        "1b9850cba3674a5b85fa01cce39b52ff": 0.0,
+        "3257593f6adc49f99eb08749c95b4356": 0.0,
+        "3ecd3178b5ab47e8ba29c34a890c2e22": 0.4999989867210388,
+        "451cd149cfb443808599e052fa4a4b56": 0.4999989867210388,
+        "56594e0e47484e4c975aff02d40c708f": 0.0,
+        "b9b6cc80b805407ca7486495419c6df9": -1.4999970197677612,
+        "bba6bf293bcd43dc8a56a9be2ba6e059": 0.0,
+        "bd8908bd4b9547d4abe79587d93de542": 0.0,
+        "caea4ceda3bb490cb390f59f1beddb1d": 0.0,
+        "daca92a10f334b48a8143b2cb7c501d7": 0.0,
+        "eb41e240d42f4e2d814fce3981062834": 0.0,
+        "f5d5bcdb89034edd8ad5f4e4b2ae008b": 0.0
+      },
+      "failed_neutral_score_positive_z_turns": 0,
+      "failed_positive_score_positive_z_turns": 0,
+      "group_rewards": {
+        "task_000000_1ae11682": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "task_000000_7a8866ec": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "task_000000_86043975": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "task_000000_d4f2a584": [
+          1.0,
+          1.0,
+          0.0,
+          1.0
+        ]
+      },
+      "nonzero_advantage_action_token_count": 37017,
+      "reward_source": "v12_provenance.jsonl terminal_reward fields",
+      "rewards": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "rollout_count": 16,
+      "score_histogram": {
+        "-1": 80,
+        "0": 6,
+        "0.5": 4,
+        "1": 11
+      },
+      "success_positive_advantage_negative_z_turns": 20,
+      "turn_credit_changed_action_token_count": 37017,
+      "update_or_attempt": 1
+    },
+    {
+      "action_token_count": 141764,
+      "episode_advantages": {
+        "046208ed04d34218b7b8cbdb28cd7f04": 0.0,
+        "2f4c788e6a0b44baa71dbb52ffb23942": 0.8660238981246948,
+        "39e38d0f845642619670c99c0260bcd0": -0.4999989867210388,
+        "3d1b70406c5a4e2589d999716c63a309": 0.0,
+        "6d9c2816a7604c0b93091131ec90247e": 0.0,
+        "864e598a9b114df9b65712d064de545e": 1.4999970197677612,
+        "8757f4e50c13460f9f0b36597d3b4288": -0.4999989867210388,
+        "a703bbb860474beaa0636eb8fec03723": 0.0,
+        "b4ec0d545f074a64b1b8ac2cdcf4c7d5": 0.0,
+        "be7f8b25b7b145c9a2632359d3c03380": -0.8660238981246948,
+        "c090c61a4f6341c187d1f01b62b4cb9c": -0.8660238981246948,
+        "c8607e0771404be598b1f7e9ad185f8a": 0.0,
+        "cddade3d90b04c6bae8463f44e4c751c": -0.4999989867210388,
+        "d601ccddbedc4c4b99f02f011a094001": 0.0,
+        "ed985764d19441e0bebc750c01aad287": 0.0,
+        "fd2a6bed9dcd4ed9879d66f36aab332e": 0.8660238981246948
+      },
+      "failed_neutral_score_positive_z_turns": 3,
+      "failed_positive_score_positive_z_turns": 0,
+      "group_rewards": {
+        "task_000000_15ad2bda": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "task_000000_7a8866ec": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "task_000000_d4f2a584": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "task_000000_f4786414": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "nonzero_advantage_action_token_count": 42490,
+      "reward_source": "v12_provenance.jsonl terminal_reward fields",
+      "rewards": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rollout_count": 16,
+      "score_histogram": {
+        "-1": 61,
+        "0": 9,
+        "0.3": 4,
+        "0.5": 3,
+        "0.75": 1,
+        "1": 11
+      },
+      "success_positive_advantage_negative_z_turns": 10,
+      "turn_credit_changed_action_token_count": 42490,
+      "update_or_attempt": 2
+    },
+    {
+      "action_token_count": 146100,
+      "episode_advantages": {
+        "0ba8f1f818844bd8a5e046f6902afc5f": 0.8660238981246948,
+        "0e78591288d34861b9e2ac77a92432dc": -0.8660238981246948,
+        "1b3631ae87c04599addbbe23fa3c357e": 0.8660238981246948,
+        "29a94c976fd7460a80ce46aebb6dea61": -0.4999989867210388,
+        "34cb23efa76a465ab3956e1d64f8340a": 0.8660238981246948,
+        "362ae254b89b4ebbb2435e58345897ea": 0.0,
+        "37859241ab154641a2591e8b53f054ca": -0.8660238981246948,
+        "3800de684afc453298875a4ae691587a": -0.4999989867210388,
+        "3ad09d65c6d84651978179747a4cad1b": 0.8660238981246948,
+        "5057478f82784787a7793e232ab5a840": 1.4999970197677612,
+        "68e306f9b5f144d796932938534bbb4c": -0.4999989867210388,
+        "7e50d4f430b8428388cfbc0007e92fe1": -0.8660238981246948,
+        "b22f689093cd461db7140a6ebdb7227c": 0.0,
+        "b5fd69014f2c4f1eaacfbab40101d4ad": -0.8660238981246948,
+        "dcb0da655ea14680bf95186274950fd1": 0.0,
+        "f62c6b74c937415da312765e7e0a4d34": 0.0
+      },
+      "failed_neutral_score_positive_z_turns": 6,
+      "failed_positive_score_positive_z_turns": 0,
+      "group_rewards": {
+        "task_000000_15ad2bda": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "task_000000_4ad2b6d1": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "task_000000_99eebca3": [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        "task_000000_f4786414": [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ]
+      },
+      "nonzero_advantage_action_token_count": 120422,
+      "reward_source": "v12_provenance.jsonl terminal_reward fields",
+      "rewards": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "rollout_count": 16,
+      "score_histogram": {
+        "-1": 64,
+        "0": 6,
+        "0.5": 2,
+        "1": 10
+      },
+      "success_positive_advantage_negative_z_turns": 24,
+      "turn_credit_changed_action_token_count": 120422,
+      "update_or_attempt": 3
+    },
+    {
+      "action_token_count": 150394,
+      "episode_advantages": {
+        "0207329865984e309e481889bd875413": 0.0,
+        "3ac6a7944d524126a947009c38c159bc": 0.0,
+        "3c0e30036dcc4200aece4b5cfd16494e": 0.0,
+        "45a238d02f894466b523b150929043e6": 0.0,
+        "66fe56a9f6494ff8b854667da2c07fbf": 0.0,
+        "89663c23d2af48db8699dfa8c9500fc0": 0.0,
+        "967ac91dce8d4957bb322ba7526951f8": 0.0,
+        "9849f58a1e5e477c961c06ebd3646ac4": 0.0,
+        "9ae5a4b72e114c958b2d1a7703d6553f": 0.0,
+        "a6acbf8ef0ba4095bebc4d160fd466fd": 0.0,
+        "af6bca94f8c8420ba1265189be0fd516": 0.0,
+        "beaffffc8329495da0718109d59ad746": 0.0,
+        "bf12a131bcfd46f79aadd96c7e0f7c22": 0.0,
+        "c16de15a47af4d54afe2eb2807b5ef94": 0.0,
+        "eabd09a4d5aa44c9b57ead08c03e93eb": 0.0,
+        "fcfd2387e2284918acac639072748a34": 0.0
+      },
+      "failed_neutral_score_positive_z_turns": 0,
+      "failed_positive_score_positive_z_turns": 0,
+      "group_rewards": null,
+      "nonzero_advantage_action_token_count": 0,
+      "reward_source": "trainer log avg_raw_rewards=0.0 over 16 sequences; Issue #26 Phase-A closeout",
+      "rewards": null,
+      "rollout_count": 16,
+      "score_histogram": {
+        "-1": 81,
+        "0": 19,
+        "0.5": 1
+      },
+      "success_positive_advantage_negative_z_turns": 0,
+      "turn_credit_changed_action_token_count": 0,
+      "update_or_attempt": 4
+    }
+  ]
+}
