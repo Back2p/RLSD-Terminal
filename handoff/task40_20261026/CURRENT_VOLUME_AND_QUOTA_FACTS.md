@@ -1,6 +1,6 @@
 # Task40 — Current volume and quota facts
 
-Snapshot: 2026-10-26 14:34:53 UTC, host `lh4090-node031`, user `ywj` (uid/gid 1002).
+Latest read-only snapshot: 2026-10-26 14:41:47 UTC, host `lh4090-node031`, user `ywj` (uid/gid 1002). The scoped cache inventory below was measured at 14:28 UTC.
 
 ## Filesystem
 
@@ -9,8 +9,8 @@ Snapshot: 2026-10-26 14:34:53 UTC, host `lh4090-node031`, user `ywj` (uid/gid 10
 | Metric | Current value |
 |---|---:|
 | Filesystem bytes | 3,927,413,760,000 |
-| Used bytes (`df`) | 3,326,418,931,712 |
-| Available bytes (`df`) | 401,416,634,368 |
+| Used bytes (`df`) | 3,326,419,132,416 |
+| Available bytes (`df`) | 401,416,433,664 |
 | Use | 90% |
 | Inodes used / total | 3,988,924 / 243,605,504 (2%) |
 

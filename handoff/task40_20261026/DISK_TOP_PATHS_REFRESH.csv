@@ -1,5 +1,5 @@
 path,current_observation,bytes_or_status,classification,decision
-/mnt/data,/dev/mapper/data--vg-data--lv ext4; shared,df total 3927413760000; used 3326418931712; avail 401416634368,shared volume,Do not infer personal quota from this
+/mnt/data,/dev/mapper/data--vg-data--lv ext4; shared,df total 3927413760000; used 3326419132416; avail 401416433664 at 2026-10-26T14:41:47Z,shared volume,Do not infer personal quota from this
 /mnt/data/ywj/.cache,uid 1002; aggregate low-priority du completed after wait,2534580224 bytes,review_only,No delete: mixed model/package/runtime caches; per-item no-reference and liveness proof absent
 /mnt/data/ywj/.apptainer,uid 1002; has instances and keys,1429504 bytes,protected_review_only,Do not delete
 /mnt/data/ywj/.nv,uid 1002,8192 bytes,review_only,No material recovery; no delete
