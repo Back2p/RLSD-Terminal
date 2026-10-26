@@ -16,6 +16,8 @@ from scripts.step3_gpu_runtime_qual import (
     QualificationError,
     _create_exclusive_claim,
     _assert_effective_engine_config,
+    _canonical_gpu_uuid,
+    _cuda_visible_uuid_map,
     _effective_engine_config,
     _require_collective_rpc,
     _worker_device_identity,
@@ -34,7 +36,7 @@ def fixture_gpu_rows() -> list[dict]:
     return [
         {
             "index": index,
-            "uuid": f"GPU-{index}",
+            "uuid": fixture_physical_gpu_uuid(index),
             "name": "NVIDIA GeForce RTX 4090",
             "pci_bus_id": f"00000000:{1 + index * 0x22:02X}:00.0",
             "memory_used_mib": 0,
@@ -44,14 +46,26 @@ def fixture_gpu_rows() -> list[dict]:
     ]
 
 
+def fixture_physical_gpu_uuid(index: int) -> str:
+    value = index + 1
+    return f"GPU-{value:08x}-0000-4000-8000-{value:012x}"
+
+
 def fixture_worker_rows() -> list[dict]:
+    raw_uuids = [
+        "76a1c4d1-4f62-4d52-081d-0d3406025924",
+        "acf45575-d38e-c4f6-eff6-6eb5639971d7",
+        "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+        "73ef710e-5c90-9bda-cd02-40f0295154ec",
+    ]
     return [
         {
             "pid": 1000 + rank,
             "rank": rank,
             "local_rank": rank,
             "cuda_device": rank,
-            "cuda_uuid": f"GPU-{rank}",
+            "cuda_uuid": raw_uuids[rank],
+            "cuda_uuid_raw": raw_uuids[rank],
             "cuda_visible_devices": "0,1,2,3",
             "process_name": f"worker-{rank}",
         }
@@ -63,6 +77,11 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
     @staticmethod
     def _config() -> dict:
         path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_q3_20261026.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _q4_config() -> dict:
+        path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_q4_20261026.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     @staticmethod
@@ -140,6 +159,78 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
     def test_frozen_config_scope_and_authorization(self) -> None:
         path = Path(__file__).parents[1] / "configs/step3_gpu_runtime_qual_q3_20261026.json"
         validate_config(json.loads(path.read_text(encoding="utf-8")))
+
+    def test_q4_identity_is_independent_and_binds_issue34_authorization(self) -> None:
+        config = self._q4_config()
+        validate_config(config)
+        self.assertEqual(config["run_id"], "task117-step3-gpu-runtime-qual-r4-20261026")
+        self.assertEqual(config["run_root"], "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r4_20261026")
+        self.assertEqual(config["authorization"]["issue_comment_id"], 6405141597)
+        for field, bad_value in (
+            ("run_id", "task117-step3-gpu-runtime-qual-r3-20261026"),
+            ("run_root", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r3_20261026"),
+            ("claim_path", "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r3_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json"),
+            ("execution", {**config["execution"], "branch": "codex/step3-gpu-runtime-qual-q3-20261026"}),
+        ):
+            mutated = json.loads(json.dumps(config))
+            if field == "execution":
+                mutated[field] = bad_value
+            else:
+                mutated[field] = bad_value
+            with self.subTest(field=field), self.assertRaises(QualificationError):
+                validate_config(mutated)
+
+    def test_canonicalizer_accepts_only_complete_prefixed_or_bare_uuid(self) -> None:
+        bare = "76a1c4d1-4f62-4d52-081d-0d3406025924"
+        self.assertEqual(_canonical_gpu_uuid(bare, "fixture"), f"GPU-{bare}")
+        self.assertEqual(_canonical_gpu_uuid(f"GPU-{bare.upper()}", "fixture"), f"GPU-{bare}")
+        for invalid in ("", "GPU-76a1", bare.replace("-", ""), f"gpu-{bare}", f"GPU-{bare}-extra", f" {bare}", None):
+            with self.subTest(invalid=invalid), self.assertRaises(QualificationError):
+                _canonical_gpu_uuid(invalid, "fixture")
+
+    def test_q3_torch_uuid_values_map_to_authorized_physical_uuids(self) -> None:
+        expected = [
+            "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+            "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+            "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+        ]
+        raw = [value[4:] for value in expected]
+        props = [SimpleNamespace(uuid=value, name="RTX 4090", total_memory=24, major=8, minor=9) for value in raw]
+        fake_torch = SimpleNamespace(cuda=SimpleNamespace(
+            device_count=lambda: 4,
+            get_device_properties=lambda index: props[index],
+        ))
+        with patch.dict("sys.modules", {"torch": fake_torch}):
+            rows = _cuda_visible_uuid_map(expected)
+        self.assertEqual([row["uuid"] for row in rows], expected)
+        self.assertEqual([row["uuid_raw"] for row in rows], raw)
+
+        for actual in (raw[::-1], [raw[0], raw[1], raw[2], "00000000-0000-0000-0000-000000000001"]):
+            bad_props = [SimpleNamespace(uuid=value, name="RTX 4090", total_memory=24, major=8, minor=9) for value in actual]
+            fake_torch.cuda.get_device_properties = lambda index, values=bad_props: values[index]
+            with patch.dict("sys.modules", {"torch": fake_torch}):
+                with self.assertRaises(QualificationError):
+                    _cuda_visible_uuid_map(expected)
+        duplicate_props = [SimpleNamespace(uuid=value, name="RTX 4090", total_memory=24, major=8, minor=9) for value in [raw[0], raw[0], raw[2], raw[3]]]
+        fake_torch.cuda.get_device_properties = lambda index: duplicate_props[index]
+        with patch.dict("sys.modules", {"torch": fake_torch}):
+            with self.assertRaisesRegex(QualificationError, "differs from authorized order"):
+                _cuda_visible_uuid_map(expected)
+
+    def test_worker_identity_emits_raw_and_canonical_torch_uuid(self) -> None:
+        raw = "a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+        fake_torch = SimpleNamespace(cuda=SimpleNamespace(
+            current_device=lambda: 2,
+            get_device_properties=lambda index: SimpleNamespace(uuid=raw),
+        ))
+        with patch.dict("sys.modules", {"torch": fake_torch}), patch(
+            "scripts.step3_gpu_runtime_qual.os.getpid", return_value=12345
+        ):
+            row = _worker_device_identity(SimpleNamespace(rank=2, local_rank=2))
+        self.assertEqual(row["cuda_uuid_raw"], raw)
+        self.assertEqual(row["cuda_uuid"], f"GPU-{raw}")
+        self.assertEqual(row["pid"], 12345)
 
     def test_q3_identity_cannot_alias_q1_q2_or_mismatched_authorization(self) -> None:
         config = self._config()
@@ -282,7 +373,7 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
 
     def test_pci_order_resolves_authorized_runtime_ordinals(self) -> None:
         rows = fixture_gpu_rows()
-        binding = resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [f"GPU-{i}" for i in range(4)])
+        binding = resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [fixture_physical_gpu_uuid(i) for i in range(4)])
         self.assertEqual(binding["cuda_visible_devices"], "0,1,2,3")
         self.assertEqual(
             [row["cuda_pre_mask_ordinal"] for row in binding["selected_devices"]],
@@ -292,51 +383,102 @@ class Step3GpuRuntimeQualificationTests(unittest.TestCase):
     def test_nontrivial_pci_order_is_not_confused_with_host_index(self) -> None:
         rows = fixture_gpu_rows()
         rows[0]["pci_bus_id"], rows[4]["pci_bus_id"] = rows[4]["pci_bus_id"], rows[0]["pci_bus_id"]
-        binding = resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [f"GPU-{i}" for i in range(4)])
+        binding = resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [fixture_physical_gpu_uuid(i) for i in range(4)])
         self.assertEqual(binding["cuda_visible_devices"], "4,1,2,3")
 
     def test_wrong_or_duplicate_gpu_uuid_is_rejected(self) -> None:
         rows = fixture_gpu_rows()
-        rows[1]["uuid"] = "GPU-WRONG"
+        rows[1]["uuid"] = "GPU-00000009-0000-4000-8000-000000000009"
         with self.assertRaisesRegex(QualificationError, "identity mismatch"):
-            resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [f"GPU-{i}" for i in range(4)])
+            resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [fixture_physical_gpu_uuid(i) for i in range(4)])
         rows = fixture_gpu_rows()
         rows[1]["uuid"] = rows[0]["uuid"]
         with self.assertRaisesRegex(QualificationError, "duplicate GPU UUID"):
-            resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [f"GPU-{i}" for i in range(4)])
+            resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [fixture_physical_gpu_uuid(i) for i in range(4)])
 
     def test_busy_or_process_owned_gpu_is_rejected(self) -> None:
         rows = fixture_gpu_rows()
         rows[2]["memory_used_mib"] = 1
         with self.assertRaisesRegex(QualificationError, "occupied"):
-            resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [f"GPU-{i}" for i in range(4)])
+            resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], [fixture_physical_gpu_uuid(i) for i in range(4)])
         rows = fixture_gpu_rows()
-        process = [{"gpu_uuid": "GPU-3", "pid": 123, "process_name": "other", "used_gpu_memory_mib": 1}]
+        process = [{"gpu_uuid": fixture_physical_gpu_uuid(3), "pid": 123, "process_name": "other", "used_gpu_memory_mib": 1}]
         with self.assertRaisesRegex(QualificationError, "compute process"):
-            resolve_cuda_device_binding(rows, process, [0, 1, 2, 3], [f"GPU-{i}" for i in range(4)])
+            resolve_cuda_device_binding(rows, process, [0, 1, 2, 3], [fixture_physical_gpu_uuid(i) for i in range(4)])
+
+    def test_nvml_inventory_and_compute_rows_normalize_only_representation(self) -> None:
+        rows = fixture_gpu_rows()
+        # Simulate NVML spelling differences while retaining the same 128-bit IDs.
+        rows[0]["uuid"] = rows[0]["uuid"][4:].upper()
+        authorized = [fixture_physical_gpu_uuid(i) for i in range(4)]
+        process = [{"gpu_uuid": authorized[1][4:], "pid": 123, "process_name": "other", "used_gpu_memory_mib": 1}]
+        with self.assertRaisesRegex(QualificationError, "compute process"):
+            resolve_cuda_device_binding(rows, process, [0, 1, 2, 3], authorized)
+
+        rows[0]["uuid"] = f"GPU-{fixture_physical_gpu_uuid(0)[4:]}"
+        binding = resolve_cuda_device_binding(rows, [], [0, 1, 2, 3], authorized)
+        self.assertEqual(binding["selected_devices"][0]["uuid"], authorized[0])
+        self.assertEqual(binding["selected_devices"][0]["uuid_raw"], rows[0]["uuid"])
 
     def test_worker_tp_rank_cuda_and_nvml_uuid_must_agree(self) -> None:
         workers = fixture_worker_rows()
-        visible = [{"local_cuda_index": i, "uuid": f"GPU-{i}"} for i in range(4)]
-        apps = [{"pid": 1000 + i, "gpu_uuid": f"GPU-{i}", "process_name": "vllm", "used_gpu_memory_mib": 1} for i in range(4)]
-        result = validate_worker_mapping(workers, visible, apps, [f"GPU-{i}" for i in range(4)])
+        authorized = [
+            "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+            "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+            "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+        ]
+        visible = [{"local_cuda_index": i, "uuid": authorized[i], "uuid_raw": authorized[i][4:]} for i in range(4)]
+        apps = [{"pid": 1000 + i, "gpu_uuid": authorized[i], "process_name": "vllm", "used_gpu_memory_mib": 1} for i in range(4)]
+        result = validate_worker_mapping(workers, visible, apps, authorized)
         self.assertEqual(result["mapping_status"], "VERIFIED")
         self.assertEqual([row["logical_tp_rank"] for row in result["vllm_tensor_parallel_worker_map"]], [0, 1, 2, 3])
+        self.assertEqual([row["cuda_uuid_canonical"] for row in result["vllm_tensor_parallel_worker_map"]], authorized)
 
     def test_worker_mapping_rejects_wrong_uuid_duplicate_rank_and_missing_nvml_pid(self) -> None:
-        visible = [{"local_cuda_index": i, "uuid": f"GPU-{i}"} for i in range(4)]
-        apps = [{"pid": 1000 + i, "gpu_uuid": f"GPU-{i}", "process_name": "vllm", "used_gpu_memory_mib": 1} for i in range(4)]
+        authorized = [
+            "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+            "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+            "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+        ]
+        visible = [{"local_cuda_index": i, "uuid": authorized[i], "uuid_raw": authorized[i][4:]} for i in range(4)]
+        apps = [{"pid": 1000 + i, "gpu_uuid": authorized[i], "process_name": "vllm", "used_gpu_memory_mib": 1} for i in range(4)]
         workers = fixture_worker_rows()
-        workers[2]["cuda_uuid"] = "GPU-7"
+        workers[2]["cuda_uuid"] = "GPU-00000000-0000-0000-0000-000000000007"
+        workers[2]["cuda_uuid_raw"] = workers[2]["cuda_uuid"]
         with self.assertRaisesRegex(QualificationError, "CUDA UUID"):
-            validate_worker_mapping(workers, visible, apps, [f"GPU-{i}" for i in range(4)])
+            validate_worker_mapping(workers, visible, apps, authorized)
         workers = fixture_worker_rows()
         workers[3]["local_rank"] = 2
         with self.assertRaisesRegex(QualificationError, "duplicate"):
-            validate_worker_mapping(workers, visible, apps, [f"GPU-{i}" for i in range(4)])
+            validate_worker_mapping(workers, visible, apps, authorized)
         workers = fixture_worker_rows()
         with self.assertRaisesRegex(QualificationError, "NVML"):
-            validate_worker_mapping(workers, visible, apps[:3], [f"GPU-{i}" for i in range(4)])
+            validate_worker_mapping(workers, visible, apps[:3], authorized)
+
+    def test_worker_mapping_rejects_missing_pid_malformed_uuid_and_reordered_crosswalk(self) -> None:
+        authorized = [
+            "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+            "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+            "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+            "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+        ]
+        visible = [{"local_cuda_index": i, "uuid": authorized[i], "uuid_raw": authorized[i][4:]} for i in range(4)]
+        apps = [{"pid": 1000 + i, "gpu_uuid": authorized[i], "process_name": "vllm", "used_gpu_memory_mib": 1} for i in range(4)]
+        workers = fixture_worker_rows()
+        workers[0]["pid"] = None
+        with self.assertRaisesRegex(QualificationError, "PID"):
+            validate_worker_mapping(workers, visible, apps, authorized)
+        workers = fixture_worker_rows()
+        workers[0]["cuda_uuid_raw"] = "GPU-76a1"
+        with self.assertRaisesRegex(QualificationError, "complete standard"):
+            validate_worker_mapping(workers, visible, apps, authorized)
+        swapped_visible = [dict(row) for row in visible]
+        swapped_visible[0]["local_cuda_index"] = 1
+        swapped_visible[1]["local_cuda_index"] = 0
+        with self.assertRaisesRegex(QualificationError, "CUDA UUID"):
+            validate_worker_mapping(fixture_worker_rows(), swapped_visible, apps, authorized)
 
     def test_enforce_eager_is_read_from_model_config_and_matches_frozen_value(self) -> None:
         effective = _effective_engine_config(

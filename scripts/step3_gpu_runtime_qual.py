@@ -81,6 +81,28 @@ Q3_AUTH_URL = (
     "https://github.com/Back2p/RLSD-Terminal/issues/33"
     "#issuecomment-6404494440"
 )
+Q4_RUN_ID = "task117-step3-gpu-runtime-qual-r4-20261026"
+Q4_RUN_ROOT = "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r4_20261026"
+Q4_BRANCH = "codex/step3-autonomous-q4-20261026"
+Q4_AUTH_COMMENT_ID = 6405141597
+Q4_AUTH_URL = (
+    "https://github.com/Back2p/RLSD-Terminal/issues/34"
+    "#issuecomment-6405141597"
+)
+QUALIFICATION_IDENTITIES = {
+    Q3_RUN_ID: {
+        "run_root": Q3_RUN_ROOT,
+        "branch": Q3_BRANCH,
+        "authorization_comment_id": Q3_AUTH_COMMENT_ID,
+        "authorization_url": Q3_AUTH_URL,
+    },
+    Q4_RUN_ID: {
+        "run_root": Q4_RUN_ROOT,
+        "branch": Q4_BRANCH,
+        "authorization_comment_id": Q4_AUTH_COMMENT_ID,
+        "authorization_url": Q4_AUTH_URL,
+    },
+}
 
 
 class QualificationError(RuntimeError):
@@ -143,23 +165,25 @@ def _assert(condition: bool, message: str) -> None:
 
 def validate_config(config: dict[str, Any]) -> None:
     _assert(config.get("schema") == "STEP3_GPU_RUNTIME_QUALIFICATION_V1", "unknown config schema")
-    _assert(config.get("run_id") == Q3_RUN_ID, "run_id mismatch")
+    run_id = config.get("run_id")
+    identity = QUALIFICATION_IDENTITIES.get(run_id)
+    _assert(identity is not None, "run_id is not an authorized independent qualification identity")
     root = Path(config.get("run_root", ""))
-    _assert(str(root) == Q3_RUN_ROOT, "run root mismatch")
+    _assert(str(root) == identity["run_root"], "run root mismatch")
     _assert(
         config.get("claim_path")
-        == f"{Q3_RUN_ROOT}/status/GPU_RUNTIME_QUAL_CLAIM.json",
+        == f"{identity['run_root']}/status/GPU_RUNTIME_QUAL_CLAIM.json",
         "Claim path mismatch",
     )
     auth = config.get("authorization", {})
-    _assert(auth.get("issue_comment_id") == Q3_AUTH_COMMENT_ID, "authorization comment ID mismatch")
+    _assert(auth.get("issue_comment_id") == identity["authorization_comment_id"], "authorization comment ID mismatch")
     _assert(
-        auth.get("issue_url") == Q3_AUTH_URL,
+        auth.get("issue_url") == identity["authorization_url"],
         "authorization URL mismatch",
     )
     _assert(auth.get("scope") == EXPECTED_SCOPE, "authorization scope mismatch")
     execution = config.get("execution", {})
-    _assert(execution.get("branch") == Q3_BRANCH, "branch mismatch")
+    _assert(execution.get("branch") == identity["branch"], "branch mismatch")
     _assert(execution.get("python") == "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python", "Python path mismatch")
     _assert(execution.get("python_version") == "3.12.14", "Python version contract mismatch")
     _assert(execution.get("vllm_version") == "0.9.2", "vLLM version contract mismatch")
@@ -393,7 +417,8 @@ def resolve_cuda_device_binding(
         raise QualificationError("CUDA_DEVICE_ORDER must be PCI_BUS_ID")
     if len(authorized_indices) != 4 or len(authorized_uuids) != 4:
         raise QualificationError("exactly four authorized index/UUID pairs are required")
-    if len(set(authorized_indices)) != 4 or len(set(authorized_uuids)) != 4:
+    authorized_canonical = [_canonical_gpu_uuid(value, "authorized GPU UUID") for value in authorized_uuids]
+    if len(set(authorized_indices)) != 4 or len(set(authorized_canonical)) != 4:
         raise QualificationError("authorized GPU indices and UUIDs must be unique")
     if len({row["index"] for row in gpu_rows}) != len(gpu_rows):
         raise QualificationError("GPU inventory contains duplicate GPU indices")
@@ -401,27 +426,40 @@ def resolve_cuda_device_binding(
         raise QualificationError("GPU inventory contains duplicate GPU UUIDs")
     if len({_pci_key(row["pci_bus_id"]) for row in gpu_rows}) != len(gpu_rows):
         raise QualificationError("GPU inventory contains duplicate PCI bus IDs")
+    canonical_by_index = {
+        row["index"]: _canonical_gpu_uuid(row["uuid"], f"NVML GPU inventory index {row['index']} UUID")
+        for row in gpu_rows
+    }
+    if len(set(canonical_by_index.values())) != len(canonical_by_index):
+        raise QualificationError("GPU inventory contains duplicate physical UUIDs after normalization")
+    canonical_compute_uuids = [
+        _canonical_gpu_uuid(row.get("gpu_uuid"), "NVML compute-app GPU UUID")
+        for row in compute_rows
+    ]
     by_index = {row["index"]: row for row in gpu_rows}
     ordered = sorted(gpu_rows, key=lambda row: _pci_key(row["pci_bus_id"]))
-    cuda_ordinal_by_uuid = {row["uuid"]: ordinal for ordinal, row in enumerate(ordered)}
+    cuda_ordinal_by_uuid = {
+        canonical_by_index[row["index"]]: ordinal for ordinal, row in enumerate(ordered)
+    }
     selected: list[dict[str, Any]] = []
-    for index, uuid in zip(authorized_indices, authorized_uuids, strict=True):
+    for index, uuid, canonical_uuid in zip(authorized_indices, authorized_uuids, authorized_canonical, strict=True):
         row = by_index.get(index)
-        if row is None or row["uuid"] != uuid:
+        if row is None or canonical_by_index.get(index) != canonical_uuid:
             raise QualificationError(f"authorized GPU index/UUID identity mismatch at host index {index}")
         if "RTX 4090" not in row["name"]:
             raise QualificationError(f"authorized device is not an RTX 4090: {row['name']}")
         if require_idle:
             if row["memory_used_mib"] != 0 or row["utilization_percent"] != 0:
                 raise QualificationError(f"authorized GPU is occupied: index={index}, uuid={uuid}")
-            if any(proc["gpu_uuid"] == uuid for proc in compute_rows):
+            if canonical_uuid in canonical_compute_uuids:
                 raise QualificationError(f"authorized GPU has a compute process: index={index}, uuid={uuid}")
         selected.append({
             "host_index": index,
-            "uuid": uuid,
+            "uuid": canonical_uuid,
+            "uuid_raw": row["uuid"],
             "name": row["name"],
             "pci_bus_id": row["pci_bus_id"],
-            "cuda_pre_mask_ordinal": cuda_ordinal_by_uuid[uuid],
+            "cuda_pre_mask_ordinal": cuda_ordinal_by_uuid[canonical_uuid],
             "memory_used_mib": row["memory_used_mib"],
             "utilization_percent": row["utilization_percent"],
         })
@@ -877,7 +915,7 @@ class Tee:
 
 class GpuMemorySampler:
     def __init__(self, uuids: list[str], interval_seconds: float = 1.0):
-        self.uuids = set(uuids)
+        self.uuids = {_canonical_gpu_uuid(uuid, "GPU sampler UUID") for uuid in uuids}
         self.interval_seconds = interval_seconds
         self.stop_event = threading.Event()
         self.thread: threading.Thread | None = None
@@ -892,7 +930,8 @@ class GpuMemorySampler:
         for row in csv.reader(line for line in output.splitlines() if line.strip()):
             if len(row) != 3:
                 raise QualificationError(f"unexpected GPU memory sample: {row!r}")
-            uuid = row[0].strip()
+            uuid_raw = row[0].strip()
+            uuid = _canonical_gpu_uuid(uuid_raw, "NVML GPU sampler UUID")
             if uuid not in self.uuids:
                 continue
             memory = _unit_int(row[1])
@@ -932,6 +971,9 @@ class GpuMemorySampler:
 def _cuda_visible_uuid_map(expected_uuids: list[str]) -> list[dict[str, Any]]:
     import torch
 
+    expected_canonical = [_canonical_gpu_uuid(value, "authorized GPU UUID") for value in expected_uuids]
+    if len(set(expected_canonical)) != len(expected_canonical):
+        raise QualificationError("authorized GPU UUID list contains duplicates after normalization")
     count = torch.cuda.device_count()
     if count != len(expected_uuids):
         raise QualificationError(f"CUDA sees {count} devices, expected exactly {len(expected_uuids)}")
@@ -941,18 +983,35 @@ def _cuda_visible_uuid_map(expected_uuids: list[str]) -> list[dict[str, Any]]:
         raw_uuid = getattr(props, "uuid", None)
         if raw_uuid is None:
             raise QualificationError("Torch CUDA properties expose no device UUID; mapping is unverified")
-        uuid = str(raw_uuid)
+        raw_uuid = str(raw_uuid)
+        uuid = _canonical_gpu_uuid(raw_uuid, f"Torch CUDA device {index} UUID")
         rows.append({
             "local_cuda_index": index,
             "uuid": uuid,
+            "uuid_raw": raw_uuid,
             "name": props.name,
             "total_memory_bytes": int(props.total_memory),
             "compute_capability": [int(props.major), int(props.minor)],
         })
     observed = [row["uuid"] for row in rows]
-    if observed != expected_uuids:
+    if observed != expected_canonical:
         raise QualificationError(f"CUDA local-index UUID mapping differs from authorized order: {observed}")
     return rows
+
+
+def _canonical_gpu_uuid(value: Any, source: str) -> str:
+    """Normalize only the two observed NVIDIA UUID spellings, retaining identity strictly."""
+    if not isinstance(value, str):
+        raise QualificationError(f"{source} must be a string UUID")
+    raw = value
+    if raw.startswith("GPU-"):
+        raw = raw[4:]
+    if not re.fullmatch(
+        r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+        raw,
+    ):
+        raise QualificationError(f"{source} is not a complete standard NVIDIA UUID: {value!r}")
+    return f"GPU-{raw.lower()}"
 
 
 def _worker_device_identity(worker: Any) -> dict[str, Any]:
@@ -960,12 +1019,15 @@ def _worker_device_identity(worker: Any) -> dict[str, Any]:
 
     device = int(torch.cuda.current_device())
     props = torch.cuda.get_device_properties(device)
+    raw_uuid = str(getattr(props, "uuid", ""))
+    canonical_uuid = _canonical_gpu_uuid(raw_uuid, f"vLLM worker CUDA device {device} UUID")
     return {
         "pid": os.getpid(),
         "rank": getattr(worker, "rank", None),
         "local_rank": getattr(worker, "local_rank", None),
         "cuda_device": device,
-        "cuda_uuid": str(getattr(props, "uuid", "")),
+        "cuda_uuid": canonical_uuid,
+        "cuda_uuid_raw": raw_uuid,
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "process_name": __import__("multiprocessing").current_process().name,
     }
@@ -987,7 +1049,23 @@ def validate_worker_mapping(
 ) -> dict[str, Any]:
     if len(workers) != 4:
         raise QualificationError(f"vLLM returned {len(workers)} worker identities, expected 4")
-    visible_by_local = {row["local_cuda_index"]: row["uuid"] for row in visible_uuid_map}
+    if len(visible_uuid_map) != 4:
+        raise QualificationError(f"CUDA-visible UUID map has {len(visible_uuid_map)} entries, expected 4")
+    visible_by_local: dict[int, str] = {}
+    for row in visible_uuid_map:
+        local_index = row.get("local_cuda_index")
+        if type(local_index) is not int or local_index not in range(4) or local_index in visible_by_local:
+            raise QualificationError(f"CUDA-visible UUID map has an invalid or duplicate local index: {row}")
+        raw_visible = row.get("uuid_raw", row.get("uuid"))
+        canonical_visible = _canonical_gpu_uuid(row.get("uuid"), "CUDA-visible canonical UUID")
+        if _canonical_gpu_uuid(raw_visible, "CUDA-visible raw UUID") != canonical_visible:
+            raise QualificationError(f"CUDA-visible raw/canonical UUID values disagree: {row}")
+        visible_by_local[local_index] = canonical_visible
+    if set(visible_by_local) != set(range(4)):
+        raise QualificationError("CUDA-visible local-index map is incomplete")
+    authorized_canonical = [_canonical_gpu_uuid(value, "authorized GPU UUID") for value in authorized_uuids]
+    if len(set(authorized_canonical)) != 4:
+        raise QualificationError("authorized GPU UUID list is not four unique physical devices")
     used_ranks: set[int] = set()
     mapped: list[dict[str, Any]] = []
     for worker in workers:
@@ -1002,25 +1080,33 @@ def validate_worker_mapping(
         used_ranks.add(logical)
         if type(cuda_device) is not int or cuda_device not in range(4):
             raise QualificationError(f"worker CUDA local device cannot be verified: {worker}")
-        if worker.get("cuda_uuid") != visible_by_local.get(cuda_device):
+        raw_worker_uuid = worker.get("cuda_uuid_raw", worker.get("cuda_uuid"))
+        worker_uuid = _canonical_gpu_uuid(worker.get("cuda_uuid"), "vLLM worker CUDA UUID")
+        if _canonical_gpu_uuid(raw_worker_uuid, "vLLM worker raw CUDA UUID") != worker_uuid:
+            raise QualificationError(f"worker raw/canonical CUDA UUID values disagree: {worker}")
+        if worker_uuid != visible_by_local.get(cuda_device):
             raise QualificationError(f"worker CUDA UUID differs from CUDA-visible crosswalk: {worker}")
-        if worker.get("cuda_uuid") not in authorized_uuids:
+        if worker_uuid not in authorized_canonical:
             raise QualificationError(f"vLLM worker used an unauthorized GPU: {worker}")
         pid = worker.get("pid")
+        if type(pid) is not int or pid <= 0:
+            raise QualificationError(f"vLLM worker PID is missing or invalid: {worker}")
         nvml_matches = [
             row for row in compute_apps
-            if row["pid"] == pid and row["gpu_uuid"] == worker["cuda_uuid"]
+            if row.get("pid") == pid
+            and _canonical_gpu_uuid(row.get("gpu_uuid"), "NVML compute-app GPU UUID") == worker_uuid
         ]
         if not nvml_matches:
             raise QualificationError(f"NVML does not corroborate worker PID/device identity: {worker}")
         mapped.append({
             **worker,
+            "cuda_uuid_canonical": worker_uuid,
             "logical_tp_rank": logical,
             "nvml_process_rows": nvml_matches,
         })
     if used_ranks != set(range(4)):
         raise QualificationError(f"vLLM TP rank set is incomplete: {sorted(used_ranks)}")
-    if {row["cuda_uuid"] for row in mapped} != set(authorized_uuids):
+    if {row["cuda_uuid_canonical"] for row in mapped} != set(authorized_canonical):
         raise QualificationError("vLLM TP workers did not use exactly the four authorized physical GPUs")
     return {
         "schema": "STEP3_GPU_RUNTIME_QUAL_UUID_WORKER_MAP_V1",

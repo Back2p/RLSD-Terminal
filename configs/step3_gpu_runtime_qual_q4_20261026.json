@@ -1,0 +1,98 @@
+{
+  "schema": "STEP3_GPU_RUNTIME_QUALIFICATION_V1",
+  "run_id": "task117-step3-gpu-runtime-qual-r4-20261026",
+  "run_root": "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r4_20261026",
+  "claim_path": "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r4_20261026/status/GPU_RUNTIME_QUAL_CLAIM.json",
+  "authorization": {
+    "issue_url": "https://github.com/Back2p/RLSD-Terminal/issues/34#issuecomment-6405141597",
+    "issue_comment_id": 6405141597,
+    "scope": "one Step3 vLLM 0.9.2 BF16 TP4 engine initialization and model load only; no generation, no Terminal, no Verifier, no DEV40, no training, no retry or resume"
+  },
+  "execution": {
+    "branch": "codex/step3-autonomous-q4-20261026",
+    "python": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+    "python_version": "3.12.14",
+    "torch_version": "2.7.0+cu128",
+    "vllm_version": "0.9.2",
+    "expected_executor_backend": "mp"
+  },
+  "core": {
+    "path": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_hindsight_rlsd_final_checkpoint_eval_20260928.py",
+    "sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272"
+  },
+  "model": {
+    "path": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3",
+    "weights_file": "model.safetensors",
+    "weights_bytes": 32762987816,
+    "weights_sha256": "2f4e6e4bbbbf713623b2d684808e106db6e459401a782c15d8eca0b4950c88a8",
+    "export_manifest_file": "step3_export_manifest.json",
+    "export_manifest_sha256": "dbae89a29bd27e4ae97bd2e676be1889abe5a0982e7e761baffeb7a6ace7758e",
+    "metadata_file_sha256": {
+      "added_tokens.json": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680",
+      "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "config.json": "434a5e1130330ca50d8f5bf89619f0931895b19039add18aa4f612bc6e596ca4",
+      "generation_config.json": "427565fe9c01ac08f4a0baaeb536322779193d8d28ba723831b49ed5ae778587",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "init_identity_status": "INIT_IDENTITY_UNPROVEN",
+    "global_step": 3
+  },
+  "authorized_gpus": {
+    "host_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "uuids": [
+      "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+    ],
+    "device_order": "PCI_BUS_ID",
+    "min_available_ram_bytes": 137438953472,
+    "min_mnt_data_free_bytes": 206158430208
+  },
+  "engine": {
+    "tensor_parallel_size": 4,
+    "dtype": "bfloat16",
+    "hf_overrides": {},
+    "max_model_len": 36608,
+    "gpu_memory_utilization": 0.4,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 4096,
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "enforce_eager": true,
+    "trust_remote_code": false,
+    "distributed_executor_backend_argument": null
+  },
+  "core_environment": {
+    "VLLM_USE_V1": "1",
+    "VLLM_ENABLE_V1_MULTIPROCESSING": "0",
+    "VLLM_ALLOW_INSECURE_SERIALIZATION": "1",
+    "VLLM_USE_RAY_SPMD_WORKER": "1",
+    "VLLM_USE_RAY_COMPILED_DAG": "0",
+    "VLLM_RAY_PER_WORKER_GPUS": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  },
+  "offline_environment": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "HF_DATASETS_OFFLINE": "1"
+  },
+  "safety": {
+    "generation_calls": 0,
+    "terminal_environment_calls": 0,
+    "verifier_calls": 0,
+    "dev40_slots": 0,
+    "claim_is_exclusive": true,
+    "no_retry_or_resume": true,
+    "no_hub_access": true
+  }
+}

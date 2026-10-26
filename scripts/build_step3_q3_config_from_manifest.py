@@ -22,7 +22,16 @@ def _read_object(path: Path) -> tuple[dict[str, Any], bytes]:
     return value, raw
 
 
-def build_config(template_path: Path, manifest_path: Path) -> dict[str, Any]:
+def build_config(
+    template_path: Path,
+    manifest_path: Path,
+    *,
+    run_id: str | None = None,
+    run_root: str | None = None,
+    branch: str | None = None,
+    authorization_comment_id: int | None = None,
+    authorization_url: str | None = None,
+) -> dict[str, Any]:
     config, _ = _read_object(template_path)
     manifest, raw_manifest = _read_object(manifest_path)
     observed_manifest_sha = hashlib.sha256(raw_manifest).hexdigest()
@@ -63,6 +72,16 @@ def build_config(template_path: Path, manifest_path: Path) -> dict[str, Any]:
     model["metadata_file_sha256"] = dict(metadata)
     model["init_identity_status"] = manifest["init_identity_status"]
     model["global_step"] = manifest["global_step"]
+    identity_values = (run_id, run_root, branch, authorization_comment_id, authorization_url)
+    if any(value is not None for value in identity_values):
+        if any(value is None for value in identity_values):
+            raise ValueError("independent run identity requires all five identity fields")
+        config["run_id"] = run_id
+        config["run_root"] = run_root
+        config["claim_path"] = f"{run_root}/status/GPU_RUNTIME_QUAL_CLAIM.json"
+        config["authorization"]["issue_comment_id"] = authorization_comment_id
+        config["authorization"]["issue_url"] = authorization_url
+        config["execution"]["branch"] = branch
     return config
 
 
@@ -71,8 +90,21 @@ def main() -> int:
     parser.add_argument("--template", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--run-id")
+    parser.add_argument("--run-root")
+    parser.add_argument("--branch")
+    parser.add_argument("--authorization-comment-id", type=int)
+    parser.add_argument("--authorization-url")
     args = parser.parse_args()
-    config = build_config(args.template, args.manifest)
+    config = build_config(
+        args.template,
+        args.manifest,
+        run_id=args.run_id,
+        run_root=args.run_root,
+        branch=args.branch,
+        authorization_comment_id=args.authorization_comment_id,
+        authorization_url=args.authorization_url,
+    )
     args.output.write_text(
         json.dumps(config, indent=2, sort_keys=False, ensure_ascii=False) + "\n",
         encoding="utf-8",
