@@ -52,8 +52,8 @@
     "fakeroot_helper_path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64/utils/bin/fakeroot-sysv",
     "fakeroot_helper_version": "1.33",
     "fakeroot_helper_sha256": "7a1b8a3d4ba1184985fd940b39300fbb1dc6dfe99375d4b1c6177b3ae512ea06",
-    "build_flags": ["--ignore-subuid", "--fakeroot", "--disable-cache"],
-    "build_policy": "Use unchanged task source trees and canonical container.def bytes. Stage the shared locked base SIF at the relative path expected by the unchanged definition. A deterministic build-only copy of task_000000_8c253e57/container.def injects only PIP_CONSTRAINT=/etc/task39/pip-constraints.txt immediately after %post; record the copy hash and diff. No task solution, tests, verifier, task ID, or task semantics are invoked or altered during image build."
+    "build_flags": ["--ignore-subuid", "--fakeroot", "--disable-cache", "--notest"],
+    "build_policy": "Use unchanged task source trees and canonical container.def bytes. Stage the shared locked base SIF at the relative path expected by the unchanged definition. A deterministic build-only copy of task_000000_8c253e57/container.def injects only PIP_CONSTRAINT=/etc/task39/pip-constraints.txt immediately after %post; record the copy hash and diff. Always pass --notest: no primary-task %test section, solution, verifier, task ID, or task semantics may be executed or altered during image build."
   },
   "pypi_lock": {
     "constraint_file": "docs/evidence/task39/pip-constraints.txt",
