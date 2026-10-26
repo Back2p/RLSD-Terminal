@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import time
@@ -27,8 +28,14 @@ FILE_MAP = (
     ("tests/test.sh", "tests/test.sh"),
     ("environment/Dockerfile", "Dockerfile"),
 )
-PIP_LOCK_TASK_ID = "task_000000_8c253e57"
 PIP_LOCK_LINE = "    export PIP_CONSTRAINT=/etc/task39/pip-constraints.txt\n"
+PIP_INSTALL_RE = re.compile(
+    r"\b(?:pip(?:3(?:\.\d+)?)?\s+install|"
+    r"python(?:3(?:\.\d+)?)?\s+-m\s+pip\s+install|"
+    r"uv\s+pip\s+install)\b",
+    re.IGNORECASE,
+)
+ATTEMPT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 BUILD_FLAGS = ("--ignore-subuid", "--fakeroot", "--disable-cache", "--notest")
 
 
@@ -73,9 +80,22 @@ def append_jsonl(path: Path, value: dict[str, Any]) -> None:
         os.fsync(handle.fileno())
 
 
-def apply_pip_lock_overlay(task_id: str, source_def: str) -> tuple[str, str | None]:
+def pip_install_commands(source_def: str) -> list[str]:
+    return [line.strip() for line in source_def.splitlines() if PIP_INSTALL_RE.search(line)]
+
+
+def apply_pip_lock_overlay(
+    task_id: str, source_def: str, expected_overlay_task_ids: set[str],
+) -> tuple[str, str | None]:
     """Return a build-only definition; canonical source files are untouched."""
-    if task_id != PIP_LOCK_TASK_ID:
+    commands = pip_install_commands(source_def)
+    expected = task_id in expected_overlay_task_ids
+    if bool(commands) != expected:
+        raise RuntimeError(
+            f"PyPI lock coverage mismatch for {task_id}: "
+            f"pip_install_commands={len(commands)} expected_overlay={expected}"
+        )
+    if not commands:
         return source_def, None
     lines = source_def.splitlines(keepends=True)
     matches = [i for i, line in enumerate(lines) if line.strip() == "%post"]
@@ -104,6 +124,8 @@ def build_argv(apptainer: Path, output: Path, definition: str) -> list[str]:
 def load_contract(lock_path: Path, manifest_path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if lock.get("schema") != "task39_environment_preregistration_v2" or lock.get("lock_revision") != 2:
+        raise RuntimeError("Task39 lock revision 2 is required for final SIF builds")
     if sha256_file(manifest_path) != lock["source_dataset"]["primary_manifest_sha256"]:
         raise RuntimeError("primary source manifest hash differs from the pre-registration lock")
     if tuple(lock["build_toolchain"]["build_flags"]) != BUILD_FLAGS:
@@ -127,15 +149,27 @@ def load_contract(lock_path: Path, manifest_path: Path) -> tuple[dict[str, Any],
 
 def stage_tasks(
     *, lock: dict[str, Any], records: list[dict[str, Any]], source_root: Path,
-    base_sif: Path, root: Path,
+    base_sif: Path, constraints_file: Path, root: Path, attempt_id: str,
 ) -> None:
-    stage_root = root / "staged"
-    stage_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stage_root = root / f"staged_{attempt_id}"
+    evidence_root = root / "evidence"
+    evidence_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stage_manifest_path = evidence_root / f"staging_manifest_{attempt_id}.json"
+    if stage_root.exists() or stage_manifest_path.exists():
+        raise FileExistsError(f"Task39 staging attempt already exists: {stage_root} / {stage_manifest_path}")
+    actual_constraints_sha = sha256_file(constraints_file)
+    if actual_constraints_sha != lock["pypi_lock"]["constraint_file_sha256"]:
+        raise RuntimeError("PyPI constraints file SHA256 differs from the frozen lock")
     base_sha = sha256_file(base_sif)
     staged_rows: list[dict[str, Any]] = []
     expected_order = [row["task_id"] for row in lock["source_dataset"]["primary_tasks"]]
-    if any((stage_root / task_id).exists() for task_id in expected_order):
-        raise FileExistsError("Task39 staging directory already contains a primary task; refusing overwrite")
+    expected_pip_ids = set(lock["pypi_lock"]["overlay_task_ids"])
+    if len(expected_pip_ids) != len(lock["pypi_lock"]["overlay_task_ids"]):
+        raise RuntimeError("duplicate task IDs in the frozen PyPI overlay list")
+    if not expected_pip_ids.issubset(set(expected_order)):
+        raise RuntimeError("PyPI overlay task IDs are not a subset of the frozen primary task IDs")
+    actual_pip_ids: set[str] = set()
+    stage_root.mkdir(mode=0o700, parents=True, exist_ok=False)
 
     for row in records:
         task_id = row["task_id"]
@@ -172,12 +206,18 @@ def stage_tasks(
         original_def_sha = sha256_file(canonical_def)
         build_def_name = "container.def"
         overlay_diff = None
-        if task_id == PIP_LOCK_TASK_ID:
-            build_def, overlay_diff = apply_pip_lock_overlay(task_id, canonical_def.read_text(encoding="utf-8"))
+        canonical_text = canonical_def.read_text(encoding="utf-8")
+        pip_commands = pip_install_commands(canonical_text)
+        if pip_commands:
+            actual_pip_ids.add(task_id)
+        build_def, overlay_diff = apply_pip_lock_overlay(
+            task_id, canonical_text, expected_pip_ids,
+        )
+        if overlay_diff is not None:
             task39_def = destination / "container.def.task39"
             task39_def.write_text(build_def, encoding="utf-8")
             os.chmod(task39_def, 0o600)
-            overlay_path = root / "evidence" / f"{task_id}.container_def_overlay.patch"
+            overlay_path = evidence_root / f"{task_id}.container_def_overlay_{attempt_id}.patch"
             overlay_path.write_text(overlay_diff, encoding="utf-8")
             os.chmod(overlay_path, 0o600)
             build_def_name = task39_def.name
@@ -196,43 +236,70 @@ def stage_tasks(
             "build_only_overlay_sha256": hashlib.sha256(overlay_diff.encode()).hexdigest() if overlay_diff else None,
             "base_sif_path": str(base_sif.resolve()),
             "base_sif_sha256": base_sha,
+            "pip_install_commands": pip_commands,
+            "pypi_constraint_overlay_applied": overlay_diff is not None,
             "files": file_rows,
         })
         print(f"STAGED {task_id} source_tree={actual_tree_sha} build_def={build_def_name}", flush=True)
 
-    atomic_json(root / "evidence" / "staging_manifest.json", {
+    if actual_pip_ids != expected_pip_ids:
+        raise RuntimeError(
+            "PyPI overlay task set differs from frozen lock: "
+            f"actual={sorted(actual_pip_ids)} expected={sorted(expected_pip_ids)}"
+        )
+
+    atomic_json(stage_manifest_path, {
         "schema": "task39_primary_stage_manifest_v1",
+        "attempt_id": attempt_id,
         "task_count": len(staged_rows),
         "source_root": str(source_root),
         "base_sif_path": str(base_sif.resolve()),
         "base_sif_sha256": base_sha,
+        "pypi_constraint_file_path": str(constraints_file.resolve()),
+        "pypi_constraint_file_sha256": actual_constraints_sha,
+        "pypi_overlay_task_ids": sorted(actual_pip_ids),
         "records": staged_rows,
     })
 
 
 def build_tasks(
     *, lock: dict[str, Any], root: Path, apptainer: Path, helper_root: Path,
-    timeout_sec: int,
+    timeout_sec: int, attempt_id: str,
 ) -> None:
-    stage_manifest_path = root / "evidence" / "staging_manifest.json"
+    stage_manifest_path = root / "evidence" / f"staging_manifest_{attempt_id}.json"
     stage_manifest = json.loads(stage_manifest_path.read_text(encoding="utf-8"))
     if stage_manifest.get("task_count") != 16:
         raise RuntimeError("staging manifest must contain 16 primary tasks")
-    sif_root = root / "primary_sif"
-    sif_root.mkdir(mode=0o700, exist_ok=True)
-    log_root = root / "logs"
-    log_root.mkdir(mode=0o700, exist_ok=True)
+    if stage_manifest.get("attempt_id") != attempt_id:
+        raise RuntimeError("staging manifest attempt ID mismatch")
+    expected_pip_ids = set(lock["pypi_lock"]["overlay_task_ids"])
+    if set(stage_manifest.get("pypi_overlay_task_ids", [])) != expected_pip_ids:
+        raise RuntimeError("staged PyPI lock coverage differs from the frozen lock")
+    for record in stage_manifest["records"]:
+        expected_overlay = record["task_id"] in expected_pip_ids
+        if bool(record.get("pip_install_commands")) != expected_overlay:
+            raise RuntimeError(f"staged pip command coverage mismatch for {record['task_id']}")
+        if record.get("pypi_constraint_overlay_applied") is not expected_overlay:
+            raise RuntimeError(f"staged PyPI overlay receipt mismatch for {record['task_id']}")
+    sif_root = root / f"primary_sif_{attempt_id}"
+    log_root = root / f"logs_{attempt_id}"
+    tmp_root = root / f"tmp_{attempt_id}"
+    jsonl = root / "evidence" / f"primary_sif_builds_{attempt_id}.jsonl"
+    manifest_out = root / "evidence" / f"new_primary_sif_manifest_{attempt_id}.json"
+    existing = [path for path in (sif_root, log_root, tmp_root, jsonl, manifest_out) if path.exists()]
+    if existing:
+        raise FileExistsError(f"Task39 build attempt already has artifacts; refusing reuse: {existing}")
+    sif_root.mkdir(mode=0o700)
+    log_root.mkdir(mode=0o700)
+    tmp_root.mkdir(mode=0o700)
     build_rows: list[dict[str, Any]] = []
-    jsonl = root / "evidence" / "primary_sif_builds.jsonl"
-    if jsonl.exists():
-        raise FileExistsError("build evidence already exists; refusing a second full SIF build pass")
 
     for item in stage_manifest["records"]:
         task_id = item["task_id"]
-        staged_task = root / "staged" / task_id
+        staged_task = root / f"staged_{attempt_id}" / task_id
         output_sif = sif_root / f"{task_id}.sif"
         log_path = log_root / f"{task_id}.build.log"
-        tmp_dir = root / "tmp" / task_id
+        tmp_dir = tmp_root / task_id
         if output_sif.exists() or log_path.exists() or tmp_dir.exists():
             raise FileExistsError(f"existing Task39 build artifact for {task_id}; refusing overwrite")
         tmp_dir.mkdir(mode=0o700, parents=True)
@@ -269,6 +336,7 @@ def build_tasks(
             "build_definition_sha256": item["build_definition_sha256"],
             "build_only_overlay_sha256": item["build_only_overlay_sha256"],
             "base_sif_sha256": item["base_sif_sha256"],
+            "pypi_constraint_file_sha256": lock["pypi_lock"]["constraint_file_sha256"],
             "argv": argv,
             "returncode": returncode,
             "log_path": str(log_path),
@@ -293,7 +361,10 @@ def build_tasks(
 
     payload = {
         "schema": "task39_new_primary_sif_manifest_v1",
+        "attempt_id": attempt_id,
         "comparison_label": lock["comparison_label"],
+        "pypi_constraint_file_sha256": lock["pypi_lock"]["constraint_file_sha256"],
+        "pypi_overlay_task_ids": sorted(expected_pip_ids),
         "task_count": len(build_rows),
         "build_flags": list(BUILD_FLAGS),
         "test_sections_executed": False,
@@ -302,7 +373,7 @@ def build_tasks(
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     payload["manifest_sha256"] = hashlib.sha256(canonical).hexdigest()
-    atomic_json(root / "evidence" / "new_primary_sif_manifest.json", payload)
+    atomic_json(manifest_out, payload)
 
 
 def main() -> int:
@@ -315,9 +386,19 @@ def main() -> int:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--apptainer", type=Path, required=True)
     parser.add_argument("--helper-root", type=Path, required=True)
+    parser.add_argument("--attempt-id", required=True)
+    parser.add_argument("--constraints-file", type=Path)
     parser.add_argument("--build-timeout-sec", type=int, default=1800)
     args = parser.parse_args()
+    if not ATTEMPT_ID_RE.fullmatch(args.attempt_id):
+        raise RuntimeError("attempt ID must contain only letters, digits, underscore, or hyphen")
     lock, records = load_contract(args.lock, args.primary_manifest)
+    if args.attempt_id != lock.get("final_build_attempt_id"):
+        raise RuntimeError("attempt ID differs from the final build attempt frozen in the lock")
+    expected_runner_sha = lock["build_runner"]["sha256"]
+    actual_runner_sha = sha256_file(Path(__file__).resolve())
+    if actual_runner_sha != expected_runner_sha:
+        raise RuntimeError("builder source SHA256 differs from the pre-registered lock")
     if args.source_root.resolve() != Path(lock["source_dataset"]["source_root"]).resolve():
         raise RuntimeError("source root differs from the pre-registration lock")
     toolchain = lock["build_toolchain"]
@@ -335,14 +416,19 @@ def main() -> int:
     if args.base_sif.resolve() != expected_base_output:
         raise RuntimeError("Task39 base SIF output path differs from the locked execution plan")
     if args.mode == "stage":
+        if args.constraints_file is None:
+            raise RuntimeError("--constraints-file is required in stage mode")
         stage_tasks(
             lock=lock, records=records, source_root=args.source_root.resolve(),
             base_sif=args.base_sif.resolve(), root=args.root.resolve(),
+            constraints_file=args.constraints_file.resolve(),
+            attempt_id=args.attempt_id,
         )
     else:
         build_tasks(
             lock=lock, root=args.root.resolve(), apptainer=args.apptainer.resolve(),
             helper_root=args.helper_root.resolve(), timeout_sec=args.build_timeout_sec,
+            attempt_id=args.attempt_id,
         )
     return 0
 

@@ -1,7 +1,22 @@
 {
-  "schema": "task39_environment_preregistration_v1",
-  "status": "LOCKED_BEFORE_PRIMARY_SIF_BUILDS",
+  "schema": "task39_environment_preregistration_v2",
+  "lock_revision": 2,
+  "status": "LOCKED_FOR_FINAL_PRIMARY_SIF_BUILD_PASS",
   "locked_date": "2026-10-26",
+  "final_build_attempt_id": "locked_v2",
+  "revision_note": "Revision 1 is retained in Git history. Before any final environment freeze, a first draft build pass showed that all 16 primary definitions install Python packages; revision 1 constrained only one. That draft pass was stopped after four completed images, and all draft artifacts are excluded from the final matched A/C environment.",
+  "draft_build_attempt": {
+    "attempt_id": "unlocked_pypi_draft_20261026",
+    "status": "ABORTED_AND_EXCLUDED_FROM_FINAL_ENVIRONMENT",
+    "completed_task_ids": ["task_000000_b4502202", "task_000000_f592bd63", "task_000000_77c55706", "task_000000_edfab650"],
+    "interrupted_task_id": "task_000000_bd9b4fcf",
+    "root": "/mnt/data/ywj/task39_rebuilt_environment_20261026",
+    "artifacts_note": "Draft SIFs, logs, staging files, and any partial build output are retained in the original primary_sif, logs, staged, tmp, and evidence paths; none may be used for A/C training or evaluation.",
+    "test_sections_executed": false,
+    "model_calls": 0,
+    "verifier_calls": 0,
+    "rollouts": 0
+  },
   "protocol": "Task39 independent rebuilt-environment matched A/C",
   "comparison_label": "NEW_REBUILT_ENV_OUTCOME_HELDOUT_NOT_STRICT_IDENTITY_BLIND",
   "blindness_note": "The primary task IDs/source identities were exposed in prior proposals; their outcomes remain unseen in this run. Do not call this strict identity-blind evaluation.",
@@ -61,12 +76,16 @@
     "fakeroot_helper_version": "1.33",
     "fakeroot_helper_sha256": "7a1b8a3d4ba1184985fd940b39300fbb1dc6dfe99375d4b1c6177b3ae512ea06",
     "build_flags": ["--ignore-subuid", "--fakeroot", "--disable-cache", "--notest"],
-    "build_policy": "Use unchanged task source trees and canonical container.def bytes. Stage the shared locked base SIF at the relative path expected by the unchanged definition. A deterministic build-only copy of task_000000_8c253e57/container.def injects only PIP_CONSTRAINT=/etc/task39/pip-constraints.txt immediately after %post; record the copy hash and diff. Always pass --notest: no primary-task %test section, solution, verifier, task ID, or task semantics may be executed or altered during image build."
+    "build_policy": "Use unchanged task source trees and canonical container.def bytes. Stage the shared locked base SIF at the relative path expected by each unchanged definition. A deterministic build-only copy of every container.def that invokes pip install injects only PIP_CONSTRAINT=/etc/task39/pip-constraints.txt immediately after %post; the exact expected task set is listed under pypi_lock.overlay_task_ids, and each copy hash and diff is recorded. Always pass --notest: no primary-task %test section, solution, verifier, task ID, or task semantics may be executed or altered during image build. Final artifacts use the versioned locked_v2 paths; draft outputs are excluded."
   },
   "pypi_lock": {
     "constraint_file": "docs/evidence/task39/pip-constraints.txt",
     "constraint_file_sha256": "1fbcd7149d27ea43cb201421a8812b77a77f8306f567cbcca3d2ba944aab9289",
-    "provenance": "Versions match the last successful historical build log for task_000000_8c253e57 at /mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/logs/0145_task_000000_8c253e57.build.log; this Task39 build overlays PIP_CONSTRAINT only in the staged build definition for that task. Canonical source task files and container.def remain unchanged."
+    "canary_definition": "docs/evidence/task39/task39_pypi_lock_canary.def",
+    "canary_definition_sha256": "4f9012e2d0d9b372ced22d6d3397447d76f0343c8e7a85da7e3d8644d250e9e2",
+    "canary_scope": "Install only the locked PyPI toolchain in an isolated non-task image; do not run any primary task, solution, verifier, model, or rollout.",
+    "overlay_task_ids": ["task_000000_b4502202", "task_000000_f592bd63", "task_000000_77c55706", "task_000000_edfab650", "task_000000_bd9b4fcf", "task_000000_164fd07b", "task_000000_8113449f", "task_000000_c9374b3c", "task_000000_9435cb15", "task_000000_8b2995db", "task_000000_b6d23170", "task_000000_7c1151c2", "task_000000_8c253e57", "task_000000_11d81a33", "task_000000_b505a6c1", "task_000000_2cc4e981"],
+    "provenance": "All 16 frozen primary container.def files invoke pip install (mostly pytest, with two pip/setuptools upgrade variants). The exact locked versions match the successful historical Task86 build logs 0133-0148 under /mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/logs; a read-only audit confirmed each log's installed package versions against this constraints file. Every staged pip-using definition now receives the same PIP_CONSTRAINT. Canonical source task files and container.def remain unchanged."
   },
   "build_runner": {
     "path": "scripts/task39_build_eval_sifs.py",
