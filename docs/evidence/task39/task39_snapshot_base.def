@@ -6,6 +6,9 @@ From: /mnt/data/ywj/rlsd_terminal_baseimage_retry/images/ubuntu_22.04.sif
 
 %post
     set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates
     cat > /etc/apt/sources.list <<'EOF'
 deb https://snapshot.ubuntu.com/ubuntu/20261026T000000Z/ jammy main restricted universe multiverse
 deb https://snapshot.ubuntu.com/ubuntu/20261026T000000Z/ jammy-updates main restricted universe multiverse

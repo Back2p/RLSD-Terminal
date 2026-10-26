@@ -1,5 +1,5 @@
 Bootstrap: localimage
-From: /mnt/data/ywj/task39_rebuilt_environment_20261026/base/ubuntu_22.04_task39.sif
+From: /mnt/data/ywj/task39_rebuilt_environment_20261026/base/ubuntu_22.04_task39_v2.sif
 
 %post
     set -eu

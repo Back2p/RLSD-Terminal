@@ -1,6 +1,6 @@
 {
   "schema": "task39_environment_preregistration_v1",
-  "status": "LOCKED_BEFORE_NEW_PRIMARY_SIF_BUILDS",
+  "status": "LOCKED_BEFORE_PRIMARY_SIF_BUILDS",
   "locked_date": "2026-10-26",
   "protocol": "Task39 independent rebuilt-environment matched A/C",
   "comparison_label": "NEW_REBUILT_ENV_OUTCOME_HELDOUT_NOT_STRICT_IDENTITY_BLIND",
@@ -41,9 +41,10 @@
     "apt_channels": ["jammy", "jammy-updates", "jammy-security", "jammy-backports"],
     "snapshot_probe": "All four InRelease endpoints returned HTTP 200 before lock. This protocol intentionally uses a new date-frozen package source; it is not byte-identical to Task37's missing SIFs.",
     "snapshot_base_definition": "docs/evidence/task39/task39_snapshot_base.def",
-    "snapshot_base_definition_sha256": "690ede9053d2c933b683c581046343f3b194b9d425323c6386cd7fc9cc3e5923",
+    "snapshot_base_definition_sha256": "3c19bde02a89e38eb88c256c0c73eb1c66943513ba873223ccc7dd0995b94cf2",
     "task39_apt_canary_definition": "docs/evidence/task39/task39_apt_canary.def",
-    "task39_apt_canary_definition_sha256": "15d124cb2e743b029802f91597d7b230693b79d4a03ffb166a9d33821c59f97b"
+    "task39_apt_canary_definition_sha256": "eb549803ef09d7fba60c89e1e6af59d8a53369576a94b774b917467f4a77e36e",
+    "ca_certificates_bootstrap": "Installed once from the canonical Ubuntu 22.04 base image's signed, original HTTP archive configuration before switching to the dated HTTPS snapshot; installed package version and build log will be frozen with the base SIF."
   },
   "build_toolchain": {
     "apptainer_path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
