@@ -1,0 +1,104 @@
+{
+  "schema": "TASK36_EVALUATION_SPLIT_PROVENANCE_V1",
+  "scope": "metadata_only_no_task_content_or_answer_files_opened",
+  "dataset": {
+    "name": "obiwan96/endless-terminals",
+    "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815"
+  },
+  "candidate_roles": {
+    "blind_primary": {
+      "count": 16,
+      "unique_task_id_count": 16,
+      "unique_task_tree_count": 16,
+      "unique_sif_count": 16,
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "model_free_status": "FROZEN_MODEL_FREE",
+      "all_model_and_training_counters_zero": true,
+      "historical_exposure_flag_counts": {},
+      "manifest_sha256": "46055d031490ecc727f39bdef630c549f8cc5f70141ab8bae85a9d610df5987b",
+      "overlap_with_prior_v22_blind_proposal": 16,
+      "overlap_with_prior_v22_training_proposal": 0,
+      "overlap_with_prior_v22_dev_proposal": 0,
+      "overlap_with_task86_train_schedule": 0,
+      "overlap_with_task86_step3_dev40_ids": 0,
+      "overlap_with_task86_step3_dev40_task_trees": 0,
+      "overlap_with_task86_step3_dev40_sif_hashes": 0
+    },
+    "blind_alternate": {
+      "count": 8,
+      "unique_task_id_count": 8,
+      "unique_task_tree_count": 8,
+      "unique_sif_count": 8,
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "model_free_status": "FROZEN_MODEL_FREE",
+      "all_model_and_training_counters_zero": true,
+      "historical_exposure_flag_counts": {},
+      "manifest_sha256": "2d063ac4a6e70503d383777e92e5480d11ab7dbdc219b90b511561f4ad48447e",
+      "overlap_with_prior_v22_blind_proposal": 8,
+      "overlap_with_prior_v22_training_proposal": 0,
+      "overlap_with_prior_v22_dev_proposal": 0,
+      "overlap_with_task86_train_schedule": 0,
+      "overlap_with_task86_step3_dev40_ids": 0,
+      "overlap_with_task86_step3_dev40_task_trees": 0,
+      "overlap_with_task86_step3_dev40_sif_hashes": 0
+    },
+    "training_screen": {
+      "count": 96,
+      "unique_task_id_count": 96,
+      "unique_task_tree_count": 96,
+      "unique_sif_count": 96,
+      "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+      "model_free_status": "FROZEN_MODEL_FREE",
+      "all_model_and_training_counters_zero": true,
+      "historical_exposure_flag_counts": {},
+      "manifest_sha256": "549919ed5666810c6f763b0e5de122e739d6952b7cd88741b1cbda4c02b823c3",
+      "overlap_with_prior_v22_blind_proposal": 0,
+      "overlap_with_prior_v22_training_proposal": 92,
+      "overlap_with_prior_v22_dev_proposal": 0,
+      "overlap_with_task86_train_schedule": 4,
+      "overlap_with_task86_step3_dev40_ids": 2,
+      "overlap_with_task86_step3_dev40_task_trees": 2,
+      "overlap_with_task86_step3_dev40_sif_hashes": 2
+    }
+  },
+  "pairwise_role_overlap_counts": {
+    "blind_primary__blind_alternate": {"task_id": 0, "task_tree_sha256": 0},
+    "blind_primary__training_screen": {"task_id": 0, "task_tree_sha256": 0},
+    "blind_alternate__training_screen": {"task_id": 0, "task_tree_sha256": 0}
+  },
+  "task86_train_schedule": {
+    "update_count": 5,
+    "task_occurrence_count": 20,
+    "unique_task_count": 10,
+    "source_config_sha256": "06121466acb433da61c5ca3678d4315401d6fb6d3959da7cb2deb9bf601b0a5b"
+  },
+  "step3_dev40_metadata": {
+    "manifest_sha256": "2f51bf2ff5cc17ba27eac5a9834395e9e3c700fa8a04ff835ce9201acb073f5c",
+    "slot_count": 40,
+    "available_for_comparison": true
+  },
+  "historical_pool_context": {
+    "prior_v22_blind_proposal_task_count": 24,
+    "prior_v22_training_proposal_task_count": 96,
+    "prior_v22_dev_proposal_task_count": 10,
+    "blind_candidate_prior_identity_overlap_count": 24,
+    "blind_candidate_prior_dev_proposal_overlap_count": 0,
+    "blind_identity_confidentiality": "EXPOSED_IN_PRIOR_REPOSITORY_PROPOSAL_MANIFESTS",
+    "recorded_model_outcome_exposure": "NONE_IN_LEDGER_FOR_SELECTED_CANDIDATES",
+    "old_v22_actual_screened_task_count": 18,
+    "old_v22_invalidated_rollout_count": 144,
+    "old_v22_unresumed_rollout_count": 624
+  },
+  "checks": {
+    "expected_counts_match": true,
+    "ids_unique_within_role": true,
+    "task_trees_unique_within_role": true,
+    "roles_disjoint_by_id_and_tree": true,
+    "common_dataset_revision": true,
+    "all_phase_a_counters_zero": true,
+    "no_recorded_historical_outcome_exposure": true,
+    "blind_roles_disjoint_from_task86_train_schedule": true,
+    "blind_roles_disjoint_from_task86_step3_dev40": true
+  },
+  "blindness_interpretation": "OUTCOME_UNTOUCHED_BUT_NOT_STRICTLY_IDENTITY_BLIND"
+}

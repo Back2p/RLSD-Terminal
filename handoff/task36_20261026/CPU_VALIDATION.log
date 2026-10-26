@@ -1,0 +1,14 @@
+Task36 CPU-only validation
+Date: 2026-10-26
+Command: python3 -m unittest tests.test_task36_preserve_r0 tests.test_task36_heldout_pool -v
+Result: 7 tests passed; 0 failures; 0 errors.
+Coverage: canonical Task117 tree hash; content-preserving toy copy; no-overwrite and symlink rejection; frozen pool counts and role disjointness; no raw task IDs in emitted summary; detection of an injected held-out overlap.
+
+Command: python3 -m py_compile scripts/preserve_task36_r0.py scripts/audit_task36_heldout_pool.py
+Result: exit 0.
+
+Read-only provenance check: compared the checked-in aggregate JSON with live R4 manifest bytes fetched from the server; the manifest SHA matched the sealed R4 value and all aggregate sections matched. Result: PASS.
+
+Blind-ID leak scan over the Task36 handoff: PASS; no raw task IDs are included.
+
+No model, GPU, Ray, Verifier, Terminal environment, training, or evaluation was invoked by these checks.
