@@ -1,0 +1,93 @@
+{
+  "schema": "TASK117_V12_STEP3_DEV40_CONFIG_V1",
+  "run_id": "task117-v12-step3-dev40-r4-20261026",
+  "run_root": "/mnt/data/ywj/task117_v12_step3_dev40_r4_20261026",
+  "execution": {
+    "branch": "codex/step3-autonomous-dev40-r4-20261026"
+  },
+  "model": {
+    "path": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3",
+    "weights_file": "model.safetensors",
+    "weights_bytes": 32762987816,
+    "weights_sha256": "2f4e6e4bbbbf713623b2d684808e106db6e459401a782c15d8eca0b4950c88a8",
+    "export_manifest": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3/step3_export_manifest.json",
+    "export_manifest_sha256": "dbae89a29bd27e4ae97bd2e676be1889abe5a0982e7e761baffeb7a6ace7758e",
+    "global_step": 3,
+    "saved_dtype": "float32",
+    "runtime_dtype": "bfloat16",
+    "init_identity_status": "INIT_IDENTITY_UNPROVEN"
+  },
+  "task86": {
+    "root": "/mnt/data/ywj/task86_sft_grpo_20261018",
+    "paired_manifest": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/task86_m0_m2_eval_manifest_v1.json",
+    "paired_manifest_sha256": "abe54595a3d746c5e8259169257c68f11931ad0896c3a236348651ea8d5f96d4",
+    "harness": "/mnt/data/ywj/task86_sft_grpo_20261018/cpu_templatefix_m0m2_eval_25f732e/task86_paired_eval.py",
+    "harness_sha256": "3807279904802829709846ed27d7f085ebf054f167e12ee86e018764e03e24f4",
+    "preflight_helper": "/mnt/data/ywj/task86_sft_grpo_20261018/cpu_templatefix_m0m2_eval_25f732e/recovery03/task86_grpo_preflight.py",
+    "preflight_helper_sha256": "b950f79feed56c1a9704a192d9f0a8f01aff3754e1cffe8032dae5db4d5e70e9",
+    "evaluator_core": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_hindsight_rlsd_final_checkpoint_eval_20260928.py",
+    "evaluator_core_sha256": "bc0c990c4da9c7eeb97e2ebcbacba3760f8555180281b4ab3cb47764ad9bb272",
+    "termigen_adapter": "/mnt/data/ywj/formal_v23_monday_n36_pilot_20260926/recovery/post_incident_n20_20260927/training/seed17_n20_controlled_20260927/runtime/n20_exec/n20_termigen_adapter.py",
+    "termigen_adapter_sha256": "f05141d75669f198bb4425dadabbb1628db84b5a521358075ce767d29fa70051"
+  },
+  "evaluation": {
+    "task_count": 10,
+    "slot_count": 40,
+    "seeds": [311, 313],
+    "slots": [0, 1],
+    "max_turns": 8,
+    "max_input_tokens": 36608,
+    "max_generate_tokens_per_turn": 4096,
+    "max_environment_output_chars": 20000,
+    "max_model_calls": 320,
+    "tensor_parallel_size": 4,
+    "dtype": "bfloat16",
+    "gpu_memory_utilization": 0.4,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 4096,
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "enforce_eager": true,
+    "sampling": {
+      "temperature": 0,
+      "top_p": 1,
+      "top_k": -1,
+      "min_p": 0,
+      "stop": ["</command>", "</action>"],
+      "include_stop_str_in_output": true
+    },
+    "trust_remote_code": false,
+    "hub_access": false
+  },
+  "resources": {
+    "gpu_indices": [0, 1, 2, 3],
+    "gpu_uuids": [
+      "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+      "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+      "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+      "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+    ],
+    "ram_min_bytes": 137438953472,
+    "disk_reservation_bytes": 137438953472,
+    "disk_guard_bytes": 68719476736,
+    "disk_min_free_bytes": 206158430208
+  },
+  "authorization": {
+    "issue_url": "https://github.com/Back2p/RLSD-Terminal/issues/34#issuecomment-6405141597",
+    "issue_comment_id": 6405141597,
+    "scope": "one fresh Step3 fixed-DEV40 evaluation; 4 exclusive RTX4090; no training; no retry or resume"
+  },
+  "gpu_runtime_qualification": {
+    "run_id": "task117-step3-gpu-runtime-qual-r4-20261026",
+    "run_root": "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r4_20261026",
+    "execution_commit": "28d9d9913a16f55a850e22e19012bcbb348bcbad",
+    "execution_branch": "codex/step3-autonomous-q4-20261026",
+    "config_sha256": "d552a2299aff6289a1aa10c52228736ee9522e17b71d0da76e088e32e68f6c1e",
+    "claim_sha256": "dbbaae0221f0aed90d20dbb733d69dcd3699cac6d2a575a48719be88296ddd1e",
+    "claim_file_sha256": "dbbaae0221f0aed90d20dbb733d69dcd3699cac6d2a575a48719be88296ddd1e",
+    "receipt_sha256": "d4000fa7d60fbdf159f4a5cb091db1984da990cee8f4b1bc49431d9547aef5bd",
+    "worker_map_sha256": "adeeced6062f2eef05cb389cfc4314602ef32b67f544a29b428cd4616e84c34c",
+    "model_weights_sha256": "2f4e6e4bbbbf713623b2d684808e106db6e459401a782c15d8eca0b4950c88a8",
+    "export_manifest_sha256": "dbae89a29bd27e4ae97bd2e676be1889abe5a0982e7e761baffeb7a6ace7758e"
+  }
+}

@@ -19,6 +19,9 @@ assert SPEC is not None and SPEC.loader is not None
 RUNNER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RUNNER)
 CONFIG = json.loads((ROOT / "configs/step3_dev40_r3_20261026.json").read_text(encoding="utf-8"))
+R4_CONFIG = json.loads((ROOT / "configs/step3_dev40_r4_20261026.json").read_text(encoding="utf-8"))
+Q4_EVIDENCE = Path("/Users/yaowenjia/Documents/读研/实习/RLSD-Terminal-step3-autonomous-q4-20261026/handoff/step3_gpu_runtime_qual_q4_20261026/evidence/run")
+Q4_SERVER_ROOT = Path(RUNNER.Q4_RUNTIME_QUALIFICATION["run_root"])
 R2_CONFIG = json.loads((ROOT / "configs/step3_dev40_r2_20261026.json").read_text(encoding="utf-8"))
 LEGACY_CONFIG = json.loads((ROOT / "configs/step3_dev40_v1.json").read_text(encoding="utf-8"))
 TRAIN_PARQUET_SHA = "bc060010aeefc86fb64609bcfaf927e63bffa7558fb3ce7dd6f6c5fb908161ff"
@@ -113,11 +116,61 @@ def canonical_trajectory(slot: int, *, reward: int = 1) -> dict[str, object]:
     }
 
 
+def q4_evidence_source(name: str) -> Path:
+    local = Q4_EVIDENCE / name
+    if local.is_file():
+        return local
+    if name == "GPU_RUNTIME_QUAL_CLAIM.json":
+        return Q4_SERVER_ROOT / "status" / name
+    return Q4_SERVER_ROOT / name
+
+
 class Step3Dev40ContractTests(unittest.TestCase):
     def test_r3_uses_only_its_new_run_and_authorization_identity(self) -> None:
         RUNNER.validate_config(CONFIG)
         self.assertEqual(CONFIG["run_id"], "task117-v12-step3-dev40-r3-20261026")
         self.assertEqual(CONFIG["run_root"], "/mnt/data/ywj/task117_v12_step3_dev40_r3_20261026")
+
+    def test_r4_uses_issue34_identity_without_changing_frozen_protocol(self) -> None:
+        RUNNER.validate_config(R4_CONFIG)
+        self.assertEqual(R4_CONFIG["run_id"], "task117-v12-step3-dev40-r4-20261026")
+        self.assertEqual(R4_CONFIG["run_root"], "/mnt/data/ywj/task117_v12_step3_dev40_r4_20261026")
+        self.assertEqual(R4_CONFIG["authorization"]["issue_comment_id"], 6405141597)
+        for key in ("evaluation", "model", "task86", "resources"):
+            self.assertEqual(R4_CONFIG[key], CONFIG[key])
+        self.assertEqual(R4_CONFIG["execution"]["branch"], "codex/step3-autonomous-dev40-r4-20261026")
+
+    def test_r4_runtime_qualification_binds_real_q4_claim_receipt_and_workers(self) -> None:
+        proof = (
+            RUNNER._verify_gpu_runtime_qualification(R4_CONFIG, evidence_dir=Q4_EVIDENCE)
+            if Q4_EVIDENCE.is_dir()
+            else RUNNER._verify_gpu_runtime_qualification(R4_CONFIG)
+        )
+        self.assertEqual(proof["status"], "GPU_RUNTIME_QUAL_PASS")
+        self.assertEqual(proof["run_id"], "task117-step3-gpu-runtime-qual-r4-20261026")
+        self.assertEqual(proof["worker_mapping"], "VERIFIED_TP0_TO_TP3_WITH_NVML_PID_CROSSCHECK")
+        binding = RUNNER._resolve_vllm_device_visibility(
+            R4_CONFIG, gpu_snapshot_for_config(R4_CONFIG), runtime_qualification=proof
+        )
+        self.assertEqual(binding["cuda_runtime_uuid_mapping"], "VERIFIED_BY_Q4_GPU_RUNTIME_QUALIFICATION")
+        self.assertEqual(binding["vllm_worker_uuid_mapping"], "VERIFIED_BY_Q4_GPU_RUNTIME_QUALIFICATION")
+
+    def test_r4_runtime_qualification_rejects_changed_or_misbound_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            evidence_dir = Path(temp)
+            for name in ("GPU_RUNTIME_QUAL_CLAIM.json", "MODEL_ENGINE_STARTUP_RECEIPT.json", "GPU_UUID_WORKER_MAP.json"):
+                (evidence_dir / name).write_bytes(q4_evidence_source(name).read_bytes())
+            receipt_path = evidence_dir / "MODEL_ENGINE_STARTUP_RECEIPT.json"
+            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            receipt["effective_engine_config"]["enforce_eager"] = False
+            receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+            with self.assertRaisesRegex(RUNNER.EvalGateError, "Q4 receipt artifact is missing, indirect, or has a frozen SHA256 mismatch"):
+                RUNNER._verify_gpu_runtime_qualification(R4_CONFIG, evidence_dir=evidence_dir)
+
+        wrong_binding = json.loads(json.dumps(R4_CONFIG))
+        wrong_binding["gpu_runtime_qualification"]["worker_map_sha256"] = "0" * 64
+        with self.assertRaisesRegex(RUNNER.EvalGateError, "runtime qualification identity and evidence hashes"):
+            RUNNER.validate_config(wrong_binding)
         self.assertEqual(CONFIG["authorization"]["issue_comment_id"], 6401195373)
         with self.assertRaises(RUNNER.EvalGateError):
             RUNNER.validate_config(R2_CONFIG)

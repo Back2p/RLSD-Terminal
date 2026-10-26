@@ -27,7 +27,35 @@ from typing import Any
 
 HERE = Path(__file__).resolve()
 REPO_ROOT = HERE.parents[1]
-EXPECTED_BRANCH = "codex/step3-r3-runtime-contract-fix-20261026"
+RUN_IDENTITIES = {
+    "task117-v12-step3-dev40-r3-20261026": {
+        "run_root": "/mnt/data/ywj/task117_v12_step3_dev40_r3_20261026",
+        "branch": "codex/step3-r3-runtime-contract-fix-20261026",
+        "authorization_issue_url": "https://github.com/Back2p/RLSD-Terminal/issues/30#issuecomment-6401195373",
+        "authorization_issue_comment_id": 6401195373,
+        "runtime_qualification_required": False,
+    },
+    "task117-v12-step3-dev40-r4-20261026": {
+        "run_root": "/mnt/data/ywj/task117_v12_step3_dev40_r4_20261026",
+        "branch": "codex/step3-autonomous-dev40-r4-20261026",
+        "authorization_issue_url": "https://github.com/Back2p/RLSD-Terminal/issues/34#issuecomment-6405141597",
+        "authorization_issue_comment_id": 6405141597,
+        "runtime_qualification_required": True,
+    },
+}
+Q4_RUNTIME_QUALIFICATION = {
+    "run_id": "task117-step3-gpu-runtime-qual-r4-20261026",
+    "run_root": "/mnt/data/ywj/task117_step3_gpu_runtime_qual_r4_20261026",
+    "execution_commit": "28d9d9913a16f55a850e22e19012bcbb348bcbad",
+    "execution_branch": "codex/step3-autonomous-q4-20261026",
+    "config_sha256": "d552a2299aff6289a1aa10c52228736ee9522e17b71d0da76e088e32e68f6c1e",
+    "claim_sha256": "dbbaae0221f0aed90d20dbb733d69dcd3699cac6d2a575a48719be88296ddd1e",
+    "claim_file_sha256": "dbbaae0221f0aed90d20dbb733d69dcd3699cac6d2a575a48719be88296ddd1e",
+    "receipt_sha256": "d4000fa7d60fbdf159f4a5cb091db1984da990cee8f4b1bc49431d9547aef5bd",
+    "worker_map_sha256": "adeeced6062f2eef05cb389cfc4314602ef32b67f544a29b428cd4616e84c34c",
+    "model_weights_sha256": "2f4e6e4bbbbf713623b2d684808e106db6e459401a782c15d8eca0b4950c88a8",
+    "export_manifest_sha256": "dbae89a29bd27e4ae97bd2e676be1889abe5a0982e7e761baffeb7a6ace7758e",
+}
 METADATA_FILES = (
     "added_tokens.json",
     "chat_template.jinja",
@@ -175,13 +203,175 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def _verify_gpu_runtime_qualification(
+    config: dict[str, Any], *, evidence_dir: Path | None = None
+) -> dict[str, Any] | None:
+    """Bind R4 to the immutable, already-passed Q4 GPU/worker qualification.
+
+    `evidence_dir` is only for local regression tests over the copied, hashed
+    Q4 artifacts. Production always reads the original Q4 run root on server.
+    """
+    identity = RUN_IDENTITIES.get(config.get("run_id"))
+    if identity is None:
+        raise EvalGateError("cannot bind runtime qualification for an unknown run identity")
+    if not identity["runtime_qualification_required"]:
+        return None
+    if config.get("gpu_runtime_qualification") != Q4_RUNTIME_QUALIFICATION:
+        raise EvalGateError("R4 Q4 runtime qualification binding differs from the accepted evidence identity")
+
+    if evidence_dir is None:
+        root = Path(Q4_RUNTIME_QUALIFICATION["run_root"])
+        if root.is_symlink() or not root.is_dir() or root.resolve(strict=True) != root:
+            raise EvalGateError("Q4 runtime qualification root is missing, indirect, or noncanonical")
+        claim_path = root / "status" / "GPU_RUNTIME_QUAL_CLAIM.json"
+        receipt_path = root / "MODEL_ENGINE_STARTUP_RECEIPT.json"
+        worker_map_path = root / "GPU_UUID_WORKER_MAP.json"
+        evidence_root = root
+    else:
+        evidence_root = evidence_dir
+        if evidence_root.is_symlink() or not evidence_root.is_dir():
+            raise EvalGateError("Q4 test evidence directory is missing or indirect")
+        claim_path = evidence_root / "GPU_RUNTIME_QUAL_CLAIM.json"
+        receipt_path = evidence_root / "MODEL_ENGINE_STARTUP_RECEIPT.json"
+        worker_map_path = evidence_root / "GPU_UUID_WORKER_MAP.json"
+
+    paths = {
+        "claim": claim_path,
+        "receipt": receipt_path,
+        "worker_map": worker_map_path,
+    }
+    digests = {
+        "claim": Q4_RUNTIME_QUALIFICATION["claim_file_sha256"],
+        "receipt": Q4_RUNTIME_QUALIFICATION["receipt_sha256"],
+        "worker_map": Q4_RUNTIME_QUALIFICATION["worker_map_sha256"],
+    }
+    for name, path in paths.items():
+        if path.is_symlink() or not path.is_file() or sha256_file(path) != digests[name]:
+            raise EvalGateError(f"Q4 {name} artifact is missing, indirect, or has a frozen SHA256 mismatch")
+
+    claim = _read_json(claim_path)
+    receipt = _read_json(receipt_path)
+    worker_map = _read_json(worker_map_path)
+    if (
+        claim.get("schema") != "STEP3_GPU_RUNTIME_QUAL_CLAIM_V1"
+        or claim.get("status") != "CLAIMED_ONE_ENGINE_INITIALIZATION"
+        or claim.get("run_id") != Q4_RUNTIME_QUALIFICATION["run_id"]
+        or claim.get("config_sha256") != Q4_RUNTIME_QUALIFICATION["config_sha256"]
+        or claim.get("authorization_issue_comment_id") != 6405141597
+        or claim.get("no_generation_no_eval_no_training") is not True
+        or claim.get("no_retry_or_resume") is not True
+    ):
+        raise EvalGateError("Q4 claim identity, authorization, or scope does not match its frozen contract")
+    execution = claim.get("execution", {})
+    model = claim.get("model", {})
+    if (
+        execution.get("commit") != Q4_RUNTIME_QUALIFICATION["execution_commit"]
+        or execution.get("branch") != Q4_RUNTIME_QUALIFICATION["execution_branch"]
+        or execution.get("clean") is not True
+        or model.get("model_path") != config["model"]["path"]
+        or model.get("weights_sha256") != Q4_RUNTIME_QUALIFICATION["model_weights_sha256"]
+        or model.get("export_manifest_sha256") != Q4_RUNTIME_QUALIFICATION["export_manifest_sha256"]
+    ):
+        raise EvalGateError("Q4 claim does not bind the frozen Step3 model or clean Q4 execution")
+    expected_engine = {
+        "model": config["model"]["path"],
+        "dtype": "bfloat16",
+        "tensor_parallel_size": 4,
+        "max_model_len": 36608,
+        "gpu_memory_utilization": 0.4,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "enable_chunked_prefill": True,
+        "enable_prefix_caching": False,
+        "enforce_eager": True,
+        "trust_remote_code": False,
+    }
+    claim_engine = claim.get("engine", {})
+    if any(claim_engine.get(key) != value for key, value in expected_engine.items()):
+        raise EvalGateError("Q4 claim engine arguments differ from the frozen DEV40 runtime")
+    expected_effective_engine = {
+        **expected_engine,
+        "dtype": "torch.bfloat16",
+        "distributed_executor_backend": "mp",
+    }
+    if (
+        receipt.get("schema") != "STEP3_GPU_RUNTIME_QUAL_MODEL_ENGINE_STARTUP_V1"
+        or receipt.get("status") != "GPU_RUNTIME_QUAL_PASS"
+        or receipt.get("run_id") != Q4_RUNTIME_QUALIFICATION["run_id"]
+        or receipt.get("claim_sha256") != Q4_RUNTIME_QUALIFICATION["claim_sha256"]
+        or receipt.get("model_path") != config["model"]["path"]
+        or receipt.get("model_weights_sha256") != Q4_RUNTIME_QUALIFICATION["model_weights_sha256"]
+        or receipt.get("engine_ready") is not True
+        or receipt.get("effective_engine_config") != expected_effective_engine
+        or receipt.get("cleanup_error") is not None
+        or receipt.get("owned_child_processes_remaining") != []
+        or receipt.get("foreign_gpu_processes_after_shutdown") != []
+        or any(receipt.get(key) != 0 for key in ("generation_calls", "terminal_calls", "verifier_calls", "dev40_slots"))
+    ):
+        raise EvalGateError("Q4 engine receipt is incomplete, out of scope, or differs from the frozen runtime")
+
+    authorized_uuids = list(config["resources"]["gpu_uuids"])
+    if (
+        worker_map.get("schema") != "STEP3_GPU_RUNTIME_QUAL_UUID_WORKER_MAP_V1"
+        or worker_map.get("mapping_status") != "VERIFIED"
+        or worker_map.get("unauthorized_gpu_used") is not False
+        or worker_map.get("authorized_gpu_uuids") != authorized_uuids
+        or worker_map.get("cuda_visible_devices") != "0,1,2,3"
+        or receipt.get("worker_uuid_mapping") != worker_map
+    ):
+        raise EvalGateError("Q4 worker UUID map is not the verified, authorized mapping")
+    cuda_map = worker_map.get("cuda_local_index_to_uuid")
+    workers = worker_map.get("vllm_tensor_parallel_worker_map")
+    if not isinstance(cuda_map, list) or not isinstance(workers, list) or len(cuda_map) != 4 or len(workers) != 4:
+        raise EvalGateError("Q4 does not contain exactly four CUDA devices and TP workers")
+    for index, expected_uuid in enumerate(authorized_uuids):
+        cuda_row = cuda_map[index]
+        worker = workers[index]
+        nvml_rows = worker.get("nvml_process_rows")
+        if (
+            cuda_row.get("local_cuda_index") != index
+            or cuda_row.get("uuid") != expected_uuid
+            or worker.get("rank") != index
+            or worker.get("logical_tp_rank") != index
+            or worker.get("local_rank") != index
+            or worker.get("cuda_device") != index
+            or worker.get("cuda_uuid") != expected_uuid
+            or worker.get("cuda_uuid_canonical") != expected_uuid
+            or worker.get("cuda_visible_devices") != "0,1,2,3"
+            or type(worker.get("pid")) is not int
+            or worker["pid"] <= 0
+            or not isinstance(nvml_rows, list)
+            or len(nvml_rows) != 1
+            or nvml_rows[0].get("pid") != worker["pid"]
+            or nvml_rows[0].get("gpu_uuid") != expected_uuid
+        ):
+            raise EvalGateError(f"Q4 worker/NVML physical identity cross-check failed at TP rank {index}")
+
+    return {
+        "status": "GPU_RUNTIME_QUAL_PASS",
+        "run_id": Q4_RUNTIME_QUALIFICATION["run_id"],
+        "execution_commit": Q4_RUNTIME_QUALIFICATION["execution_commit"],
+        "config_sha256": Q4_RUNTIME_QUALIFICATION["config_sha256"],
+        "claim_sha256": Q4_RUNTIME_QUALIFICATION["claim_sha256"],
+        "evidence_sha256": digests,
+        "evidence_root": str(evidence_root),
+        "model_weights_sha256": Q4_RUNTIME_QUALIFICATION["model_weights_sha256"],
+        "worker_mapping": "VERIFIED_TP0_TO_TP3_WITH_NVML_PID_CROSSCHECK",
+        "effective_engine_config": expected_effective_engine,
+    }
+
+
 def validate_config(config: dict[str, Any]) -> None:
     if config.get("schema") != "TASK117_V12_STEP3_DEV40_CONFIG_V1":
         raise EvalGateError("unexpected Step3 DEV40 config schema")
-    if config.get("run_id") != "task117-v12-step3-dev40-r3-20261026":
-        raise EvalGateError("run ID differs from the authorized Step3 DEV40 identity")
-    if config.get("run_root") != "/mnt/data/ywj/task117_v12_step3_dev40_r3_20261026":
+    identity = RUN_IDENTITIES.get(config.get("run_id"))
+    if identity is None:
+        raise EvalGateError("run ID differs from the authorized Step3 DEV40 identities")
+    if config.get("run_root") != identity["run_root"]:
         raise EvalGateError("run root differs from the authorized independent output root")
+    execution = config.get("execution", {})
+    if execution.get("branch", identity["branch"]) != identity["branch"]:
+        raise EvalGateError("execution branch differs from the authorized run identity")
     model = config["model"]
     expected_model = {
         "path": "/mnt/data/ywj/task117_v12_step3_export_20261025/export/global_step_3",
@@ -264,10 +454,19 @@ def validate_config(config: dict[str, Any]) -> None:
     if resources.get("disk_min_free_bytes") != resources.get("disk_reservation_bytes", 0) + resources.get("disk_guard_bytes", 0):
         raise EvalGateError("disk reserve and guard arithmetic mismatch")
     authorization = config["authorization"]
-    if authorization.get("issue_comment_id") != 6401195373 or authorization.get("issue_url") != "https://github.com/Back2p/RLSD-Terminal/issues/30#issuecomment-6401195373":
+    if (
+        authorization.get("issue_comment_id") != identity["authorization_issue_comment_id"]
+        or authorization.get("issue_url") != identity["authorization_issue_url"]
+    ):
         raise EvalGateError("config is not bound to the accepted Supervisor authorization")
     if authorization.get("scope") != "one fresh Step3 fixed-DEV40 evaluation; 4 exclusive RTX4090; no training; no retry or resume":
         raise EvalGateError("authorization scope must prohibit retry and resume")
+    if identity["runtime_qualification_required"]:
+        qualification = config.get("gpu_runtime_qualification")
+        if qualification != Q4_RUNTIME_QUALIFICATION:
+            raise EvalGateError("R4 must bind the accepted Q4 runtime qualification identity and evidence hashes")
+    elif config.get("gpu_runtime_qualification") is not None:
+        raise EvalGateError("R3 identity must not be rebound to a later runtime qualification")
 
 
 def validate_slot_grid(entries: list[dict[str, Any]]) -> None:
@@ -297,7 +496,7 @@ def validate_isolation(config: dict[str, Any]) -> tuple[Path, Path, Path]:
     return root, claim, run_dir
 
 
-def _git_identity(expected_commit: str) -> dict[str, str]:
+def _git_identity(expected_commit: str, expected_branch: str) -> dict[str, str]:
     def run(args: list[str]) -> str:
         result = subprocess.run(args, cwd=REPO_ROOT, check=True, text=True, capture_output=True)
         return result.stdout.strip()
@@ -305,7 +504,7 @@ def _git_identity(expected_commit: str) -> dict[str, str]:
     commit = run(["git", "rev-parse", "HEAD"])
     branch = run(["git", "branch", "--show-current"])
     dirty = run(["git", "status", "--porcelain=v1", "--untracked-files=normal"])
-    if commit != expected_commit or branch != EXPECTED_BRANCH or dirty:
+    if commit != expected_commit or branch != expected_branch or dirty:
         raise EvalGateError(f"execution checkout identity mismatch: commit={commit}, branch={branch}, dirty={bool(dirty)}")
     return {"commit": commit, "branch": branch, "clean": "true"}
 
@@ -630,7 +829,12 @@ def _resource_snapshot(config: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _resolve_vllm_device_visibility(config: dict[str, Any], gpu_snapshot: dict[str, Any]) -> dict[str, Any]:
+def _resolve_vllm_device_visibility(
+    config: dict[str, Any],
+    gpu_snapshot: dict[str, Any],
+    *,
+    runtime_qualification: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Bind authorized UUIDs to decimal IDs accepted by pinned vLLM 0.9.2.
 
     This verifies the host inventory's index/UUID pairs only. A CPU-only call
@@ -673,13 +877,23 @@ def _resolve_vllm_device_visibility(config: dict[str, Any], gpu_snapshot: dict[s
             raise EvalGateError("selected GPU list differs from the authorized index/UUID order")
 
     numeric_ids = [str(row["host_index"]) for row in pairs]
+    qualified = (
+        isinstance(runtime_qualification, dict)
+        and runtime_qualification.get("status") == "GPU_RUNTIME_QUAL_PASS"
+        and runtime_qualification.get("worker_mapping") == "VERIFIED_TP0_TO_TP3_WITH_NVML_PID_CROSSCHECK"
+        and runtime_qualification.get("run_id") == Q4_RUNTIME_QUALIFICATION["run_id"]
+        and runtime_qualification.get("model_weights_sha256") == config["model"]["weights_sha256"]
+        and runtime_qualification.get("effective_engine_config", {}).get("tensor_parallel_size") == 4
+        and runtime_qualification.get("effective_engine_config", {}).get("enforce_eager") is True
+    )
     return {
         "cuda_visible_devices": ",".join(numeric_ids),
         "authorized_host_index_uuid_pairs": pairs,
         "vllm_version_contract": "0.9.2 requires decimal CUDA_VISIBLE_DEVICES entries for NVML index conversion",
         "host_uuid_index_mapping": "VERIFIED_FROM_NVIDIA_SMI_SNAPSHOT",
-        "cuda_runtime_uuid_mapping": "NOT_VERIFIED_CPU_ONLY",
-        "vllm_worker_uuid_mapping": "NOT_VERIFIED_CPU_ONLY",
+        "cuda_runtime_uuid_mapping": "VERIFIED_BY_Q4_GPU_RUNTIME_QUALIFICATION" if qualified else "NOT_VERIFIED_CPU_ONLY",
+        "vllm_worker_uuid_mapping": "VERIFIED_BY_Q4_GPU_RUNTIME_QUALIFICATION" if qualified else "NOT_VERIFIED_CPU_ONLY",
+        "runtime_qualification_run_id": runtime_qualification.get("run_id") if qualified else None,
     }
 
 
@@ -915,7 +1129,15 @@ def _probe_pinned_core_pure_prefix(
     }
 
 
-def _cpu_contract(config: dict[str, Any], *, full_preclaim: bool, progress: bool = False) -> dict[str, Any]:
+def _cpu_contract(
+    config: dict[str, Any],
+    *,
+    full_preclaim: bool,
+    progress: bool = False,
+    qualification_proof: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    if qualification_proof is None:
+        qualification_proof = _verify_gpu_runtime_qualification(config)
     harness, core, runtime, adapter = _load_harness_and_core(config)
     split, old_eval, rows, entries, source_manifest = _load_task86_schedule(harness, core, config)
     model_identity = _verify_small_model_identity(config, hash_weights=full_preclaim)
@@ -946,6 +1168,7 @@ def _cpu_contract(config: dict[str, Any], *, full_preclaim: bool, progress: bool
         "preflight_helper_sha256": config["task86"]["preflight_helper_sha256"],
         "evaluation": dict(config["evaluation"]),
         "task86_frozen_evaluation": source_manifest["evaluation"],
+        "gpu_runtime_qualification": qualification_proof,
         "entries": entries,
     }
     return {
@@ -961,6 +1184,7 @@ def _cpu_contract(config: dict[str, Any], *, full_preclaim: bool, progress: bool
         "model": model_identity,
         "tokenizer": tokenizer_result,
         "environments": environment_result,
+        "gpu_runtime_qualification": qualification_proof,
     }
 
 
@@ -1029,7 +1253,10 @@ def _build_core_binding_plan(
     if len(expected_parquet_sha) != 64 or any(char not in "0123456789abcdef" for char in expected_parquet_sha):
         raise EvalGateError("Task86 harness training Parquet digest is not a lowercase SHA256")
 
-    gpu_device_binding = _resolve_vllm_device_visibility(config, gpu_snapshot)
+    qualification_proof = stack.get("gpu_runtime_qualification")
+    gpu_device_binding = _resolve_vllm_device_visibility(
+        config, gpu_snapshot, runtime_qualification=qualification_proof
+    )
 
     runtime = dict(stack["runtime"])
     if runtime.get("python_version") != "3.12.14":
@@ -1130,6 +1357,7 @@ def _build_core_binding_plan(
         "environment": environment,
         "runtime": runtime,
         "gpu_device_binding": gpu_device_binding,
+        "gpu_runtime_qualification": qualification_proof,
         "private_runtime_paths": env_paths,
         "parquet_binding": {
             "path": str(parquet_path),
@@ -1183,6 +1411,7 @@ def _build_preclaim_documents(
         "core_binding_plan_sha256": binding_plan_sha,
         "core_parquet_binding": binding_plan["parquet_binding"],
         "gpu_device_binding": binding_plan["gpu_device_binding"],
+        "gpu_runtime_qualification": binding_plan["gpu_runtime_qualification"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "trajectory_target": 40,
         "maximum_model_calls": 320,
@@ -1205,6 +1434,7 @@ def _build_preclaim_documents(
         "core_binding_plan_sha256": binding_plan_sha,
         "core_parquet_binding": binding_plan["parquet_binding"],
         "gpu_device_binding": binding_plan["gpu_device_binding"],
+        "gpu_runtime_qualification": binding_plan["gpu_runtime_qualification"],
         "task86_manifest_sha256": config["task86"]["paired_manifest_sha256"],
         "model": stack["model"],
         "runtime": stack["runtime"],
@@ -1240,7 +1470,8 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
     )
     if preexisting_vllm_modules:
         raise EvalGateError(f"CPU-only gate requires a process without vLLM imports: {preexisting_vllm_modules[:8]}")
-    git_identity = _git_identity(expected_commit)
+    expected_branch = config.get("execution", {}).get("branch", RUN_IDENTITIES[config["run_id"]]["branch"])
+    git_identity = _git_identity(expected_commit, expected_branch)
     env_keys = (
         "CUDA_VISIBLE_DEVICES",
         "HF_HUB_OFFLINE",
@@ -1406,21 +1637,29 @@ def _cpu_check(config_path: Path, config: dict[str, Any], config_sha: str, expec
 def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expected_config_sha: str, expected_commit: str) -> int:
     if config_sha != expected_config_sha:
         raise EvalGateError("resolved config SHA256 differs from the supplied frozen digest")
-    git_identity = _git_identity(expected_commit)
+    expected_branch = config.get("execution", {}).get("branch", RUN_IDENTITIES[config["run_id"]]["branch"])
+    git_identity = _git_identity(expected_commit, expected_branch)
+    qualification_proof = _verify_gpu_runtime_qualification(config)
     root, claim_path, run_dir = validate_isolation(config)
     resources_before = _resource_snapshot(config)
-    device_binding_before = _resolve_vllm_device_visibility(config, resources_before["gpu"])
-    # UUIDs remain the hardware authorization identity. The pinned vLLM 0.9.2
-    # parser requires decimal IDs; CUDA and worker UUID mapping is not claimed
-    # until a separately authorized GPU runtime qualification.
+    device_binding_before = _resolve_vllm_device_visibility(
+        config, resources_before["gpu"], runtime_qualification=qualification_proof
+    )
     os.environ["CUDA_VISIBLE_DEVICES"] = device_binding_before["cuda_visible_devices"]
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_DATASETS_OFFLINE"] = "1"
-    stack = _cpu_contract(config, full_preclaim=True, progress=True)
+    stack = _cpu_contract(
+        config,
+        full_preclaim=True,
+        progress=True,
+        qualification_proof=qualification_proof,
+    )
     _check_no_cuda_initialized()
     resources = _resource_snapshot(config)
-    device_binding = _resolve_vllm_device_visibility(config, resources["gpu"])
+    device_binding = _resolve_vllm_device_visibility(
+        config, resources["gpu"], runtime_qualification=qualification_proof
+    )
     if device_binding != device_binding_before:
         raise EvalGateError("authorized host GPU index/UUID mapping changed during preclaim")
     os.environ["CUDA_VISIBLE_DEVICES"] = device_binding["cuda_visible_devices"]
@@ -1486,7 +1725,9 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
     resources = _resource_snapshot(config)
     if resources["disk_available_bytes"] < config["resources"]["disk_min_free_bytes"]:
         raise EvalGateError("final disk reserve failed before Claim")
-    final_device_binding = _resolve_vllm_device_visibility(config, resources["gpu"])
+    final_device_binding = _resolve_vllm_device_visibility(
+        config, resources["gpu"], runtime_qualification=qualification_proof
+    )
     if final_device_binding != binding_plan["gpu_device_binding"]:
         raise EvalGateError("authorized host GPU index/UUID mapping changed before Claim")
     if root.exists() is False or claim_path.exists() or run_dir.exists():
@@ -1515,6 +1756,7 @@ def _run_once(config_path: Path, config: dict[str, Any], config_sha: str, expect
         "gpu_uuids": config["resources"]["gpu_uuids"],
         "cuda_visible_devices": binding_plan["gpu_device_binding"]["cuda_visible_devices"],
         "gpu_device_binding": binding_plan["gpu_device_binding"],
+        "gpu_runtime_qualification": qualification_proof,
         "fresh_resource_snapshot": resources,
         "trajectory_target": 40,
         "max_model_calls": 320,
