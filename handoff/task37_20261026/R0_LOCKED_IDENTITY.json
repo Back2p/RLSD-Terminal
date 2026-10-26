@@ -1,0 +1,15 @@
+{
+  "schema": "TASK37_R0_IDENTITY_PRECLAIM_V1",
+  "status": "REFERENCED_FROM_TASK36_MANIFEST_NOT_REHASHED_IN_TASK37",
+  "model_label": "TASK117_POSTHOC_R0_SNAPSHOT",
+  "snapshot_model_root": "/mnt/data/ywj/task36_r0_preservation_20261026/model",
+  "file_count": 14,
+  "total_bytes": 16397433728,
+  "tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+  "task36_manifest_path": "handoff/task36_20261026/R0_BYTE_IDENTITY_MANIFEST.json",
+  "task36_manifest_sha256": "d724c0daa2a843e4a17e5ef3a41c55a04fc218b9448c47e9ab45463522b86ecd",
+  "historical_merge_receipt_match": true,
+  "v12_startup_identity": "UNPROVEN",
+  "standard_sft_completion": "NOT_ESTABLISHED",
+  "task37_current_file_content_rehash": "NOT_RUN_AFTER_EARLY_EVAL_ASSET_BLOCK"
+}

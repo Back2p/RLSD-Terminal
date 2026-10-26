@@ -1,0 +1,40 @@
+{
+  "schema": "TASK37_PRIMARY16_PRECLAIM_ASSET_GATE_V1",
+  "status": "EVAL_ASSET_NO_GO",
+  "manifest": {
+    "repository_path": "docs/evidence/formal_v23/phase_a/blind_primary_16.json",
+    "sha256": "46055d031490ecc727f39bdef630c549f8cc5f70141ab8bae85a9d610df5987b",
+    "dataset_revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "row_count": 16
+  },
+  "source_tree_check": {
+    "canonical_roots": [
+      "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01",
+      "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_02"
+    ],
+    "unique_source_dirs": 16,
+    "tree_hash_matches": 16,
+    "required_metadata_file_sets_present": 16,
+    "task_content_opened": false,
+    "tests_or_solutions_executed": false
+  },
+  "sif_check": {
+    "manifest_expected_live_images": 16,
+    "live_images_at_frozen_paths": 0,
+    "byte_identical_images_in_checked_candidate_roots": 0,
+    "checked_candidate_roots": [
+      "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/forward/sif",
+      "/mnt/data/ywj/formal_v23_forward_only_phase_a_20260922/phase_a_forward_3cfb91c/repair_gate/sif",
+      "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif",
+      "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif",
+      "/mnt/data/ywj/formal_v22_endless_scale_v22/sif"
+    ],
+    "frozen_link_target_root": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif",
+    "wider_exact_name_search": "INTERRUPTED_ON_STORAGE_D_STATE; NO_COMPLETION_RESULT",
+    "global_absence_proven": false
+  },
+  "model_calls": 0,
+  "verifier_calls": 0,
+  "evaluation_claim_created": false,
+  "training_claim_created": false
+}

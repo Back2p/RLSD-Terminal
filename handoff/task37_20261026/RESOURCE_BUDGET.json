@@ -1,0 +1,35 @@
+{
+  "schema": "TASK37_RESOURCE_PRECLAIM_SNAPSHOT_V1",
+  "observed_server": "lh4090-node031",
+  "observed_at_utc": "2026-10-26T06:24:46Z",
+  "gpu_inventory": {
+    "rtx4090_count": 8,
+    "gpu_memory_used_mib_each": 0,
+    "gpu_utilization_percent_each": 0,
+    "compute_app_processes": 0,
+    "other_user_idle_docker_declares_gpus_all": true,
+    "other_user_process_modified": false
+  },
+  "memory": {
+    "available_bytes": 511644246016,
+    "swap_bytes": 0
+  },
+  "storage": {
+    "mnt_data_available_bytes": 546941431808,
+    "dev_shm_available_bytes": 253991550976,
+    "filesystem": "ext4",
+    "mnt_data_device": "/dev/mapper/data--vg-data--lv"
+  },
+  "historical_disk_estimate": {
+    "v12_checkpoint_tree_bytes_approx": 98784247808,
+    "step3_hf_export_bytes_approx": 32760000000,
+    "two_arms_checkpoint_plus_export_bytes_approx": 263088495616,
+    "note": "Approximation from historical v12 checkpoint directory and Step3 export; not a committed Task37 budget because the asset gate stopped before config freeze."
+  },
+  "storage_incident": {
+    "task37_exact_name_lookup": "D_STATE_WAIT_ON_MNT_DATA; SIGTERM_DID_NOT_CLEAR_IMMEDIATELY; SIGKILL_SENT_TO_OWN_PROCESS; PROCESS_EXITED",
+    "remote_pid_observed": 1198025,
+    "remote_process_after_cleanup": "NOT_PRESENT",
+    "no_gpu_training_or_evaluation_started": true
+  }
+}

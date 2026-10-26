@@ -1,0 +1,10 @@
+field,status,notes
+common R0 identity,PARTIAL,Task36 frozen manifest referenced; Task37 fresh model rehash not run after early asset block
+Task86 TRAIN10 and first-three-update schedule,NOT_FROZEN,No new run configs materialized
+seed and rollout budget,DESIGN_REGISTERED,seed17; 3 updates; 16 episodes/update; 48/arm
+policy and optimizer settings,NOT_FROZEN,Production resolved-config diff not generated
+generation and action-mask settings,NOT_FROZEN,Production resolved-config diff not generated
+Hindsight and RLSD settings,DESIGN_REGISTERED,C enables combined package; A ordinary GRPO; implementation contract not materialized
+evaluation manifest and slots,PARTIAL,Phase-A primary16 manifest identity referenced; executable 64-slot plan not frozen
+SIF and verifier assets,NO_GO,0/16 live byte-identical SIFs established in checked paths
+Claims,NOT_CREATED,Stopped before the first training/evaluation Claim
