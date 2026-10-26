@@ -3,6 +3,8 @@
 
 The CPU preflight is repeatable and never creates a Claim. ``--run-once`` is
 fail-closed and requires a fresh, user-issued current eight-GPU authorization.
+GPU-visible containers block by default; only an exact user-authorized passive
+listener may be exempted, and then only with no CUDA process and zero GPU memory.
 """
 
 from __future__ import annotations
@@ -154,7 +156,73 @@ def _gpu_containers() -> list[dict[str, Any]]:
     return gpu
 
 
-def _resource_snapshot() -> dict[str, Any]:
+def _validate_passive_gpu_container_allowlist(value: Any) -> list[dict[str, str]]:
+    if not isinstance(value, list):
+        raise ValueError("Task39 passive GPU container allowlist must be a list")
+    allowed: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for item in value:
+        if not isinstance(item, dict):
+            raise ValueError("Task39 passive GPU container allowlist entries must be objects")
+        container_id = item.get("id")
+        name = item.get("name")
+        reason = item.get("reason")
+        if (
+            not isinstance(container_id, str)
+            or not re.fullmatch(r"[0-9a-f]{12}", container_id)
+            or container_id in seen
+            or not isinstance(name, str)
+            or not name.strip()
+            or not isinstance(reason, str)
+            or not reason.strip()
+        ):
+            raise ValueError("Task39 passive GPU container allowlist entry is malformed or duplicated")
+        allowed.append({"id": container_id, "name": name.strip(), "reason": reason.strip()})
+        seen.add(container_id)
+    return allowed
+
+
+def _classify_gpu_containers(
+    containers: list[dict[str, Any]], allowlist: list[dict[str, str]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    allow_by_id = {item["id"]: item for item in allowlist}
+    passive: list[dict[str, Any]] = []
+    conflicting: list[dict[str, Any]] = []
+    for container in containers:
+        allowed = allow_by_id.get(container.get("id"))
+        if allowed and container.get("name") == allowed["name"] and container.get("status") == "running":
+            passive.append({**container, "authorization_reason": allowed["reason"]})
+        else:
+            conflicting.append(container)
+    return passive, conflicting
+
+
+def _assert_gpu_allocation_safe(
+    gpu: dict[str, Any], containers: list[dict[str, Any]], allowlist: list[dict[str, str]]
+) -> list[dict[str, Any]]:
+    passive_containers, conflicting_containers = _classify_gpu_containers(containers, allowlist)
+    devices = gpu.get("devices", [])
+    if len(devices) != 8:
+        raise RuntimeError("Task39 resource check requires the complete eight-GPU snapshot")
+    max_used = max(device["memory_used_mib"] for device in devices)
+    max_util = max(device["utilization_percent"] for device in devices)
+    # A user-authorized passive listener is exempt from the container-access
+    # flag only while no CUDA process is present and every GPU has zero used
+    # memory. All other GPU containers remain conflicts.
+    passive_gpu_is_idle = not passive_containers or max_used == 0
+    if gpu.get("compute_apps") or conflicting_containers or not passive_gpu_is_idle or max_used > 512 or max_util > 10:
+        raise RuntimeError(
+            "Task39 requires an unoccupied exclusive eight-GPU allocation; "
+            f"compute_apps={gpu.get('compute_apps')}, conflicting_gpu_containers={conflicting_containers}, "
+            f"authorized_passive_gpu_containers={passive_containers}, "
+            f"max_memory_used_mib={max_used}, max_utilization={max_util}%"
+        )
+    return passive_containers
+
+
+def _resource_snapshot(
+    *, authorized_passive_gpu_containers: list[dict[str, str]] | None = None
+) -> dict[str, Any]:
     gpu = _read_gpu_snapshot()
     memory = {}
     for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
@@ -165,14 +233,9 @@ def _resource_snapshot() -> dict[str, Any]:
         raise RuntimeError("cannot read MemAvailable from /proc/meminfo")
     disk = shutil.disk_usage(TASK39_ROOT)
     containers = _gpu_containers()
-    max_used = max(device["memory_used_mib"] for device in gpu["devices"])
-    max_util = max(device["utilization_percent"] for device in gpu["devices"])
-    if gpu["compute_apps"] or containers or max_used > 512 or max_util > 10:
-        raise RuntimeError(
-            "Task39 requires an unoccupied exclusive eight-GPU allocation; "
-            f"compute_apps={gpu['compute_apps']}, gpu_containers={containers}, "
-            f"max_memory_used_mib={max_used}, max_utilization={max_util}%"
-        )
+    passive_containers = _assert_gpu_allocation_safe(
+        gpu, containers, authorized_passive_gpu_containers or []
+    )
     if memory["available_bytes"] < 128 * 1024**3:
         raise RuntimeError(f"Task39 MemAvailable below 128 GiB: {memory['available_bytes']}")
     required = MIN_FREE_BYTES + PROJECTED_OUTPUT_BYTES
@@ -185,6 +248,7 @@ def _resource_snapshot() -> dict[str, Any]:
         "captured_at_unix": int(time.time()),
         "gpu": gpu,
         "gpu_containers": containers,
+        "authorized_passive_gpu_containers": passive_containers,
         "memory_available_bytes": memory["available_bytes"],
         "data_mount": {"path": str(TASK39_ROOT), "free_bytes": disk.free, "total_bytes": disk.total},
         "projected_output_bytes": PROJECTED_OUTPUT_BYTES,
@@ -203,6 +267,9 @@ def _verify_authorization(path: Path | None, arm: str) -> dict[str, Any] | None:
         raise PermissionError("Task39 authorization file must be owned by the current user with mode 0600 or stricter")
     auth = read_json(path)
     now = int(time.time())
+    passive_allowlist = _validate_passive_gpu_container_allowlist(
+        auth.get("passive_gpu_container_allowlist", [])
+    )
     if (
         auth.get("schema") != "TASK39_CURRENT_8GPU_AUTHORIZATION_V1"
         or auth.get("status") != "APPROVED"
@@ -228,6 +295,7 @@ def _verify_authorization(path: Path | None, arm: str) -> dict[str, Any] | None:
         "approved_at_unix": auth["approved_at_unix"],
         "expires_at_unix": auth["expires_at_unix"],
         "gpu_uuids": auth["gpu_uuids"],
+        "passive_gpu_container_allowlist": passive_allowlist,
     }
 
 
@@ -384,8 +452,10 @@ def preflight(config_path: Path, manifest_path: Path, arm: str, expected_commit:
     # This executes the real Trainer config/process path but does not start Ray,
     # initialize CUDA, load weights, or create a Claim.
     startup = _run_trainer_startup(config_path, config)
-    resources = _resource_snapshot()
     authorization = _verify_authorization(authorization_path, arm)
+    resources = _resource_snapshot(
+        authorized_passive_gpu_containers=(authorization or {}).get("passive_gpu_container_allowlist", [])
+    )
     return {
         "schema": "task39_ac_training_preflight_v1",
         "status": "PRECLAIM_PASS" if authorization else "CPU_PRECLAIM_PASS_CURRENT_GPU_AUTH_REQUIRED",
