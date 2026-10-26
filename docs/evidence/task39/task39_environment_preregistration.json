@@ -1,7 +1,7 @@
 {
   "schema": "task39_environment_preregistration_v2",
   "lock_revision": 2,
-  "status": "LOCKED_FOR_FINAL_PRIMARY_SIF_BUILD_PASS",
+  "status": "ENVIRONMENT_BUILT_AND_LOCKED_FOR_MATCHED_AC",
   "locked_date": "2026-10-26",
   "final_build_attempt_id": "locked_v2",
   "revision_note": "Revision 1 is retained in Git history. Before any final environment freeze, a first draft build pass showed that all 16 primary definitions install Python packages; revision 1 constrained only one. That draft pass was stopped after four completed images, and all draft artifacts are excluded from the final matched A/C environment.",
@@ -16,6 +16,18 @@
     "model_calls": 0,
     "verifier_calls": 0,
     "rollouts": 0
+  },
+  "final_primary_sif_build": {
+    "attempt_id": "locked_v2",
+    "manifest_path": "docs/evidence/task39/task39_final_primary_sif_manifest_locked_v2.json",
+    "manifest_file_sha256": "aa4f19e4e54cbb8b804c23ddc0144ce564c9282f425859ea6b6705142d5f2e6e",
+    "manifest_internal_sha256": "9645504b857aba9cbbd69d8c75063ca35ca3ce684c8a6e2e488f5120fce60465",
+    "task_count": 16,
+    "total_sif_bytes": 1483522048,
+    "build_flags": ["--ignore-subuid", "--fakeroot", "--disable-cache", "--notest"],
+    "test_sections_executed": false,
+    "training_or_evaluation_calls": 0,
+    "pip_lock_build_logs_verified": "16/16; all direct pip install definitions used the frozen PIP_CONSTRAINT and installed package versions matched the constraints"
   },
   "protocol": "Task39 independent rebuilt-environment matched A/C",
   "comparison_label": "NEW_REBUILT_ENV_OUTCOME_HELDOUT_NOT_STRICT_IDENTITY_BLIND",
