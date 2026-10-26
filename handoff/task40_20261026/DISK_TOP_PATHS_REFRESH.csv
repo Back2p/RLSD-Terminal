@@ -1,0 +1,11 @@
+path,current_observation,bytes_or_status,classification,decision
+/mnt/data,/dev/mapper/data--vg-data--lv ext4; shared,df total 3927413760000; used 3326418931712; avail 401416634368,shared volume,Do not infer personal quota from this
+/mnt/data/ywj/.cache,uid 1002; aggregate low-priority du completed after wait,2534580224 bytes,review_only,No delete: mixed model/package/runtime caches; per-item no-reference and liveness proof absent
+/mnt/data/ywj/.apptainer,uid 1002; has instances and keys,1429504 bytes,protected_review_only,Do not delete
+/mnt/data/ywj/.nv,uid 1002,8192 bytes,review_only,No material recovery; no delete
+/mnt/data/ywj/t39i/a39,Task39 A runtime directory; parent total 165019648 bytes,within Task39 A runtime,protected,Preserve A assets
+/mnt/data/ywj/t39t/a39,Task39 A temporary runtime directory; parent total 1622016 bytes,within Task39 A runtime,protected,Preserve A assets
+/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates,3 updates; exit 0; final checkpoint and HF export,about 131.1 GB for global_step_4 checkpoint plus HF weights,protected,Preserve all A evidence and outputs
+/mnt/data/ywj/task36_r0_preservation_20261026/model,common frozen R0,identity bound by Task39 manifest,protected,Preserve
+/mnt/data/ywj/formal_v23_weekly_task04_grpo_lr_20260929_build01,Task101 historical 229442015232 bytes,stale size; includes forensic .stage data,protected,Do not remove or reclassify
+/mnt/data/ywj/task39_rebuilt_environment_20261026/claims/task39-c-hindsight-rlsd-seed17-three-updates.claim.json,absent,NOT_CREATED,C unconsumed,Preserve unconsumed identity

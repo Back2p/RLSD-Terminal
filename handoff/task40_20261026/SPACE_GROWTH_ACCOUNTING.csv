@@ -1,0 +1,13 @@
+snapshot_utc,path_or_category,bytes,measurement,classification,notes
+2026-10-26T14:34:53Z,/mnt/data,3927413760000,df_total,shared_filesystem,ext4 device /dev/mapper/data--vg-data--lv
+2026-10-26T14:34:53Z,/mnt/data used,3326418931712,df_used,shared_filesystem,Not attributable to ywj alone
+2026-10-26T14:34:53Z,/mnt/data available,401416634368,df_avail,shared_filesystem,Current C preclaim input
+2026-10-20T09:47:51Z,/mnt/data used,2997667315712,Task101 df snapshot,historical_shared_filesystem,Historical comparison only
+2026-10-26T14:34:53Z,/mnt/data used delta vs Task101,328751616000,derived_df_delta,shared_filesystem_unknown_attribution,Includes all users and filesystem changes; not a ywj growth claim
+2026-10-26T14:28Z,/mnt/data/ywj/.cache,2534580224,du -x -s -B1,review_only,Contains huggingface modelscope flashinfer vllm pip uv torch conda caches; no candidate passed dependency/liveness proof
+2026-10-26T14:28Z,/mnt/data/ywj/.apptainer,1429504,du -x -s -B1,protected_review_only,Contains instances and keys; not treated as disposable cache
+2026-10-26T14:28Z,/mnt/data/ywj/.nv,8192,du -x -s -B1,review_only,Too small to affect gate; no deletion
+2026-10-26T14:28Z,/mnt/data/ywj/t39i,165019648,du -x -s -B1,protected_task39_runtime,A-specific runtime scratch; preserved with A assets
+2026-10-26T14:28Z,/mnt/data/ywj/t39t,1622016,du -x -s -B1,protected_task39_runtime,A-specific runtime scratch; preserved with A assets
+2026-10-26T14:28Z,/mnt/data/ywj/task39 A global_step_4 checkpoint plus HF weights,131054958872,selected checkpoint state and HF weight files,protected_research_output,Sum of listed checkpoint state and 7 HF weight shard sizes; auxiliary tokenizer/config files excluded; all preserved
+2026-10-26T14:34:53Z,cleanup,0,bytes_reclaimed,none,No exact path met the full deletion authorization criteria

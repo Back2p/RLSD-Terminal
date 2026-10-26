@@ -1,0 +1,21 @@
+{
+  "filesystem": "/dev/mapper/data--vg-data--lv",
+  "mountpoint": "/mnt/data",
+  "fstype": "ext4",
+  "scope": "shared filesystem; not a user quota measurement",
+  "before_cleanup": {
+    "timestamp_utc": "2026-10-26T14:28:26Z",
+    "total_bytes": 3927413760000,
+    "used_bytes": 3326418898944,
+    "available_bytes": 401416667136,
+    "cleanup_bytes": 0
+  },
+  "after_cleanup": {
+    "timestamp_utc": "2026-10-26T14:34:53Z",
+    "total_bytes": 3927413760000,
+    "used_bytes": 3326418931712,
+    "available_bytes": 401416634368,
+    "cleanup_bytes": 0
+  },
+  "note": "Small df variation occurred during read-only inspection; no files were deleted. Current C gate deficit is 84025646304 bytes against the runner's projected output plus reserve."
+}
