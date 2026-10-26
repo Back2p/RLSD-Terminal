@@ -1,0 +1,98 @@
+{
+  "schema": "task39_environment_preregistration_v1",
+  "status": "LOCKED_BEFORE_NEW_PRIMARY_SIF_BUILDS",
+  "locked_date": "2026-10-26",
+  "protocol": "Task39 independent rebuilt-environment matched A/C",
+  "comparison_label": "NEW_REBUILT_ENV_OUTCOME_HELDOUT_NOT_STRICT_IDENTITY_BLIND",
+  "blindness_note": "The primary task IDs/source identities were exposed in prior proposals; their outcomes remain unseen in this run. Do not call this strict identity-blind evaluation.",
+  "source_dataset": {
+    "revision": "26ecf78458e7f756e4d06780d5fbf3dd78e91815",
+    "primary_manifest": "docs/evidence/formal_v23/phase_a/blind_primary_16.json",
+    "primary_manifest_sha256": "46055d031490ecc727f39bdef630c549f8cc5f70141ab8bae85a9d610df5987b",
+    "source_root": "/mnt/data/ywj/formal_v22_endless_scale_v22/source_batch_01",
+    "source_tree_hash_contract": "SHA256 over sorted regular files: relative path byte length (8-byte big endian), relative path UTF-8, file size (8-byte big endian), then file bytes",
+    "primary_tasks": [
+      {"ordered_index": 133, "task_id": "task_000000_b4502202", "source_tree_sha256": "dd84254a0abf777a645deeab46cd349961c7cbb80884a278eba2b8a438ea2efc"},
+      {"ordered_index": 134, "task_id": "task_000000_f592bd63", "source_tree_sha256": "354abb5611e785f88c64b19cb476cf71e18bde9910fdcda48d425e7d2652e245"},
+      {"ordered_index": 135, "task_id": "task_000000_77c55706", "source_tree_sha256": "4db9fb21c31d850314d14ecc26ecc7e690cca17ae3707998d08b4f245179fb7a"},
+      {"ordered_index": 136, "task_id": "task_000000_edfab650", "source_tree_sha256": "51571584ee99d669ab38efe07c28c3c1f5a33c3b4204ddccb38cbce520c9efca"},
+      {"ordered_index": 137, "task_id": "task_000000_bd9b4fcf", "source_tree_sha256": "7633ec207950893ff9bbfdda869bfd7b20fa45a68128f75c7eddbde672f6ba65"},
+      {"ordered_index": 138, "task_id": "task_000000_164fd07b", "source_tree_sha256": "ffdd1e9f2e23a59b213d2f0188c30c14af5bb57a49627c2b6c957f913a21b68d"},
+      {"ordered_index": 139, "task_id": "task_000000_8113449f", "source_tree_sha256": "6a91a2099435dcace890dbc92c6ba413ac1175d206c9341d248092287f9a2b87"},
+      {"ordered_index": 140, "task_id": "task_000000_c9374b3c", "source_tree_sha256": "c67659bf8672dfb703cea6a07e84cb905f4a8f0b67d503144b3d2ea79402358c"},
+      {"ordered_index": 141, "task_id": "task_000000_9435cb15", "source_tree_sha256": "979eeb407d020a3ff6c2f5ba0dae1154c195eff285e061fc14866103da59fc3a"},
+      {"ordered_index": 142, "task_id": "task_000000_8b2995db", "source_tree_sha256": "6df6295afb5cfcf2441d5ecc949dc8b7d04622e815bcb933bd6afe5e32e084d8"},
+      {"ordered_index": 143, "task_id": "task_000000_b6d23170", "source_tree_sha256": "7695d8675a49a8e690c4af3f167b6a1f8d793e592d4e6eb568949509f2676e54"},
+      {"ordered_index": 144, "task_id": "task_000000_7c1151c2", "source_tree_sha256": "fd5ba272ca5ad351ba654b5ff08abce027e772c3abded1cb0c09a17a58e094d0"},
+      {"ordered_index": 145, "task_id": "task_000000_8c253e57", "source_tree_sha256": "6efc9ef9fd019ba6f2688584af2542f6e121e059232ed6371c6bd325c0d895d8"},
+      {"ordered_index": 146, "task_id": "task_000000_11d81a33", "source_tree_sha256": "937adee0256a424bb4a25a9d5b0d466823b97517ec27b590b934f88a713726ba"},
+      {"ordered_index": 147, "task_id": "task_000000_b505a6c1", "source_tree_sha256": "e191e495b338d11100df37df9f7e734f704c2e7acb768294e1f5ac8657060dfc"},
+      {"ordered_index": 148, "task_id": "task_000000_2cc4e981", "source_tree_sha256": "02dd8a5b961da49b4ea8509d898ad0eb2dea59b3a3b9a384a3d9450c0c5c97a5"}
+    ]
+  },
+  "base_image": {
+    "canonical_source": "docker.io/library/ubuntu:22.04",
+    "platform": "linux/amd64",
+    "canonical_platform_digest": "sha256:281c5745f657873d78e5531fc5ba8575f46ab7769b94550ac99543f122679986",
+    "existing_base_sif_path": "/mnt/data/ywj/rlsd_terminal_baseimage_retry/images/ubuntu_22.04.sif",
+    "existing_base_sif_sha256": "05ee501ee7f4e17e3d9403ceb0a5ee48a571fc65a70030317f2d49d828d427b1",
+    "apt_snapshot_timestamp": "20261026T000000Z",
+    "apt_snapshot_origin": "https://snapshot.ubuntu.com/ubuntu/20261026T000000Z",
+    "apt_channels": ["jammy", "jammy-updates", "jammy-security", "jammy-backports"],
+    "snapshot_probe": "All four InRelease endpoints returned HTTP 200 before lock. This protocol intentionally uses a new date-frozen package source; it is not byte-identical to Task37's missing SIFs."
+  },
+  "build_toolchain": {
+    "apptainer_path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
+    "apptainer_version": "1.5.3-3.el8",
+    "apptainer_sha256": "55ae0ec39abf785e3812fe2eb6626ada05a078c3f41431dc37107741a7218f9a",
+    "fakeroot_helper_path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/x86_64/utils/bin/fakeroot-sysv",
+    "fakeroot_helper_version": "1.33",
+    "fakeroot_helper_sha256": "7a1b8a3d4ba1184985fd940b39300fbb1dc6dfe99375d4b1c6177b3ae512ea06",
+    "build_flags": ["--ignore-subuid", "--fakeroot", "--disable-cache"],
+    "build_policy": "Use unchanged task source trees/container.def; stage the shared locked base SIF at the relative path expected by the unchanged definition; no task solution, tests, verifier, task ID, or task semantics are invoked or altered during image build."
+  },
+  "r0_initialization": {
+    "source": "/mnt/data/ywj/task36_r0_preservation_20261026/model",
+    "task36_file_count": 14,
+    "task36_total_bytes": 16397433728,
+    "task36_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+    "identity_boundary": "Matches Task36 preservation receipt. This does not prove the old v12 startup loaded those exact bytes or that this is a standard completed SFT model."
+  },
+  "task86_training_pool": {
+    "schedule_path": "/mnt/data/ywj/task86_sft_grpo_20261018/manifests/TASK86_GRPO_SCHEDULE_RECOVERY03.json",
+    "schedule_sha256": "85567df8cab82f83cb1d308ce09f58a39137cb135afd7e1b263763eec7545e94",
+    "parquet_path": "/mnt/data/ywj/task86_sft_grpo_20261018/data/grpo_train10_schedule_seed17_recovery03.parquet",
+    "parquet_sha256": "5db4eeef935468be20da4499f44a16c2ae267d7805072c2269d55e4838bb7f5c",
+    "parquet_bytes": 59536,
+    "train_tasks": [
+      {"task_id": "task_000000_86043975", "sif_bytes": 107618304, "sif_sha256": "d94c6967a3a704c721099dfb7244462cc2f9ab2ffc6e1a54110e4f098eeca1fe"},
+      {"task_id": "task_000000_1ae11682", "sif_bytes": 110850048, "sif_sha256": "083d7d4285ecfaa7f17d6ff021a4c7bd184dffbf064ebe6f14fc4cee008bc2ee"},
+      {"task_id": "task_000000_7a8866ec", "sif_bytes": 53067776, "sif_sha256": "bfca6d50bc20ebb7aa0daac8cf1403cc8afe3afcbf6ba352d4d06a87dfddef83"},
+      {"task_id": "task_000000_d4f2a584", "sif_bytes": 104980480, "sif_sha256": "3761c062643a9f133b2826232ed535d5f6f955929808a8543b88c55ce16e521a"},
+      {"task_id": "task_000000_15ad2bda", "sif_bytes": 49573888, "sif_sha256": "1bf4b43aebe51dd7b8b84e343ce83227bfb8116e907d020e5601c4d489fdd253"},
+      {"task_id": "task_000000_f4786414", "sif_bytes": 49573888, "sif_sha256": "31299a8f94db4c0ddb932c7af18f80ff45f0d8dc64bd14e6c8bcd5da87895cf9"},
+      {"task_id": "task_000000_4ad2b6d1", "sif_bytes": 49582080, "sif_sha256": "1fb0b4ec3f1efe3a0cba008463b1abe81382e6c49d83a8576a04622b8d739108"},
+      {"task_id": "task_000000_99eebca3", "sif_bytes": 49577984, "sif_sha256": "8ccfd1a3cd059094b7cfc24b8029dfe83748f8891d76a4689b13cc7ec2c34497"},
+      {"task_id": "task_000000_ed4f1aa3", "sif_bytes": 211451904, "sif_sha256": "11c6bac18eae2ae1bcb67bd8c679edac438c235b2e53532029318254fc71f0c2"},
+      {"task_id": "task_000000_cc48ff40", "sif_bytes": 105222144, "sif_sha256": "5a214095c3ab9ce2e01a36cea5b825d9a3040b270ada1289435042dc0750f1ce"}
+    ],
+    "training_budget": "Use the first three frozen update groups only: 4 tasks x 4 fresh rollouts/update x 3 updates = 48 rollouts per arm."
+  },
+  "arms": {
+    "A": {"method": "ordinary GRPO", "updates": 3, "rollouts": 48},
+    "C": {"method": "Hindsight + RLSD", "updates": 3, "rollouts": 48}
+  },
+  "evaluation": {
+    "primary_tasks": 16,
+    "slots_per_task_per_model": 4,
+    "slots_per_model": 64,
+    "run_only_after_both_arm_checkpoints_are_frozen": true
+  },
+  "resource_stop_gate": {
+    "required_gpus": 8,
+    "must_validate_live_gpu_uuid_ownership_and_no_conflicting_user_or_container_processes": true,
+    "minimum_available_ram_bytes": 137438953472,
+    "minimum_free_mnt_data_bytes_after_projected_workload": 206158430208,
+    "do_not_kill_or_stop_unrelated_processes": true
+  }
+}
