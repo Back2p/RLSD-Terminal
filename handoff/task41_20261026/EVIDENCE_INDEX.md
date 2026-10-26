@@ -10,6 +10,7 @@
 - `PRESERVE_CORE_ASSETS.md`: 核心保留边界。
 - `PROOF_RECEIPTS_AND_SCIENTIFIC_LIMITS.md`: 依据与不可恢复影响。
 - `C_PRECLAIM_AND_RESUME_STATUS.md`: Task39 C 状态。
+- `C_PRECLAIM_AND_RESUME_STATUS.md` and `DELETION_LEDGER.jsonl`: preflight identity, consumed attempt01 Claim, first generate-stage observation, and no-retry boundary.
 
 本 handoff 不含模型、SIF 或隐藏评估任务。
 
