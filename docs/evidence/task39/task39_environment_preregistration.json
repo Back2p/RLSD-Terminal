@@ -81,16 +81,59 @@
   "pypi_lock": {
     "constraint_file": "docs/evidence/task39/pip-constraints.txt",
     "constraint_file_sha256": "1fbcd7149d27ea43cb201421a8812b77a77f8306f567cbcca3d2ba944aab9289",
-    "canary_definition": "docs/evidence/task39/task39_pypi_lock_canary.def",
-    "canary_definition_sha256": "4f9012e2d0d9b372ced22d6d3397447d76f0343c8e7a85da7e3d8644d250e9e2",
+    "canary_definition": "docs/evidence/task39/task39_pypi_lock_canary_v2.def",
+    "canary_definition_sha256": "b796a5cf06e139e2ae68e6664b6cf9ed26781c59d0bd96263effc04475a60de3",
     "canary_scope": "Install only the locked PyPI toolchain in an isolated non-task image; do not run any primary task, solution, verifier, model, or rollout.",
+    "canary_attempts": [
+      {
+        "attempt_id": "pypi_lock_canary_v1",
+        "definition": "docs/evidence/task39/task39_pypi_lock_canary.def",
+        "definition_sha256": "4f9012e2d0d9b372ced22d6d3397447d76f0343c8e7a85da7e3d8644d250e9e2",
+        "status": "FAILED_BEFORE_PYPI_INSTALL",
+        "reason": "The Task39 base SIF has no Python preinstalled; canary v1 attempted python3 before installing python3-pip.",
+        "task_or_verifier_calls": 0,
+        "model_calls": 0,
+        "rollouts": 0
+      },
+      {
+        "attempt_id": "pypi_lock_canary_v2",
+        "definition": "docs/evidence/task39/task39_pypi_lock_canary_v2.def",
+        "definition_sha256": "b796a5cf06e139e2ae68e6664b6cf9ed26781c59d0bd96263effc04475a60de3",
+        "status": "TASK39_PYPI_LOCK_CANARY_PASS",
+        "sif_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/canary/pypi_lock_canary_v2.sif",
+        "sif_bytes": 110092288,
+        "sif_sha256": "ca02585883bb89dcfedca037fa2b9bd29a44bb362fb64999d62bd3d478942103",
+        "build_log": "/mnt/data/ywj/task39_rebuilt_environment_20261026/logs/pypi_lock_canary_v2.build.log",
+        "exec_log": "/mnt/data/ywj/task39_rebuilt_environment_20261026/logs/pypi_lock_canary_v2.exec.log",
+        "post_build_exec_verification": "PASS; pip list versions matched all ten frozen constraints",
+        "apt_packages": {
+          "python3.10": "3.10.12-1~22.04.18",
+          "python3-pip": "22.0.2+dfsg-1ubuntu0.7"
+        },
+        "package_versions": {
+          "pip": "26.2.1",
+          "setuptools": "84.0.0",
+          "pytest": "9.1.1",
+          "exceptiongroup": "1.3.1",
+          "iniconfig": "2.3.0",
+          "packaging": "26.3",
+          "pluggy": "1.6.0",
+          "pygments": "2.21.0",
+          "tomli": "2.4.1",
+          "typing-extensions": "4.16.0"
+        },
+        "task_or_verifier_calls": 0,
+        "model_calls": 0,
+        "rollouts": 0
+      }
+    ],
     "overlay_task_ids": ["task_000000_b4502202", "task_000000_f592bd63", "task_000000_77c55706", "task_000000_edfab650", "task_000000_bd9b4fcf", "task_000000_164fd07b", "task_000000_8113449f", "task_000000_c9374b3c", "task_000000_9435cb15", "task_000000_8b2995db", "task_000000_b6d23170", "task_000000_7c1151c2", "task_000000_8c253e57", "task_000000_11d81a33", "task_000000_b505a6c1", "task_000000_2cc4e981"],
     "provenance": "All 16 frozen primary container.def files invoke pip install (mostly pytest, with two pip/setuptools upgrade variants). The exact locked versions match the successful historical Task86 build logs 0133-0148 under /mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/logs; a read-only audit confirmed each log's installed package versions against this constraints file. Every staged pip-using definition now receives the same PIP_CONSTRAINT. Canonical source task files and container.def remain unchanged."
   },
   "build_runner": {
     "path": "scripts/task39_build_eval_sifs.py",
-    "sha256": "baf1f2b24a54bb4fdc759babfcc90d6510c3744c5b543aa47793fbd842fbcb0b",
-    "git_commit": "902213927846257cbe2f7536223708b0022931bf",
+    "sha256": "a45c4a58e12731933db86006d8c7d95345f483a567a0f1cd1283fc1c53d7b5be",
+    "git_commit": "15305409f54d781e050473d71b6282f13fae0e68",
     "prebuild_iteration_note": "One base image without CA certificates and one canary build failed before any primary SIF was built. The failure was TLS trust bootstrap only. The immutable failed logs and v1 base are retained; v2 installs the exact recorded CA package then uses the date-pinned signed apt snapshot."
   },
   "canary": {

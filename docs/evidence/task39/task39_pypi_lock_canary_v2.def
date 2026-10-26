@@ -1,0 +1,31 @@
+Bootstrap: localimage
+From: /mnt/data/ywj/task39_rebuilt_environment_20261026/base/ubuntu_22.04_task39_v2.sif
+
+%files
+    /mnt/data/ywj/task39_rebuilt_environment_20261026/inputs/pip-constraints.txt /etc/task39/pip-constraints.txt
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends python3-pip
+    export PIP_CONSTRAINT=/etc/task39/pip-constraints.txt
+    python3 -m pip install --no-cache-dir --upgrade pip setuptools pytest
+    python3 - <<'PY'
+from importlib.metadata import version
+expected = {
+    "pip": "26.2.1",
+    "setuptools": "84.0.0",
+    "pytest": "9.1.1",
+    "exceptiongroup": "1.3.1",
+    "iniconfig": "2.3.0",
+    "packaging": "26.3",
+    "pluggy": "1.6.0",
+    "pygments": "2.21.0",
+    "tomli": "2.4.1",
+    "typing-extensions": "4.16.0",
+}
+actual = {name: version(name) for name in expected}
+assert actual == expected, (actual, expected)
+print("TASK39_PYPI_LOCK_CANARY_PASS", actual)
+PY
