@@ -1,2 +1,3 @@
 {"utc":"2026-10-26T15:16:26Z","event":"PREDELETE_DRY_RUN_RECORDED","deleted":false,"candidate_files":28,"expected_allocated_bytes":196583612416,"note":"No files removed; final live identity check remains."}
+{"utc":"2026-10-26T15:33:11Z","event":"FINAL_PREDELETE_CHECK_PASS","deleted":false,"candidate_files":28,"expected_allocated_bytes":196583612416,"c_claim_absent":true,"task03_finished_step":20,"preserved_hf_exports":[5,10,20],"open_fd_scan":"no exact-path matches in /proc/*/fd","gpu_memory_used_mib":0,"authorization_current":true,"note":"Final path/inode/device/size/link/ownership checks passed. The unlink command will repeat identity checks immediately before deletion."}
 

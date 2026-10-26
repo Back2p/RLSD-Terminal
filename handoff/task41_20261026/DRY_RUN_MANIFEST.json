@@ -513,6 +513,30 @@
     "gpu_memory_used_mib": 0,
     "mentor_verl": "running, untouched"
   },
+  "final_predelete_check": {
+    "utc": "2026-10-26T15:33:11Z",
+    "status": "PASS",
+    "uid": 1002,
+    "candidate_file_count": 28,
+    "candidate_allocated_bytes": 196583612416,
+    "candidate_metadata_identity": "all path/uid/gid/mode/dev/inode/size/blocks/nlink matched",
+    "candidate_tree_membership": "exact file and directory set; no symlink or special file",
+    "open_file_descriptors": "none found by exact /proc/*/fd symlink scan",
+    "task03": "exit_code=0; optimizer receipt reached global_step_20; final step20 checkpoint retained",
+    "preserved_hf_exports": "steps 5/10/20 each 399 tensor keys, 7 shards, no missing files; config/tokenizer present",
+    "task39_c_claim": "absent",
+    "task39_execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+    "task39_c_config_sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482",
+    "task39_common_manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+    "gpu": "all 8 authorized UUIDs matched; 0 MiB used; no compute apps",
+    "passive_container": "c1635be4f670 / verl running and untouched; allowed only under the current authorization's idle exception",
+    "authorization": "APPROVED for A/C, current through 2026-10-27T11:33:37Z",
+    "ram_available_bytes": 510907326464,
+    "disk_available_bytes_before_delete": 401416433664,
+    "task39_disk_gate_bytes": 485442280672,
+    "disk_deficit_before_delete_bytes": 84025847008,
+    "deletion": "PENDING"
+  },
   "consequence": "Irreversible loss of Task03 training resume at steps 5 and 10. Corresponding HF inference exports and final step20 checkpoint remain.",
   "exclusions": [
     "Task39 A checkpoint/HF/claim/metrics",
@@ -532,6 +556,7 @@
     "fresh df",
     "HF exports and step20 still intact"
   ],
-  "actual_deletion": "PENDING"
+  "actual_deletion": "PENDING",
+  "task39_runner_sha256": "f6f5ffb9bd035264c8ff28d5a41f812014062dd9b0f3d72792f7821aed2a67f8"
 }
 
