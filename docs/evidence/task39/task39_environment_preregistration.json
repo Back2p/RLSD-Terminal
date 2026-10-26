@@ -44,7 +44,14 @@
     "snapshot_base_definition_sha256": "3c19bde02a89e38eb88c256c0c73eb1c66943513ba873223ccc7dd0995b94cf2",
     "task39_apt_canary_definition": "docs/evidence/task39/task39_apt_canary.def",
     "task39_apt_canary_definition_sha256": "eb549803ef09d7fba60c89e1e6af59d8a53369576a94b774b917467f4a77e36e",
-    "ca_certificates_bootstrap": "Installed once from the canonical Ubuntu 22.04 base image's signed, original HTTP archive configuration before switching to the dated HTTPS snapshot; installed package version and build log will be frozen with the base SIF."
+    "ca_certificates_bootstrap": "Installed once from the canonical Ubuntu 22.04 base image's signed, original HTTP archive configuration before switching to the dated HTTPS snapshot; installed package version and build log are frozen with the base SIF.",
+    "task39_snapshot_base_sif": {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/base/ubuntu_22.04_task39_v2.sif",
+      "bytes": 87019520,
+      "sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+      "ca_certificates_version": "20260816ubuntu0.22.04.1",
+      "build_log": "/mnt/data/ywj/task39_rebuilt_environment_20261026/logs/base_build_v2.log"
+    }
   },
   "build_toolchain": {
     "apptainer_path": "/mnt/data/ywj/rlsd_terminal_fakeroot_helper_retry/apptainer-1.5.3/bin/apptainer",
@@ -60,6 +67,20 @@
     "constraint_file": "docs/evidence/task39/pip-constraints.txt",
     "constraint_file_sha256": "1fbcd7149d27ea43cb201421a8812b77a77f8306f567cbcca3d2ba944aab9289",
     "provenance": "Versions match the last successful historical build log for task_000000_8c253e57 at /mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/logs/0145_task_000000_8c253e57.build.log; this Task39 build overlays PIP_CONSTRAINT only in the staged build definition for that task. Canonical source task files and container.def remain unchanged."
+  },
+  "build_runner": {
+    "path": "scripts/task39_build_eval_sifs.py",
+    "sha256": "baf1f2b24a54bb4fdc759babfcc90d6510c3744c5b543aa47793fbd842fbcb0b",
+    "git_commit": "902213927846257cbe2f7536223708b0022931bf",
+    "prebuild_iteration_note": "One base image without CA certificates and one canary build failed before any primary SIF was built. The failure was TLS trust bootstrap only. The immutable failed logs and v1 base are retained; v2 installs the exact recorded CA package then uses the date-pinned signed apt snapshot."
+  },
+  "canary": {
+    "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/canary/apt_canary_v2.sif",
+    "bytes": 87019520,
+    "sha256": "21270c1a9a98542fd9028638e67207c0cc5beb065db6b984e58dfc9bd5aec513",
+    "build_log": "/mnt/data/ywj/task39_rebuilt_environment_20261026/logs/canary_build_v2.log",
+    "exec_log": "/mnt/data/ywj/task39_rebuilt_environment_20261026/logs/canary_exec_v2.log",
+    "result": "TASK39_APT_CANARY_PASS; snapshot apt update and openssl check passed; no task or verifier was invoked"
   },
   "r0_initialization": {
     "source": "/mnt/data/ywj/task36_r0_preservation_20261026/model",
