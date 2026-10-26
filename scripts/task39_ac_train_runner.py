@@ -98,7 +98,11 @@ def _read_gpu_snapshot() -> dict[str, Any]:
     if [item["uuid"] for item in devices] != GPU_UUIDS:
         raise RuntimeError("Task39 GPU index-to-UUID map differs from the frozen eight-card inventory")
     compute_raw = subprocess.check_output(
-        ["nvidia-smi", "--query-compute-apps=uuid,pid,process_name,used_memory", "--format=csv,noheader,nounits"],
+        [
+            "nvidia-smi",
+            "--query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory",
+            "--format=csv,noheader,nounits",
+        ],
         text=True,
     ).strip()
     compute_apps = []
