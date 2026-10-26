@@ -124,7 +124,7 @@ def _task86_run_budget(task86_config: Mapping[str, Any] | None) -> Mapping[str, 
     smoke_budget = task86_config.get("smoke_budget")
     training_budget = task86_config.get("training_budget")
     if smoke_budget is not None and training_budget is not None:
-        raise ValueError("Task86 cannot combine the historical smoke and Task160 training budgets")
+        raise ValueError("Task86 cannot combine a historical smoke and a bounded training budget")
     budget = training_budget if training_budget is not None else smoke_budget
     return budget if isinstance(budget, Mapping) else None
 
@@ -262,6 +262,8 @@ def _task86_expected_rollouts_in_update(task86_config: Mapping[str, Any]) -> int
     if budget is None:
         return int(task86_config.get("expected_rollouts_per_arm", 0))
     if budget.get("schema") == "task160_c_training_budget_v1":
+        return int(budget["expected_rollouts_per_update"])
+    if budget.get("schema") == "task39_ac_training_budget_v1":
         return int(budget["expected_rollouts_per_update"])
     return int(budget["expected_rollouts_per_arm"])
 
@@ -1286,8 +1288,13 @@ def _task159_install_optimizer_step_guard(worker):
 
     def write_event(attempt: int, status: str, *, error_type: str | None = None) -> None:
         destination = event_root / f"rank_{rank:02d}_attempt_{attempt:02d}_{status.lower()}.json"
+        schema = (
+            "task39_ac_optimizer_step_event_v1"
+            if budget.get("schema") == "task39_ac_training_budget_v1"
+            else "task159_p2_optimizer_step_event_v1"
+        )
         payload = {
-            "schema": "task159_p2_optimizer_step_event_v1",
+            "schema": schema,
             "run_id": run_id,
             "execution_commit": execution_commit,
             "rank": int(rank),
@@ -2284,7 +2291,18 @@ class TurnCreditTrainerMixin:
             }
         )
         task86_cfg = self.cfg.get("task86")
-        if _task86_run_budget(task86_cfg) is not None:
+        run_budget = _task86_run_budget(task86_cfg)
+        if run_budget is not None and run_budget.get("schema") == "task39_ac_training_budget_v1":
+            from terminal_rlsd.task39_training import validate_task39_pre_update_signal
+
+            signal = validate_task39_pre_update_signal(
+                str(self.cfg.task86.get("task39_arm")),
+                episodes,
+                diagnostics,
+                expected_rollouts=_task86_expected_rollouts_in_update(task86_cfg),
+            )
+            diagnostics["task39_pre_update_signal_status"] = signal["status"]
+        elif run_budget is not None:
             from terminal_rlsd.task159_smoke import validate_hindsight_update_signal
 
             smoke_signal = validate_hindsight_update_signal(
@@ -2501,7 +2519,18 @@ class TurnCreditTrainerMixin:
         if self.cfg.get("task86") is not None and not diagnostics["action_span_ownership_pass"]:
             raise RuntimeError("Task86 Action Loss Mask does not assign exactly one assistant span per environment turn")
         task86_cfg = self.cfg.get("task86")
-        if _task86_run_budget(task86_cfg) is not None:
+        run_budget = _task86_run_budget(task86_cfg)
+        if run_budget is not None and run_budget.get("schema") == "task39_ac_training_budget_v1":
+            from terminal_rlsd.task39_training import validate_task39_pre_update_signal
+
+            signal = validate_task39_pre_update_signal(
+                str(self.cfg.task86.get("task39_arm")),
+                metadata,
+                diagnostics,
+                expected_rollouts=_task86_expected_rollouts_in_update(task86_cfg),
+            )
+            diagnostics["task39_pre_update_signal_status"] = signal["status"]
+        elif run_budget is not None:
             from terminal_rlsd.task159_smoke import validate_hindsight_update_signal
 
             smoke_signal = validate_hindsight_update_signal(
@@ -3061,14 +3090,16 @@ def build_experiment_classes():
                     run_budget = _task86_run_budget(self.cfg.task86)
                     if (
                         run_budget is not None
-                        and run_budget.get("schema") == "task160_c_training_budget_v1"
+                        and run_budget.get("schema")
+                        in {"task160_c_training_budget_v1", "task39_ac_training_budget_v1"}
+                        and bool(terminal_rlsd_enabled)
                     ):
                         progress_state = getattr(
                             self, "_task159_p2_optimizer_guard_state", None
                         )
                         if progress_state is None:
                             raise RuntimeError(
-                                "Task160 Teacher progress guard state is missing on the production worker"
+                                "bounded Task86 Teacher progress guard state is missing on the production worker"
                             )
                         _task159_record_task86_teacher_progress(
                             progress_state, teacher_diagnostics
@@ -3260,6 +3291,28 @@ def build_experiment_classes():
                 def ppo_train(self, train_data):
                     budget = self._task159_p2_budget()
                     task160_update = None
+                    task39_update = None
+                    if budget is not None and budget.get("schema") == "task39_ac_training_budget_v1":
+                        task39_update = int((train_data.metadata or {}).get("global_step", -1))
+                        maximum = int(budget["expected_updates"])
+                        if not 1 <= task39_update <= maximum:
+                            raise RuntimeError(
+                                f"Task39 refuses policy update {task39_update}; frozen maximum is {maximum}"
+                            )
+                        if task39_update > 1:
+                            state = getattr(self, "_task159_p2_optimizer_guard_state", None)
+                            if state is None:
+                                raise RuntimeError("Task39 previous-update guard state is missing")
+                            from terminal_rlsd.task39_training import validate_task39_prior_update_persisted
+
+                            validate_task39_prior_update_persisted(
+                                event_root=Path(state["event_root"]),
+                                checkpoint_root=Path(str(self.cfg.trainer.ckpt_path)),
+                                run_id=str(budget["run_id"]),
+                                execution_commit=str(self.cfg.task86.execution_commit),
+                                rank=int(state["rank"]),
+                                update=task39_update,
+                            )
                     if budget is not None and budget.get("schema") == "task160_c_training_budget_v1":
                         task160_update = int((train_data.metadata or {}).get("global_step", -1))
                         maximum = int(budget["expected_updates"])
@@ -3287,6 +3340,83 @@ def build_experiment_classes():
                     state = getattr(self, "_task159_p2_optimizer_guard_state", None)
                     guard = getattr(self, "_task159_p2_optimizer_guard", None)
                     train_status = (output.metadata or {}).get("train_status", {})
+                    if budget.get("schema") == "task39_ac_training_budget_v1":
+                        from terminal_rlsd.task39_training import (
+                            validate_task39_post_update_signal,
+                            validate_task39_update_progress,
+                        )
+
+                        if state is None or guard is None:
+                            raise RuntimeError("Task39 optimizer-step guard was not installed on the production worker")
+                        arm = str(self.cfg.get("task39", {}).get("arm"))
+                        update = int(train_data.metadata.get("global_step", -1))
+                        progress = validate_task39_update_progress(
+                            arm=arm,
+                            global_step=update,
+                            max_updates=int(budget["expected_updates"]),
+                            completed_optimizer_steps=int(guard.completed),
+                            attempted_optimizer_steps=int(guard.attempts),
+                            training_microbatches=int(state["training_microbatches"]),
+                            teacher_scored_training_microbatches=int(
+                                state["teacher_scored_training_microbatches"]
+                            ),
+                            teacher_no_grad_forwards=int(state["teacher_no_grad_forwards"]),
+                            teacher_real_forward_calls=int(state["teacher_real_forward_calls"]),
+                            teacher_dummy_forward_calls=int(state["teacher_dummy_forward_calls"]),
+                            microbatches_per_update=int(
+                                budget["expected_gradient_accumulation_steps_per_update"]
+                            ),
+                        )
+                        common_signal = validate_task39_post_update_signal(arm, train_status)
+                        rlsd_signal = None
+                        if arm == "C":
+                            from terminal_rlsd.task159_smoke import validate_rlsd_update_signal
+
+                            rlsd_signal = validate_rlsd_update_signal(train_status)
+                        update_receipt = {
+                            "schema": "task39_ac_update_gate_v1",
+                            "run_id": str(budget["run_id"]),
+                            "execution_commit": str(self.cfg.task86.execution_commit),
+                            "arm": arm,
+                            "rank": int(state["rank"]),
+                            "global_step": update,
+                            "status": "UPDATE_SIGNAL_PASS",
+                            "optimizer_step_attempts": int(guard.attempts),
+                            "optimizer_steps_completed": int(guard.completed),
+                            "progress": progress,
+                            "actor_signal": common_signal,
+                            "rlsd_activation_metrics": rlsd_signal,
+                            "gate_receipt_fsynced": True,
+                        }
+                        _write_durable_json_exclusive(
+                            state["event_root"] / f"rank_{state['rank']:02d}_update_{update:02d}_gate.json",
+                            update_receipt,
+                        )
+                        if update == int(budget["expected_updates"]):
+                            _write_durable_json_exclusive(
+                                state["event_root"] / f"rank_{state['rank']:02d}_summary.json",
+                                {
+                                    "schema": "task39_ac_optimizer_rank_summary_v1",
+                                    "run_id": str(budget["run_id"]),
+                                    "execution_commit": str(self.cfg.task86.execution_commit),
+                                    "arm": arm,
+                                    "rank": int(state["rank"]),
+                                    "expected_updates": int(budget["expected_updates"]),
+                                    "attempts": int(guard.attempts),
+                                    "completed": int(guard.completed),
+                                    "training_microbatches": int(state["training_microbatches"]),
+                                    "teacher_scored_training_microbatches": int(
+                                        state["teacher_scored_training_microbatches"]
+                                    ),
+                                    "teacher_no_grad_forwards": int(state["teacher_no_grad_forwards"]),
+                                    "teacher_real_forward_calls": int(state["teacher_real_forward_calls"]),
+                                    "teacher_dummy_forward_calls": int(state["teacher_dummy_forward_calls"]),
+                                    "last_actor_signal": common_signal,
+                                    "last_rlsd_signal": rlsd_signal,
+                                    "all_update_gate_receipts": int(budget["expected_updates"]),
+                                },
+                            )
+                        return output
                     if budget.get("schema") == "task160_c_training_budget_v1":
                         from terminal_rlsd.task159_smoke import validate_rlsd_update_signal
                         from terminal_rlsd.task160_training import validate_task160_update_progress
@@ -3614,7 +3744,7 @@ def _bind_ray_init_to_task86(ray_module, worker_env: Mapping[str, str]) -> None:
 def _install_task86_rebuilt_model_template_override(
     task86_cfg: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """Validate the RAM-rebuilt artifact by small metadata, then scope template fix."""
+    """Validate a frozen Task117/R0 artifact, then scope the Qwen3 template fix."""
     from terminal_rlsd.task86_wiring import sha256_file
     from terminal_rlsd.task160_training import (
         TASK117_REBUILD_FILE_COUNT,
@@ -3624,10 +3754,31 @@ def _install_task86_rebuilt_model_template_override(
         TASK117_MODEL_CONFIG_SHA256,
     )
 
-    root = Path(task86_cfg["model_path"]).resolve(strict=True)
-    if root != Path(TASK117_REBUILD_MODEL_PATH) or root.is_symlink():
-        raise RuntimeError("rebuilt Task117 model path is not the dedicated RAM artifact")
     identity = task86_cfg["model_identity"]
+    is_task39_r0 = identity.get("identity_schema") == "task39_preserved_r0_manifest_v1"
+    expected_root = (
+        Path("/mnt/data/ywj/task36_r0_preservation_20261026/model")
+        if is_task39_r0
+        else Path(TASK117_REBUILD_MODEL_PATH)
+    )
+    root = Path(task86_cfg["model_path"]).resolve(strict=True)
+    if root != expected_root or root.is_symlink():
+        raise RuntimeError("Task117/R0 model path differs from its frozen non-symlink artifact")
+    if not is_task39_r0 and identity.get("identity_schema") != "task117_cpu_rebuild_metadata_v1":
+        raise RuntimeError("Task117/R0 model identity schema is not a supported frozen format")
+    if is_task39_r0:
+        from terminal_rlsd.task86_wiring import task117_model_tree_identity
+        from terminal_rlsd.task39_training import (
+            TASK39_R0_BYTES,
+            TASK39_R0_FILE_COUNT,
+            TASK39_R0_TREE_SHA256,
+        )
+
+        observed = task117_model_tree_identity(root)
+        if observed != (TASK39_R0_FILE_COUNT, TASK39_R0_BYTES, TASK39_R0_TREE_SHA256):
+            raise RuntimeError("Task39 R0 full model-tree identity differs from the preserved manifest")
+        if identity.get("tree_sha256") != observed[2]:
+            raise RuntimeError("Task39 config R0 tree identity differs from the observed model")
     config_path = root / "config.json"
     index_path = root / "model.safetensors.index.json"
     if sha256_file(config_path) != TASK117_MODEL_CONFIG_SHA256:
@@ -3666,7 +3817,7 @@ def _install_task86_rebuilt_model_template_override(
     observed_bytes = sum(path.stat().st_size for path in files)
     if len(files) != TASK117_REBUILD_FILE_COUNT or observed_bytes != TASK117_REBUILD_TOTAL_BYTES:
         raise RuntimeError("rebuilt model file inventory differs from the loaded artifact")
-    if identity.get("tree_sha256") is not None:
+    if not is_task39_r0 and identity.get("tree_sha256") is not None:
         raise RuntimeError("rebuilt RAM artifact must not claim a recomputed tree hash")
 
     module_path = Path(task86_cfg["template_override_path"]).resolve(strict=True)
@@ -3715,7 +3866,11 @@ def _install_task86_rebuilt_model_template_override(
     return {
         "status": "TASK86_REBUILT_QWEN3_TEMPLATE_READY",
         "model_path": str(root),
-        "identity_mode": "small_config_index_and_file_metadata; no weight-tree hashing",
+        "identity_mode": (
+            "task36_preserved_r0_full_tree_sha256"
+            if is_task39_r0
+            else "small_config_index_and_file_metadata; no weight-tree hashing"
+        ),
         "file_count": len(files),
         "bytes": observed_bytes,
         "weight_shards": shard_sizes,
@@ -3867,7 +4022,31 @@ def _validate_task160_resolved_config(cfg, *, omega_conf) -> dict[str, Any] | No
         return None
     task86_plain = omega_conf.to_container(task86_cfg, resolve=True)
     budget = task86_plain.get("training_budget")
-    if not isinstance(budget, Mapping) or budget.get("schema") != "task160_c_training_budget_v1":
+    if not isinstance(budget, Mapping):
+        return None
+    if budget.get("schema") == "task39_ac_training_budget_v1":
+        from terminal_rlsd.task39_training import (
+            TASK39_RUN_IDS,
+            _sha256_file,
+            validate_task39_training_contract,
+        )
+
+        run_id = budget.get("run_id")
+        if run_id not in TASK39_RUN_IDS.values():
+            raise ValueError("bounded Task86 config has an unknown Task39 run identity")
+        parquet_path = Path(str(task86_plain["training_parquet"])).resolve(strict=True)
+        expected_parquet_sha = str(task86_plain.get("training_parquet_sha256", ""))
+        observed_parquet_sha = _sha256_file(parquet_path)
+        if observed_parquet_sha != expected_parquet_sha:
+            raise ValueError("Task39 derived training Parquet SHA256 differs from the frozen config")
+
+        import pyarrow.parquet as pq
+
+        rows = pq.read_table(str(parquet_path), columns=["extra_info"]).to_pylist()
+        return validate_task39_training_contract(
+            omega_conf.to_container(cfg, resolve=True), rows, expected_run_id=str(run_id)
+        )
+    if budget.get("schema") != "task160_c_training_budget_v1":
         return None
     from terminal_rlsd.task160_training import (
         is_supported_task160_c_training_run_id,
@@ -3913,15 +4092,18 @@ def main() -> None:
     if args.startup_check and not args.resolved_config:
         raise ValueError("--startup-check requires --resolved-config")
     cfg = _load_cli_config(args, omega_conf=OmegaConf)
-    task160_contract = _validate_task160_resolved_config(cfg, omega_conf=OmegaConf)
+    bounded_contract = _validate_task160_resolved_config(cfg, omega_conf=OmegaConf)
     if args.startup_check:
         result = _trainer_startup_check(
             cfg,
             config_path=Path(args.resolved_config),
             omega_conf=OmegaConf,
         )
-        if task160_contract is not None:
-            result["task160_training_contract"] = task160_contract
+        if bounded_contract is not None:
+            if bounded_contract.get("schema") == "TASK39_MATCHED_AC_TRAINING_CONTRACT_CHECK_V1":
+                result["task39_training_contract"] = bounded_contract
+            else:
+                result["task160_training_contract"] = bounded_contract
         print("TASK159_TRAINER_STARTUP_CHECK=" + json.dumps(result, sort_keys=True), flush=True)
         return
 
