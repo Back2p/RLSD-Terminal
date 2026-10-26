@@ -1,0 +1,172 @@
+{
+  "schema": "TASK38_PRIMARY16_SIF_RECOVERY_INVENTORY_V1",
+  "status": "TASK38_EXTERNAL_SIF_HANDOFF_REQUIRED",
+  "checked_at_utc": "2026-10-26T07:53:10Z",
+  "frozen_manifest": {
+    "path": "docs/evidence/formal_v23/phase_a/blind_primary_16.json",
+    "sha256": "46055d031490ecc727f39bdef630c549f8cc5f70141ab8bae85a9d610df5987b",
+    "row_count": 16,
+    "expected_total_bytes": 1478393856
+  },
+  "historical_build_index": {
+    "path": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/evidence/builds.jsonl",
+    "total_rows": 86,
+    "primary_identity_tuple_matches": 16,
+    "matched_fields": ["task_id", "sif_bytes", "sif_sha256"],
+    "all_matched_rows_status": "BUILD_PASS",
+    "current_output_directory": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif",
+    "current_output_directory_status": "MISSING"
+  },
+  "frozen_link_root": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif",
+  "frozen_links_verified_by_readlink": 16,
+  "link_target_root": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif",
+  "link_target_root_status": "MISSING",
+  "sif_bytes_read_in_task38": 0,
+  "sif_files_copied_in_task38": 0,
+  "items": [
+    {
+      "task_id": "task_000000_b4502202",
+      "bytes": 52211712,
+      "sha256": "3e583c1f12ebd020ba25154dde545a01d10e912a9ef592656b419d5ce2ec199b",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b4502202.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_b4502202.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_f592bd63",
+      "bytes": 49569792,
+      "sha256": "dfda1ec917a8f3af8eaee39f741eee46de14629ab8becc1ad28790a7273fc049",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_f592bd63.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_f592bd63.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_77c55706",
+      "bytes": 49569792,
+      "sha256": "8551e41d4ba8f9d5787516c41424ab6d8ecd2b3bf676176470124a6665f33668",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_77c55706.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_77c55706.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_edfab650",
+      "bytes": 49573888,
+      "sha256": "e91ecc7d37e4b3d0011f062a32e72b6ecd038acfda8a0cf018d2f5b6cbf24494",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_edfab650.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_edfab650.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_bd9b4fcf",
+      "bytes": 156037120,
+      "sha256": "3ed297b7bf4fd0b6c0b750eae2873efae527aecf56011c315bb3aaf187684d53",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_bd9b4fcf.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_bd9b4fcf.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_164fd07b",
+      "bytes": 49569792,
+      "sha256": "907daa62fc32ea438db4b4d4efdff0fdaa870399134aa55a777832dd9497706e",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_164fd07b.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_164fd07b.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_8113449f",
+      "bytes": 211365888,
+      "sha256": "7ae560f0d1e7b5e1e6359831172f5639ca546319f25467b1b4f868830fc89237",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8113449f.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_8113449f.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_c9374b3c",
+      "bytes": 104894464,
+      "sha256": "1b76f8a3a023634725970f95ea98e8542dc79dfb9fb0807e544b3b3f0ee7d14b",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_c9374b3c.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_c9374b3c.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_9435cb15",
+      "bytes": 49569792,
+      "sha256": "5ee127fd34d3dd410f7f7085f7d2b6ebca4c4077fa2f634ab95df96cb514acef",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_9435cb15.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_9435cb15.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_8b2995db",
+      "bytes": 159027200,
+      "sha256": "eba294b90664d12f91ee2853e39badef561ee024101746c2bc48247d93633694",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8b2995db.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_8b2995db.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_b6d23170",
+      "bytes": 104898560,
+      "sha256": "75d2d451d6cab07c7670fef0a332466d75f169b295fc7398dc55000be81749cf",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b6d23170.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_b6d23170.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_7c1151c2",
+      "bytes": 49573888,
+      "sha256": "2d99e896e7c6ddd59ee30f9aaff419da98eb6ed3a67e602c6dababd7c6744269",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_7c1151c2.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_7c1151c2.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_8c253e57",
+      "bytes": 109629440,
+      "sha256": "2b5ce6a1492b07000e0046aa0d7d2628e94a61bee6d5f92717cf0fc6273c15c3",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_8c253e57.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_8c253e57.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_11d81a33",
+      "bytes": 111521792,
+      "sha256": "f96a795499009ba613bb8fb254b406f9ab8954f13a57b18bd052ddc6bd0f44f2",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_11d81a33.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_11d81a33.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_b505a6c1",
+      "bytes": 66478080,
+      "sha256": "c45b36fabcc827e5ed509ee8273b088ac87fca0b5734ef9919923fdb1bf7bc54",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_b505a6c1.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_b505a6c1.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    },
+    {
+      "task_id": "task_000000_2cc4e981",
+      "bytes": 104902656,
+      "sha256": "dd16e97807706fb905d6beb8efd0e8c9cfbe6144849f0fc19d75446006d2ea1e",
+      "frozen_path": "/mnt/data/ywj/formal_v23_shared_runtime_repair_20260921/replay86/sif/task_000000_2cc4e981.sif",
+      "link_target": "/mnt/data/ywj/formal_v23_clean_pool_qualification_20260921/sif/task_000000_2cc4e981.sif",
+      "historical_build_status": "BUILD_PASS",
+      "current_status": "TARGET_DIRECTORY_MISSING"
+    }
+  ]
+}
