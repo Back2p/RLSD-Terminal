@@ -1,0 +1,22 @@
+{
+  "schema": "TASK41_DF_BYTES_BEFORE_AFTER_V1",
+  "before": {
+    "utc": "2026-10-26T15:15:36Z",
+    "mount": "/mnt/data",
+    "source": "/dev/mapper/data--vg-data--lv",
+    "total_bytes": 3927413760000,
+    "used_bytes": 3326419132416,
+    "available_bytes": 401416433664
+  },
+  "after": null,
+  "expected_allocated_bytes": 196583612416,
+  "actual_df_delta_bytes": null,
+  "task39_gate": {
+    "projected_output_bytes": 279283850464,
+    "reserve_bytes": 206158430208,
+    "required_free_bytes": 485442280672,
+    "predelete_deficit_bytes": 84025847008,
+    "postdelete": "PENDING"
+  }
+}
+
