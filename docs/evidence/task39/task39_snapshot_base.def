@@ -1,0 +1,15 @@
+Bootstrap: localimage
+From: /mnt/data/ywj/rlsd_terminal_baseimage_retry/images/ubuntu_22.04.sif
+
+%files
+    /mnt/data/ywj/task39_rebuilt_environment_20261026/inputs/pip-constraints.txt /etc/task39/pip-constraints.txt
+
+%post
+    set -eu
+    cat > /etc/apt/sources.list <<'EOF'
+deb https://snapshot.ubuntu.com/ubuntu/20261026T000000Z/ jammy main restricted universe multiverse
+deb https://snapshot.ubuntu.com/ubuntu/20261026T000000Z/ jammy-updates main restricted universe multiverse
+deb https://snapshot.ubuntu.com/ubuntu/20261026T000000Z/ jammy-security main restricted universe multiverse
+deb https://snapshot.ubuntu.com/ubuntu/20261026T000000Z/ jammy-backports main restricted universe multiverse
+EOF
+    printf '%s\n' 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99task39-snapshot

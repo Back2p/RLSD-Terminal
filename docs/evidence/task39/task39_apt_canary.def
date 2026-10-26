@@ -1,0 +1,12 @@
+Bootstrap: localimage
+From: /mnt/data/ywj/task39_rebuilt_environment_20261026/base/ubuntu_22.04_task39.sif
+
+%post
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates
+    test -x /usr/bin/openssl
+
+%test
+    test -x /usr/bin/openssl
