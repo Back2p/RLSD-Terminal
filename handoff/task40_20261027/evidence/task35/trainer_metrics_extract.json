@@ -1,0 +1,81 @@
+{
+  "committed_updates": {
+    "1": {
+      "metrics": {
+        "policy/policy_update_steps": 1.0,
+        "policy/raw_grad_norm": 0.13,
+        "policy/terminal_rlsd/action_token_ratio": 0.5261,
+        "policy/terminal_rlsd/clip_high_ratio": 0.0123,
+        "policy/terminal_rlsd/clip_low_ratio": 0.0154,
+        "policy/terminal_rlsd/delta_abs_mean": 0.1601,
+        "policy/terminal_rlsd/delta_mean": -0.112,
+        "policy/terminal_rlsd/delta_nonzero_ratio": 0.6095,
+        "policy/terminal_rlsd/effective_advantage_changed_ratio": 0.1503,
+        "policy/terminal_rlsd/effective_weight_changed_ratio": 0.1503,
+        "policy/terminal_rlsd/reweighted_adv_abs_mean": 0.1622,
+        "policy/terminal_rlsd/reweighted_adv_mean": 0.0082,
+        "policy/terminal_rlsd/teacher_forward_time": 14.3454,
+        "policy/terminal_rlsd/weight_mean": 51372879872.872,
+        "turn_credit/action_token_count": 142221,
+        "turn_credit/changed_action_token_fraction": 0.2603,
+        "turn_credit/critic_fallback_count": 0
+      },
+      "source_physical_line": 978
+    },
+    "2": {
+      "metrics": {
+        "policy/policy_update_steps": 1.0,
+        "policy/raw_grad_norm": 0.329,
+        "policy/terminal_rlsd/action_token_ratio": 0.6367,
+        "policy/terminal_rlsd/clip_high_ratio": 0.0367,
+        "policy/terminal_rlsd/clip_low_ratio": 0.0247,
+        "policy/terminal_rlsd/delta_abs_mean": 0.1618,
+        "policy/terminal_rlsd/delta_mean": -0.1126,
+        "policy/terminal_rlsd/delta_nonzero_ratio": 0.6117,
+        "policy/terminal_rlsd/effective_advantage_changed_ratio": 0.3249,
+        "policy/terminal_rlsd/effective_weight_changed_ratio": 0.3249,
+        "policy/terminal_rlsd/reweighted_adv_abs_mean": 0.4002,
+        "policy/terminal_rlsd/reweighted_adv_mean": -0.052,
+        "policy/terminal_rlsd/teacher_forward_time": 15.2571,
+        "policy/terminal_rlsd/weight_mean": 30070.4143,
+        "turn_credit/action_token_count": 141764,
+        "turn_credit/changed_action_token_fraction": 0.2997,
+        "turn_credit/critic_fallback_count": 0
+      },
+      "source_physical_line": 1844
+    },
+    "3": {
+      "metrics": {
+        "policy/policy_update_steps": 1.0,
+        "policy/raw_grad_norm": 0.3561,
+        "policy/terminal_rlsd/action_token_ratio": 0.5738,
+        "policy/terminal_rlsd/clip_high_ratio": 0.0483,
+        "policy/terminal_rlsd/clip_low_ratio": 0.0351,
+        "policy/terminal_rlsd/delta_abs_mean": 0.1515,
+        "policy/terminal_rlsd/delta_mean": -0.1057,
+        "policy/terminal_rlsd/delta_nonzero_ratio": 0.5856,
+        "policy/terminal_rlsd/effective_advantage_changed_ratio": 0.432,
+        "policy/terminal_rlsd/effective_weight_changed_ratio": 0.432,
+        "policy/terminal_rlsd/reweighted_adv_abs_mean": 0.5895,
+        "policy/terminal_rlsd/reweighted_adv_mean": -0.0654,
+        "policy/terminal_rlsd/teacher_forward_time": 15.4546,
+        "policy/terminal_rlsd/weight_mean": 270038756768.3251,
+        "turn_credit/action_token_count": 146100,
+        "turn_credit/changed_action_token_fraction": 0.8242,
+        "turn_credit/critic_fallback_count": 0
+      },
+      "source_physical_line": 2783
+    }
+  },
+  "note": "weight_mean is the raw pre-clamp exp(sign(A)*delta) diagnostic; it is not the clipped/interpolated effective weight.",
+  "physical_line_numbering": "split on LF; 1-based",
+  "schema": "task35_trainer_log_metric_extract_v1",
+  "source_path": "/tmp/task35-evidence.2GfQPu/TASK117_V12_TRAINING.log",
+  "source_sha256": "311d387faa2e571d16011a6d457b88f8d29264e38a3696f43d3339399311e29e",
+  "zero_reward_batch_log_entries": [
+    {
+      "excerpt": "\u001b[36m(run pid=957538)\u001b[0m 2026-10-25 11:26:27.213 | INFO     | skyrl_train.trainer:compute_advantages_and_returns:817 - avg_raw_rewards: 0.0, avg_response_length: 9399.625",
+      "source_physical_line": 3636
+    }
+  ]
+}

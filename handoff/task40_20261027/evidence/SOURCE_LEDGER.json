@@ -1,0 +1,163 @@
+[
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/C3_CREDIT_SIGNAL_AUDIT.md",
+    "snapshot": "evidence/task35/C3_CREDIT_SIGNAL_AUDIT.md",
+    "sha256": "b222defb32784cce869b5823c74525065cc2dd1dca1d078cf4baacb860116db2"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/C3_CRITIC_SEMANTIC_CASES.md",
+    "snapshot": "evidence/task35/C3_CRITIC_SEMANTIC_CASES.md",
+    "sha256": "b4703d47c19312d022eb52122ca2203f5db579092e5eeab138c814e7600ad9c1"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/EVIDENCE_INDEX.md",
+    "snapshot": "evidence/task35/EVIDENCE_INDEX.md",
+    "sha256": "28ef5d55c0c69b583ff19c006984c1f8c05e92a3e7f4e8523c3b72ae3453a477"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/NEXT_EXPERIMENT_DECISION.md",
+    "snapshot": "evidence/task35/NEXT_EXPERIMENT_DECISION.md",
+    "sha256": "52cb35fe1de5029e0055d44cc7c520d93654dd32f149be74a756c2e2f10ebfc3"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/derived/C3_UPDATE_GROUP_METRICS.csv",
+    "snapshot": "evidence/task35/C3_UPDATE_GROUP_METRICS.csv",
+    "sha256": "48aab49efb552e8e9ac85e9aa5eff076333ee70e3f25bbcdba580dff201cd7a5"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/derived/C3_ANALYSIS_SUMMARY.json",
+    "snapshot": "evidence/task35/C3_ANALYSIS_SUMMARY.json",
+    "sha256": "e4b774b5bcc2d6aa23294d191a0bb56e633a52c9b7218576e2419b1f38d66fdb"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/derived/trainer_metrics_extract.json",
+    "snapshot": "evidence/task35/trainer_metrics_extract.json",
+    "sha256": "5ea03240dd2919c3290338144f862af5896c3d13887ea16ec0c123c6d1088c82"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/scripts/analyze_task35.py",
+    "snapshot": "evidence/task35/analyze_task35.py",
+    "sha256": "fa4c2b0fa6a65aa9a9a5a0bea91251a91b3c6787c9ff1877bc08eb98778caf77"
+  },
+  {
+    "task": "task102",
+    "commit": "65b33de67336c3e21f1975cc3f12689558966fb8",
+    "path": "handoff/task102/TASK102_CAPABILITY_GAP_REPORT.md",
+    "snapshot": "evidence/task102/TASK102_CAPABILITY_GAP_REPORT.md",
+    "sha256": "249180fa36eccd98a0dda43c3dfa4c1583163ea6cd781277de96bdb02aae8379"
+  },
+  {
+    "task": "task102",
+    "commit": "65b33de67336c3e21f1975cc3f12689558966fb8",
+    "path": "handoff/task102/TASK102_TASK_CASEBOOK.md",
+    "snapshot": "evidence/task102/TASK102_TASK_CASEBOOK.md",
+    "sha256": "e7d8075b7e1d25cbdec4f0db3d88d8f3c8d83e5b812604b3877e0f0d2f96b3dd"
+  },
+  {
+    "task": "task102",
+    "commit": "65b33de67336c3e21f1975cc3f12689558966fb8",
+    "path": "handoff/task102/TASK102_EVIDENCE_INDEX.md",
+    "snapshot": "evidence/task102/TASK102_EVIDENCE_INDEX.md",
+    "sha256": "c481c1b1f200fa80d2c09e809739897d59213c7e635318c2fc29aa54c8075a84"
+  },
+  {
+    "task": "task102",
+    "commit": "65b33de67336c3e21f1975cc3f12689558966fb8",
+    "path": "handoff/task102/TASK102_FAILURE_MECHANISM_ANALYSIS.md",
+    "snapshot": "evidence/task102/TASK102_FAILURE_MECHANISM_ANALYSIS.md",
+    "sha256": "1b7e547d7cb5bb1ef37398f1779c26f0bf05f3ce1260bd63b2a2cd6e706132c7"
+  },
+  {
+    "task": "task102",
+    "commit": "65b33de67336c3e21f1975cc3f12689558966fb8",
+    "path": "handoff/task102/TASK102_FAILURE_TAXONOMY_104.csv",
+    "snapshot": "evidence/task102/TASK102_FAILURE_TAXONOMY_104.csv",
+    "sha256": "2c28667440e32010b5f52331a14b098efe30248414ac4b91ff54ecb5e90f2569"
+  },
+  {
+    "task": "task102",
+    "commit": "65b33de67336c3e21f1975cc3f12689558966fb8",
+    "path": "handoff/task102/TASK102_SLOT_MATRIX_40.csv",
+    "snapshot": "evidence/task102/TASK102_SLOT_MATRIX_40.csv",
+    "sha256": "bd820548b6b8a75c8fb08d574a51c47a5750cc0f4a522286daf3691231b25dc4"
+  },
+  {
+    "task": "task117",
+    "commit": "1a2b904a36a661d48fd84ded9a7ceeca78d80f1e",
+    "path": "docs/TASK117_V12_GPU_TRAINING_CLOSEOUT.md",
+    "snapshot": "evidence/task117/TASK117_V12_GPU_TRAINING_CLOSEOUT.md",
+    "sha256": "c1e27c01e92d149655cad916b203279067d205a93ab00ec8f22e7ac43989b0f5"
+  },
+  {
+    "task": "production",
+    "commit": "f694c604f30d70866f85400df57b33d5e3a2528e",
+    "path": "scripts/turn_credit_pilot_train.py",
+    "snapshot": "evidence/production/scripts/turn_credit_pilot_train.py",
+    "sha256": "e99c7998669a728fcc1e548da5256e75f8435df536cc2a8d097a1cefb9157d01"
+  },
+  {
+    "task": "production",
+    "commit": "f694c604f30d70866f85400df57b33d5e3a2528e",
+    "path": "src/terminal_rlsd/advantages.py",
+    "snapshot": "evidence/production/src/terminal_rlsd/advantages.py",
+    "sha256": "f2d209dfa2b90522215d738871aa81a4e36dfb213d82dd290b9efed6bbf6d3ca"
+  },
+  {
+    "task": "production",
+    "commit": "f694c604f30d70866f85400df57b33d5e3a2528e",
+    "path": "src/terminal_rlsd/task86_turnwise.py",
+    "snapshot": "evidence/production/src/terminal_rlsd/task86_turnwise.py",
+    "sha256": "9a138de43ea91ba9fbdcc43c875f792fc121648f67b88060de67d2bf67f9abb4"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/evidence/raw/v12_provenance.jsonl",
+    "snapshot": "evidence/task35/v12_provenance.jsonl",
+    "sha256": "077662140d525af8c2f8cdd59278168875e983a247d0ac02af0f4ef880a0d5c0"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/evidence/raw/v12_turn_credit_diagnostics.jsonl",
+    "snapshot": "evidence/task35/v12_turn_credit_diagnostics.jsonl",
+    "sha256": "f48b753e01260509335e984f01289fc77f02d9663dafa3f285a64a9a6a71957a"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/evidence/raw/TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V12.json",
+    "snapshot": "evidence/task35/TASK117_REBUILD_C_HIERARCHICAL_SEED17_RESOLVED_V12.json",
+    "sha256": "06121466acb433da61c5ca3678d4315401d6fb6d3959da7cb2deb9bf601b0a5b"
+  },
+  {
+    "task": "task35",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/evidence/raw/TASK117_REBUILD_C_V12_CONFIG_MANIFEST.json",
+    "snapshot": "evidence/task35/TASK117_REBUILD_C_V12_CONFIG_MANIFEST.json",
+    "sha256": "cc7dc45f1d4dc6577f4e5c958766fd05d9d549ec2534023f97ccf2bd42824d10"
+  },
+  {
+    "task": "production_gate",
+    "commit": "f694c604f30d70866f85400df57b33d5e3a2528e",
+    "path": "src/terminal_rlsd/task159_smoke.py",
+    "snapshot": "evidence/production/src/terminal_rlsd/task159_smoke.py",
+    "sha256": "b107751f8ec467c536929bedc055620714e603ff173776ab7dc4a6ccad3e7c57"
+  }
+]
