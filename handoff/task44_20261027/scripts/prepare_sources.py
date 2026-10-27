@@ -67,6 +67,7 @@ for sid, ref, path in [
     ("C04", "5d82efd4facdb741decd6a0abcdd66da8d638985", "handoff/task90/phase_b/TASK90_FIXED_DEV_COMPARE.md"),
     ("C05", "b875e8469cc9336f7345d41df68f3ebb7873dce2", "handoff/task98prod/TASK98_PROD_FINAL_CLOSEOUT.md"),
     ("C06", "a451f2f2b6d61deb544e0c3824470ceb0c567c66", "handoff/task87/TASK87_DATA_SUPPLY_AUDIT.md"),
+    ("C07", "aa32b68cdcd4d00b8487ff473513ab58603d6ba9", "handoff/task97/TASK97_DATA_AND_RUNTIME_GATE.md"),
     ("P01", "69248480c515e71373aebf2ede214ce194b76c18", "handoff/weekly_20261020/WEEKLY_REPORT_3MIN.pptx"),
     ("P02", "69248480c515e71373aebf2ede214ce194b76c18", "handoff/weekly_20261020/WEEKLY_PPT_QA.md"),
     ("P03", "69248480c515e71373aebf2ede214ce194b76c18", "handoff/weekly_20261020/slide_previews/slide-1.png"),
@@ -92,4 +93,17 @@ for sid, name in [("H05","index.html"),("H06","template.html"),("H07","preview.p
     ledger[-1]["archive"] = str(replacement.relative_to(HERE))
 
 (HERE / "evidence/SOURCE_LEDGER.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2)+"\n")
+index=["# 固定来源与证据边界", "",
+    "本轮复算只读取包内既有Git/本地汇报，不访问原服务器。S/H沿用对齐来源ID；F为Formal/pilot，N为旧N20，X为历史补充，P为原PPT，B为已接受基线，M为待核验备忘录，C为原closeout/门禁。",
+    "", "Task39仅在B01/B02使用已接受的非隔离汇总；不纳入其运行/heldout/SIF/答案资产。原始reward、优势代理和报告汇总分层登记。",
+    "", "| ID | 包内来源 | 固定Git来源 | SHA256 |", "|---|---|---|---|"]
+for e in ledger:
+    u=e.get("upstream_source_url") or e["source_url"]
+    label=e.get("upstream_source_commit") or e["source_commit"]
+    index.append(f"| {e['id']} | [{pathlib.Path(e['archive']).name}]({e['archive']}) | [{label}]({u}) | `{e['sha256']}` |")
+index += ["", "H05–H07为真实本地HTML/模板/预览，经301d49c已接受manifest核验后完整归档；不是私人会话附件或十五页PPTX。",
+    "", "Formal v1 F01的字段来自F03：16行masked优势分成四组，每行L1≤1e-7视为零；322/800称零优势组代理。本轮不读取旧pickle，不将其与v12直接reward普查合并。",
+    "", "新增原论文核查见[evidence/PRIMARY_LITERATURE_REVIEW.json](evidence/PRIMARY_LITERATURE_REVIEW.json)，任务恢复及范围见[evidence/TASK_REQUEST_SNAPSHOT.json](evidence/TASK_REQUEST_SNAPSHOT.json)。",
+    "", "主要缺口：DEV成功行部分逐轨迹字段未保留；U4完整反馈/终态/Verifier receipt缺失；旧v12启动R0字节身份未证。文件一致性不证明根因唯一、评分语义正确或能力泛化。"]
+(HERE/"EVIDENCE_INDEX.md").write_text("\n".join(index)+"\n")
 print(json.dumps(dict(source_files=len(ledger), bytes=sum(x["bytes"] for x in ledger)), ensure_ascii=False))

@@ -74,6 +74,8 @@ def make_matrix():
     if not (six.keys() == weekly.keys() == sft.keys()) or len(six) != 40:
         raise ValueError("historical DEV40 keysets differ")
     failures = {(r["model"],key(r)):r for r in table("X01")}
+    contracts={r["task_id"]:r for r in table("S07")}
+    families={r["task_short_id"]:r["task_family"] for r in table("X03") if r["task_short_id"]!="TOTAL"}
     six_columns = {"M0":"M0_reward", "M2":"M2_reward", "M3":"M3_reward",
                    "Qwen3-8B":"Qwen3-8B_reward", "DeepSeek-Flash":"DeepSeek-Flash_reward",
                    "DeepSeek-V4-Pro":"DeepSeek-V4-Pro_reward"}
@@ -90,7 +92,11 @@ def make_matrix():
         for k in sft:
             row = dict(cohort=DEV, model=model, training_seed=17 if model not in
                        {"Qwen3-8B","DeepSeek-Flash","DeepSeek-V4-Pro"} else "NOT_APPLICABLE",
-                task_id=k[0], task_family=six[k]["task_prompt_type"], eval_seed=k[1], eval_slot=k[2],
+                task_id=k[0], task_family=families[k[0].split("_")[-1]],task_prompt_type=six[k]["task_prompt_type"],
+                category_schema="TASK102_SUPPLIED_FAMILY_AND_PROMPT_TYPE",eval_seed=k[1], eval_slot=k[2],
+                reference_sif_sha256=contracts[k[0]]["frozen_sif_sha256"],
+                reference_student_prompt_sha256=contracts[k[0]]["student_prompt_sha256"],
+                identity_evidence="CANONICAL_CSV_KEYS;TASK_CONTRACT_NOT_EACH_RUN_BYTE_ATTESTATION",
                 reward=NR, turn_count=NR, generation_requests=NR, parser_events=NR,
                 runtime_events=NR, timeout_events=NR, termination_cause=NR,
                 source_ids="", source_record="", label_evidence="ROW_LABEL",
@@ -107,7 +113,10 @@ def make_matrix():
                            source_ids=row["source_ids"]+";S03", source_record=f"task/seed/slot={k}")
             if model == "Expanded-SFT":
                 row.update(reward=binary(sft[k]["candidate_reward"]),source_ids="S31;S30",
-                           source_record=f"task/seed/slot={k}",label_evidence="POSTHOC_ACCEPTED_ROW")
+                           source_record=f"task/seed/slot={k}",label_evidence="POSTHOC_ACCEPTED_ROW",
+                           identity_evidence="POSTHOC_KEY_AND_ORDER_VALIDATION_S30")
+            if model == "Task88":
+                row["identity_evidence"]="COMPLETION_ORDER_MAPPED_TO_MANIFEST_SEEDS;S03;C01"
             if model == "Step3-R4":
                 row.update(reward=step_counts[k[0]]//4,source_ids="S08", source_record=k[0],
                     label_evidence="DERIVED_FROM_TASK_0_OF_4_OR_4_OF_4",termination_cause="environment_done")
@@ -120,12 +129,23 @@ def make_matrix():
                     termination_cause=f["termination_cause"],source_ids=row["source_ids"]+";X01",
                     source_record=row["source_record"]+f";trajectory_line={f['trajectory_line']}")
             row["source_ids"] = row["source_ids"].strip(";")
+            row["source_ids"] += ";S07;X03"
             row["missing_fields"] = ";".join(c for c in ["turn_count","generation_requests","parser_events",
                 "runtime_events","timeout_events"] if row[c] == NR)
             output.append(row)
-    for i,r in enumerate(obj("N02")["records"],1):
-        output.append(dict(cohort=N20,model="N20-"+r["condition"],training_seed=17,
-            task_id=r["task_id"],task_family=r["primary_family"],eval_seed=int(r["eval_seed"]),
+    n20_records=obj("N02")["records"]
+    identities={}
+    for r in n20_records:
+        identity=tuple(r[f] for f in ["sif_sha256","source_tree_sha256","student_prompt_sha256"])
+        if key(r) in identities and identities[key(r)]!=identity:
+            raise ValueError("N20 same slot key has conflicting task/environment identity")
+        identities[key(r)]=identity
+    for i,r in enumerate(n20_records,1):
+        output.append(dict(cohort=N20,model="N20-"+r["condition"],training_seed="NOT_APPLICABLE" if r["condition"]=="BASE" else 17,
+            task_id=r["task_id"],task_family=r["primary_family"],task_prompt_type=NR,category_schema="N20_PRIMARY_FAMILY",
+            reference_sif_sha256=r["sif_sha256"],reference_student_prompt_sha256=r["student_prompt_sha256"],
+            identity_evidence="RECORDED_KEYS_AND_TASK_HASHES_N02;NOT_FRESH_RUNTIME_CHECK",
+            eval_seed=int(r["eval_seed"]),
             eval_slot=int(r["eval_slot"]),reward=binary(r["reward"]),turn_count=r["turn_count"],
             generation_requests=r["target_model_generation_requests"],parser_events=r["parser_failure_count"],
             runtime_events=r["runtime_failure_count"],timeout_events=r["timeout_count"],
@@ -324,6 +344,13 @@ def make_catalog(blocks,formal_runs):
             optimizer_steps="5 PER RUN;2 RUNS",terminal_rlsd_enabled=method=="Hierarchical",
             evaluation_task_clusters=6,evaluation_slots=48,evaluation_successes=successes,evaluation_percent=100*successes/48,
             blindness="IDENTITY_RESERVED_PRE_PILOT",source_ids="S23;S24",comparability="WITHIN_PILOT_SMALL_EFFECT;NOT_DEV40"))
+        for seed,success in zip([17,41],{"GRPO":[9,9],"Hindsight":[9,12],"Hierarchical":[10,13]}[method]):
+            catalog.append(dict(common,experiment_id=f"Task16-{method}-seed{seed}",cohort="TASK16_PILOT",
+                model_or_arm=method,status="COMPLETE",metric_scope="EVALUATION",initialization="Frozen Task16 checkpoint",
+                training_seed=seed,additional_grpo_updates=5,optimizer_steps=5,terminal_rlsd_enabled=method=="Hierarchical",
+                evaluation_task_clusters=6,evaluation_slots=24,evaluation_successes=success,evaluation_percent=100*success/24,
+                source_ids="S23",blindness="IDENTITY_RESERVED_PRE_PILOT",record_level="RUN",
+                comparability="WITHIN_PILOT;SAME_RESULTS_AS_POOLED_ROWS;DO_NOT_DOUBLE_COUNT"))
     for method in ["GRPO","NLL-turn","Hindsight-turn"]:
         catalog.append(dict(common,experiment_id="Task14-"+method,cohort="TASK14_TURN_PILOT",model_or_arm=method,status="COMPLETE",
             metric_scope="EVALUATION",initialization="Earlier frozen Qwen3-8B pilot",training_seed="13;29",
@@ -337,7 +364,7 @@ def make_catalog(blocks,formal_runs):
     for model,r0 in nindex.items():
         rows=blocks[N20,model]
         catalog.append(dict(common,experiment_id=model,cohort=N20,model_or_arm=model,status="COMPLETE",metric_scope="EVALUATION",
-            initialization="N20 pristine Qwen3-8B;not M0",training_seed=17,additional_grpo_updates=0 if model=="N20-BASE" else 5,
+            initialization="N20 pristine Qwen3-8B;not M0",training_seed=NA if model=="N20-BASE" else 17,additional_grpo_updates=0 if model=="N20-BASE" else 5,
             optimizer_steps=0 if model=="N20-BASE" else 5,train_rollouts=0 if model=="N20-BASE" else 80,
             evaluation_task_clusters=20,evaluation_slots=40,evaluation_successes=sum(r["reward"] for r in rows),
             evaluation_percent=100*sum(r["reward"] for r in rows)/40,repeatedly_observed=True,blindness="NO",
@@ -349,6 +376,10 @@ def make_catalog(blocks,formal_runs):
             status="NOT EVALUATED",metric_scope="NO_EVALUATION",initialization="M0",additional_sft_updates=sft_updates,
             additional_grpo_updates=0,merge_status=merge,claim_status="CONSUMED",source_ids="C05;C06;S01",
             comparability="NO_ENDPOINT;NOT_A_ZERO_SCORE"))
+    catalog.append(dict(common,experiment_id="Task97",cohort="ENGINEERING_CHAIN",model_or_arm="Expanded data/runtime preclaim gate",
+        status="BLOCKED",metric_scope="NO_EVALUATION",initialization="M0",additional_grpo_updates=0,additional_sft_updates=0,
+        optimizer_steps=0,claim_status="NOT_CREATED",source_ids="C07",train_data="48 trajectories;265 Action samples;26654 Action tokens",
+        comparability="DATA_GATE_PASS;RUNTIME_NO_GO;NO_SCORE"))
     for u in range(1,5):
         catalog.append(dict(common,experiment_id=f"v12-U{u}",cohort="V12_TRAIN",model_or_arm="C hierarchical",
             status="COMPLETE" if u<4 else "BLOCKED",metric_scope="TRAIN_ONLY",initialization="Rebuilt R0;startup bytes unproven",
@@ -362,7 +393,50 @@ def make_catalog(blocks,formal_runs):
             initialization_tree_sha256="56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
             additional_grpo_updates=3,optimizer_steps=3,train_rollouts=48,training_seed=17,source_ids="B01;B02",
             comparability="OUT_OF_SCOPE;NO_RUNTIME_OR_HELDOUT_READS;NO_SCORE"))
+    issue_map={"M0":1,"M2":1,"M3":1,"Task88":3,"Task89":4,"Task90":5,"Task96":12,
+               "Qwen3-8B":22,"DeepSeek-Flash":22,"DeepSeek-V4-Pro":22,"Task97":14}
+    source_index={r["id"]:r for r in ledger}
+    for row in catalog:
+        first=row["source_ids"].split(";")[0];src=source_index[first]
+        row["source_commit"]=src.get("upstream_source_commit") or src["source_commit"]
+        row["report_path"]=src.get("upstream_source_path") or src["source_path"]
+        row["report_url"]=src.get("upstream_source_url") or src["source_url"]
+        eid=row["experiment_id"]
+        issue=issue_map.get(eid)
+        if eid.startswith("Task98-"):issue=17
+        if eid.startswith("v12-"):issue=26
+        if eid.startswith("Task39-"):issue=39
+        row["issue_url"]=f"https://github.com/Back2p/RLSD-Terminal/issues/{issue}" if issue else U
+        if eid.startswith("Task39-"):row["status_as_of"]="ACCEPTED_BASELINE_301d49c;NOT_LIVE_REFRESH"
+        row.setdefault("record_level","ARM_POOLED_TWO_SEEDS" if str(row["training_seed"]) in {"17;41","13;29"} else
+                       "BATCH" if row["cohort"]=="V12_TRAIN" else "ATTEMPT" if eid.startswith("Task98-") else "RUN_OR_EVALUATED_ARTIFACT")
+        if eid in {"M0","M2","Task88","Expanded-SFT","Task97"} or eid.startswith("Task98-"):
+            row["initialization_tree_sha256"]="54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
+            row["init_identity_scope"]="M0_RECEIPT_VERIFIED_BY_C07;NOT_A_FRESH_EACH_RUN_STARTUP_ATTESTATION"
+            row["source_ids"] += ";C07"
+        row["status_scope"]="POSTHOC_EVALUATION_DATA_ONLY;ORIGINAL_CONTRACT_FAILED" if eid=="Expanded-SFT" else row["metric_scope"]
+        if row["status"]=="NOT EVALUATED":row["status"]="NOT_EVALUATED"
+        if eid in {"DeepSeek-Flash","DeepSeek-V4-Pro"}:
+            row["api_cost_upperbound_rmb_reported"] = 1.33 if eid=="DeepSeek-Flash" else 16.14
+            row["api_cost_scope"] = "HISTORICAL_LEDGER_UPPER_BOUND;NOT_ACTUAL_INVOICE"
+        if eid=="M0":row["evaluated_model_identity"]="TREE:54d03d8193142a59c7ca05cc15cf504d64bd64d52583ebb340871bb4675e43db"
+        if eid=="Task88":row["evaluated_model_identity"]="TREE:b71b53739fcd86e24e1543f76e69666798866274bcc90b5e0a4cdf68dc70811a"
+        if eid=="Task96":row["evaluated_model_identity"]="TREE:e67c7750b33d38fcf5b6084b4818fc55de77ba002f9ffc1bae38b75130b52b61"
     return catalog
+
+
+def pilot_tasks():
+    matches=re.findall(r"\| `([0-9a-f]{8})` \| ([0-9.]+)% \| ([0-9.]+)% \| ([0-9.]+)% \|",sources["S23"].read_text())
+    if len(matches)!=6: raise ValueError("Task16 task table changed")
+    result=[]
+    for tid,*percentages in matches:
+        for model,pct in zip(["GRPO","Hindsight","Hierarchical"],percentages):
+            count=float(pct)*8/100
+            if abs(count-round(count))>1e-6: raise ValueError("pilot task count not integral")
+            result.append(dict(cohort="TASK16_PILOT",model=model,task_short_id=tid,successes=round(count),trials=8,
+                training_seeds="17;41",eval_seeds="211;223;227;229",aggregation="TASK_OVER_TWO_TRAINING_SEEDS",
+                per_slot_labels="NOT_RECORDED_IN_AVAILABLE_REPORT",source_ids="S23"))
+    return result
 
 
 def main():
@@ -380,10 +454,21 @@ def main():
     write_table("FORMAL_V1_RUN_SUMMARY.csv",run_rows)
     write_table("FORMAL_V1_TASK_RESULTS.csv",formal_tasks)
     write_table("U4_HISTORICAL_TASK_REFERENCE.csv",history)
-    write_table("EXPERIMENT_CATALOG.csv",make_catalog(blocks,run_rows))
+    write_table("TASK16_TASK_SUMMARY.csv",pilot_tasks())
+    availability=[]
+    for (cohort,model),values in blocks.items():
+        record=dict(cohort=cohort,model=model,slots=len(values))
+        for field in ["turn_count","generation_requests","parser_events","runtime_events","timeout_events"]:
+            record[field+"_known_rows"]=sum(r[field]!=NR for r in values)
+        availability.append(record)
+    write_table("MODEL_FIELD_AVAILABILITY.csv",availability)
+    catalog=make_catalog(blocks,run_rows)
+    priority=["experiment_id","cohort","record_level","model_or_arm","status","metric_scope","initialization"]
+    fields=priority+[k for k in dict.fromkeys(k for r in catalog for k in r) if k not in priority]
+    write_table("EXPERIMENT_CATALOG.csv",catalog,fields)
     (HERE/"derived/SLIDE_TEXT_EXTRACT.json").write_text(json.dumps(presentation_text(),ensure_ascii=False,indent=2)+"\n")
     summary=dict(source_files=len(ledger),dev_models=len([x for x in blocks if x[0]==DEV]),
-        model_matrix_rows=len(matrix),task_summary_rows=len(task_rows),paired_comparisons=len(pairs),
+        model_matrix_rows=len(matrix),task_summary_rows=len(task_rows),paired_comparisons=len(pairs),catalog_rows=len(catalog),
         dev_totals={m:sum(r["reward"] for r in v) for (cohort,m),v in blocks.items() if cohort==DEV},
         n20_totals={m:sum(r["reward"] for r in v) for (cohort,m),v in blocks.items() if cohort==N20},
         formal_v1=dict(update_records=len(formal),group_proxy_instances=sum(r["groups"] for r in formal),

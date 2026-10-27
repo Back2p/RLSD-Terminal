@@ -1,0 +1,17 @@
+test_archived_sources_unchanged_and_task39_runtime_excluded (test_analysis.HistoricalDataContracts.test_archived_sources_unchanged_and_task39_runtime_excluded) ... ok
+test_csv_order_does_not_define_pairing (test_analysis.HistoricalDataContracts.test_csv_order_does_not_define_pairing) ... ok
+test_duplicate_identity_rejected (test_analysis.HistoricalDataContracts.test_duplicate_identity_rejected) ... ok
+test_failure_census_is_not_exhaustive_parser_causality (test_analysis.HistoricalDataContracts.test_failure_census_is_not_exhaustive_parser_causality) ... ok
+test_formal_endpoints_match_separate_frozen_analysis (test_analysis.HistoricalDataContracts.test_formal_endpoints_match_separate_frozen_analysis) ... ok
+test_formal_proxy_reconciles_independent_run_fields (test_analysis.HistoricalDataContracts.test_formal_proxy_reconciles_independent_run_fields) ... ok
+test_mismatched_cohorts_not_force_joined (test_analysis.HistoricalDataContracts.test_mismatched_cohorts_not_force_joined) ... ok
+test_n20_same_key_conflicting_sif_is_rejected (test_analysis.HistoricalDataContracts.test_n20_same_key_conflicting_sif_is_rejected) ... ok
+test_nonbinary_outcomes_rejected (test_analysis.HistoricalDataContracts.test_nonbinary_outcomes_rejected) ... ok
+test_partial_task_score_cannot_invent_slots (test_analysis.HistoricalDataContracts.test_partial_task_score_cannot_invent_slots) ... ok
+test_published_fifteen_pairs (test_analysis.HistoricalDataContracts.test_published_fifteen_pairs) ... ok
+test_training_or_blocked_rows_have_no_evaluation_score (test_analysis.HistoricalDataContracts.test_training_or_blocked_rows_have_no_evaluation_score) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.022s
+
+OK

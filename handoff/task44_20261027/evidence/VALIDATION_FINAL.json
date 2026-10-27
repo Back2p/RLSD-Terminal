@@ -1,0 +1,22 @@
+{
+  "observed_at": "2026-10-27T18:26:40.015375+08:00",
+  "scope": "Offline historical data and document consistency only",
+  "unit_tests": {
+    "total": 12,
+    "passed": 12,
+    "exit_code": 0,
+    "log": "evidence/CPU_TEST_FINAL.log"
+  },
+  "source_files": 66,
+  "catalog_rows": 50,
+  "model_matrix_rows": 680,
+  "task_summary_rows": 220,
+  "descriptive_pairs": 76,
+  "published_task102_pairs_checked": 15,
+  "claim_rows": 22,
+  "required_deliverables_present": true,
+  "accepted_baseline_unchanged": true,
+  "new_server_or_model_operations": [],
+  "limitations": "No efficacy/semantic/gradient/generalization certification; original34 and historical experiment tests not rerun.",
+  "all_top_level_markdown_links_resolve": true
+}

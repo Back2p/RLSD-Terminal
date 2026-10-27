@@ -1,5 +1,6 @@
 """CPU data-contract regressions; no model, training, or environment calls."""
 import hashlib
+import copy
 import pathlib
 import random
 import tempfile
@@ -47,6 +48,19 @@ class HistoricalDataContracts(unittest.TestCase):
         _,formal,_,_,_=a.signal_summaries()
         self.assertEqual(sum(r["groups"] for r in formal),800)
         self.assertTrue(all("NOT_RAW_REWARD_CENSUS" in r["metric_definition"] for r in formal))
+
+    def test_formal_endpoints_match_separate_frozen_analysis(self):
+        analysis=a.obj("F02")
+        for run in a.obj("F01")["runs"]:
+            score=sum(t["successes"] for t in run["heldout_tasks"].values())/64
+            field="baseline_primary_scores" if run["method"]=="baseline" else "rlsd_primary_scores"
+            self.assertEqual(score,analysis[field][str(run["seed"])] )
+
+    def test_n20_same_key_conflicting_sif_is_rejected(self):
+        original=a.obj;synthetic=copy.deepcopy(original("N02"))
+        synthetic["records"][-1]["sif_sha256"]="SYNTHETIC_MISMATCH"
+        with patch.object(a,"obj",side_effect=lambda sid:synthetic if sid=="N02" else original(sid)):
+            with self.assertRaises(ValueError):a.make_matrix()
 
     def test_training_or_blocked_rows_have_no_evaluation_score(self):
         matrix=a.make_matrix();blocks,_,_=a.matrix_summaries(matrix)

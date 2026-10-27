@@ -1,8 +1,8 @@
 # 固定来源与证据边界
 
-所有本轮复算只读取本目录既有Git/本地汇报证据，不访问原服务器。S/H沿用对齐来源ID；F为Formal/pilot，N为旧N20，X为历史补充，P为原PPT，B为已接受基线，M为待交叉核验备忘录。
+本轮复算只读取包内既有Git/本地汇报，不访问原服务器。S/H沿用对齐来源ID；F为Formal/pilot，N为旧N20，X为历史补充，P为原PPT，B为已接受基线，M为待核验备忘录，C为原closeout/门禁。
 
-原始数值记录、既有解析器代理、任务级派生标签和报告性汇总分别标记，不因入库升级为独立复现。Task39仅在B01/B02使用已接受非隔离汇总，未纳入运行/heldout/SIF/答案资产。
+Task39仅在B01/B02使用已接受的非隔离汇总；不纳入其运行/heldout/SIF/答案资产。原始reward、优势代理和报告汇总分层登记。
 
 | ID | 包内来源 | 固定Git来源 | SHA256 |
 |---|---|---|---|
@@ -63,6 +63,7 @@
 | C04 | [TASK90_FIXED_DEV_COMPARE.md](evidence/C04/TASK90_FIXED_DEV_COMPARE.md) | [5d82efd4facdb741decd6a0abcdd66da8d638985](https://github.com/Back2p/RLSD-Terminal/blob/5d82efd4facdb741decd6a0abcdd66da8d638985/handoff/task90/phase_b/TASK90_FIXED_DEV_COMPARE.md) | `0c63d12bb8320476ebfbba9ad6221090cab8f2f06041f6b03ff0327b8d3bd65f` |
 | C05 | [TASK98_PROD_FINAL_CLOSEOUT.md](evidence/C05/TASK98_PROD_FINAL_CLOSEOUT.md) | [b875e8469cc9336f7345d41df68f3ebb7873dce2](https://github.com/Back2p/RLSD-Terminal/blob/b875e8469cc9336f7345d41df68f3ebb7873dce2/handoff/task98prod/TASK98_PROD_FINAL_CLOSEOUT.md) | `3e8ba9804f7a19b96ddcd1f5a88cba4c80ded45af2ac6da27a3ce96fa42ba029` |
 | C06 | [TASK87_DATA_SUPPLY_AUDIT.md](evidence/C06/TASK87_DATA_SUPPLY_AUDIT.md) | [a451f2f2b6d61deb544e0c3824470ceb0c567c66](https://github.com/Back2p/RLSD-Terminal/blob/a451f2f2b6d61deb544e0c3824470ceb0c567c66/handoff/task87/TASK87_DATA_SUPPLY_AUDIT.md) | `798afca4035d88114f47c05a099988bcce6044f49362a31b4a4715495bec19ed` |
+| C07 | [TASK97_DATA_AND_RUNTIME_GATE.md](evidence/C07/TASK97_DATA_AND_RUNTIME_GATE.md) | [aa32b68cdcd4d00b8487ff473513ab58603d6ba9](https://github.com/Back2p/RLSD-Terminal/blob/aa32b68cdcd4d00b8487ff473513ab58603d6ba9/handoff/task97/TASK97_DATA_AND_RUNTIME_GATE.md) | `d7a1bb14b4d2509c633ee5b1c771c062e2a85b058ef226d1a77a4d68ad533039` |
 | P01 | [WEEKLY_REPORT_3MIN.pptx](evidence/P01/WEEKLY_REPORT_3MIN.pptx) | [69248480c515e71373aebf2ede214ce194b76c18](https://github.com/Back2p/RLSD-Terminal/blob/69248480c515e71373aebf2ede214ce194b76c18/handoff/weekly_20261020/WEEKLY_REPORT_3MIN.pptx) | `e8e4b6142617067a9958c43051f5f768c4e887d09599b679e396c11fc638879b` |
 | P02 | [WEEKLY_PPT_QA.md](evidence/P02/WEEKLY_PPT_QA.md) | [69248480c515e71373aebf2ede214ce194b76c18](https://github.com/Back2p/RLSD-Terminal/blob/69248480c515e71373aebf2ede214ce194b76c18/handoff/weekly_20261020/WEEKLY_PPT_QA.md) | `25e92edcf1a75941495b5658374b135dba4cf7f9662772baaa8f99595b3d7a34` |
 | P03 | [slide-1.png](evidence/P03/slide-1.png) | [69248480c515e71373aebf2ede214ce194b76c18](https://github.com/Back2p/RLSD-Terminal/blob/69248480c515e71373aebf2ede214ce194b76c18/handoff/weekly_20261020/slide_previews/slide-1.png) | `cc7a89bb5899a7f28568987b63f025cd8f5d30d3916a49e2500d998e95402cbd` |
@@ -72,8 +73,10 @@
 | H06 | [template.html](evidence/H06/template.html) | [301d49c2ce5c1d298b689249ae351a39e3ab5e55](https://github.com/Back2p/RLSD-Terminal/blob/301d49c2ce5c1d298b689249ae351a39e3ab5e55/handoff/chatgpt_codex_alignment_20261027/evidence/HTML_ORIGINAL_FILE_MANIFEST.json) | `6d403adf54374e32c2c6d54bfa5f60de1dc37c09ee99e8b11cb59fe93e74b190` |
 | H07 | [preview.png](evidence/H07/preview.png) | [301d49c2ce5c1d298b689249ae351a39e3ab5e55](https://github.com/Back2p/RLSD-Terminal/blob/301d49c2ce5c1d298b689249ae351a39e3ab5e55/handoff/chatgpt_codex_alignment_20261027/evidence/HTML_ORIGINAL_FILE_MANIFEST.json) | `61d2980122def6bc0075108913cf7fdd1539700d4092c146fce015a04ba04734` |
 
-H05–H07为真实本地HTML/模板/预览，经301d49c已接受manifest逐字节核验后本轮首次完整归档；不是用户私人会话附件，也不是十五页PPTX。
+H05–H07为真实本地HTML/模板/预览，经301d49c已接受manifest核验后完整归档；不是私人会话附件或十五页PPTX。
 
-Formal v1：F01的homogeneous_group_fraction来自F03按16行masked优势分成四组后的阈值统计（每行L1≤1e-7），本轮不读取旧pickle、更不unpickle未知文件；322/800只称零优势组代理。
+Formal v1 F01的字段来自F03：16行masked优势分成四组，每行L1≤1e-7视为零；322/800称零优势组代理。本轮不读取旧pickle，不将其与v12直接reward普查合并。
 
-主要缺失字段：DEV成功行的逐轨迹turn/request等未全部留在可用CSV；U4反馈/终态/Verifier receipt缺失；历史v12启动R0字节身份未证；当前数据不支持学习信号语义正确、根因唯一或跨域能力泛化。
+新增原论文核查见[evidence/PRIMARY_LITERATURE_REVIEW.json](evidence/PRIMARY_LITERATURE_REVIEW.json)，任务恢复及范围见[evidence/TASK_REQUEST_SNAPSHOT.json](evidence/TASK_REQUEST_SNAPSHOT.json)。
+
+主要缺口：DEV成功行部分逐轨迹字段未保留；U4完整反馈/终态/Verifier receipt缺失；旧v12启动R0字节身份未证。文件一致性不证明根因唯一、评分语义正确或能力泛化。

@@ -1,9 +1,10 @@
 {
-  "source_files": 65,
+  "source_files": 66,
   "dev_models": 12,
   "model_matrix_rows": 680,
   "task_summary_rows": 220,
   "paired_comparisons": 76,
+  "catalog_rows": 50,
   "dev_totals": {
     "M0": 20,
     "M2": 9,

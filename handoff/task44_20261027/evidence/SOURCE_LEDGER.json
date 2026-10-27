@@ -645,6 +645,15 @@
     "bytes": 13095
   },
   {
+    "id": "C07",
+    "source_commit": "aa32b68cdcd4d00b8487ff473513ab58603d6ba9",
+    "source_path": "handoff/task97/TASK97_DATA_AND_RUNTIME_GATE.md",
+    "source_url": "https://github.com/Back2p/RLSD-Terminal/blob/aa32b68cdcd4d00b8487ff473513ab58603d6ba9/handoff/task97/TASK97_DATA_AND_RUNTIME_GATE.md",
+    "archive": "evidence/C07/TASK97_DATA_AND_RUNTIME_GATE.md",
+    "sha256": "d7a1bb14b4d2509c633ee5b1c771c062e2a85b058ef226d1a77a4d68ad533039",
+    "bytes": 4695
+  },
+  {
     "id": "P01",
     "source_commit": "69248480c515e71373aebf2ede214ce194b76c18",
     "source_path": "handoff/weekly_20261020/WEEKLY_REPORT_3MIN.pptx",
