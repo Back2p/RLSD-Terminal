@@ -1,0 +1,5 @@
+update,episodes,successes,groups,mixed_groups,all_success_groups,all_failure_groups,nonzero_episode_advantages,positive_episode_advantages,negative_episode_advantages,turns,nonzero_turn_advantages,action_tokens,active_action_tokens,optimizer_updates,rlsd_effective_change_worker_metric,turn_active_token_fraction,source_ids
+1,16,11,4,1,2,1,4,3,1,101,25,142221,37017,1,0.1503,0.26027802,S21;S10;X06
+2,16,11,4,2,2,0,8,3,5,89,28,141764,42490,1,0.3249,0.29972348,S21;S10;X06
+3,16,9,4,3,1,0,12,5,7,82,65,146100,120422,1,0.432,0.82424367,S21;S10;X06
+4,16,0,4,0,0,4,0,0,0,101,0,150394,0,0,NOT_RUN,0.0,S21;S10;X06

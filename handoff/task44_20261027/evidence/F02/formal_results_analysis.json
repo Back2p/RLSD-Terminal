@@ -1,0 +1,285 @@
+{
+  "baseline_primary_scores": {
+    "11": 0.3125,
+    "23": 0.359375,
+    "37": 0.359375,
+    "53": 0.375,
+    "71": 0.359375
+  },
+  "heldout_task_level_differences": [
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 11,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 11,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 11,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 11,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 11,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "rlsd_minus_baseline": 0.125,
+      "seed": 11,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "rlsd_minus_baseline": 0.25,
+      "seed": 11,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "rlsd_minus_baseline": 0.125,
+      "seed": 11,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 23,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 23,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 23,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "rlsd_minus_baseline": 0.125,
+      "seed": 23,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 23,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 23,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "rlsd_minus_baseline": -0.375,
+      "seed": 23,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "rlsd_minus_baseline": -0.75,
+      "seed": 23,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 37,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 37,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 37,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "rlsd_minus_baseline": 0.125,
+      "seed": 37,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 37,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 37,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 37,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "rlsd_minus_baseline": 0.125,
+      "seed": 37,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 53,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 53,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 53,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "rlsd_minus_baseline": -0.125,
+      "seed": 53,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 53,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "rlsd_minus_baseline": -0.125,
+      "seed": 53,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 53,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 53,
+      "task_id": "task_000000_511e8746"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 71,
+      "task_id": "task_000000_090b53a5"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 71,
+      "task_id": "task_000000_0acea65f"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 71,
+      "task_id": "task_000000_188c3217"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 71,
+      "task_id": "task_000000_283f8836"
+    },
+    {
+      "rlsd_minus_baseline": 0.0,
+      "seed": 71,
+      "task_id": "task_000000_285a29d3"
+    },
+    {
+      "rlsd_minus_baseline": -0.125,
+      "seed": 71,
+      "task_id": "task_000000_325e2f23"
+    },
+    {
+      "rlsd_minus_baseline": -0.5,
+      "seed": 71,
+      "task_id": "task_000000_3bda8695"
+    },
+    {
+      "rlsd_minus_baseline": -0.625,
+      "seed": 71,
+      "task_id": "task_000000_511e8746"
+    }
+  ],
+  "mean_paired_difference": -0.04375,
+  "median_paired_difference": -0.03125,
+  "paired_differences": {
+    "11": 0.0625,
+    "23": -0.125,
+    "37": 0.03125,
+    "53": -0.03125,
+    "71": -0.15625
+  },
+  "paired_hierarchical_bootstrap_95ci": [
+    -0.14375,
+    0.034375
+  ],
+  "rlsd_primary_scores": {
+    "11": 0.375,
+    "23": 0.234375,
+    "37": 0.390625,
+    "53": 0.34375,
+    "71": 0.203125
+  },
+  "training_reward_auc": {
+    "baseline:11": {
+      "final_five_mean_reward": 0.4,
+      "reward_auc": 6.28125
+    },
+    "baseline:23": {
+      "final_five_mean_reward": 0.55,
+      "reward_auc": 7.0
+    },
+    "baseline:37": {
+      "final_five_mean_reward": 0.3625,
+      "reward_auc": 6.5
+    },
+    "baseline:53": {
+      "final_five_mean_reward": 0.5625,
+      "reward_auc": 6.6875
+    },
+    "baseline:71": {
+      "final_five_mean_reward": 0.3875,
+      "reward_auc": 6.28125
+    },
+    "rlsd:11": {
+      "final_five_mean_reward": 0.4625,
+      "reward_auc": 6.875
+    },
+    "rlsd:23": {
+      "final_five_mean_reward": 0.425,
+      "reward_auc": 5.90625
+    },
+    "rlsd:37": {
+      "final_five_mean_reward": 0.4375,
+      "reward_auc": 7.3125
+    },
+    "rlsd:53": {
+      "final_five_mean_reward": 0.4375,
+      "reward_auc": 6.125
+    },
+    "rlsd:71": {
+      "final_five_mean_reward": 0.325,
+      "reward_auc": 5.6875
+    }
+  },
+  "wall_clock_seconds": {
+    "baseline:11": 3574.98,
+    "baseline:23": 3865.21,
+    "baseline:37": 4375.3,
+    "baseline:53": 3763.36,
+    "baseline:71": 3993.77,
+    "rlsd:11": 4509.63,
+    "rlsd:23": 4358.1,
+    "rlsd:37": 4395.45,
+    "rlsd:53": 3950.59,
+    "rlsd:71": 3850.04
+  }
+}

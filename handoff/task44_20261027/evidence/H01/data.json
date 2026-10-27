@@ -1,0 +1,821 @@
+{
+  "date": "2026-10-26",
+  "models": [
+    {
+      "key": "m0",
+      "name": "M0",
+      "score": 20,
+      "color": "#a9adb3"
+    },
+    {
+      "key": "m3",
+      "name": "M3",
+      "score": 24,
+      "color": "#65778b"
+    },
+    {
+      "key": "sft",
+      "name": "扩展 SFT",
+      "score": 28,
+      "color": "#a8896b"
+    },
+    {
+      "key": "step3",
+      "name": "Step3",
+      "score": 28,
+      "color": "#800000"
+    },
+    {
+      "key": "flash",
+      "name": "DeepSeek Flash",
+      "score": 31,
+      "color": "#16847a"
+    },
+    {
+      "key": "pro",
+      "name": "DeepSeek V4 Pro",
+      "score": 36,
+      "color": "#242c3d"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "952b8148",
+      "name": "配置修改与精确日志",
+      "description": "更新 YAML/TOML，并生成精确格式的 planner 日志",
+      "scores": [
+        4,
+        0,
+        0,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "08d6deda",
+      "name": "系统诊断日志",
+      "description": "生成多段系统诊断日志并附 CPU 信息",
+      "scores": [
+        0,
+        4,
+        4,
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "id": "a01cdd99",
+      "name": "包复制与 manifest",
+      "description": "复制二进制包、生成 manifest，并写校验日志",
+      "scores": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "1d4e5ca1",
+      "name": "配置与符号链接",
+      "description": "配置文件、符号链接与精确操作日志",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "665388ba",
+      "name": "错误日志统计",
+      "description": "统计错误日志，按阈值判定并写 JSON 摘要",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "3e3b1919",
+      "name": "文件镜像与大小",
+      "description": "rsync 镜像两个文件并记录文件大小",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "4b4baeb2",
+      "name": "RSA 权限与指纹",
+      "description": "RSA 密钥、权限设置与指纹审计日志",
+      "scores": [
+        4,
+        4,
+        4,
+        4,
+        2,
+        4
+      ]
+    },
+    {
+      "id": "6943a3e3",
+      "name": "登录 CSV 与可疑 IP",
+      "description": "整理失败登录日志 CSV，并生成可疑 IP 列表",
+      "scores": [
+        0,
+        4,
+        4,
+        0,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "a539b78a",
+      "name": "备份校验与报告",
+      "description": "校验两个备份文件，并生成精确校验报告",
+      "scores": [
+        0,
+        0,
+        0,
+        4,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "bee558b4",
+      "name": "Markdown 尾随空白",
+      "description": "递归扫描 Markdown 尾随空白，输出路径、行号和原始整行",
+      "scores": [
+        0,
+        0,
+        4,
+        0,
+        4,
+        4
+      ]
+    }
+  ],
+  "slots": [
+    {
+      "task": "952b8148",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "952b8148",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "952b8148",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "952b8148",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "08d6deda",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "08d6deda",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "08d6deda",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "08d6deda",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "a01cdd99",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "a01cdd99",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "task": "a01cdd99",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "task": "a01cdd99",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "task": "1d4e5ca1",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "1d4e5ca1",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "1d4e5ca1",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "1d4e5ca1",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "665388ba",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "665388ba",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "665388ba",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "665388ba",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "3e3b1919",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "3e3b1919",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "3e3b1919",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "3e3b1919",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "4b4baeb2",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "4b4baeb2",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "4b4baeb2",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "4b4baeb2",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "6943a3e3",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "6943a3e3",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "6943a3e3",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "6943a3e3",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "a539b78a",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "a539b78a",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "a539b78a",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "a539b78a",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "task": "bee558b4",
+      "seed": 311,
+      "slot": 0,
+      "scores": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "bee558b4",
+      "seed": 311,
+      "slot": 1,
+      "scores": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "bee558b4",
+      "seed": 313,
+      "slot": 0,
+      "scores": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "task": "bee558b4",
+      "seed": 313,
+      "slot": 1,
+      "scores": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "pairs": {
+    "m0": {
+      "both": 20,
+      "left": 0,
+      "step3": 8,
+      "neither": 12,
+      "delta": [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ]
+    },
+    "m3": {
+      "both": 20,
+      "left": 4,
+      "step3": 8,
+      "neither": 8,
+      "delta": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -4,
+        4,
+        0
+      ]
+    },
+    "sft": {
+      "both": 20,
+      "left": 8,
+      "step3": 8,
+      "neither": 4,
+      "delta": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -4,
+        4,
+        -4
+      ]
+    },
+    "step3": {
+      "both": 28,
+      "left": 0,
+      "step3": 0,
+      "neither": 12,
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "flash": {
+      "both": 22,
+      "left": 9,
+      "step3": 6,
+      "neither": 3,
+      "delta": [
+        0,
+        2,
+        -2,
+        0,
+        0,
+        1,
+        2,
+        -3,
+        1,
+        -4
+      ]
+    },
+    "pro": {
+      "both": 28,
+      "left": 8,
+      "step3": 0,
+      "neither": 4,
+      "delta": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -4,
+        0,
+        -4
+      ]
+    }
+  },
+  "sources": [
+    "/Users/yaowenjia/Documents/读研/实习/outputs/2026-10-20_task101_task102_handoff/task102_capability/TASK102_SLOT_MATRIX_40.csv",
+    "/Users/yaowenjia/Documents/读研/实习/.task129-structured-verifier-20261022/handoff/task121/TASK121_PAIRED_TASK_ANALYSIS.csv",
+    "/Users/yaowenjia/Documents/读研/实习/RLSD-Terminal-step3-dev40-r4-20261026/docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md"
+  ],
+  "training_progress": {
+    "source": "Supervisor accepted v12 closeout and Phase A in this conversation",
+    "completed_updates_after_batch": [
+      0,
+      1,
+      2,
+      3,
+      3
+    ],
+    "note": "Batch 4 has zero episode advantage; no fourth update."
+  }
+}

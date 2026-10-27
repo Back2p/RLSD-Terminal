@@ -1,0 +1,56 @@
+{
+  "source_files": 65,
+  "dev_models": 12,
+  "model_matrix_rows": 680,
+  "task_summary_rows": 220,
+  "paired_comparisons": 76,
+  "dev_totals": {
+    "M0": 20,
+    "M2": 9,
+    "M3": 24,
+    "Qwen3-8B": 16,
+    "DeepSeek-Flash": 31,
+    "DeepSeek-V4-Pro": 36,
+    "Task88": 15,
+    "Task89": 17,
+    "Task90": 24,
+    "Task96": 8,
+    "Expanded-SFT": 28,
+    "Step3-R4": 28
+  },
+  "n20_totals": {
+    "N20-BASE": 22,
+    "N20-GRPO": 25,
+    "N20-HINDSIGHT": 24,
+    "N20-HINDSIGHT_RLSD": 12,
+    "N20-PURE_RLSD": 24
+  },
+  "formal_v1": {
+    "update_records": 200,
+    "group_proxy_instances": 800,
+    "zero_advantage_group_proxy": 322,
+    "all_zero_proxy_batches": 6,
+    "raw_grad_norm_zero_batches": 6,
+    "raw_reward_group_census": "NOT_AVAILABLE;PROXY_DEFINITION_F03"
+  },
+  "v12": {
+    "groups": 16,
+    "distinct_tasks": 10,
+    "successes": 31,
+    "episodes": 64,
+    "mixed_groups": 6,
+    "nonzero_episodes": 24,
+    "nonzero_positive_episodes": 11,
+    "nonzero_negative_episodes": 13,
+    "active_action_tokens": 199929,
+    "action_tokens": 580479
+  },
+  "failure_census": {
+    "rows": 104,
+    "classes": {
+      "env_done_reward0": 59,
+      "parser_event": 45
+    }
+  },
+  "forbidden_operations_executed": []
+}

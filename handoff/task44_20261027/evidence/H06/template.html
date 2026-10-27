@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23800000'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='23' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+<meta name="description" content="RLSD-Terminal 周会：三次真实更新、Step3 DEV40 70%、六模型逐题能力差距与研究判断。">
+<title>RLSD-Terminal｜三次真实更新之后，能力改变了什么？</title>
+<style>
+/* === Fixed 16:9 presentation stage; based on frontend-slides viewport contract === */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{html,body{width:1920px;height:auto;overflow:visible;background:#fff}.deck-viewport{position:static;overflow:visible;background:#fff}.deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}.slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}.slide:last-child{break-after:auto;page-break-after:auto}.deck-controls{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+/* === Research editorial theme === */
+:root{--accent:#800000;--accent-light:#f8eeee;--ink:#22262e;--muted:#707680;--rule:#dedfe2;--paper:#fff;--teal:#16847a;--blue:#65778b;--stage-bg:#e8e8e8;--slide-bg:#fff}
+*{box-sizing:border-box}body{font-family:"PingFang SC","STHeiti","Microsoft YaHei",sans-serif;color:var(--ink)}
+button,select{font:inherit}button,a,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:var(--accent);text-underline-offset:4px}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #16847a;outline-offset:4px}
+.slide{padding:66px 96px 78px;transition:opacity .18s ease}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:20px;letter-spacing:2px;border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:32px}
+.topline .brand{color:var(--accent);font-weight:700;letter-spacing:3px}
+h1,h2,h3,p{margin:0}h1{font-size:78px;line-height:1.3;font-weight:650;letter-spacing:-2px}h2{font-size:54px;line-height:1.35;font-weight:650;color:var(--accent);letter-spacing:-1px}h3{font-size:31px;font-weight:600;line-height:1.5}
+.subtitle{margin-top:14px;font-size:27px;color:var(--muted);line-height:1.6}.eyebrow{font-size:20px;letter-spacing:2px;color:var(--muted);margin-bottom:20px}.accent{color:var(--accent)}.muted{color:var(--muted)}.teal{color:var(--teal)}.mono{font-family:ui-monospace,"SFMono-Regular",monospace;font-size:.9em}
+.body{font-size:28px;line-height:1.8}.small{font-size:23px;line-height:1.7;color:var(--muted)}.tiny{font-size:19px;line-height:1.65;color:var(--muted)}
+.footer{position:absolute;left:96px;right:96px;bottom:36px;padding-top:15px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:64px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:44px}.mt{margin-top:38px}.mt-lg{margin-top:58px}.rule-top{border-top:1px solid var(--rule);padding-top:24px}.statement{border-left:5px solid var(--accent);padding:8px 0 8px 28px;font-size:31px;line-height:1.7}
+.bullet{margin:0 0 20px;padding-left:26px;position:relative}.bullet:before{content:"";width:6px;height:6px;position:absolute;left:0;top:22px;background:var(--accent)}
+.chart{width:100%;height:100%}.chart svg{width:100%;height:100%;display:block}.chart-box{height:550px}.callout{padding:26px 30px;background:#f6f6f5;border-left:3px solid #c5c7cc;font-size:24px;line-height:1.7}.callout.strong{border-left-color:var(--accent);background:var(--accent-light)}
+.tag{display:inline-block;font-size:18px;padding:6px 12px;border:1px solid var(--rule);border-radius:2px;color:var(--muted)}.tag.good{background:#edf6f2;color:#22715a;border-color:#d7e8df}.tag.warn{background:#faf4e7;color:#88642b;border-color:#ebdfc6}
+/* === Cover === */
+.cover-content{display:grid;grid-template-columns:1.3fr .8fr;gap:85px;margin-top:78px;align-items:start}.cover-title em{font-style:normal;color:var(--accent)}.cover-sub{font-size:29px;line-height:1.9;margin-top:32px;max-width:970px;color:#626976}.cover-result{border-top:6px solid var(--accent);padding-top:24px}.cover-result .big{font-size:152px;line-height:1.15;font-family:Georgia,serif;font-weight:400;color:var(--accent)}.cover-result .big small{font-size:56px}.cover-result .label{font-size:30px;margin-top:12px}.cover-result .context{font-size:23px;line-height:1.8;color:var(--muted);margin-top:24px}.cover-bottom{margin-top:82px;display:flex;gap:64px;border-top:1px solid var(--rule);padding-top:26px}.cover-bottom div{font-size:24px;line-height:1.8}.cover-bottom b{font-size:36px;font-weight:600}
+/* === Method / progress === */
+.method-row{display:grid;grid-template-columns:1fr 55px 1fr 55px 1fr 55px 1fr;align-items:center;margin-top:54px}.method-node{border-top:4px solid var(--rule);padding:20px 8px 0}.method-node.focal{border-color:var(--accent)}.method-node h3{font-size:30px}.method-node p{font-size:23px;line-height:1.7;color:var(--muted);margin-top:12px}.method-arrow{text-align:center;font-size:34px;color:#a5a9af}.statusline{display:flex;gap:24px;padding:24px 0;border-bottom:1px solid var(--rule);align-items:center;font-size:27px}.statusline .no{font-family:Georgia,serif;font-size:42px;color:var(--accent);min-width:60px}
+/* === Heatmap & task focus === */
+.heat-layout{display:grid;grid-template-columns:1.7fr .85fr;gap:44px;margin-top:22px}.toolbar{display:flex;gap:12px;align-items:center;margin-top:22px;font-size:22px}.pill{border:1px solid var(--rule);background:#fff;padding:10px 18px;border-radius:3px;color:#626976}.pill.selected{color:var(--accent);border-color:var(--accent);background:var(--accent-light)}
+table{width:100%;border-collapse:collapse;font-size:23px}th{font-weight:550;color:#676e77;background:#f5f5f4;text-align:left}td,th{padding:15px 13px;border-bottom:1px solid #e9e9e7}td.score{text-align:center;font-family:ui-monospace,monospace;font-size:25px}th.num{text-align:center;min-width:82px}tr.task-row{cursor:pointer}tr.task-row.selected td:first-child{border-left:4px solid var(--accent);padding-left:9px}tr.task-row:hover td:first-child{color:var(--accent)}.task-label{font-size:22px}.task-id{color:var(--muted);font-size:16px;margin-top:3px;letter-spacing:.3px}.task-detail{border-top:4px solid var(--accent);padding-top:24px}.task-detail h3{font-size:31px}.task-detail p{font-size:24px;line-height:1.8;margin-top:16px}.detail-scores{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px;font-size:23px}.detail-scores span{padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.heat-layout table{font-size:20px;line-height:1.2}.heat-layout td{padding:4px 10px;height:54px}.heat-layout th{padding:10px;font-size:20px}.heat-layout .task-label{font-size:20px;line-height:1.1}.heat-layout .task-id{font-size:14px;line-height:1.1}
+.pair-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:66px;margin-top:36px}.pair-bar{display:flex;width:100%;height:78px;overflow:hidden;margin:22px 0 14px}.pair-bar span{display:flex;align-items:center;justify-content:center;font-size:27px;color:white;min-width:0}.pair-legend{display:flex;gap:22px;flex-wrap:wrap;font-size:22px}.pair-legend i{display:inline-block;width:14px;height:14px;margin-right:6px}.delta-row{display:grid;grid-template-columns:260px 1fr 65px;gap:16px;align-items:center;font-size:24px;margin:20px 0}.delta-track{height:24px;background:#f3f3f1;position:relative}.delta-track:before{content:"";position:absolute;left:50%;top:-7px;height:38px;width:1px;background:#c9ccd0}.delta-fill{position:absolute;top:0;height:24px;background:var(--accent)}
+.focus{margin-top:38px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:44px}.focus article{padding-top:24px;border-top:4px solid var(--rule)}.focus article:first-child{border-top-color:var(--accent)}.focus h3{font-size:31px}.focus p{font-size:25px;line-height:1.8;margin-top:18px}.focus .outcome{font-size:55px;font-family:Georgia,serif;color:var(--accent);margin-top:26px}.model-mini{font-size:21px;line-height:1.9;margin-top:16px;color:var(--muted)}
+.curve-controls{display:flex;gap:10px;align-items:center;margin-top:16px}.curve-controls button{font-size:20px;border:1px solid var(--rule);border-radius:3px;background:#fff;padding:8px 16px}.curve-controls button.on{background:#f1f1ee;color:var(--accent)}
+/* === Presenter chrome & notes === */
+.deck-controls{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.96);border:1px solid #d8d9dc;padding:5px 8px;border-radius:5px;bottom:10px;color:#5c626a}.deck-controls button{border:0;background:transparent;padding:7px 12px;font-size:14px;color:inherit}.deck-controls button:hover{background:#f2f2f0}.counter{font-size:13px;min-width:50px;text-align:center}.progress{position:fixed;bottom:0;left:0;width:100%;height:3px;background:#d5d5d5;z-index:1001}.progress span{height:100%;display:block;background:var(--accent);transition:width .2s}
+.overlay{display:none;position:fixed;inset:0;background:rgba(20,23,28,.7);z-index:2000;align-items:center;justify-content:center}.overlay.open{display:flex}.overlay-box{width:min(900px,90vw);max-height:80vh;overflow:auto;background:#fff;padding:32px;border-radius:4px;font-size:18px;line-height:1.8}.overlay-box h3{font-size:25px;color:var(--accent)}.overlay-box button{border:0;background:#f4f4f2;padding:10px 16px;margin-top:14px}.toc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.toc-list button{text-align:left;margin:0;font-size:16px}.edit-banner{display:none;position:fixed;top:0;left:0;right:0;text-align:center;background:#800000;color:white;font-size:13px;padding:7px;z-index:3000}.editing .edit-banner{display:block}[contenteditable=true]{outline:1px dashed #c4a3a3;outline-offset:4px}
+.sources{font-size:23px;line-height:1.65}.sources li{margin-bottom:20px}.sources code{font-size:18px}.sources strong{font-weight:550}.number{font-family:Georgia,serif;font-size:66px;color:var(--accent)}
+.case-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;margin-top:30px}.case-grid h3{font-size:29px;margin-bottom:14px}.case-grid p{font-size:24px;line-height:1.75;margin-top:16px}.codebox{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f3;border-left:4px solid #a8b1ad;padding:20px 24px;font:23px/1.65 ui-monospace,"SFMono-Regular",monospace;margin:16px 0 0}.codebox.bad{border-color:#800000;background:#f8eeee}.case-table{font-size:22px;line-height:1.5}.case-table td,.case-table th{padding:12px 14px;vertical-align:top}.case-table td:first-child{width:150px;white-space:nowrap}.case-evidence{font-size:22px;line-height:1.65;margin-top:24px;padding:18px 24px;border-top:1px solid var(--rule);color:var(--muted)}.contract-row{display:grid;grid-template-columns:1fr 1fr;gap:35px}.case-score{display:inline-block;color:var(--accent);font-size:24px;margin-bottom:12px}.note-label{font-size:19px;color:var(--muted);letter-spacing:1px}
+.case-grid p{font-size:23px;line-height:1.65;margin-top:14px}.codebox{padding:16px 20px;font-size:22px;line-height:1.5}.case-evidence{font-size:21px;line-height:1.55;margin-top:18px;padding:14px 20px}.task-detail p{font-size:22px;line-height:1.65;margin-top:14px}.task-detail p.tiny{font-size:18px;line-height:1.5;margin-top:12px}
+@media print{@page{size:1920px 1080px;margin:0}.overlay,.progress,.edit-banner{display:none!important}.slide{page-break-inside:avoid}.slide *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="edit-banner">文字编辑中 · E 退出 · Ctrl/⌘+S 下载当前 HTML（图表数值请修改 data.json 后重新构建）</div>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- === 01 / Main result === -->
+<section class="slide active" data-title="本周结果" data-notes="本周终于从真实环境推进到三次真实参数更新，且 Step3 完成了 DEV40。先讲得到的模型结果，再讲差异，不逐项复述工程报错。70% 与历史扩展 SFT 同分，但初始化身份未证明相同。">
+<div class="topline"><span class="brand">RLSD–TERMINAL</span><span>研究周会 · 截至 2026.10.26</span></div>
+<div class="cover-content"><div><p class="eyebrow">真实训练与模型能力观察</p><h1 class="cover-title" data-edit>三次真实更新之后，<br><em>能力改变了什么？</em></h1><p class="cover-sub" data-edit>Hindsight 的 Turn Credit 与 RLSD 的 Action Token 加权已经进入真实优化器。现在用题目差异，判断这三次更新后模型表现在哪里。</p></div>
+<div class="cover-result"><div class="big">28<small> / 40</small></div><p class="label">Step3 固定 DEV40 · 70.0%</p><p class="context">与历史扩展 SFT 同分<br>低于 Flash 3 槽、V4 Pro 8 槽<br>成功题目发生交换</p></div></div>
+<div class="cover-bottom"><div><b>3 次</b><br>真实 global optimizer update</div><div><b>40 槽</b><br>Step3 评估完整完成</div><div><b>10 题 × 4 槽</b><br>固定开发集，非独立盲测</div></div>
+<div class="footer"><span>本周主线：真实更新 → 保存 Step3 → 模型能力评估</span><span>01 / 12 · [S1–S4]</span></div>
+</section>
+
+<!-- === 02 / Method and actual delivery === -->
+<section class="slide" data-title="本周做成了什么" data-notes="用一次真实多轮 Terminal episode 解释三层信用。Episode 决定方向，Critic 分配到 Turn，Teacher 用训练侧 guideline 对同一原始 Action Token 评分。表示与模型可加载已通过，是否带来收益还需要同初始化对照。">
+<div class="topline"><span class="brand">本周工作</span><span>从方法实现走到可评估模型</span></div><h2 data-edit>训练链路闭合，留下了一个可评估的 Step3</h2><p class="subtitle">科学问题：细粒度信用分配，能否在相同训练预算下优于普通 GRPO？</p>
+<div class="method-row"><div class="method-node"><h3>Episode</h3><p>真实 Terminal 交互<br>Verifier reward<br>GRPO 组内 Advantage</p></div><div class="method-arrow">→</div><div class="method-node focal"><h3>Turn · Hindsight</h3><p>Critic 看完整轨迹<br>严格解析数值评分<br>分配 Turn Credit</p></div><div class="method-arrow">→</div><div class="method-node focal"><h3>Token · RLSD</h3><p>Teacher 读 TRAIN guideline<br>对同一采样 Action IDs 评分<br>形成 Token 权重</p></div><div class="method-arrow">→</div><div class="method-node"><h3>Actor 更新</h3><p>逐 Turn 条件前缀<br>分块 forward / backward<br>真实 optimizer step</p></div></div>
+<div class="grid2 mt-lg"><div><div class="statusline"><span class="no">01</span><span>完成 3 次真实参数更新，保存 global_step_3</span></div><div class="statusline"><span class="no">02</span><span>4 个 FSDP 模型分片 → 完整 HF 模型</span></div><div class="statusline"><span class="no">03</span><span>CPU 加权前向 + BF16/TP=4 + 固定 DEV40</span></div></div><div class="callout strong">训练预算原定 5 updates / 80 rollouts。第 4 批 Episode Advantage 全零，运行停止；本次评估对象是前三次更新的 checkpoint。</div></div>
+<div class="footer"><span>保持原始 sampled Action IDs；Student 与 Teacher target 对齐</span><span>02 / 12 · [S1, S5]</span></div>
+</section>
+
+<!-- === 03 / Scores === -->
+<section class="slide" data-title="六模型总成绩" data-notes="各模型结果来自同一组固定槽位，但不同运行时间、初始化和推理栈。M0 是 Task83 merged-SFT 初始化，不是 raw base。扩展 SFT 是事后候选。70 到70没有净分数增益，后面看迁移。">
+<div class="topline"><span class="brand">模型能力效果</span><span>相同 40 个槽位键 · Verifier 结果</span></div><h2 data-edit>Step3 达到 70%，与历史扩展 SFT 持平</h2><p class="subtitle">先看总分，再检查总分背后的题目能力分布。</p>
+<div class="grid2 mt" style="grid-template-columns:1.65fr .8fr;gap:50px"><div class="chart" style="height:610px">__SCORES__</div><div style="padding-top:35px"><p class="number">+10 pp</p><p class="body">Step3 相对历史 M3<br>多成功 4 个槽位</p><div class="rule-top mt"><p class="number">0 pp</p><p class="body">Step3 相对历史扩展 SFT<br>总分相同，成功题目不同</p></div><p class="small mt">描述性对比；各路线的初始化和训练预算不同，不能当作算法净收益。</p></div></div>
+<div class="footer"><span>M0=Task83 merged-SFT；扩展 SFT=后处理候选；Step3=3 次更新</span><span>03 / 12 · [S1–S3]</span></div>
+</section>
+
+<!-- === 04 / Frontier references === -->
+<section class="slide" data-title="与前沿参照的差距" data-notes="这里的前沿是项目中已有 API 对照，不是全网当前最强模型排名。Flash 为31/40，V4 Pro为36/40。Step3 和 Pro 的差距只来自两题，各4槽；Pro也没解出a01。">
+<div class="topline"><span class="brand">前沿水位参照</span><span>项目历史 API 对照 · 非全网模型排行榜</span></div><h2 data-edit>距 Flash 差 3 槽；距 V4 Pro 差距集中在两题</h2><p class="subtitle">DeepSeek Flash 31/40（77.5%）；DeepSeek V4 Pro 36/40（90%）。</p>
+<div class="grid2 mt-lg" style="grid-template-columns:1fr 1fr"><div><h3>Step3 ↔ Flash</h3><p class="number mt">−7.5 pp</p><p class="body mt">22 槽都成功<br><span class="accent">6 槽仅 Step3 成功</span><br><span class="teal">9 槽仅 Flash 成功</span><br>3 槽都失败</p><p class="small mt rule-top">Flash 总分更高，但并非逐槽覆盖 Step3。</p></div><div style="border-left:1px solid var(--rule);padding-left:60px"><h3>Step3 ↔ V4 Pro</h3><p class="number mt">−20 pp</p><p class="body mt">28 槽都成功；0 槽仅 Step3 成功<br><span class="accent">8 槽仅 Pro 成功：</span><br>登录 CSV / 可疑 IP：4 槽<br>Markdown 尾随空白：4 槽</p><p class="small mt rule-top">两者在包复制与 manifest 题上均 0/4。</p></div></div>
+<div class="footer"><span>API 推理栈与本地模型不同；历史 evaluator 等价性证据为 PARTIAL</span><span>04 / 12 · [S1, S2]</span></div>
+</section>
+
+<!-- === 05 / Interactive task matrix === -->
+<section class="slide" data-title="逐题能力热力图" data-notes="每格是同一题四槽的成功数，不是四道独立题。可以筛选 Step3 没做出的三题，或者点击任意行查看题目要求和差异。深色代表4/4，浅色代表0/4。">
+<div class="topline"><span class="brand">题目级差异</span><span>点击行查看要求与结果解释</span></div><h2 data-edit>总分相同，成功题目并不相同</h2>
+<div class="toolbar" role="group" aria-label="任务筛选"><button class="pill selected" data-filter="all">全部 10 题</button><button class="pill" data-filter="failed">Step3 未通过</button><button class="pill" data-filter="disagree">模型有分歧</button><span class="tiny" style="margin-left:auto">每格成功数 / 4</span></div>
+<div class="heat-layout"><div><table aria-label="六模型任务成绩矩阵"><thead><tr><th style="width:340px">任务</th><th class="num">M0</th><th class="num">M3</th><th class="num">扩展<br>SFT</th><th class="num accent">Step3</th><th class="num">Flash</th><th class="num">V4 Pro</th></tr></thead><tbody id="heatBody"></tbody></table></div><aside class="task-detail" id="taskDetail" aria-live="polite"></aside></div>
+<div class="footer"><span>浅→深：0/4 → 4/4；40 槽嵌套在 10 个任务内</span><span>05 / 12 · [S1–S3]</span></div>
+</section>
+
+<!-- === 06 / Paired analysis === -->
+<section class="slide" data-title="同分背后的能力交换" data-notes="同一组槽位配对：历史扩展 SFT和Step3同时成功20，各独有8，共同失败4。新增与丢失是不同模型工件的观察用语，尚不能证明训练因果。可以切换对照。">
+<div class="topline"><span class="brand">配对得失</span><span>以相同 (task, seed, slot) 连接</span></div><h2 id="pairTitle">同为 28/40，却各有 8 个对方未过的槽位</h2>
+<div class="toolbar"><label for="pairSelect">Step3 对照：</label><select id="pairSelect" class="pill"><option value="sft">扩展 SFT</option><option value="m0">M0</option><option value="m3">M3</option><option value="flash">DeepSeek Flash</option><option value="pro">DeepSeek V4 Pro</option></select><span id="pairNet" class="accent" style="margin-left:20px"></span></div>
+<div class="pair-layout"><div><h3>四格配对：40 槽如何分布？</h3><div class="pair-bar" id="pairBar"></div><div class="pair-legend" id="pairLegend"></div><div class="callout mt" id="pairText"></div></div><div><h3>Step3 − 对照：各题成功槽变化</h3><div id="deltaRows" style="margin-top:25px"></div></div></div>
+<p class="small" style="position:absolute;left:96px;bottom:115px">变化描述的是观测结果。重建初始化与历史扩展 SFT 尚未证明同一身份。</p>
+<div class="footer"><span>只看总分会把能力交换隐藏掉；研究上应保留逐槽配对</span><span>06 / 12 · [S1–S3]</span></div>
+</section>
+
+<!-- === 07 / Failure priorities === -->
+<section class="slide" data-title="最需要解释的失败题" data-notes="三题覆盖Step3全部12个失败槽。先分结果事实与轨迹线索。a01是共同困难；694和bee是相对历史SFT和Pro的差距。18次截断尚未完整归因到各失败槽，不应一概说成命令能力缺陷。">
+<div class="topline"><span class="brand">聚焦没做出的题</span><span>Step3 的 12 个失败槽全部来自这三题</span></div><h2 data-edit>三道失败题，代表三种值得追踪的差距</h2>
+<div class="focus"><article><span class="mono muted">a01cdd99</span><h3 class="mt">包复制 / manifest</h3><p>二进制复制、多个产物一致性、精确 JSON 与校验日志。</p><p class="outcome">0 / 4</p><div class="model-mini">M0 / M3 / SFT / Pro：均 0/4<br>Flash：2/4</div><p>共同硬题。历史 Pro 样例有 length 截断；Step3 的逐槽原因仍需原始轨迹确认。</p></article><article><span class="mono muted">6943a3e3</span><h3 class="mt">登录 CSV / 可疑 IP</h3><p>日志解析、CSV 格式与可疑 IP 列表必须同时满足 Verifier。</p><p class="outcome">0 / 4</p><div class="model-mini">M3 / SFT / Pro：均 4/4<br>Flash：3/4</div><p>相对历史本地模型的明显缺口。该题记录 4 次 parser failure，不能据此确定全部失败根因。</p></article><article><span class="mono muted">bee558b4</span><h3 class="mt">Markdown 尾随空白</h3><p>递归找出问题行，并保留完整路径、行号和原始整行。</p><p class="outcome">0 / 4</p><div class="model-mini">SFT / Flash / Pro：均 4/4<br>M0 / M3：均 0/4</div><p>历史 SFT 的 find / awk 行为更接近输出合同；缺少完整终态证据，解释仍为 PARTIAL。</p></article></div>
+<div class="footer"><span>失败根因不能只靠总 reward、parser 次数或模型规模推断</span><span>07 / 12 · [S1–S3]</span></div>
+</section>
+
+<!-- === Detailed representative-slot evidence === -->
+<section class="slide" data-title="694：日期字符串与动态统计" data-notes="本页动作来自每模型seed311、slot0代表槽；成绩来自四槽。可以直接看到M0和Step3动作中的日期重复，但没有逐槽Verifier断言，因此不能把它推广成四槽共同根因。M3和扩展SFT可直接写固定结果；Flash和Pro代表动作从原日志计算。需要区分完成固定任务与掌握泛化日志处理。">
+<div class="topline"><span class="brand">失败题展开 · 6943a3e3</span><span>代表槽：eval_seed=311 / eval_slot=0</span></div>
+<h2 data-edit>统计思路之外，一个日期字符串就会偏离产物要求</h2>
+<div class="case-grid"><div><h3>题目要求的两个产物</h3><span class="note-label">CSV：列名、文件名与数值</span><pre class="codebox">file,total_failed,unique_ip_count
+auth.log.2023-07-21,5,2
+auth.log.2023-07-22,6,3</pre><p class="small">suspicious_ips.txt：</p><pre class="codebox">10.0.0.5
+192.168.1.10</pre><p>代表动作中可直接看到的偏差：</p><pre class="codebox bad">auth.log.2023-2023-07-22
+              ↑ 多写了一段 2023-</pre></div>
+<div><h3>六模型代表动作与四槽成绩</h3><table class="case-table"><thead><tr><th>模型</th><th>可见动作差异</th></tr></thead><tbody><tr><td>M0 · 0/4</td><td>直接写 CSV，第二文件名包含重复日期段。</td></tr><tr><td>M3 · 4/4</td><td>代表槽一次长度终止后，下一轮写出正确 CSV 与 IP 列表。</td></tr><tr><td>扩展 SFT · 4/4</td><td>写出正确两份结果；额外生成 summary.txt。</td></tr><tr><td>Step3 · 0/4</td><td>代表动作与 M0 一样，写入重复日期字符串。</td></tr><tr><td>Flash · 3/4</td><td>读取日志，以 grep / awk 动态统计总数和独立 IP。</td></tr><tr><td>V4 Pro · 4/4</td><td>查找、读取原日志，统计并输出两份结果。</td></tr></tbody></table></div></div>
+<div class="case-evidence">确证：代表 Action 中的日期文本错误。未知：另外三槽是否相同、最终文件字节与具体 Verifier 失败项。这里比较的是任务完成表现。</div>
+<div class="footer"><span>研究问题：Token 加权是否识别决定产物正确性的精确字段？当前尚未证实</span><span>00 / 12 · [S4：动作分析]</span></div>
+</section>
+
+<section class="slide" data-title="bee：找到空白与保留完整证据" data-notes="这题最直观地说明输出契约。M0和Step3代表动作只输出空白，漏掉文件和行号。扩展SFT用awk保留完整字段。M3的sh-c参数位置和read是风险线索。注意M3本来就是0/4，所以Step3只相对扩展SFT丢失这四槽，不能说相对M3退化。">
+<div class="topline"><span class="brand">失败题展开 · bee558b4</span><span>代表动作差异 · 不是全四槽统一归因</span></div>
+<h2 data-edit>找到尾随空白，还要保留“哪个文件、哪一行、原文”</h2>
+<div class="case-grid"><div><h3>完整输出契约</h3><pre class="codebox">绝对文件路径:行号:原始整行
+
+原始整行末尾的空格 / Tab 也要保留</pre><p>题目参考实现的核心：</p><pre class="codebox">grep -R --include='*.md' -nH \
+  -P '[ \t]+$' /home/user/restore-tests</pre><p>扩展 SFT 代表槽采用的输出结构：</p><pre class="codebox">FILENAME ":" NR ":" $0</pre><p class="small">实际行内容随镜像文件而定。以上是格式与命令片段，不是完整原始 Action。</p></div>
+<div><h3>六模型代表动作与四槽成绩</h3><table class="case-table"><thead><tr><th>模型</th><th>可见动作差异</th></tr></thead><tbody><tr><td>M0 · 0/4</td><td>sed 只提取尾随空白片段，缺路径、行号与整行。</td></tr><tr><td>M3 · 0/4</td><td>多次尝试；sh -c 中 $0 / $1 绑定有风险，read 还可能剥掉空白。</td></tr><tr><td>扩展 SFT · 4/4</td><td>最终以 awk 输出 FILENAME:NR:$0，保留完整证据。</td></tr><tr><td>Step3 · 0/4</td><td>代表动作仍只提取空白片段，缺少关键字段。</td></tr><tr><td>Flash · 4/4</td><td>find / awk 保留路径、行号、原文，并回读报告。</td></tr><tr><td>V4 Pro · 4/4</td><td>grep -rInH 输出文件、行号、内容，再查看结果。</td></tr></tbody></table></div></div>
+<div class="case-evidence">Step3 相对扩展 SFT 少 4 槽；M3 在本题原本就是 0/4。动作可证字段缺失，缺少终态文件与 Verifier 断言，不能逐槽确定失败原因。</div>
+<div class="footer"><span>研究问题：Turn Credit 是否区分“找到了目标”与“完成了全部证据字段”？</span><span>00 / 12 · [S4：动作分析]</span></div>
+</section>
+
+<section class="slide" data-title="a01：多产物顺序、换行与生成完整性" data-notes="本题五模型0/4，Flash2/4。参考实现给出的顺序和换行要求与代表动作存在差异，但本轮没有执行或读取隐藏测试，不能宣称已找到每个失败槽的唯一扣分点。Pro代表槽8次length未形成可解析动作，和其他模型完成产物但格式偏差是不同层次。">
+<div class="topline"><span class="brand">共同硬题 · a01cdd99</span><span>多产物完成度 / 顺序 / 字节细节 / 长生成</span></div>
+<h2 data-edit>接近完成与可靠交付之间，还隔着顺序和文件边界</h2>
+<div class="case-grid"><div><h3>题面与参考实现中的产物要求</h3><p>复制两个 0 字节包；并行计算摘要并等待结束；写 manifest 与校验日志。</p><pre class="codebox">manifest.packages 的数组顺序：
+1. sensor_utils   version: 1.2.3
+2. edge_comm      version: 0.9.8
+
+每项：name / version /
+checksum_sha256 / size_bytes: 0</pre><p>日志按文件名排序：</p><pre class="codebox">edge_comm-0.9.8.tar.gz OK
+sensor_utils-1.2.3.tar.gz OK</pre><p class="small">参考实现使用一个末尾换行、无额外空行。动作偏离参考实现与被隐藏测试据此判错，是两层证据。</p></div>
+<div><h3>六模型代表动作与四槽成绩</h3><table class="case-table"><thead><tr><th>模型</th><th>可见动作差异</th></tr></thead><tbody><tr><td>M0 · 0/4</td><td>已复制并计算摘要；生成 JSON 的 printf 格式未带末尾换行。</td></tr><tr><td>M3 · 0/4</td><td>manifest 将 edge_comm 放在前面，并缺末尾换行。</td></tr><tr><td>扩展 SFT · 0/4</td><td>代表动作的 manifest 数组顺序同样写反。</td></tr><tr><td>Step3 · 0/4</td><td>后来改对数组顺序；日志两行后又追加额外换行。</td></tr><tr><td>Flash · 2/4</td><td>代表失败槽做了检查与复制，但未写齐 manifest 和日志；另两槽通过。</td></tr><tr><td>V4 Pro · 0/4</td><td>代表槽 8 次生成均 length 终止，未形成可解析 Action。</td></tr></tbody></table></div></div>
+<div class="case-evidence">可见偏差与失败结果相符；缺少逐槽终态字节与 Verifier diff，尚不能证明顺序／换行是各失败槽的直接原因。参考解法不自动等于唯一合法解法。</div>
+<div class="footer"><span>严格产物合同与生成完整性需要分别分析；一条代表轨迹不能替代四槽复核</span><span>00 / 12 · [S4：动作分析]</span></div>
+</section>
+
+<!-- === Gains / updated with representative behavior === -->
+<section class="slide" data-title="Step3 的新增强项" data-notes="避免只讲回退。952恢复了M0的成功分布；a539是三种旧本地模型均没成功、Step3与Pro全成功的题。结果有价值，但训练因果仍需同初始化对照。">
+<div class="topline"><span class="brand">聚焦能力差异</span><span>Step3 相对历史扩展 SFT 新增成功的两题</span></div><h2 data-edit>Step3 在配置修订和备份校验题上表现更好</h2>
+<div class="grid2 mt" style="grid-template-columns:1fr 1fr"><div><span class="mono muted">952b8148 · 历史扩展 SFT 0/4 → Step3 4/4</span><h3 style="margin-top:18px">完成 YAML、TOML、五行日志三项产物</h3><p class="body mt">M0 / Step3 代表槽：尝试 yq 后转用 sed。<br>M3：未写齐配置与日志。<br>扩展 SFT：sed 失败线索，后续 &amp;&amp; 链中断。</p><p class="small mt rule-top">Flash / Pro 代表槽先查看，再修改并回读核验；没有证据说它们都先试过 yq。</p><pre class="codebox" style="font-size:20px">SERVER cache01 CPU 1 MEM 4
+THRESHOLD cpu WARNING 65 CRITICAL 90
+THRESHOLD memory WARNING 75 CRITICAL 90</pre><p class="small">上面为五行 planner.log 的后三行；题面“六行”与所列五行矛盾，报告保留勘误。</p></div><div style="border-left:1px solid var(--rule);padding-left:50px"><span class="mono muted">a539b78a · 历史扩展 SFT 0/4 → Step3 4/4</span><h3 style="margin-top:18px">核验成功后，按正确顺序交付三行报告</h3><pre class="codebox" style="font-size:21px">Backup Verification Report - 2023-01-15
+db.dump : OK
+config.tar.gz : OK</pre><p class="body mt">Step3：尝试核验后，最终覆盖写出正确三行。<br>Pro：cd → sha256sum -c → &amp;&amp; printf。<br>Flash：核验并回读 cat -A。</p><p class="small mt rule-top">旧本地代表动作有标题行序、工作目录或状态来源偏差。Step3 4/4 证明任务结果通过，不能单凭报告文字证明它已完整遵循核验流程。</p></div></div>
+<div class="footer"><span>箭头表示不同工件的历史观察对比；不等于已证明的 RLSD 因果收益</span><span>08 / 12 · [S1–S3]</span></div>
+</section>
+
+<!-- === 09 / Result curves === -->
+<section class="slide" data-title="逐槽累计结果曲线" data-notes="这张是累计成绩分布图，不是训练学习曲线。横轴按本页固定题序计入四个槽，比较各模型在相同题目位置新增了多少成功。初始化和中间checkpoint的DEV分数缺失，所以不能拼一条训练能力曲线。">
+<div class="topline"><span class="brand">结果曲线</span><span>同一题序、同一槽位键累计</span></div><h2 data-edit>曲线终点是总分，局部斜率揭示成功在哪些题</h2><p class="subtitle">横轴为按固定题序计入的槽位数，纵轴为累计成功数。此图不是学习曲线。</p>
+<div class="curve-controls" aria-label="曲线显示"><button class="on" data-curves="all">显示六模型</button><button data-curves="local">本地模型</button><button data-curves="frontier">Step3 与前沿参照</button><span class="tiny" style="margin-left:20px">每 4 槽是一题；排序见热力图</span></div>
+<div class="chart" id="curveChart" style="height:565px;margin-top:10px">__CUMULATIVE__</div>
+<p class="small">没有各中间 checkpoint 的 DEV40 分数，无法绘制“训练步数 → DEV 能力”的实测曲线。</p>
+<div class="footer"><span>曲线从原始 40 行配对表生成；不插补或平滑模型成绩</span><span>09 / 12 · [S1–S3]</span></div>
+</section>
+
+<!-- === 10 / Actual training curve === -->
+<section class="slide" data-title="真实训练完成进度" data-notes="真实optimizer累计计数为0、1、2、3、3。第4批全零导致Episode优势为零，即使Critic有101个数值评分，也无法通过现有乘性分配产生非零Turn优势。不要将不同任务批次的reward变化解释为能力提升。">
+<div class="topline"><span class="brand">真实训练证据</span><span>已完成 3/5 更新 · 第 4 批停止</span></div><h2 data-edit>前三次更新完成；全零批次暴露信号局限</h2>
+<div class="grid2 mt" style="grid-template-columns:1.45fr .8fr;gap:50px"><div class="chart" style="height:555px">__TRAINING__</div><div style="padding-top:30px"><p class="body">第 4 批 Critic 仍产生<br><span class="number">101</span> 条数值 Turn Credit</p><p class="body mt">但 Episode Advantage 全零，<br>Turn Advantage 同样全零，<br>没有执行第 4 次参数更新。</p><div class="callout strong mt">现有方法依赖 Episode 方向信号。Critic 有评分，不意味着本批必然存在有效 Actor 梯度。</div></div></div>
+<p class="small">图为实际更新计数，不代表 reward 或 loss 改善。训练原运行维持失败封存，Step3 checkpoint 被独立导出和评估。</p>
+<div class="footer"><span>没有虚构训练 loss、RLSD 权重幅度或中间 DEV 分数</span><span>10 / 12 · [S5]</span></div>
+</section>
+
+<!-- === 11 / Research decisions === -->
+<section class="slide" data-title="下一步该验证什么" data-notes="本周证明训练链路能够执行和模型可评估，尚未证明优于同预算GRPO。优先同初始化重评，再公平A/B/C，最后新任务泛化。不可把DEV轨迹用于训练又宣称独立泛化。Token截断是评估条件因素，需要事先统一协议，不能按分数临时更改。">
+<div class="topline"><span class="brand">研究判断</span><span>接下来把注意力放在能力与归因</span></div><h2 data-edit>当前有模型结果，还缺同初始化的因果对照</h2>
+<div class="grid3 mt-lg"><div class="rule-top"><span class="tag good">已得到</span><h3 class="mt">真实更新与可评估产物</h3><p class="body mt">Hindsight → Teacher → RLSD → backward → optimizer 已真实运行。</p><p class="small mt">Step3 28/40；模型工件、导出和加载证据齐全。</p></div><div class="rule-top"><span class="tag warn">需要说明</span><h3 class="mt">初始化与输出预算边界</h3><p class="body mt">INIT_IDENTITY_UNPROVEN。<br>18 / 153 次响应在 4096 tokens 处 length 截断。</p><p class="small mt">18 次是生成事件，不是 18 个失败槽；部分 episode 后续恢复成功。</p></div><div class="rule-top"><span class="tag">后续实验建议</span><h3 class="mt">同初始化配对与消融</h3><p class="body mt">先测真实重建初始化；再用同预算 A/B/C 分开评估 Turn 与 Token Credit。</p><p class="small mt">固定充足且一致的输出预算，新增任务级留出验证泛化；不依据 DEV 成绩临时调参。</p></div></div>
+<div class="statement mt-lg" data-edit>最值得回答的是：哪些题真正变好，哪些能力被交换掉，以及这种变化是否由分层信用分配带来。</div>
+<div class="footer"><span>本页是研究建议；本报告不触发训练、API 调用或评估</span><span>11 / 12 · [S1–S5]</span></div>
+</section>
+
+<!-- === 12 / Evidence and credits === -->
+<section class="slide" data-title="证据与展示参考" data-notes="本页供追溯：数据来自本地已有验收材料，没有启动新实验。所有图表由同一数据文件生成。前沿参照用项目已有的DeepSeek记录，不泛指当前模型市场排名。">
+<div class="topline"><span class="brand">证据与复用</span><span>所有图表可追溯到固定槽位结果</span></div><h2 data-edit>数据来源、解释范围与展示参考</h2>
+<div class="grid2 mt" style="grid-template-columns:1.45fr 1fr;gap:58px"><ol class="sources"><li><strong>[S1] Step3 R4：完整 DEV40 28/40</strong><br><a href="../../RLSD-Terminal-step3-dev40-r4-20261026/docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md">结果、逐题成绩与 Token 截断说明</a></li><li><strong>[S2] Task102：历史本地模型与 API 对照</strong><br><a href="../2026-10-20_task101_task102_handoff/task102_capability/TASK102_CAPABILITY_GAP_REPORT.md">能力差距报告</a> · <a href="../2026-10-20_task101_task102_handoff/task102_capability/TASK102_SLOT_MATRIX_40.csv">40 槽原始配对表</a></li><li><strong>[S3] Task121：扩展 SFT 事后观察</strong><br><a href="../../.task129-structured-verifier-20261022/handoff/task121/TASK121_SFT_COMPARISON_REPORT.md">候选结果、逐题对比与身份限制</a></li><li><strong>[S4] 六模型综合分析</strong><br><a href="../2026-10-26_DEV40_SIX_MODEL_TASK_GAP_ANALYSIS.md">完整题目差异文档</a> · <a href="data.json">本页结构化数据</a></li><li><strong>[S5] v12 训练 / Phase A Supervisor 验收</strong><br>更新计数与第 4 批全零结论来自本对话已接受记录。<a href="https://github.com/Back2p/RLSD-Terminal/issues/26" target="_blank" rel="noopener">Issue #26</a></li></ol><div class="sources"><h3>GitHub 展示方案检索</h3><p class="mt"><a href="https://github.com/zarazhangrui/frontend-slides" target="_blank" rel="noopener">frontend-slides</a><br>约 31.3k ★ · 2026.10.26 检索<br><span class="small">参考单文件、固定 16:9 舞台与键盘翻页。</span></p><p class="mt"><a href="https://github.com/nicobailon/visual-explainer" target="_blank" rel="noopener">visual-explainer</a><br>约 10.6k ★ · 2026.10.26 检索<br><span class="small">参考结果优先、图表配解释的呈现方式。</span></p><p class="small mt rule-top">这是已有固定 DEV40 的观察比较。历史模型、API 推理栈和重建初始化存在差异；没有据此宣称 Hindsight+RLSD 的因果收益。</p></div></div>
+<p class="tiny" style="position:absolute;left:96px;bottom:105px">新增动作证据：<a href="../2026-10-26_DEV40_SIX_MODEL_SOLUTION_BEHAVIOR.md">逐题答案与模型代表动作分析</a>。本展示修正了其中对 M3 / bee 的比较表述，并保留参考实现与失败根因的区别。</p>
+<div class="footer"><span>离线单文件 HTML · 方向键翻页 · N 讲稿 · M 目录 · F 全屏 · E 编辑</span><span>12 / 12</span></div>
+</section>
+</main></div>
+
+<nav class="deck-controls" aria-label="演示控制"><button id="prev" aria-label="上一页">←</button><span class="counter" id="counter">1 / 12</span><button id="next" aria-label="下一页">→</button><button id="menu">目录 M</button><button id="notes">讲稿 N</button><button id="fullscreen">全屏 F</button></nav>
+<div class="progress"><span id="progressFill"></span></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="演示辅助面板"><div class="overlay-box"><div id="overlayContent"></div><button id="closeOverlay">关闭 Esc</button></div></div>
+<script id="report-data" type="application/json">__DATA__</script>
+<script>
+/* === Evidence-driven interactive matrix === */
+const DATA=JSON.parse(document.getElementById('report-data').textContent);
+const detailText={
+'952b8148':'Step3、M0 与两种 API 模型全过；历史 M3 和扩展 SFT 全败。Step3 恢复了这道多文件配置任务的成功表现。',
+'08d6deda':'M0 代表动作的 ps 输出缺少题目要求的 PID 列和列头，是格式偏差线索。Flash 代表失败槽停在 ss/netstat 等工具探查，未写齐两份文件。M3、扩展 SFT、Step3、Pro 均4/4；Pro 代表槽还回读并对 CPU 片段做 diff。',
+'a01cdd99':'共同硬题：五个模型 0/4，只有 Flash 2/4。多产物一致性和精确格式值得追踪；截断与解析问题也可能影响结果，尚未逐槽定因。',
+'1d4e5ca1':'六个模型均 4/4。这道题可作共同成功控制，对区分当前模型能力的帮助较小。',
+'665388ba':'六个模型均 4/4。结果事实不能单独证明模型已掌握整个数据处理能力类别。',
+'3e3b1919':'除 Flash 3/4 外其余均 4/4，是 Step3 对 Flash 具有独有成功槽的题目之一。',
+'4b4baeb2':'Step3 和其他本地对照、Pro 全过，Flash 2/4。应按任务和槽位看能力互补。',
+'6943a3e3':'M0 / Step3 的代表 Action 将文件名写成 auth.log.2023-2023-07-22。M3 / 扩展 SFT 写出正确结果，Flash / Pro 代表动作从原日志统计。日期错误可直接观察，但不能推广为全部四槽共同根因。',
+'a539b78a':'Step3 与 Pro 4/4，Flash 3/4；M0、M3、扩展 SFT 均 0/4。是 Step3 相对旧本地模型最突出的成功变化之一。',
+'bee558b4':'M0 / Step3 代表动作只提取尾随空白片段，漏掉路径、行号、整行。扩展 SFT 用 awk 保留三字段；Flash / Pro 代表槽也保留完整证据。Step3 相对扩展 SFT 少4槽，M3 本题原本就是0/4。'};
+let taskFilter='all',selectedTask='6943a3e3';
+function taskDetail(id){selectedTask=id;const t=DATA.tasks.find(t=>t.id===id);document.getElementById('taskDetail').innerHTML=`<p class="mono muted">${t.id}</p><h3 style="margin-top:15px">${t.name}</h3><p>${t.description}</p><div class="detail-scores">${DATA.models.map((m,j)=>`<span>${m.name.replace('DeepSeek ','')} <b>${t.scores[j]}/4</b></span>`).join('')}</div><p>${detailText[id]}</p><p class="tiny">结果 VERIFIED；行为解释需结合原始轨迹。</p>`;document.querySelectorAll('.task-row').forEach(r=>r.classList.toggle('selected',r.dataset.id===id));}
+function renderHeat(){const filtered=DATA.tasks.filter(t=>taskFilter==='all'||(taskFilter==='failed'?t.scores[3]===0:new Set(t.scores).size>1));document.getElementById('heatBody').innerHTML=filtered.map(t=>`<tr class="task-row" data-id="${t.id}" tabindex="0" aria-label="查看${t.name}"><td><span class="task-label">${t.name}</span><div class="task-id">${t.id}</div></td>${t.scores.map((n,j)=>`<td class="score" style="background:${['#f8eeee','#ecdbd4','#c5b49e','#79978c','#236957'][n]};color:${n>=3?'#fff':'#5a4444'};${j===3?'border-left:2px solid #800000;border-right:2px solid #800000;':''}">${n}</td>`).join('')}</tr>`).join('');document.querySelectorAll('.task-row').forEach(r=>{r.onclick=()=>taskDetail(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')taskDetail(r.dataset.id)}});if(!filtered.some(t=>t.id===selectedTask))selectedTask=filtered[0].id;taskDetail(selectedTask);}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));renderHeat()});renderHeat();
+/* === Paired success transitions; computed from the same forty keys === */
+function renderPair(key){const p=DATA.pairs[key],m=DATA.models.find(m=>m.key===key);const bins=[['都成功',p.both,'#66736c'],['仅对照',p.left,'#a8896b'],['仅 Step3',p.step3,'#800000'],['都失败',p.neither,'#c5c7cc']];document.getElementById('pairBar').innerHTML=bins.map(([n,v,c])=>`<span title="${n} ${v}" style="width:${v*2.5}%;background:${c}">${v||''}</span>`).join('');document.getElementById('pairLegend').innerHTML=bins.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n} ${v}</span>`).join('');const net=28-m.score;document.getElementById('pairNet').textContent=`Step3 净变化：${net>0?'+':''}${net} 槽（${net>0?'+':''}${net*2.5} pp）`;document.getElementById('pairText').textContent=`与${m.name}相比，Step3 有 ${p.step3} 个独有成功槽，同时有 ${p.left} 个对照独有成功槽。共同成功 ${p.both} 槽，共同失败 ${p.neither} 槽。`;const changed=DATA.tasks.map((t,i)=>({...t,delta:p.delta[i]})).filter(t=>t.delta);document.getElementById('deltaRows').innerHTML=changed.map(t=>`<div class="delta-row"><span>${t.name}</span><div class="delta-track"><span class="delta-fill" style="left:${t.delta>0?50:50+t.delta*12.5}%;width:${Math.abs(t.delta)*12.5}%;background:${t.delta>0?'#800000':'#a8896b'}"></span></div><span style="color:${t.delta>0?'#800000':'#957557'}">${t.delta>0?'+':''}${t.delta}</span></div>`).join('')||'<p class="body">没有成功槽差异</p>';}
+const renderPairData=renderPair;renderPair=function(key){renderPairData(key);const m=DATA.models.find(x=>x.key===key);document.getElementById('pairTitle').textContent=key==='sft'?'同为 28/40，却各有 8 个对方未过的槽位':`Step3 对 ${m.name.replace('DeepSeek ','')}：逐槽比较各自的独有成功`;};
+document.getElementById('pairSelect').onchange=e=>renderPair(e.target.value);renderPair('sft');
+/* === Curve visibility controls; no data transformation === */
+document.querySelectorAll('[data-curves]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-curves]').forEach(x=>x.classList.toggle('on',x===b));DATA.models.forEach((m,j)=>{const el=document.getElementById('curve-'+m.key);const show=b.dataset.curves==='all'||(b.dataset.curves==='local'?j<4:j>=3);if(el)el.style.opacity=show?'1':'0.06'})});
+/* === Fixed stage navigation, presenter notes, local text editing === */
+class SlidePresentation{constructor(){this.slides=[...document.querySelectorAll('.slide')];this.stage=document.getElementById('deckStage');this.currentSlide=0;this.setupStageScale();this.setupKeyboardNav();this.setupTouchNav();this.showSlide(Number(location.hash.slice(1)||1)-1)}setupStageScale(){const scale=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`};scale();addEventListener('resize',scale)}showSlide(i){this.currentSlide=Math.max(0,Math.min(i,this.slides.length-1));this.slides.forEach((s,j)=>{s.classList.toggle('active',j===this.currentSlide);s.classList.toggle('visible',j===this.currentSlide);s.setAttribute('aria-hidden',j!==this.currentSlide)});document.getElementById('counter').textContent=`${this.currentSlide+1} / ${this.slides.length}`;document.getElementById('progressFill').style.width=`${(this.currentSlide+1)/this.slides.length*100}%`;history.replaceState(null,'','#'+(this.currentSlide+1))}setupKeyboardNav(){addEventListener('keydown',e=>{if(e.target.isContentEditable||['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){hideOverlay();return}if(document.getElementById('overlay').classList.contains('open'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();this.showSlide(this.currentSlide+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.showSlide(this.currentSlide-1)}if(e.key==='Home')this.showSlide(0);if(e.key==='End')this.showSlide(11);if(e.key.toLowerCase()==='m')showMenu();if(e.key.toLowerCase()==='n')showNotes();if(e.key.toLowerCase()==='f')fullscreen();if(e.key.toLowerCase()==='e')toggleEdit();if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveHTML()}})}setupTouchNav(){let x=0;this.stage.addEventListener('touchstart',e=>x=e.changedTouches[0].clientX,{passive:true});this.stage.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>70)this.showSlide(this.currentSlide+(d<0?1:-1))},{passive:true});let last=0;addEventListener('wheel',e=>{if(document.getElementById('overlay').classList.contains('open')||e.target.closest('select'))return;if(Math.abs(e.deltaY)>50&&Date.now()-last>650){last=Date.now();this.showSlide(this.currentSlide+(e.deltaY>0?1:-1))}},{passive:true})}}
+const deck=new SlidePresentation();window.deck=deck;document.getElementById('prev').onclick=()=>deck.showSlide(deck.currentSlide-1);document.getElementById('next').onclick=()=>deck.showSlide(deck.currentSlide+1);
+function openOverlay(html){document.getElementById('overlayContent').innerHTML=html;document.getElementById('overlay').classList.add('open');document.getElementById('closeOverlay').focus()}function hideOverlay(){document.getElementById('overlay').classList.remove('open')}function showMenu(){openOverlay('<h3>周会目录</h3><div class="toc-list">'+deck.slides.map((s,i)=>`<button data-go="${i}">${String(i+1).padStart(2,'0')}　${s.dataset.title}</button>`).join('')+'</div>');document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{deck.showSlide(+b.dataset.go);hideOverlay()})}function showNotes(){const s=deck.slides[deck.currentSlide];openOverlay(`<h3>${deck.currentSlide+1}. ${s.dataset.title}</h3><p style="margin-top:20px">${s.dataset.notes}</p>`)}function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}document.getElementById('menu').onclick=showMenu;document.getElementById('notes').onclick=showNotes;document.getElementById('fullscreen').onclick=fullscreen;document.getElementById('closeOverlay').onclick=hideOverlay;document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')hideOverlay()};
+let editing=false;function toggleEdit(){editing=!editing;document.body.classList.toggle('editing',editing);document.querySelectorAll('[data-edit]').forEach((el,i)=>{el.contentEditable=String(editing);el.oninput=()=>{try{localStorage.setItem('rlsd-weekly-edit-'+i,el.innerHTML)}catch{}}})}document.querySelectorAll('[data-edit]').forEach((el,i)=>{try{const s=localStorage.getItem('rlsd-weekly-edit-'+i);if(s)el.innerHTML=s}catch{}});
+function saveHTML(){const copy=document.documentElement.cloneNode(true);copy.querySelector('body').classList.remove('editing');copy.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+copy.outerHTML],{type:'text/html'}));a.download='RLSD-Terminal-Weekly-20261026.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopImmediatePropagation();saveHTML()}},true);
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+method,training_seed,updates,zero_advantage_group_proxy,group_instances,eval_successes,eval_slots,wall_clock_s,peak_gpu_memory_mib,source_ids
+baseline,11,20,33,80,20,64,3574.98,22551.0,F01
+rlsd,11,20,32,80,24,64,4509.63,22553.0,F01
+rlsd,23,20,25,80,15,64,4358.1,22553.0,F01
+baseline,23,20,30,80,23,64,3865.21,22553.0,F01
+baseline,37,20,33,80,23,64,4375.3,22551.0,F01
+rlsd,37,20,21,80,25,64,4395.45,22553.0,F01
+rlsd,53,20,41,80,22,64,3950.59,22553.0,F01
+baseline,53,20,39,80,24,64,3763.36,22549.0,F01
+baseline,71,20,42,80,23,64,3993.77,22551.0,F01
+rlsd,71,20,26,80,13,64,3850.04,22553.0,F01

@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23800000'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='23' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+<meta name="description" content="RLSD-Terminal 周会：三次真实更新、Step3 DEV40 70%、六模型逐题能力差距与研究判断。">
+<title>RLSD-Terminal｜三次真实更新之后，能力改变了什么？</title>
+<style>
+/* === Fixed 16:9 presentation stage; based on frontend-slides viewport contract === */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{html,body{width:1920px;height:auto;overflow:visible;background:#fff}.deck-viewport{position:static;overflow:visible;background:#fff}.deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}.slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}.slide:last-child{break-after:auto;page-break-after:auto}.deck-controls{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+/* === Research editorial theme === */
+:root{--accent:#800000;--accent-light:#f8eeee;--ink:#22262e;--muted:#707680;--rule:#dedfe2;--paper:#fff;--teal:#16847a;--blue:#65778b;--stage-bg:#e8e8e8;--slide-bg:#fff}
+*{box-sizing:border-box}body{font-family:"PingFang SC","STHeiti","Microsoft YaHei",sans-serif;color:var(--ink)}
+button,select{font:inherit}button,a,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:var(--accent);text-underline-offset:4px}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #16847a;outline-offset:4px}
+.slide{padding:66px 96px 78px;transition:opacity .18s ease}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:20px;letter-spacing:2px;border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:32px}
+.topline .brand{color:var(--accent);font-weight:700;letter-spacing:3px}
+h1,h2,h3,p{margin:0}h1{font-size:78px;line-height:1.3;font-weight:650;letter-spacing:-2px}h2{font-size:54px;line-height:1.35;font-weight:650;color:var(--accent);letter-spacing:-1px}h3{font-size:31px;font-weight:600;line-height:1.5}
+.subtitle{margin-top:14px;font-size:27px;color:var(--muted);line-height:1.6}.eyebrow{font-size:20px;letter-spacing:2px;color:var(--muted);margin-bottom:20px}.accent{color:var(--accent)}.muted{color:var(--muted)}.teal{color:var(--teal)}.mono{font-family:ui-monospace,"SFMono-Regular",monospace;font-size:.9em}
+.body{font-size:28px;line-height:1.8}.small{font-size:23px;line-height:1.7;color:var(--muted)}.tiny{font-size:19px;line-height:1.65;color:var(--muted)}
+.footer{position:absolute;left:96px;right:96px;bottom:36px;padding-top:15px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:64px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:44px}.mt{margin-top:38px}.mt-lg{margin-top:58px}.rule-top{border-top:1px solid var(--rule);padding-top:24px}.statement{border-left:5px solid var(--accent);padding:8px 0 8px 28px;font-size:31px;line-height:1.7}
+.bullet{margin:0 0 20px;padding-left:26px;position:relative}.bullet:before{content:"";width:6px;height:6px;position:absolute;left:0;top:22px;background:var(--accent)}
+.chart{width:100%;height:100%}.chart svg{width:100%;height:100%;display:block}.chart-box{height:550px}.callout{padding:26px 30px;background:#f6f6f5;border-left:3px solid #c5c7cc;font-size:24px;line-height:1.7}.callout.strong{border-left-color:var(--accent);background:var(--accent-light)}
+.tag{display:inline-block;font-size:18px;padding:6px 12px;border:1px solid var(--rule);border-radius:2px;color:var(--muted)}.tag.good{background:#edf6f2;color:#22715a;border-color:#d7e8df}.tag.warn{background:#faf4e7;color:#88642b;border-color:#ebdfc6}
+/* === Cover === */
+.cover-content{display:grid;grid-template-columns:1.3fr .8fr;gap:85px;margin-top:78px;align-items:start}.cover-title em{font-style:normal;color:var(--accent)}.cover-sub{font-size:29px;line-height:1.9;margin-top:32px;max-width:970px;color:#626976}.cover-result{border-top:6px solid var(--accent);padding-top:24px}.cover-result .big{font-size:152px;line-height:1.15;font-family:Georgia,serif;font-weight:400;color:var(--accent)}.cover-result .big small{font-size:56px}.cover-result .label{font-size:30px;margin-top:12px}.cover-result .context{font-size:23px;line-height:1.8;color:var(--muted);margin-top:24px}.cover-bottom{margin-top:82px;display:flex;gap:64px;border-top:1px solid var(--rule);padding-top:26px}.cover-bottom div{font-size:24px;line-height:1.8}.cover-bottom b{font-size:36px;font-weight:600}
+/* === Method / progress === */
+.method-row{display:grid;grid-template-columns:1fr 55px 1fr 55px 1fr 55px 1fr;align-items:center;margin-top:54px}.method-node{border-top:4px solid var(--rule);padding:20px 8px 0}.method-node.focal{border-color:var(--accent)}.method-node h3{font-size:30px}.method-node p{font-size:23px;line-height:1.7;color:var(--muted);margin-top:12px}.method-arrow{text-align:center;font-size:34px;color:#a5a9af}.statusline{display:flex;gap:24px;padding:24px 0;border-bottom:1px solid var(--rule);align-items:center;font-size:27px}.statusline .no{font-family:Georgia,serif;font-size:42px;color:var(--accent);min-width:60px}
+/* === Heatmap & task focus === */
+.heat-layout{display:grid;grid-template-columns:1.7fr .85fr;gap:44px;margin-top:22px}.toolbar{display:flex;gap:12px;align-items:center;margin-top:22px;font-size:22px}.pill{border:1px solid var(--rule);background:#fff;padding:10px 18px;border-radius:3px;color:#626976}.pill.selected{color:var(--accent);border-color:var(--accent);background:var(--accent-light)}
+table{width:100%;border-collapse:collapse;font-size:23px}th{font-weight:550;color:#676e77;background:#f5f5f4;text-align:left}td,th{padding:15px 13px;border-bottom:1px solid #e9e9e7}td.score{text-align:center;font-family:ui-monospace,monospace;font-size:25px}th.num{text-align:center;min-width:82px}tr.task-row{cursor:pointer}tr.task-row.selected td:first-child{border-left:4px solid var(--accent);padding-left:9px}tr.task-row:hover td:first-child{color:var(--accent)}.task-label{font-size:22px}.task-id{color:var(--muted);font-size:16px;margin-top:3px;letter-spacing:.3px}.task-detail{border-top:4px solid var(--accent);padding-top:24px}.task-detail h3{font-size:31px}.task-detail p{font-size:24px;line-height:1.8;margin-top:16px}.detail-scores{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px;font-size:23px}.detail-scores span{padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.heat-layout table{font-size:20px;line-height:1.2}.heat-layout td{padding:4px 10px;height:54px}.heat-layout th{padding:10px;font-size:20px}.heat-layout .task-label{font-size:20px;line-height:1.1}.heat-layout .task-id{font-size:14px;line-height:1.1}
+.pair-layout{display:grid;grid-template-columns:1.45fr 1fr;gap:66px;margin-top:36px}.pair-bar{display:flex;width:100%;height:78px;overflow:hidden;margin:22px 0 14px}.pair-bar span{display:flex;align-items:center;justify-content:center;font-size:27px;color:white;min-width:0}.pair-legend{display:flex;gap:22px;flex-wrap:wrap;font-size:22px}.pair-legend i{display:inline-block;width:14px;height:14px;margin-right:6px}.delta-row{display:grid;grid-template-columns:260px 1fr 65px;gap:16px;align-items:center;font-size:24px;margin:20px 0}.delta-track{height:24px;background:#f3f3f1;position:relative}.delta-track:before{content:"";position:absolute;left:50%;top:-7px;height:38px;width:1px;background:#c9ccd0}.delta-fill{position:absolute;top:0;height:24px;background:var(--accent)}
+.focus{margin-top:38px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:44px}.focus article{padding-top:24px;border-top:4px solid var(--rule)}.focus article:first-child{border-top-color:var(--accent)}.focus h3{font-size:31px}.focus p{font-size:25px;line-height:1.8;margin-top:18px}.focus .outcome{font-size:55px;font-family:Georgia,serif;color:var(--accent);margin-top:26px}.model-mini{font-size:21px;line-height:1.9;margin-top:16px;color:var(--muted)}
+.curve-controls{display:flex;gap:10px;align-items:center;margin-top:16px}.curve-controls button{font-size:20px;border:1px solid var(--rule);border-radius:3px;background:#fff;padding:8px 16px}.curve-controls button.on{background:#f1f1ee;color:var(--accent)}
+/* === Presenter chrome & notes === */
+.deck-controls{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.96);border:1px solid #d8d9dc;padding:5px 8px;border-radius:5px;bottom:10px;color:#5c626a}.deck-controls button{border:0;background:transparent;padding:7px 12px;font-size:14px;color:inherit}.deck-controls button:hover{background:#f2f2f0}.counter{font-size:13px;min-width:50px;text-align:center}.progress{position:fixed;bottom:0;left:0;width:100%;height:3px;background:#d5d5d5;z-index:1001}.progress span{height:100%;display:block;background:var(--accent);transition:width .2s}
+.overlay{display:none;position:fixed;inset:0;background:rgba(20,23,28,.7);z-index:2000;align-items:center;justify-content:center}.overlay.open{display:flex}.overlay-box{width:min(900px,90vw);max-height:80vh;overflow:auto;background:#fff;padding:32px;border-radius:4px;font-size:18px;line-height:1.8}.overlay-box h3{font-size:25px;color:var(--accent)}.overlay-box button{border:0;background:#f4f4f2;padding:10px 16px;margin-top:14px}.toc-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.toc-list button{text-align:left;margin:0;font-size:16px}.edit-banner{display:none;position:fixed;top:0;left:0;right:0;text-align:center;background:#800000;color:white;font-size:13px;padding:7px;z-index:3000}.editing .edit-banner{display:block}[contenteditable=true]{outline:1px dashed #c4a3a3;outline-offset:4px}
+.sources{font-size:23px;line-height:1.65}.sources li{margin-bottom:20px}.sources code{font-size:18px}.sources strong{font-weight:550}.number{font-family:Georgia,serif;font-size:66px;color:var(--accent)}
+.case-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;margin-top:30px}.case-grid h3{font-size:29px;margin-bottom:14px}.case-grid p{font-size:24px;line-height:1.75;margin-top:16px}.codebox{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f3;border-left:4px solid #a8b1ad;padding:20px 24px;font:23px/1.65 ui-monospace,"SFMono-Regular",monospace;margin:16px 0 0}.codebox.bad{border-color:#800000;background:#f8eeee}.case-table{font-size:22px;line-height:1.5}.case-table td,.case-table th{padding:12px 14px;vertical-align:top}.case-table td:first-child{width:150px;white-space:nowrap}.case-evidence{font-size:22px;line-height:1.65;margin-top:24px;padding:18px 24px;border-top:1px solid var(--rule);color:var(--muted)}.contract-row{display:grid;grid-template-columns:1fr 1fr;gap:35px}.case-score{display:inline-block;color:var(--accent);font-size:24px;margin-bottom:12px}.note-label{font-size:19px;color:var(--muted);letter-spacing:1px}
+.case-grid p{font-size:23px;line-height:1.65;margin-top:14px}.codebox{padding:16px 20px;font-size:22px;line-height:1.5}.case-evidence{font-size:21px;line-height:1.55;margin-top:18px;padding:14px 20px}.task-detail p{font-size:22px;line-height:1.65;margin-top:14px}.task-detail p.tiny{font-size:18px;line-height:1.5;margin-top:12px}
+@media print{@page{size:1920px 1080px;margin:0}.overlay,.progress,.edit-banner{display:none!important}.slide{page-break-inside:avoid}.slide *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="edit-banner">文字编辑中 · E 退出 · Ctrl/⌘+S 下载当前 HTML（图表数值请修改 data.json 后重新构建）</div>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- === 01 / Main result === -->
+<section class="slide active" data-title="本周结果" data-notes="这周我们围绕 Terminal Agent 的 Hindsight 加 RLSD 训练，完成了两个实质性结果：第一，模型真正执行了三次参数更新；第二，保存下来的 Step3 模型已经完成固定 DEV40 评估，结果是四十个槽位成功二十八个，也就是百分之七十。&lt;br&gt;&lt;br&gt;这与历史扩展 SFT 的总分相同，但两者做出来的题并不相同。所以今天除了汇报训练跑到了哪里，我更想回答：哪些题表现更好，哪些题表现更差，我们和外部强模型的差距具体在哪里。&lt;br&gt;&lt;br&gt;先说明评估单位：这里是十道任务，每道四个固定槽位，总共四十槽。它是反复观察过的开发集，不能当成四十道独立盲测题。">
+<div class="topline"><span class="brand">RLSD–TERMINAL</span><span>研究周会 · 截至 2026.10.26</span></div>
+<div class="cover-content"><div><p class="eyebrow">真实训练与模型能力观察</p><h1 class="cover-title" data-edit>三次真实更新之后，<br><em>能力改变了什么？</em></h1><p class="cover-sub" data-edit>Hindsight 的 Turn Credit 与 RLSD 的 Action Token 加权已经进入真实优化器。现在用题目差异，判断这三次更新后模型表现在哪里。</p></div>
+<div class="cover-result"><div class="big">28<small> / 40</small></div><p class="label">Step3 固定 DEV40 · 70.0%</p><p class="context">与历史扩展 SFT 同分<br>低于 Flash 3 槽、V4 Pro 8 槽<br>成功题目发生交换</p></div></div>
+<div class="cover-bottom"><div><b>3 次</b><br>真实 global optimizer update</div><div><b>40 槽</b><br>Step3 评估完整完成</div><div><b>10 题 × 4 槽</b><br>固定开发集，非独立盲测</div></div>
+<div class="footer"><span>本周主线：真实更新 → 保存 Step3 → 模型能力评估</span><span>01 / 15 · [S1–S4]</span></div>
+</section>
+
+<!-- === 02 / Method and actual delivery === -->
+<section class="slide" data-title="本周做成了什么" data-notes="我们的研究问题是：在同样的训练条件下，把学习信号从整条轨迹细化到每轮动作，再细化到动作里的 Token，能不能比普通 GRPO 更有效。&lt;br&gt;&lt;br&gt;具体分三层。第一层是 Episode，也就是一条完整任务轨迹。模型执行 Terminal 动作，环境中的 Verifier 检查最终结果，奖励再形成 GRPO 的组内优势。&lt;br&gt;&lt;br&gt;第二层是 Hindsight。Critic 回看完整轨迹，对每轮动作评分，把整条轨迹的学习方向分配到不同 Turn。&lt;br&gt;&lt;br&gt;第三层是 RLSD。Teacher 读取合法的训练侧 guideline，对 Student 当时真正采样的 Action Token 评分，再用 Teacher 和 Student 的概率信息计算 Token 权重。Teacher 复用当前 Actor 做无梯度前向，Student 的输入不包含这份额外 guideline。&lt;br&gt;&lt;br&gt;这周这条链路已经真实执行到 optimizer。原计划五次更新，第四批没有有效优势信号而停止，因此最终留下的是第三次更新的 checkpoint。随后我们把 FSDP 分片导出为完整 HF 模型，完成加载验证和 DEV40。">
+<div class="topline"><span class="brand">本周工作</span><span>从方法实现走到可评估模型</span></div><h2 data-edit>训练链路闭合，留下了一个可评估的 Step3</h2><p class="subtitle">科学问题：细粒度信用分配，能否在相同训练预算下优于普通 GRPO？</p>
+<div class="method-row"><div class="method-node"><h3>Episode</h3><p>真实 Terminal 交互<br>Verifier reward<br>GRPO 组内 Advantage</p></div><div class="method-arrow">→</div><div class="method-node focal"><h3>Turn · Hindsight</h3><p>Critic 看完整轨迹<br>严格解析数值评分<br>分配 Turn Credit</p></div><div class="method-arrow">→</div><div class="method-node focal"><h3>Token · RLSD</h3><p>Teacher 读 TRAIN guideline<br>对同一采样 Action IDs 评分<br>形成 Token 权重</p></div><div class="method-arrow">→</div><div class="method-node"><h3>Actor 更新</h3><p>逐 Turn 条件前缀<br>分块 forward / backward<br>真实 optimizer step</p></div></div>
+<div class="grid2 mt-lg"><div><div class="statusline"><span class="no">01</span><span>完成 3 次真实参数更新，保存 global_step_3</span></div><div class="statusline"><span class="no">02</span><span>4 个 FSDP 模型分片 → 完整 HF 模型</span></div><div class="statusline"><span class="no">03</span><span>CPU 加权前向 + BF16/TP=4 + 固定 DEV40</span></div></div><div class="callout strong">训练预算原定 5 updates / 80 rollouts。第 4 批 Episode Advantage 全零，运行停止；本次评估对象是前三次更新的 checkpoint。</div></div>
+<div class="footer"><span>保持原始 sampled Action IDs；Student 与 Teacher target 对齐</span><span>02 / 15 · [S1, S5]</span></div>
+</section>
+
+<!-- === 03 / Scores === -->
+<section class="slide" data-title="六模型总成绩" data-notes="[指向六模型条形图。]&lt;br&gt;&lt;br&gt;先看同一组固定槽位上的结果。M0 是二十比四十，百分之五十；旧 M3 是二十四比四十，百分之六十；历史扩展 SFT 和本次 Step3 都是二十八比四十，百分之七十。Flash 是三十一比四十，百分之七十七点五；V4 Pro 是三十六比四十，百分之九十。&lt;br&gt;&lt;br&gt;这里 M0 是项目里的合并 SFT 初始化模型，不是原始未训练的 Base。扩展 SFT 也是后处理得到、经过事后评估核验的候选模型，需要保留这个身份说明。&lt;br&gt;&lt;br&gt;Step3 相对旧 M3 多四个成功槽，但相对扩展 SFT 没有总分提升。由于初始化和训练预算并不是严格一致的对照，我们现在不能把这个分差解释为 Hindsight 加 RLSD 的净收益。下一步要看它们具体做对和做错了哪些题。">
+<div class="topline"><span class="brand">模型能力效果</span><span>相同 40 个槽位键 · Verifier 结果</span></div><h2 data-edit>Step3 达到 70%，与历史扩展 SFT 持平</h2><p class="subtitle">先看总分，再检查总分背后的题目能力分布。</p>
+<div class="grid2 mt" style="grid-template-columns:1.65fr .8fr;gap:50px"><div class="chart" style="height:610px"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="883.846167pt" height="375.865016pt" viewBox="0 0 883.846167 375.865016" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-26T09:47:31.058239</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 375.865016 
+L 883.846167 375.865016 
+L 883.846167 0 
+L 0 0 
+L 0 375.865016 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 155.1575 317.664 
+L 869.3975 317.664 
+L 869.3975 7.2 
+L 155.1575 7.2 
+L 155.1575 317.664 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 155.1575 317.664 
+L 155.1575 7.2 
+" clip-path="url(#p76d6c2162b)" style="fill: none; stroke: #e8e8e8; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="155.1575" y="337.540953" transform="rotate(-0 155.1575 337.540953)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 287.424167 317.664 
+L 287.424167 7.2 
+" clip-path="url(#p76d6c2162b)" style="fill: none; stroke: #e8e8e8; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="287.424167" y="337.540953" transform="rotate(-0 287.424167 337.540953)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 419.690833 317.664 
+L 419.690833 7.2 
+" clip-path="url(#p76d6c2162b)" style="fill: none; stroke: #e8e8e8; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="419.690833" y="337.540953" transform="rotate(-0 419.690833 337.540953)">40</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 551.9575 317.664 
+L 551.9575 7.2 
+" clip-path="url(#p76d6c2162b)" style="fill: none; stroke: #e8e8e8; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="551.9575" y="337.540953" transform="rotate(-0 551.9575 337.540953)">60</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 684.224167 317.664 
+L 684.224167 7.2 
+" clip-path="url(#p76d6c2162b)" style="fill: none; stroke: #e8e8e8; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="684.224167" y="337.540953" transform="rotate(-0 684.224167 337.540953)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 816.490833 317.664 
+L 816.490833 7.2 
+" clip-path="url(#p76d6c2162b)" style="fill: none; stroke: #e8e8e8; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="816.490833" y="337.540953" transform="rotate(-0 816.490833 337.540953)">100%</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d626b" x="512.2775" y="365.541969" transform="rotate(-0 512.2775 365.541969)">Fixed DEV40 success rate</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="145.1575" y="40.684038" transform="rotate(-0 145.1575 40.684038)">M0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="145.1575" y="91.814473" transform="rotate(-0 145.1575 91.814473)">M3</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="145.1575" y="142.945533" transform="rotate(-0 145.1575 142.945533)">Extended SFT</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="145.1575" y="194.075342" transform="rotate(-0 145.1575 194.075342)">Step3</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17"/>
+     <g id="text_12">
+      <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="145.1575" y="245.206402" transform="rotate(-0 145.1575 245.206402)">DeepSeek Flash</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18"/>
+     <g id="text_13">
+      <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="145.1575" y="296.336837" transform="rotate(-0 145.1575 296.336837)">DeepSeek V4 Pro</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 155.1575 21.312 
+L 485.824167 21.312 
+L 485.824167 47.899826 
+L 155.1575 47.899826 
+z
+" clip-path="url(#p76d6c2162b)" style="fill: #a9adb3"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 155.1575 72.442435 
+L 551.9575 72.442435 
+L 551.9575 99.030261 
+L 155.1575 99.030261 
+z
+" clip-path="url(#p76d6c2162b)" style="fill: #65778b"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 155.1575 123.57287 
+L 618.090833 123.57287 
+L 618.090833 150.160696 
+L 155.1575 150.160696 
+z
+" clip-path="url(#p76d6c2162b)" style="fill: #a8896b"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 155.1575 174.703304 
+L 618.090833 174.703304 
+L 618.090833 201.29113 
+L 155.1575 201.29113 
+z
+" clip-path="url(#p76d6c2162b)" style="fill: #800000"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 155.1575 225.833739 
+L 667.690833 225.833739 
+L 667.690833 252.421565 
+L 155.1575 252.421565 
+z
+" clip-path="url(#p76d6c2162b)" style="fill: #16847a"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 155.1575 276.964174 
+L 750.3575 276.964174 
+L 750.3575 303.552 
+L 155.1575 303.552 
+z
+" clip-path="url(#p76d6c2162b)" style="fill: #242c3d"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 155.1575 317.664 
+L 869.3975 317.664 
+" style="fill: none; stroke: #d7d7d7; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #a9adb3" x="495.082833" y="38.762163" transform="rotate(-0 495.082833 38.762163)">20/40  ·  50%</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #65778b" x="561.216167" y="89.892598" transform="rotate(-0 561.216167 89.892598)">24/40  ·  60%</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #a8896b" x="627.3495" y="141.023033" transform="rotate(-0 627.3495 141.023033)">28/40  ·  70%</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #800000" x="627.3495" y="192.153467" transform="rotate(-0 627.3495 192.153467)">28/40  ·  70%</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #16847a" x="676.9495" y="243.283902" transform="rotate(-0 676.9495 243.283902)">31/40  ·  77.5%</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #242c3d" x="759.616167" y="294.414337" transform="rotate(-0 759.616167 294.414337)">36/40  ·  90%</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p76d6c2162b">
+   <rect x="155.1575" y="7.2" width="714.24" height="310.464"/>
+  </clipPath>
+ </defs>
+</svg>
+</div><div style="padding-top:35px"><p class="number">+10 pp</p><p class="body">Step3 相对历史 M3<br>多成功 4 个槽位</p><div class="rule-top mt"><p class="number">0 pp</p><p class="body">Step3 相对历史扩展 SFT<br>总分相同，成功题目不同</p></div><p class="small mt">描述性对比；各路线的初始化和训练预算不同，不能当作算法净收益。</p></div></div>
+<div class="footer"><span>M0=Task83 merged-SFT；扩展 SFT=后处理候选；Step3=3 次更新</span><span>03 / 15 · [S1–S3]</span></div>
+</section>
+
+<!-- === 04 / Frontier references === -->
+<section class="slide" data-title="与前沿参照的差距" data-notes="Flash 和 V4 Pro 是我们已经测过的外部模型参照，这里的“前沿水位”限定在这组项目对照里。&lt;br&gt;&lt;br&gt;Step3 比 Flash 少三个成功槽，差七点五个百分点。但按槽位配对，Step3 有六个成功槽是 Flash 没做出来的，Flash 也有九个是 Step3 没做出来的。也就是说，Flash 总分更高，但并没有逐槽覆盖 Step3 的全部成功。&lt;br&gt;&lt;br&gt;V4 Pro 的情况更明确：Step3 的二十八个成功槽，Pro 都成功了；Pro 另外多成功八槽。这八槽完全来自两道题，一道是登录日志 CSV 和可疑 IP，另一道是 Markdown 尾随空白报告。&lt;br&gt;&lt;br&gt;所以和 Pro 的差距可以直接落到这两道题。不过 Pro 自己也有一题四槽全败，后面会展开，强模型同样会被任务完成度和生成完整性卡住。">
+<div class="topline"><span class="brand">前沿水位参照</span><span>项目历史 API 对照 · 非全网模型排行榜</span></div><h2 data-edit>距 Flash 差 3 槽；距 V4 Pro 差距集中在两题</h2><p class="subtitle">DeepSeek Flash 31/40（77.5%）；DeepSeek V4 Pro 36/40（90%）。</p>
+<div class="grid2 mt-lg" style="grid-template-columns:1fr 1fr"><div><h3>Step3 ↔ Flash</h3><p class="number mt">−7.5 pp</p><p class="body mt">22 槽都成功<br><span class="accent">6 槽仅 Step3 成功</span><br><span class="teal">9 槽仅 Flash 成功</span><br>3 槽都失败</p><p class="small mt rule-top">Flash 总分更高，但并非逐槽覆盖 Step3。</p></div><div style="border-left:1px solid var(--rule);padding-left:60px"><h3>Step3 ↔ V4 Pro</h3><p class="number mt">−20 pp</p><p class="body mt">28 槽都成功；0 槽仅 Step3 成功<br><span class="accent">8 槽仅 Pro 成功：</span><br>登录 CSV / 可疑 IP：4 槽<br>Markdown 尾随空白：4 槽</p><p class="small mt rule-top">两者在包复制与 manifest 题上均 0/4。</p></div></div>
+<div class="footer"><span>API 推理栈与本地模型不同；历史 evaluator 等价性证据为 PARTIAL</span><span>04 / 15 · [S1, S2]</span></div>
+</section>
+
+<!-- === 05 / Interactive task matrix === -->
+<section class="slide" data-title="逐题能力热力图" data-notes="[点击“Step3 未通过”，展示三道任务；讲完后可切回全部。]&lt;br&gt;&lt;br&gt;这张热力图每一行是一道题，每一格是四个槽位里的成功数。深色代表四槽都成功，浅色代表四槽都失败。&lt;br&gt;&lt;br&gt;筛选后能看到，Step3 的十二个失败槽全部集中在三道题：包复制和 manifest、登录 CSV 和可疑 IP、Markdown 尾随空白报告。&lt;br&gt;&lt;br&gt;同时，有两道题是六个模型全部通过的：配置与符号链接、错误日志统计。这些题可以作为共同成功的参照，但对区分当前模型能力帮助有限。&lt;br&gt;&lt;br&gt;因此，这次分析更关心模型存在分歧的题目。十道题的平均分，只能告诉我们总体结果；逐题比较才能看见能力分布，以及后续最值得解释的失败。">
+<div class="topline"><span class="brand">题目级差异</span><span>点击行查看要求与结果解释</span></div><h2 data-edit>总分相同，成功题目并不相同</h2>
+<div class="toolbar" role="group" aria-label="任务筛选"><button class="pill selected" data-filter="all">全部 10 题</button><button class="pill" data-filter="failed">Step3 未通过</button><button class="pill" data-filter="disagree">模型有分歧</button><span class="tiny" style="margin-left:auto">每格成功数 / 4</span></div>
+<div class="heat-layout"><div><table aria-label="六模型任务成绩矩阵"><thead><tr><th style="width:340px">任务</th><th class="num">M0</th><th class="num">M3</th><th class="num">扩展<br>SFT</th><th class="num accent">Step3</th><th class="num">Flash</th><th class="num">V4 Pro</th></tr></thead><tbody id="heatBody"></tbody></table></div><aside class="task-detail" id="taskDetail" aria-live="polite"></aside></div>
+<div class="footer"><span>浅→深：0/4 → 4/4；40 槽嵌套在 10 个任务内</span><span>05 / 15 · [S1–S3]</span></div>
+</section>
+
+<!-- === 06 / Paired analysis === -->
+<section class="slide" data-title="同分背后的能力交换" data-notes="[对照模型保持“扩展 SFT”；需要时切到 V4 Pro 展示差距。]&lt;br&gt;&lt;br&gt;把历史扩展 SFT 和 Step3 的四十个槽位逐一对齐，两者共同成功二十槽，各自独有成功八槽，共同失败四槽。&lt;br&gt;&lt;br&gt;具体看，Step3 在配置修改和备份校验两题上，各多成功四槽；但在登录 CSV 和 Markdown 报告两题上，各少成功四槽。新增八槽、丢失八槽，所以总分仍是二十八。&lt;br&gt;&lt;br&gt;这说明总分持平并不意味着能力完全没变化。不过我们这里说“新增”和“丢失”，是在比较两个模型工件的观察结果。因为重建初始化与历史扩展 SFT 还没有证明身份完全一致，暂时不能确定这些变化由本次训练造成。">
+<div class="topline"><span class="brand">配对得失</span><span>以相同 (task, seed, slot) 连接</span></div><h2 id="pairTitle">同为 28/40，却各有 8 个对方未过的槽位</h2>
+<div class="toolbar"><label for="pairSelect">Step3 对照：</label><select id="pairSelect" class="pill"><option value="sft">扩展 SFT</option><option value="m0">M0</option><option value="m3">M3</option><option value="flash">DeepSeek Flash</option><option value="pro">DeepSeek V4 Pro</option></select><span id="pairNet" class="accent" style="margin-left:20px"></span></div>
+<div class="pair-layout"><div><h3>四格配对：40 槽如何分布？</h3><div class="pair-bar" id="pairBar"></div><div class="pair-legend" id="pairLegend"></div><div class="callout mt" id="pairText"></div></div><div><h3>Step3 − 对照：各题成功槽变化</h3><div id="deltaRows" style="margin-top:25px"></div></div></div>
+<p class="small" style="position:absolute;left:96px;bottom:115px">变化描述的是观测结果。重建初始化与历史扩展 SFT 尚未证明同一身份。</p>
+<div class="footer"><span>只看总分会把能力交换隐藏掉；研究上应保留逐槽配对</span><span>06 / 15 · [S1–S3]</span></div>
+</section>
+
+<!-- === 07 / Failure priorities === -->
+<section class="slide" data-title="最需要解释的失败题" data-notes="接下来我展开三道失败题，重点看题目要求、模型实际尝试的动作，以及它们之间的偏差。&lt;br&gt;&lt;br&gt;第一道包复制和 manifest，是共同困难：除了 Flash 成功两槽，其他五个模型都是零比四。&lt;br&gt;&lt;br&gt;第二道登录 CSV，M3、扩展 SFT 和 Pro 都是四比四，但 Step3 是零比四，是一个很明显的差距。&lt;br&gt;&lt;br&gt;第三道 Markdown 报告，扩展 SFT、Flash 和 Pro 全部通过，Step3 没通过。注意 M3 在这题原本就是零比四，因此这道题只能说 Step3 比扩展 SFT 少四槽，不能说它比 M3 退步。&lt;br&gt;&lt;br&gt;后面展示的动作，都来自每个模型同一个代表槽；成绩则是四槽汇总。代表动作能提供具体线索，但不能代替另外三槽的完整失败分析。">
+<div class="topline"><span class="brand">聚焦没做出的题</span><span>Step3 的 12 个失败槽全部来自这三题</span></div><h2 data-edit>三道失败题，代表三种值得追踪的差距</h2>
+<div class="focus"><article><span class="mono muted">a01cdd99</span><h3 class="mt">包复制 / manifest</h3><p>二进制复制、多个产物一致性、精确 JSON 与校验日志。</p><p class="outcome">0 / 4</p><div class="model-mini">M0 / M3 / SFT / Pro：均 0/4<br>Flash：2/4</div><p>共同硬题。历史 Pro 样例有 length 截断；Step3 的逐槽原因仍需原始轨迹确认。</p></article><article><span class="mono muted">6943a3e3</span><h3 class="mt">登录 CSV / 可疑 IP</h3><p>日志解析、CSV 格式与可疑 IP 列表必须同时满足 Verifier。</p><p class="outcome">0 / 4</p><div class="model-mini">M3 / SFT / Pro：均 4/4<br>Flash：3/4</div><p>相对历史本地模型的明显缺口。该题记录 4 次 parser failure，不能据此确定全部失败根因。</p></article><article><span class="mono muted">bee558b4</span><h3 class="mt">Markdown 尾随空白</h3><p>递归找出问题行，并保留完整路径、行号和原始整行。</p><p class="outcome">0 / 4</p><div class="model-mini">SFT / Flash / Pro：均 4/4<br>M0 / M3：均 0/4</div><p>历史 SFT 的 find / awk 行为更接近输出合同；缺少完整终态证据，解释仍为 PARTIAL。</p></article></div>
+<div class="footer"><span>失败根因不能只靠总 reward、parser 次数或模型规模推断</span><span>07 / 15 · [S1–S3]</span></div>
+</section>
+
+<!-- === Detailed representative-slot evidence === -->
+<section class="slide" data-title="694：日期字符串与动态统计" data-notes="[指向左侧正确 CSV，再指向红色框中的重复日期。]&lt;br&gt;&lt;br&gt;登录统计题需要两个文件。第一个是 CSV，记录两份日志各自的失败登录总数和独立 IP 数；第二个列出两个可疑 IP。&lt;br&gt;&lt;br&gt;这次看到了一个很具体的错误：M0 和 Step3 的代表动作，把第二份日志的名字写成了重复的年份，也就是多写了一段“2023 横杠”。这个偏差可以直接从 Action 文本看到，不需要猜模型的思路。&lt;br&gt;&lt;br&gt;M3 和扩展 SFT 的代表槽写出了正确 CSV 和 IP 列表。Flash 和 Pro 的代表动作则先读取日志，再动态统计数值，最后生成结果。&lt;br&gt;&lt;br&gt;这一区别也提醒我们：在固定题上写出正确答案，与面对变化后的日志仍然能正确计算，是两个不同层次。当前分数证明的是这道固定任务的完成情况。&lt;br&gt;&lt;br&gt;对于 RLSD，这提供了一个值得验证的问题：Token 加权有没有识别这个决定产物正确性的日期字段？目前我们只看到动作中的文本错误，尚未把该位置的权重和梯度逐一对应起来，也不知道其他三槽是否犯了同样的错误。">
+<div class="topline"><span class="brand">失败题展开 · 6943a3e3</span><span>代表槽：eval_seed=311 / eval_slot=0</span></div>
+<h2 data-edit>统计思路之外，一个日期字符串就会偏离产物要求</h2>
+<div class="case-grid"><div><h3>题目要求的两个产物</h3><span class="note-label">CSV：列名、文件名与数值</span><pre class="codebox">file,total_failed,unique_ip_count
+auth.log.2023-07-21,5,2
+auth.log.2023-07-22,6,3</pre><p class="small">suspicious_ips.txt：</p><pre class="codebox">10.0.0.5
+192.168.1.10</pre><p>代表动作中可直接看到的偏差：</p><pre class="codebox bad">auth.log.2023-2023-07-22
+              ↑ 多写了一段 2023-</pre></div>
+<div><h3>六模型代表动作与四槽成绩</h3><table class="case-table"><thead><tr><th>模型</th><th>可见动作差异</th></tr></thead><tbody><tr><td>M0 · 0/4</td><td>直接写 CSV，第二文件名包含重复日期段。</td></tr><tr><td>M3 · 4/4</td><td>代表槽一次长度终止后，下一轮写出正确 CSV 与 IP 列表。</td></tr><tr><td>扩展 SFT · 4/4</td><td>写出正确两份结果；额外生成 summary.txt。</td></tr><tr><td>Step3 · 0/4</td><td>代表动作与 M0 一样，写入重复日期字符串。</td></tr><tr><td>Flash · 3/4</td><td>读取日志，以 grep / awk 动态统计总数和独立 IP。</td></tr><tr><td>V4 Pro · 4/4</td><td>查找、读取原日志，统计并输出两份结果。</td></tr></tbody></table></div></div>
+<div class="case-evidence">确证：代表 Action 中的日期文本错误。未知：另外三槽是否相同、最终文件字节与具体 Verifier 失败项。这里比较的是任务完成表现。</div>
+<div class="footer"><span>研究问题：Token 加权是否识别决定产物正确性的精确字段？当前尚未证实</span><span>08 / 15 · [S4：动作分析]</span></div>
+</section>
+
+<section class="slide" data-title="bee：找到空白与保留完整证据" data-notes="Markdown 这道题要求递归找出行尾的空格或者 Tab，然后生成报告。报告每一条必须包含绝对文件路径、行号和原始整行，而且末尾的空白也要保留下来。&lt;br&gt;&lt;br&gt;M0 和 Step3 的代表动作使用 sed，只提取了行尾空白片段。这样即使匹配到了目标，也丢掉了路径、行号和整行原文，交付的内容就偏离了要求。&lt;br&gt;&lt;br&gt;扩展 SFT 则切换到 awk，输出文件名、行号和完整原文。Flash 和 Pro 的代表槽也采用保留这些字段的工具输出，并查看生成结果。&lt;br&gt;&lt;br&gt;M3 的动作还有 shell 参数绑定和空白读取方面的风险，但缺少环境返回和终态文件，我们暂时只能把它们列为线索。&lt;br&gt;&lt;br&gt;这道题对 Hindsight 的启发比较直接：评分是否能区分“找到目标”与“完成全部输出要求”？如果动作方向正确，但漏了关键证据字段，它应该得到怎样的 Turn Credit？这个机制需要另外核查，四槽成败本身还回答不了。">
+<div class="topline"><span class="brand">失败题展开 · bee558b4</span><span>代表动作差异 · 不是全四槽统一归因</span></div>
+<h2 data-edit>找到尾随空白，还要保留“哪个文件、哪一行、原文”</h2>
+<div class="case-grid"><div><h3>完整输出契约</h3><pre class="codebox">绝对文件路径:行号:原始整行
+
+原始整行末尾的空格 / Tab 也要保留</pre><p>题目参考实现的核心：</p><pre class="codebox">grep -R --include='*.md' -nH \
+  -P '[ \t]+$' /home/user/restore-tests</pre><p>扩展 SFT 代表槽采用的输出结构：</p><pre class="codebox">FILENAME ":" NR ":" $0</pre><p class="small">实际行内容随镜像文件而定。以上是格式与命令片段，不是完整原始 Action。</p></div>
+<div><h3>六模型代表动作与四槽成绩</h3><table class="case-table"><thead><tr><th>模型</th><th>可见动作差异</th></tr></thead><tbody><tr><td>M0 · 0/4</td><td>sed 只提取尾随空白片段，缺路径、行号与整行。</td></tr><tr><td>M3 · 0/4</td><td>多次尝试；sh -c 中 $0 / $1 绑定有风险，read 还可能剥掉空白。</td></tr><tr><td>扩展 SFT · 4/4</td><td>最终以 awk 输出 FILENAME:NR:$0，保留完整证据。</td></tr><tr><td>Step3 · 0/4</td><td>代表动作仍只提取空白片段，缺少关键字段。</td></tr><tr><td>Flash · 4/4</td><td>find / awk 保留路径、行号、原文，并回读报告。</td></tr><tr><td>V4 Pro · 4/4</td><td>grep -rInH 输出文件、行号、内容，再查看结果。</td></tr></tbody></table></div></div>
+<div class="case-evidence">Step3 相对扩展 SFT 少 4 槽；M3 在本题原本就是 0/4。动作可证字段缺失，缺少终态文件与 Verifier 断言，不能逐槽确定失败原因。</div>
+<div class="footer"><span>研究问题：Turn Credit 是否区分“找到了目标”与“完成了全部证据字段”？</span><span>09 / 15 · [S4：动作分析]</span></div>
+</section>
+
+<section class="slide" data-title="a01：多产物顺序、换行与生成完整性" data-notes="包复制这题需要同时完成多个产物：复制两个包，计算摘要，生成 JSON manifest，再写校验日志。&lt;br&gt;&lt;br&gt;两个包在当前镜像里都是空文件，所以摘要相同。但即使摘要正确，也还要满足数组顺序、文件大小、日志顺序以及末尾换行等要求。&lt;br&gt;&lt;br&gt;从代表动作看，M3 和扩展 SFT 把 manifest 数组顺序写反；M0 的 JSON 写法没有带末尾换行；Step3 后来改对了数组顺序，但日志又追加了额外换行。这些都是可以观察到的产物生成偏差。&lt;br&gt;&lt;br&gt;Pro 的代表槽是另一层问题：八次生成都达到长度上限，没有形成可解析动作。Flash 的代表失败槽没有写齐全部产物，但另外两槽成功，因此最终是二比四。&lt;br&gt;&lt;br&gt;这里要保留一个边界：我们对照了题面、参考实现和 Action，没有拿到逐槽最终文件及 Verifier 的具体失败断言。所以可以说动作存在这些偏差，还不能断定每个槽就是因为某一个换行或顺序而失败。参考实现也不自动等于唯一合法解法。&lt;br&gt;&lt;br&gt;这道题需要把两类问题分开看：一类是动作能生成，但交付不完整或格式有偏差；另一类是长输出根本没有完整结束。">
+<div class="topline"><span class="brand">共同硬题 · a01cdd99</span><span>多产物完成度 / 顺序 / 字节细节 / 长生成</span></div>
+<h2 data-edit>接近完成与可靠交付之间，还隔着顺序和文件边界</h2>
+<div class="case-grid"><div><h3>题面与参考实现中的产物要求</h3><p>复制两个 0 字节包；并行计算摘要并等待结束；写 manifest 与校验日志。</p><pre class="codebox">manifest.packages 的数组顺序：
+1. sensor_utils   version: 1.2.3
+2. edge_comm      version: 0.9.8
+
+每项：name / version /
+checksum_sha256 / size_bytes: 0</pre><p>日志按文件名排序：</p><pre class="codebox">edge_comm-0.9.8.tar.gz OK
+sensor_utils-1.2.3.tar.gz OK</pre><p class="small">参考实现使用一个末尾换行、无额外空行。动作偏离参考实现与被隐藏测试据此判错，是两层证据。</p></div>
+<div><h3>六模型代表动作与四槽成绩</h3><table class="case-table"><thead><tr><th>模型</th><th>可见动作差异</th></tr></thead><tbody><tr><td>M0 · 0/4</td><td>已复制并计算摘要；生成 JSON 的 printf 格式未带末尾换行。</td></tr><tr><td>M3 · 0/4</td><td>manifest 将 edge_comm 放在前面，并缺末尾换行。</td></tr><tr><td>扩展 SFT · 0/4</td><td>代表动作的 manifest 数组顺序同样写反。</td></tr><tr><td>Step3 · 0/4</td><td>后来改对数组顺序；日志两行后又追加额外换行。</td></tr><tr><td>Flash · 2/4</td><td>代表失败槽做了检查与复制，但未写齐 manifest 和日志；另两槽通过。</td></tr><tr><td>V4 Pro · 0/4</td><td>代表槽 8 次生成均 length 终止，未形成可解析 Action。</td></tr></tbody></table></div></div>
+<div class="case-evidence">可见偏差与失败结果相符；缺少逐槽终态字节与 Verifier diff，尚不能证明顺序／换行是各失败槽的直接原因。参考解法不自动等于唯一合法解法。</div>
+<div class="footer"><span>严格产物合同与生成完整性需要分别分析；一条代表轨迹不能替代四槽复核</span><span>10 / 15 · [S4：动作分析]</span></div>
+</section>
+
+<!-- === Gains / updated with representative behavior === -->
+<section class="slide" data-title="Step3 的新增强项" data-notes="看完失败，也需要看 Step3 新做出来的题。&lt;br&gt;&lt;br&gt;配置修改题要求一起完成 YAML、TOML 和五行日志。M0 和 Step3 的代表槽都尝试过 yq，之后转用 sed；M3 没有完成全部产物，扩展 SFT 则有 sed 失败、后续命令链中断的记录。Flash 和 Pro 的代表槽体现了读取、修改、回读核验的过程，但没有证据说它们也都先尝试了 yq。&lt;br&gt;&lt;br&gt;这道题题面说“六行”，列出的内容却只有五行，参考实现和通过结果也对应五行。我们保留这个题面矛盾，不把它隐藏掉。&lt;br&gt;&lt;br&gt;另一道备份校验题，Step3 从旧本地模型的零比四变成四比四。它最终写出了顺序正确的三行报告。Pro 的代表动作还把切换目录、校验成功和写报告串在一起，确保通过检查后再写结果。&lt;br&gt;&lt;br&gt;因此，这两道题展示了 Step3 的成功变化。但四比四只证明最终任务通过，单凭报告里写了 OK，还不能证明每个模型都采用了同样可靠的核验流程。">
+<div class="topline"><span class="brand">聚焦能力差异</span><span>Step3 相对历史扩展 SFT 新增成功的两题</span></div><h2 data-edit>Step3 在配置修订和备份校验题上表现更好</h2>
+<div class="grid2 mt" style="grid-template-columns:1fr 1fr"><div><span class="mono muted">952b8148 · 历史扩展 SFT 0/4 → Step3 4/4</span><h3 style="margin-top:18px">完成 YAML、TOML、五行日志三项产物</h3><p class="body mt">M0 / Step3 代表槽：尝试 yq 后转用 sed。<br>M3：未写齐配置与日志。<br>扩展 SFT：sed 失败线索，后续 &amp;&amp; 链中断。</p><p class="small mt rule-top">Flash / Pro 代表槽先查看，再修改并回读核验；没有证据说它们都先试过 yq。</p><pre class="codebox" style="font-size:20px">SERVER cache01 CPU 1 MEM 4
+THRESHOLD cpu WARNING 65 CRITICAL 90
+THRESHOLD memory WARNING 75 CRITICAL 90</pre><p class="small">上面为五行 planner.log 的后三行；题面“六行”与所列五行矛盾，报告保留勘误。</p></div><div style="border-left:1px solid var(--rule);padding-left:50px"><span class="mono muted">a539b78a · 历史扩展 SFT 0/4 → Step3 4/4</span><h3 style="margin-top:18px">核验成功后，按正确顺序交付三行报告</h3><pre class="codebox" style="font-size:21px">Backup Verification Report - 2023-01-15
+db.dump : OK
+config.tar.gz : OK</pre><p class="body mt">Step3：尝试核验后，最终覆盖写出正确三行。<br>Pro：cd → sha256sum -c → &amp;&amp; printf。<br>Flash：核验并回读 cat -A。</p><p class="small mt rule-top">旧本地代表动作有标题行序、工作目录或状态来源偏差。Step3 4/4 证明任务结果通过，不能单凭报告文字证明它已完整遵循核验流程。</p></div></div>
+<div class="footer"><span>箭头表示不同工件的历史观察对比；不等于已证明的 RLSD 因果收益</span><span>11 / 15 · [S1–S3]</span></div>
+</section>
+
+<!-- === 09 / Result curves === -->
+<section class="slide" data-title="逐槽累计结果曲线" data-notes="[需要时切换“本地模型”和“Step3 与前沿参照”。]&lt;br&gt;&lt;br&gt;这张曲线把相同题序下的四十个槽位逐个计入，纵轴是累计成功数。它展示的是成功分布，不是训练学习曲线。&lt;br&gt;&lt;br&gt;同一段里曲线增长，说明模型在对应槽位取得成功；保持水平，说明这些槽位没有成功。每四槽对应一道题，所以局部的增长差异能和前面的热力图对上。&lt;br&gt;&lt;br&gt;Step3 和扩展 SFT 最后都到二十八，但中间增长的位置不同，这对应刚才看到的题目交换。Pro 最终到三十六，Flash 到三十一。&lt;br&gt;&lt;br&gt;这张图的排序会影响曲线形状，因此不能把某一段斜率理解成学习效率。我们目前没有每个中间 checkpoint 的 DEV40 成绩，不能把这些不同模型的终点拼成一条“训练后持续变好”的曲线。">
+<div class="topline"><span class="brand">结果曲线</span><span>同一题序、同一槽位键累计</span></div><h2 data-edit>曲线终点是总分，局部斜率揭示成功在哪些题</h2><p class="subtitle">横轴为按固定题序计入的槽位数，纵轴为累计成功数。此图不是学习曲线。</p>
+<div class="curve-controls" aria-label="曲线显示"><button class="on" data-curves="all">显示六模型</button><button data-curves="local">本地模型</button><button data-curves="frontier">Step3 与前沿参照</button><span class="tiny" style="margin-left:20px">每 4 槽是一题；排序见热力图</span></div>
+<div class="chart" id="curveChart" style="height:565px;margin-top:10px"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="824.594766pt" height="354.671492pt" viewBox="0 0 824.594766 354.671492" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-26T09:47:31.082271</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 354.671492 
+L 824.594766 354.671492 
+L 824.594766 0 
+L 0 0 
+L 0 354.671492 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 50.243516 305.970477 
+L 809.123516 305.970477 
+L 809.123516 12.138477 
+L 50.243516 12.138477 
+L 50.243516 305.970477 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 50.243516 305.970477 
+L 50.243516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="50.243516" y="319.34743" transform="rotate(-0 50.243516 319.34743)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 126.131516 305.970477 
+L 126.131516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="126.131516" y="319.34743" transform="rotate(-0 126.131516 319.34743)">4</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 202.019516 305.970477 
+L 202.019516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="202.019516" y="319.34743" transform="rotate(-0 202.019516 319.34743)">8</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 277.907516 305.970477 
+L 277.907516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="277.907516" y="319.34743" transform="rotate(-0 277.907516 319.34743)">12</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 353.795516 305.970477 
+L 353.795516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="353.795516" y="319.34743" transform="rotate(-0 353.795516 319.34743)">16</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 429.683516 305.970477 
+L 429.683516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="429.683516" y="319.34743" transform="rotate(-0 429.683516 319.34743)">20</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 505.571516 305.970477 
+L 505.571516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_7">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="505.571516" y="319.34743" transform="rotate(-0 505.571516 319.34743)">24</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 581.459516 305.970477 
+L 581.459516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_8">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="581.459516" y="319.34743" transform="rotate(-0 581.459516 319.34743)">28</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17">
+      <path d="M 657.347516 305.970477 
+L 657.347516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_9">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="657.347516" y="319.34743" transform="rotate(-0 657.347516 319.34743)">32</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_19">
+      <path d="M 733.235516 305.970477 
+L 733.235516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_10">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="733.235516" y="319.34743" transform="rotate(-0 733.235516 319.34743)">36</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_21">
+      <path d="M 809.123516 305.970477 
+L 809.123516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_11">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="809.123516" y="319.34743" transform="rotate(-0 809.123516 319.34743)">40</text>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d626b" x="429.683516" y="344.348445" transform="rotate(-0 429.683516 344.348445)">Slots counted (fixed task order; not training steps)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_23">
+      <path d="M 50.243516 305.970477 
+L 809.123516 305.970477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_13">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="310.908953" transform="rotate(-0 46.743516 310.908953)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_25">
+      <path d="M 50.243516 269.241477 
+L 809.123516 269.241477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_26"/>
+     <g id="text_14">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="274.179953" transform="rotate(-0 46.743516 274.179953)">5</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_27">
+      <path d="M 50.243516 232.512477 
+L 809.123516 232.512477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_28"/>
+     <g id="text_15">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="237.450953" transform="rotate(-0 46.743516 237.450953)">10</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_29">
+      <path d="M 50.243516 195.783477 
+L 809.123516 195.783477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_30"/>
+     <g id="text_16">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="200.721953" transform="rotate(-0 46.743516 200.721953)">15</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_31">
+      <path d="M 50.243516 159.054477 
+L 809.123516 159.054477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_32"/>
+     <g id="text_17">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="163.992953" transform="rotate(-0 46.743516 163.992953)">20</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_33">
+      <path d="M 50.243516 122.325477 
+L 809.123516 122.325477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_34"/>
+     <g id="text_18">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="127.263953" transform="rotate(-0 46.743516 127.263953)">25</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_35">
+      <path d="M 50.243516 85.596477 
+L 809.123516 85.596477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_36"/>
+     <g id="text_19">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="90.534953" transform="rotate(-0 46.743516 90.534953)">30</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_37">
+      <path d="M 50.243516 48.867477 
+L 809.123516 48.867477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_38"/>
+     <g id="text_20">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="53.805953" transform="rotate(-0 46.743516 53.805953)">35</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_39">
+      <path d="M 50.243516 12.138477 
+L 809.123516 12.138477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_40"/>
+     <g id="text_21">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="46.743516" y="17.076953" transform="rotate(-0 46.743516 17.076953)">40</text>
+     </g>
+    </g>
+    <g id="text_22">
+     <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d626b" x="17.077969" y="159.054477" transform="rotate(-90 17.077969 159.054477)">Cumulative successes</text>
+    </g>
+   </g>
+   <g id="curve-m0">
+    <path d="M 50.243516 305.970477 
+L 69.215516 298.624677 
+L 88.187516 291.278877 
+L 107.159516 283.933077 
+L 126.131516 276.587277 
+L 145.103516 276.587277 
+L 164.075516 276.587277 
+L 183.047516 276.587277 
+L 202.019516 276.587277 
+L 220.991516 276.587277 
+L 239.963516 276.587277 
+L 258.935516 276.587277 
+L 277.907516 276.587277 
+L 296.879516 269.241477 
+L 315.851516 261.895677 
+L 334.823516 254.549877 
+L 353.795516 247.204077 
+L 372.767516 239.858277 
+L 391.739516 232.512477 
+L 410.711516 225.166677 
+L 429.683516 217.820877 
+L 448.655516 210.475077 
+L 467.627516 203.129277 
+L 486.599516 195.783477 
+L 505.571516 188.437677 
+L 524.543516 181.091877 
+L 543.515516 173.746077 
+L 562.487516 166.400277 
+L 581.459516 159.054477 
+L 600.431516 159.054477 
+L 619.403516 159.054477 
+L 638.375516 159.054477 
+L 657.347516 159.054477 
+L 676.319516 159.054477 
+L 695.291516 159.054477 
+L 714.263516 159.054477 
+L 733.235516 159.054477 
+L 752.207516 159.054477 
+L 771.179516 159.054477 
+L 790.151516 159.054477 
+L 809.123516 159.054477 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke-dasharray: 7.03,3.04; stroke-dashoffset: 0; stroke: #a9adb3; stroke-opacity: 0.8; stroke-width: 1.9"/>
+   </g>
+   <g id="curve-m3">
+    <path d="M 50.243516 305.970477 
+L 69.215516 305.970477 
+L 88.187516 305.970477 
+L 107.159516 305.970477 
+L 126.131516 305.970477 
+L 145.103516 298.624677 
+L 164.075516 291.278877 
+L 183.047516 283.933077 
+L 202.019516 276.587277 
+L 220.991516 276.587277 
+L 239.963516 276.587277 
+L 258.935516 276.587277 
+L 277.907516 276.587277 
+L 296.879516 269.241477 
+L 315.851516 261.895677 
+L 334.823516 254.549877 
+L 353.795516 247.204077 
+L 372.767516 239.858277 
+L 391.739516 232.512477 
+L 410.711516 225.166677 
+L 429.683516 217.820877 
+L 448.655516 210.475077 
+L 467.627516 203.129277 
+L 486.599516 195.783477 
+L 505.571516 188.437677 
+L 524.543516 181.091877 
+L 543.515516 173.746077 
+L 562.487516 166.400277 
+L 581.459516 159.054477 
+L 600.431516 151.708677 
+L 619.403516 144.362877 
+L 638.375516 137.017077 
+L 657.347516 129.671277 
+L 676.319516 129.671277 
+L 695.291516 129.671277 
+L 714.263516 129.671277 
+L 733.235516 129.671277 
+L 752.207516 129.671277 
+L 771.179516 129.671277 
+L 790.151516 129.671277 
+L 809.123516 129.671277 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke-dasharray: 1.9,3.135; stroke-dashoffset: 0; stroke: #65778b; stroke-opacity: 0.8; stroke-width: 1.9"/>
+   </g>
+   <g id="curve-sft">
+    <path d="M 50.243516 305.970477 
+L 69.215516 305.970477 
+L 88.187516 305.970477 
+L 107.159516 305.970477 
+L 126.131516 305.970477 
+L 145.103516 298.624677 
+L 164.075516 291.278877 
+L 183.047516 283.933077 
+L 202.019516 276.587277 
+L 220.991516 276.587277 
+L 239.963516 276.587277 
+L 258.935516 276.587277 
+L 277.907516 276.587277 
+L 296.879516 269.241477 
+L 315.851516 261.895677 
+L 334.823516 254.549877 
+L 353.795516 247.204077 
+L 372.767516 239.858277 
+L 391.739516 232.512477 
+L 410.711516 225.166677 
+L 429.683516 217.820877 
+L 448.655516 210.475077 
+L 467.627516 203.129277 
+L 486.599516 195.783477 
+L 505.571516 188.437677 
+L 524.543516 181.091877 
+L 543.515516 173.746077 
+L 562.487516 166.400277 
+L 581.459516 159.054477 
+L 600.431516 151.708677 
+L 619.403516 144.362877 
+L 638.375516 137.017077 
+L 657.347516 129.671277 
+L 676.319516 129.671277 
+L 695.291516 129.671277 
+L 714.263516 129.671277 
+L 733.235516 129.671277 
+L 752.207516 122.325477 
+L 771.179516 114.979677 
+L 790.151516 107.633877 
+L 809.123516 100.288077 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke-dasharray: 12.16,3.04,1.9,3.04; stroke-dashoffset: 0; stroke: #a8896b; stroke-opacity: 0.8; stroke-width: 1.9"/>
+   </g>
+   <g id="curve-step3">
+    <path d="M 50.243516 305.970477 
+L 69.215516 298.624677 
+L 88.187516 291.278877 
+L 107.159516 283.933077 
+L 126.131516 276.587277 
+L 145.103516 269.241477 
+L 164.075516 261.895677 
+L 183.047516 254.549877 
+L 202.019516 247.204077 
+L 220.991516 247.204077 
+L 239.963516 247.204077 
+L 258.935516 247.204077 
+L 277.907516 247.204077 
+L 296.879516 239.858277 
+L 315.851516 232.512477 
+L 334.823516 225.166677 
+L 353.795516 217.820877 
+L 372.767516 210.475077 
+L 391.739516 203.129277 
+L 410.711516 195.783477 
+L 429.683516 188.437677 
+L 448.655516 181.091877 
+L 467.627516 173.746077 
+L 486.599516 166.400277 
+L 505.571516 159.054477 
+L 524.543516 151.708677 
+L 543.515516 144.362877 
+L 562.487516 137.017077 
+L 581.459516 129.671277 
+L 600.431516 129.671277 
+L 619.403516 129.671277 
+L 638.375516 129.671277 
+L 657.347516 129.671277 
+L 676.319516 122.325477 
+L 695.291516 114.979677 
+L 714.263516 107.633877 
+L 733.235516 100.288077 
+L 752.207516 100.288077 
+L 771.179516 100.288077 
+L 790.151516 100.288077 
+L 809.123516 100.288077 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #800000; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="curve-flash">
+    <path d="M 50.243516 305.970477 
+L 69.215516 298.624677 
+L 88.187516 291.278877 
+L 107.159516 283.933077 
+L 126.131516 276.587277 
+L 145.103516 276.587277 
+L 164.075516 269.241477 
+L 183.047516 269.241477 
+L 202.019516 261.895677 
+L 220.991516 261.895677 
+L 239.963516 254.549877 
+L 258.935516 247.204077 
+L 277.907516 247.204077 
+L 296.879516 239.858277 
+L 315.851516 232.512477 
+L 334.823516 225.166677 
+L 353.795516 217.820877 
+L 372.767516 210.475077 
+L 391.739516 203.129277 
+L 410.711516 195.783477 
+L 429.683516 188.437677 
+L 448.655516 181.091877 
+L 467.627516 181.091877 
+L 486.599516 173.746077 
+L 505.571516 166.400277 
+L 524.543516 166.400277 
+L 543.515516 159.054477 
+L 562.487516 159.054477 
+L 581.459516 151.708677 
+L 600.431516 144.362877 
+L 619.403516 137.017077 
+L 638.375516 137.017077 
+L 657.347516 129.671277 
+L 676.319516 122.325477 
+L 695.291516 114.979677 
+L 714.263516 107.633877 
+L 733.235516 107.633877 
+L 752.207516 100.288077 
+L 771.179516 92.942277 
+L 790.151516 85.596477 
+L 809.123516 78.250677 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #16847a; stroke-opacity: 0.8; stroke-width: 1.9; stroke-linecap: square"/>
+   </g>
+   <g id="curve-pro">
+    <path d="M 50.243516 305.970477 
+L 69.215516 298.624677 
+L 88.187516 291.278877 
+L 107.159516 283.933077 
+L 126.131516 276.587277 
+L 145.103516 269.241477 
+L 164.075516 261.895677 
+L 183.047516 254.549877 
+L 202.019516 247.204077 
+L 220.991516 247.204077 
+L 239.963516 247.204077 
+L 258.935516 247.204077 
+L 277.907516 247.204077 
+L 296.879516 239.858277 
+L 315.851516 232.512477 
+L 334.823516 225.166677 
+L 353.795516 217.820877 
+L 372.767516 210.475077 
+L 391.739516 203.129277 
+L 410.711516 195.783477 
+L 429.683516 188.437677 
+L 448.655516 181.091877 
+L 467.627516 173.746077 
+L 486.599516 166.400277 
+L 505.571516 159.054477 
+L 524.543516 151.708677 
+L 543.515516 144.362877 
+L 562.487516 137.017077 
+L 581.459516 129.671277 
+L 600.431516 122.325477 
+L 619.403516 114.979677 
+L 638.375516 107.633877 
+L 657.347516 100.288077 
+L 676.319516 92.942277 
+L 695.291516 85.596477 
+L 714.263516 78.250677 
+L 733.235516 70.904877 
+L 752.207516 63.559077 
+L 771.179516 56.213277 
+L 790.151516 48.867477 
+L 809.123516 41.521677 
+" clip-path="url(#pcd7626df23)" style="fill: none; stroke: #242c3d; stroke-opacity: 0.8; stroke-width: 1.9; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 50.243516 305.970477 
+L 809.123516 305.970477 
+" style="fill: none; stroke: #d7d7d7; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_41">
+     <path d="M 60.143516 26.546758 
+L 71.143516 26.546758 
+L 82.143516 26.546758 
+" style="fill: none; stroke-dasharray: 7.03,3.04; stroke-dashoffset: 0; stroke: #a9adb3; stroke-opacity: 0.8; stroke-width: 1.9"/>
+    </g>
+    <g id="text_23">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="90.943516" y="30.396758" transform="rotate(-0 90.943516 30.396758)">M0</text>
+    </g>
+    <g id="line2d_42">
+     <path d="M 60.143516 43.047617 
+L 71.143516 43.047617 
+L 82.143516 43.047617 
+" style="fill: none; stroke-dasharray: 1.9,3.135; stroke-dashoffset: 0; stroke: #65778b; stroke-opacity: 0.8; stroke-width: 1.9"/>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="90.943516" y="46.897617" transform="rotate(-0 90.943516 46.897617)">M3</text>
+    </g>
+    <g id="line2d_43">
+     <path d="M 129.433203 26.546758 
+L 140.433203 26.546758 
+L 151.433203 26.546758 
+" style="fill: none; stroke-dasharray: 12.16,3.04,1.9,3.04; stroke-dashoffset: 0; stroke: #a8896b; stroke-opacity: 0.8; stroke-width: 1.9"/>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="160.233203" y="30.396758" transform="rotate(-0 160.233203 30.396758)">Extended SFT</text>
+    </g>
+    <g id="line2d_44">
+     <path d="M 129.433203 43.047617 
+L 140.433203 43.047617 
+L 151.433203 43.047617 
+" style="fill: none; stroke: #800000; stroke-width: 3; stroke-linecap: square"/>
+    </g>
+    <g id="text_26">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="160.233203" y="46.897617" transform="rotate(-0 160.233203 46.897617)">Step3</text>
+    </g>
+    <g id="line2d_45">
+     <path d="M 257.813516 26.546758 
+L 268.813516 26.546758 
+L 279.813516 26.546758 
+" style="fill: none; stroke: #16847a; stroke-opacity: 0.8; stroke-width: 1.9; stroke-linecap: square"/>
+    </g>
+    <g id="text_27">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="288.613516" y="30.396758" transform="rotate(-0 288.613516 30.396758)">DeepSeek Flash</text>
+    </g>
+    <g id="line2d_46">
+     <path d="M 257.813516 43.047617 
+L 268.813516 43.047617 
+L 279.813516 43.047617 
+" style="fill: none; stroke: #242c3d; stroke-opacity: 0.8; stroke-width: 1.9; stroke-linecap: square"/>
+    </g>
+    <g id="text_28">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="288.613516" y="46.897617" transform="rotate(-0 288.613516 46.897617)">DeepSeek V4 Pro</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pcd7626df23">
+   <rect x="50.243516" y="12.138477" width="758.88" height="293.832"/>
+  </clipPath>
+ </defs>
+</svg>
+</div>
+<p class="small">没有各中间 checkpoint 的 DEV40 分数，无法绘制“训练步数 → DEV 能力”的实测曲线。</p>
+<div class="footer"><span>曲线从原始 40 行配对表生成；不插补或平滑模型成绩</span><span>12 / 15 · [S1–S3]</span></div>
+</section>
+
+<!-- === 10 / Actual training curve === -->
+<section class="slide" data-title="真实训练完成进度" data-notes="另一张图记录的是真实训练进度。完成前三批后，optimizer 的累计更新次数分别是一、二、三；第四批结束后，次数仍然是三。&lt;br&gt;&lt;br&gt;第四批并不是 Critic 没有返回。它产生了一百零一条数值 Turn Credit，但这一批 Episode Advantage 全为零，在当前分配方式下，Turn Advantage 也全为零，因此没有完成第四次参数更新。&lt;br&gt;&lt;br&gt;这暴露了当前方法的一个信号局限：Critic 能评价各轮动作，不代表这批就一定存在可用的 Actor 学习方向。后续可以研究零优势批次如何处理，但不能为了让这次运行继续，临时改奖励或伪造非零信号。&lt;br&gt;&lt;br&gt;原训练仍按失败状态封存。与此同时，前三次已经完成的更新是真实成果，所以我们独立导出并评估 Step3，而不是把整次训练的进展都记成零。">
+<div class="topline"><span class="brand">真实训练证据</span><span>已完成 3/5 更新 · 第 4 批停止</span></div><h2 data-edit>前三次更新完成；全零批次暴露信号局限</h2>
+<div class="grid2 mt" style="grid-template-columns:1.45fr .8fr;gap:50px"><div class="chart" style="height:555px"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="629.072266pt" height="314.013016pt" viewBox="0 0 629.072266 314.013016" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-26T09:47:31.109535</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 314.013016 
+L 629.072266 314.013016 
+L 629.072266 0 
+L 0 0 
+L 0 314.013016 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 35.972266 273.312 
+L 621.872266 273.312 
+L 621.872266 7.2 
+L 35.972266 7.2 
+L 35.972266 273.312 
+z
+" style="fill: none"/>
+   </g>
+   <g id="PathCollection_1">
+    <path d="M 589.914084 31.797644 
+C 591.304821 31.797644 592.638784 31.245099 593.622183 30.261699 
+C 594.605582 29.2783 595.158128 27.944337 595.158128 26.5536 
+C 595.158128 25.162863 594.605582 23.8289 593.622183 22.845501 
+C 592.638784 21.862101 591.304821 21.309556 589.914084 21.309556 
+C 588.523347 21.309556 587.189384 21.862101 586.205985 22.845501 
+C 585.222585 23.8289 584.67004 25.162863 584.67004 26.5536 
+C 584.67004 27.944337 585.222585 29.2783 586.205985 30.261699 
+C 587.189384 31.245099 588.523347 31.797644 589.914084 31.797644 
+L 589.914084 31.797644 
+z
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #aaaaaa"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 57.27772 273.312 
+L 57.27772 7.2 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="57.27772" y="286.688953" transform="rotate(-0 57.27772 286.688953)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 163.804993 273.312 
+L 163.804993 7.2 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="163.804993" y="286.688953" transform="rotate(-0 163.804993 286.688953)">1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 270.332266 273.312 
+L 270.332266 7.2 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="270.332266" y="286.688953" transform="rotate(-0 270.332266 286.688953)">2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 376.859538 273.312 
+L 376.859538 7.2 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="376.859538" y="286.688953" transform="rotate(-0 376.859538 286.688953)">3</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 483.386811 273.312 
+L 483.386811 7.2 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="483.386811" y="286.688953" transform="rotate(-0 483.386811 286.688953)">4</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 589.914084 273.312 
+L 589.914084 7.2 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6e747c" x="589.914084" y="286.688953" transform="rotate(-0 589.914084 286.688953)">5</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d626b" x="328.922266" y="303.689969" transform="rotate(-0 328.922266 303.689969)">Rollout batch completed</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13">
+      <path d="M 35.972266 268.4736 
+L 621.872266 268.4736 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_8">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="32.472266" y="273.412077" transform="rotate(-0 32.472266 273.412077)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_15">
+      <path d="M 35.972266 220.0896 
+L 621.872266 220.0896 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_9">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="32.472266" y="225.028077" transform="rotate(-0 32.472266 225.028077)">1</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17">
+      <path d="M 35.972266 171.7056 
+L 621.872266 171.7056 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_10">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="32.472266" y="176.644077" transform="rotate(-0 32.472266 176.644077)">2</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_19">
+      <path d="M 35.972266 123.3216 
+L 621.872266 123.3216 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_11">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="32.472266" y="128.260077" transform="rotate(-0 32.472266 128.260077)">3</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_21">
+      <path d="M 35.972266 74.9376 
+L 621.872266 74.9376 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_12">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="32.472266" y="79.876077" transform="rotate(-0 32.472266 79.876077)">4</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_23">
+      <path d="M 35.972266 26.5536 
+L 621.872266 26.5536 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #ececec; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_13">
+      <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #303640" x="32.472266" y="31.492077" transform="rotate(-0 32.472266 31.492077)">5</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5d626b" x="17.077969" y="140.256" transform="rotate(-90 17.077969 140.256)">Completed global optimizer updates</text>
+    </g>
+   </g>
+   <g id="line2d_25">
+    <path d="M 57.27772 268.4736 
+L 163.804993 268.4736 
+L 163.804993 220.0896 
+L 270.332266 220.0896 
+L 270.332266 171.7056 
+L 376.859538 171.7056 
+L 376.859538 123.3216 
+L 483.386811 123.3216 
+L 483.386811 123.3216 
+" clip-path="url(#p6bde60cb1a)" style="fill: none; stroke: #800000; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 35.972266 273.312 
+L 621.872266 273.312 
+" style="fill: none; stroke: #d7d7d7; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="md9023269c1" d="M 0 4.330127 
+C 1.148363 4.330127 2.249847 3.873878 3.061862 3.061862 
+C 3.873878 2.249847 4.330127 1.148363 4.330127 0 
+C 4.330127 -1.148363 3.873878 -2.249847 3.061862 -3.061862 
+C 2.249847 -3.873878 1.148363 -4.330127 0 -4.330127 
+C -1.148363 -4.330127 -2.249847 -3.873878 -3.061862 -3.061862 
+C -3.873878 -2.249847 -4.330127 -1.148363 -4.330127 0 
+C -4.330127 1.148363 -3.873878 2.249847 -3.061862 3.061862 
+C -2.249847 3.873878 -1.148363 4.330127 0 4.330127 
+z
+" style="stroke: #800000"/>
+    </defs>
+    <g clip-path="url(#p6bde60cb1a)">
+     <use xlink:href="#md9023269c1" x="57.27772" y="268.4736" style="fill: #800000; stroke: #800000"/>
+     <use xlink:href="#md9023269c1" x="163.804993" y="220.0896" style="fill: #800000; stroke: #800000"/>
+     <use xlink:href="#md9023269c1" x="270.332266" y="171.7056" style="fill: #800000; stroke: #800000"/>
+     <use xlink:href="#md9023269c1" x="376.859538" y="123.3216" style="fill: #800000; stroke: #800000"/>
+     <use xlink:href="#md9023269c1" x="483.386811" y="123.3216" style="fill: #800000; stroke: #800000"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7c8188" x="382.185902" y="43.488" transform="rotate(-0 382.185902 43.488)">Budget only; not completed</text>
+   </g>
+   <g id="patch_4">
+    <path d="M 302.164408 93.145214 
+Q 338.584211 107.858597 375.004014 122.571979 
+" style="fill: none; stroke: #800000; stroke-linecap: round"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #800000" x="217.068629" y="87.0336" transform="rotate(-0 217.068629 87.0336)">Step3 checkpoint</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 506.592193 177.014427 
+Q 495.386787 151.087254 484.18138 125.160081 
+" style="fill: none; stroke: #9b9fa6; stroke-linecap: round"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #5d626b" transform="translate(440.775902 191.171119)">Batch 4: zero advantage</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #5d626b" transform="translate(440.775902 205.5744)">No optimizer update</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6bde60cb1a">
+   <rect x="35.972266" y="7.2" width="585.9" height="266.112"/>
+  </clipPath>
+ </defs>
+</svg>
+</div><div style="padding-top:30px"><p class="body">第 4 批 Critic 仍产生<br><span class="number">101</span> 条数值 Turn Credit</p><p class="body mt">但 Episode Advantage 全零，<br>Turn Advantage 同样全零，<br>没有执行第 4 次参数更新。</p><div class="callout strong mt">现有方法依赖 Episode 方向信号。Critic 有评分，不意味着本批必然存在有效 Actor 梯度。</div></div></div>
+<p class="small">图为实际更新计数，不代表 reward 或 loss 改善。训练原运行维持失败封存，Step3 checkpoint 被独立导出和评估。</p>
+<div class="footer"><span>没有虚构训练 loss、RLSD 权重幅度或中间 DEV 分数</span><span>13 / 15 · [S5]</span></div>
+</section>
+
+<!-- === 11 / Research decisions === -->
+<section class="slide" data-title="下一步该验证什么" data-notes="到目前为止，已经确认的是：Hindsight、Teacher、RLSD、反向传播和 optimizer 形成了真实训练链路，并留下了一个 DEV40 为百分之七十的模型。&lt;br&gt;&lt;br&gt;尚未确认的是，这个结果是否优于同条件的 GRPO。一个重要原因是，本次初始化由 M0 和 Task115 adapter 重建，还没有证明与历史百分之七十的扩展 SFT 完全一致。因此，不能只用历史分数相减来归因。&lt;br&gt;&lt;br&gt;评估还有一个实际限制：一百五十三次模型调用中，有十八次在四千零九十六 Token 处达到长度上限，产生未完整闭合的动作。这里是十八次生成事件，不是十八个失败槽，有些 Episode 后续恢复并成功。&lt;br&gt;&lt;br&gt;我建议后续先评估真实使用的重建初始化，再用相同初始化、数据、训练预算和评估条件做 A、B、C 对照：A 是 GRPO，B 加 Hindsight，C 再加 RLSD。最后用新的任务级留出集检查泛化。&lt;br&gt;&lt;br&gt;这样才能回答：哪些变化来自 Turn Credit，哪些来自 Token 加权，收益是否值得增加的计算成本。具体 Token 预算也要在看成绩之前统一确定。">
+<div class="topline"><span class="brand">研究判断</span><span>接下来把注意力放在能力与归因</span></div><h2 data-edit>当前有模型结果，还缺同初始化的因果对照</h2>
+<div class="grid3 mt-lg"><div class="rule-top"><span class="tag good">已得到</span><h3 class="mt">真实更新与可评估产物</h3><p class="body mt">Hindsight → Teacher → RLSD → backward → optimizer 已真实运行。</p><p class="small mt">Step3 28/40；模型工件、导出和加载证据齐全。</p></div><div class="rule-top"><span class="tag warn">需要说明</span><h3 class="mt">初始化与输出预算边界</h3><p class="body mt">INIT_IDENTITY_UNPROVEN。<br>18 / 153 次响应在 4096 tokens 处 length 截断。</p><p class="small mt">18 次是生成事件，不是 18 个失败槽；部分 episode 后续恢复成功。</p></div><div class="rule-top"><span class="tag">后续实验建议</span><h3 class="mt">同初始化配对与消融</h3><p class="body mt">先测真实重建初始化；再用同预算 A/B/C 分开评估 Turn 与 Token Credit。</p><p class="small mt">固定充足且一致的输出预算，新增任务级留出验证泛化；不依据 DEV 成绩临时调参。</p></div></div>
+<div class="statement mt-lg" data-edit>最值得回答的是：哪些题真正变好，哪些能力被交换掉，以及这种变化是否由分层信用分配带来。</div>
+<div class="footer"><span>本页是研究建议；本报告不触发训练、API 调用或评估</span><span>14 / 15 · [S1–S5]</span></div>
+</section>
+
+<!-- === 12 / Evidence and credits === -->
+<section class="slide" data-title="证据与展示参考" data-notes="最后这一页是证据索引，详细材料可以通过链接回查。总分和槽位来自已有评估结果；题目行为解释来自题目说明、参考实现和模型的代表 Action。&lt;br&gt;&lt;br&gt;这周可以交付的研究结果是：完成三次真实更新，保存并评估了 Step3；它在固定 DEV40 上是二十八比四十，与历史扩展 SFT 同分，但成功题目存在明显差异。&lt;br&gt;&lt;br&gt;接下来最重要的是用同初始化对照确认这些差异的来源，再判断 Hindsight 加 RLSD 是否带来了稳定收益。&lt;br&gt;&lt;br&gt;我这部分汇报完毕。">
+<div class="topline"><span class="brand">证据与复用</span><span>所有图表可追溯到固定槽位结果</span></div><h2 data-edit>数据来源、解释范围与展示参考</h2>
+<div class="grid2 mt" style="grid-template-columns:1.45fr 1fr;gap:58px"><ol class="sources"><li><strong>[S1] Step3 R4：完整 DEV40 28/40</strong><br><a href="../../RLSD-Terminal-step3-dev40-r4-20261026/docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md">结果、逐题成绩与 Token 截断说明</a></li><li><strong>[S2] Task102：历史本地模型与 API 对照</strong><br><a href="../2026-10-20_task101_task102_handoff/task102_capability/TASK102_CAPABILITY_GAP_REPORT.md">能力差距报告</a> · <a href="../2026-10-20_task101_task102_handoff/task102_capability/TASK102_SLOT_MATRIX_40.csv">40 槽原始配对表</a></li><li><strong>[S3] Task121：扩展 SFT 事后观察</strong><br><a href="../../.task129-structured-verifier-20261022/handoff/task121/TASK121_SFT_COMPARISON_REPORT.md">候选结果、逐题对比与身份限制</a></li><li><strong>[S4] 六模型综合分析</strong><br><a href="../2026-10-26_DEV40_SIX_MODEL_TASK_GAP_ANALYSIS.md">完整题目差异文档</a> · <a href="data.json">本页结构化数据</a></li><li><strong>[S5] v12 训练 / Phase A Supervisor 验收</strong><br>更新计数与第 4 批全零结论来自本对话已接受记录。<a href="https://github.com/Back2p/RLSD-Terminal/issues/26" target="_blank" rel="noopener">Issue #26</a></li></ol><div class="sources"><h3>GitHub 展示方案检索</h3><p class="mt"><a href="https://github.com/zarazhangrui/frontend-slides" target="_blank" rel="noopener">frontend-slides</a><br>约 31.3k ★ · 2026.10.26 检索<br><span class="small">参考单文件、固定 16:9 舞台与键盘翻页。</span></p><p class="mt"><a href="https://github.com/nicobailon/visual-explainer" target="_blank" rel="noopener">visual-explainer</a><br>约 10.6k ★ · 2026.10.26 检索<br><span class="small">参考结果优先、图表配解释的呈现方式。</span></p><p class="small mt rule-top">这是已有固定 DEV40 的观察比较。历史模型、API 推理栈和重建初始化存在差异；没有据此宣称 Hindsight+RLSD 的因果收益。</p></div></div>
+<p class="tiny" style="position:absolute;left:96px;bottom:105px">新增动作证据：<a href="../2026-10-26_DEV40_SIX_MODEL_SOLUTION_BEHAVIOR.md">逐题答案与模型代表动作分析</a>。本展示修正了其中对 M3 / bee 的比较表述，并保留参考实现与失败根因的区别。</p>
+<div class="footer"><span>离线单文件 HTML · 方向键翻页 · N 讲稿 · M 目录 · F 全屏 · E 编辑</span><span>15 / 15</span></div>
+</section>
+</main></div>
+
+<nav class="deck-controls" aria-label="演示控制"><button id="prev" aria-label="上一页">←</button><span class="counter" id="counter">1 / 15</span><button id="next" aria-label="下一页">→</button><button id="menu">目录 M</button><button id="notes">讲稿 N</button><button id="fullscreen">全屏 F</button></nav>
+<div class="progress"><span id="progressFill"></span></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="演示辅助面板"><div class="overlay-box"><div id="overlayContent"></div><button id="closeOverlay">关闭 Esc</button></div></div>
+<script id="report-data" type="application/json">{"date": "2026-10-26", "models": [{"key": "m0", "name": "M0", "score": 20, "color": "#a9adb3"}, {"key": "m3", "name": "M3", "score": 24, "color": "#65778b"}, {"key": "sft", "name": "扩展 SFT", "score": 28, "color": "#a8896b"}, {"key": "step3", "name": "Step3", "score": 28, "color": "#800000"}, {"key": "flash", "name": "DeepSeek Flash", "score": 31, "color": "#16847a"}, {"key": "pro", "name": "DeepSeek V4 Pro", "score": 36, "color": "#242c3d"}], "tasks": [{"id": "952b8148", "name": "配置修改与精确日志", "description": "更新 YAML/TOML，并生成精确格式的 planner 日志", "scores": [4, 0, 0, 4, 4, 4]}, {"id": "08d6deda", "name": "系统诊断日志", "description": "生成多段系统诊断日志并附 CPU 信息", "scores": [0, 4, 4, 4, 2, 4]}, {"id": "a01cdd99", "name": "包复制与 manifest", "description": "复制二进制包、生成 manifest，并写校验日志", "scores": [0, 0, 0, 0, 2, 0]}, {"id": "1d4e5ca1", "name": "配置与符号链接", "description": "配置文件、符号链接与精确操作日志", "scores": [4, 4, 4, 4, 4, 4]}, {"id": "665388ba", "name": "错误日志统计", "description": "统计错误日志，按阈值判定并写 JSON 摘要", "scores": [4, 4, 4, 4, 4, 4]}, {"id": "3e3b1919", "name": "文件镜像与大小", "description": "rsync 镜像两个文件并记录文件大小", "scores": [4, 4, 4, 4, 3, 4]}, {"id": "4b4baeb2", "name": "RSA 权限与指纹", "description": "RSA 密钥、权限设置与指纹审计日志", "scores": [4, 4, 4, 4, 2, 4]}, {"id": "6943a3e3", "name": "登录 CSV 与可疑 IP", "description": "整理失败登录日志 CSV，并生成可疑 IP 列表", "scores": [0, 4, 4, 0, 3, 4]}, {"id": "a539b78a", "name": "备份校验与报告", "description": "校验两个备份文件，并生成精确校验报告", "scores": [0, 0, 0, 4, 3, 4]}, {"id": "bee558b4", "name": "Markdown 尾随空白", "description": "递归扫描 Markdown 尾随空白，输出路径、行号和原始整行", "scores": [0, 0, 4, 0, 4, 4]}], "slots": [{"task": "952b8148", "seed": 311, "slot": 0, "scores": [1, 0, 0, 1, 1, 1]}, {"task": "952b8148", "seed": 311, "slot": 1, "scores": [1, 0, 0, 1, 1, 1]}, {"task": "952b8148", "seed": 313, "slot": 0, "scores": [1, 0, 0, 1, 1, 1]}, {"task": "952b8148", "seed": 313, "slot": 1, "scores": [1, 0, 0, 1, 1, 1]}, {"task": "08d6deda", "seed": 311, "slot": 0, "scores": [0, 1, 1, 1, 0, 1]}, {"task": "08d6deda", "seed": 311, "slot": 1, "scores": [0, 1, 1, 1, 1, 1]}, {"task": "08d6deda", "seed": 313, "slot": 0, "scores": [0, 1, 1, 1, 0, 1]}, {"task": "08d6deda", "seed": 313, "slot": 1, "scores": [0, 1, 1, 1, 1, 1]}, {"task": "a01cdd99", "seed": 311, "slot": 0, "scores": [0, 0, 0, 0, 0, 0]}, {"task": "a01cdd99", "seed": 311, "slot": 1, "scores": [0, 0, 0, 0, 1, 0]}, {"task": "a01cdd99", "seed": 313, "slot": 0, "scores": [0, 0, 0, 0, 1, 0]}, {"task": "a01cdd99", "seed": 313, "slot": 1, "scores": [0, 0, 0, 0, 0, 0]}, {"task": "1d4e5ca1", "seed": 311, "slot": 0, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "1d4e5ca1", "seed": 311, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "1d4e5ca1", "seed": 313, "slot": 0, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "1d4e5ca1", "seed": 313, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "665388ba", "seed": 311, "slot": 0, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "665388ba", "seed": 311, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "665388ba", "seed": 313, "slot": 0, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "665388ba", "seed": 313, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "3e3b1919", "seed": 311, "slot": 0, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "3e3b1919", "seed": 311, "slot": 1, "scores": [1, 1, 1, 1, 0, 1]}, {"task": "3e3b1919", "seed": 313, "slot": 0, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "3e3b1919", "seed": 313, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "4b4baeb2", "seed": 311, "slot": 0, "scores": [1, 1, 1, 1, 0, 1]}, {"task": "4b4baeb2", "seed": 311, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "4b4baeb2", "seed": 313, "slot": 0, "scores": [1, 1, 1, 1, 0, 1]}, {"task": "4b4baeb2", "seed": 313, "slot": 1, "scores": [1, 1, 1, 1, 1, 1]}, {"task": "6943a3e3", "seed": 311, "slot": 0, "scores": [0, 1, 1, 0, 1, 1]}, {"task": "6943a3e3", "seed": 311, "slot": 1, "scores": [0, 1, 1, 0, 1, 1]}, {"task": "6943a3e3", "seed": 313, "slot": 0, "scores": [0, 1, 1, 0, 0, 1]}, {"task": "6943a3e3", "seed": 313, "slot": 1, "scores": [0, 1, 1, 0, 1, 1]}, {"task": "a539b78a", "seed": 311, "slot": 0, "scores": [0, 0, 0, 1, 1, 1]}, {"task": "a539b78a", "seed": 311, "slot": 1, "scores": [0, 0, 0, 1, 1, 1]}, {"task": "a539b78a", "seed": 313, "slot": 0, "scores": [0, 0, 0, 1, 1, 1]}, {"task": "a539b78a", "seed": 313, "slot": 1, "scores": [0, 0, 0, 1, 0, 1]}, {"task": "bee558b4", "seed": 311, "slot": 0, "scores": [0, 0, 1, 0, 1, 1]}, {"task": "bee558b4", "seed": 311, "slot": 1, "scores": [0, 0, 1, 0, 1, 1]}, {"task": "bee558b4", "seed": 313, "slot": 0, "scores": [0, 0, 1, 0, 1, 1]}, {"task": "bee558b4", "seed": 313, "slot": 1, "scores": [0, 0, 1, 0, 1, 1]}], "pairs": {"m0": {"both": 20, "left": 0, "step3": 8, "neither": 12, "delta": [0, 4, 0, 0, 0, 0, 0, 0, 4, 0]}, "m3": {"both": 20, "left": 4, "step3": 8, "neither": 8, "delta": [4, 0, 0, 0, 0, 0, 0, -4, 4, 0]}, "sft": {"both": 20, "left": 8, "step3": 8, "neither": 4, "delta": [4, 0, 0, 0, 0, 0, 0, -4, 4, -4]}, "step3": {"both": 28, "left": 0, "step3": 0, "neither": 12, "delta": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "flash": {"both": 22, "left": 9, "step3": 6, "neither": 3, "delta": [0, 2, -2, 0, 0, 1, 2, -3, 1, -4]}, "pro": {"both": 28, "left": 8, "step3": 0, "neither": 4, "delta": [0, 0, 0, 0, 0, 0, 0, -4, 0, -4]}}, "sources": ["/Users/yaowenjia/Documents/读研/实习/outputs/2026-10-20_task101_task102_handoff/task102_capability/TASK102_SLOT_MATRIX_40.csv", "/Users/yaowenjia/Documents/读研/实习/.task129-structured-verifier-20261022/handoff/task121/TASK121_PAIRED_TASK_ANALYSIS.csv", "/Users/yaowenjia/Documents/读研/实习/RLSD-Terminal-step3-dev40-r4-20261026/docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md"], "training_progress": {"source": "Supervisor accepted v12 closeout and Phase A in this conversation", "completed_updates_after_batch": [0, 1, 2, 3, 3], "note": "Batch 4 has zero episode advantage; no fourth update."}}</script>
+<script>
+/* === Evidence-driven interactive matrix === */
+const DATA=JSON.parse(document.getElementById('report-data').textContent);
+const detailText={
+'952b8148':'Step3、M0 与两种 API 模型全过；历史 M3 和扩展 SFT 全败。Step3 恢复了这道多文件配置任务的成功表现。',
+'08d6deda':'M0 代表动作的 ps 输出缺少题目要求的 PID 列和列头，是格式偏差线索。Flash 代表失败槽停在 ss/netstat 等工具探查，未写齐两份文件。M3、扩展 SFT、Step3、Pro 均4/4；Pro 代表槽还回读并对 CPU 片段做 diff。',
+'a01cdd99':'共同硬题：五个模型 0/4，只有 Flash 2/4。多产物一致性和精确格式值得追踪；截断与解析问题也可能影响结果，尚未逐槽定因。',
+'1d4e5ca1':'六个模型均 4/4。这道题可作共同成功控制，对区分当前模型能力的帮助较小。',
+'665388ba':'六个模型均 4/4。结果事实不能单独证明模型已掌握整个数据处理能力类别。',
+'3e3b1919':'除 Flash 3/4 外其余均 4/4，是 Step3 对 Flash 具有独有成功槽的题目之一。',
+'4b4baeb2':'Step3 和其他本地对照、Pro 全过，Flash 2/4。应按任务和槽位看能力互补。',
+'6943a3e3':'M0 / Step3 的代表 Action 将文件名写成 auth.log.2023-2023-07-22。M3 / 扩展 SFT 写出正确结果，Flash / Pro 代表动作从原日志统计。日期错误可直接观察，但不能推广为全部四槽共同根因。',
+'a539b78a':'Step3 与 Pro 4/4，Flash 3/4；M0、M3、扩展 SFT 均 0/4。是 Step3 相对旧本地模型最突出的成功变化之一。',
+'bee558b4':'M0 / Step3 代表动作只提取尾随空白片段，漏掉路径、行号、整行。扩展 SFT 用 awk 保留三字段；Flash / Pro 代表槽也保留完整证据。Step3 相对扩展 SFT 少4槽，M3 本题原本就是0/4。'};
+let taskFilter='all',selectedTask='6943a3e3';
+function taskDetail(id){selectedTask=id;const t=DATA.tasks.find(t=>t.id===id);document.getElementById('taskDetail').innerHTML=`<p class="mono muted">${t.id}</p><h3 style="margin-top:15px">${t.name}</h3><p>${t.description}</p><div class="detail-scores">${DATA.models.map((m,j)=>`<span>${m.name.replace('DeepSeek ','')} <b>${t.scores[j]}/4</b></span>`).join('')}</div><p>${detailText[id]}</p><p class="tiny">结果 VERIFIED；行为解释需结合原始轨迹。</p>`;document.querySelectorAll('.task-row').forEach(r=>r.classList.toggle('selected',r.dataset.id===id));}
+function renderHeat(){const filtered=DATA.tasks.filter(t=>taskFilter==='all'||(taskFilter==='failed'?t.scores[3]===0:new Set(t.scores).size>1));document.getElementById('heatBody').innerHTML=filtered.map(t=>`<tr class="task-row" data-id="${t.id}" tabindex="0" aria-label="查看${t.name}"><td><span class="task-label">${t.name}</span><div class="task-id">${t.id}</div></td>${t.scores.map((n,j)=>`<td class="score" style="background:${['#f8eeee','#ecdbd4','#c5b49e','#79978c','#236957'][n]};color:${n>=3?'#fff':'#5a4444'};${j===3?'border-left:2px solid #800000;border-right:2px solid #800000;':''}">${n}</td>`).join('')}</tr>`).join('');document.querySelectorAll('.task-row').forEach(r=>{r.onclick=()=>taskDetail(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')taskDetail(r.dataset.id)}});if(!filtered.some(t=>t.id===selectedTask))selectedTask=filtered[0].id;taskDetail(selectedTask);}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));renderHeat()});renderHeat();
+/* === Paired success transitions; computed from the same forty keys === */
+function renderPair(key){const p=DATA.pairs[key],m=DATA.models.find(m=>m.key===key);const bins=[['都成功',p.both,'#66736c'],['仅对照',p.left,'#a8896b'],['仅 Step3',p.step3,'#800000'],['都失败',p.neither,'#c5c7cc']];document.getElementById('pairBar').innerHTML=bins.map(([n,v,c])=>`<span title="${n} ${v}" style="width:${v*2.5}%;background:${c}">${v||''}</span>`).join('');document.getElementById('pairLegend').innerHTML=bins.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n} ${v}</span>`).join('');const net=28-m.score;document.getElementById('pairNet').textContent=`Step3 净变化：${net>0?'+':''}${net} 槽（${net>0?'+':''}${net*2.5} pp）`;document.getElementById('pairText').textContent=`与${m.name}相比，Step3 有 ${p.step3} 个独有成功槽，同时有 ${p.left} 个对照独有成功槽。共同成功 ${p.both} 槽，共同失败 ${p.neither} 槽。`;const changed=DATA.tasks.map((t,i)=>({...t,delta:p.delta[i]})).filter(t=>t.delta);document.getElementById('deltaRows').innerHTML=changed.map(t=>`<div class="delta-row"><span>${t.name}</span><div class="delta-track"><span class="delta-fill" style="left:${t.delta>0?50:50+t.delta*12.5}%;width:${Math.abs(t.delta)*12.5}%;background:${t.delta>0?'#800000':'#a8896b'}"></span></div><span style="color:${t.delta>0?'#800000':'#957557'}">${t.delta>0?'+':''}${t.delta}</span></div>`).join('')||'<p class="body">没有成功槽差异</p>';}
+const renderPairData=renderPair;renderPair=function(key){renderPairData(key);const m=DATA.models.find(x=>x.key===key);document.getElementById('pairTitle').textContent=key==='sft'?'同为 28/40，却各有 8 个对方未过的槽位':`Step3 对 ${m.name.replace('DeepSeek ','')}：逐槽比较各自的独有成功`;};
+document.getElementById('pairSelect').onchange=e=>renderPair(e.target.value);renderPair('sft');
+/* === Curve visibility controls; no data transformation === */
+document.querySelectorAll('[data-curves]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-curves]').forEach(x=>x.classList.toggle('on',x===b));DATA.models.forEach((m,j)=>{const el=document.getElementById('curve-'+m.key);const show=b.dataset.curves==='all'||(b.dataset.curves==='local'?j<4:j>=3);if(el)el.style.opacity=show?'1':'0.06'})});
+/* === Fixed stage navigation, presenter notes, local text editing === */
+class SlidePresentation{constructor(){this.slides=[...document.querySelectorAll('.slide')];this.stage=document.getElementById('deckStage');this.currentSlide=0;this.setupStageScale();this.setupKeyboardNav();this.setupTouchNav();this.showSlide(Number(location.hash.slice(1)||1)-1)}setupStageScale(){const scale=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`};scale();addEventListener('resize',scale)}showSlide(i){this.currentSlide=Math.max(0,Math.min(i,this.slides.length-1));this.slides.forEach((s,j)=>{s.classList.toggle('active',j===this.currentSlide);s.classList.toggle('visible',j===this.currentSlide);s.setAttribute('aria-hidden',j!==this.currentSlide)});document.getElementById('counter').textContent=`${this.currentSlide+1} / ${this.slides.length}`;document.getElementById('progressFill').style.width=`${(this.currentSlide+1)/this.slides.length*100}%`;history.replaceState(null,'','#'+(this.currentSlide+1))}setupKeyboardNav(){addEventListener('keydown',e=>{if(e.target.isContentEditable||['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='Escape'){hideOverlay();return}if(document.getElementById('overlay').classList.contains('open'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();this.showSlide(this.currentSlide+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.showSlide(this.currentSlide-1)}if(e.key==='Home')this.showSlide(0);if(e.key==='End')this.showSlide(this.slides.length-1);if(e.key.toLowerCase()==='m')showMenu();if(e.key.toLowerCase()==='n')showNotes();if(e.key.toLowerCase()==='f')fullscreen();if(e.key.toLowerCase()==='e')toggleEdit();if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveHTML()}})}setupTouchNav(){let x=0;this.stage.addEventListener('touchstart',e=>x=e.changedTouches[0].clientX,{passive:true});this.stage.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>70)this.showSlide(this.currentSlide+(d<0?1:-1))},{passive:true});let last=0;addEventListener('wheel',e=>{if(document.getElementById('overlay').classList.contains('open')||e.target.closest('select'))return;if(Math.abs(e.deltaY)>50&&Date.now()-last>650){last=Date.now();this.showSlide(this.currentSlide+(e.deltaY>0?1:-1))}},{passive:true})}}
+const deck=new SlidePresentation();window.deck=deck;document.getElementById('prev').onclick=()=>deck.showSlide(deck.currentSlide-1);document.getElementById('next').onclick=()=>deck.showSlide(deck.currentSlide+1);
+function openOverlay(html){document.getElementById('overlayContent').innerHTML=html;document.getElementById('overlay').classList.add('open');document.getElementById('closeOverlay').focus()}function hideOverlay(){document.getElementById('overlay').classList.remove('open')}function showMenu(){openOverlay('<h3>周会目录</h3><div class="toc-list">'+deck.slides.map((s,i)=>`<button data-go="${i}">${String(i+1).padStart(2,'0')}　${s.dataset.title}</button>`).join('')+'</div>');document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{deck.showSlide(+b.dataset.go);hideOverlay()})}function showNotes(){const s=deck.slides[deck.currentSlide];openOverlay(`<h3>${deck.currentSlide+1}. ${s.dataset.title}</h3><p style="margin-top:20px">${s.dataset.notes}</p>`)}function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}document.getElementById('menu').onclick=showMenu;document.getElementById('notes').onclick=showNotes;document.getElementById('fullscreen').onclick=fullscreen;document.getElementById('closeOverlay').onclick=hideOverlay;document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay')hideOverlay()};
+let editing=false;function toggleEdit(){editing=!editing;document.body.classList.toggle('editing',editing);document.querySelectorAll('[data-edit]').forEach((el,i)=>{el.contentEditable=String(editing);el.oninput=()=>{try{localStorage.setItem('rlsd-weekly-edit-'+i,el.innerHTML)}catch{}}})}document.querySelectorAll('[data-edit]').forEach((el,i)=>{try{const s=localStorage.getItem('rlsd-weekly-edit-'+i);if(s)el.innerHTML=s}catch{}});
+function saveHTML(){const copy=document.documentElement.cloneNode(true);copy.querySelector('body').classList.remove('editing');copy.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+copy.outerHTML],{type:'text/html'}));a.download='RLSD-Terminal-Weekly-20261026.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopImmediatePropagation();saveHTML()}},true);
+</script>
+</body></html>
