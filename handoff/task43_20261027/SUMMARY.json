@@ -1,0 +1,63 @@
+{
+  "status": "RCA_PARTIAL_UPSTREAM_UNKNOWN",
+  "groups": 16,
+  "mixed": 6,
+  "all_success": 5,
+  "all_failure": 5,
+  "u4_actual_tasks": [
+    "task_000000_4ad2b6d1",
+    "task_000000_99eebca3",
+    "task_000000_ed4f1aa3",
+    "task_000000_cc48ff40"
+  ],
+  "u4_rewards_verified": 16,
+  "u4_journals": 14,
+  "critic_by_update": [
+    {
+      "update": 1,
+      "turns": 101,
+      "score_hist": {
+        "-1.0": 80,
+        "0.5": 4,
+        "1.0": 11,
+        "0.0": 6
+      },
+      "negative_score_fraction": 0.7920792079207921
+    },
+    {
+      "update": 2,
+      "turns": 89,
+      "score_hist": {
+        "-1.0": 61,
+        "1.0": 11,
+        "0.5": 3,
+        "0.3": 4,
+        "0.0": 9,
+        "0.75": 1
+      },
+      "negative_score_fraction": 0.6853932584269663
+    },
+    {
+      "update": 3,
+      "turns": 82,
+      "score_hist": {
+        "-1.0": 64,
+        "1.0": 10,
+        "0.0": 6,
+        "0.5": 2
+      },
+      "negative_score_fraction": 0.7804878048780488
+    },
+    {
+      "update": 4,
+      "turns": 101,
+      "score_hist": {
+        "-1.0": 81,
+        "0.0": 19,
+        "0.5": 1
+      },
+      "negative_score_fraction": 0.801980198019802
+    }
+  ],
+  "remote_bytes_read": 2936224
+}
