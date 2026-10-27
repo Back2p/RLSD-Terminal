@@ -1,0 +1,1558 @@
+{
+  "observed_at_utc": "2026-10-27T08:30:19.799965+00:00",
+  "host": "lh4090-node031",
+  "scope": "named metadata only; no weight/SIF/task-content reads",
+  "evidence_class": "LIVE_READ_ONLY_METADATA",
+  "actions_launched": [],
+  "/mnt/data": {
+    "total_bytes": 3927413760000,
+    "used_bytes": 3266341773312,
+    "free_bytes": 461493792768
+  },
+  "/dev/shm": {
+    "total_bytes": 270431498240,
+    "used_bytes": 16445149184,
+    "free_bytes": 253986349056
+  },
+  "MemAvailable": "498160764 kB",
+  "gpu": {
+    "unknown": "TimeoutExpired"
+  },
+  "compute_apps": {
+    "unknown": "TimeoutExpired"
+  },
+  "tmux": {
+    "exit": 0,
+    "stdout": "docker_registry_proxy_20260901\nstep3_dev40_20261026",
+    "error": ""
+  },
+  "mentor_listing": {
+    "exit": 0,
+    "stdout": "c1635be4f670 verl Up 2 weeks",
+    "error": ""
+  },
+  "claim_namespace": {
+    "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/claims",
+    "filenames": [
+      "task39-a-grpo-seed17-three-updates.claim.json",
+      "task39-c-hindsight-rlsd-seed17-three-updates.claim.json"
+    ],
+    "scope_limit": "not a whole-server search for unknown Claims"
+  },
+  "arms": {
+    "task39-a-grpo-seed17-three-updates": {
+      "run_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run",
+      "exit_code": "0",
+      "state_status": "RUN_STARTED",
+      "claim_id": "task39-a-grpo-seed17-three-updates-attempt01",
+      "claim_receipt": {
+        "arm": "A",
+        "authorization_id": "task39-8gpu-6941a1a-1793014417",
+        "authorization_sha256": "1567e4a502aea35511e25ba036d9823ec70a6f8207e52cfff71c206ffe5e9bc0",
+        "claim_id": "task39-a-grpo-seed17-three-updates-attempt01",
+        "created_at_unix": 1793014530,
+        "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+        "manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+        "max_rollouts": 48,
+        "max_updates": 3,
+        "resolved_config_sha256": "9a6e0b9f73f52729376229ed1e1f691667ad8b02caf235e221a5b0139483c405",
+        "retry_allowed": false,
+        "run_id": "task39-a-grpo-seed17-three-updates",
+        "schema": "task39_ac_training_claim_v1",
+        "status": "CLAIM_CONSUMED"
+      },
+      "startup_identity": {
+        "config_sha256": "9a6e0b9f73f52729376229ed1e1f691667ad8b02caf235e221a5b0139483c405",
+        "eval_sif_count": 16,
+        "git": {
+          "clean": true,
+          "commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "project_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/code_6941a1a_bundle"
+        },
+        "heldout_task_contents_opened": false,
+        "manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+        "r0_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+        "train_parquet_sha256": "2c01de27ac44c43dfd86771580df1809fe536de9d903747aed598f848f45c5e8",
+        "train_sif_count": 8,
+        "verifier_or_test_sections_run": false
+      },
+      "state_file_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/task39_run_state.json",
+        "exists": true,
+        "bytes": 8565,
+        "sha256": "cc2b0a35a7b7bf0b64fa3335417964eaebf111c9ac2248faa5f9d6ddbaacf485"
+      },
+      "config_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/training_protocol_locked_v2/task39-a-grpo-seed17-three-updates_RESOLVED.json",
+        "exists": true,
+        "bytes": 26309,
+        "sha256": "9a6e0b9f73f52729376229ed1e1f691667ad8b02caf235e221a5b0139483c405"
+      },
+      "config_matches_startup_receipt": true,
+      "rlsd_config": {
+        "enabled": false,
+        "evidence_dir": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/metrics/terminal_rlsd_evidence",
+        "lambda": 0.5,
+        "oracle_required": false,
+        "reweight_clip_range": 0.2,
+        "student_backward_microbatch_size": 1,
+        "teacher_forward_microbatch_size": 1
+      },
+      "provenance_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/metrics/provenance.jsonl",
+        "exists": true,
+        "bytes": 405933,
+        "sha256": "b5227f41839db072c9d254785ee6ec4e591cd3122abce88c0c02db4dabb09142"
+      },
+      "updates": [
+        {
+          "global_step": 1,
+          "episodes": 16,
+          "positive_rewards": 10,
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 133878,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.0,
+            "condition": "baseline",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 0.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": false,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 92
+          }
+        },
+        {
+          "global_step": 2,
+          "episodes": 16,
+          "positive_rewards": 10,
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 111761,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.0,
+            "condition": "baseline",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 0.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": false,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 72
+          }
+        },
+        {
+          "global_step": 3,
+          "episodes": 16,
+          "positive_rewards": 8,
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 132036,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.0,
+            "condition": "baseline",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 0.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": false,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 71
+          }
+        }
+      ],
+      "rank_summaries": {
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_00_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 0,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_01_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 1,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_03_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 3,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_02_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 2,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        }
+      },
+      "trainer_log_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/logs/trainer.log",
+        "exists": true,
+        "bytes": 251655,
+        "sha256": "d0e97821f58793603d0acf9380311bd797f4415c6d4cd0dada24927fc18b53a1"
+      },
+      "save_log_excerpts": [
+        {
+          "lf_line": 703,
+          "text": "(cleanup_old_checkpoints pid=1277550) 2026-10-26 12:39:14.480 | INFO     | skyrl_train.utils.trainer_utils:cleanup_old_checkpoints:116 - Removed old checkpoint: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/checkpoints/global_step_1"
+        },
+        {
+          "lf_line": 991,
+          "text": "(run pid=1277090) 2026-10-26 13:13:52.344 | INFO     | skyrl_train.trainer:save_checkpoints:1134 - Successfully saved checkpoint for global_step_3 to: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/checkpoints/global_step_3"
+        },
+        {
+          "lf_line": 1011,
+          "text": "(cleanup_old_checkpoints pid=1277550) 2026-10-26 13:14:04.333 | INFO     | skyrl_train.utils.trainer_utils:cleanup_old_checkpoints:116 - Removed old checkpoint: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/checkpoints/global_step_2"
+        },
+        {
+          "lf_line": 1020,
+          "text": "(run pid=1277090) 2026-10-26 13:15:01.146 | INFO     | skyrl_train.trainer:save_checkpoints:1134 - Successfully saved checkpoint for global_step_4 to: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/checkpoints/global_step_4"
+        },
+        {
+          "lf_line": 1029,
+          "text": "(cleanup_old_checkpoints pid=1277550) 2026-10-26 13:15:13.180 | INFO     | skyrl_train.utils.trainer_utils:cleanup_old_checkpoints:116 - Removed old checkpoint: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/checkpoints/global_step_3"
+        },
+        {
+          "lf_line": 1032,
+          "text": "(TurnCreditPolicyWorker pid=1277932) [rank-0]: Successfully saved model to /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy"
+        }
+      ],
+      "worker_update_metrics": [
+        {
+          "policy_loss": 1.862645149230957e-08,
+          "raw_grad_norm": 0.20066921412944794,
+          "policy_update_steps": 1.0
+        },
+        {
+          "policy_loss": 5.587935447692871e-09,
+          "raw_grad_norm": 0.32815662026405334,
+          "policy_update_steps": 1.0
+        },
+        {
+          "policy_loss": -1.862645149230957e-08,
+          "raw_grad_norm": 0.35040128231048584,
+          "policy_update_steps": 1.0
+        }
+      ],
+      "hf_export": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy",
+        "index_identity": {
+          "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/model.safetensors.index.json",
+          "exists": true,
+          "bytes": 32914,
+          "sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+        },
+        "tensor_keys": 399,
+        "weight_shards": [
+          {
+            "name": "model-00001-of-00007.safetensors",
+            "bytes": 4972454376,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00002-of-00007.safetensors",
+            "bytes": 4832048608,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00003-of-00007.safetensors",
+            "bytes": 4832048656,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00004-of-00007.safetensors",
+            "bytes": 4999855528,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00005-of-00007.safetensors",
+            "bytes": 4832048672,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00006-of-00007.safetensors",
+            "bytes": 4832048672,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00007-of-00007.safetensors",
+            "bytes": 3462482728,
+            "sha256_fresh": "NOT_READ"
+          }
+        ],
+        "small_files": [
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/generation_config.json",
+            "exists": true,
+            "bytes": 214,
+            "sha256": "427565fe9c01ac08f4a0baaeb536322779193d8d28ba723831b49ed5ae778587"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/added_tokens.json",
+            "exists": true,
+            "bytes": 707,
+            "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/tokenizer_config.json",
+            "exists": true,
+            "bytes": 5404,
+            "sha256": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/special_tokens_map.json",
+            "exists": true,
+            "bytes": 613,
+            "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/vocab.json",
+            "exists": true,
+            "bytes": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/config.json",
+            "exists": true,
+            "bytes": 1574,
+            "sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/merges.txt",
+            "exists": true,
+            "bytes": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/tokenizer.json",
+            "exists": true,
+            "bytes": 11422654,
+            "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/chat_template.jinja",
+            "exists": true,
+            "bytes": 4168,
+            "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/exports/global_step_4/policy/model.safetensors.index.json",
+            "exists": true,
+            "bytes": 32914,
+            "sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+          }
+        ],
+        "checkpoint_names": [
+          "global_step_4",
+          "latest_ckpt_global_step.txt"
+        ]
+      }
+    },
+    "task39-c-hindsight-rlsd-seed17-three-updates": {
+      "run_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run",
+      "exit_code": "0",
+      "state_status": "RUN_STARTED",
+      "claim_id": "task39-c-hindsight-rlsd-seed17-three-updates-attempt01",
+      "claim_receipt": {
+        "arm": "C",
+        "authorization_id": "task39-8gpu-6941a1a-1793014417",
+        "authorization_sha256": "1567e4a502aea35511e25ba036d9823ec70a6f8207e52cfff71c206ffe5e9bc0",
+        "claim_id": "task39-c-hindsight-rlsd-seed17-three-updates-attempt01",
+        "created_at_unix": 1793029470,
+        "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+        "manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+        "max_rollouts": 48,
+        "max_updates": 3,
+        "resolved_config_sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482",
+        "retry_allowed": false,
+        "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+        "schema": "task39_ac_training_claim_v1",
+        "status": "CLAIM_CONSUMED"
+      },
+      "startup_identity": {
+        "config_sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482",
+        "eval_sif_count": 16,
+        "git": {
+          "clean": true,
+          "commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "project_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/code_6941a1a_bundle"
+        },
+        "heldout_task_contents_opened": false,
+        "manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+        "r0_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+        "train_parquet_sha256": "2c01de27ac44c43dfd86771580df1809fe536de9d903747aed598f848f45c5e8",
+        "train_sif_count": 8,
+        "verifier_or_test_sections_run": false
+      },
+      "state_file_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/task39_run_state.json",
+        "exists": true,
+        "bytes": 8654,
+        "sha256": "c7eeb9ddc0d4d56afeb4f51e7260c42fc16dcc236ca67eddf7d571ed272c8cd3"
+      },
+      "config_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/training_protocol_locked_v2/task39-c-hindsight-rlsd-seed17-three-updates_RESOLVED.json",
+        "exists": true,
+        "bytes": 26427,
+        "sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482"
+      },
+      "config_matches_startup_receipt": true,
+      "rlsd_config": {
+        "enabled": true,
+        "evidence_dir": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/metrics/terminal_rlsd_evidence",
+        "lambda": 0.5,
+        "oracle_required": true,
+        "reweight_clip_range": 0.2,
+        "student_backward_microbatch_size": 1,
+        "teacher_forward_microbatch_size": 1
+      },
+      "provenance_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/metrics/provenance.jsonl",
+        "exists": true,
+        "bytes": 469923,
+        "sha256": "35a284b8f5a4d70bbe66aba47af0346144c635873015e481906164648bfde35d"
+      },
+      "updates": [
+        {
+          "global_step": 1,
+          "episodes": 16,
+          "positive_rewards": 11,
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 136167,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.7203727775452202,
+            "condition": "hierarchical",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 2.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": true,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 90
+          }
+        },
+        {
+          "global_step": 2,
+          "episodes": 16,
+          "positive_rewards": 15,
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 184998,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.33259278478686255,
+            "condition": "hierarchical",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 2.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": true,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 112
+          }
+        },
+        {
+          "global_step": 3,
+          "episodes": 16,
+          "positive_rewards": 11,
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 117624,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.7634071277970482,
+            "condition": "hierarchical",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 2.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": true,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 73
+          }
+        }
+      ],
+      "rank_summaries": {
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_00_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 0,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 27,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 139,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_01_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 1,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 27,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 139,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_03_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 3,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 30,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 136,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_02_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 2,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 30,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 136,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        }
+      },
+      "trainer_log_identity": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/logs/trainer.log",
+        "exists": true,
+        "bytes": 552882,
+        "sha256": "abfe7dd62e49d0f7087ae57b29b001c86c4b55c262ef839a0f73e2d8b687e051"
+      },
+      "save_log_excerpts": [
+        {
+          "lf_line": 1990,
+          "text": "(cleanup_old_checkpoints pid=1384246) 2026-10-26 17:06:51.894 | INFO     | skyrl_train.utils.trainer_utils:cleanup_old_checkpoints:116 - Removed old checkpoint: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/checkpoints/global_step_1"
+        },
+        {
+          "lf_line": 2834,
+          "text": "(run pid=1383809) 2026-10-26 17:37:12.254 | INFO     | skyrl_train.trainer:save_checkpoints:1134 - Successfully saved checkpoint for global_step_3 to: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/checkpoints/global_step_3"
+        },
+        {
+          "lf_line": 2856,
+          "text": "(cleanup_old_checkpoints pid=1384246) 2026-10-26 17:37:27.464 | INFO     | skyrl_train.utils.trainer_utils:cleanup_old_checkpoints:116 - Removed old checkpoint: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/checkpoints/global_step_2"
+        },
+        {
+          "lf_line": 2863,
+          "text": "(run pid=1383809) 2026-10-26 17:38:21.114 | INFO     | skyrl_train.trainer:save_checkpoints:1134 - Successfully saved checkpoint for global_step_4 to: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/checkpoints/global_step_4"
+        },
+        {
+          "lf_line": 2871,
+          "text": "(cleanup_old_checkpoints pid=1384246) 2026-10-26 17:38:36.989 | INFO     | skyrl_train.utils.trainer_utils:cleanup_old_checkpoints:116 - Removed old checkpoint: /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/checkpoints/global_step_3"
+        },
+        {
+          "lf_line": 2874,
+          "text": "(TurnCreditPolicyWorker pid=1384498) [rank-0]: Successfully saved model to /mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy"
+        }
+      ],
+      "worker_update_metrics": [
+        {
+          "policy_loss": 0.01577630266547203,
+          "terminal_rlsd/delta_mean": -0.11777702253311872,
+          "terminal_rlsd/delta_abs_mean": 0.16603552922606468,
+          "terminal_rlsd/delta_nonzero_ratio": 0.6276864856481552,
+          "terminal_rlsd/weight_mean": 63735621115.05161,
+          "terminal_rlsd/clip_low_ratio": 0.044687608955428004,
+          "terminal_rlsd/clip_high_ratio": 0.04117107135243714,
+          "terminal_rlsd/reweighted_adv_mean": -0.01577630266547203,
+          "terminal_rlsd/reweighted_adv_abs_mean": 0.48478895984590054,
+          "terminal_rlsd/effective_weight_changed_ratio": 0.47159969061613083,
+          "terminal_rlsd/effective_advantage_changed_ratio": 0.47159969061613083,
+          "terminal_rlsd/action_token_ratio": 0.5621912702918053,
+          "terminal_rlsd/missing_oracle_ratio": 0.0,
+          "terminal_rlsd/teacher_forward_time": 11.59450814127922,
+          "raw_grad_norm": 0.22920185327529907,
+          "policy_update_steps": 1.0
+        },
+        {
+          "policy_loss": -0.017570264637470245,
+          "terminal_rlsd/delta_mean": -0.10378287639468908,
+          "terminal_rlsd/delta_abs_mean": 0.14840869139879942,
+          "terminal_rlsd/delta_nonzero_ratio": 0.5742617957293987,
+          "terminal_rlsd/weight_mean": 1065.905534774065,
+          "terminal_rlsd/clip_low_ratio": 0.01262223208323121,
+          "terminal_rlsd/clip_high_ratio": 0.007027520681731403,
+          "terminal_rlsd/reweighted_adv_mean": 0.017570264637470245,
+          "terminal_rlsd/reweighted_adv_abs_mean": 0.15306825190782547,
+          "terminal_rlsd/effective_weight_changed_ratio": 0.12309498712420464,
+          "terminal_rlsd/effective_advantage_changed_ratio": 0.12309498712420464,
+          "terminal_rlsd/action_token_ratio": 0.5353272333741188,
+          "terminal_rlsd/missing_oracle_ratio": 0.0,
+          "terminal_rlsd/teacher_forward_time": 14.198139429092407,
+          "raw_grad_norm": 0.08173155039548874,
+          "policy_update_steps": 1.0
+        },
+        {
+          "policy_loss": -0.05093199200928211,
+          "terminal_rlsd/delta_mean": -0.10297029931098223,
+          "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+          "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+          "terminal_rlsd/weight_mean": 4449.897788837552,
+          "terminal_rlsd/clip_low_ratio": 0.041309742839075625,
+          "terminal_rlsd/clip_high_ratio": 0.043571979738771915,
+          "terminal_rlsd/reweighted_adv_mean": 0.05093199200928211,
+          "terminal_rlsd/reweighted_adv_abs_mean": 0.5892495550215244,
+          "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+          "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+          "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+          "terminal_rlsd/missing_oracle_ratio": 0.0,
+          "terminal_rlsd/teacher_forward_time": 10.489641427993774,
+          "raw_grad_norm": 0.28417208790779114,
+          "policy_update_steps": 1.0
+        }
+      ],
+      "hf_export": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy",
+        "index_identity": {
+          "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/model.safetensors.index.json",
+          "exists": true,
+          "bytes": 32914,
+          "sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+        },
+        "tensor_keys": 399,
+        "weight_shards": [
+          {
+            "name": "model-00001-of-00007.safetensors",
+            "bytes": 4972454376,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00002-of-00007.safetensors",
+            "bytes": 4832048608,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00003-of-00007.safetensors",
+            "bytes": 4832048656,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00004-of-00007.safetensors",
+            "bytes": 4999855528,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00005-of-00007.safetensors",
+            "bytes": 4832048672,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00006-of-00007.safetensors",
+            "bytes": 4832048672,
+            "sha256_fresh": "NOT_READ"
+          },
+          {
+            "name": "model-00007-of-00007.safetensors",
+            "bytes": 3462482728,
+            "sha256_fresh": "NOT_READ"
+          }
+        ],
+        "small_files": [
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/generation_config.json",
+            "exists": true,
+            "bytes": 214,
+            "sha256": "427565fe9c01ac08f4a0baaeb536322779193d8d28ba723831b49ed5ae778587"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/added_tokens.json",
+            "exists": true,
+            "bytes": 707,
+            "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/tokenizer_config.json",
+            "exists": true,
+            "bytes": 5404,
+            "sha256": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/special_tokens_map.json",
+            "exists": true,
+            "bytes": 613,
+            "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/vocab.json",
+            "exists": true,
+            "bytes": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/config.json",
+            "exists": true,
+            "bytes": 1574,
+            "sha256": "a0d9d1b1b79e5632791e524a1b0e0cab0f7c3e328feb598e02c1b112658350a8"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/merges.txt",
+            "exists": true,
+            "bytes": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/tokenizer.json",
+            "exists": true,
+            "bytes": 11422654,
+            "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/chat_template.jinja",
+            "exists": true,
+            "bytes": 4168,
+            "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+          },
+          {
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/exports/global_step_4/policy/model.safetensors.index.json",
+            "exists": true,
+            "bytes": 32914,
+            "sha256": "222640211d1b3b55d5b5afede67c601ac70b25f8c1b65505619d66623d920877"
+          }
+        ],
+        "checkpoint_names": [
+          "global_step_4",
+          "latest_ckpt_global_step.txt"
+        ]
+      }
+    }
+  },
+  "replacement16": {
+    "lock_identity": {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/replacement_environment_lock.json",
+      "exists": true,
+      "bytes": 17245,
+      "sha256": "0fd8b6a4188c4d93e9d27f8a49580d2dda50dabeea898a9feceea2864899256f"
+    },
+    "primary_manifest_identity": {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/replacement_primary_manifest.json",
+      "exists": true,
+      "bytes": 8048,
+      "sha256": "936227f07f9b0d5fcf4094527a1120b4a1562270fd4970b685575799e247a6cb"
+    },
+    "declared_primary_manifest_sha256": "936227f07f9b0d5fcf4094527a1120b4a1562270fd4970b685575799e247a6cb",
+    "task_order": [
+      {
+        "task_id": "task_000000_7ef80422",
+        "source_tree_sha256": "2323759d4cb8e0295e2a0bc850cf9c47b7a959385e7c7230006a01cb28cc0dcd",
+        "ordered_index": 1,
+        "rank": 1
+      },
+      {
+        "task_id": "task_000000_cfe02312",
+        "source_tree_sha256": "bb87f4c53824dbb800ea381efa50ea14161495125f95ba013000dd81f41a74d9",
+        "ordered_index": 2,
+        "rank": 2
+      },
+      {
+        "task_id": "task_000000_5664908c",
+        "source_tree_sha256": "f22007ed080a3ad2253dc04f8be5f93cd3a10ed773dd24fa2557f0a533f5bf8a",
+        "ordered_index": 3,
+        "rank": 3
+      },
+      {
+        "task_id": "task_000000_fc83dfaf",
+        "source_tree_sha256": "6071b5c77b2f551674857da1ad09bb6c3031bcd613f60c0c4975ae264aa08bab",
+        "ordered_index": 4,
+        "rank": 4
+      },
+      {
+        "task_id": "task_000000_55d66a27",
+        "source_tree_sha256": "64be028817333076ec80dde4666535f52d41f383f24b21cd4df7afee1fe77e47",
+        "ordered_index": 5,
+        "rank": 5
+      },
+      {
+        "task_id": "task_000000_5099beb6",
+        "source_tree_sha256": "8725be97f199ba36311b36fd4102c5bf63a948858e9be286866616213b464095",
+        "ordered_index": 6,
+        "rank": 6
+      },
+      {
+        "task_id": "task_000000_1f619a68",
+        "source_tree_sha256": "bb6a2596ad039b70927ae22c6dabb5b712148477b302bbfa736d0ef93ea74480",
+        "ordered_index": 7,
+        "rank": 7
+      },
+      {
+        "task_id": "task_000000_7674ac16",
+        "source_tree_sha256": "8789439b3f710ea87e4fa899eced78118af8d640f1ce20c24f780a9b5c9dac59",
+        "ordered_index": 8,
+        "rank": 8
+      },
+      {
+        "task_id": "task_000000_8b547188",
+        "source_tree_sha256": "a06f08603f0e9c7698c41f9d6b92de8d11bd5fbcf36e1191bcd3930d45d6235f",
+        "ordered_index": 9,
+        "rank": 9
+      },
+      {
+        "task_id": "task_000000_7d2d02ae",
+        "source_tree_sha256": "2f4f556c8830379319ecbf4a1aae44d70336372dcfeacc3510a60b812dbbddaa",
+        "ordered_index": 10,
+        "rank": 10
+      },
+      {
+        "task_id": "task_000000_920aabd5",
+        "source_tree_sha256": "844532a7957f808f1e246c601f53540f373acc2e1f715bf334ecb35c3b2fa42a",
+        "ordered_index": 11,
+        "rank": 11
+      },
+      {
+        "task_id": "task_000000_108c31ff",
+        "source_tree_sha256": "64efeb933fb1d03a331258f067cb1b7ac9de2cf472934f1a2aea58edcdcc7364",
+        "ordered_index": 12,
+        "rank": 12
+      },
+      {
+        "task_id": "task_000000_93a3581a",
+        "source_tree_sha256": "08ac45d745cd25d0e07668b9c1406060519cf9b076a56d7c80c39ff730040ba2",
+        "ordered_index": 13,
+        "rank": 13
+      },
+      {
+        "task_id": "task_000000_72541cd2",
+        "source_tree_sha256": "5e262e918573ca6aba1306044b589f0a708f232cf0177568acb283079662596d",
+        "ordered_index": 14,
+        "rank": 14
+      },
+      {
+        "task_id": "task_000000_d16b7d78",
+        "source_tree_sha256": "8e83787fac1b873e1d2e4f4978a27505cdf1e5527b2269714d66c252560f0d3e",
+        "ordered_index": 15,
+        "rank": 15
+      },
+      {
+        "task_id": "task_000000_9aca89bf",
+        "source_tree_sha256": "d6f047557409fe64f49dea961bc527d82ddb61da9508b2d04993a261e429d053",
+        "ordered_index": 16,
+        "rank": 16
+      }
+    ],
+    "attempt_id": "replacement_pool_20261027_v2",
+    "comparison_label": "TASK39_REPLACEMENT_POOL_OUTCOME_HELDOUT_NOT_STRICT_IDENTITY_BLIND",
+    "build_ledger_identity": {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/evidence/primary_sif_builds_replacement_pool_20261027_v2.jsonl",
+      "exists": true,
+      "bytes": 7975,
+      "sha256": "1bc49ebe0a1c7eb6989fd6d45e8d2f3f759113abbcec15407c303ed5b7e4ab91"
+    },
+    "build_records": [
+      {
+        "task_id": "task_000000_7ef80422",
+        "ordered_index": 1,
+        "status": "BUILD_PASS",
+        "returncode": 0,
+        "sif_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/primary_sif_replacement_pool_20261027_v2/task_000000_7ef80422.sif",
+        "sif_bytes": 108711936,
+        "sif_sha256": "ab81ff370734680b74f9030369593fbc3ac053ac5a1086eccdb6b2a9a4eef7c3",
+        "source_tree_sha256": "2323759d4cb8e0295e2a0bc850cf9c47b7a959385e7c7230006a01cb28cc0dcd",
+        "base_sif_sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+        "started_at_unix": 1793059595.379681,
+        "finished_at_unix": 1793059744.1624384,
+        "model_calls": 0,
+        "rollouts": 0,
+        "verifier_calls": 0,
+        "test_sections_executed": false,
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/logs_replacement_pool_20261027_v2/task_000000_7ef80422.build.log",
+        "file_exists_at_observation": true,
+        "current_bytes": 108711936,
+        "content_rehash": "NOT_PERFORMED"
+      },
+      {
+        "task_id": "task_000000_cfe02312",
+        "ordered_index": 2,
+        "status": "BUILD_PASS",
+        "returncode": 0,
+        "sif_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/primary_sif_replacement_pool_20261027_v2/task_000000_cfe02312.sif",
+        "sif_bytes": 49577984,
+        "sif_sha256": "f46084972991a12d40d867870aa0f0564b8c4a92e7a56fe1a92a78655bb567de",
+        "source_tree_sha256": "bb87f4c53824dbb800ea381efa50ea14161495125f95ba013000dd81f41a74d9",
+        "base_sif_sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+        "started_at_unix": 1793059744.3280177,
+        "finished_at_unix": 1793059807.38978,
+        "model_calls": 0,
+        "rollouts": 0,
+        "verifier_calls": 0,
+        "test_sections_executed": false,
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/logs_replacement_pool_20261027_v2/task_000000_cfe02312.build.log",
+        "file_exists_at_observation": true,
+        "current_bytes": 49577984,
+        "content_rehash": "NOT_PERFORMED"
+      },
+      {
+        "task_id": "task_000000_5664908c",
+        "ordered_index": 3,
+        "status": "BUILD_PASS",
+        "returncode": 0,
+        "sif_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/primary_sif_replacement_pool_20261027_v2/task_000000_5664908c.sif",
+        "sif_bytes": 105721856,
+        "sif_sha256": "2558a3bc1ef2273b40ce7db913b44e09e4b93eee1a23c20e57528a65db5e045c",
+        "source_tree_sha256": "f22007ed080a3ad2253dc04f8be5f93cd3a10ed773dd24fa2557f0a533f5bf8a",
+        "base_sif_sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+        "started_at_unix": 1793059807.4778178,
+        "finished_at_unix": 1793059879.1524248,
+        "model_calls": 0,
+        "rollouts": 0,
+        "verifier_calls": 0,
+        "test_sections_executed": false,
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/logs_replacement_pool_20261027_v2/task_000000_5664908c.build.log",
+        "file_exists_at_observation": true,
+        "current_bytes": 105721856,
+        "content_rehash": "NOT_PERFORMED"
+      },
+      {
+        "task_id": "task_000000_fc83dfaf",
+        "ordered_index": 4,
+        "status": "BUILD_PASS",
+        "returncode": 0,
+        "sif_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/primary_sif_replacement_pool_20261027_v2/task_000000_fc83dfaf.sif",
+        "sif_bytes": 139296768,
+        "sif_sha256": "7cb97f58745ea0c723a0b57dbeafd3d153b0fdf3d5d72967c3368e6ec3bc8cb7",
+        "source_tree_sha256": "6071b5c77b2f551674857da1ad09bb6c3031bcd613f60c0c4975ae264aa08bab",
+        "base_sif_sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+        "started_at_unix": 1793059879.319286,
+        "finished_at_unix": 1793059990.7541094,
+        "model_calls": 0,
+        "rollouts": 0,
+        "verifier_calls": 0,
+        "test_sections_executed": false,
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/logs_replacement_pool_20261027_v2/task_000000_fc83dfaf.build.log",
+        "file_exists_at_observation": true,
+        "current_bytes": 139296768,
+        "content_rehash": "NOT_PERFORMED"
+      },
+      {
+        "task_id": "task_000000_55d66a27",
+        "ordered_index": 5,
+        "status": "BUILD_PASS",
+        "returncode": 0,
+        "sif_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/primary_sif_replacement_pool_20261027_v2/task_000000_55d66a27.sif",
+        "sif_bytes": 148291584,
+        "sif_sha256": "79e15386d0cc06b014b1e01c02d3c418868d26792b6ed083edfdfa4ec7f4aa07",
+        "source_tree_sha256": "64be028817333076ec80dde4666535f52d41f383f24b21cd4df7afee1fe77e47",
+        "base_sif_sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+        "started_at_unix": 1793059990.9394348,
+        "finished_at_unix": 1793060099.2255912,
+        "model_calls": 0,
+        "rollouts": 0,
+        "verifier_calls": 0,
+        "test_sections_executed": false,
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/logs_replacement_pool_20261027_v2/task_000000_55d66a27.build.log",
+        "file_exists_at_observation": true,
+        "current_bytes": 148291584,
+        "content_rehash": "NOT_PERFORMED"
+      }
+    ],
+    "continuation_receipt_identity": {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/continuation_replacement_pool_20261027_v2_cont11_20261027a/build_receipts.jsonl",
+      "exists": true,
+      "bytes": 1919,
+      "sha256": "d18854929bed932701df3b6b8ecee7779869014f72206d380601db0b6fc4c5e2"
+    },
+    "continuation_records": [
+      {
+        "task_id": "task_000000_5099beb6",
+        "ordered_index": 6,
+        "started_at_unix": 1793064602.542335
+      },
+      {
+        "task_id": "task_000000_5099beb6",
+        "ordered_index": 6,
+        "status": "BUILD_FAILED",
+        "returncode": 255,
+        "source_tree_sha256": "8725be97f199ba36311b36fd4102c5bf63a948858e9be286866616213b464095",
+        "base_sif_sha256": "afae5b04bfb6d183a2669350a7c6a3cd17f153448d4406ef74c0747efe498dde",
+        "started_at_unix": 1793064602.542335,
+        "finished_at_unix": 1793064613.5778272,
+        "model_calls": 0,
+        "rollouts": 0,
+        "verifier_calls": 0,
+        "test_sections_executed": false,
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/continuation_replacement_pool_20261027_v2_cont11_20261027a/logs/task_000000_5099beb6.build.log",
+        "log_identity": {
+          "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/replacement_eval_20261027_v2/continuation_replacement_pool_20261027_v2_cont11_20261027a/logs/task_000000_5099beb6.build.log",
+          "exists": true,
+          "bytes": 3926,
+          "sha256": "b4789ee7b375840510b896257a997a317dfa9bc6389971b589c6c12fbdebd65d"
+        },
+        "http_502_count": 0,
+        "http_503_count": 8,
+        "snapshot_timestamp_present": true
+      }
+    ],
+    "continuation_record_keys": [
+      [
+        "argv",
+        "event",
+        "ordered_index",
+        "started_at_unix",
+        "task_id"
+      ],
+      [
+        "argv",
+        "base_sif_sha256",
+        "build_definition_sha256",
+        "build_only_overlay_sha256",
+        "canonical_container_def_sha256",
+        "finished_at_unix",
+        "log_path",
+        "model_calls",
+        "ordered_index",
+        "pypi_constraint_file_sha256",
+        "returncode",
+        "rollouts",
+        "source_tree_sha256",
+        "started_at_unix",
+        "status",
+        "task_id",
+        "temporary_sif_path",
+        "test_sections_executed",
+        "verifier_calls"
+      ]
+    ]
+  },
+  "fixed_trainer_source": {
+    "path": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train/skyrl_train/trainer.py",
+    "exists": true,
+    "bytes": 61210,
+    "sha256": "504a125a078ed99e74c166ee6082be4f4fa4a4aa8379b91ef86f505b80494bdf"
+  },
+  "end_of_training_source": [
+    {
+      "lf_line": 320,
+      "text": ""
+    },
+    {
+      "lf_line": 321,
+      "text": "                    # 4. train policy/critic model"
+    },
+    {
+      "lf_line": 322,
+      "text": "                    # Policy model is backloaded to GPU during training"
+    },
+    {
+      "lf_line": 323,
+      "text": "                    with Timer(\"train_critic_and_policy\", self.all_timings):"
+    },
+    {
+      "lf_line": 324,
+      "text": "                        status = self.train_critic_and_policy(training_input)"
+    },
+    {
+      "lf_line": 325,
+      "text": ""
+    },
+    {
+      "lf_line": 326,
+      "text": "                # 5. set logs"
+    },
+    {
+      "lf_line": 327,
+      "text": "                logger.info(status)"
+    },
+    {
+      "lf_line": 328,
+      "text": "                # log epoch info"
+    },
+    {
+      "lf_line": 329,
+      "text": "                self.all_metrics.update({\"trainer/epoch\": epoch, \"trainer/global_step\": self.global_step})"
+    },
+    {
+      "lf_line": 330,
+      "text": "                if self.cfg.trainer.eval_interval > 0 and ("
+    },
+    {
+      "lf_line": 331,
+      "text": "                    self.global_step % self.cfg.trainer.eval_interval == 0"
+    },
+    {
+      "lf_line": 332,
+      "text": "                    or self.global_step == self.total_training_steps"
+    },
+    {
+      "lf_line": 333,
+      "text": "                ):"
+    },
+    {
+      "lf_line": 334,
+      "text": "                    with self.eval_weights_manager:"
+    },
+    {
+      "lf_line": 335,
+      "text": "                        with Timer(\"eval\", self.all_timings):"
+    },
+    {
+      "lf_line": 336,
+      "text": "                            eval_metrics = asyncio.run(self.eval())"
+    },
+    {
+      "lf_line": 337,
+      "text": "                            self.all_metrics.update(eval_metrics)"
+    },
+    {
+      "lf_line": 338,
+      "text": "                    # Policy model is backloaded to GPU after eval"
+    },
+    {
+      "lf_line": 339,
+      "text": "                    if self.cfg.trainer.placement.colocate_all:"
+    },
+    {
+      "lf_line": 340,
+      "text": "                        self.policy_model.backload_to_gpu()"
+    },
+    {
+      "lf_line": 341,
+      "text": ""
+    },
+    {
+      "lf_line": 342,
+      "text": "                self.tracker.log(self.all_metrics, step=self.global_step)"
+    },
+    {
+      "lf_line": 343,
+      "text": "                self.all_metrics = {}"
+    },
+    {
+      "lf_line": 344,
+      "text": ""
+    },
+    {
+      "lf_line": 345,
+      "text": "                if self.cfg.trainer.ckpt_interval > 0 and self.global_step % self.cfg.trainer.ckpt_interval == 0:"
+    },
+    {
+      "lf_line": 346,
+      "text": "                    with Timer(\"save_checkpoints\", self.all_timings):"
+    },
+    {
+      "lf_line": 347,
+      "text": "                        self.save_checkpoints()"
+    },
+    {
+      "lf_line": 348,
+      "text": "                if self.cfg.trainer.hf_save_interval > 0 and self.global_step % self.cfg.trainer.hf_save_interval == 0:"
+    },
+    {
+      "lf_line": 349,
+      "text": "                    with Timer(\"save_hf_model\", self.all_timings):"
+    },
+    {
+      "lf_line": 350,
+      "text": "                        self.save_models()"
+    },
+    {
+      "lf_line": 351,
+      "text": ""
+    },
+    {
+      "lf_line": 352,
+      "text": "                self.tracker.log({\"timing/\" + k: v for k, v in self.all_timings.items()}, step=self.global_step)"
+    },
+    {
+      "lf_line": 353,
+      "text": "                self.all_timings = {}"
+    },
+    {
+      "lf_line": 354,
+      "text": ""
+    },
+    {
+      "lf_line": 355,
+      "text": "                # update progress bar after logging"
+    },
+    {
+      "lf_line": 356,
+      "text": "                pbar.update(1)"
+    },
+    {
+      "lf_line": 357,
+      "text": ""
+    },
+    {
+      "lf_line": 358,
+      "text": "                self.global_step += 1"
+    },
+    {
+      "lf_line": 359,
+      "text": ""
+    },
+    {
+      "lf_line": 360,
+      "text": "                del training_input, generator_output"
+    },
+    {
+      "lf_line": 361,
+      "text": ""
+    },
+    {
+      "lf_line": 362,
+      "text": "            if self.cfg.trainer.update_ref_every_epoch and self.ref_model is not None:"
+    },
+    {
+      "lf_line": 363,
+      "text": "                with Timer(\"update_ref_with_policy\", self.all_timings):"
+    },
+    {
+      "lf_line": 364,
+      "text": "                    self.update_ref_with_policy()"
+    },
+    {
+      "lf_line": 365,
+      "text": ""
+    },
+    {
+      "lf_line": 366,
+      "text": "        pbar.close()"
+    },
+    {
+      "lf_line": 367,
+      "text": "        if self.cfg.trainer.ckpt_interval > 0:"
+    },
+    {
+      "lf_line": 368,
+      "text": "            with Timer(\"save_checkpoints\", self.all_timings):"
+    },
+    {
+      "lf_line": 369,
+      "text": "                self.save_checkpoints()"
+    },
+    {
+      "lf_line": 370,
+      "text": "                logger.info(\"Saved final checkpoint.\")"
+    },
+    {
+      "lf_line": 371,
+      "text": "        if self.cfg.trainer.hf_save_interval > 0:"
+    },
+    {
+      "lf_line": 372,
+      "text": "            with Timer(\"save_hf_model\", self.all_timings):"
+    },
+    {
+      "lf_line": 373,
+      "text": "                self.save_models()"
+    },
+    {
+      "lf_line": 374,
+      "text": "                logger.info(\"Saved final model.\")"
+    },
+    {
+      "lf_line": 375,
+      "text": "        logger.info(\"Training done!\")"
+    },
+    {
+      "lf_line": 376,
+      "text": ""
+    },
+    {
+      "lf_line": 377,
+      "text": "    def _remove_tail_data(self, entries: List[Any]) -> List[Any]:"
+    },
+    {
+      "lf_line": 378,
+      "text": "        \"\"\"Remove tail data to have even shards\"\"\""
+    },
+    {
+      "lf_line": 379,
+      "text": "        dp_size = self.policy_model.actor_infos[0].rank.dp_size"
+    },
+    {
+      "lf_line": 380,
+      "text": "        if self.critic_model is not None:"
+    },
+    {
+      "lf_line": 381,
+      "text": "            dp_size = math.lcm(dp_size, self.critic_model.actor_infos[0].rank.dp_size)"
+    },
+    {
+      "lf_line": 382,
+      "text": "        if self.ref_model is not None:"
+    },
+    {
+      "lf_line": 383,
+      "text": "            dp_size = math.lcm(dp_size, self.ref_model.actor_infos[0].rank.dp_size)"
+    },
+    {
+      "lf_line": 384,
+      "text": "        if self.reward_model is not None:"
+    },
+    {
+      "lf_line": 385,
+      "text": "            dp_size = math.lcm(dp_size, self.reward_model.actor_infos[0].rank.dp_size)"
+    },
+    {
+      "lf_line": 386,
+      "text": "        return entries[: (len(entries) // dp_size) * dp_size]"
+    },
+    {
+      "lf_line": 387,
+      "text": ""
+    },
+    {
+      "lf_line": 388,
+      "text": "    def _prepare_generator_input("
+    },
+    {
+      "lf_line": 389,
+      "text": "        self, n_samples_per_prompt: int, rand_prompts: List[Any], sampling_params: Optional[Dict[str, Any]] = None"
+    },
+    {
+      "lf_line": 390,
+      "text": "    ) -> Tuple[GeneratorInput, List[str]]:"
+    },
+    {
+      "lf_line": 391,
+      "text": "        \"\"\""
+    },
+    {
+      "lf_line": 392,
+      "text": "        Replicate prompts if needed and generate uids."
+    },
+    {
+      "lf_line": 393,
+      "text": "        \"\"\""
+    },
+    {
+      "lf_line": 394,
+      "text": "        all_prompts = sum([[prompt[\"prompt\"]] * n_samples_per_prompt for prompt in rand_prompts], [])"
+    },
+    {
+      "lf_line": 395,
+      "text": ""
+    },
+    {
+      "lf_line": 396,
+      "text": "        all_envs = sum("
+    },
+    {
+      "lf_line": 397,
+      "text": "            ["
+    },
+    {
+      "lf_line": 398,
+      "text": "                [prompt[\"env_class\"] if prompt[\"env_class\"] is not None else self.cfg.environment.env_class]"
+    },
+    {
+      "lf_line": 399,
+      "text": "                * self.cfg.generator.n_samples_per_prompt"
+    },
+    {
+      "lf_line": 400,
+      "text": "                for prompt in rand_prompts"
+    },
+    {
+      "lf_line": 401,
+      "text": "            ],"
+    },
+    {
+      "lf_line": 402,
+      "text": "            [],"
+    },
+    {
+      "lf_line": 403,
+      "text": "        )"
+    },
+    {
+      "lf_line": 404,
+      "text": ""
+    },
+    {
+      "lf_line": 405,
+      "text": "        # all the other columns are env_extras"
+    },
+    {
+      "lf_line": 406,
+      "text": "        env_extras = sum("
+    },
+    {
+      "lf_line": 407,
+      "text": "            [[prompt[\"env_extras\"]] * n_samples_per_prompt for prompt in rand_prompts],"
+    },
+    {
+      "lf_line": 408,
+      "text": "            [],"
+    },
+    {
+      "lf_line": 409,
+      "text": "        )"
+    },
+    {
+      "lf_line": 410,
+      "text": "        request_sampling_params = ("
+    }
+  ]
+}

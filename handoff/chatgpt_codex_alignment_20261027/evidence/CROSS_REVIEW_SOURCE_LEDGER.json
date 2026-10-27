@@ -1,0 +1,27 @@
+[
+  {
+    "archive": "CHATGPT_CROSS_REVIEW.md",
+    "source_commit": "82827662f20619e5444103be15b749f3f87b374a",
+    "source_path": "handoff/chatgpt_codex_alignment_20261027/CHATGPT_CROSS_REVIEW.md",
+    "source_url": "https://github.com/Back2p/RLSD-Terminal/blob/82827662f20619e5444103be15b749f3f87b374a/handoff/chatgpt_codex_alignment_20261027/CHATGPT_CROSS_REVIEW.md",
+    "sha256": "bb620bb2ff1608246d5e783ec59498091361a844cbe111aec1b71f9736c9e0be",
+    "evidence_class": "EXISTING_GIT_RECEIPT_NOT_A_NEW_LIVE_OBSERVATION"
+  },
+  {
+    "archive": "evidence/SERVER_READ_ONLY_METADATA_163019.json",
+    "source_commit": "2b5ad759a9d845077d90d748ddc0731b8e022777",
+    "source_path": "handoff/alibaba_project_alignment_20261027/evidence/SERVER_READ_ONLY_METADATA.json",
+    "source_url": "https://github.com/Back2p/RLSD-Terminal/blob/2b5ad759a9d845077d90d748ddc0731b8e022777/handoff/alibaba_project_alignment_20261027/evidence/SERVER_READ_ONLY_METADATA.json",
+    "sha256": "2e658b13e6f20334edf22df1902b04c6e500b236ff6c9a6dc8900b4c471a8fac",
+    "evidence_class": "EXISTING_GIT_RECEIPT_NOT_A_NEW_LIVE_OBSERVATION"
+  },
+  {
+    "archive": "evidence/CROSS_REVIEW_COMMENTS.json",
+    "source_urls": [
+      "https://github.com/Back2p/RLSD-Terminal/issues/46#issuecomment-6437756371",
+      "https://github.com/Back2p/RLSD-Terminal/issues/44#issuecomment-6437427636"
+    ],
+    "sha256": "1346266b0b12459b544c784f783605a8fb648fc2b240b3d3ce6ff68a4db3cbb3",
+    "evidence_class": "GITHUB_COMMENT_SNAPSHOT"
+  }
+]

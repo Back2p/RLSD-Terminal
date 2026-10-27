@@ -58,3 +58,13 @@
 证据优先级：原始运行收据/冻结身份 → 固定版本报告与裁决 → 有hash的本地收据 → 汇报派生表 → 会话转述。L01未来建议仅为历史文本，本轮不采纳为新授权。
 
 Issue46范围澄清6437056453：硕士开题工作流与Issue44阿里实验项目分别对齐，共享证据但不合并目标与执行安排。
+
+## 交叉审查后的状态口径修正
+
+本次新增的既有收据，未重新访问服务器。16:30 GPU/compute-app为TimeoutExpired/UNKNOWN；16:06成功结果仅对原时点有效。原26项及34/34回执保持不变。
+
+| 归档 | 固定来源 | SHA256 |
+|---|---|---|
+| [CHATGPT_CROSS_REVIEW.md](CHATGPT_CROSS_REVIEW.md) | [82827662f20619e5444103be15b749f3f87b374a](https://github.com/Back2p/RLSD-Terminal/blob/82827662f20619e5444103be15b749f3f87b374a/handoff/chatgpt_codex_alignment_20261027/CHATGPT_CROSS_REVIEW.md) | `bb620bb2ff1608246d5e783ec59498091361a844cbe111aec1b71f9736c9e0be` |
+| [SERVER_READ_ONLY_METADATA_163019.json](evidence/SERVER_READ_ONLY_METADATA_163019.json) | [2b5ad759a9d845077d90d748ddc0731b8e022777](https://github.com/Back2p/RLSD-Terminal/blob/2b5ad759a9d845077d90d748ddc0731b8e022777/handoff/alibaba_project_alignment_20261027/evidence/SERVER_READ_ONLY_METADATA.json) | `2e658b13e6f20334edf22df1902b04c6e500b236ff6c9a6dc8900b4c471a8fac` |
+| [CROSS_REVIEW_COMMENTS.json](evidence/CROSS_REVIEW_COMMENTS.json) | [Issue审查/原摘要](https://github.com/Back2p/RLSD-Terminal/issues/46#issuecomment-6437756371) | `1346266b0b12459b544c784f783605a8fb648fc2b240b3d3ce6ff68a4db3cbb3` |

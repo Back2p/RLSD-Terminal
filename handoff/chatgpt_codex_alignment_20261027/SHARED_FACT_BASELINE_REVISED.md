@@ -1,8 +1,8 @@
-# 修订后的项目事实基线（待交叉审查）
+# 修订后的项目事实基线（交叉审查状态修正已落实）
 
-日期：2026-10-27。状态：**`CODEX_VERIFIED_CANDIDATE / AWAITING_CHATGPT_CROSS_REVIEW`**。
+日期：2026-10-27。状态：**`WORKING_BASELINE / CROSS_REVIEW_STATUS_FIX_APPLIED`**。
 
-这是 Codex 对原始基线的纠错稿，尚不能称为双方共同认可的最终事实。原始两份对齐文档保持不变。Task44 继续暂停；本稿不决定论文创新、不授权任何新实验。
+ChatGPT交叉审查已基本接受主要事实；Codex接受审查并落实较新GPU状态口径修正，见[审查原文](CHATGPT_CROSS_REVIEW.md)和[修正确认](STATUS_EVIDENCE_CLARIFICATION.md)。本稿作为带明确未知项的工作事实基线，不意味着根因、创新或方法效果已经证实。原始两份输入及26项回复保持不变；Issue46保持开放，Task44继续暂停，不产生任何新实验授权。
 
 **工作流范围：Issue46为硕士开题对齐，Issue45/Task44为其后续综合；阿里实验项目在Issue44单独对齐，继续/改进原实验的目标不被本稿替代。** 依据Issue46新评论[6437056453](https://github.com/Back2p/RLSD-Terminal/issues/46#issuecomment-6437056453)，对应另一工作流commit为`b01b1c59779def51948d83a40219770b9e96c768`。这里的暂停不扩张成整个实验项目暂停。
 
@@ -46,11 +46,20 @@ Task115真实运行过SFT并保存adapter；原合同在完成收据检查失败
 
 Task16是不同池的两seed小pilot：GRPO18/48、Hindsight21/48、组合23/48，组合只比Hindsight多2槽。早期Formal v1五seed为35.31%对30.94%，未支持纯Terminal-RLSD收益。它们必须进入历史认知，不能只选正面pilot；也不能与DEV40直接排名。（S23–S25）
 
-## 5. Task39 当前状态
+## 5. Task39 状态（按观测时点登记）
 
 **训练收据来源：** 既有本地只读审查快照，2026-10-27 15:40:57 +08:00（L02，本轮归档、未重跑该审查）。A/C各48 Episode、四个Policy rank各completed3、exit0、最终HF索引399keys/7shards。A训练reward28/48，C37/48；不能作为正式方法收益。实际执行代码6941a1a；当前审查checkout6b82e69。
 
-**本轮实时核验：** 2026-10-27 16:06:44 +08:00，见 `evidence/LIVE_STATUS.json`：两训练Claim均`CLAIM_CONSUMED`、retry=false；两臂exit0，各有3份rank0更新门禁文件；没有匹配Task39的本用户进程/tmux，GPU查询无compute apps、8卡显存均0MiB。磁盘可用461,493,792,768 bytes。这个快照不代表后续一直空闲，也不恢复旧GPU授权。
+**原对齐阶段的历史快照：** 2026-10-27 16:06:44 +08:00，见 `evidence/LIVE_STATUS.json`：两训练Claim均`CLAIM_CONSUMED`、retry=false；两臂exit0，各有3份rank0更新门禁文件；没有匹配Task39的本用户进程/tmux，GPU查询无compute apps、8卡显存均0MiB。磁盘可用461,493,792,768 bytes。该成功查询只证明其自身时点，不能延续为较晚时点或当前资源状态，也不恢复旧GPU授权。
+
+**交叉审查补充的较新收据：** 2026-10-27 08:30:19.799965 UTC，即16:30:19.799965 +08:00，Issue44交付commit `2b5ad759a9d845077d90d748ddc0731b8e022777` 的机器可读[SERVER_READ_ONLY_METADATA.json](evidence/SERVER_READ_ONLY_METADATA_163019.json)记录 `gpu.unknown="TimeoutExpired"`、`compute_apps.unknown="TimeoutExpired"`。因此，该时点GPU利用率、显存占用及计算进程列表均为 **UNKNOWN**。Issue44评论6437427636中的“同一时点八卡0MiB、无compute apps”没有这份原始收据支持，不能作为资源结论。本轮未取得同一时点的独立成功GPU查询回执；不以16:06结果填补16:30缺失，也没有重新查询服务器。**就本次修订可用的最近资源收据而言，GPU/compute-app状态仍为UNKNOWN。**
+
+| 观测时间（+08:00） | GPU/compute-app原始收据 | 可支持的结论 |
+|---|---|---|
+| 16:06:44 | 查询成功；8卡显存0MiB；compute-app输出为空 | 仅该时点及查询范围已知 |
+| 16:30:19.799965 | 两项均TimeoutExpired | UNKNOWN；不能推断空闲，也不能推断忙碌 |
+
+GPU查询超时不改变既有训练收据：两臂各3次更新/48Episode及exit0有证据；正式新池评估仍NOT_EVALUATED。指定Claim、exit和用户进程等观测也不等价于GPU全局状态。任何历史资源快照均不构成未来训练/评估的资源授权。
 
 两run-state仍为`RUN_STARTED`，属于与退出/完成记录不一致的状态字段，不能解释为仍在训练。训练完成有证据，但本轮不替代模型加载验收、全量权重树封存或正式closeout。HF/检查点目录标号`global_step_4`与三次更新的映射仍需交接说明，不能凭名字宣称四次更新。
 
@@ -81,4 +90,4 @@ Step3与SFT的20/8/8/4、对Flash的Step3-only6/Flash-only9、Pro额外8槽均�
 
 ## 8. 后续状态
 
-先由ChatGPT逐项交叉审查本稿及26项回复，保留分歧和未知项。Issue #46 尚不自动关闭，Task44尚不恢复。不能把Codex完成回复等同于双方完成对齐。
+已接受ChatGPT在commit `82827662f20619e5444103be15b749f3f87b374a` 及Issue46评论6437756371中的交叉审查，状态口径修正已落实，主要事实可作为工作基线使用，未知项继续保留。原34/34是Codex的离线文件一致性核验回执，ChatGPT仅审阅、未独立重跑；不能登记为ChatGPT独立复现。本次只读已有Git文件、修订文档与索引，没有访问服务器或重跑原34项。Issue46保持开放；Task44恢复、研究问题定稿及后续实验均未自动发生，Issue44仍独立管理。
