@@ -43,7 +43,9 @@ response = (HERE / "CODEX_ALIGNMENT_RESPONSE.md").read_text()
 sections = re.findall(r"### 问题编号：(\d+)\n(.*?)(?=\n### 问题编号：|\Z)", response, re.S)
 check("all_26_numbered_answers", [int(n) for n, _ in sections] == list(range(1, 27)))
 fields = ["答案：", "状态：", "证据：", "置信度：", "未解决项：", "对ChatGPT现有理解的修正："]
-check("answer_required_fields", all(all(f in s for f in fields) for _, s in sections))
+check("answer_required_fields", all(all(f in s for f in fields) and
+      re.search(r"^- 状态：(CONFIRMED|PARTIAL|OUTDATED|UNKNOWN)。$", s, re.M)
+      for _, s in sections))
 
 matrix = rows("evidence/sources/S05/TASK102_SLOT_MATRIX_40.csv")
 posthoc = rows("evidence/sources/S31/TASK121_PAIRED_TASK_ANALYSIS.csv")

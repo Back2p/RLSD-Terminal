@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-10-27T16:30:31.796686+08:00",
+  "observed_at": "2026-10-27T16:32:28.080814+08:00",
   "scope": "Offline checks of archived text/CSV/JSON only; no new experiment or runtime probe",
   "passed": 34,
   "total": 34,
