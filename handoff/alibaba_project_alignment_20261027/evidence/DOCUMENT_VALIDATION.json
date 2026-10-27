@@ -1,0 +1,28 @@
+{
+  "schema": "alibaba_alignment_document_validation_v1",
+  "date": "2026-10-27",
+  "scope": "documentation and existing metadata only",
+  "question_numbers": "Q1-Q20, unique and complete",
+  "required_answer_fields": "PASS: status, evidence, confidence, unresolved items, correction",
+  "immutable_git_source_paths": 47,
+  "source_path_and_content_hash_validation": "PASS",
+  "local_markdown_links": "PASS",
+  "evidence_json_parse": "PASS",
+  "collector_syntax": "PASS; not a runtime experiment test",
+  "task39_config_to_startup_receipt_hashes": "PASS for A and C",
+  "task39_metadata_cross_checks": "PASS: 3 provenance batches and 48 Episodes per arm; four rank summaries report 3 completed updates and 3 gates each; 399 index keys and seven existing weight-shard stats per arm",
+  "replacement_metadata_cross_checks": "PASS: declared manifest hash equals current small-file hash; 16 ordered identities; five successful build records with matching existing-file sizes; sixth continuation record fails with return code 255",
+  "not_verified": [
+    "full model weight content or checkpoint-to-export tensor equality",
+    "fresh SIF content hashes",
+    "current Ubuntu snapshot availability",
+    "actual model correctness or new evaluation results",
+    "all historical sub-attempts and all unknown Claim namespaces"
+  ],
+  "gpu_or_model_initialization": 0,
+  "training_rollout_verifier_evaluation_or_build_launches": 0,
+  "claim_creation_consumption_retry_or_mutation": 0,
+  "asset_deletions": 0,
+  "mentor_container_changes": 0,
+  "next_action": "Publish documents and Issue 44 reply, then pause for review"
+}

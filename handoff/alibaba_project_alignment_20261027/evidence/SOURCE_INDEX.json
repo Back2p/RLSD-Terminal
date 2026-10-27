@@ -1,0 +1,378 @@
+[
+  {
+    "id": "S00",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "handoff/alibaba_project_alignment_20261027/ALIBABA_PROJECT_SCOPE_AND_CODEX_ALIGNMENT.md",
+    "bytes": 11373,
+    "sha256": "2246fcd799905fc7a35591eac16d73b1429004e0e77707c1a292cb9ff6469cce",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/handoff/alibaba_project_alignment_20261027/ALIBABA_PROJECT_SCOPE_AND_CODEX_ALIGNMENT.md"
+  },
+  {
+    "id": "S01",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/01_RLSD_TERMINAL_MIGRATION_V0.md",
+    "bytes": 9689,
+    "sha256": "b885196f8642cd5a9f316911872678474752959b088596e96f318bc97ff179cd",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/01_RLSD_TERMINAL_MIGRATION_V0.md"
+  },
+  {
+    "id": "S01",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/03_ENDLESS_SKYRL_CODE_AUDIT.md",
+    "bytes": 34145,
+    "sha256": "c452170466c824fe2ca456d39d833095346e5594e7436c2a29c5f079852d381e",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/03_ENDLESS_SKYRL_CODE_AUDIT.md"
+  },
+  {
+    "id": "S01",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/05_TERMINAL_RLSD_IMPLEMENTATION_REPORT.md",
+    "bytes": 8597,
+    "sha256": "117522d2e6579680a2b9846f8fc194c902eee27fcaf0106595f5113ef307c18f",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/05_TERMINAL_RLSD_IMPLEMENTATION_REPORT.md"
+  },
+  {
+    "id": "S02",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/24_FORMAL_MULTI_SEED_POC_REPORT.md",
+    "bytes": 5019,
+    "sha256": "5c6dc7877e6a11877136964f3c80cb51e0d54fe8f5b290f6b8ee7bae73ea996f",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/24_FORMAL_MULTI_SEED_POC_REPORT.md"
+  },
+  {
+    "id": "S02",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md",
+    "bytes": 13044,
+    "sha256": "3a3e65c701a8f7d95a41876d9659aa829858ebeb03e1ae87d35275bd79731b23",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/26_TASK12_POSTHOC_NEGATIVE_RESULT_DIAGNOSIS.md"
+  },
+  {
+    "id": "S03",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/31_TURN_CREDIT_GATING_PILOT_REPORT.md",
+    "bytes": 6336,
+    "sha256": "93e810bff787814af90014e9638eea0676b88e5ff87374d21f2b880600b42fe3",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/31_TURN_CREDIT_GATING_PILOT_REPORT.md"
+  },
+  {
+    "id": "S03",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/36_TASK15_HIERARCHICAL_GATING_PILOT_REPORT.md",
+    "bytes": 6136,
+    "sha256": "0743309dac5cb32c55b1a8670020350eb12030f9f9f18c4d257e6ab5b38283e7",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/36_TASK15_HIERARCHICAL_GATING_PILOT_REPORT.md"
+  },
+  {
+    "id": "S04",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/49_FORMAL_V2_DATA_GATE_CLOSURE.md",
+    "bytes": 1948,
+    "sha256": "31d37faa8a96caf1f0a55409ef8bbf375c381b31dbc6130ef84a8ae3b67dcd76",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/49_FORMAL_V2_DATA_GATE_CLOSURE.md"
+  },
+  {
+    "id": "S05",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/72_FORMAL_V21_TRAIN_POOL_DIAGNOSIS.md",
+    "bytes": 6197,
+    "sha256": "58043ae443eda42e6a3ad32292e3c8e1899c83cfddaa4def4bc98d8f87952bfa",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/72_FORMAL_V21_TRAIN_POOL_DIAGNOSIS.md"
+  },
+  {
+    "id": "S06",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/78_FORMAL_V22_STAGE0A1_THINKING_ABLATION_RESULT.md",
+    "bytes": 3878,
+    "sha256": "5f119c6deef9514f58bb06aad4922e0d897873aa30e3ff941d21eb55dff0e454",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/78_FORMAL_V22_STAGE0A1_THINKING_ABLATION_RESULT.md"
+  },
+  {
+    "id": "S06",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/86_FORMAL_V22_ENDLESS_FRESH_POOL_RESULT.md",
+    "bytes": 6808,
+    "sha256": "0df67590b47d7c7940de2a67254ec8e1e678d3a61670e983f972591d21fdb8f8",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/86_FORMAL_V22_ENDLESS_FRESH_POOL_RESULT.md"
+  },
+  {
+    "id": "S07",
+    "commit": "b01b1c59779def51948d83a40219770b9e96c768",
+    "path": "docs/104_FORMAL_V23_FORWARD_ONLY_PHASE_A_RESULT.md",
+    "bytes": 14200,
+    "sha256": "7c2819896c121ebc3b4ee4e739a0b9cc4b6bf488900aa64ad4f9b86c54767975",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/b01b1c59779def51948d83a40219770b9e96c768/docs/104_FORMAL_V23_FORWARD_ONLY_PHASE_A_RESULT.md"
+  },
+  {
+    "id": "S08",
+    "commit": "0491576503d16cf1c929a5d9245fc7c4d0cf6ea5",
+    "path": "handoff/weekly_20261020/WEEKLY_EXPERIMENT_RESULTS_BRIEF.md",
+    "bytes": 6760,
+    "sha256": "b85b44049b10ade90b6dad42aa61a8e28022a39ebc98c66d11ef689cb56eceba",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/0491576503d16cf1c929a5d9245fc7c4d0cf6ea5/handoff/weekly_20261020/WEEKLY_EXPERIMENT_RESULTS_BRIEF.md"
+  },
+  {
+    "id": "S08",
+    "commit": "0491576503d16cf1c929a5d9245fc7c4d0cf6ea5",
+    "path": "handoff/weekly_20261020/WEEKLY_EVIDENCE_INDEX.md",
+    "bytes": 7036,
+    "sha256": "cd96739da65ac8bcf17093f3029d51d945b4a85ef372c51cfce97df4643f7688",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/0491576503d16cf1c929a5d9245fc7c4d0cf6ea5/handoff/weekly_20261020/WEEKLY_EVIDENCE_INDEX.md"
+  },
+  {
+    "id": "S09",
+    "commit": "edf8d5f82314efed5b5c58cc35b7c43cbcfa30ae",
+    "path": "handoff/task88/TASK88_B_V3_U20_TRAIN_CLOSEOUT.md",
+    "bytes": 10579,
+    "sha256": "99fd977e14234d38612296a6116a24065efa83333a9327f28e8f41e37ae45407",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/edf8d5f82314efed5b5c58cc35b7c43cbcfa30ae/handoff/task88/TASK88_B_V3_U20_TRAIN_CLOSEOUT.md"
+  },
+  {
+    "id": "S09",
+    "commit": "edf8d5f82314efed5b5c58cc35b7c43cbcfa30ae",
+    "path": "handoff/task88/TASK88_B_V3_U20_TRAIN_CLOSEOUT_HASH_ERRATUM.md",
+    "bytes": 1313,
+    "sha256": "e5c3c0afb150520bfd1353371edb123561a1a538944dc8d99fbc3bda293ccc29",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/edf8d5f82314efed5b5c58cc35b7c43cbcfa30ae/handoff/task88/TASK88_B_V3_U20_TRAIN_CLOSEOUT_HASH_ERRATUM.md"
+  },
+  {
+    "id": "S09",
+    "commit": "edf8d5f82314efed5b5c58cc35b7c43cbcfa30ae",
+    "path": "handoff/task88/TASK88_B_V3_DEV_COMPARE.md",
+    "bytes": 4454,
+    "sha256": "6a61a0b7f750f294865a0b80d697866397da62c4c1509a54e4c4301fda2a7fad",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/edf8d5f82314efed5b5c58cc35b7c43cbcfa30ae/handoff/task88/TASK88_B_V3_DEV_COMPARE.md"
+  },
+  {
+    "id": "S10",
+    "commit": "cb5f2227c041b0b3c7dc34eaa2d4bc1935c1de87",
+    "path": "handoff/task89/TASK89_FINAL_CLOSEOUT.md",
+    "bytes": 5104,
+    "sha256": "c7a8ab39b041ce773346a49d8243aca5a50ccd9ef2312693b5ba72f2bec5a9d1",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/cb5f2227c041b0b3c7dc34eaa2d4bc1935c1de87/handoff/task89/TASK89_FINAL_CLOSEOUT.md"
+  },
+  {
+    "id": "S11",
+    "commit": "632742153d960f574264521e1f219702a018bf7e",
+    "path": "handoff/task90/phase_b/TASK90_FIXED_DEV_COMPARE.md",
+    "bytes": 4946,
+    "sha256": "0c63d12bb8320476ebfbba9ad6221090cab8f2f06041f6b03ff0327b8d3bd65f",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/632742153d960f574264521e1f219702a018bf7e/handoff/task90/phase_b/TASK90_FIXED_DEV_COMPARE.md"
+  },
+  {
+    "id": "S12a",
+    "commit": "45df5066ae4edf822e3c113b0e1bf6fab6d7a98f",
+    "path": "handoff/task92/TASK92_EVAL_FAILURE_CLOSEOUT.md",
+    "bytes": 2654,
+    "sha256": "74907488cc38822f64a3c26897a3c9de6e0955b30d2250180e427dae58643d74",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/45df5066ae4edf822e3c113b0e1bf6fab6d7a98f/handoff/task92/TASK92_EVAL_FAILURE_CLOSEOUT.md"
+  },
+  {
+    "id": "S12b",
+    "commit": "fb589dc02237fdc5ed319e77505f56a42589d13d",
+    "path": "handoff/task93/TASK93_EVAL_FAILURE_CLOSEOUT.md",
+    "bytes": 3653,
+    "sha256": "47e0fe7a8f26526fb746285c07e5e0e6e515a5997cad4e3cdca0ced018ad5780",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/fb589dc02237fdc5ed319e77505f56a42589d13d/handoff/task93/TASK93_EVAL_FAILURE_CLOSEOUT.md"
+  },
+  {
+    "id": "S12c",
+    "commit": "497bdfd780ba770fb6c555e1c3704e7b6b64f659",
+    "path": "handoff/task94/TASK94_EVAL_FAILURE_CLOSEOUT.md",
+    "bytes": 4048,
+    "sha256": "29f49bd780b47bc50138a309f43dadf3900d3ca98f73135905edc805fefdeb6f",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/497bdfd780ba770fb6c555e1c3704e7b6b64f659/handoff/task94/TASK94_EVAL_FAILURE_CLOSEOUT.md"
+  },
+  {
+    "id": "S13",
+    "commit": "3ce5b7168839c930fed343933be69d15f30b4136",
+    "path": "handoff/task96/TASK96_H_FIXED40_DEV_CLOSEOUT.md",
+    "bytes": 5592,
+    "sha256": "a8a596aba98a788b7939d98def91cc64e7e49d149110f237d06a3096f91feca8",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/3ce5b7168839c930fed343933be69d15f30b4136/handoff/task96/TASK96_H_FIXED40_DEV_CLOSEOUT.md"
+  },
+  {
+    "id": "S14",
+    "commit": "aa32b68cdcd4d00b8487ff473513ab58603d6ba9",
+    "path": "handoff/task97/TASK97_DATA_AND_RUNTIME_GATE.md",
+    "bytes": 4695,
+    "sha256": "d7a1bb14b4d2509c633ee5b1c771c062e2a85b058ef226d1a77a4d68ad533039",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/aa32b68cdcd4d00b8487ff473513ab58603d6ba9/handoff/task97/TASK97_DATA_AND_RUNTIME_GATE.md"
+  },
+  {
+    "id": "S15",
+    "commit": "85203d79ad87ce51ac034e3f2484c91527a3987a",
+    "path": "handoff/task98prod/TASK98_PROD_FINAL_CLOSEOUT.md",
+    "bytes": 3496,
+    "sha256": "3e8ba9804f7a19b96ddcd1f5a88cba4c80ded45af2ac6da27a3ce96fa42ba029",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/85203d79ad87ce51ac034e3f2484c91527a3987a/handoff/task98prod/TASK98_PROD_FINAL_CLOSEOUT.md"
+  },
+  {
+    "id": "S16",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/R0_INITIALIZATION_PROVENANCE.md",
+    "bytes": 5666,
+    "sha256": "add3d691c3f09f6c3332e22f810ae11bd99b04b52ba9bfd02b3d1d7769b91088",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/28a168928d43ac1016c4a8906942a50810c0ed04/handoff/task35_20261026/R0_INITIALIZATION_PROVENANCE.md"
+  },
+  {
+    "id": "S16",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/C3_CREDIT_SIGNAL_AUDIT.md",
+    "bytes": 10405,
+    "sha256": "b222defb32784cce869b5823c74525065cc2dd1dca1d078cf4baacb860116db2",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/28a168928d43ac1016c4a8906942a50810c0ed04/handoff/task35_20261026/C3_CREDIT_SIGNAL_AUDIT.md"
+  },
+  {
+    "id": "S16",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/evidence/raw/TASK117_MERGE_RECEIPT.json",
+    "bytes": 5676,
+    "sha256": "09d53fd3aa3ccbbb94dd1b5c651c028d27c394f3e8291586eb2a746f669bb3a9",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/28a168928d43ac1016c4a8906942a50810c0ed04/handoff/task35_20261026/evidence/raw/TASK117_MERGE_RECEIPT.json"
+  },
+  {
+    "id": "S16",
+    "commit": "28a168928d43ac1016c4a8906942a50810c0ed04",
+    "path": "handoff/task35_20261026/evidence/raw/TASK117_REBUILD_C_V12_CONFIG_MANIFEST.json",
+    "bytes": 4027,
+    "sha256": "cc7dc45f1d4dc6577f4e5c958766fd05d9d549ec2534023f97ccf2bd42824d10",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/28a168928d43ac1016c4a8906942a50810c0ed04/handoff/task35_20261026/evidence/raw/TASK117_REBUILD_C_V12_CONFIG_MANIFEST.json"
+  },
+  {
+    "id": "S17",
+    "commit": "e2b62e0fdcd17e08cd74c589264f90cf2a87b035",
+    "path": "handoff/task36_20261026/R0_LIVE_PRESERVATION_RESULT.md",
+    "bytes": 2087,
+    "sha256": "50f8544def838c36e37ab506e532526187b71d86247fb4949e4ada07c69079e0",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/e2b62e0fdcd17e08cd74c589264f90cf2a87b035/handoff/task36_20261026/R0_LIVE_PRESERVATION_RESULT.md"
+  },
+  {
+    "id": "S17",
+    "commit": "e2b62e0fdcd17e08cd74c589264f90cf2a87b035",
+    "path": "handoff/task36_20261026/R0_BYTE_IDENTITY_MANIFEST.json",
+    "bytes": 19495,
+    "sha256": "d724c0daa2a843e4a17e5ef3a41c55a04fc218b9448c47e9ab45463522b86ecd",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/e2b62e0fdcd17e08cd74c589264f90cf2a87b035/handoff/task36_20261026/R0_BYTE_IDENTITY_MANIFEST.json"
+  },
+  {
+    "id": "S18",
+    "commit": "ea3285dfcea94cacdeef1bfaa90e01510152ed8b",
+    "path": "handoff/task37_20261026/PAIRED_EVAL_REPORT.md",
+    "bytes": 326,
+    "sha256": "5294be7c1b4aef4dddc7d2ba0d88e5e4ebf1d4e7593fe271dd4a1026e8d8dead",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/ea3285dfcea94cacdeef1bfaa90e01510152ed8b/handoff/task37_20261026/PAIRED_EVAL_REPORT.md"
+  },
+  {
+    "id": "S19",
+    "commit": "7d4e1fff267484d6ad4f2d1fca5cc37db5a697e1",
+    "path": "handoff/task38_20261026/TASK37_RESUME_DECISION.md",
+    "bytes": 1492,
+    "sha256": "59042d7e93d027c81366ecd62a66cc37db9e203706e67f4233af4e357e6794da",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/7d4e1fff267484d6ad4f2d1fca5cc37db5a697e1/handoff/task38_20261026/TASK37_RESUME_DECISION.md"
+  },
+  {
+    "id": "S20",
+    "commit": "24e5edd212aef7147aecb1defdfc95624ea184cd",
+    "path": "handoff/task41_20261026/PROOF_RECEIPTS_AND_SCIENTIFIC_LIMITS.md",
+    "bytes": 1795,
+    "sha256": "6675f4125cb1a591998b25499e2972280fc63d6313a9d36ef7dc51681d3779d2",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/24e5edd212aef7147aecb1defdfc95624ea184cd/handoff/task41_20261026/PROOF_RECEIPTS_AND_SCIENTIFIC_LIMITS.md"
+  },
+  {
+    "id": "S20",
+    "commit": "24e5edd212aef7147aecb1defdfc95624ea184cd",
+    "path": "handoff/task41_20261026/DELETION_LEDGER.jsonl",
+    "bytes": 2219,
+    "sha256": "9040d38801f91fbfc351eaede033c7f34c6d77d4f0154a6e13cceb789b1cabb6",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/24e5edd212aef7147aecb1defdfc95624ea184cd/handoff/task41_20261026/DELETION_LEDGER.jsonl"
+  },
+  {
+    "id": "S20",
+    "commit": "24e5edd212aef7147aecb1defdfc95624ea184cd",
+    "path": "handoff/task41_20261026/PRESERVE_CORE_ASSETS.md",
+    "bytes": 613,
+    "sha256": "4827b16b83cd201b4c6c4857cc31c392cc748f7422df034c5c3def24e2509605",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/24e5edd212aef7147aecb1defdfc95624ea184cd/handoff/task41_20261026/PRESERVE_CORE_ASSETS.md"
+  },
+  {
+    "id": "S21",
+    "commit": "90dddff0a0a93fd66952ee8e36c60da0e4a37e9c",
+    "path": "handoff/task43_20261027/ROOT_CAUSE_VERDICT.md",
+    "bytes": 3017,
+    "sha256": "2291a8654843ead9a6258949d83cbbde989a8925afb5b190363cf7324ff0c410",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/90dddff0a0a93fd66952ee8e36c60da0e4a37e9c/handoff/task43_20261027/ROOT_CAUSE_VERDICT.md"
+  },
+  {
+    "id": "S21",
+    "commit": "90dddff0a0a93fd66952ee8e36c60da0e4a37e9c",
+    "path": "handoff/task43_20261027/U4_UPSTREAM_RCA.md",
+    "bytes": 6517,
+    "sha256": "b68485c540af071664903faac2e920a1d2ee60190d9841987850740e63693b82",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/90dddff0a0a93fd66952ee8e36c60da0e4a37e9c/handoff/task43_20261027/U4_UPSTREAM_RCA.md"
+  },
+  {
+    "id": "S21",
+    "commit": "90dddff0a0a93fd66952ee8e36c60da0e4a37e9c",
+    "path": "handoff/task43_20261027/SAMPLING_AND_SIGNAL_MECHANISM.md",
+    "bytes": 2267,
+    "sha256": "c8f2f8f23bc9be0c2abb52fb7e5d35edf4b1366112ac739d53f3112d052a8edb",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/90dddff0a0a93fd66952ee8e36c60da0e4a37e9c/handoff/task43_20261027/SAMPLING_AND_SIGNAL_MECHANISM.md"
+  },
+  {
+    "id": "S21",
+    "commit": "90dddff0a0a93fd66952ee8e36c60da0e4a37e9c",
+    "path": "handoff/task43_20261027/EVIDENCE_INDEX.md",
+    "bytes": 3660,
+    "sha256": "e78b3fc2be4dd8492ad3bca7677ca86cd454d6cbbd4faeec36ab87d06369a57a",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/90dddff0a0a93fd66952ee8e36c60da0e4a37e9c/handoff/task43_20261027/EVIDENCE_INDEX.md"
+  },
+  {
+    "id": "S21",
+    "commit": "90dddff0a0a93fd66952ee8e36c60da0e4a37e9c",
+    "path": "handoff/task43_20261027/EPISODE_RUNTIME_METADATA.csv",
+    "bytes": 31814,
+    "sha256": "cb04bb55a86b4d9f35de20b724fda285f906a23a34c8b11d13939272d7d6571a",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/90dddff0a0a93fd66952ee8e36c60da0e4a37e9c/handoff/task43_20261027/EPISODE_RUNTIME_METADATA.csv"
+  },
+  {
+    "id": "S22",
+    "commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+    "path": "scripts/task39_ac_train_runner.py",
+    "bytes": 29613,
+    "sha256": "f6f5ffb9bd035264c8ff28d5a41f812014062dd9b0f3d72792f7821aed2a67f8",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/6941a1a4a1def9086b0f82c2a52829a7da2f993d/scripts/task39_ac_train_runner.py"
+  },
+  {
+    "id": "S23",
+    "commit": "6b82e6903902f600a903e7dd1c6215858cfb987a",
+    "path": "handoff/task39_20261027/REPLACEMENT_POOL_PROGRESS.md",
+    "bytes": 3878,
+    "sha256": "976a27197ff09a2fdc17caaec8d03c9db22af7d48ac30475b6ea7868409126ab",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/6b82e6903902f600a903e7dd1c6215858cfb987a/handoff/task39_20261027/REPLACEMENT_POOL_PROGRESS.md"
+  },
+  {
+    "id": "S24",
+    "commit": "6b82e6903902f600a903e7dd1c6215858cfb987a",
+    "path": "docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md",
+    "bytes": 4125,
+    "sha256": "f81deaea919cdc5dbacb41fc4285dbde5b4b791c1f9817d9188de0378e8f8fa0",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/6b82e6903902f600a903e7dd1c6215858cfb987a/docs/TASK117_V12_STEP3_DEV40_R4_RESULT.md"
+  },
+  {
+    "id": "S25",
+    "commit": "170ddd4c9b241e680ad29a206578111b1d42b02a",
+    "path": "handoff/v12_step3_export/STEP3_EXPORT_ONLY_CPU_PLAN.md",
+    "bytes": 9534,
+    "sha256": "a9dfc6c88f7b0b88597079d9c0927c4b0e5a958bf2b1b1c665522feedbfe8907",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/170ddd4c9b241e680ad29a206578111b1d42b02a/handoff/v12_step3_export/STEP3_EXPORT_ONLY_CPU_PLAN.md"
+  },
+  {
+    "id": "S26",
+    "commit": "9512794d261c81388dcdc7d7962b796695281717",
+    "path": "handoff/task87/TASK87_VERIFIER_RCA.md",
+    "bytes": 5547,
+    "sha256": "6c82fdc27e6780dea9df6f4024ecee418359b87dadcc7d8a887d3d491d95230c",
+    "url": "https://github.com/Back2p/RLSD-Terminal/blob/9512794d261c81388dcdc7d7962b796695281717/handoff/task87/TASK87_VERIFIER_RCA.md"
+  }
+]
