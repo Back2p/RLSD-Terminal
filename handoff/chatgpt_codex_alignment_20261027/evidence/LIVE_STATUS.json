@@ -1,0 +1,69 @@
+{
+  "observed_at": "2026-10-27T16:06:44.083697+08:00",
+  "host": "lh4090-node031",
+  "scope": "process/resource/claim/state/exit metadata only; no task/SIF/model/log content",
+  "claims": [
+    {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/claims/task39-a-grpo-seed17-three-updates.claim.json",
+      "sha256": "6063b5984c93f9d6609e2df73d5ee78c5b8ebdb8bbe545ce2c903324165e88cd",
+      "metadata": {
+        "status": "CLAIM_CONSUMED",
+        "run_id": "task39-a-grpo-seed17-three-updates",
+        "claim_id": "task39-a-grpo-seed17-three-updates-attempt01",
+        "arm": "A",
+        "retry_allowed": false
+      }
+    },
+    {
+      "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/claims/task39-c-hindsight-rlsd-seed17-three-updates.claim.json",
+      "sha256": "ec6aeccc2ad444fa455becb5c850dd22a4aeb8fe721a5fbf62e4e999fc7e5253",
+      "metadata": {
+        "status": "CLAIM_CONSUMED",
+        "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+        "claim_id": "task39-c-hindsight-rlsd-seed17-three-updates-attempt01",
+        "arm": "C",
+        "retry_allowed": false
+      }
+    }
+  ],
+  "arms": {
+    "A": {
+      "state": {
+        "status": "RUN_STARTED",
+        "run_id": "task39-a-grpo-seed17-three-updates",
+        "claim_id": "task39-a-grpo-seed17-three-updates-attempt01"
+      },
+      "state_sha256": "cc2b0a35a7b7bf0b64fa3335417964eaebf111c9ac2248faa5f9d6ddbaacf485",
+      "exit_code": "0",
+      "rank0_gate_files": 3
+    },
+    "C": {
+      "state": {
+        "status": "RUN_STARTED",
+        "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+        "claim_id": "task39-c-hindsight-rlsd-seed17-three-updates-attempt01"
+      },
+      "state_sha256": "c7eeb9ddc0d4d56afeb4f51e7260c42fc16dcc236ca67eddf7d571ed272c8cd3",
+      "exit_code": "0",
+      "rank0_gate_files": 3
+    }
+  },
+  "disk_available_bytes": 461493792768,
+  "memory_kib": {
+    "MemTotal": 528186524,
+    "MemAvailable": 498193108
+  },
+  "gpu": {
+    "rc": 0,
+    "stdout": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924, 0 MiB, 0 %\nGPU-acf45575-d38e-c4f6-eff6-6eb5639971d7, 0 MiB, 0 %\nGPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39, 0 MiB, 0 %\nGPU-73ef710e-5c90-9bda-cd02-40f0295154ec, 0 MiB, 0 %\nGPU-c864a3c2-62de-9294-0351-07ac36735d4f, 0 MiB, 0 %\nGPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a, 0 MiB, 0 %\nGPU-dcc8a9a9-80db-18d6-12fe-535337516dc7, 0 MiB, 0 %\nGPU-5445fba8-bd1c-f11f-889b-280f85e7859c, 0 MiB, 2 %"
+  },
+  "compute_apps": {
+    "rc": 0,
+    "stdout": ""
+  },
+  "task39_user_processes": [],
+  "task39_tmux_sessions": [],
+  "replacement_sif_file_count": 5,
+  "no_mutations_performed": true,
+  "mentor_container": "NOT_ACCESSED_OR_MODIFIED"
+}

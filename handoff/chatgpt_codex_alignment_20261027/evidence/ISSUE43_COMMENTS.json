@@ -1,0 +1,9 @@
+{
+  "comments": [
+    {
+      "id": 6436695018,
+      "url": "https://github.com/Back2p/RLSD-Terminal/issues/43#issuecomment-6436695018",
+      "body": "## Supervisor review / delivery update (2026-10-27)\n\nTask43 的阶段性证据包已在独立分支交付：\n- 分支：`codex/task43-u4-reward-homogeneity-rca-20261027`\n- 最新文档提交：[`90dddff`](https://github.com/Back2p/RLSD-Terminal/commit/90dddff0a0a93fd66952ee8e36c60da0e4a37e9c)\n- 新增证据/分析提交：[`b4ae36e`](https://github.com/Back2p/RLSD-Terminal/commit/b4ae36ed62f7cc44e759355f45d5a93a9dcec1ec)\n- 入口：[README](https://github.com/Back2p/RLSD-Terminal/blob/90dddff/handoff/task43_20261027/README.md)、[根因裁决](https://github.com/Back2p/RLSD-Terminal/blob/90dddff/handoff/task43_20261027/ROOT_CAUSE_VERDICT.md)、[上游排查树](https://github.com/Back2p/RLSD-Terminal/blob/90dddff/handoff/task43_20261027/U4_UPSTREAM_RCA.md)、[证据索引](https://github.com/Back2p/RLSD-Terminal/blob/90dddff/handoff/task43_20261027/EVIDENCE_INDEX.md)。\n\n**裁决状态：`RCA_PARTIAL_UPSTREAM_UNKNOWN`，本 Issue 保持开放。** 本轮恢复了 U4 的4个实际任务与16份逐 Episode reward 文件，16/16 数值为0；其中两项任务在U3曾成功，故“U4全是首次出现的新难题”不能完整解释结果。16组中5组全成功、5组全失败、6组混合；U4有14份命令 journal。缺失的逐请求 finish/parser、工具输出、reset/SIF 运行绑定及 Verifier 终态/receipt 仍使任务难度、采样相关、参数变化和执行/判分故障的因果份额无法区分。\n\n交付包记录6项CPU测试通过；本次审阅核对了报告和索引，没有声称独立重跑这些测试。没有新模型/GPU/训练/环境/Verifier/评估，也未访问 Task39 资产。不得把数值 Critic score 当作已验证的动作贡献信号，也不得把“乘法保零点”升级为已查明的 U4 上游主因。后续仅在既有授权范围内补取历史证据；需要新实验时另行审批。"
+    }
+  ]
+}

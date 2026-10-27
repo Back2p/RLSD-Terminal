@@ -1,0 +1,1184 @@
+{
+  "observed_at_utc": "2026-10-27T07:40:57.885129+00:00",
+  "arms": {
+    "task39-a-grpo-seed17-three-updates": {
+      "run_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run",
+      "exit_code": "0",
+      "state": {
+        "arm": "A",
+        "claim_id": "task39-a-grpo-seed17-three-updates-attempt01",
+        "claim_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/claims/task39-a-grpo-seed17-three-updates.claim.json",
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/logs/trainer.log",
+        "preflight": {
+          "arm": "A",
+          "authorization": {
+            "approved_at_unix": 1793014417,
+            "authorization_id": "task39-8gpu-6941a1a-1793014417",
+            "authorized_by": "yaowenjia",
+            "expires_at_unix": 1793100817,
+            "gpu_uuids": [
+              "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+              "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+              "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+              "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+              "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+              "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+              "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+              "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+            ],
+            "passive_gpu_container_allowlist": [
+              {
+                "id": "c1635be4f670",
+                "name": "verl",
+                "reason": "User confirms this is an idle listener that will not use GPU; do not stop or modify it. Exception is valid only with no CUDA process and zero GPU memory."
+              }
+            ],
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/authorizations/TASK39_8GPU_AUTHORIZATION_6941a1a.json",
+            "sha256": "1567e4a502aea35511e25ba036d9823ec70a6f8207e52cfff71c206ffe5e9bc0"
+          },
+          "claim_exists": false,
+          "cuda_initialized": false,
+          "identity": {
+            "config_sha256": "9a6e0b9f73f52729376229ed1e1f691667ad8b02caf235e221a5b0139483c405",
+            "eval_sif_count": 16,
+            "git": {
+              "clean": true,
+              "commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+              "project_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/code_6941a1a_bundle"
+            },
+            "heldout_task_contents_opened": false,
+            "manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+            "r0_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+            "train_parquet_sha256": "2c01de27ac44c43dfd86771580df1809fe536de9d903747aed598f848f45c5e8",
+            "train_sif_count": 8,
+            "verifier_or_test_sections_run": false
+          },
+          "model_loaded": false,
+          "ray_initialized": false,
+          "resources": {
+            "authorized_passive_gpu_containers": [
+              {
+                "authorization_reason": "User confirms this is an idle listener that will not use GPU; do not stop or modify it. Exception is valid only with no CUDA process and zero GPU memory.",
+                "gpu_device_requests": [
+                  {
+                    "Capabilities": [
+                      [
+                        "gpu"
+                      ]
+                    ],
+                    "Count": -1,
+                    "DeviceIDs": null,
+                    "Driver": "",
+                    "Options": {}
+                  }
+                ],
+                "id": "c1635be4f670",
+                "name": "verl",
+                "status": "running"
+              }
+            ],
+            "captured_at_unix": 1793014530,
+            "data_mount": {
+              "free_bytes": 541063114752,
+              "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026",
+              "total_bytes": 3927413760000
+            },
+            "gpu": {
+              "compute_apps": [],
+              "devices": [
+                {
+                  "index": 0,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:01:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+                },
+                {
+                  "index": 1,
+                  "memory_total_mib": 24564,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:23:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+                },
+                {
+                  "index": 2,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:41:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+                },
+                {
+                  "index": 3,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:61:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+                },
+                {
+                  "index": 4,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:81:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+                },
+                {
+                  "index": 5,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:A1:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+                },
+                {
+                  "index": 6,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:C1:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+                },
+                {
+                  "index": 7,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:E1:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+                }
+              ]
+            },
+            "gpu_containers": [
+              {
+                "gpu_device_requests": [
+                  {
+                    "Capabilities": [
+                      [
+                        "gpu"
+                      ]
+                    ],
+                    "Count": -1,
+                    "DeviceIDs": null,
+                    "Driver": "",
+                    "Options": {}
+                  }
+                ],
+                "id": "c1635be4f670",
+                "name": "verl",
+                "status": "running"
+              }
+            ],
+            "memory_available_bytes": 511225077760,
+            "projected_output_bytes": 279283850464,
+            "required_postrun_free_bytes": 206158430208,
+            "resource_gate": "PASS"
+          },
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "runtime_directories": [
+            {
+              "mode": "0700",
+              "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/runtime",
+              "uid": 1002
+            },
+            {
+              "mode": "0700",
+              "path": "/mnt/data/ywj/t39i/a39",
+              "uid": 1002
+            },
+            {
+              "mode": "0700",
+              "path": "/mnt/data/ywj/t39t/a39",
+              "uid": 1002
+            }
+          ],
+          "schema": "task39_ac_training_preflight_v1",
+          "status": "PRECLAIM_PASS",
+          "trainer_startup": {
+            "cuda_initialized": false,
+            "cwd": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+            "git_child_ld_library_path_excludes_apptainer_helper": true,
+            "hydra_required_for_resolved_config": false,
+            "model_loaded": false,
+            "private_runtime_directories": [
+              {
+                "mode": "0700",
+                "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/runtime",
+                "uid": 1002
+              },
+              {
+                "mode": "0700",
+                "path": "/mnt/data/ywj/t39i/a39",
+                "uid": 1002
+              },
+              {
+                "mode": "0700",
+                "path": "/mnt/data/ywj/t39t/a39",
+                "uid": 1002
+              }
+            ],
+            "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+            "ray_initialized": false,
+            "resolved_config_sha256": "9a6e0b9f73f52729376229ed1e1f691667ad8b02caf235e221a5b0139483c405",
+            "schema": "TASK159_TRAINER_STARTUP_CHECK_V1",
+            "status": "PASS",
+            "task39_training_contract": {
+              "arm": "A",
+              "dev_data_used": false,
+              "prompt_rows": 12,
+              "rollouts": 48,
+              "rollouts_per_task": 4,
+              "run_id": "task39-a-grpo-seed17-three-updates",
+              "schema": "TASK39_MATCHED_AC_TRAINING_CONTRACT_CHECK_V1",
+              "status": "PASS",
+              "tasks_per_update": 4,
+              "teacher_enabled": false,
+              "updates": 3
+            },
+            "task86_production_process_configured": true,
+            "trainer_instantiated": false
+          },
+          "training_started": false
+        },
+        "run_id": "task39-a-grpo-seed17-three-updates",
+        "schema": "task39_ac_run_state_v1",
+        "started_at_unix": 1793014530,
+        "status": "RUN_STARTED",
+        "trainer_exit_code_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/trainer.exit_code"
+      },
+      "updates": [
+        {
+          "global_step": 1,
+          "episode_count": 16,
+          "reward_positive": 10,
+          "task_ids": [
+            "task_000000_1ae11682",
+            "task_000000_7a8866ec",
+            "task_000000_86043975",
+            "task_000000_d4f2a584"
+          ],
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 133878,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.0,
+            "condition": "baseline",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 0.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": false,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 92
+          }
+        },
+        {
+          "global_step": 2,
+          "episode_count": 16,
+          "reward_positive": 10,
+          "task_ids": [
+            "task_000000_15ad2bda",
+            "task_000000_7a8866ec",
+            "task_000000_d4f2a584",
+            "task_000000_f4786414"
+          ],
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 111761,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.0,
+            "condition": "baseline",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 0.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": false,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 72
+          }
+        },
+        {
+          "global_step": 3,
+          "episode_count": 16,
+          "reward_positive": 8,
+          "task_ids": [
+            "task_000000_15ad2bda",
+            "task_000000_4ad2b6d1",
+            "task_000000_99eebca3",
+            "task_000000_f4786414"
+          ],
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 132036,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.0,
+            "condition": "baseline",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 0.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": false,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 71
+          }
+        }
+      ],
+      "hf_index_key_count": 399,
+      "hf_shards": [
+        {
+          "name": "model-00001-of-00007.safetensors",
+          "bytes": 4972454376
+        },
+        {
+          "name": "model-00002-of-00007.safetensors",
+          "bytes": 4832048608
+        },
+        {
+          "name": "model-00003-of-00007.safetensors",
+          "bytes": 4832048656
+        },
+        {
+          "name": "model-00004-of-00007.safetensors",
+          "bytes": 4999855528
+        },
+        {
+          "name": "model-00005-of-00007.safetensors",
+          "bytes": 4832048672
+        },
+        {
+          "name": "model-00006-of-00007.safetensors",
+          "bytes": 4832048672
+        },
+        {
+          "name": "model-00007-of-00007.safetensors",
+          "bytes": 3462482728
+        }
+      ],
+      "checkpoint_directory_names": [
+        "latest_ckpt_global_step.txt",
+        "global_step_4"
+      ],
+      "training_log_sha256": "d0e97821f58793603d0acf9380311bd797f4415c6d4cd0dada24927fc18b53a1",
+      "executed_config": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/training_protocol_locked_v2/task39-a-grpo-seed17-three-updates_RESOLVED.json",
+        "sha256": "9a6e0b9f73f52729376229ed1e1f691667ad8b02caf235e221a5b0139483c405",
+        "matches_run_receipt": true,
+        "generator": {
+          "async_engine": true,
+          "backend": "vllm",
+          "batched": false,
+          "enable_chunked_prefill": true,
+          "enable_prefix_caching": false,
+          "enforce_eager": true,
+          "eval_n_samples_per_prompt": 1,
+          "eval_sampling_params": {
+            "max_generate_length": 4096,
+            "min_p": 0.0,
+            "temperature": 0.0,
+            "top_k": -1,
+            "top_p": 1.0
+          },
+          "gpu_memory_utilization": 0.4,
+          "inference_engine_tensor_parallel_size": 4,
+          "max_input_length": 36608,
+          "max_num_batched_tokens": 4096,
+          "max_num_seqs": 4,
+          "max_turns": 8,
+          "model_dtype": "bfloat16",
+          "n_samples_per_prompt": 4,
+          "num_inference_engines": 1,
+          "override_existing_update_group": "auto",
+          "remote_inference_engine_urls": [
+            "127.0.0.1:8001"
+          ],
+          "run_engines_locally": true,
+          "sampling_params": {
+            "include_stop_str_in_output": true,
+            "max_generate_length": 4096,
+            "min_p": 0.0,
+            "stop": [
+              "</command>",
+              "</action>"
+            ],
+            "temperature": 0.7,
+            "top_k": -1,
+            "top_p": 0.95
+          },
+          "use_conversation_multi_turn": true,
+          "vllm_v1_disable_multiproc": true,
+          "weight_sync_backend": "nccl",
+          "zero_reward_on_non_stop": false
+        },
+        "algorithm": {
+          "advantage_batch_normalize": false,
+          "advantage_estimator": "grpo",
+          "clip_ratio_c": 3.0,
+          "eps_clip_high": 0.2,
+          "eps_clip_low": 0.2,
+          "gamma": 1.0,
+          "init_kl_coef": 0.0,
+          "kl_loss_coef": 0.001,
+          "kl_target": null,
+          "lambd": 1.0,
+          "loss_reduction": "token_mean",
+          "normalize_reward": true,
+          "ppo_loss_type": "regular",
+          "use_abs_kl": false,
+          "use_kl_estimator_k3": true,
+          "use_kl_in_reward": false,
+          "use_kl_loss": true,
+          "value_clip": 0.2,
+          "value_head_prefix": "value_head"
+        },
+        "terminal_rlsd": {
+          "enabled": false,
+          "evidence_dir": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-a-grpo-seed17-three-updates/run/metrics/terminal_rlsd_evidence",
+          "lambda": 0.5,
+          "oracle_required": false,
+          "reweight_clip_range": 0.2,
+          "student_backward_microbatch_size": 1,
+          "teacher_forward_microbatch_size": 1
+        },
+        "turn_credit": {
+          "condition": "baseline",
+          "critic": {
+            "enable_prefix_caching": false,
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "max_input_length": 36608,
+            "max_num_batched_tokens": 1024,
+            "max_num_seqs": 4,
+            "max_tokens_per_trajectory": 1024,
+            "num_engines": 1,
+            "temperature": 0.0,
+            "tensor_parallel_size": 2
+          },
+          "critic_beta": 0.5,
+          "critic_criticality_clip": 1.0,
+          "critic_max_invalid_ratio": 0.05,
+          "critic_max_output_tokens": 1024,
+          "critic_max_trajectory_requests": 0,
+          "critic_model_source": "same frozen Task117 M2_POSTHOC_CANDIDATE, inference only; no separate teacher checkpoint",
+          "max_critic_invalid_ratio": 0.05,
+          "seed": 17
+        }
+      },
+      "rank_summaries": {
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_00_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 0,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_01_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 1,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_03_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 3,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_02_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "A",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 8252.25,
+            "policy_loss": -1.862645149230957e-08,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": null,
+          "rank": 2,
+          "run_id": "task39-a-grpo-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 0,
+          "teacher_no_grad_forwards": 0,
+          "teacher_real_forward_calls": 0,
+          "teacher_scored_training_microbatches": 0,
+          "training_microbatches": 24
+        }
+      }
+    },
+    "task39-c-hindsight-rlsd-seed17-three-updates": {
+      "run_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run",
+      "exit_code": "0",
+      "state": {
+        "arm": "C",
+        "claim_id": "task39-c-hindsight-rlsd-seed17-three-updates-attempt01",
+        "claim_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/claims/task39-c-hindsight-rlsd-seed17-three-updates.claim.json",
+        "log_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/logs/trainer.log",
+        "preflight": {
+          "arm": "C",
+          "authorization": {
+            "approved_at_unix": 1793014417,
+            "authorization_id": "task39-8gpu-6941a1a-1793014417",
+            "authorized_by": "yaowenjia",
+            "expires_at_unix": 1793100817,
+            "gpu_uuids": [
+              "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924",
+              "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7",
+              "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39",
+              "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec",
+              "GPU-c864a3c2-62de-9294-0351-07ac36735d4f",
+              "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a",
+              "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7",
+              "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+            ],
+            "passive_gpu_container_allowlist": [
+              {
+                "id": "c1635be4f670",
+                "name": "verl",
+                "reason": "User confirms this is an idle listener that will not use GPU; do not stop or modify it. Exception is valid only with no CUDA process and zero GPU memory."
+              }
+            ],
+            "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/authorizations/TASK39_8GPU_AUTHORIZATION_6941a1a.json",
+            "sha256": "1567e4a502aea35511e25ba036d9823ec70a6f8207e52cfff71c206ffe5e9bc0"
+          },
+          "claim_exists": false,
+          "cuda_initialized": false,
+          "identity": {
+            "config_sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482",
+            "eval_sif_count": 16,
+            "git": {
+              "clean": true,
+              "commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+              "project_root": "/mnt/data/ywj/task39_rebuilt_environment_20261026/code_6941a1a_bundle"
+            },
+            "heldout_task_contents_opened": false,
+            "manifest_sha256": "3e1f1404f10a54267282440cbe0139274c3b7df707f7c996e38119b4bd1afa7e",
+            "r0_tree_sha256": "56cf8bc142166988e12f51a191177fef2dd70dd61701916e68a28bc638fd075e",
+            "train_parquet_sha256": "2c01de27ac44c43dfd86771580df1809fe536de9d903747aed598f848f45c5e8",
+            "train_sif_count": 8,
+            "verifier_or_test_sections_run": false
+          },
+          "model_loaded": false,
+          "ray_initialized": false,
+          "resources": {
+            "authorized_passive_gpu_containers": [
+              {
+                "authorization_reason": "User confirms this is an idle listener that will not use GPU; do not stop or modify it. Exception is valid only with no CUDA process and zero GPU memory.",
+                "gpu_device_requests": [
+                  {
+                    "Capabilities": [
+                      [
+                        "gpu"
+                      ]
+                    ],
+                    "Count": -1,
+                    "DeviceIDs": null,
+                    "Driver": "",
+                    "Options": {}
+                  }
+                ],
+                "id": "c1635be4f670",
+                "name": "verl",
+                "status": "running"
+              }
+            ],
+            "captured_at_unix": 1793029470,
+            "data_mount": {
+              "free_bytes": 598000021504,
+              "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026",
+              "total_bytes": 3927413760000
+            },
+            "gpu": {
+              "compute_apps": [],
+              "devices": [
+                {
+                  "index": 0,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:01:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-76a1c4d1-4f62-4d52-081d-0d3406025924"
+                },
+                {
+                  "index": 1,
+                  "memory_total_mib": 24564,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:23:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-acf45575-d38e-c4f6-eff6-6eb5639971d7"
+                },
+                {
+                  "index": 2,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:41:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-a5a1b54a-771d-5aaf-b0da-4d0d660d9c39"
+                },
+                {
+                  "index": 3,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:61:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-73ef710e-5c90-9bda-cd02-40f0295154ec"
+                },
+                {
+                  "index": 4,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:81:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-c864a3c2-62de-9294-0351-07ac36735d4f"
+                },
+                {
+                  "index": 5,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:A1:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-218deb0f-9e30-8fd0-a9e3-dd04e1962d7a"
+                },
+                {
+                  "index": 6,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:C1:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-dcc8a9a9-80db-18d6-12fe-535337516dc7"
+                },
+                {
+                  "index": 7,
+                  "memory_total_mib": 23028,
+                  "memory_used_mib": 0,
+                  "pci_bus_id": "00000000:E1:00.0",
+                  "utilization_percent": 0,
+                  "uuid": "GPU-5445fba8-bd1c-f11f-889b-280f85e7859c"
+                }
+              ]
+            },
+            "gpu_containers": [
+              {
+                "gpu_device_requests": [
+                  {
+                    "Capabilities": [
+                      [
+                        "gpu"
+                      ]
+                    ],
+                    "Count": -1,
+                    "DeviceIDs": null,
+                    "Driver": "",
+                    "Options": {}
+                  }
+                ],
+                "id": "c1635be4f670",
+                "name": "verl",
+                "status": "running"
+              }
+            ],
+            "memory_available_bytes": 510880370688,
+            "projected_output_bytes": 279283850464,
+            "required_postrun_free_bytes": 206158430208,
+            "resource_gate": "PASS"
+          },
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "runtime_directories": [
+            {
+              "mode": "0700",
+              "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/runtime",
+              "uid": 1002
+            },
+            {
+              "mode": "0700",
+              "path": "/mnt/data/ywj/t39i/c39",
+              "uid": 1002
+            },
+            {
+              "mode": "0700",
+              "path": "/mnt/data/ywj/t39t/c39",
+              "uid": 1002
+            }
+          ],
+          "schema": "task39_ac_training_preflight_v1",
+          "status": "PRECLAIM_PASS",
+          "trainer_startup": {
+            "cuda_initialized": false,
+            "cwd": "/mnt/data/ywj/task83_sft_grpo_n20_seed17_20261017_source_v2/skyrl-train",
+            "git_child_ld_library_path_excludes_apptainer_helper": true,
+            "hydra_required_for_resolved_config": false,
+            "model_loaded": false,
+            "private_runtime_directories": [
+              {
+                "mode": "0700",
+                "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/runtime",
+                "uid": 1002
+              },
+              {
+                "mode": "0700",
+                "path": "/mnt/data/ywj/t39i/c39",
+                "uid": 1002
+              },
+              {
+                "mode": "0700",
+                "path": "/mnt/data/ywj/t39t/c39",
+                "uid": 1002
+              }
+            ],
+            "python_executable": "/mnt/data/ywj/rlsd_terminal_runtime08/venv/bin/python",
+            "ray_initialized": false,
+            "resolved_config_sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482",
+            "schema": "TASK159_TRAINER_STARTUP_CHECK_V1",
+            "status": "PASS",
+            "task39_training_contract": {
+              "arm": "C",
+              "dev_data_used": false,
+              "prompt_rows": 12,
+              "rollouts": 48,
+              "rollouts_per_task": 4,
+              "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+              "schema": "TASK39_MATCHED_AC_TRAINING_CONTRACT_CHECK_V1",
+              "status": "PASS",
+              "tasks_per_update": 4,
+              "teacher_enabled": true,
+              "updates": 3
+            },
+            "task86_production_process_configured": true,
+            "trainer_instantiated": false
+          },
+          "training_started": false
+        },
+        "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+        "schema": "task39_ac_run_state_v1",
+        "started_at_unix": 1793029470,
+        "status": "RUN_STARTED",
+        "trainer_exit_code_path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/trainer.exit_code"
+      },
+      "updates": [
+        {
+          "global_step": 1,
+          "episode_count": 16,
+          "reward_positive": 11,
+          "task_ids": [
+            "task_000000_1ae11682",
+            "task_000000_7a8866ec",
+            "task_000000_86043975",
+            "task_000000_d4f2a584"
+          ],
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 136167,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.7203727775452202,
+            "condition": "hierarchical",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 2.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": true,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 90
+          }
+        },
+        {
+          "global_step": 2,
+          "episode_count": 16,
+          "reward_positive": 15,
+          "task_ids": [
+            "task_000000_15ad2bda",
+            "task_000000_7a8866ec",
+            "task_000000_d4f2a584",
+            "task_000000_f4786414"
+          ],
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 184998,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.33259278478686255,
+            "condition": "hierarchical",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 2.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": true,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 112
+          }
+        },
+        {
+          "global_step": 3,
+          "episode_count": 16,
+          "reward_positive": 11,
+          "task_ids": [
+            "task_000000_15ad2bda",
+            "task_000000_4ad2b6d1",
+            "task_000000_99eebca3",
+            "task_000000_f4786414"
+          ],
+          "diagnostics": {
+            "action_span_ownership_pass": true,
+            "action_token_count": 117624,
+            "all_advantages_zero": false,
+            "changed_action_token_fraction": 0.7634071277970482,
+            "condition": "hierarchical",
+            "critic_fallback_count": 0,
+            "critic_invalid_ratio": 0.0,
+            "critic_score_range_mean": 2.0,
+            "episode_count": 16,
+            "episode_grouping_preserved": true,
+            "nontrivial_turn_variation": true,
+            "task39_pre_update_signal_status": "TASK39_PRE_UPDATE_SIGNAL_PASS",
+            "teacher_target_ids_equal_student": true,
+            "turn_count": 73
+          }
+        }
+      ],
+      "hf_index_key_count": 399,
+      "hf_shards": [
+        {
+          "name": "model-00001-of-00007.safetensors",
+          "bytes": 4972454376
+        },
+        {
+          "name": "model-00002-of-00007.safetensors",
+          "bytes": 4832048608
+        },
+        {
+          "name": "model-00003-of-00007.safetensors",
+          "bytes": 4832048656
+        },
+        {
+          "name": "model-00004-of-00007.safetensors",
+          "bytes": 4999855528
+        },
+        {
+          "name": "model-00005-of-00007.safetensors",
+          "bytes": 4832048672
+        },
+        {
+          "name": "model-00006-of-00007.safetensors",
+          "bytes": 4832048672
+        },
+        {
+          "name": "model-00007-of-00007.safetensors",
+          "bytes": 3462482728
+        }
+      ],
+      "checkpoint_directory_names": [
+        "latest_ckpt_global_step.txt",
+        "global_step_4"
+      ],
+      "training_log_sha256": "abfe7dd62e49d0f7087ae57b29b001c86c4b55c262ef839a0f73e2d8b687e051",
+      "executed_config": {
+        "path": "/mnt/data/ywj/task39_rebuilt_environment_20261026/training_protocol_locked_v2/task39-c-hindsight-rlsd-seed17-three-updates_RESOLVED.json",
+        "sha256": "7c509635dfa17a5bb00638bbcc303fc7a9c32750c378a7026b0e8338ea5aa482",
+        "matches_run_receipt": true,
+        "generator": {
+          "async_engine": true,
+          "backend": "vllm",
+          "batched": false,
+          "enable_chunked_prefill": true,
+          "enable_prefix_caching": false,
+          "enforce_eager": true,
+          "eval_n_samples_per_prompt": 1,
+          "eval_sampling_params": {
+            "max_generate_length": 4096,
+            "min_p": 0.0,
+            "temperature": 0.0,
+            "top_k": -1,
+            "top_p": 1.0
+          },
+          "gpu_memory_utilization": 0.4,
+          "inference_engine_tensor_parallel_size": 4,
+          "max_input_length": 36608,
+          "max_num_batched_tokens": 4096,
+          "max_num_seqs": 4,
+          "max_turns": 8,
+          "model_dtype": "bfloat16",
+          "n_samples_per_prompt": 4,
+          "num_inference_engines": 1,
+          "override_existing_update_group": "auto",
+          "remote_inference_engine_urls": [
+            "127.0.0.1:8001"
+          ],
+          "run_engines_locally": true,
+          "sampling_params": {
+            "include_stop_str_in_output": true,
+            "max_generate_length": 4096,
+            "min_p": 0.0,
+            "stop": [
+              "</command>",
+              "</action>"
+            ],
+            "temperature": 0.7,
+            "top_k": -1,
+            "top_p": 0.95
+          },
+          "use_conversation_multi_turn": true,
+          "vllm_v1_disable_multiproc": true,
+          "weight_sync_backend": "nccl",
+          "zero_reward_on_non_stop": false
+        },
+        "algorithm": {
+          "advantage_batch_normalize": false,
+          "advantage_estimator": "grpo",
+          "clip_ratio_c": 3.0,
+          "eps_clip_high": 0.2,
+          "eps_clip_low": 0.2,
+          "gamma": 1.0,
+          "init_kl_coef": 0.0,
+          "kl_loss_coef": 0.001,
+          "kl_target": null,
+          "lambd": 1.0,
+          "loss_reduction": "token_mean",
+          "normalize_reward": true,
+          "ppo_loss_type": "regular",
+          "use_abs_kl": false,
+          "use_kl_estimator_k3": true,
+          "use_kl_in_reward": false,
+          "use_kl_loss": true,
+          "value_clip": 0.2,
+          "value_head_prefix": "value_head"
+        },
+        "terminal_rlsd": {
+          "enabled": true,
+          "evidence_dir": "/mnt/data/ywj/task39_rebuilt_environment_20261026/runs/task39-c-hindsight-rlsd-seed17-three-updates/run/metrics/terminal_rlsd_evidence",
+          "lambda": 0.5,
+          "oracle_required": true,
+          "reweight_clip_range": 0.2,
+          "student_backward_microbatch_size": 1,
+          "teacher_forward_microbatch_size": 1
+        },
+        "turn_credit": {
+          "condition": "hierarchical",
+          "critic": {
+            "enable_prefix_caching": false,
+            "enforce_eager": true,
+            "gpu_memory_utilization": 0.5,
+            "max_input_length": 36608,
+            "max_num_batched_tokens": 1024,
+            "max_num_seqs": 4,
+            "max_tokens_per_trajectory": 1024,
+            "num_engines": 1,
+            "temperature": 0.0,
+            "tensor_parallel_size": 2
+          },
+          "critic_beta": 0.5,
+          "critic_criticality_clip": 1.0,
+          "critic_max_invalid_ratio": 0.05,
+          "critic_max_output_tokens": 1024,
+          "critic_max_trajectory_requests": 48,
+          "critic_model_source": "same frozen Task117 M2_POSTHOC_CANDIDATE, inference only; no separate teacher checkpoint",
+          "max_critic_invalid_ratio": 0.05,
+          "seed": 17
+        }
+      },
+      "rank_summaries": {
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_00_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 0,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 27,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 139,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_01_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 1,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 27,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 139,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_03_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 3,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 30,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 136,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        },
+        "metrics/terminal_rlsd_evidence/optimizer_step_events/rank_02_summary.json": {
+          "all_update_gate_receipts": 3,
+          "arm": "C",
+          "attempts": 3,
+          "completed": 3,
+          "execution_commit": "6941a1a4a1def9086b0f82c2a52829a7da2f993d",
+          "expected_updates": 3,
+          "last_actor_signal": {
+            "action_targets_only": 1.0,
+            "action_token_count": 7351.5,
+            "policy_loss": -0.05093199200928211,
+            "policy_update_steps": 1.0
+          },
+          "last_rlsd_signal": {
+            "policy_update_steps": 1.0,
+            "task86/action_targets_only": 1.0,
+            "terminal_rlsd/action_token_ratio": 0.6169387251138687,
+            "terminal_rlsd/delta_abs_mean": 0.1506003150716424,
+            "terminal_rlsd/delta_nonzero_ratio": 0.6006507351994514,
+            "terminal_rlsd/effective_advantage_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/effective_weight_changed_ratio": 0.44995989836752415,
+            "terminal_rlsd/teacher_forward_time": 10.489641427993774
+          },
+          "rank": 2,
+          "run_id": "task39-c-hindsight-rlsd-seed17-three-updates",
+          "schema": "task39_ac_optimizer_rank_summary_v1",
+          "teacher_dummy_forward_calls": 30,
+          "teacher_no_grad_forwards": 166,
+          "teacher_real_forward_calls": 136,
+          "teacher_scored_training_microbatches": 24,
+          "training_microbatches": 24
+        }
+      }
+    }
+  },
+  "task115": {
+    "path": "/mnt/data/ywj/task115_sft_only_20261021/attempt_01/run/torchrun.stdout_stderr.log",
+    "sha256": "86f33f8748c1233a6ac228f5efdd73be1d46c9ae920790d372223e83cefc991f",
+    "selected_completion_lines": [
+      "[default0]:[rank0]:     raise ValueError(f\"Task98 SFT-only completion receipt mismatch: {key}\")",
+      "[default0]:[rank0]: ValueError: Task98 SFT-only completion receipt mismatch: grpo",
+      "[default0]:{'loss': 0.1014, 'grad_norm': 0.34065762162208557, 'learning_rate': 5e-05, 'epoch': 1.0}",
+      "[default0]:{'train_runtime': 120.8521, 'train_samples_per_second': 2.251, 'train_steps_per_second': 0.281, 'train_loss': 0.0811995024628499, 'epoch': 1.0}"
+    ]
+  },
+  "production_trainer_sha256": "95d605befc29f77175541803f687e1dcd32d8779b0ebc6bbc6faff649d67aabf"
+}

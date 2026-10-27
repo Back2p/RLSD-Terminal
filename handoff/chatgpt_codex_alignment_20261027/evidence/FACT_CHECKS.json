@@ -1,0 +1,231 @@
+{
+  "observed_at": "2026-10-27T16:30:31.796686+08:00",
+  "scope": "Offline checks of archived text/CSV/JSON only; no new experiment or runtime probe",
+  "passed": 34,
+  "total": 34,
+  "checks": [
+    {
+      "name": "archived_source_hashes",
+      "passed": true,
+      "detail": 48
+    },
+    {
+      "name": "original_unchanged:ALIGNMENT_FACT_BASELINE.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "original_unchanged:ALIGNMENT_QUESTIONS.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "all_26_numbered_answers",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "answer_required_fields",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "same_40_unique_keys_across_existing_tables",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "evaluation_seeds_and_slots",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "10_tasks_4_slots",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "task102_totals",
+      "passed": true,
+      "detail": {
+        "M0_reward": 20,
+        "M2_reward": 9,
+        "M3_reward": 24,
+        "Qwen3-8B_reward": 16,
+        "DeepSeek-Flash_reward": 31,
+        "DeepSeek-V4-Pro_reward": 36
+      }
+    },
+    {
+      "name": "posthoc_28",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "weekly_total:task88_bv3_success",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "weekly_total:task89_success",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "weekly_total:task96_h_success",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "weekly_total:task90_parser_success",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "step3_unique_slot_derivation_allowed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "html_40_keys",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "html_scores_match_frozen_sources",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "paired_counts:sft",
+      "passed": true,
+      "detail": {
+        "both_success": 20,
+        "other_only": 8,
+        "step3_only": 8,
+        "both_fail": 4
+      }
+    },
+    {
+      "name": "paired_counts:flash",
+      "passed": true,
+      "detail": {
+        "both_success": 22,
+        "other_only": 9,
+        "step3_only": 6,
+        "both_fail": 3
+      }
+    },
+    {
+      "name": "paired_counts:pro",
+      "passed": true,
+      "detail": {
+        "both_success": 28,
+        "other_only": 8,
+        "step3_only": 0,
+        "both_fail": 4
+      }
+    },
+    {
+      "name": "task89_prose_typo_corrected_from_csv",
+      "passed": true,
+      "detail": [
+        12,
+        12,
+        5,
+        11
+      ]
+    },
+    {
+      "name": "v12_group_denominators",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12_homogeneous_groups",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12_per_batch_rewards",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12_nonzero_episode_advantages",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12_turn_token_coverage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "v12_first3_turn_token_coverage",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "u4_credit_histogram",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "existing_training_receipt:task39-a-grpo-seed17-three-updates",
+      "passed": true,
+      "detail": {
+        "episode_count": 48,
+        "reward_by_update": [
+          10,
+          10,
+          8
+        ],
+        "completed_by_rank": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "name": "existing_training_receipt:task39-c-hindsight-rlsd-seed17-three-updates",
+      "passed": true,
+      "detail": {
+        "episode_count": 48,
+        "reward_by_update": [
+          11,
+          15,
+          11
+        ],
+        "completed_by_rank": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "name": "live_claim_metadata_only",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "live_no_matching_task39_process",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "new_document_local_links_exist",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "obsidian_math_delimiters",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

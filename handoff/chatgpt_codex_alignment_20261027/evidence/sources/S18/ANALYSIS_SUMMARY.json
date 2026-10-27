@@ -1,0 +1,46 @@
+{
+  "source_files_verified": 23,
+  "turn_formula_checks": 373,
+  "committed_updates": 3,
+  "attempted_batches": 4,
+  "known_train_tasks_U1_U3": 8,
+  "row_reconstructed_groups": 12,
+  "mixed_groups_all": 6,
+  "uniform_groups_all": 10,
+  "nonzero_episode_A_trained": [
+    24,
+    48
+  ],
+  "nonzero_episode_A_attempted": [
+    24,
+    64
+  ],
+  "nonzero_turn_A_trained": [
+    118,
+    272
+  ],
+  "active_action_tokens_trained": [
+    199929,
+    430085
+  ],
+  "active_action_tokens_attempted": [
+    199929,
+    580479
+  ],
+  "dev_tasks": 10,
+  "dev_keys": 40,
+  "dev_model_slots": 240,
+  "dev_successes": {
+    "M0": 20,
+    "M2": 9,
+    "M3": 24,
+    "Qwen3-8B": 16,
+    "DeepSeek-Flash": 31,
+    "DeepSeek-V4-Pro": 36
+  },
+  "dev_failures": 104,
+  "failure_classes": {
+    "env_done_reward0": 59,
+    "parser_event": 45
+  }
+}

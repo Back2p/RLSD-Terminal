@@ -1,0 +1,24 @@
+{
+  "torch": "2.7.0+cu128",
+  "execution": "CPU tensors only; no CUDA/Ray/model initialization",
+  "nonfinite_teacher": {
+    "accepted": true,
+    "effective_advantage": [
+      [
+        1.0
+      ]
+    ],
+    "delta_mean_finite": false
+  },
+  "strategy_normal_return_without_update": {
+    "completed": 1,
+    "actual_optimizer_calls": 0,
+    "scope": "guard unit behavior; not a replay of Task39"
+  },
+  "negative_advantage_example": {
+    "A_episode": -1,
+    "z_helpful_assumption": 1,
+    "A_turn": -1.5,
+    "scope": "algebra, not a ground-truth judgment of recorded turns"
+  }
+}

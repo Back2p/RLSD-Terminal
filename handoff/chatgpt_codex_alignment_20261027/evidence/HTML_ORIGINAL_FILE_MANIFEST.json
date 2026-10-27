@@ -1,0 +1,56 @@
+{
+  "source_directory": "/Users/yaowenjia/Documents/读研/实习/outputs/2026-10-26_rlsd_weekly_html",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1524,
+      "sha256": "aa5493e218d22fdced42647370008ac48c56d95556dbfe5c1e883df28132b75b"
+    },
+    {
+      "path": "assets/cumulative-slot-results.svg",
+      "bytes": 21677,
+      "sha256": "937b28d625f21c8a802d1c4c3780e4cb9237858acc606af3a061530d9fd1cada"
+    },
+    {
+      "path": "assets/real-update-progress.svg",
+      "bytes": 11141,
+      "sha256": "de6b96a18993c053822f39e999a6d0335dd35f56578757c891115459d5d8552c"
+    },
+    {
+      "path": "assets/six-model-scores.svg",
+      "bytes": 8927,
+      "sha256": "2f71e252c1768be660da233a44f7db855ac7f59cb94fffa217582f8567f8b58a"
+    },
+    {
+      "path": "build_report.py",
+      "bytes": 8553,
+      "sha256": "f1849e6ebf85d1aef2e2717e47049f37298119a2ace57c2ca7e5ae806806e640"
+    },
+    {
+      "path": "data.json",
+      "bytes": 11877,
+      "sha256": "da9a4a20bbed9ed0edfb8b1101cfb701113a292733921890a9cd88ff095abf9e"
+    },
+    {
+      "path": "index.html",
+      "bytes": 111032,
+      "sha256": "955eacf5c272f3f77946c6c67645152a442442d3de518b115f2d192b6ce7d8be"
+    },
+    {
+      "path": "preview.png",
+      "bytes": 711686,
+      "sha256": "61d2980122def6bc0075108913cf7fdd1539700d4092c146fce015a04ba04734"
+    },
+    {
+      "path": "template.html",
+      "bytes": 52791,
+      "sha256": "6d403adf54374e32c2c6d54bfa5f60de1dc37c09ee99e8b11cb59fe93e74b190"
+    },
+    {
+      "path": "逐页讲解逐字稿.md",
+      "bytes": 14676,
+      "sha256": "b99766d316c348a7495c3547d021a5d038b515e797f516e70c764556c13d64e0"
+    }
+  ],
+  "note": "Original local files, hashes only for HTML/assets; no rendering or rebuilding."
+}
