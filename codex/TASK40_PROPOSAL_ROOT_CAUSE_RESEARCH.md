@@ -30,7 +30,7 @@ D. 任务隔离：目前 Task39 https://github.com/Back2p/RLSD-Terminal/issues/3
 - v12 U1–U4 每批 4 个 task group × 4 trajectories；reward=1 个数依次 11/16、11/16、9/16、0/16。具有 reward 组内差异的任务组依次 1/4、2/4、3/4、0/4；合计 6/16 groups、24/64 Episodes 具有非零 outcome GRPO Advantage。
 - U1–U3 仅 3 次真实 optimizer update；272 Turn 中 118 非零优势，199,929/430,085 个 Action tokens 落在非零 Turn Advantage（46.49%）；这不是“RLSD 创造的新信号”。
 - U4 Critic 已产生 101 个数值 Turn Score（Task35 记录 16/16 Critic valid），但非零 Turn Advantage 为 0；没有 U4 backward/optimizer，门禁 `all_advantages_zero` 触发。U4 的 16/16 全失败是日志聚合支持，缺逐 Episode 冻结 reward rows 时不要编造。
-- 实际 Hindsight：`A_turn=A_episode * (1+0.5*z_critic)`，其中 z clip 至 [-1,1]；实际 RLSD：`A_token=A_turn*w_eff`, `w_eff=0.5+0.5*clamp(exp(sign(A_turn)*(logp_teacher-logp_student).detach()),0.8,1.2)`，故有效权重在 [0.9,1.1]；(A_{`episode}=0) 时链式 advantage 严格为零。**请从实际生产 source/Task35 审计核实、记录源码路径/commit，不要声称总 loss 梯度为零**（可能另有 KL；U4 在更新前被拒绝）。
+- 实际 Hindsight：`A_turn=A_episode * (1+0.5*z_critic)`，其中 z clip 至 [-1,1]；实际 RLSD：`A_token=A_turn*w_eff`, `w_eff=0.5+0.5*clamp(exp(sign(A_turn)*(logp_teacher-logp_student).detach()),0.8,1.2)`，故有效权重在 [0.9,1.1]；`A_episode=0` 时链式 advantage 严格为零。**请从实际生产 source/Task35 审计核实、记录源码路径/commit，不要声称总 loss 梯度为零**（可能另有 KL；U4 在更新前被拒绝）。
 - Step3 R4 DEV40 28/40，历史扩展 SFT 28/40，但初始化同字节未证实，DEV40 反复观察；不能据此判断新算法带来/不带来性能收益。独立统计 TRAIN/DEV，不混称。
 
 ## 2. 工作包 A｜训练信号退化：事实→数学→是否可泛化
