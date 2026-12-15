@@ -2,11 +2,12 @@ diff --git a/skyrl-train/skyrl_train/config/ppo_base_config.yaml b/skyrl-train/s
 index 949d61f1..1dcf3e3b 100644
 --- a/skyrl-train/skyrl_train/config/ppo_base_config.yaml
 +++ b/skyrl-train/skyrl_train/config/ppo_base_config.yaml
-@@ -105,0 +106,8 @@ trainer:
+@@ -105,0 +106,9 @@ trainer:
 +  # Project patch hook. Disabled by default; the Endless overlay must select
 +  # GRPO explicitly before enabling Terminal-RLSD on the server.
 +  terminal_rlsd:
 +    enabled: false
++    mode: legacy
 +    lambda: 0.5
 +    reweight_clip_range: 0.2
 +    oracle_required: true
@@ -133,7 +134,7 @@ index 84d13206..5e1f0f0f 100644
 +        advantages_for_pg = advantages
 +        terminal_rlsd_metrics = {}
 +        teacher_forward_time = 0.0
-@@ -782,0 +789,25 @@ class PolicyWorkerBase(Worker):
+@@ -782,0 +789,26 @@ class PolicyWorkerBase(Worker):
 +            if terminal_rlsd_enabled:
 +                if experience.teacher_sequences is None or experience.teacher_attention_mask is None:
 +                    raise ValueError("Terminal-RLSD enabled but teacher input tensors are missing")
@@ -158,11 +159,12 @@ index 84d13206..5e1f0f0f 100644
 +                    loss_mask=loss_mask,
 +                    lam=float(terminal_rlsd_cfg.get("lambda", 0.5)),
 +                    clip_range=float(terminal_rlsd_cfg.get("reweight_clip_range", 0.2)),
++                    mode=str(terminal_rlsd_cfg.get("mode", "legacy")),
 +                )
-@@ -788 +819 @@ class PolicyWorkerBase(Worker):
+@@ -788 +820 @@ class PolicyWorkerBase(Worker):
 -                advantages,
 +                advantages_for_pg,
-@@ -833,0 +865,7 @@ class PolicyWorkerBase(Worker):
+@@ -833,0 +866,7 @@ class PolicyWorkerBase(Worker):
 +        if terminal_rlsd_enabled:
 +            for key, value in terminal_rlsd_metrics.items():
 +                status[f"terminal_rlsd/{key}"] = value

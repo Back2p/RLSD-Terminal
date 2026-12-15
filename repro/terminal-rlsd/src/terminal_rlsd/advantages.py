@@ -6,6 +6,7 @@ magnitude of the existing GRPO advantage.  The reward and policy loss remain
 owned by SkyRL.
 """
 
+import math
 from typing import Dict, Tuple
 
 import torch
@@ -23,6 +24,7 @@ def build_terminal_rlsd_advantages(
     loss_mask: torch.Tensor,
     lam: float,
     clip_range: float,
+    mode: str = "legacy",
 ) -> Tuple[torch.Tensor, Dict[str, float]]:
     """Return GRPO advantages reweighted by privileged teacher evidence.
 
@@ -43,6 +45,12 @@ def build_terminal_rlsd_advantages(
     existing policy loss multiplies by ``loss_mask``, observations cannot
     acquire credit and the baseline path remains easy to inspect.
     """
+    if mode == "centered":
+        return _centered_advantages(
+            teacher_log_probs, student_log_probs, advantages, loss_mask, lam, clip_range
+        )
+    if mode != "legacy":
+        raise ValueError(f"unknown Terminal-RLSD mode: {mode}")
     if teacher_log_probs.shape != student_log_probs.shape:
         raise ValueError("teacher and student log-probabilities must have the same shape")
     if teacher_log_probs.shape != advantages.shape or advantages.shape != loss_mask.shape:
@@ -103,3 +111,72 @@ def build_terminal_rlsd_advantages(
         ),
     }
     return advantages_for_pg, metrics
+
+
+@torch.no_grad()
+def _centered_advantages(
+    teacher: torch.Tensor,
+    student: torch.Tensor,
+    adv: torch.Tensor,
+    mask: torch.Tensor,
+    lam: float,
+    clip: float,
+) -> Tuple[torch.Tensor, Dict[str, float]]:
+    """Isolate within-trajectory credit for broadcast GRPO advantages.
+
+    Return unchanged advantages for rows with invalid action scores or without
+    meaningful within-row variation. Observation/padding scores are ignored.
+    The invariant is over action-token advantages, not actual PPO gradients.
+    """
+    if adv.ndim != 2 or not (teacher.shape == student.shape == adv.shape == mask.shape):
+        raise ValueError("centered RLSD inputs must share shape [B, L]")
+    if not 0.0 <= lam <= 1.0 or not 0.0 <= clip < 1.0:
+        raise ValueError("centered RLSD requires 0 <= lambda <= 1 and 0 <= clip < 1")
+    if adv.numel() == 0:
+        return adv.detach(), {}
+    action = mask.bool()
+    dtype = torch.float64 if any(t.dtype == torch.float64 for t in (teacher, student, adv)) else torch.float32
+    delta = teacher.to(dtype) - student.to(dtype)
+    a = adv.to(dtype)
+    invalid = (action & ~(torch.isfinite(delta) & torch.isfinite(a))).any(-1, keepdim=True)
+    active = action & ~invalid
+    # SkyRL broadcasts one GRPO advantage per trajectory. Reject other
+    # estimators rather than incorrectly promising mass preservation for them.
+    hi = a.masked_fill(~active, -torch.inf).amax(-1, keepdim=True)
+    lo = a.masked_fill(~active, torch.inf).amin(-1, keepdim=True)
+    nonuniform = hi > lo
+    active = active & ~nonuniform
+    n = active.sum(-1, keepdim=True).clamp_min(1)
+    safe = delta.masked_fill(~active, 0)
+    row_delta = safe.sum(-1, keepdim=True) / n
+    # Guard finite but pathological scores whose float32 sum overflowed.
+    invalid = invalid | ~torch.isfinite(row_delta)
+    active = active & ~invalid
+    z = ((delta - row_delta) * a.sign()).masked_fill(~active, 0)
+    # Clip in log space before exp to avoid exponential overflow.
+    lower, upper = math.log1p(-clip), math.log1p(clip)
+    w = z.clamp(min=lower, max=upper).expm1().masked_fill(~active, 0)
+    # Clipping/exponentiation reintroduce row bias; subtract it once more.
+    residual = (w - w.sum(-1, keepdim=True) / n).masked_fill(~active, 0)
+    peak = residual.abs().amax(-1, keepdim=True)
+    residual = residual * (clip / peak.clamp_min(max(clip, 1e-12)))
+    # Finite-precision noise is not useful evidence (e.g. identical scores).
+    residual = residual.masked_fill(peak <= 1e-7, 0)
+    adjustment = lam * residual
+    result = torch.where(active, (a * (1 + adjustment)).to(adv.dtype), adv)
+    effective = (result.to(dtype) - a).masked_fill(~active, 0)
+    row_drift = effective.sum(-1, keepdim=True).abs() / n
+    # Stack once so diagnostics perform a single device-to-host transfer.
+    stats = {
+        "action_token_ratio": action.float().mean(),
+        "invalid_trajectory_fraction": invalid.float().mean(),
+        "nonuniform_advantage_trajectory_fraction": nonuniform.float().mean(),
+        "raw_row_delta_abs_mean": row_delta.nan_to_num(nan=0., posinf=0., neginf=0.).abs().mean(),
+        "changed_nonzero_action_fraction": _masked_mean(
+            (effective.abs() > 1e-6).float(), action & torch.isfinite(a) & (a != 0)
+        ),
+        "effective_weight_abs_deviation": _masked_mean(adjustment.abs(), action),
+        "max_abs_row_mean_advantage_drift": row_drift.max(),
+    }
+    values = torch.stack(list(stats.values())).tolist()
+    return result, dict(zip(stats, values))

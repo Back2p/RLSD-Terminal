@@ -5,6 +5,7 @@ trainer:
     advantage_estimator: grpo
   terminal_rlsd:
     enabled: false
+    mode: legacy
     lambda: 0.5
     reweight_clip_range: 0.2
     oracle_required: true
