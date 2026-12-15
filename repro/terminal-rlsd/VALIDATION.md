@@ -10,3 +10,8 @@
 - 新的 pinned SkyRL 副本，补丁正/反检查、应用和实际 launcher 字节级 ready 检查均通过。
 - 同一合成 Parquet 三臂生成：baseline → rlsd 除输出路径外只切 enable，rlsd → rlsd-centered 只切 mode；无训练输出目录。
 - CPU smoke 不用于证明最终任务成功率。未启动模型或集群训练。
+
+## 算法审计版本
+- 19/19 CPU 单测通过；包括模板/sidecar/错误排名/安慰提示用例。
+- 三臂配置在合成输入上通过实际 Hydra composition 和 pinned SkyRL validate_cfg（未运行 Linux entrypoint）。
+- 区分旧模板和新 matched 模板各自的实验结果；没有新 GPU 收益结论。

@@ -1,5 +1,7 @@
 # Terminal-RLSD｜项目方复现包
 
+**先看 [算法审计](ALGORITHM_AUDIT.md)**：默认匹配教师对话结构，附固定状态的 oracle/placebo 信号审计脚本。历史提示布局可用 `--teacher-context appended`。
+
 可选算法更新：[`rlsd-centered` 三臂对照与验收](CENTERED_RLSD.md)。`rlsd` 保留原始实现，默认 GRPO 不变。
 
 **这是把 Self-Distilled RLVR 的 RLSD 重加权迁移到 Endless Terminals + SkyRL 的最小实现，不是新的训练算法，也不承诺比 GRPO 涨点。** 忠实迁移和 Hindsight、Hierarchical Credit、SFT、ORCA 都不混在同一个主入口。包中不含模型权重、原始训练轨迹、题目/标准答案、旧运行日志或内部服务器配置。

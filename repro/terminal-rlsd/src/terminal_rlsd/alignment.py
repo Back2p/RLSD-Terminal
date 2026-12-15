@@ -38,11 +38,32 @@ def _as_token_list(token_ids: Any) -> List[int]:
     return [int(token_id) for token_id in token_ids]
 
 
+def split_oracle_sidecar(env_extras):
+    """Extract private guidance without forwarding it to the rollout runtime."""
+    public, guidance = [], []
+    for item in env_extras:
+        cleaned = dict(item)
+        top = cleaned.pop("oracle_guideline", None)
+        if cleaned.get("extra_info") is not None:
+            nested = dict(cleaned["extra_info"])
+            indirect = nested.pop("oracle_guideline", None)
+            cleaned["extra_info"] = nested
+        else:
+            indirect = None
+        if top is not None and indirect is not None and top != indirect:
+            raise ValueError("conflicting top-level and nested oracle guidance")
+        guidance.append(top if top is not None else indirect)
+        public.append(cleaned)
+    return public, guidance
+
+
 def build_teacher_sequence(
     tokenizer: Any,
     prompt: Sequence[Dict[str, Any]],
     response_ids: Sequence[int],
     oracle_guideline: str,
+    *,
+    anchor_prompt_ids: Sequence[int] | None = None,
 ) -> TeacherSequence:
     """Add privileged context to a copy of the prompt and reuse response ids.
 
@@ -57,12 +78,20 @@ def build_teacher_sequence(
         raise ValueError("prompt must be a non-empty chat-message sequence")
 
     teacher_prompt = deepcopy(list(prompt))
-    teacher_prompt.append(
-        {
-            "role": "user",
-            "content": ORACLE_GUIDELINE_PREFIX + oracle_guideline.strip(),
-        }
-    )
+    if anchor_prompt_ids is None:
+        # Historical port: preserve it for reproduction.
+        teacher_prompt.append(
+            {"role": "user", "content": ORACLE_GUIDELINE_PREFIX + oracle_guideline.strip()}
+        )
+    else:
+        if teacher_prompt[-1]["role"] != "user":
+            raise ValueError("matched teacher context requires the last prompt message to be user")
+        original_ids = _as_token_list(tokenizer.apply_chat_template(
+            prompt, tokenize=True, add_generation_prompt=False
+        ))
+        if original_ids != list(anchor_prompt_ids):
+            raise ValueError("rendered public prompt differs from rollout prefix; stop before teacher scoring")
+        teacher_prompt[-1]["content"] += "\n\n" + ORACLE_GUIDELINE_PREFIX + oracle_guideline.strip()
     prefix_ids = _as_token_list(
         tokenizer.apply_chat_template(
             teacher_prompt,
@@ -87,6 +116,8 @@ def build_teacher_batch(
     prompts: Sequence[Sequence[Dict[str, Any]]],
     responses: Sequence[Sequence[int]],
     oracle_guidelines: Sequence[str],
+    *,
+    anchor_prompt_ids: Sequence[Sequence[int]] | None = None,
 ) -> TeacherBatch:
     """Build left-padded teacher inputs while right-aligning target suffixes."""
     if not (len(prompts) == len(responses) == len(oracle_guidelines)):
@@ -97,9 +128,14 @@ def build_teacher_batch(
     if pad_token_id is None:
         raise ValueError("tokenizer.pad_token_id is required for teacher batch padding")
 
+    if anchor_prompt_ids is not None and len(anchor_prompt_ids) != len(prompts):
+        raise ValueError("rollout prompt count does not match teacher batch")
     items = [
-        build_teacher_sequence(tokenizer, prompt, response, guideline)
-        for prompt, response, guideline in zip(prompts, responses, oracle_guidelines)
+        build_teacher_sequence(
+            tokenizer, prompt, response, guideline,
+            anchor_prompt_ids=None if anchor_prompt_ids is None else anchor_prompt_ids[i],
+        )
+        for i, (prompt, response, guideline) in enumerate(zip(prompts, responses, oracle_guidelines))
     ]
     # SkyRL passes one scalar ``num_actions`` (the batch maximum) to Actor.
     # Therefore each teacher sequence needs the same right-aligned response

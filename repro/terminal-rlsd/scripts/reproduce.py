@@ -118,6 +118,7 @@ def plan(a):
         f"trainer.seed={a.seed}",
         "trainer.algorithm.use_kl_loss=false",
         f"trainer.terminal_rlsd.enabled={'true' if a.condition!='baseline' else 'false'}",
+        f"trainer.terminal_rlsd.context={a.teacher_context}",
         f"trainer.terminal_rlsd.mode={'centered' if a.condition=='rlsd-centered' else 'legacy'}",
         f"trainer.terminal_rlsd.lambda={a.lam}",
         f"trainer.terminal_rlsd.reweight_clip_range={a.clip}",
@@ -159,6 +160,7 @@ def main():
     s.add_argument("--condition",choices=["baseline","rlsd","rlsd-centered"],required=True)
     for key,v in dict(gpus=1,tp=1,samples=4,epochs=1,batch_size=4,max_turns=4,max_generate_tokens=1024,max_input_tokens=4096,max_prompt_tokens=1024).items():
         s.add_argument("--"+key.replace("_","-"),type=int,default=v)
+    s.add_argument("--teacher-context",choices=["matched","appended"],default="matched")
     s.add_argument("--seed",type=int,default=11)
     s.add_argument("--lam",type=float,default=.5);s.add_argument("--clip",type=float,default=.2)
     choice=s.add_mutually_exclusive_group()
